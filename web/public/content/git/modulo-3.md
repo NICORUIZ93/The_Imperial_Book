@@ -1,43 +1,40 @@
-# Módulo 3: Remotos, SSH y flujo profesional de Pull Requests
+# Módulo 3: Fusionar cambios (merge) y resolver conflictos sin miedo
 
-> **Tu punto de partida real:** Hasta aquí todo ocurría únicamente en tu computadora. Ahora conectas repositorios locales con servidores remotos de forma segura usando llaves SSH, sincronizas trabajo ajeno con `fetch` y `pull` sin ensuciar el historial y preparas Pull Requests revisables en equipo.
-
-> **De dónde venimos:** En el [Módulo 2: Ramas y conflictos](/curso/git/2) cerraste *Historial multi-rama con conflictos resueltos limpiamente usando contexto base zdiff3*. Ahora abres `~/labs/git/m3` dentro del proyecto **Historial de un equipo** para dar el siguiente paso lógico: **Remotos, SSH y flujo profesional de Pull Requests**.
+> **De dónde venimos:** En el [Módulo 2: Ramas en Git](/curso/git/2) dejaste listo en `~/labs/git/aurora-repo`: *Rama feature/ofertas creada y probada de forma independiente sin tocar main*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Fusionar cambios (merge) y resolver conflictos sin miedo**.
 
 ## Aprende construyendo
 
-### Tema 1: Configurar remotos, llaves SSH y clonar repositorios · Básico · 35 min
+### Tema 1: Fast-Forward vs Merge Commit (--no-ff) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir entre un repositorio local de trabajo y un repositorio remoto (o servidor `--bare`);
-- generar un par de llaves **Ed25519** para autenticarte por SSH sin escribir contraseñas en cada push;
-- enlazar tu proyecto local con un remoto (`origin`), clonarlo y verificar sus URLs con `git remote -v`.
+Al terminar este tema sabrás:
+- fusionar `feature/ofertas` dentro de `main`: Trae `ofertas.txt` a `main`
+- eliminar la rama ya integrada con `git branch -d feature/ofertas`: Mantiene limpio el repo
+- conocer `git merge --no-ff` cuando quieras preservar un commit explícito de agrupación: Útil en algunos flujos de auditoría
 
-> **Antes de seguir:** Un **remoto** en Git no es magia ni un servicio propietario: es simplemente otro repositorio alojado en otra ruta o servidor al que pones un apodo corto, casi siempre `origin`.
+> **Antes de empezar:** Cuando `main` no se movió mientras trabajabas en `feature/ofertas`, Git simplemente desliza el puntero `main` hacia adelante (*Fast-Forward*).
 
-> **Problema real:** Intentas subir tu código con `git push` usando HTTPS y el servidor te rechaza porque ya no acepta contraseñas de cuenta, o cada cinco minutos te pide tokens expirados interrumpiendo tu flujo.
+> **Problema real:** Dos personas no entienden por qué a veces `git merge` crea un commit de fusión y otras veces no.
 
-> **Modelo mental:** La autenticación por **SSH** funciona como un candado y una llave única. Guardas tu **llave privada** bajo llave en tu computadora (`~/.ssh/id_ed25519`, **jamás se comparte**) y subes únicamente tu **llave pública** (`.pub`) al servidor remoto. Cuando haces `push`, el servidor comprueba matemáticamente que posees la pareja privada sin que tu secreto viaje nunca por la red.
+> **Modelo mental:** Fast-Forward es avanzar el marcador sobre una carretera recta; un Merge Commit (3-way merge) une dos carriles distintos que avanzaron a la vez.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Local["Repo local (.git + código)"] -->|"git remote add origin ..."| Alias["Apodo: origin"]
-  Alias -->|"SSH (llave privada local vs pública remota)"| Remote["Servidor remoto (GitHub / GitLab / bare repo)"]
+  M["main"] -->|"git merge feature/ofertas"| FF["Fast-Forward: main apunta al commit de ofertas"]
 ```
 
-1. **Generación de llaves (`ssh-keygen`):** El algoritmo moderno `ed25519` crea llaves cortas, rápidas y seguras en segundos.
-2. **Enlace explícito (`git remote add`):** Asocia un nombre corto (`origin`) con la dirección remota para no escribir la URL completa en cada comando.
-3. **Clonado completo (`git clone`):** Descarga el repositorio remoto entero, configura `origin` automáticamente y deja tu copia local lista en la rama principal.
+1. **Fusionar `feature/ofertas` dentro de `main`:** Trae `ofertas.txt` a `main`.
+2. **Eliminar la rama ya integrada con `git branch -d feature/ofertas`:** Mantiene limpio el repo.
+3. **Conocer `git merge --no-ff` cuando quieras preservar un commit explícito de agrupación:** Útil en algunos flujos de auditoría.
 
 #### Glosario del tema
-- **Remoto (`origin`):** Marcador guardado en `.git/config` que apunta a la dirección de otro repositorio con el que intercambias commits.
-- **Repositorio `--bare`:** Repositorio sin Working Directory (solo contiene el equivalente a `.git`), usado en servidores para recibir `git push` sin pisar archivos editables.
+- **Fast-Forward:** Fusión sin commit extra cuando la rama destino no tiene commits nuevos desde que nació la rama fuente.
+- **3-way Merge:** Fusión que combina dos ramas divergentes usando su ancestro común y genera un nuevo merge commit.
 
 </details>
 
@@ -46,79 +43,80 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m3` · Archivo/entorno terminal en `~/labs/git/m3` · Estado previo: arrancas limpio en `~/labs/git/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p lab-git-m3 && cd lab-git-m3`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `07_merge_ff.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 07_merge_ff.sh`.
 
-Simula un servidor remoto real en tu máquina usando un repositorio `--bare`, enlaza tu proyecto local a `origin` y prueba clonarlo en una carpeta nueva:
-
-```bash
-mkdir -p lab-git-m3 && cd lab-git-m3
-git init --bare servidor-remoto.git
-git init proyecto-dev && cd proyecto-dev
-printf "api_v1\n" > app.txt && git add app.txt && git commit -m "Commit inicial"
-git remote add origin ../servidor-remoto.git
-git remote -v
-git push -u origin main
-cd .. && git clone servidor-remoto.git copia-companero
-```
-
-Para generar tu llave SSH real cuando conectes a GitHub/GitLab (sin sobrescribir una existente):
+Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `07_merge_ff.sh`:
 
 ```bash
-ls -la ~/.ssh
-# Si no tienes id_ed25519:
-# ssh-keygen -t ed25519 -C "tu@correo.com"
+#!/usr/bin/env bash
+set -euo pipefail
+git switch main
+git merge feature/ofertas
+git branch -d feature/ofertas
+ls -1 ofertas.txt
 ```
 
-> **Salida esperada:** `git remote -v` lista `origin ../servidor-remoto.git` tanto para `(fetch)` como para `(push)`. El `push -u` sube la rama `main` al servidor bare, y `git clone` crea `copia-companero` con `app.txt` y el historial idéntico.
+Ejecuta en tu terminal dentro de `~/labs/git/aurora-repo`:
 
-> **Trampa común:** Subir o copiar el archivo `id_ed25519` (sin `.pub`) a un servidor, chat o repositorio; esa es tu **llave privada**. Solo se comparte el archivo terminado en `.pub`.
+```bash
+bash 07_merge_ff.sh
+```
+
+`ofertas.txt` ya forma parte de `main` y la rama temporal quedó eliminada limpiamente.
+
+> **Salida esperada:**
+> ```text
+> Fast-forward
+> Deleted branch feature/ofertas
+> ofertas.txt
+> ```
+
+> **Trampa común:** Hacer `git merge` parado en la rama equivocada: siempre cámbiate primero a la rama que **recibe** los cambios (`main`).
 
 > **Si algo falla:**
-> - **`Permission denied (publickey)` al conectar con GitHub/GitLab:** Añade tu llave al agente con `ssh-add ~/.ssh/id_ed25519` y verifica que pegaste el contenido completo de `~/.ssh/id_ed25519.pub` en tu perfil remoto, probando luego con `ssh -T git@github.com`.
-> - **`fatal: remote origin already exists`:** Cambia la URL existente en lugar de añadir otro remoto ejecutando `git remote set-url origin <nueva-url>`.
+> - **Abortar un merge a medias:** Ejecuta `git merge --abort` para volver al estado limpio anterior.
 
 > **Dudas frecuentes:**
-> - *¿Para qué sirve la bandera `-u` (`--set-upstream`) en el primer `git push -u origin main`?* Enlaza tu rama local `main` con `origin/main` para que en adelante baste escribir `git push` o `git pull` sin repetir el remoto ni la rama.
+> - *¿Qué es Squash Merge en GitHub?* Junta todos los commits pequeños de un PR en un solo commit limpio sobre `main`.
 
 #### Ejercicio verificable 1
-¿Qué archivo de tu carpeta `~/.ssh` debes copiar y registrar en GitHub o GitLab para autenticarte: la llave privada `id_ed25519` o la llave pública `id_ed25519.pub`?
+¿En qué situación realiza Git un *Fast-Forward merge* sin crear un nuevo commit de fusión?
 
-**Respuesta esperada:** id_ed25519.pub|la llave pública
+**Respuesta esperada:** Cuando la rama destino no recibió ningún commit nuevo desde que se creó la rama que estás fusionando
+
 </details>
 
-### Tema 2: Sincronizar sin sorpresas: `fetch`, `pull`, `pull --rebase` y `push` · Intermedio · 40 min
+### Tema 2: Provocar y resolver un conflicto real paso a paso sin pánico · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diferenciar **descargar sin tocar tu código** (`git fetch`) de **descargar y fusionar** (`git pull`);
-- interpretar las ramas de seguimiento remoto como `origin/main` dentro de `git status` y `git log`;
-- evitar commits vacíos de mezcla al bajar cambios usando `git pull --rebase`.
+Al terminar este tema sabrás:
+- crear un conflicto controlado en `ofertas.txt` entre `main` y `fix/precio-oferta`: Practicarlo a propósito quita el miedo para siempre
+- resolver dejando el valor correcto y sin marcas `<<<`: Verifica con `git diff --check` que no quedaron marcadores olvidados
+- completar la fusión con `git add` y `git commit`: Conflicto resuelto como profesional
 
-> **Antes de seguir:** Nunca intentes adivinar qué subieron tus compañeros ejecutando `git pull` a ciegas en medio de trabajo sensible. `git fetch` siempre es 100% seguro: actualiza tu conocimiento del remoto sin modificar ni un archivo de tu carpeta.
+> **Antes de empezar:** Un conflicto NO es un error grave: es simplemente Git diciéndote «dos personas editaron exactamente la misma línea; elige tú cuál queda (o combina ambas)».
 
-> **Problema real:** Dos desarrolladores hacen commits en paralelo sobre `main`. El segundo ejecuta `git pull` por defecto y Git crea automáticamente un molesto commit `"Merge branch 'main' of ..."` ensuciando el historial con bucles innecesarios cada tarde.
+> **Problema real:** Principiantes ven `<<<<<<< HEAD` y borran todo el repositorio para volver a clonar.
 
-> **Modelo mental:** Tu repositorio local guarda una copia congelada de cómo estaba el servidor la última vez que hablaste con él, llamada `origin/main`. **`git fetch`** solo actualiza esa foto `origin/main` para que puedas compararla (`git log main..origin/main`). **`git pull`** equivale a hacer `git fetch` seguido inmediatamente de `git merge` (o `git rebase` si usas `--rebase`).
+> **Modelo mental:** Las marcas `<<<<<<< HEAD` (tu rama actual), `=======` (separador) y `>>>>>>> otra-rama` (la rama entrante) son solo corchetes de texto normal: los editas, borras las marcas, haces `git add` y `git commit`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Rem["Servidor: origin"] -->|"git fetch (solo descarga metadatos)"| Track["Puntero local origin/main"]
-  Track -->|"git merge"| Merge["git pull (por defecto: merge commit)"]
-  Track -->|"git rebase"| Rebase["git pull --rebase (historial lineal limpio)"]
+  C["Conflicto en línea 1"] --> Edit["Elegir texto final + borrar <<< === >>>"] --> Add["git add + git commit"]
 ```
 
-1. **Observación segura (`git fetch`):** Trae todos los commits nuevos desde `origin` a tu `.git`, moviendo `origin/main`, sin tocar tu rama `main` ni tu Working Directory.
-2. **Pull clásico vs Pull con rebase:** `git pull` fusiona la rama remota creando un merge commit si divergieron; `git pull --rebase` recoloca tus commits locales encima de lo último del servidor manteniendo una línea recta.
-3. **Subida rechazada (`rejected - fetch first`):** Cuando alguien subió antes que tú, el servidor protege el historial rechazando tu `git push`; primero sincronizas con `git pull --rebase` y luego vuelves a empujar.
+1. **Crear un conflicto controlado en `ofertas.txt` entre `main` y `fix/precio-oferta`:** Practicarlo a propósito quita el miedo para siempre.
+2. **Resolver dejando el valor correcto y sin marcas `<<<`:** Verifica con `git diff --check` que no quedaron marcadores olvidados.
+3. **Completar la fusión con `git add` y `git commit`:** Conflicto resuelto como profesional.
 
 #### Glosario del tema
-- **Rama de seguimiento remoto (`origin/main`):** Referencia de solo lectura en tu `.git` que recuerda en qué commit estaba la rama remota durante tu último `fetch` o `push`.
-- **`git pull --rebase`:** Sincronización que descarga lo nuevo del remoto y aplica tus commits locales aún no publicados encima de la nueva punta.
+- **Marcadores de conflicto:** Líneas `<<<<<<<`, `=======` y `>>>>>>>` que Git inserta para señalar las dos versiones en disputa.
+- **`git merge --abort`:** Cancela una fusión en curso y devuelve tu rama al estado exacto previo al conflicto.
 
 </details>
 
@@ -127,74 +125,85 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m3` · Archivo/entorno terminal en `~/labs/git/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/git/m3` · Ejecución: `cd copia-companero`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `08_resolver_conflicto.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `ofertas.txt` · Comando para probarlo: `bash 08_resolver_conflicto.sh`.
 
-En el laboratorio de la práctica anterior, simula que `copia-companero` sube un commit al servidor y tú sincronizas desde `proyecto-dev` usando `fetch` y `pull --rebase`:
+Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `08_resolver_conflicto.sh`:
 
 ```bash
-cd copia-companero
-printf "cambio remoto\n" > remoto.txt && git add remoto.txt && git commit -m "Agrega cambio desde compañero"
-git push
-cd ../proyecto-dev
-printf "cambio local\n" > local.txt && git add local.txt && git commit -m "Agrega cambio local"
-git fetch origin
-git log --oneline --graph --all
-git pull --rebase origin main
-git push
-git log --oneline --graph --all
+#!/usr/bin/env bash
+set -euo pipefail
+git switch -c fix/precio-oferta
+echo "CAF-001 | 20% descuento VIP" > ofertas.txt
+git commit -am "fix: ajustar descuento VIP a 20%"
+git switch main
+echo "CAF-001 | 18% descuento fin de semana" > ofertas.txt
+git commit -am "feat: promo fin de semana 18%"
+git merge fix/precio-oferta || true
+echo "CAF-001 | 20% VIP / 18% fin de semana" > ofertas.txt
+git add ofertas.txt
+git commit -m "merge: combinar promo fin de semana y descuento VIP"
+git branch -d fix/precio-oferta
 ```
 
-> **Salida esperada:** Tras `git fetch origin`, `git log --all` muestra la bifurcación entre tu commit local y `origin/main`. Tras `git pull --rebase` y `git push`, ambos cambios coexisten en una sola línea recta limpia sin ningún commit de mezcla automático.
+Ejecuta en tu terminal dentro de `~/labs/git/aurora-repo`:
 
-> **Trampa común:** Configurar `pull.rebase = true` sin entender qué pasa si aparecen conflictos durante un rebase; si ocurre un conflicto en medio de `pull --rebase`, resuélvelo archivo por archivo, ejecuta `git add` y continúa con `git rebase --continue` (o aborta seguro con `git rebase --abort`).
+```bash
+bash 08_resolver_conflicto.sh
+```
+
+Provocaste un conflicto real, combinaste ambas reglas de negocio, limpiaste marcadores y cerraste la fusión.
+
+> **Salida esperada:**
+> ```text
+> [main ...] merge: combinar promo fin de semana y descuento VIP
+> ```
+
+> **Trampa común:** Hacer `git add` dejando una línea `>>>>>>>` olvidada dentro del archivo, rompiendo el compilador.
 
 > **Si algo falla:**
-> - **`! [rejected] main -> main (non-fast-forward)`:** Alguien subió commits antes que tú; ejecuta `git pull --rebase` y repite `git push`.
-> - **`cannot pull with rebase: You have unstaged changes`:** Guarda o confirma tus ediciones locales antes de sincronizar (`git stash` o `git commit`).
+> - **Revisar que no quedó ningún marcador:** Ejecuta `git diff --check` antes del `commit`.
 
 > **Dudas frecuentes:**
-> - *¿Cómo hago que `git pull --rebase` sea mi comportamiento por defecto sin teclearlo siempre?* Ejecuta `git config --global pull.rebase true`.
+> - *¿Puedo usar VS Code para resolver conflictos?* Sí, muestra botones de un clic («Aceptar actual», «Aceptar entrante», «Aceptar ambos»).
 
 #### Ejercicio verificable 2
-¿Qué comando actualiza tus referencias remotas locales (`origin/main`, etc.) para inspeccionar qué subió el equipo **sin** modificar todavía tu rama actual ni tus archivos de trabajo?
+Después de editar el archivo y borrar las marcas `<<<<<<<`, `=======` y `>>>>>>>`, ¿qué dos comandos finalizan la resolución del conflicto de un merge?
 
-**Respuesta esperada:** git fetch
+**Respuesta esperada:** git add <archivo> y git commit
+
 </details>
 
-### Tema 3: Commits atómicos con `git add -p` y Pull Requests revisables · Intermedio · 35 min
+### Tema 3: Recordar resoluciones repetidas con git rerere · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- dividir cambios mezclados dentro de un mismo archivo usando `git add -p` (*patch mode*);
-- estructurar una rama de funcionalidad para que su **Pull Request (PR)** sea fácil y rápido de revisar;
-- elegir con criterio entre **Merge commit**, **Squash and merge** y **Rebase and merge** al cerrar un PR.
+Al terminar este tema sabrás:
+- activar `git config rerere.enabled true`: Funcionalidad nativa sin plugins
+- revisar siempre el diff antes de commitear: Nunca confíes a ciegas sin mirar
+- mantener ramas cortas como mejor prevención real de conflictos: La mejor resolución es evitar conflictos largos
 
-> **Antes de seguir:** Un Pull Request de 1.500 líneas recibe respuestas superficiales tipo *"LGTM"* porque nadie logra revisarlo bien; un PR de 120 líneas con commits atómicos recibe comentarios valiosos en diez minutos.
+> **Antes de empezar:** Si resuelves el mismo conflicto repetidamente en ramas largas, Git puede recordar cómo lo resolviste la primera vez.
 
-> **Problema real:** Mientras arreglas un error de cálculo en `factura.js`, también agregas comentarios de depuración y corriges un error ortográfico 40 líneas más abajo. Si ejecutas `git add factura.js`, ambos cambios quedan pegados en el mismo commit y confunden a quien revisa tu PR.
+> **Problema real:** Un equipo resuelve manualmente el mismo conflicto 6 veces durante pruebas de integración.
 
-> **Modelo mental:** **`git add -p`** convierte a Git en un editor de selección quirúrgica. En lugar de meter el archivo entero a la caja del Staging Area, Git te enseña cada cambio bloque por bloque y te pregunta: *¿este fragmento entra (`y`), espera fuera (`n`) o lo partimos en trozos aún más pequeños (`s`)?*
+> **Modelo mental:** `rerere` (*Reuse Recorded Resolution*) es la memoria fotográfica de Git: aprende tu resolución y la reaplica automáticamente si vuelve a aparecer.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  File["Archivo con 2 cambios distintos"] -->|"git add -p"| H1{"Bloque 1: Bugfix"}
-  H1 -->|"y (sí)"| C1["Commit 1: Corrige cálculo"]
-  File -->|"git add -p"| H2{"Bloque 2: Refactor"}
-  H2 -->|"n (luego) -> 2do ciclo"| C2["Commit 2: Limpia nombres"]
+  R1["1ra vez: resuelves conflicto"] --> DB["Git guarda solución (rerere)"] --> R2["2da vez: aplica automáticamente"]
 ```
 
-1. **Preparación parcial (`git add -p`):** Te permite seleccionar bloques individuales (*hunks*) de un archivo modificado para dejar el resto en el Working Directory.
-2. **Verificación antes de sellar:** Tras usar `-p`, siempre revisa con `git diff --staged` (lo que entra) y `git diff` (lo que quedó fuera).
-3. **Integración del PR:** En el repositorio remoto decides si preservar cada commit (`Merge` o `Rebase`) o comprimir toda la rama en una sola entrega limpia (`Squash and merge`) si los commits intermedios eran ruidosos.
+1. **Activar `git config rerere.enabled true`:** Funcionalidad nativa sin plugins.
+2. **Revisar siempre el diff antes de commitear:** Nunca confíes a ciegas sin mirar.
+3. **Mantener ramas cortas como mejor prevención real de conflictos:** La mejor resolución es evitar conflictos largos.
 
 #### Glosario del tema
-- **Pull Request (PR) / Merge Request:** Solicitud formal para integrar una rama en otra (típicamente `main`), acompañada de revisión de código, pruebas automáticas y discusión.
-- **Squash merge:** Estrategia de fusión de Pull Requests que comprime todos los commits de la rama de trabajo en un único commit limpio sobre `main`.
+- **`git rerere`:** Función integrada que registra y reutiliza resoluciones de conflictos recurrentes.
+- **`conflictStyle = zdiff3`:** Configuración recomendada que además muestra el código original común (`|||||||`) para entender mejor qué cambió cada lado.
 
 </details>
 
@@ -203,57 +212,45 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m3` · Archivo/entorno `factura.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/git/m3` · Ejecución: `cd proyecto-dev`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `09_config_pro.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 09_config_pro.sh`.
 
-Edita dos zonas distantes de un mismo archivo y sepáralas en dos commits limpios usando `git add -p` (o revisando por bloques):
+Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `09_config_pro.sh`:
 
 ```bash
-cd proyecto-dev
-cat << 'EOF' > calc.txt
-linea 1: suma
-linea 2: ok
-linea 3: ok
-linea 4: ok
-linea 5: ok
-linea 6: ok
-linea 7: ok
-linea 8: ok
-linea 9: texto
-EOF
-git add calc.txt && git commit -m "Crea archivo calc inicial"
-sed -i.bak 's/suma/suma corregida/; s/texto/documentacion/' calc.txt && rm -f calc.txt.bak
-git diff
-# En sesión interactiva ejecutarías: git add -p calc.txt (y luego y / n)
-# Comprueba el modo interactivo con 'git add -p --help' o pruébalo respondiendo y / n:
-printf "s\ny\nn\n" | git add -p calc.txt
-git diff --staged
-git diff
+#!/usr/bin/env bash
+set -euo pipefail
+git config rerere.enabled true
+git config merge.conflictStyle zdiff3
+git config --list --local | grep -E "rerere|conflictStyle"
 ```
 
-> **Salida esperada:** `printf "s\ny\nn\n" | git add -p calc.txt` divide (`s`) las dos líneas alejadas, acepta (`y`) la primera (`suma corregida`) en Staging y deja (`n`) la segunda (`documentacion`) en el Working Directory. `git diff --staged` muestra únicamente la corrección de suma.
+Ejecuta en tu terminal dentro de `~/labs/git/aurora-repo`:
 
-> **Trampa común:** No probar tu código antes de confirmar cuando dejas cambios sin preparar en el Working Directory; usa `git stash --keep-index` para probar exactamente lo que está en Staging antes de hacer `git commit`.
+```bash
+bash 09_config_pro.sh
+```
+
+Activar `merge.conflictStyle zdiff3` es uno de los mejores trucos senior de Git: te muestra la versión base original en medio de cada conflicto.
+
+> **Salida esperada:**
+> ```text
+> rerere.enabled=true
+> merge.conflictstyle=zdiff3
+> ```
+
+> **Trampa común:** Confiar en una resolución automática sin ejecutar tus pruebas unitarias después.
 
 > **Si algo falla:**
-> - **Los dos cambios están en líneas consecutivas y `s` (split) no puede separarlos:** Pulsa `e` dentro de `git add -p` para editar manualmente qué líneas entran al parche.
-> - **Te equivocaste pulsando `y` en un bloque:** Sácalo de Staging con `git restore -p --staged calc.txt`.
+> - **Git antiguo no soporta `zdiff3`:** Usa `diff3` en versiones menores a Git 2.35.
 
 > **Dudas frecuentes:**
-> - *¿Qué opciones básicas debo recordar dentro de `git add -p`?* `y` (sí, incluir), `n` (no, omitir), `s` (dividir bloque si hay líneas sin cambios en medio), `q` (salir guardando lo ya aceptado) y `?` (ayuda).
+> - *¿Afecta esto a mis compañeros?* No: es una configuración personal que solo mejora cómo ves tú los conflictos.
 
 #### Ejercicio verificable 3
-Si modificaste dos cosas sin relación dentro del mismo archivo, ¿qué bandera de `git add` te permite aceptar o rechazar bloques individuales (`hunks`) de forma interactiva para crear commits atómicos?
+¿Qué información adicional muestra `merge.conflictStyle = zdiff3` al aparecer un conflicto?
 
-**Respuesta esperada:** -p|--patch|git add -p
+**Respuesta esperada:** Muestra el contenido original del ancestro común entre ambas ramas para entender qué cambió cada lado
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Completa el ciclo remoto profesional en tu laboratorio local:
-1. Crea un repositorio servidor `--bare` y enlázalo con `origin` en tu proyecto local haciendo `git push -u origin main`.
-2. Clona el servidor en una segunda carpeta, sube un cambio desde esa segunda copia y sincronízalo en la primera usando `git fetch` seguido de `git pull --rebase`.
-3. Modifica dos bloques separados en un archivo y separa ambos cambios en dos commits usando `git add -p`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Flujo completo remoto simulado con sincronización limpia y commits atómicos por bloques* en `~/labs/git/m3`. En el [Módulo 4: Rebase, stash y cherry-pick](/curso/git/4) tomarás exactamente esta base para construir **Reescribir historia limpia: rebase, cherry-pick y stash**.
+> **Hacia dónde vamos:** Ya tienes listo *Fusión de feature/ofertas en main y resolución práctica de un conflicto real en catalogo.txt* dentro de `~/labs/git/aurora-repo`. En el [Módulo 4: Rebase limpio](/curso/git/4) continuaremos sobre estos mismos archivos para avanzar a **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública**.

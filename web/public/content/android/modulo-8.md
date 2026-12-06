@@ -1,10 +1,10 @@
 # Módulo 8: Android como plataforma — Intents, broadcasts, servicios y content providers
 
-> **De dónde venimos:** En el [Módulo 7: Background work](/curso/android/7) cerraste *Tarea periódica con WorkManager que sincroniza datos con constraints de red*. Ahora abres `~/labs/android/m8` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Android como plataforma — Intents, broadcasts, servicios y content providers**.
+> **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3; cada tema crea su proyecto nuevo, así que copia en su `gradle/libs.versions.toml` las líneas que use). Tema 3 y Tema 6: `implementation(libs.play.services.location)`. Tema 5: `implementation(libs.maps.compose)` y el plugin `alias(libs.plugins.secrets)` (raíz con `apply false`). Tema 7: `implementation(libs.androidx.camera.camera2)`, `implementation(libs.androidx.camera.lifecycle)`, `implementation(libs.androidx.camera.view)`, `implementation(libs.androidx.camera.mlkit.vision)` e `implementation(libs.mlkit.barcode.scanning)`. Todas van dentro de `dependencies { }` de `app/build.gradle.kts`.
+
+> **De dónde venimos:** En el [Módulo 7: Background work](/curso/android/7) cerraste *Práctica verificable de Background work*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Android como plataforma — Intents, broadcasts, servicios y content providers**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
 
 ## Aprende construyendo
-
-> **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3; cada tema crea su proyecto nuevo, así que copia en su `gradle/libs.versions.toml` las líneas que use). Tema 3 y Tema 6: `implementation(libs.play.services.location)`. Tema 5: `implementation(libs.maps.compose)` y el plugin `alias(libs.plugins.secrets)` (raíz con `apply false`). Tema 7: `implementation(libs.androidx.camera.camera2)`, `implementation(libs.androidx.camera.lifecycle)`, `implementation(libs.androidx.camera.view)`, `implementation(libs.androidx.camera.mlkit.vision)` e `implementation(libs.mlkit.barcode.scanning)`. Todas van dentro de `dependencies { }` de `app/build.gradle.kts`.
 
 ### Tema 1: Intents implícitos y Activity Result API · Avanzado · 45 min
 
@@ -76,8 +76,7 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m8` · Archivo/entorno `AndroidManifest.xml` · Estado previo: arrancas limpio en `~/labs/android/m8` tras completar la preparación inicial del capítulo · Ejecución: `mkdir android-plataforma-tema1 && cd android-plataforma-tema1`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir android-plataforma-tema1 && cd android-plataforma-tema1
@@ -217,8 +216,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m8` · Archivo/entorno terminal en `~/labs/android/m8` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m8` · Ejecución: `mkdir android-plataforma-tema2 && cd android-plataforma-tema2`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir android-plataforma-tema2 && cd android-plataforma-tema2
@@ -369,8 +367,7 @@ Al finalizar podrás mantener un seguimiento de ubicación con la app en segundo
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m8` · Archivo/entorno `AndroidManifest.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m8` · Ejecución: `./gradlew installDebug`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Declara los permisos y el servicio en `AndroidManifest.xml`:
 
@@ -534,8 +531,7 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m8` · Archivo/entorno `AndroidManifest.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m8` · Ejecución: `mkdir android-plataforma-tema4 && cd android-plataforma-tema4`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir android-plataforma-tema4 && cd android-plataforma-tema4
@@ -677,8 +673,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m8` · Archivo/entorno `local.properties` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/android/m8` · Ejecución: `./gradlew installDebug`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.mapa
@@ -793,8 +788,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m8` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/android/m8` · Ejecución: `./gradlew installDebug`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.sensores
@@ -909,8 +903,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m8` · Archivo/entorno `Geocercas.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/android/m8` · Ejecución: `./gradlew installDebug`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.geocercas
@@ -1066,8 +1059,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m8` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/android/m8` · Ejecución: `./gradlew installDebug`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.camara
@@ -1210,8 +1202,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m8` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 8** dentro de `~/labs/android/m8` · Ejecución: `./gradlew installDebug`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```xml
 <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
@@ -1311,4 +1302,4 @@ Conecta las piezas del módulo en un flujo end-to-end verificable en emulador o 
 ./gradlew :app:lintDebug :app:testDebugUnitTest
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Detalle de entrega integrado con mapas, mensajería, eventos de batería, seguimiento en primer plano y envío de comprobantes, con README de permisos* en `~/labs/android/m8`. En el [Módulo 9: Compose profesional](/curso/android/9) tomarás exactamente esta base para construir **Compose profesional — layouts, formularios, listas y efectos**.
+> **Hacia dónde vamos:** En el [Módulo 9: Compose profesional](/curso/android/9) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Compose profesional — layouts, formularios, listas y efectos**.

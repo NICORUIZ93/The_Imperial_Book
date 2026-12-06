@@ -1,10 +1,10 @@
 # Módulo 11: Performance, SSR y zoneless
 
-> **De dónde venimos:** En el [Módulo 10: Testing](/curso/angular/10) cerraste *Suite de pruebas de componentes y servicios con cobertura razonable*. Ahora abres `~/labs/angular/m11` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Performance, SSR y zoneless**.
+Cada tema verifica su garantía con la API real correspondiente: `renderApplication` de `@angular/platform-server` para SSR real, un contraste determinista/no-determinista para hidratación, la API oficial de bloques `@defer` (estado `Error`) y `provideZonelessChangeDetection()` real para el modo sin Zone.js.
+
+> **De dónde venimos:** En el [Módulo 10: Testing](/curso/angular/10) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Performance, SSR y zoneless**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
 
 ## Aprende construyendo
-
-Cada tema verifica su garantía con la API real correspondiente: `renderApplication` de `@angular/platform-server` para SSR real, un contraste determinista/no-determinista para hidratación, la API oficial de bloques `@defer` (estado `Error`) y `provideZonelessChangeDetection()` real para el modo sin Zone.js.
 
 ### Tema 1: Server-Side Rendering · Avanzado · 40 min
 
@@ -57,8 +57,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m11` · Archivo/entorno `main.server.ts` · Estado previo: arrancas limpio en `~/labs/angular/m11` tras completar la preparación inicial del capítulo · Ejecución: `mkdir demo-ssr`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir demo-ssr
@@ -169,7 +168,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m11` · Archivo/entorno `app.config.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m11` · Ejecución: `npx ng test --watch=false`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 **Contexto.** Además del contenido no determinista, la otra causa frecuente de fallos de SSR e hidratación es código que usa APIs que solo existen en el navegador (`localStorage`, `window`) mientras se renderiza en el servidor.
 
@@ -312,8 +311,7 @@ stateDiagram-v2
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m11` · Archivo/entorno `src/app/grafico-diferido.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m11` · Ejecución: `mkdir -p src/app`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -449,7 +447,7 @@ Al finalizar podrás confirmar, con `provideZonelessChangeDetection()` real conf
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m11` · Archivo/entorno `Zone.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m11` · Ejecución: `npx tsx Zone.js`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 1. Configura un `TestBed` con `providers: [provideZonelessChangeDetection()]` y un componente standalone que muestre `{{ contador() }}` a partir de un `contador = signal(0)`.
 2. Crea el `fixture`, espera el primer pintado con `await fixture.whenStable()`, modifica el valor con `fixture.componentInstance.contador.set(5)` y vuelve a esperar con `await fixture.whenStable()` sin llamar a `detectChanges()`.
@@ -517,7 +515,7 @@ En `legado.ts`, `EstadoLegado` conserva un campo plano `estado`, pero su método
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m11` · Archivo/entorno `legado.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m11` · Ejecución: `npx tsx legado.ts`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 **1. Contexto**
 Al copiar un componente de un proyecto anterior a Angular 22, encontrarás campos planos que cambian en callbacks (un `setTimeout`, una suscripción de RxJS, una librería de mapas). La mejor corrección es convertirlos en signals; mientras tanto, hay dos salidas.
@@ -665,8 +663,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m11` · Archivo/entorno `app.routes.server.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/angular/m11` · Ejecución: `ng build`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 import { RenderMode, ServerRoute } from '@angular/ssr';
@@ -804,7 +801,7 @@ Usa Angular 22 con SSR activo (`npx -y @angular/cli@22 new academia-ssr --ssr --
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m11` · Archivo/entorno `app.config.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/angular/m11` · Ejecución: `npx tsx app.config.ts`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 1. Verifica en `src/app/app.config.ts` que `provideClientHydration()` esté registrado en `providers` (sin necesidad de añadir el deprecado `withIncrementalHydration()`).
 2. En la plantilla de la página de seguimiento, envuelve la sección secundaria pesada (por ejemplo el mapa de ruta) con `@defer (hydrate on viewport) { <app-mapa-ruta /> } @placeholder { <p>Mapa de entrega</p> }`.
@@ -826,4 +823,4 @@ En Angular 22 la hidratación incremental es el comportamiento predeterminado de
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación con SSR activado y al menos una vista usando @defer* en `~/labs/angular/m11`. En el [Módulo 12: Migraciones](/curso/angular/12) tomarás exactamente esta base para construir **Versiones, compatibilidad y migraciones de Angular**.
+> **Hacia dónde vamos:** En el [Módulo 12: Migraciones](/curso/angular/12) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Versiones, compatibilidad y migraciones de Angular**.

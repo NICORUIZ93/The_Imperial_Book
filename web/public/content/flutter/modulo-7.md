@@ -1,6 +1,6 @@
 # Módulo 7: Persistencia local y arquitectura offline-first con SQLite
 
-> **De dónde venimos:** En el [Módulo 6: Networking y Dio](/curso/flutter/6) dejaste funcionando *CatalogoRepository con Dio configurado (timeouts + CancelToken) y parseo seguro ProductoDto.fromJson*. Ahora abres `~/labs/flutter/aurora-app/m07` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Persistencia local y arquitectura offline-first con SQLite**.
+> **De dónde venimos:** En el [Módulo 6: Networking y Dio](/curso/flutter/6) dejaste listo en `~/labs/flutter/aurora-app`: *CatalogoRepository con Dio configurado (timeouts + CancelToken) y parseo seguro ProductoDto.fromJson*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Persistencia local y arquitectura offline-first con SQLite**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- elegir `shared_preferences` solo para ajustes simples (tema oscuro, idioma), nunca para tokens ni listas grandes;
-- usar `flutter_secure_storage` (Keychain iOS / Keystore Android) para tokens JWT y secretos;
-- elegir SQLite (`sqflite` o `drift`) para catálogos, búsquedas y colas offline estructuradas;
+Al terminar este tema sabrás:
+- elegir `shared_preferences` solo para ajustes simples (tema oscuro, idioma), nunca para tokens ni listas grandes
+- usar `flutter_secure_storage` (Keychain iOS / Keystore Android) para tokens JWT y secretos
+- elegir SQLite (`sqflite` o `drift`) para catálogos, búsquedas y colas offline estructuradas
 
-> **Antes de seguir:** Cada tipo de dato en móvil tiene un almacén adecuado: meter un token en `shared_preferences` es un fallo de seguridad, y meter 2,000 productos en un JSON plano vuelve lenta la app.
+> **Antes de empezar:** Cada tipo de dato en móvil tiene un almacén adecuado: meter un token en `shared_preferences` es un fallo de seguridad, y meter 2,000 productos en un JSON plano vuelve lenta la app.
 
 > **Problema real:** Una app guarda el `refresh_token` en `shared_preferences` sin cifrar y guarda 1,500 productos en una sola cadena JSON que tarda medio segundo en parsear en cada arranque.
 
@@ -45,9 +45,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m07` · Archivo `aurora_app/lib/data/preferencias_repo.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m07` con tu entorno verificado · Ejecución: `cd aurora_app && flutter pub add shared_preferences && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/preferencias_repo.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add shared_preferences && flutter analyze`.
 
-Ejecuta `flutter pub add shared_preferences` y crea `lib/data/preferencias_repo.dart`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add sqflite path
+mkdir -p aurora_app/lib/data
+```
+
+**Paso 2 — Escribe `aurora_app/lib/data/preferencias_repo.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:shared_preferences/shared_preferences.dart';
@@ -62,7 +69,7 @@ class PreferenciasRepo {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m07`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter pub add shared_preferences && flutter analyze
@@ -97,12 +104,12 @@ Encapsular `_kTemaOscuro` dentro de `PreferenciasRepo` hace imposible equivocars
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- crear tablas locales e índices en SQLite con `onCreate` y evolucionarlas sin borrar datos del usuario con `onUpgrade`;
-- usar `database.transaction(...)` + `batch` al sincronizar cientos de productos desde la API;
-- parametrizar siempre consultas con `?` (`whereArgs`) para prevenir SQL Injection local;
+Al terminar este tema sabrás:
+- crear tablas locales e índices en SQLite con `onCreate` y evolucionarlas sin borrar datos del usuario con `onUpgrade`
+- usar `database.transaction(...)` + `batch` al sincronizar cientos de productos desde la API
+- parametrizar siempre consultas con `?` (`whereArgs`) para prevenir SQL Injection local
 
-> **Antes de seguir:** SQLite viene integrado en Android e iOS sin instalar servidores. Con `sqflite` puedes leer, filtrar y ordenar el catálogo en milisegundos incluso en modo avión.
+> **Antes de empezar:** SQLite viene integrado en Android e iOS sin instalar servidores. Con `sqflite` puedes leer, filtrar y ordenar el catálogo en milisegundos incluso en modo avión.
 
 > **Problema real:** Al publicar la versión 2 de la app añades la columna `categoria`, pero olvidaste implementar `onUpgrade`: los usuarios que actualizan desde v1 sufren un crash inmediato al abrir la app.
 
@@ -131,9 +138,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m07` · Archivo `aurora_app/lib/data/aurora_local_db.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m07` · Ejecución: `cd aurora_app && flutter pub add sqflite path && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/aurora_local_db.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add sqflite path && flutter analyze`.
 
-Ejecuta `flutter pub add sqflite path` y crea `lib/data/aurora_local_db.dart`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/data
+```
+
+**Paso 2 — Escribe `aurora_app/lib/data/aurora_local_db.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:path/path.dart' as p;
@@ -172,7 +185,7 @@ class AuroraLocalDb {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m07`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter pub add sqflite path && flutter analyze
@@ -207,12 +220,12 @@ Un usuario nuevo recibe directamente las tablas de versión 2 en `onCreate`, mie
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- dibujar datos instantáneamente desde SQLite mientras refrescas en segundo plano desde `aurora-api`;
-- encolar acciones del usuario en `cola_pendientes` con un UUID (`Idempotency-Key`) cuando no hay red;
-- drenar la cola de forma ordenada e idempotente cuando vuelve la conectividad;
+Al terminar este tema sabrás:
+- dibujar datos instantáneamente desde SQLite mientras refrescas en segundo plano desde `aurora-api`
+- encolar acciones del usuario en `cola_pendientes` con un UUID (`Idempotency-Key`) cuando no hay red
+- drenar la cola de forma ordenada e idempotente cuando vuelve la conectividad
 
-> **Antes de seguir:** Una app que muestra pantalla blanca cada vez que pierde señal durante 5 segundos frustra a los repartidores y compradores; **offline-first** convierte el teléfono en una app instantánea.
+> **Antes de empezar:** Una app que muestra pantalla blanca cada vez que pierde señal durante 5 segundos frustra a los repartidores y compradores; **offline-first** convierte el teléfono en una app instantánea.
 
 > **Problema real:** Un repartidor confirma una entrega en un sótano sin señal y pierde el registro porque la app intentó un `POST` directo que falló y descartó el formulario.
 
@@ -242,9 +255,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m07` · Archivo `aurora_app/lib/data/sincronizador_offline.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m07` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/sincronizador_offline.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/data/sincronizador_offline.dart` drenando la cola de forma segura e idempotente:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/data
+```
+
+**Paso 2 — Escribe `aurora_app/lib/data/sincronizador_offline.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 class ElementoPendiente {
@@ -278,7 +297,7 @@ class SincronizadorOffline {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m07`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -307,4 +326,4 @@ Inyectar las tres funciones (`leerPendientes`, `enviarAlServidor`, `eliminarDeCo
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Almacén SQLite versionado de productos + cola de pedidos pendientes sincronizable al volver la red* en `~/labs/flutter/aurora-app/m07`. En el [Módulo 8: Temas Material 3 y accesibilidad](/curso/flutter/8) reutilizarás exactamente estos conceptos para construir **Diseño Material 3, temas claro/oscuro y accesibilidad real**.
+> **Hacia dónde vamos:** Ya tienes listo *Almacén SQLite versionado de productos + cola de pedidos pendientes sincronizable al volver la red* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 8: Temas Material 3 y accesibilidad](/curso/flutter/8) continuaremos sobre estos mismos archivos para avanzar a **Diseño Material 3, temas claro/oscuro y accesibilidad real**.

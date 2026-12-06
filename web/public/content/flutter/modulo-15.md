@@ -1,6 +1,6 @@
 # Módulo 15: Rendimiento nativo: Isolates para cómputo pesado sin trabar UI y Dart FFI
 
-> **De dónde venimos:** En el [Módulo 14: i18n y análisis estático](/curso/flutter/14) dejaste funcionando *Archivos app_es.arb y app_en.arb con plurales/fechas locales y analysis_options.yaml estricto en cero avisos*. Ahora abres `~/labs/flutter/aurora-app/m15` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Rendimiento nativo: Isolates para cómputo pesado sin trabar UI y Dart FFI**.
+> **De dónde venimos:** En el [Módulo 14: i18n y análisis estático](/curso/flutter/14) dejaste listo en `~/labs/flutter/aurora-app`: *Archivos app_es.arb y app_en.arb con plurales/fechas locales y analysis_options.yaml estricto en cero avisos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Rendimiento nativo: Isolates para cómputo pesado sin trabar UI y Dart FFI**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender que `async/await` NO crea hilos nuevos y que el cómputo pesado bloquea el isolate de UI;
-- mover el parseo de un catálogo JSON de 20 000 productos a un isolate secundario con `Isolate.run`;
-- verificar con un benchmark simple que el isolate principal sigue libre;
+Al terminar este tema sabrás:
+- entender que `async/await` NO crea hilos nuevos y que el cómputo pesado bloquea el isolate de UI
+- mover el parseo de un catálogo JSON de 20 000 productos a un isolate secundario con `Isolate.run`
+- verificar con un benchmark simple que el isolate principal sigue libre
 
-> **Antes de seguir:** Un error muy común en Dart es creer que poner `async` delante de una función hace que corra en paralelo. `async/await` solo espera E/S (red/disco); cualquier bucle pesado de CPU bloquea los frames de Flutter.
+> **Antes de empezar:** Un error muy común en Dart es creer que poner `async` delante de una función hace que corra en paralelo. `async/await` solo espera E/S (red/disco); cualquier bucle pesado de CPU bloquea los frames de Flutter.
 
 > **Problema real:** Al sincronizar el catálogo completo (5 MB de JSON) en Tienda Aurora, la animación de carga se congela durante 800 ms porque `jsonDecode` corre en el isolate principal.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m15` · Archivo `lib/core/parser_catalogo_isolate.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m15` con tu entorno verificado · Ejecución: `dart run lib/core/parser_catalogo_isolate.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/core/parser_catalogo_isolate.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `dart run lib/core/parser_catalogo_isolate.dart`.
 
-Crea `lib/core/parser_catalogo_isolate.dart` en `~/labs/flutter/aurora-app/m15` parseando un JSON grande fuera del isolate de UI:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/core
+```
+
+**Paso 2 — Escribe `lib/core/parser_catalogo_isolate.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'dart:convert';
@@ -80,7 +86,7 @@ Future<void> main() async {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m15`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 dart run lib/core/parser_catalogo_isolate.dart
@@ -114,12 +120,12 @@ La función `parsearCatalogoEnSegundoPlano` no captura variables externas no env
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender cuándo conviene un isolate persistente frente a `Isolate.run`;
-- establecer un canal bidireccional con `ReceivePort` y `SendPort`;
-- cerrar el worker ordenadamente (`kill` y `close`) al dejar de necesitarlo;
+Al terminar este tema sabrás:
+- entender cuándo conviene un isolate persistente frente a `Isolate.run`
+- establecer un canal bidireccional con `ReceivePort` y `SendPort`
+- cerrar el worker ordenadamente (`kill` y `close`) al dejar de necesitarlo
 
-> **Antes de seguir:** `Isolate.run` es ideal para una operación grande ocasional. Pero si tu app aplica filtros en vivo sobre 50 000 productos cada vez que el usuario teclea, crear un isolate nuevo en cada tecla añade latencia innecesaria.
+> **Antes de empezar:** `Isolate.run` es ideal para una operación grande ocasional. Pero si tu app aplica filtros en vivo sobre 50 000 productos cada vez que el usuario teclea, crear un isolate nuevo en cada tecla añade latencia innecesaria.
 
 > **Problema real:** Un buscador local de inventario crea 15 isolates en 2 segundos mientras el usuario escribe, disparando el uso de RAM.
 
@@ -148,9 +154,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m15` · Archivo `lib/core/worker_busqueda.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m15` · Ejecución: `dart run lib/core/worker_busqueda.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/core/worker_busqueda.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `dart run lib/core/worker_busqueda.dart`.
 
-Crea `lib/core/worker_busqueda.dart` mostrando un worker persistente mínimo que procesa consultas en segundo plano:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/core
+```
+
+**Paso 2 — Escribe `lib/core/worker_busqueda.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'dart:async';
@@ -182,7 +194,7 @@ Future<void> main() async {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m15`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 dart run lib/core/worker_busqueda.dart
@@ -216,12 +228,12 @@ El patrón de record `(String consulta, SendPort responderA)` (Dart 3) permite e
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender qué resuelve `dart:ffi` frente a `MethodChannel` (llamadas síncronas sin serialización a librerías C/C++/Rust);
-- mapear tipos nativos (`Int32`, `Pointer<Utf8>`) y liberar memoria nativa con `calloc.free`;
-- conocer `ffigen` para generar bindings seguros desde cabeceras `.h`;
+Al terminar este tema sabrás:
+- entender qué resuelve `dart:ffi` frente a `MethodChannel` (llamadas síncronas sin serialización a librerías C/C++/Rust)
+- mapear tipos nativos (`Int32`, `Pointer<Utf8>`) y liberar memoria nativa con `calloc.free`
+- conocer `ffigen` para generar bindings seguros desde cabeceras `.h`
 
-> **Antes de seguir:** `MethodChannel` serializa mensajes de forma asíncrona hacia Kotlin/Swift. Cuando necesitas máximo rendimiento con librerías en C, C++ o Rust (SQLite, criptografía, procesamiento de audio/imagen), Dart ofrece **FFI** (*Foreign Function Interface*).
+> **Antes de empezar:** `MethodChannel` serializa mensajes de forma asíncrona hacia Kotlin/Swift. Cuando necesitas máximo rendimiento con librerías en C, C++ o Rust (SQLite, criptografía, procesamiento de audio/imagen), Dart ofrece **FFI** (*Foreign Function Interface*).
 
 > **Problema real:** Un cálculo criptográfico o motor de compresión en C llamado 10 000 veces por segundo por `MethodChannel` desperdicia todo el tiempo serializando mensajes.
 
@@ -250,9 +262,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m15` · Archivo `lib/nativo/ffi_contrato.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m15` · Ejecución: `dart analyze lib/nativo/ffi_contrato.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/nativo/ffi_contrato.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `dart analyze lib/nativo/ffi_contrato.dart`.
 
-Ejemplo limpio de declaración de firmas FFI en `lib/nativo/ffi_contrato.dart` (sin necesidad de compilar C aún para verificar tipos con `dart analyze`):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/nativo
+```
+
+**Paso 2 — Escribe `lib/nativo/ffi_contrato.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'dart:ffi' as ffi;
@@ -270,7 +288,7 @@ class MotorCalculoFfi {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m15`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 dart analyze lib/nativo/ffi_contrato.dart
@@ -298,4 +316,4 @@ dart analyze lib/nativo/ffi_contrato.dart
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Parser JSON masivo en segundo plano con Isolate.run y ejemplo tipado de enlace nativo con dart:ffi* en `~/labs/flutter/aurora-app/m15`. En el [Módulo 16: Compras y suscripciones](/curso/flutter/16) reutilizarás exactamente estos conceptos para construir **Compras dentro de la app (in_app_purchase), suscripciones y verificación en servidor**.
+> **Hacia dónde vamos:** Ya tienes listo *Parser JSON masivo en segundo plano con Isolate.run y ejemplo tipado de enlace nativo con dart:ffi* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 16: Compras y suscripciones](/curso/flutter/16) continuaremos sobre estos mismos archivos para avanzar a **Compras dentro de la app (in_app_purchase), suscripciones y verificación en servidor**.

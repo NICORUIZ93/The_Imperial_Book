@@ -1,12 +1,10 @@
 # Módulo 2: Signals — el nuevo modelo de reactividad
 
-
-> **De dónde venimos:** En el [Módulo 1: Componentes](/curso/angular/1) cerraste *Componente reutilizable (tarjeta/lista) parametrizado con inputs y outputs*. Ahora abres `~/labs/angular/m2` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Signals — el nuevo modelo de reactividad**.
-
-## Aprende construyendo
-
 Cada tema verifica su garantía con espías reales contando invocaciones: memoización real de `computed()`, detección real de mutación in-place vs referencia nueva, los puentes oficiales `toSignal`/`toObservable`, y la precisión real del grafo de dependencias que hace viable eliminar Zone.js.
 
+> **De dónde venimos:** En el [Módulo 1: Componentes](/curso/angular/1) cerraste *Práctica verificable de Componentes*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Signals — el nuevo modelo de reactividad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
+
+## Aprende construyendo
 
 ### Tema 1: signal(), computed() y effect() · Básico · 35 min
 
@@ -62,8 +60,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `src/app/estado-pedido.ts` · Estado previo: arrancas limpio en `~/labs/angular/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir demo-signals`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 const contador = signal(0);
@@ -182,7 +179,7 @@ Un signal detecta cambio por referencia, no por contenido: si llamas a un métod
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `src/app/lista-paquetes.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m2` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── tareas().push(x) ────────┐   MISMA referencia de array
@@ -328,8 +325,7 @@ Usa un signal para estado síncrono simple que se lee directamente; usa un Obser
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `src/app/estado-conexion.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m2` · Ejecución: `mkdir -p src/app`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 // Signal: estado síncrono simple, leído directamente
@@ -450,7 +446,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `Zone.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m2` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Con Zone.js (historico) ─────────┐  cualquier evento/timer/peticion
@@ -585,8 +581,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno terminal en `~/labs/angular/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m2` · Ejecución: `ng new ejemplo`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -687,8 +682,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `src/app/conductor-panel.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/angular/m2` · Ejecución: `ng new ejemplo`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -753,4 +747,4 @@ Cancela automáticamente la petición anterior en curso de `'c-1'` antes de inic
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Componente con estado derivado completamente con signals, computed, linkedSignal y resource(), sin RxJS* en `~/labs/angular/m2`. En el [Módulo 3: DI](/curso/angular/3) tomarás exactamente esta base para construir **Servicios e inyección de dependencias**.
+> **Hacia dónde vamos:** En el [Módulo 3: DI](/curso/angular/3) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Servicios e inyección de dependencias**.

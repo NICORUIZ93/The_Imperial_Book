@@ -1,6 +1,6 @@
 # Módulo 12: Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas
 
-> **De dónde venimos:** En el [Módulo 11: Gradle y Maven](/curso/java/11) dejaste funcionando *Proyecto Gradle Kotlin DSL reproducible con Wrapper, estructura src/main y src/test y tarea de compilación verificada*. Ahora abres `~/labs/java/aurora-java/m12` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas**.
+> **De dónde venimos:** En el [Módulo 11: Gradle y Maven](/curso/java/11) dejaste listo en `~/labs/java/tienda-aurora`: *Proyecto Gradle Kotlin DSL reproducible con Wrapper, estructura src/main y src/test y tarea de compilación verificada*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- estructurar pruebas legibles con el patrón AAA (*Arrange-Act-Assert*);
-- verificar resultados y excepciones esperadas con `assertEquals` y `assertThrows`;
-- aislar estado entre pruebas usando `@BeforeEach` en lugar de campos `static` compartidos;
+Al terminar este tema sabrás:
+- estructurar pruebas legibles con el patrón AAA (*Arrange-Act-Assert*)
+- verificar resultados y excepciones esperadas con `assertEquals` y `assertThrows`
+- aislar estado entre pruebas usando `@BeforeEach` en lugar de campos `static` compartidos
 
-> **Antes de seguir:** En el Módulo 11 añadiste `junit-jupiter` y `useJUnitPlatform()` a `build.gradle.kts`. Ahora cada clase de `src/main/java` tendrá su prueba homóloga en `src/test/java`.
+> **Antes de empezar:** En el Módulo 11 añadiste `junit-jupiter` y `useJUnitPlatform()` a `build.gradle.kts`. Ahora cada clase de `src/main/java` tendrá su prueba homóloga en `src/test/java`.
 
 > **Problema real:** Un cambio pequeño en la fórmula de descuentos rompe pedidos con cupón 100 % y nadie se entera hasta que un cliente se queja en producción.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m12` · Archivo `src/test/java/com/aurora/CotizadorTest.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m12` con tu entorno verificado · Ejecución: `gradle test --info`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/test/java/com/aurora/CotizadorTest.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle test --info`.
 
-Crea `src/test/java/com/aurora/CotizadorTest.java` dentro de `~/labs/java/aurora-java/m12` (usando el `build.gradle.kts` del Módulo 11):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/test/java/com/aurora
+```
+
+**Paso 2 — Escribe `src/test/java/com/aurora/CotizadorTest.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora;
@@ -74,7 +80,7 @@ class CotizadorTest {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m12`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle test --info
@@ -109,12 +115,12 @@ El primer test confirma el camino feliz (`10000 - 15% = 8500`); el segundo confi
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- inyectar dependencias por constructor para poder sustituirlas en pruebas;
-- simular respuestas de pasarelas o repositorios con `Mockito.mock` y `when(...).thenReturn(...)`;
-- verificar interacciones críticas con `verify(...)` sin acoplarse a detalles privados;
+Al terminar este tema sabrás:
+- inyectar dependencias por constructor para poder sustituirlas en pruebas
+- simular respuestas de pasarelas o repositorios con `Mockito.mock` y `when(...).thenReturn(...)`
+- verificar interacciones críticas con `verify(...)` sin acoplarse a detalles privados
 
-> **Antes de seguir:** Si tu servicio llama a una pasarela real de tarjetas en cada prueba unitaria, el test será lento, caro y fallará sin internet.
+> **Antes de empezar:** Si tu servicio llama a una pasarela real de tarjetas en cada prueba unitaria, el test será lento, caro y fallará sin internet.
 
 > **Problema real:** Un servicio hace `new PasarelaStripe()` dentro del método; es imposible probar qué ocurre cuando la pasarela rechaza un pago sin hacer cobros reales.
 
@@ -143,9 +149,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m12` · Archivo `src/test/java/com/aurora/PedidoServiceTest.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m12` · Ejecución: `gradle test --tests com.aurora.PedidoServiceTest`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/test/java/com/aurora/PedidoServiceTest.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle test --tests com.aurora.PedidoServiceTest`.
 
-Añade `testImplementation("org.mockito:mockito-core:5.14.2")` en `build.gradle.kts` y crea `src/test/java/com/aurora/PedidoServiceTest.java`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/test/java/com/aurora
+```
+
+**Paso 2 — Escribe `src/test/java/com/aurora/PedidoServiceTest.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora;
@@ -177,7 +189,7 @@ class PedidoServiceTest {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m12`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle test --tests com.aurora.PedidoServiceTest
@@ -211,12 +223,12 @@ Sin tocar red ni bases de datos, comprobamos que `PedidoService` devuelve `"PAGA
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- eliminar tests duplicados usando `@ParameterizedTest` con `@CsvSource` y `@ValueSource`;
-- cubrir fronteras críticas (`0`, `1`, límite máximo, entradas vacías) en una sola tabla clara;
-- interpretar fallos por fila en el reporte de JUnit;
+Al terminar este tema sabrás:
+- eliminar tests duplicados usando `@ParameterizedTest` con `@CsvSource` y `@ValueSource`
+- cubrir fronteras críticas (`0`, `1`, límite máximo, entradas vacías) en una sola tabla clara
+- interpretar fallos por fila en el reporte de JUnit
 
-> **Antes de seguir:** Muchos bugs se esconden en los bordes (0 unidades, monto mínimo exacto, porcentaje 100 %). Repetir 8 métodos `@Test` casi idénticos vuelve tedioso mantener las pruebas.
+> **Antes de empezar:** Muchos bugs se esconden en los bordes (0 unidades, monto mínimo exacto, porcentaje 100 %). Repetir 8 métodos `@Test` casi idénticos vuelve tedioso mantener las pruebas.
 
 > **Problema real:** Solo probaste un descuento del 15 % y nunca probaste `0 %` ni `100 %`; un redondeo mal hecho rompe pedidos gratuitos.
 
@@ -245,9 +257,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m12` · Archivo `src/test/java/com/aurora/TramosParametrizadosTest.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m12` · Ejecución: `gradle test --tests com.aurora.TramosParametrizadosTest`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/test/java/com/aurora/TramosParametrizadosTest.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle test --tests com.aurora.TramosParametrizadosTest`.
 
-Crea `src/test/java/com/aurora/TramosParametrizadosTest.java` probando 4 tramos de descuento en un solo método:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/test/java/com/aurora
+```
+
+**Paso 2 — Escribe `src/test/java/com/aurora/TramosParametrizadosTest.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora;
@@ -271,7 +289,7 @@ class TramosParametrizadosTest {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m12`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle test --tests com.aurora.TramosParametrizadosTest
@@ -302,4 +320,4 @@ JUnit 5 convierte automáticamente cada columna del CSV a `long`, `int` y `long`
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Batería de pruebas JUnit 5 + Mockito + @ParameterizedTest sobre el servicio de pedidos de aurora-java* en `~/labs/java/aurora-java/m12`. En el [Módulo 13: JDBC, DAO y transacciones](/curso/java/13) reutilizarás exactamente estos conceptos para construir **Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones**.
+> **Hacia dónde vamos:** Ya tienes listo *Batería de pruebas JUnit 5 + Mockito + @ParameterizedTest sobre el servicio de pedidos de aurora-java* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 13: JDBC, DAO y transacciones](/curso/java/13) continuaremos sobre estos mismos archivos para avanzar a **Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones**.

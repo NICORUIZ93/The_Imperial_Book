@@ -1,14 +1,12 @@
 # Módulo 15 (opcional): Angular Native — componentes Angular como vistas nativas reales
 
-
-> **De dónde venimos:** En el [Módulo 14: Pruebas, E2E y TransferState](/curso/angular/14) cerraste *Aplicación Angular con pruebas de signals y E2E, animación accesible y datos transferidos del servidor sin doble petición*. Ahora abres `~/labs/angular/m15` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Opcional: Angular Native, componentes Angular como vistas nativas reales**.
-
-## Aprende construyendo
-
 **Módulo opcional.** No forma parte de la ruta principal del curso: la ruta termina en el Módulo 15. Hazlo solo si te interesa evaluar esta tecnología; depende de un proyecto alpha que puede cambiar sin aviso.
 
 Este módulo explora un proyecto experimental del ecosistema (no oficial de Google ni del equipo de Angular) que renderiza componentes Angular directamente como vistas nativas de iOS/Android sobre el renderer Fabric de React Native, sin que React participe en el render. Cada tema usa el código y los requisitos reales del proyecto (alpha, versión `0.x`), sin inflar su madurez ni ocultar sus límites: el objetivo es que evalúes la tecnología con el mismo criterio técnico con el que evaluarías cualquier dependencia nueva para un proyecto real.
 
+> **De dónde venimos:** En el [Módulo 14: Pruebas, E2E y TransferState](/curso/angular/14) cerraste *Práctica verificable de Pruebas, E2E y TransferState*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Opcional: Angular Native, componentes Angular como vistas nativas reales**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
+
+## Aprende construyendo
 
 ### Tema 1: Qué renderiza Angular Native y por qué no es un WebView · Avanzado · 45 min
 
@@ -58,8 +56,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m15` · Archivo/entorno `src/app/app.ts` · Estado previo: arrancas limpio en `~/labs/angular/m15` tras completar la preparación inicial del capítulo · Ejecución: `npx create-expo-app@latest rutaflow-conductor --template @ng-native/template`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npx create-expo-app@latest rutaflow-conductor --template @ng-native/template
@@ -159,8 +156,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m15` · Archivo/entorno `src/app/lista-entregas.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m15` · Ejecución: `ng new ejemplo`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -261,8 +257,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m15` · Archivo/entorno `src/app/app.routes.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m15` · Ejecución: `ng new ejemplo`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -388,8 +383,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m15` · Archivo/entorno `detalle-entrega.test.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m15` · Ejecución: `ng new ejemplo`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -429,4 +423,4 @@ En `detalle-entrega.test.ts`, ¿qué función completa ambos huecos `____` de `@
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App móvil "RutaFlow Conductor" con lista y detalle de entregas, ubicación inyectada como servicio, y una decisión de adopción documentada con criterios explícitos* en `~/labs/angular/m15`. En el [Módulo 16: Proyecto final](/curso/angular/16) tomarás exactamente esta base para construir **Proyecto integrador — aplicación standalone completa**.
+> **Hacia dónde vamos:** En el [Módulo 16: Proyecto final](/curso/angular/16) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador — aplicación standalone completa**.

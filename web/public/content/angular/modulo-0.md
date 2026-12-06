@@ -1,10 +1,14 @@
 # Módulo 0: Fundamentos y Angular CLI
 
-> Aprende desde cero absoluto qué genera Angular CLI hoy, cómo se conectan los componentes `standalone` sin `NgModules`, cómo enlazar datos en plantillas con seguridad y por qué el compilador AOT detecta fallos antes de abrir el navegador.
+> **En palabras sencillas (desde cero absoluto):** Angular es un framework completo de Google para construir aplicaciones web grandes y ordenadas con TypeScript. Si nunca lo has tocado, imagina que en lugar de comprar madera, clavos y herramientas por separado, Angular CLI te entrega una **caja de herramientas completa ya ensamblada** donde cada pieza de pantalla es un componente **standalone** autosuficiente.
 
-> **Antes de seguir:** Solo necesitas tener instalado **Node.js LTS** (`node --version`) y un editor de código. Con `npx @angular/cli new mi-app` creas tu primer proyecto Angular directamente desde la terminal sin haber usado ningún framework previo.
+## Antes de comenzar (sin requisitos ocultos)
 
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Centro de control logístico**. Crea tu espacio de trabajo con `mkdir -p ~/labs/angular/m0 && cd ~/labs/angular/m0` (herramientas base: Angular CLI); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+- Instala **Node.js LTS** (`node -v`), **npm** y **Visual Studio Code**.
+- Conviene tener nociones básicas de HTML, CSS y TypeScript (o JavaScript moderno).
+- En la Capa 2 del Tema 1 crearemos juntos tu proyecto Angular moderno dentro de `~/labs/angular/aurora-angular` usando `npx -p @angular/cli@21 ng new`.
+
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** dentro de una única carpeta viva: `~/labs/angular/aurora-angular`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -63,16 +67,16 @@ Necesitas confirmar qué versión de Node.js y Angular CLI tienes instalada y re
 
 ```bash
 node -v
-npx -p @angular/cli@21 ng new demo-cero --standalone --style=scss --routing --skip-git --defaults --skip-install
+npx -p @angular/cli@21 ng new aurora-angular --standalone --style=scss --routing --skip-git --defaults --skip-install
 ```
 
 ```text
 v24.18.0
-CREATE demo-cero/package.json
-CREATE demo-cero/angular.json
-CREATE demo-cero/src/main.ts
-CREATE demo-cero/src/app/app.config.ts
-CREATE demo-cero/src/app/app.ts
+CREATE aurora-angular/package.json
+CREATE aurora-angular/angular.json
+CREATE aurora-angular/src/main.ts
+CREATE aurora-angular/src/app/app.config.ts
+CREATE aurora-angular/src/app/app.ts
 ```
 
 #### Checkpoint 1.1
@@ -85,8 +89,18 @@ Respuesta: En `src/app/app.config.ts`, dentro del arreglo `providers` de `appCon
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m0` · Archivo/entorno `app.module.ts` · Estado previo: arrancas limpio en `~/labs/angular/m0` tras completar la preparación inicial del capítulo · Ejecución: `node -v`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
+#### Paso 0 — Crea tu proyecto Angular moderno en tu carpeta viva (solo la primera vez)
+
+```bash
+node -v && npm -v
+mkdir -p ~/labs/angular && cd ~/labs/angular
+npx -p @angular/cli@21 ng new aurora-angular --standalone --style=scss --routing --skip-git --defaults
+cd aurora-angular
+```
+
+> **Verificación:** Ya cuentas con `src/main.ts`, `src/app/app.config.ts` y `src/app/app.ts` dentro de `~/labs/angular/aurora-angular` (sin `app.module.ts` heredado).
 
 #### Paso 1 · Verifica tu entorno
 Ejecuta `node -v` y `npm -v` en tu terminal para confirmar Node.js LTS (20+ o 24 LTS) y npm disponibles.
@@ -187,8 +201,7 @@ Respuesta: Porque la interpolación siempre produce un `string`; en HTML, la pre
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m0` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m0` · Ejecución: `abre el archivo en tu navegador o ejecuta npx serve .`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Enlaza propiedad, texto y evento en una plantilla
 Prueba esta plantilla mínima en un componente standalone:
@@ -288,8 +301,7 @@ Respuesta: TypeScript falla en la asignación `const exhaustivo: never = estado;
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m0` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m0` · Ejecución: `npx tsx src/app/app.ts`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea un modelo derivado con Utility Types
 ```ts
@@ -366,8 +378,7 @@ Respuesta: El navegador descarga código ya compilado y optimizado sin incluir e
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m0` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m0` · Ejecución: `npx tsx src/app/app.ts`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Comprueba el bundle AOT generado
 Ejecuta `npm run build` en la carpeta `web/` del proyecto y observa los chunks iniciales y perezosos (`lazy chunks`) generados en `dist/`.
@@ -400,4 +411,4 @@ En equipos profesionales, la combinación de proyectos `standalone`, `strictTemp
 
 Al terminar este módulo debes poder crear un componente standalone desde cero, diferenciar `{{ }}` de `[propiedad]`, proteger entradas externas con `unknown` y verificar el bundle compilado con AOT sin errores.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto Angular nuevo con un componente propio renderizando datos dinámicos* en `~/labs/angular/m0`. En el [Módulo 1: Componentes](/curso/angular/1) tomarás exactamente esta base para construir **Componentes, plantillas y data binding**.
+> **Hacia dónde vamos:** En el [Módulo 1: Componentes](/curso/angular/1) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Componentes, plantillas y data binding**.

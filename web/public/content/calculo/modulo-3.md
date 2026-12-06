@@ -1,48 +1,40 @@
-# Módulo 3: Regla de la cadena, diferenciación implícita y aproximación lineal
+# Módulo 3: La Derivada: velocidad instantánea, pendiente tangente y reglas básicas
 
-> **Tu punto de partida real:** Ya derivas funciones básicas, productos y cocientes. En el mundo real casi ninguna función viene aislada: vienen anidadas unas dentro de otras como muñecas rusas (`sin(3x^2 + 1)` o capas de una red neuronal). Aquí dominas la **regla de la cadena**, resuelves relaciones acopladas mediante **derivación implícita** y construyes aproximaciones con **polinomios de Taylor**.
-
-> **De dónde venimos:** En el [Módulo 2: Derivadas y reglas](/curso/calculo/2) cerraste *Script verificador de cociente incremental, reglas básicas y derivadas elementales*. Ahora abres `~/labs/calculo/m3` dentro del proyecto **Laboratorio interactivo de cálculo y optimización** para dar el siguiente paso lógico: **Regla de la cadena, diferenciación implícita y aproximación lineal**.
+> **De dónde venimos:** En el [Módulo 2: Límites y Continuidad](/curso/calculo/2) dejaste listo en `~/labs/calculo/aurora-calc`: *Evaluador numérico de límites bilaterales e indeterminaciones en src/07_limites.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/calculo/aurora-calc`** de **Cálculo Aplicado (aurora-calc)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **La Derivada: velocidad instantánea, pendiente tangente y reglas básicas**.
 
 ## Aprende construyendo
 
-### Tema 1: Regla de la cadena paso a paso para funciones compuestas (base de `backpropagation`) · Intermedio · 35 min
+### Tema 1: Qué es la derivada $f'(x)$: el velocímetro instantáneo y la recta tangente · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- descomponer cualquier función anidada \(f(g(x))\) en capa externa y capa interna;
-- aplicar la **regla de la cadena** \((f(g(x)))' = f'(g(x)) \cdot g'(x)\) en dos o más eslabones;
-- conectar esta regla directamente con el **grafo computacional y `backpropagation`** en IA.
+Al terminar este tema sabrás:
+- interpretar el signo de $f'(x)$: positivo = crece, negativo = decrece, cero = punto plano (candidato a máximo/mínimo): Lectura visual instantánea
+- aproximar derivadas con diferencia centrada $\frac{f(x+h) - f(x-h)}{2h}$ (mucho más precisa que la adelantada): Estándar de cálculo numérico
+- comparar derivada numérica vs exacta de $x^3$ y $\sin(x)$ en `src/09_derivada.mjs`: Comprobarás 10 decimales de acuerdo
 
-> **Antes de seguir:** Si dominas la regla de la cadena, entiendes matemáticamente el 90 % del funcionamiento interno de PyTorch, TensorFlow o JAX al entrenar modelos.
+> **Antes de empezar:** En el Módulo 0 acercamos dos puntos de $f(t) = t^2$ hasta que la tasa promedio se pegó a `4`. Esa tasa instantánea es exactamente la **derivada**.
 
-> **Problema real:** Necesitas derivar \(y = (3x^2 + 1)^5\) o calcular cómo afecta cambiar un peso inicial \(w\) de una red neuronal a la pérdida final \(L = (w \cdot x - y_{\text{real}})^2\). Expandir una potencia 50 a mano es inviable, pero encadenar derivadas locales es inmediato.
+> **Problema real:** Derivar mecánicamente fórmulas sin saber qué significa el número que obtuviste.
 
-> **Modelo mental:** Imagina tres engranajes conectados: si el engranaje \(x\) gira y mueve al engranaje \(u = g(x)\) al triple de velocidad (\(\frac{du}{dx} = 3\)), y \(u\) mueve a la salida \(y = f(u)\) al doble de velocidad (\(\frac{dy}{du} = 2\)), entonces la salida \(y\) gira respecto a \(x\) al producto de ambas velocidades: \(2 \cdot 3 = 6\):
-
-\[
-\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx} = f'(g(x)) \cdot g'(x)
-\]
+> **Modelo mental:** La derivada $f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$ tiene dos lecturas idénticas: **1) Física:** la velocidad instantánea de cambio en ese instante; **2) Geométrica:** la pendiente de la recta tangente que roza la curva en `x`. Si $f'(x) > 0$, la función sube; si $f'(x) < 0$, baja; si $f'(x) = 0$, está plana.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  X["Entrada x"] -->|"g(x) -> u (derivada local g'(x))"| U["Intermedio u"]
-  U -->|"f(u) -> y (derivada local f'(u))"| Y["Salida y"]
-  Y -.->|"Backprop multiplica derivadas hacia atrás: f'(u) * g'(x)"| X
+  F["Función f(x) (posición)"] -->|"Derivar f'(x)"| V["Velocidad / Pendiente tangente"] -->|"Derivar f''(x)"| A["Aceleración / Concavidad"]
 ```
 
-1. **Derivada externa evaluada en la interna:** Deriva primero la envoltura exterior dejando el interior **intacto**, y luego multiplica por la derivada del interior.
-2. **Múltiples capas:** Para tres funciones anidadas \(f(g(h(x)))\), multiplicas en cadena \(f'(g(h(x))) \cdot g'(h(x)) \cdot h'(x)\) desde afuera hacia adentro.
-3. **Motor de *Autograd*:** Cada operación elemental (suma, producto, exponencial) solo necesita saber su derivada local respecto a sus entradas inmediatas y multiplicarla por el gradiente que viene de arriba.
+1. **Interpretar el signo de $f'(x)$: positivo = crece, negativo = decrece, cero = punto plano (candidato a máximo/mínimo):** Lectura visual instantánea.
+2. **Aproximar derivadas con diferencia centrada $\frac{f(x+h) - f(x-h)}{2h}$ (mucho más precisa que la adelantada):** Estándar de cálculo numérico.
+3. **Comparar derivada numérica vs exacta de $x^3$ y $\sin(x)$ en `src/09_derivada.mjs`:** Comprobarás 10 decimales de acuerdo.
 
 #### Glosario del tema
-- **Regla de la cadena:** Fórmula para derivar funciones compuestas multiplicando la derivada de la función exterior (evaluada en la interior) por la derivada de la función interior.
-- **Backpropagation:** Aplicación algorítmica sistemática de la regla de la cadena hacia atrás sobre un grafo de cómputo para obtener derivadas respecto a miles de parámetros.
+- **Derivada $f'(x)$:** Tasa de cambio instantánea de $f$ respecto a $x$, igual a la pendiente de la recta tangente en ese punto.
+- **Segunda derivada $f''(x)$:** Derivada de la derivada: mide la aceleración o curvatura (concavidad) de la gráfica.
 
 </details>
 
@@ -51,79 +43,76 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m3` · Archivo/entorno terminal en `~/labs/calculo/m3` · Estado previo: arrancas limpio en `~/labs/calculo/m3` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/09_derivada.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/08_biseccion.mjs` · Comando para probarlo: `node src/09_derivada.mjs`.
 
-Implementa un mini grafo de regla de la cadena en Python para \(L(w) = (\sin(w^2 + 1))^2\), compara paso a paso las derivadas locales frente a `sp.diff` y verifica en `w = 1.0`:
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/09_derivada.mjs`:
 
-```bash
-python3 - << 'EOF'
-import sympy as sp
-
-w = sp.Symbol('w')
-u = w**2 + 1
-v = sp.sin(u)
-L = v**2
-
-# Regla de la cadena manual paso a paso: dL/dw = (dL/dv) * (dv/du) * (du/dw)
-dL_dv = 2 * v
-dv_du = sp.cos(u)
-du_dw = 2 * w
-cadena_manual = dL_dv * dv_du * du_dw
-
-print("Regla de cadena manual:", cadena_manual)
-print("¿Coincide con sp.diff(L, w)?:", sp.simplify(cadena_manual - sp.diff(L, w)) == 0)
-print("Valor numérico en w=1.0:", float(cadena_manual.subs(w, 1.0)))
-EOF
+```js
+export const derivarNum = (f, x, h = 1e-5) => (f(x + h) - f(x - h)) / (2 * h);
+const f1 = (x) => x ** 3; // exacta: 3x^2
+console.log('d/dx(x^3) en x=2 -> num:', derivarNum(f1, 2).toFixed(6), '| exacta:', 3 * 2 * 2);
+console.log('d/dx(sin x) en x=0 -> num:', derivarNum(Math.sin, 0).toFixed(6), '| exacta cos(0):', Math.cos(0));
 ```
 
-> **Salida esperada:** Imprime `4*w*sin(w**2 + 1)*cos(w**2 + 1)`, confirma `¿Coincide con sp.diff(L, w)?: True` y evalúa aproximadamente `~ -1.5136` en `w = 1.0`.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Derivar lo de afuera y sustituir a la vez la derivada adentro, escribiendo por ejemplo que \(\frac{d}{dx}\sin(x^2) = \cos(2x)\) (¡grave error!). El argumento interno **no se deriva dentro**; es \(\cos(x^2) \cdot 2x\).
+```bash
+node src/09_derivada.mjs
+```
+
+La diferencia centrada coincide hasta el sexto decimal con la regla exacta `3x² = 12` y `cos(0) = 1`.
+
+> **Salida esperada:**
+> ```text
+> d/dx(x^3) en x=2 -> num: 12.000000 | exacta: 12
+> d/dx(sin x) en x=0 -> num: 1.000000 | exacta cos(0): 1
+> ```
+
+> **Trampa común:** Elegir `h` demasiado diminuto (`1e-16`) en punto flotante: provoca error de cancelación catastrófica por precisión IEEE-754; para diferencia centrada `h = 1e-5` es el punto óptimo.
 
 > **Si algo falla:**
-> - **Te pierdes con expresiones de 4 capas anidadas:** Nombra variables intermedias en papel (\(u = \dots\), \(v = \dots\)), calcula cada derivada sencilla aparte y multiplícalas al final sustituyendo \(u\) y \(v\).
+> - **En Deep Learning:** Las redes neuronales usan **Diferenciación Automática (Autograd)** (como PyTorch), que calcula derivadas exactas sin error de `h`.
 
 > **Dudas frecuentes:**
-> - *¿Cómo derivo \(e^{3x^2}\) con esta regla?* La capa externa es \(e^u\) (cuya derivada sigue siendo \(e^u\)) multiplicada por la derivada del exponente \(6x\): resultado \(6x e^{3x^2}\).
+> - *¿Por qué la diferencia centrada es mejor que `(f(x+h)-f(x))/h`?* Porque su error disminuye proporcionalmente a $h^2$ en vez de $h$, dando miles de veces más precisión con el mismo paso.
 
 #### Ejercicio verificable 1
-Aplica la regla de la cadena para calcular la derivada de \(f(x) = \ln(x^2 + 1)\).
+Geométricamente, ¿qué significa que $f'(x_0) = 0$ en una curva suave?
 
-**Respuesta esperada:** 2x / (x^2 + 1)|2*x/(x**2 + 1)
+**Respuesta esperada:** Que la recta tangente en x₀ es completamente horizontal (pendiente cero), lo cual marca un candidato a máximo local, mínimo local o punto de inflexión
+
 </details>
 
-### Tema 2: Derivación implícita y tasas relacionadas para magnitudes acopladas en el tiempo · Intermedio · 35 min
+### Tema 2: Reglas esenciales de derivación: Potencia, Constante, Suma, Producto y Cociente · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- derivar ecuaciones donde \(y\) no está despejada explícitamente (\(x^2 + y^2 = 25\)) usando **derivación implícita**;
-- recordar añadir \(\frac{dy}{dx}\) cada vez que aplicas la regla de la cadena sobre un término con \(y\);
-- resolver problemas clásicos de **tasas relacionadas** derivando respecto al tiempo \(t\).
+Al terminar este tema sabrás:
+- derivar polinomios al instante con la regla de la potencia: Ej. $(4x^3 - 2x + 7)' = 12x^2 - 2$
+- aplicar correctamente la regla del producto $f'g + fg'$: Nunca multipliques derivadas sueltas
+- verificar la regla del producto en `src/10_reglas_derivacion.mjs`: Confirmación numérica exacta
 
-> **Antes de seguir:** Muchas curvas geométricas y restricciones físicas (círculos, elipses, volúmenes de tanques) vinculan \(x\) e \(y\) en una ecuación cerrada donde despejar \(y\) es incómodo o imposible.
+> **Antes de empezar:** No tienes que calcular el límite desde cero cada vez: unas pocas reglas algebraicas te permiten derivar cualquier expresión en segundos.
 
-> **Problema real:** Una escalera de `5 m` apoyada en la pared resbala: su base se aleja a `0.6 m/s`. Cuando la base está a `3 m` de la pared, ¿a qué velocidad cae la parte superior? No necesitas despejar raíces cuadradas feas ni simular fotogramas; basta derivar \(x(t)^2 + y(t)^2 = 25\) respecto al tiempo.
+> **Problema real:** Creer equivocadamente que la derivada de un producto $f \cdot g$ es $f' \cdot g'$ (uno de los errores más frecuentes).
 
-> **Modelo mental:** En **derivación implícita**, imaginas silenciosamente que \(y\) es una función oculta \(y(x)\) (una muñeca rusa dentro de \(x\)). Cada vez que derivas un término con \(x\) (ej. \(x^2 \to 2x\)) es directo; pero cada vez que derivas un término con \(y\) (ej. \(y^2\)), aplicas la regla de la cadena y multiplicas por \(\frac{dy}{dx}\) (`2*y * dy/dx`). Luego simplemente despejas \(\frac{dy}{dx}\) como en álgebra elemental.
+> **Modelo mental:** Las 5 reglas de oro: 1) **Constante:** $(c)' = 0$; 2) **Potencia:** $(x^n)' = n x^{n-1}$; 3) **Linealidad:** $(af + bg)' = af' + bg'$; 4) **Producto:** $(fg)' = f'g + fg'$; 5) **Cociente:** $(f/g)' = (f'g - fg')/g^2$.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Eq["Ecuación acoplada: x^2 + y^2 = 25"] -->|"Derivar ambos lados respecto a x"| Diff["2x + 2y*(dy/dx) = 0"]
-  Diff -->|"Despejar dy/dx"| Sol["dy/dx = -x / y"]
+  R["Reglas"] --> P["(xⁿ)' = n·xⁿ⁻¹"] & Pr["(f·g)' = f'g + fg'"] & E["(eˣ)' = eˣ · (ln x)' = 1/x"]
 ```
 
-1. **Derivar miembro a miembro:** Aplica el operador derivada a ambos lados de la igualdad (la derivada de la constante `25` siempre es `0`).
-2. **Aplicar regla de la cadena a \(y\):** Todo término mixto como \(x \cdot y\) requiere regla del producto: \(1 \cdot y + x \cdot \frac{dy}{dx}\).
-3. **Tasas relacionadas respecto a \(t\):** Si todas las variables cambian con el tiempo \(t\), derivas todo respecto a \(t\) obteniendo \(\frac{dx}{dt}\) y \(\frac{dy}{dt}\), y sustituyes los valores del instante dado al final (nunca antes de derivar!).
+1. **Derivar polinomios al instante con la regla de la potencia:** Ej. $(4x^3 - 2x + 7)' = 12x^2 - 2$.
+2. **Aplicar correctamente la regla del producto $f'g + fg'$:** Nunca multipliques derivadas sueltas.
+3. **Verificar la regla del producto en `src/10_reglas_derivacion.mjs`:** Confirmación numérica exacta.
 
 #### Glosario del tema
-- **Derivación implícita:** Técnica que calcula \(\frac{dy}{dx}\) directamente sobre una ecuación \(F(x, y) = 0\) aplicando la regla de la cadena sobre \(y(x)\) sin despejar \(y\).
-- **Tasas relacionadas:** Problemas donde dos o más magnitudes ligadas por una ecuación varían respecto al tiempo \(t\) y se deduce la velocidad de cambio de una a partir de la otra.
+- **Regla de la potencia:** Fórmula $\frac{d}{dx}(x^n) = n x^{n-1}$, válida para cualquier exponente real $n$ (incluyendo raíces como $x^{1/2}$ y fracciones $x^{-1}$).
 
 </details>
 
@@ -132,83 +121,78 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m3` · Archivo/entorno terminal en `~/labs/calculo/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/calculo/m3` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/10_reglas_derivacion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/09_derivada.mjs` · Comando para probarlo: `node src/10_reglas_derivacion.mjs`.
 
-Verifica en SymPy tanto la pendiente implícita de la circunferencia \(x^2 + y^2 = 25\) en \((3, 4)\) usando `sp.idiff` como el problema temporal de la escalera que resbala:
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/10_reglas_derivacion.mjs`:
 
-```bash
-python3 - << 'EOF'
-import sympy as sp
-
-x, y = sp.symbols('x y')
-pendiente = sp.idiff(x**2 + y**2 - 25, y, x)
-print("dy/dx implícita en x^2 + y^2 = 25:", pendiente)
-print("Pendiente en punto (3, 4):", pendiente.subs({x: 3, y: 4}))
-
-# Tasas relacionadas: x(t)^2 + y(t)^2 = 25 con dx/dt = 0.6 en x=3, y=4
-t = sp.Symbol('t')
-xt = sp.Function('x')(t)
-yt = sp.Function('y')(t)
-eq_t = sp.diff(xt**2 + yt**2 - 25, t)
-dy_dt = sp.solve(eq_t, sp.Derivative(yt, t))[0]
-print("Fórmula dy/dt:", dy_dt)
-print("Velocidad caída en x=3, y=4, dx/dt=0.6:", float(dy_dt.subs({xt: 3, yt: 4, sp.Derivative(xt, t): 0.6})), "m/s")
-EOF
+```js
+import { derivarNum } from './09_derivada.mjs';
+const f = (x) => x * x;
+const g = (x) => Math.exp(x);
+const prod = (x) => f(x) * g(x);
+const exactaProd = (x) => (2 * x) * Math.exp(x) + (x * x) * Math.exp(x);
+console.log('Producto en x=1 -> num:', derivarNum(prod, 1).toFixed(6), '| regla f'g+fg':', exactaProd(1).toFixed(6));
 ```
 
-> **Salida esperada:** Imprime `-x/y`, pendiente `-3/4` en `(3, 4)`, fórmula `-x(t)*Derivative(x(t), t)/y(t)` y velocidad de caída `-0.45 m/s` (negativa porque la altura disminuye).
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Sustituir el dato numérico del instante (ej. `x = 3`) **antes** de derivar la ecuación: si metes `3^2 + y^2 = 25`, al derivar `9` da `0` y desaparece el movimiento de `x`! Siempre deriva primero con letras y sustituye números al final.
+```bash
+node src/10_reglas_derivacion.mjs
+```
+
+La regla `f'g + fg'` clava exactamente el valor numérico `3e ≈ 8.154845`.
+
+> **Salida esperada:**
+> ```text
+> Producto en x=1 -> num: 8.154845 | regla f'g+fg': 8.154845
+> ```
+
+> **Trampa común:** Escribir $(x^2 \cdot e^x)' = 2x \cdot e^x$ olvidando el segundo término $+ x^2 e^x$.
 
 > **Si algo falla:**
-> - **`sp.idiff` devuelve error porque pasaste una ecuación `Eq(lhs, rhs)`:** `sp.idiff` espera una expresión igualada implícitamente a cero (`lhs - rhs`), no un objeto `Eq`.
+> - **Truco para raíces y fracciones:** Reescribe $\sqrt{x}$ como $x^{1/2}$ y $\frac{1}{x^2}$ como $x^{-2}$ para usar la misma regla de potencia sin memorizar fórmulas extra.
 
 > **Dudas frecuentes:**
-> - *¿Para qué sirve `sp.idiff` si ya existe `sp.diff`?* `sp.diff` deriva funciones explícitas de una variable; `sp.idiff(F, y, x)` resuelve automáticamente la derivación implícita de curvas \(F(x, y) = 0\).
+> - *¿Por qué es tan famosa la derivada de $e^x$?* Porque $(e^x)' = e^x$: es la única familia de funciones igual a su propia velocidad de cambio.
 
 #### Ejercicio verificable 2
-Dada la curva implícita \(x^2 + y^2 = 25\), ¿cuánto vale la pendiente \(\frac{dy}{dx}\) en el punto \((3, 4)\)?
+¿Cuál es la derivada correcta del producto de dos funciones $f(x) \cdot g(x)$?
 
-**Respuesta esperada:** -3/4|-0.75
+**Respuesta esperada:** f'(x)·g(x) + f(x)·g'(x)
+
 </details>
 
-### Tema 3: Aproximación lineal por tangente y polinomios de Taylor (`sympy.series`) · Intermedio · 35 min
+### Tema 3: La Regla de la Cadena (Chain Rule): el motor matemático de Backpropagation en IA · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- aproximar funciones complicadas cerca de un punto \(a\) usando su **recta tangente** (orden 1);
-- construir **polinomios de Taylor** de orden superior ajustando también curvatura (\(f''\)) y derivadas sucesivas;
-- medir en Python el **error de aproximación** conforme te alejas del centro \(a\).
+Al terminar este tema sabrás:
+- identificar siempre «función externa» $g(u)$ y «función interna» $u = f(x)$: Derivas afuera evaluado en lo de adentro, y multiplicas por la derivada de lo de adentro
+- verificar la regla de la cadena en `src/11_regla_cadena.mjs`: Confirmación directa contra derivada numérica
+- entender que **backpropagation** en redes neuronales es literalmente la regla de la cadena aplicada capa por capa hacia atrás: Conexión directa con IA moderna
 
-> **Antes de seguir:** Las computadoras no tienen una tabla infinita mágica para calcular `sin(0.1)` o `exp(0.2)`; internamente aproximan funciones trascendentes mediante polinomios (sumas y multiplicaciones rápidas).
+> **Antes de empezar:** ¿Cómo derivas una función dentro de otra, como $h(x) = \sin(x^2)$ o las capas de una red neuronal $L(w) = \text{error}(\text{capa}_2(\text{capa}_1(x)))$?
 
-> **Problema real:** En sistemas embebidos en tiempo real o física de motores gráficos, evaluar funciones no lineales complejas cuesta demasiados ciclos, o analizas un modelo no lineal alrededor de su punto de operación \(x_0\) linealizándolo para diseñarle un controlador estable.
+> **Problema real:** Olvidar multiplicar por la derivada de «lo de adentro» (`sin(x²)' != cos(x²)`, falta el `· 2x`!).
 
-> **Modelo mental:** Si haces zoom extremo sobre cualquier curva suave alrededor de un punto \(a\), la curva parece una **recta** (la recta tangente: orden 1 de Taylor). Si alejas un poco la vista y quieres que tu copia siga pegada a la curva real, añades un término cuadrático con la misma curvatura (\(f''(a)/2!\)), luego cúbico (\(f'''(a)/3!\)) y así sucesivamente: cada término del **polinomio de Taylor** copia una derivada más de la función original en el punto \(a\):
-
-\[
-P_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k = f(a) + f'(a)(x-a) + \frac{f''(a)}{2!}(x-a)^2 + \cdots
-\]
+> **Modelo mental:** La **Regla de la Cadena** funciona como engranajes encadenados: si `y` cambia `3×` más rápido que `u`, y `u` cambia `2×` más rápido que `x`, entonces `y` cambia `3 × 2 = 6×` más rápido que `x`: $\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}$.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Orig["Función suave f(x) cerca de x = a"] --> Ord1["Orden 1: Recta tangente f(a) + f'(a)(x-a)"]
-  Ord1 --> Ord2["Orden 2: Añade curvatura + f''(a)/2 * (x-a)^2"]
-  Ord2 --> OrdN["Orden N (Taylor): Precisión alta cerca de a"]
+  X["x"] -->|"du/dx = 2x"| U["u = x²"] -->|"dy/du = cos(u)"| Y["y = sin(u)"]
+  X -.->|"dy/dx = cos(x²) · 2x"| Y
 ```
 
-1. **Linealización local (Orden 1):** \(L(x) = f(a) + f'(a)(x - a)\). Por ejemplo cerca de \(0\), \(\sin(x) \approx x\) y \(e^x \approx 1 + x\) (aproximación clásica en física e ingeniería).
-2. **Ajuste de orden \(n\):** Dividir entre \(k!\) garantiza que al derivar \(k\) veces \(P_n(x)\) en \(x = a\) recuperemos exactamente \(f^{(k)}(a)\).
-3. **Dependencia de la distancia:** Un polinomio de Taylor centrado en \(a = 0\) es excelente en \(x = 0.1\), decente en \(x = 0.5\) y suele perder precisión rápidamente si evalúas muy lejos del centro (salvo series enteras de grado muy alto).
+1. **Identificar siempre «función externa» $g(u)$ y «función interna» $u = f(x)$:** Derivas afuera evaluado en lo de adentro, y multiplicas por la derivada de lo de adentro.
+2. **Verificar la Regla de la Cadena en `src/11_regla_cadena.mjs`:** Confirmación directa contra derivada numérica.
+3. **Entender que **Backpropagation** en redes neuronales es literalmente la Regla de la Cadena aplicada capa por capa hacia atrás:** Conexión directa con IA moderna.
 
 #### Glosario del tema
-- **Aproximación lineal:** Reemplazo local de una función derivable por su recta tangente en \(a\), válido para desplazamientos pequeños \(\Delta x\).
-- **Polinomio de Taylor:** Polinomio de grado \(n\) centrado en \(a\) cuyas primeras \(n\) derivadas en \(a\) coinciden exactamente con las de la función original.
+- **Regla de la Cadena:** Fórmula para derivar funciones compuestas: $\frac{d}{dx}[g(f(x))] = g'(f(x)) \cdot f'(x)$.
 
 </details>
 
@@ -217,50 +201,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m3` · Archivo/entorno terminal en `~/labs/calculo/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/calculo/m3` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/11_regla_cadena.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/10_reglas_derivacion.mjs` · Comando para probarlo: `node src/11_regla_cadena.mjs`.
 
-Genera con `sp.series` el polinomio de Taylor de \(\cos(x)\) centrado en \(0\) hasta orden 4 y mide el error numérico en \(x = 0.2\) frente a \(x = 1.5\):
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/11_regla_cadena.mjs`:
 
-```bash
-python3 - << 'EOF'
-import math
-import sympy as sp
-
-x = sp.Symbol('x')
-serie_cos = sp.series(sp.cos(x), x, 0, 5)
-pol_cos = serie_cos.removeO()
-print("Taylor orden 4 de cos(x) en 0:", pol_cos)
-
-for val in [0.2, 1.5]:
-    exacto = math.cos(val)
-    aprox = float(pol_cos.subs(x, val))
-    print(f"x={val}: exacto={exacto:.6f} | Taylor4={aprox:.6f} | error={abs(exacto - aprox):.6f}")
-EOF
+```js
+import { derivarNum } from './09_derivada.mjs';
+const h = (x) => Math.sin(x * x);
+const hPrimaExacta = (x) => Math.cos(x * x) * (2 * x);
+console.log('x=1.5 -> num:', derivarNum(h, 1.5).toFixed(6), '| cadena:', hPrimaExacta(1.5).toFixed(6));
 ```
 
-> **Salida esperada:** Imprime `x**4/24 - x**2/2 + 1`; en `x = 0.2` el error es minúsculo (`0.000000` hasta 6 decimales), mientras en `x = 1.5` lejos del centro sube a ~`0.015`.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** En SymPy `sp.series(expr, x, 0, 5)` incluye al final el término de resto `O(x**5)` que impide evaluarlo como número si no llamas antes a `.removeO()`.
+```bash
+node src/11_regla_cadena.mjs
+```
+
+El producto `cos(x²) · 2x` reproduce exactamente la derivada real de la función compuesta.
+
+> **Salida esperada:**
+> ```text
+> x=1.5 -> num: -1.884528 | cadena: -1.884528
+> ```
+
+> **Trampa común:** Derivar $e^{3x}$ como $e^{3x}$ olvidando multiplicar por la derivada del exponente `3` (respuesta correcta: $3e^{3x}$).
 
 > **Si algo falla:**
-> - **Intentas construir un polinomio de Taylor alrededor de \(a = 0\) para \(\ln(x)\) o \(\sqrt{x}\):** Ambas funciones no son derivables (ni existen por izquierda) en \(0\); céntralas en \(a = 1\) (`sp.series(sp.log(x), x, 1, 4)`).
+> - **Truco nemotécnico:** «Pela la cebolla de afuera hacia adentro, multiplicando en cada capa».
 
 > **Dudas frecuentes:**
-> - *¿Qué es una serie de Maclaurin?* Simplemente el caso particular del polinomio o serie de Taylor centrado en \(a = 0\).
+> - *¿Qué es la Regla de L’Hôpital?* Si un límite da `0/0` o `∞/∞`, puedes derivar numerador y denominador por separado: $\lim \frac{f(x)}{g(x)} = \lim \frac{f'(x)}{g'(x)}$.
 
 #### Ejercicio verificable 3
-Usando la aproximación lineal (Taylor de orden 1) centrada en \(a = 0\) para \(f(x) = e^x\), ¿cuánto vale la aproximación lineal de \(e^{0.05}\)?
+¿Por qué la Regla de la Cadena es fundamental en el entrenamiento de redes neuronales (Deep Learning)?
 
-**Respuesta esperada:** 1.05
+**Respuesta esperada:** Porque una red neuronal es una composición de múltiples capas y el algoritmo Backpropagation aplica la Regla de la Cadena para calcular cuánto influye cada peso en el error final
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el Módulo 3 validando en papel y Python:
-1. Deriva \(f(x) = \sqrt{3x^2 + 4}\) usando regla de la cadena y verifica con `sp.diff`.
-2. Encuentra \(\frac{dy}{dx}\) de \(x^3 + y^3 = 6xy\) usando `sp.idiff` y compruébalo en el punto \((3, 3)\).
-3. Construye con `sp.series` el polinomio de Taylor de orden 3 de \(e^x\) centrado en `0` y mide su error en \(x = 0.1\).
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Laboratorio de regla de la cadena, tasas implícitas y aproximación polinómica de Taylor* en `~/labs/calculo/m3`. En el [Módulo 4: Optimización 1D](/curso/calculo/4) tomarás exactamente esta base para construir **Extremos, concavidad y optimización en una variable**.
+> **Hacia dónde vamos:** Ya tienes listo *Calculadora de derivada numérica (diferencia centrada) comparada con derivadas exactas en src/09_derivada.mjs* dentro de `~/labs/calculo/aurora-calc`. En el [Módulo 4: Optimización Aplicada](/curso/calculo/4) continuaremos sobre estos mismos archivos para avanzar a **Optimización con derivadas: Máximos, Mínimos, Convexidad y Newton-Raphson**.

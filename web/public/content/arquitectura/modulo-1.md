@@ -1,44 +1,42 @@
-# Módulo 1: Requisitos, atributos de calidad y diseño modular limpio
+# Módulo 1: Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)
 
-> **Tu punto de partida real:** Ya sabes por qué se degrada el software y cómo mapearlo con C4. Ahora aprendes el motor real que decide toda arquitectura: convertir deseos vagos en **atributos de calidad medibles**, proteger la lógica del negocio con **inversión de dependencias (puertos y adaptadores)** y cerrar las fronteras con **DTOs**.
-
-> **De dónde venimos:** En el [Módulo 0: Cohesión y acoplamiento](/curso/arquitectura/0) cerraste *Mapa C4 de arquitectura y refactorización de un módulo acoplado en componentes cohesivos*. Ahora abres `~/labs/arquitectura/m1` dentro del proyecto **Arquitectura de Tienda Aurora** para dar el siguiente paso lógico: **Requisitos, atributos de calidad y diseño modular limpio**.
+> **De dónde venimos:** En el [Módulo 0: Arquitectura desde cero](/curso/arquitectura/0) dejaste listo en `~/labs/arquitectura/aurora-arq`: *Carpeta viva ~/labs/arquitectura/aurora-arq con separación modular inicial ejecutable*. Seguimos trabajando dentro de **la misma carpeta `~/labs/arquitectura/aurora-arq`** de **Tienda Aurora Arquitectura (aurora-arq)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)**.
 
 ## Aprende construyendo
 
-### Tema 1: Requisitos funcionales frente a atributos de calidad (disponibilidad, latencia, mantenibilidad) · Básico · 30 min
+### Tema 1: SRP, OCP y el poder real de DIP (Inversión de Dependencias) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir **qué hace** el sistema (requisitos funcionales) de **qué tan bien se comporta** bajo restricciones reales (atributos de calidad);
-- transformar frases vagas como «debe ser rápido y seguro» en **escenarios verificables con números**;
-- identificar por qué los atributos de calidad compiten entre sí (*trade-offs*).
+Al terminar este tema sabrás:
+- inyectar dependencias externas (bd, pasarela de pago, reloj) como parámetros/constructor: Hace tus tests 100× más rápidos
+- usar el patrón **strategy** (mapa o funciones intercambiables) para eliminar cadenas interminables de `if/else`: Cumple OCP limpiamente
+- ejecutar la demostración de dip + strategy en `src/03_solid_strategy.mjs`: Verás cero acoplamiento a proveedores concretos
 
-> **Antes de seguir:** Diez arquitecturas distintas pueden implementar exactamente las mismas pantallas y reglas funcionales; lo que dicta si necesitas caché, colas, réplicas o un monolito simple son los **atributos de calidad**.
+> **Antes de empezar:** Los 5 principios SOLID se resumen en una idea práctica: **código fácil de entender, extender y probar sin romper lo que ya funciona**.
 
-> **Problema real:** El cliente pide «un sistema de reservas rápido, siempre disponible y barato». Sin cifras concretas, el equipo sobre-diseña un clúster multi-región costosísimo para 50 usuarios diarios, o diseña un script síncrono que colapsa el día del Black Friday.
+> **Problema real:** Un servicio de pagos hace `new StripeClient()` directamente adentro; ahora es imposible correr tests sin tarjeta real ni soportar PayPal.
 
-> **Modelo mental:** Los **requisitos funcionales** dicen que un coche debe arrancar, girar y frenar. Los **atributos de calidad** especifican si debe ir a 300 km/h en circuito (rendimiento), resistir 500.000 km sin averías (fiabilidad) o cambiarse de motor en 20 minutos (mantenibilidad). Como no puedes maximizar todos a la vez con presupuesto infinito, todo diseño arquitectónico es elegir conscientemente qué priorizas.
+> **En palabras sencillas:** **SRP** = una razón clara de cambio por módulo. **OCP** = agregar un nuevo medio de pago sin reescribir un `if/else` gigante. **DIP** = tu lógica de negocio depende de una **abstracción/contrato** (`pasarela.cobrar(monto)`), no de la librería concreta de Stripe.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Vago["Vago: 'El buscador debe ser rápido'"] --> Escenario["Escenario medible"]
-  Escenario --> Est["Estímulo: 200 req/s en catálogo"]
-  Est --> Resp["Respuesta: p95 <= 150 ms + tasa error < 0.1%"]
+  Biz["ServicioPagos (Negocio)"] -->|"Depende de contrato"| Port["Interfaz PasarelaPago"]
+  Stripe["Adaptador Stripe"] -.->|"Implementa"| Port
+  Fake["FakePago (Tests)"] -.->|"Implementa"| Port
 ```
 
-1. **Anatomía de un escenario de calidad:** Define siempre **Estímulo** (qué ocurre), **Entorno** (carga normal o pico), **Respuesta** (qué hace el sistema) y **Métrica** (tiempo, porcentaje, disponibilidad).
-2. **Percentiles frente a promedios:** Nunca midas latencia solo con promedio; un promedio de `80 ms` puede esconder que el 5 % más lento (`p95`) o el 1 % (`p99`) tarda `4 segundos` por basura de memoria o bloqueos SQL.
-3. **Priorización explícita:** Ordena los 3 atributos críticos de cada producto (ej. 1. Consistencia financiera, 2. Auditabilidad, 3. Latencia < 300 ms).
+1. **Inyectar dependencias externas (BD, pasarela de pago, reloj) como parámetros/constructor:** Hace tus tests 100× más rápidos.
+2. **Usar el patrón **Strategy** (mapa o funciones intercambiables) para eliminar cadenas interminables de `if/else`:** Cumple OCP limpiamente.
+3. **Ejecutar la demostración de DIP + Strategy en `src/03_solid_strategy.mjs`:** Verás cero acoplamiento a proveedores concretos.
 
 #### Glosario del tema
-- **Atributo de calidad:** Propiedad no funcional medible de un sistema (latencia, disponibilidad, escalabilidad, seguridad, modificabilidad) que determina su estructura arquitectónica.
-- **Percentil `p95` / `p99`:** Valor por debajo del cual cae el 95 % o 99 % de las peticiones medidas, revelando la experiencia real de los usuarios afectados por colas largas.
+- **DIP (Dependency Inversion Principle):** Principio por el cual los módulos de negocio de alto nivel no dependen de detalles concretos de infraestructura, sino de contratos/abstracciones.
+- **Strategy:** Patrón de diseño que encapsula variantes de un algoritmo (ej. distintos cálculos de envío o descuento) para intercambiarlas sin modificar el código cliente.
 
 </details>
 
@@ -47,76 +45,85 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m1` · Archivo/entorno terminal en `~/labs/arquitectura/m1` · Estado previo: arrancas limpio en `~/labs/arquitectura/m1` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/03_solid_strategy.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/02_cohesion_acoplamiento.mjs` · Comando para probarlo: `node src/03_solid_strategy.mjs`.
 
-Calcula en Python la diferencia entre latencia promedio y `p95`/`p99` sobre una muestra de tiempos de respuesta para validar un escenario de calidad realista:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/03_solid_strategy.mjs`:
 
-```bash
-python3 - << 'EOF'
-latencias_ms = [18, 22, 20, 19, 25, 21, 23, 24, 19, 20,
-                22, 21, 18, 26, 20, 22, 19, 21, 950, 1400]
-ordenadas = sorted(latencias_ms)
-promedio = sum(ordenadas) / len(ordenadas)
-p95 = ordenadas[int(0.95 * len(ordenadas)) - 1]
-p99 = ordenadas[int(0.99 * len(ordenadas)) - 1]
+```js
+const estrategiasEnvio = {
+  ESTANDAR: (pesoKg) => 5 + pesoKg * 1.5,
+  EXPRESS: (pesoKg) => 12 + pesoKg * 3,
+  RETIRO_TIENDA: () => 0,
+};
 
-print(f"Promedio: {promedio:.1f} ms (engañoso)")
-print(f"p95:      {p95} ms")
-print(f"p99:      {p99} ms")
-print("¿Cumple escenario 'p95 <= 150 ms'?:", p95 <= 150)
-EOF
+export function cotizarEnvio(tipo, pesoKg, catalogo = estrategiasEnvio) {
+  const fn = catalogo[tipo];
+  if (!fn) throw new Error(`Tipo de envio no soportado: ${tipo}`);
+  return fn(pesoKg);
+}
+
+console.log('Estandar 2kg:', cotizarEnvio('ESTANDAR', 2), '| Express 2kg:', cotizarEnvio('EXPRESS', 2));
 ```
 
-> **Salida esperada:** El promedio marca `138.0 ms` (aparentando ir bien), pero `p95` alcanza `950 ms` y `p99` alcanza `1400 ms`, fallando el criterio `p95 <= 150 ms`.
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Firmar acuerdos con «99,999 % de disponibilidad» sin calcular el presupuesto real: `99,9 %` permite ~`43 minutos` de caída al mes; `99,999 %` permite solo `26 segundos` al mes y multiplica por diez el costo operativo.
+```bash
+node src/03_solid_strategy.mjs
+```
+
+Añadir mañana un envío `DRON` requiere sumar 1 entrada al catálogo sin tocar la lógica de `cotizarEnvio`.
+
+> **Salida esperada:**
+> ```text
+> Estandar 2kg: 8 | Express 2kg: 18
+> ```
+
+> **Trampa común:** Crear una `AbstractFactoryBuilderInterfaceImpl` cuando un simple objeto de funciones o un parámetro inyectado resolvía el problema en 5 líneas.
 
 > **Si algo falla:**
-> - **Negocio pide todo en «máxima prioridad»:** Pide elegir entre dos opciones concretas: «¿Si hay partición de red, preferimos rechazar la compra o aceptar la compra pendiente de validar después?». Eso fuerza decisiones reales.
+> - **Regla pragmática (YAGNI):** Aplica abstracciones donde ya ves variabilidad real o frontera de infraestructura (BD, HTTP, pagos), no en cada función trivial.
 
 > **Dudas frecuentes:**
-> - *¿La mantenibilidad es un atributo de calidad?* Sí; se mide por tiempo medio para introducir un cambio pequeño, cobertura de pruebas aisladas del dominio y facilidad de reemplazo de un proveedor externo.
+> - *¿Y Liskov (LSP) e Interface Segregation (ISP)?* LSP: toda implementación sustituta debe respetar el contrato sin lanzar sorpresas (`throw NotImplemented`). ISP: prefiere interfaces pequeñas y enfocadas en vez de una interfaz gigante con 30 métodos.
 
 #### Ejercicio verificable 1
-¿Por qué la latencia promedio suele ocultar problemas graves de experiencia de usuario que sí revela el percentil `p95` o `p99`?
+¿Qué ventaja práctica directa obtienes al aplicar *Dependency Inversion (DIP)* en tu servicio de cobros?
 
-**Respuesta esperada:** Porque un pequeño porcentaje de peticiones muy lentas queda diluido en el promedio por las peticiones rápidas
+**Respuesta esperada:** El negocio deja de depender de la librería concreta del proveedor, permitiendo probar con dobles en memoria y cambiar o añadir pasarelas sin modificar la lógica central
+
 </details>
 
-### Tema 2: Principio de inversión de dependencias: puertos, adaptadores y aislamiento del núcleo · Básico · 35 min
+### Tema 2: Patrones estructurales que usarás toda tu carrera: Adapter, Facade y Decorator · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- aplicar el **Principio de Inversión de Dependencias (DIP)** para que las reglas de negocio no importen drivers SQL ni librerías HTTP;
-- distinguir un **Puerto** (interfaz/contrato definido por el dominio) de un **Adaptador** (implementación concreta externa);
-- probar casos de uso en milisegundos intercambiando un adaptador real por uno en memoria.
+Al terminar este tema sabrás:
+- envolver toda api de terceros tras un **adapter** propio: Si mañana cambias de proveedor, editas solo 1 archivo
+- usar **decorator** para añadir logging/métricas/caché alrededor de un repositorio sin ensuciar la lógica: Composición sobre herencia
+- probar un adapter + decorator real en `src/04_adapter_decorator.mjs`: Verás composición limpia en 15 líneas
 
-> **Antes de seguir:** Cambiar de motor de base de datos ocurre pocas veces, pero cambiar de librería, actualizar un SDK de pagos o probar reglas complejas sin levantar Docker ocurre **todos los días**.
+> **Antes de empezar:** Hay 23 patrones clásicos del libro *Gang of Four*, pero en el día a día de ingeniería moderna unos 6 resuelven el 90 % de los problemas reales.
 
-> **Problema real:** Tu lógica para cancelar una suscripción importa directamente `pg` (PostgreSQL), `express.Request` y el SDK de Stripe dentro de la misma función. Para ejecutar una sola prueba unitaria, necesitas levantar toda la base de datos y mockear HTTP.
+> **Problema real:** Una librería externa de facturación devuelve un formato XML horrible con nombres en alemán y ese formato empieza a infiltrarse por todo tu backend.
 
-> **Modelo mental:** Tu **núcleo de dominio** es una consola de videojuegos; el **Puerto** es el conector estándar USB/HDMI que define la consola diciendo «necesito un mando que responda a `saltar()`»; el **Adaptador** es el mando físico de marca A o el teclado USB que se enchufa en ese puerto. La consola jamás sabe qué chip lleva el mando por dentro: la flecha de dependencia apunta **desde el adaptador externo hacia el puerto del núcleo**.
+> **En palabras sencillas:** **Adapter** traduce una API externa fea al contrato limpio de tu negocio (protegiendo tu dominio). **Facade** ofrece una puerta simple sobre un subsistema complejo. **Decorator** envuelve una función/servicio para añadir caché, logs o reintentos sin tocar su código original.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  HTTP["Adaptador Entrada: HTTP REST"] -->|"Llama a"| UC["Caso de Uso (Núcleo)"]
-  UC -->|"Usa interfaz"| Port["Puerto Salida: RepositorioPedidos"]
-  SQL["Adaptador Salida: PostgreSQL"] -.->|"Implementa"| Port
-  Mem["Adaptador Salida: Memoria (Tests)"] -.->|"Implementa"| Port
+  Dom["Tu Dominio limpio"] --> Adp["Adapter (traduce formato)"] --> Ext["API externa fea"]
 ```
 
-1. **El núcleo define lo que necesita:** El dominio declara una interfaz simple (`guardarPedido`, `buscarPorId`) expresada en términos del negocio, sin tipos de SQL ni JSON HTTP.
-2. **Inyección desde el borde:** El punto de arranque de la app (*Composition Root*) instancia el adaptador concreto (`PostgresPedidoRepo` o `InMemoryPedidoRepo`) y lo pasa al caso de uso.
-3. **Regla de dependencias:** El código de infraestructura puede importar al dominio; el dominio **jamás** importa infraestructura.
+1. **Envolver toda API de terceros tras un **Adapter** propio:** Si mañana cambias de proveedor, editas solo 1 archivo.
+2. **Usar **Decorator** para añadir logging/métricas/caché alrededor de un repositorio sin ensuciar la lógica:** Composición sobre herencia.
+3. **Probar un Adapter + Decorator real en `src/04_adapter_decorator.mjs`:** Verás composición limpia en 15 líneas.
 
 #### Glosario del tema
-- **Puerto (Port):** Contrato o interfaz abstracta perteneciente al núcleo de la aplicación que define cómo entra una orden o cómo sale una necesidad hacia el exterior.
-- **Adaptador (Adapter):** Componente externo que traduce entre un Puerto del dominio y una tecnología específica (HTTP, SQL, Redis, CLI, memoria).
+- **Adapter:** Patrón estructural que envuelve un componente externo o legado para exponer una interfaz limpia compatible con tu dominio.
+- **Decorator:** Patrón que añade comportamiento adicional (como caché, auditoría o reintentos) envolviendo un objeto o función con el mismo contrato.
 
 </details>
 
@@ -125,97 +132,81 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m1` · Archivo/entorno terminal en `~/labs/arquitectura/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/arquitectura/m1` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/04_adapter_decorator.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/03_solid_strategy.mjs` · Comando para probarlo: `node src/04_adapter_decorator.mjs`.
 
-Implementa un caso de uso agnóstico al lenguaje en Node.js (`CrearReserva`) que opera contra un Puerto (`repositorio`) y demuéstralo ejecutándose con dos adaptadores intercambiables (Memoria y SQLite/Archivo):
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/04_adapter_decorator.mjs`:
 
-```bash
-node - << 'EOF'
-// Núcleo puro: cero dependencias externas
-function crearServicioReserva(repo) {
-  return {
-    reservar(usuario, plaza) {
-      if (!usuario || plaza <= 0) throw new Error('Datos inválidos');
-      if (repo.existePlaza(plaza)) throw new Error('Plaza ocupada');
-      const reserva = { usuario, plaza, estado: 'CONFIRMADA' };
-      repo.guardar(reserva);
-      return reserva;
-    },
-  };
-}
-
-// Adaptador 1: en memoria (para tests ultrarrápidos)
-const adaptadorMemoria = () => {
-  const datos = new Map();
-  return { existePlaza: (p) => datos.has(p), guardar: (r) => datos.set(r.plaza, r) };
-};
-
-// Adaptador 2: simulando otro almacén (ej. tabla clave-valor)
-const adaptadorAuditoria = () => {
-  const log = [];
-  return {
-    existePlaza: (p) => log.some((x) => x.plaza === p),
-    guardar: (r) => log.push({ ...r, ts: Date.now() }),
-  };
-};
-
-for (const [nombre, repo] of [['Memoria', adaptadorMemoria()], ['Auditoria', adaptadorAuditoria()]]) {
-  const svc = crearServicioReserva(repo);
-  console.log(nombre, '->', svc.reservar('ana', 12));
-}
-EOF
+```js
+// API externa con formato heredado
+const apiEnviosLegacy = { send_pkg: (kg) => ({ cost_cents: kg * 400 }) };
+// Adapter limpio para nuestro dominio
+const servicioEnvio = { calcularUsd: (kg) => apiEnviosLegacy.send_pkg(kg).cost_cents / 100 };
+// Decorator de logging sin tocar el adapter
+const conLog = (srv) => ({
+  calcularUsd: (kg) => { const r = srv.calcularUsd(kg); console.log(`[Log] ${kg}kg -> $${r}`); return r; },
+});
+conLog(servicioEnvio).calcularUsd(3);
 ```
 
-> **Salida esperada:** Ambos adaptadores ejecutan exactamente la misma lógica de negocio de `crearServicioReserva` confirmando la reserva `{ usuario: 'ana', plaza: 12, estado: 'CONFIRMADA' }` sin tocar el núcleo.
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Crear una interfaz `IUsuarioService` por cada clase del sistema aunque solo exista una implementación sin frontera real de infraestructura, añadiendo indirección vacía donde no hay cambio de tecnología ni I/O.
+```bash
+node src/04_adapter_decorator.mjs
+```
+
+Tu dominio habla en dólares limpios y el Decorator suma trazabilidad sin modificar una sola línea del Adapter.
+
+> **Salida esperada:**
+> ```text
+> [Log] 3kg -> $12
+> ```
+
+> **Trampa común:** Usar herencia profunda de 5 niveles (`Animal -> Mamifero -> Domestico -> Perro -> PerroGuardian`) en aplicaciones de negocio: es rígida y frágil; prefiere siempre **composición**.
 
 > **Si algo falla:**
-> - **Tu Puerto devuelve filas crudas con nombres de columnas SQL (`user_first_name`):** El adaptador está filtrando detalles de infraestructura hacia el dominio. Traduce las filas al modelo de dominio limpio dentro del propio adaptador antes de retornar.
+> - **Regla clásica:** «Favorece la composición de objetos sobre la herencia de clases».
 
 > **Dudas frecuentes:**
-> - *¿Arquitectura Hexagonal, Clean Architecture y Onion Architecture son cosas opuestas?* No; todas comparten la misma regla central: **las dependencias apuntan hacia adentro**, manteniendo el dominio aislado de base de datos, red y frameworks.
+> - *¿Por qué suele ser antipatrón el Singleton global mutable?* Porque introduce estado global oculto que acopla todos los módulos y hace que los tests interfieran entre sí.
 
 #### Ejercicio verificable 2
-En la arquitectura de Puertos y Adaptadores, ¿en qué dirección apunta la dependencia de código fuente entre un adaptador de PostgreSQL y el núcleo de dominio?
+¿Qué problema arquitectónico resuelve envolver un SDK externo de pagos o envíos detrás de un patrón **Adapter** propio?
 
-**Respuesta esperada:** Del adaptador hacia el núcleo|el adaptador depende del núcleo/puerto
+**Respuesta esperada:** Aísla tu dominio del formato y cambios del proveedor externo, permitiendo sustituir el proveedor modificando únicamente el adaptador
+
 </details>
 
-### Tema 3: Contratos explícitos, DTOs en la frontera y manejo limpio de errores sin filtrar infraestructura · Básico · 30 min
+### Tema 3: Antipatrones clásicos a evitar: Big Ball of Mud, Modelo Anémico y Sobre-abstracción · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- separar los objetos de frontera (**DTOs** de entrada/salida) de las entidades internas del dominio;
-- traducir errores técnicos de infraestructura (`ECONNREFUSED`, `23505 unique_violation`) en **errores semánticos** claros antes de salir al cliente;
-- evitar romper clientes externos al refactorizar nombres internos de columnas o tablas.
+Al terminar este tema sabrás:
+- mantener invariantes de negocio cerca de los datos que protegen (ej. `pedido.cancelar()` valida si ya fue enviado): Evita lógica duplicada por toda la app
+- justificar cada capa adicional por un beneficio concreto (testing, sustitución, aislamiento): Cero burocracia sin valor
+- registrar el catálogo de antipatrones en `docs/antipatrones.md`: Guía de revisiones de código (PRs)
 
-> **Antes de seguir:** Si tu API devuelve directamente los objetos de tu base de datos (`SELECT *` serializado a JSON), cada vez que renombres una columna interna romperás a todas las apps móviles y clientes externos.
+> **Antes de empezar:** Saber qué NO hacer evita más deuda técnica que memorizar diagramas bonitos.
 
-> **Problema real:** Un controlador devuelve directamente la entidad de base de datos incluyendo `passwordHash` y `internalNotes`, y cuando falla un constraint SQL devuelve el mensaje crudo `duplicate key value violates unique constraint "users_email_idx"` exponiendo el esquema de tablas al usuario final.
+> **Problema real:** Un equipo crea 4 capas de mapeadores idénticos (`DTO -> Model -> Entity -> Record`) para un CRUD simple de 2 campos, triplicando el trabajo sin ningún beneficio.
 
-> **Modelo mental:** Un **DTO (*Data Transfer Object*)** es la tarjeta de presentación oficial en la recepción del edificio: muestra exactamente los campos acordados en el contrato público (`id`, `nombrePublico`) y oculta las anotaciones internas del archivo (`passwordHash`, `migratedFromLegacy`). Y el **traductor de errores en la frontera** convierte «se rompió la tubería SQL 23505» en un mensaje comprensible y seguro: `409 Conflict: El correo ya está registrado`.
+> **En palabras sencillas:** Reconoce los 3 extremos peligrosos: **Big Ball of Mud** (sin fronteras, todo llama a todo), **Modelo Anémico extremo** (entidades vacías de reglas mientras un servicio gigante concentra toda la lógica) y **Arquitectura Astronauta** (capas e interfaces innecesarias sin un problema real detrás).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Ext["Cliente HTTP"] -->|"1. Request DTO (validado)"| Ctrl["Frontera / Adaptador Entrada"]
-  Ctrl -->|"2. Llama Dominio"| Dom["Entidad Dominio"]
-  Dom -->|"3. Error semántico (ej. CorreoDuplicado)"| Ctrl
-  Ctrl -->|"4. Mapea a HTTP 409 + Response DTO limpio"| Ext
+  Caos["Big Ball of Mud (0 estructura)"] --- Punto["Punto dulce: Simple + Fronteras claras"] --- Astro["Sobreingeniería (exceso de capas)"]
 ```
 
-1. **Mapeo en la frontera:** Valida el Request DTO a la entrada (tipos, rangos, campos permitidos) y proyecta explícitamente el Response DTO a la salida.
-2. **Errores de dominio explícitos:** El núcleo lanza o devuelve errores tipados de negocio (`RecursoNoEncontrado`, `SaldoInsuficiente`, `ConflictoEstado`), jamás códigos HTTP (`404`, `409`) porque el dominio no sabe si lo llaman por HTTP, CLI o cola.
-3. **Traducción única en el borde:** El adaptador HTTP mapea cada error de dominio a su código HTTP (`404`, `409`, `422`) y convierte cualquier fallo inesperado de infraestructura en un `500` genérico con identificador de correlación.
+1. **Mantener invariantes de negocio cerca de los datos que protegen (ej. `pedido.cancelar()` valida si ya fue enviado):** Evita lógica duplicada por toda la app.
+2. **Justificar cada capa adicional por un beneficio concreto (testing, sustitución, aislamiento):** Cero burocracia sin valor.
+3. **Registrar el catálogo de antipatrones en `docs/antipatrones.md`:** Guía de revisiones de código (PRs).
 
 #### Glosario del tema
-- **DTO (Data Transfer Object):** Objeto plano sin lógica de negocio diseñado exclusivamente para transportar datos estructurados a través de una frontera de proceso o red.
-- **Traducción de errores en frontera:** Conversión de errores internos de dominio o excepciones técnicas en respuestas de protocolo seguras y estables para el consumidor.
+- **Big Ball of Mud:** Sistema carente de estructura reconocible donde cualquier módulo accede directamente a los detalles internos de cualquier otro.
+- **Invariante de dominio:** Regla de negocio que debe cumplirse SIEMPRE sin excepción (ej. «un pedido cancelado no puede cobrarse»).
 
 </details>
 
@@ -224,61 +215,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m1` · Archivo/entorno terminal en `~/labs/arquitectura/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/arquitectura/m1` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/antipatrones.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `docs/principios-arquitectura.md` · Comando para probarlo: `test -f docs/antipatrones.md && echo "Catalogo antipatrones listo"`.
 
-Implementa en Node.js la frontera completa con proyección explícita a Response DTO y mapeo de errores de dominio/infraestructura a HTTP sin filtrar detalles internos:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/antipatrones.md`:
 
-```bash
-node - << 'EOF'
-class ConflictoDominio extends Error {}
-
-function crearUsuarioDominio(email, existeFn) {
-  if (existeFn(email)) throw new ConflictoDominio('EMAIL_YA_REGISTRADO');
-  return { id: 'u_9', email, passwordHash: 'scrypt$secreto', notasInternas: 'vip' };
-}
-
-function adaptadorHttp(body, repo) {
-  try {
-    const entidad = crearUsuarioDominio(body.email, repo.existe);
-    // Proyección estricta a Response DTO: oculta passwordHash y notasInternas
-    return { status: 201, body: { id: entidad.id, email: entidad.email } };
-  } catch (err) {
-    if (err instanceof ConflictoDominio) {
-      return { status: 409, body: { error: err.message } };
-    }
-    return { status: 500, body: { error: 'INTERNAL_ERROR' } }; // Nunca expone stack ni SQL
-  }
-}
-
-console.log('Nuevo:', adaptadorHttp({ email: 'a@b.com' }, { existe: () => false }));
-console.log('Duplicado:', adaptadorHttp({ email: 'a@b.com' }, { existe: () => true }));
-console.log('Fallo DB:', adaptadorHttp({ email: 'a@b.com' }, { existe: () => { throw new Error('ECONNREFUSED 10.0.0.5:5432'); } }));
-EOF
+```markdown
+# Antipatrones vigilados en PRs — Tienda Aurora
+1. **Big Ball of Mud:** controladores HTTP escribiendo SQL y lógica de negocio mezclados.
+2. **Sobreingeniería:** crear interfaces con una sola implementación sin cruce de frontera ni necesidad de test.
+3. **Modelo Anémico en reglas críticas:** permitir cambiar `pedido.estado = "ENTREGADO"` saltándose validaciones de negocio.
 ```
 
-> **Salida esperada:** Devuelve `201` solo con `{ id, email }`, `409` con `EMAIL_YA_REGISTRADO` y `500` con `INTERNAL_ERROR` ocultando la IP interna de la base de datos.
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Importar excepciones HTTP (como `HttpException` o códigos `res.status(400)`) dentro de las entidades o servicios del núcleo de dominio, atando la lógica de negocio a HTTP para siempre.
+```bash
+test -f docs/antipatrones.md && echo "Catalogo antipatrones listo"
+```
+
+El criterio de un buen arquitecto es el equilibrio: tanta estructura como necesites, nunca más.
+
+> **Salida esperada:**
+> ```text
+> Catalogo antipatrones listo
+> ```
+
+> **Trampa común:** Aplicar el mismo nivel de ceremonial arquitectónico a un formulario de contacto que al motor central de facturación.
 
 > **Si algo falla:**
-> - **Al depurar un `500` genérico en producción no sabes qué pasó:** Registra el error real con su *stack trace* y un `traceId` en tus logs internos del servidor antes de devolver `500` con ese mismo `traceId` al cliente.
+> - **Regla de oro:** Pon máxima disciplina arquitectónica en tu **Core Domain** (donde ganas dinero y cambian las reglas) y simplicidad absoluta en partes genéricas.
 
 > **Dudas frecuentes:**
-> - *¿Necesito DTOs separados si mi proyecto es un CRUD pequeño de 3 tablas?* En un CRUD trivial puedes simplificar sin clases extra, pero mantén siempre la regla de validar entrada y proyectar columnas de salida explícitas para nunca filtrar campos internos.
+> - *¿Cuándo sí vale la pena tener DTO + Entidad separados?* Cuando la forma en que expones tu API pública difiere de tu modelo interno de BD y quieres evolucionarlos sin romper clientes.
 
 #### Ejercicio verificable 3
-¿Por qué los casos de uso o entidades del dominio deberían lanzar errores semánticos (`SaldoInsuficiente`) en vez de excepciones HTTP (`422 Unprocessable Entity`)?
+¿Qué es una *invariante de dominio* y dónde conviene protegerla?
 
-**Respuesta esperada:** Para no acoplar la lógica de negocio al protocolo HTTP permitiendo usarla desde colas, CLI o gRPC
+**Respuesta esperada:** Es una regla de negocio que siempre debe mantenerse válida (ej. stock >= 0), y conviene encapsularla dentro de la propia entidad/agregado del dominio para que nadie pueda violarla
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Valida la limpieza estructural de tu aplicación comprobando:
-1. Que tus requisitos críticos tienen escenarios medibles con métricas de percentil (`p95`/`p99`) o disponibilidad concreta.
-2. Que tu lógica de dominio interactúa con base de datos y servicios externos a través de Puertos sin importar drivers concretos.
-3. Que tus fronteras validan Request DTOs, proyectan Response DTOs seguros y traducen errores sin exponer SQL ni IPs internas.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Especificación de calidad verificable y núcleo de dominio aislado con dos adaptadores probados* en `~/labs/arquitectura/m1`. En el [Módulo 2: Monolito modular y DDD](/curso/arquitectura/2) tomarás exactamente esta base para construir **Monolito modular, límites de dominio (DDD) y agregados**.
+> **Hacia dónde vamos:** Ya tienes listo *Implementación limpia de DIP y patrón Strategy ejecutable en src/03_solid_strategy.mjs* dentro de `~/labs/arquitectura/aurora-arq`. En el [Módulo 2: Capas vs Hexagonal](/curso/arquitectura/2) continuaremos sobre estos mismos archivos para avanzar a **Arquitectura en Capas vs Arquitectura Hexagonal (Puertos y Adaptadores)**.

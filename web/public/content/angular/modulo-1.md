@@ -1,12 +1,10 @@
 # Módulo 1: Componentes, plantillas y data binding
 
-
-> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/angular/0) cerraste *Proyecto Angular nuevo con un componente propio renderizando datos dinámicos*. Ahora abres `~/labs/angular/m1` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Componentes, plantillas y data binding**.
-
-## Aprende construyendo
-
 Cada tema verifica su garantía con código real: el error genuino de Angular al faltar un input requerido, una comprobación real de identidad de nodos del DOM con `track`, contenido proyectado real verificado sobre `fixture.nativeElement`, y un espía real confirmando el orden exacto de los hooks de ciclo de vida.
 
+> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/angular/0) cerraste *Práctica verificable de Fundamentos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Componentes, plantillas y data binding**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
+
+## Aprende construyendo
 
 ### Tema 1: input()/output() basados en signals · Básico · 20 min
 
@@ -64,8 +62,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/tarjeta-pedido.component.ts` · Estado previo: arrancas limpio en `~/labs/angular/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir demo-input-output`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 @Component({ selector: 'app-tarjeta', template: `
@@ -205,7 +202,7 @@ En `@for (item of lista(); track clave)`, Angular exige `track` de manera obliga
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/lista-pedidos.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m1` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── track tarea.id ─────┐   reordenar → Angular RECONOCE el mismo elemento
@@ -343,7 +340,7 @@ Angular evalúa los nodos hijos directos escritos dentro de `<app-modal-generico
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/modal-generico.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m1` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── padre ───────────────────────┐
@@ -520,8 +517,7 @@ En las pruebas unitarias, `TestBed.createComponent(...)` solo ejecuta el `constr
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/seguimiento-conductor.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m1` · Ejecución: `mkdir -p src/app`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 export class MiComponente implements OnChanges, OnInit, AfterViewInit, OnDestroy {
@@ -660,8 +656,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/features/tracking/tracking-panel.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m1` · Ejecución: `ng new ejemplo`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -789,7 +784,7 @@ El pipe `DistanciaPipe` toma un número de metros y lo formatea en cada cambio d
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `distancia.pipe.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/angular/m1` · Ejecución: `ng new ejemplo`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -898,8 +893,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno terminal en `~/labs/angular/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/angular/m1` · Ejecución: `mkdir angular-pipes && cd angular-pipes`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir angular-pipes && cd angular-pipes
@@ -1024,4 +1018,4 @@ Básico. En el componente `Carga`, tras llamar a `agregarMutando(...)` (que hace
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Componente reutilizable (tarjeta/lista) parametrizado con inputs y outputs* en `~/labs/angular/m1`. En el [Módulo 2: Signals](/curso/angular/2) tomarás exactamente esta base para construir **Signals — el nuevo modelo de reactividad**.
+> **Hacia dónde vamos:** En el [Módulo 2: Signals](/curso/angular/2) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Signals — el nuevo modelo de reactividad**.

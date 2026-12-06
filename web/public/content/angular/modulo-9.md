@@ -1,10 +1,8 @@
 # Módulo 9: Gestión de estado
 
-
-> **De dónde venimos:** En el [Módulo 8: Arquitectura Standalone](/curso/angular/8) cerraste *Proyecto reorganizado 100% standalone, sin un solo NgModule*. Ahora abres `~/labs/angular/m9` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Gestión de estado**.
+> **De dónde venimos:** En el [Módulo 8: Arquitectura Standalone](/curso/angular/8) cerraste *Práctica verificable de Arquitectura Standalone*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Gestión de estado**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Store propio con signals · Avanzado · 45 min
 
@@ -49,7 +47,7 @@ Al registrar `CarritoStore` con `@Injectable({ providedIn: 'root' })`, Angular e
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m9` · Archivo/entorno `src/app/carrito.store.ts` · Estado previo: arrancas limpio en `~/labs/angular/m9` tras completar la preparación inicial del capítulo · Ejecución: `npx -y @angular/cli@22 new demo-store --standalone --skip-git --defaults`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌─────────────────────────────┐
@@ -197,7 +195,7 @@ Al despachar `agregarItem({ item })`, el store invoca `carritoReducer(estadoOrig
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m9` · Archivo/entorno `carrito.reducer.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m9` · Ejecución: `npm install @ngrx/store --save`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌────────┐   dispatch   ┌─────────┐   nuevo estado   ┌───────────┐
@@ -332,7 +330,7 @@ La prueba `comparacion-store.spec.ts` ejecuta exactamente la misma secuencia de 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m9` · Archivo/entorno `comparacion-store.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m9` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌────────────────┬───────────────────────────────────────────┐
@@ -396,4 +394,4 @@ Básico. En la última línea de `comparacion-store.spec.ts` (`expect(store.____
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Store de estado propio basado en signals para una feature con varias vistas* en `~/labs/angular/m9`. En el [Módulo 10: Testing](/curso/angular/10) tomarás exactamente esta base para construir **Testing en Angular**.
+> **Hacia dónde vamos:** En el [Módulo 10: Testing](/curso/angular/10) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing en Angular**.

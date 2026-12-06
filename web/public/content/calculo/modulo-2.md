@@ -1,49 +1,40 @@
-# Módulo 2: La derivada: de la recta secante a la tasa de cambio instantánea
+# Módulo 2: Límites y Continuidad: acercarse infinitamente sin chocar
 
-> **Tu punto de partida real:** Ya dominas límites y tasas promedio. Ahora combinas ambos conceptos para crear la herramienta central del análisis de cambio y la optimización: **la derivada**. Verás nacer la derivada desde el cociente incremental, deducirás sus reglas fundamentales (potencia, producto, cociente) y dominarás exponenciales, logaritmos y funciones trigonométricas con SymPy.
-
-> **De dónde venimos:** En el [Módulo 1: Límites y continuidad](/curso/calculo/1) cerraste *Cuaderno de límites resueltos analíticamente y validados con sympy.limit*. Ahora abres `~/labs/calculo/m2` dentro del proyecto **Laboratorio interactivo de cálculo y optimización** para dar el siguiente paso lógico: **La derivada: de la recta secante a la tasa de cambio instantánea**.
+> **De dónde venimos:** En el [Módulo 1: Funciones Esenciales](/curso/calculo/1) dejaste listo en `~/labs/calculo/aurora-calc`: *Comparador ejecutable de tasas de crecimiento en src/04_familias_funciones.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/calculo/aurora-calc`** de **Cálculo Aplicado (aurora-calc)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Límites y Continuidad: acercarse infinitamente sin chocar**.
 
 ## Aprende construyendo
 
-### Tema 1: Del cociente incremental (recta secante) a la derivada como límite (recta tangente) · Intermedio · 35 min
+### Tema 1: Qué es un límite explicado sin sustos: «¿hacia dónde camina la curva?» · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- definir la **derivada \(f'(x)\)** exactamente como el límite del cociente incremental cuando \(h \to 0\);
-- interpretar \(f'(a)\) geométricamente (pendiente de la **recta tangente**) y físicamente (tasa de cambio instantánea);
-- identificar cuándo una función continua **no es derivable** (picos, tangentes verticales).
+Al terminar este tema sabrás:
+- evaluar el acercamiento por izquierda ($a - h$) y derecha ($a + h$): Si ambos lados van al mismo número $L$, el límite existe y vale $L$
+- resolver indeterminaciones `0/0` factorizando o simplificando: Destapa el valor real escondido bajo el hueco
+- verificar el límite de $(x^2 - 4)/(x - 2)$ y $(\sin x)/x$ en `src/07_limites.mjs`: Verás la convergencia exacta a `4` y `1`
 
-> **Antes de seguir:** La derivada no es una regla mágica sacada de una tabla; cada fórmula de la tabla es simplemente el resultado precalculado de aplicar un límite \(\frac{0}{0}\) al cociente incremental.
+> **Antes de empezar:** Un límite NO pregunta cuánto vale la función exactamente en el punto $x = a$ (a veces ahí hay un hueco); pregunta **a qué altura se acercan los pasos cuando caminas hacia $a$ por la izquierda y por la derecha**.
 
-> **Problema real:** Un coche autónomo necesita saber su aceleración instantánea en \(t = 4\text{ s}\) a partir de su función de posición \(s(t) = 5t^2\), o un algoritmo de entrenamiento necesita saber hacia dónde y con qué inclinación baja la función de pérdida en el punto exacto actual.
+> **Problema real:** Ver `0 / 0` en $\frac{x^2 - 4}{x - 2}$ cuando $x = 2$ y pensar que «no tiene respuesta» sin simplificar.
 
-> **Modelo mental:** Toma la recta secante que une \((x, f(x))\) y \((x+h, f(x+h))\). A medida que reduces el paso \(h\) hacia cero, el segundo punto resbala por la curva hacia el primero hasta que ambos casi se funden en un solo punto: la secante se convierte en la **recta tangente** que roza la curva en ese instante exacto:
-
-\[
-f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
-\]
+> **En palabras sencillas:** Si caminas hacia un puente al que le falta una sola tablita en $x = 2$, sabes exactamente a qué altura está el puente aunque no puedas pisar la tablita faltante: $\frac{x^2 - 4}{x - 2} = \frac{(x-2)(x+2)}{x-2} = x + 2 \to 4$.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Sec["Recta Secante: pendiente (f(x+h) - f(x)) / h"] -->|"Tomar límite cuando h -> 0"| Tan["Derivada f'(x): pendiente de Recta Tangente"]
-  Tan --> Sign{"Signo de f'(a)"}
-  Sign -->|"> 0"| Up["Función creciendo en a"]
-  Sign -->|"< 0"| Down["Función decreciendo en a"]
+  Izq["x = 1.999 -> 3.999"] --> Lim["Límite en x -> 2 vale 4"]
+  Der["x = 2.001 -> 4.001"] --> Lim
 ```
 
-1. **Notaciones equivalentes:** Lagrange usa \(f'(x)\); Leibniz usa \(\frac{df}{dx}\) o \(\frac{dy}{dx}\), recordándonos qué variable cambia abajo y cuál arriba (útil en unidades físicas como \(\text{m/s}\)).
-2. **Derivabilidad implica continuidad:** Si \(f\) tiene derivada finita en \(a\), obligatoriamente es continua en \(a\). Pero lo inverso es falso: \(|x|\) es continua en `0`, mas no derivable porque por la izquierda su pendiente es `-1` y por la derecha `+1`.
-3. **Ecuación de la recta tangente:** En el punto \((a, f(a))\), la recta tangente vale \(y = f(a) + f'(a)(x - a)\).
+1. **Evaluar el acercamiento por izquierda ($a - h$) y derecha ($a + h$):** Si ambos lados van al mismo número $L$, el límite existe y vale $L$.
+2. **Resolver indeterminaciones `0/0` factorizando o simplificando:** Destapa el valor real escondido bajo el hueco.
+3. **Verificar el límite de $(x^2 - 4)/(x - 2)$ y $(\sin x)/x$ en `src/07_limites.mjs`:** Verás la convergencia exacta a `4` y `1`.
 
 #### Glosario del tema
-- **Derivada (\(f'(x)\)):** Límite del cociente incremental \(\frac{f(x+h)-f(x)}{h}\) cuando \(h \to 0\); mide la tasa de cambio instantánea y la pendiente de la recta tangente.
-- **Recta tangente:** Mejor aproximación lineal local a una curva derivable en un punto dado \((a, f(a))\).
+- **Límite $\lim_{x \to a} f(x) = L$:** Valor $L$ al que se aproxima $f(x)$ arbitrariamente cuando $x$ se acerca a $a$ desde ambos lados, sin importar si $f(a)$ está definido.
 
 </details>
 
@@ -52,82 +43,79 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m2` · Archivo/entorno terminal en `~/labs/calculo/m2` · Estado previo: arrancas limpio en `~/labs/calculo/m2` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/07_limites.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/06_trigonometria.mjs` · Comando para probarlo: `node src/07_limites.mjs`.
 
-Calcula en Python la derivada de \(f(x) = x^3 - 2x\) directamente desde el límite de la definición formal y comprueba que coincide exactamente con `sp.diff`:
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/07_limites.mjs`:
 
-```bash
-python3 - << 'EOF'
-import sympy as sp
-
-x, h = sp.symbols('x h')
-f = x**3 - 2*x
-
-cociente = (f.subs(x, x + h) - f) / h
-derivada_por_limite = sp.limit(cociente, h, 0)
-derivada_sympy = sp.diff(f, x)
-
-print("Cociente simplificado:", sp.simplify(cociente))
-print("Derivada por límite:  ", derivada_por_limite)
-print("Derivada sp.diff:     ", derivada_sympy)
-assert sp.simplify(derivada_por_limite - derivada_sympy) == 0
-EOF
+```js
+const g = (x) => (x * x - 4) / (x - 2);
+const sinc = (x) => Math.sin(x) / x;
+for (const h of [0.1, 0.001, 0.00001]) {
+  console.log(`h=${h} | g(2-h)=${g(2 - h).toFixed(5)} | g(2+h)=${g(2 + h).toFixed(5)} | sin(h)/h=${sinc(h).toFixed(6)}`);
+}
 ```
 
-> **Salida esperada:** Imprime el cociente simplificado `h**2 + 3*h*x + 3*x**2 - 2`, toma `h -> 0` quedando `3*x**2 - 2` y confirma igualdad exacta con `sp.diff`.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Olvidar poner paréntesis alrededor de `- f(x)` al sustituir en el cociente incremental: si \(f(x) = x^2 - 2x\), restar `f(x)` es `-(x**2 - 2*x) = -x**2 + 2*x`, nunca `-x**2 - 2*x`.
+```bash
+node src/07_limites.mjs
+```
+
+Por ambos lados `g(x)` converge exactamente a `4.00000` y `sin(h)/h` converge a `1.000000`.
+
+> **Salida esperada:**
+> ```text
+> h=0.1 | g(2-h)=3.90000 | g(2+h)=4.10000 | sin(h)/h=0.998334
+> ...
+> h=0.00001 | g(2-h)=3.99999 | g(2+h)=4.00001 | sin(h)/h=1.000000
+> ```
+
+> **Trampa común:** Creer que si $f(a)$ existe, el límite siempre coincide con $f(a)$: en funciones a trozos con saltos, el límite lateral izquierdo y derecho pueden ser distintos (entonces el límite global NO existe).
 
 > **Si algo falla:**
-> - **En cálculo numérico en NumPy, elegir `h = 1e-16` da derivada `0`:** En `float64` la precisión máquina ronda `2.2e-16`; si quieres aproximar derivadas numéricas (*finite differences*), usa diferencias centradas \(\frac{f(x+h)-f(x-h)}{2h}\) con \(h \approx 10^{-5}\) o \(10^{-6}\).
+> - **Regla de oro:** El límite existe si y solo si el límite por la izquierda y el límite por la derecha existen y son iguales.
 
 > **Dudas frecuentes:**
-> - *¿Por qué \(|x|\) no tiene derivada en \(x = 0\)?* Porque el límite por la izquierda del cociente vale `-1` y por la derecha vale `+1`: al no coincidir, no existe una recta tangente única en el vértice.
+> - *¿Qué significa un límite al infinito ($x \to \infty$)?* Describe el comportamiento a largo plazo (asíntota horizontal), clave para estabilidad de sistemas y complejidad Big-O.
 
 #### Ejercicio verificable 1
-Usando la ecuación de la recta tangente en \(a = 2\) para \(f(x) = x^2\) (donde \(f(2) = 4\) y \(f'(2) = 4\)), ¿cuál es la ecuación simplificada \(y = mx + b\) de la recta tangente?
+¿Cuándo existe el límite bilateral $\lim_{x \to a} f(x)$?
 
-**Respuesta esperada:** y = 4x - 4|4x - 4
+**Respuesta esperada:** Cuando tanto el límite por la izquierda como el límite por la derecha existen y se aproximan al mismo valor finito L
+
 </details>
 
-### Tema 2: Reglas fundamentales de derivación: constantes, potencias, sumas, producto y cociente · Intermedio · 35 min
+### Tema 2: Continuidad: «dibujar sin levantar el lápiz» y el Teorema del Valor Intermedio · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- aplicar con fluidez las reglas de **constante**, **potencia** (\(x^n \to n x^{n-1}\)) y **linealidad**;
-- aplicar la **regla del producto** \((u \cdot v)' = u'v + u v'\) evitando el error típico de multiplicar derivadas;
-- aplicar la **regla del cociente** \(\left(\frac{u}{v}\right)' = \frac{u'v - u v'}{v^2}\).
+Al terminar este tema sabrás:
+- comprobar las 3 condiciones de continuidad en funciones a trozos: Sencillo y sin memorización vacía
+- usar el teorema del valor intermedio para encontrar raíces numéricamente (bisección): Así hallan raíces las calculadoras científicas
+- ejecutar el buscador de raíz $\sqrt{2}$ por bisección en `src/08_biseccion.mjs`: Verás la continuidad resolviendo $x^2 - 2 = 0$
 
-> **Antes de seguir:** No necesitas repetir el límite \(\lim_{h \to 0}\) en cada ejercicio del mundo: las reglas de derivación son atajos exactos demostrados de una vez por todas a partir de ese límite.
+> **Antes de empezar:** Una función es **continua** en un punto si no tiene huecos, saltos ni disparos al infinito: puedes recorrerla sin levantar el lápiz del papel.
 
-> **Problema real:** Al derivar un producto \(x^2 \cdot \sin(x)\) o una fracción de costos \(\frac{x + 1}{x^2 + 4}\), muchos estudiantes escriben \(2x \cdot \cos(x)\), obteniendo resultados completamente erróneos en simulaciones o gradientes.
+> **Problema real:** Un algoritmo de búsqueda de raíz (*Bisección*) falla si la función salta bruscamente de `-1` a `+1` sin cruzar jamás por `0`.
 
-> **Modelo mental:** Imagina un rectángulo de ancho \(u(t)\) y alto \(v(t)\) que crece con el tiempo: el área total es \(u \cdot v\). Si ambos lados crecen un poquito (\(\Delta u\) y \(\Delta v\)), el área nueva que aparece son **dos tiras**: una tira de ancho \(u\) creciendo en alto (`u * v'`) y otra tira de alto \(v\) creciendo en ancho (`u' * v`). Por eso la derivada del producto suma ambos cambios cruzados:
-
-\[
-(u \cdot v)' = u' v + u v', \qquad \left(\frac{u}{v}\right)' = \frac{u' v - u v'}{v^2}
-\]
+> **En palabras sencillas:** Formalmente, $f$ es continua en $a$ si se cumplen 3 cosas simples: 1) $f(a)$ existe, 2) el límite en $a$ existe y 3) **ambos son iguales**. Si $f$ es continua y cambia de signo entre $a$ y $b$, el **Teorema del Valor Intermedio** garantiza que cruza por cero en algún punto intermedio (base del método de Bisección).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Expr["Expresión f(x)"] -->|"c·u + d·v"| Lin["Linealidad: c·u' + d·v'"]
-  Expr -->|"x^n (cualquier n real)"| Pow["Potencia: n · x^(n-1)"]
-  Expr -->|"u(x) · v(x)"| Prod["Producto: u'·v + u·v'"]
-  Expr -->|"u(x) / v(x)"| Quot["Cociente: (u'·v - u·v') / v^2"]
+  A["f(a) < 0 (abajo)"] -->|"Continua (sin saltos)"| C["Cruza f(c) = 0 seguro"] --> B["f(b) > 0 (arriba)"]
 ```
 
-1. **Linealidad siempre:** Constantes multiplicativas salen fuera y la derivada de una suma es la suma de derivadas; la derivada de una constante aislada vale `0`.
-2. **Regla de la potencia universal:** Sirve igual para exponentes negativos (\(x^{-2} \to -2x^{-3}\)) y fraccionarios (\(\sqrt{x} = x^{1/2} \to \frac{1}{2}x^{-1/2}\)).
-3. **Orden estricto en el cociente:** En el numerador va **`u'v - uv'`** (primero deriva el de arriba, menos el de arriba por la derivada del de abajo); invertir la resta cambia el signo de toda la derivada.
+1. **Comprobar las 3 condiciones de continuidad en funciones a trozos:** Sencillo y sin memorización vacía.
+2. **Usar el Teorema del Valor Intermedio para encontrar raíces numéricamente (Bisección):** Así hallan raíces las calculadoras científicas.
+3. **Ejecutar el buscador de raíz $\sqrt{2}$ por bisección en `src/08_biseccion.mjs`:** Verás la continuidad resolviendo $x^2 - 2 = 0$.
 
 #### Glosario del tema
-- **Regla del producto:** Fórmula \((uv)' = u'v + uv'\) para derivar la multiplicación de dos funciones derivables.
-- **Regla del cociente:** Fórmula \(\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}\) para derivar la división de dos funciones con \(v(x) \neq 0\).
+- **Continuidad:** Propiedad de una función donde el valor en el punto coincide exactamente con el límite al acercarse al punto (sin huecos ni saltos).
+- **Teorema del Valor Intermedio (TVI):** Si una función continua toma valores de signo opuesto en los extremos de $[a,b]$, garantiza que existe al menos un punto $c$ donde $f(c) = 0$.
 
 </details>
 
@@ -136,77 +124,80 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m2` · Archivo/entorno terminal en `~/labs/calculo/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/calculo/m2` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/08_biseccion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/07_limites.mjs` · Comando para probarlo: `node src/08_biseccion.mjs`.
 
-Verifica en SymPy dos derivadas de producto y cociente resueltas manualmente comparando tu expresión manual contra `sp.factor(sp.diff(...))`:
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/08_biseccion.mjs`:
 
-```bash
-python3 - << 'EOF'
-import sympy as sp
-
-x = sp.Symbol('x')
-
-# 1. Producto: (x**2 + 1) * (3*x - 2) -> u'v + uv' = 2x(3x-2) + (x^2+1)(3)
-prod_expr = (x**2 + 1) * (3*x - 2)
-mi_prod = 2*x*(3*x - 2) + (x**2 + 1)*3
-print("Producto coincide:", sp.simplify(mi_prod - sp.diff(prod_expr, x)) == 0)
-
-# 2. Cociente: (x + 1) / (x**2 + 4) -> (1*(x^2+4) - (x+1)*(2x)) / (x^2+4)^2
-coc_expr = (x + 1) / (x**2 + 4)
-mi_coc = (1*(x**2 + 4) - (x + 1)*(2*x)) / (x**2 + 4)**2
-print("Cociente coincide:", sp.simplify(mi_coc - sp.diff(coc_expr, x)) == 0)
-print("Forma simplificada:", sp.factor(sp.diff(coc_expr, x)))
-EOF
+```js
+function biseccion(f, a, b, pasos = 30) {
+  for (let i = 0; i < pasos; i++) {
+    const m = (a + b) / 2;
+    if (f(a) * f(m) <= 0) b = m; else a = m;
+  }
+  return (a + b) / 2;
+}
+const raiz2 = biseccion((x) => x * x - 2, 1, 2);
+console.log('Raiz de 2 por TVI/Biseccion:', raiz2.toFixed(6), '| Math.SQRT2:', Math.SQRT2.toFixed(6));
 ```
 
-> **Salida esperada:** Imprime `Producto coincide: True`, `Cociente coincide: True` y muestra la forma simplificada `-(x**2 + 2*x - 4)/(x**2 + 4)**2`.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Usar la regla del cociente para cosas simples como \(\frac{x^3}{5}\): dividir entre una constante es simplemente \(\frac{1}{5} x^3\), cuya derivada inmediata es \(\frac{3}{5} x^2\) sin perder tiempo con cocientes!
+```bash
+node src/08_biseccion.mjs
+```
+
+En apenas 30 divisiones a la mitad, el Teorema del Valor Intermedio calcula $\sqrt{2} = 1.414214$ con 6 decimales exactos.
+
+> **Salida esperada:**
+> ```text
+> Raiz de 2 por TVI/Biseccion: 1.414214 | Math.SQRT2: 1.414214
+> ```
+
+> **Trampa común:** Aplicar bisección en un intervalo donde $f(a)$ y $f(b)$ tienen el mismo signo o donde hay una asíntota vertical en medio.
 
 > **Si algo falla:**
-> - **`sp.simplify(...)` no da exactamente `0` por error en tu fórmula manual:** Evalúa tanto `mi_coc` como `sp.diff(...)` en `x = 2` con `.subs(x, 2)` y revisa por partes tus derivadas \(u'\) y \(v'\) separadamente.
+> - **Nota:** Bisección es literalmente **Binary Search** aplicado a funciones continuas reales.
 
 > **Dudas frecuentes:**
-> - *¿Puedo evitar la regla del cociente reescribiendo \(\frac{u}{v} = u \cdot v^{-1}\)?* Sí, combinando regla del producto y de la cadena (que veremos en el Módulo 3) obtienes exactamente la misma expresión.
+> - *¿Toda función continua es derivable?* ¡No! Por ejemplo $f(x) = |x|$ es continua en `0` (no levantas el lápiz), pero tiene una esquina puntiaguda en `0` donde la pendiente cambia de golpe de `-1` a `+1`.
 
 #### Ejercicio verificable 2
-Calcula a mano usando la regla del producto la derivada de \(f(x) = x^2 \cdot (x + 5)\) y exprésala como polinomio simplificado.
+¿Qué garantiza el *Teorema del Valor Intermedio* para una función continua $f(x)$ en $[a, b]$ si $f(a) < 0$ y $f(b) > 0$?
 
-**Respuesta esperada:** 3x^2 + 10x|3*x**2 + 10*x
+**Respuesta esperada:** Garantiza que existe al menos un punto c entre a y b donde f(c) = 0
+
 </details>
 
-### Tema 3: Derivadas de funciones exponenciales, logarítmicas y trigonométricas en SymPy · Intermedio · 30 min
+### Tema 3: Límites al infinito y comportamiento asintótico (la matemática detrás de Big-O) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué el número **`e` (\(\approx 2.71828\))** es la base natural del cálculo: \(\frac{d}{dx}(e^x) = e^x\);
-- derivar logaritmos naturales (\(\ln x \to \frac{1}{x}\)) y bases arbitrarias (\(a^x \to a^x \ln a\));
-- memorizar con intuición geométrica las derivadas trigonométricas básicas (\(\sin x\), \(\cos x\), \(\tan x\)).
+Al terminar este tema sabrás:
+- dividir numerador y denominador por la mayor potencia para resolver límites al infinito: Técnica infalible
+- memorizar la jerarquía de crecimiento: logarítmico < polinomial < exponencial: Útil tanto en Cálculo como en algoritmos
+- documentar la tabla de límites clave en `docs/limites-clave.md`: Referencia rápida del curso
 
-> **Antes de seguir:** En informática, física y aprendizaje automático casi todo modelo de crecimiento, probabilidad (log-verosimilitud, entropía cruzada) y activación (sigmoide, softmax) vive construido sobre \(e^x\) y \(\ln(x)\).
+> **Antes de empezar:** Cuando analizas qué pasa a largo plazo ($t \to \infty$ en un circuito o $n \to \infty$ en un algoritmo), los términos pequeños se vuelven despreciables frente al término dominante.
 
-> **Problema real:** Entrenas un clasificador logístico usando entropía cruzada \(L = -\ln(p)\) o función sigmoide \(\sigma(x) = \frac{1}{1 + e^{-x}}\) y necesitas la derivada analítica exacta para calcular gradientes rápidos sin explosión numérica.
+> **Problema real:** Creer que $500n + 10000$ es más lento que $0.01 n^2$ para entradas grandes.
 
-> **Modelo mental:** La función exponencial \(e^x\) es el «camaleón perfecto» del cálculo: en cualquier punto \(x\), **su pendiente vale exactamente lo mismo que su altura** (\(e^x\)). Su función inversa, el logaritmo natural \(\ln(x)\), tiene derivada \(\frac{1}{x}\): a medida que \(x\) se hace enorme, crecer un poco en \(\ln(x)\) avanza cada vez más lento. Y en el círculo unitario (radianes), la tasa de cambio vertical del ángulo (\(\sin x\)) es la coordenada horizontal (\(\cos x\)), mientras que al girar la coordenada horizontal (\(\cos x\)) disminuye al inicio (`-sin x`).
+> **En palabras sencillas:** Al calcular $\lim_{n \to \infty} \frac{500n + 10000}{0.01 n^2} = 0$, demuestras que el término $n^2$ siempre termina aplastando al lineal: exactamente por eso en informática descartamos constantes y nos quedamos con $O(n^2)$ vs $O(n)$.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Exp["d/dx (e^x) = e^x"] --> Inv["Inversa: d/dx (ln x) = 1/x (x > 0)"]
-  Trig["Ciclo trigonométrico: sin(x) -> cos(x) -> -sin(x) -> -cos(x) -> sin(x)"]
+  Dom["Jerarquía al infinito: ln(n) << n << n log n << n² << 2ⁿ"]
 ```
 
-1. **Exponenciales y logaritmos:** \(\frac{d}{dx}(e^x) = e^x\); para otra base positiva \(a^x\), aparece el factor \(\ln(a)\): \(\frac{d}{dx}(2^x) = 2^x \ln 2\). Para \(\ln(x)\) (\(x > 0\)), su derivada es \(\frac{1}{x}\).
-2. **Trigonométricas en radianes:** \(\frac{d}{dx}(\sin x) = \cos x\), \(\frac{d}{dx}(\cos x) = -\sin x\) y \(\frac{d}{dx}(\tan x) = \sec^2 x = \frac{1}{\cos^2 x}\).
-3. **Regla nemotécnica de signo:** Todas las funciones trigonométricas que empiezan por **«co-»** (`cos`, `cot`, `csc`) llevan **signo negativo** en su derivada.
+1. **Dividir numerador y denominador por la mayor potencia para resolver límites al infinito:** Técnica infalible.
+2. **Memorizar la jerarquía de crecimiento: logarítmico < polinomial < exponencial:** Útil tanto en Cálculo como en algoritmos.
+3. **Documentar la tabla de límites clave en `docs/limites-clave.md`:** Referencia rápida del curso.
 
 #### Glosario del tema
-- **Exponencial natural (\(e^x\)):** Única familia de funciones no nulas proporcionales a su propia derivada, base del crecimiento continuo.
-- **Logaritmo natural (\(\ln x\)):** Función inversa de \(e^x\) cuya derivada vale \(\frac{1}{x}\) para \(x > 0\).
+- **Asíntota horizontal:** Línea horizontal $y = L$ a la que una función se acerca cada vez más cuando $x \to \infty$ o $x \to -\infty$.
 
 </details>
 
@@ -215,49 +206,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m2` · Archivo/entorno terminal en `~/labs/calculo/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/calculo/m2` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/limites-clave.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `docs/` · Comando para probarlo: `test -f docs/limites-clave.md && echo "Limites fundamentales listos"`.
 
-Comprueba en SymPy las derivadas de \(e^x\), \(2^x\), \(\ln(x)\), \(\sin(x)\), \(\cos(x)\) y \(\tan(x)\) junto a la derivada de la función sigmoide \(\frac{1}{1+e^{-x}}\):
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `docs/limites-clave.md`:
 
-```bash
-python3 - << 'EOF'
-import sympy as sp
-
-x = sp.Symbol('x')
-funciones = [sp.exp(x), 2**x, sp.log(x), sp.sin(x), sp.cos(x), sp.tan(x)]
-for fn in funciones:
-    print(f"d/dx({str(fn):6}) = {sp.diff(fn, x)}")
-
-sigmoide = 1 / (1 + sp.exp(-x))
-deriv_sig = sp.simplify(sp.diff(sigmoide, x))
-# Identidad famosa en ML: sigma'(x) = sigma(x) * (1 - sigma(x))
-print("¿Sigmoide'(x) == sig*(1-sig)?:", sp.simplify(deriv_sig - sigmoide * (1 - sigmoide)) == 0)
-EOF
+```markdown
+# Límites fundamentales de referencia
+- $\lim_{x \to 0} \frac{\sin x}{x} = 1$
+- $\lim_{n \to \infty} (1 + 1/n)^n = e$
+- Jerarquía al infinito: $\ln(x) \ll x^p \ll e^x$
 ```
 
-> **Salida esperada:** Imprime cada derivada exacta (recuerda que `sp.log` en SymPy es logaritmo natural \(\ln\)) y confirma la célebre identidad de redes neuronales `¿Sigmoide'(x) == sig*(1-sig)?: True`.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** En Python/SymPy escribir `sp.log(x)` creyendo que es base 10: tanto en SymPy (`sp.log`) como en NumPy (`np.log`) y C/JS (`Math.log`), **`log` siempre significa logaritmo natural \(\ln\)** (para base 10 usa `np.log10` o `sp.log(x, 10)`).
+```bash
+test -f docs/limites-clave.md && echo "Limites fundamentales listos"
+```
+
+Con estos 3 límites dominas la base teórica de toda la derivación e integración.
+
+> **Salida esperada:**
+> ```text
+> Limites fundamentales listos
+> ```
+
+> **Trampa común:** Pensar que $\infty - \infty = 0$ o $\infty / \infty = 1$: son formas indeterminadas que dependen de qué infinito crece más rápido.
 
 > **Si algo falla:**
-> - **La derivada de \(\sin(x)\) da otro factor raro cuando metes grados:** Convierte primero a radianes (`x * pi / 180`); toda fórmula limpia de cálculo exige radianes.
+> - **Adelanto:** Cuando veamos derivadas aprenderás la **Regla de L’Hôpital**, que resuelve `0/0` e `∞/∞` en 1 paso.
 
 > **Dudas frecuentes:**
-> - *¿Cuánto vale la derivada de \(\ln(5x)\)?* Por propiedades de logaritmos \(\ln(5x) = \ln 5 + \ln x\), así que su derivada es \(0 + \frac{1}{x} = \frac{1}{x}\) (también lo confirmarás con la regla de la cadena).
+> - *¿Por qué es importante el límite al infinito en Ingeniería de Control?* Porque el valor final en estado estacionario de un sistema es $\lim_{t \to \infty} y(t)$.
 
 #### Ejercicio verificable 3
-Si derivas cuatro veces seguidas la función \(f(x) = \sin(x)\), ¿qué función obtienes como cuarta derivada \(f^{(4)}(x)\)?
+Si $\lim_{n \to \infty} \frac{f(n)}{g(n)} = 0$, ¿qué nos dice eso sobre la velocidad de crecimiento de $f(n)$ frente a $g(n)$?
 
-**Respuesta esperada:** sin(x)|sen(x)
+**Respuesta esperada:** Que g(n) crece estrictamente más rápido que f(n) a medida que n tiende a infinito
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el Módulo 2 comprobando a mano y en SymPy:
-1. Halla la derivada de \(f(x) = x^2 + 3x\) desde la definición formal \(\lim_{h \to 0} \frac{f(x+h)-f(x)}{h}\).
-2. Deriva \(g(x) = \frac{e^x}{x^2 + 1}\) aplicando la regla del cociente y confirma con `sp.simplify`.
-3. Calcula la ecuación de la recta tangente a \(h(x) = \ln(x)\) en \(x = 1\).
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script verificador de cociente incremental, reglas básicas y derivadas elementales* en `~/labs/calculo/m2`. En el [Módulo 3: Cadena, implícita y Taylor](/curso/calculo/3) tomarás exactamente esta base para construir **Regla de la cadena, diferenciación implícita y aproximación lineal**.
+> **Hacia dónde vamos:** Ya tienes listo *Evaluador numérico de límites bilaterales e indeterminaciones en src/07_limites.mjs* dentro de `~/labs/calculo/aurora-calc`. En el [Módulo 3: La Derivada](/curso/calculo/3) continuaremos sobre estos mismos archivos para avanzar a **La Derivada: velocidad instantánea, pendiente tangente y reglas básicas**.

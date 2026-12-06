@@ -1,7 +1,5 @@
 # Módulo 7: Catálogo de patrones de diseño
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, solo con la biblioteca estándar de Java. Todas las transcripciones son literales de esa ejecución, en la carpeta de práctica `/home/estudiante/labs/patrones` (tu `~/labs/patrones`). Los tiempos en milisegundos, los bytes medidos y las direcciones que Java imprime para los objetos (como `@7ee955a8`) cambian en tu equipo; los textos y los conteos no.
-
 ## Apertura del módulo
 
 Al terminar este módulo podrás:
@@ -13,23 +11,7 @@ Al terminar este módulo podrás:
 
 **Esquema del módulo:** Decorator (Tema 1), State (Tema 2), Template Method (Tema 3), Chain of Responsibility (Tema 4), Mediator (Tema 5), Memento (Tema 6), Visitor (Tema 7) y Flyweight (Tema 8). Cierra con el Proyecto 13, que los une en un núcleo de envíos.
 
-**Qué necesitas saber antes:** clase, objeto, atributo, método, constructor y `this` (Módulo 1, Tema 6); herencia, `super`, sobrescritura con `@Override`, composición, clase abstracta, método abstracto, interfaz y polimorfismo (Módulo 1, Tema 7); excepción y record (Módulo 1, Tema 1); método y parámetro (Módulo 1, Tema 4); `List`, `Map`, `Set`, lambdas y objetos mutables (Módulo 2, Tema 1); pila (Módulo 2, Tema 2). Esas fichas no se repiten aquí: cada tema las enlaza.
-
-## Antes de empezar: cómo usar este catálogo
-
-Este módulo es la referencia de patrones del curso; el Módulo 7 (Tema 3) solo practica Repository y Adapter y remite aquí. Cada tema sigue el mismo recorrido: un **antes** con el problema real en código de RutaFlow, ejecutado; un **después** con el patrón, ejecutado con la misma entrada; un diagrama; y un apartado **Cuándo no usarlo**.
-
-No empieces eligiendo patrón. Identifica primero el problema, las fuerzas que tiran en direcciones distintas y la alternativa más simple. Un patrón innecesario agrega archivos, saltos y conceptos que alguien tendrá que leer.
-
-La alternativa simple que más vas a ver se llama **Strategy**: pasar un objeto o una función intercambiable. Ya la usaste con los avisos del Módulo 1, Tema 7, cuando `Envio` recibía un `AvisoConsola` o un `AvisoMemoria`.
-
-Prepara la carpeta una sola vez; todos los programas del módulo viven ahí y algunos usan clases de otros archivos de la misma carpeta:
-
-```bash
-mkdir -p ~/labs/patrones && cd ~/labs/patrones
-```
-
-> **De dónde venimos:** En el [Módulo 6: Código limpio](/curso/foundations/6) cerraste *Rescate de código heredado con prueba de caracterización, commits por tipo de cambio, suite F.I.R.S.T. y README con olores encontrados*. Ahora abres `~/labs/foundations/m7` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Catálogo de patrones de diseño**.
+> **De dónde venimos:** En el [Módulo 6: Código limpio](/curso/foundations/6) cerraste *Práctica verificable de Código limpio*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Catálogo de patrones de diseño**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
 
 ## Aprende construyendo
 
@@ -377,11 +359,16 @@ dentro, en `ConFirma`, después de recibir el mensaje ya convertido. La firma no
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m7` · Archivo/entorno `NotificadorHerencia.java` · Estado previo: arrancas limpio en `~/labs/foundations/m7` tras completar la preparación inicial del capítulo · Ejecución: `javac NotificadorHerencia.java && java NotificadorHerencia`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
+#### Preparación del módulo en tu carpeta viva
+
+```bash
+mkdir -p ~/labs/foundations/aurora-base/patrones && cd ~/labs/foundations/aurora-base/patrones
+```
 
 #### Paso 1 · Mide el problema
-En `~/labs/patrones`, escribe `NotificadorHerencia.java` y ejecútalo con `java NotificadorHerencia.java`. Comprueba
+En `~/labs/foundations/aurora-base/patrones`, escribe `NotificadorHerencia.java` y ejecútalo con `java NotificadorHerencia.java`. Comprueba
 las cuatro clases y la línea `Con 4 extras combinables necesitas 16 clases`.
 
 #### Paso 2 · Envuelve en lugar de heredar
@@ -781,8 +768,7 @@ otros estados y `Envio` no cambian.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m7` · Archivo/entorno `Accion.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m7` · Ejecución: `javac Accion.java && java Accion`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Reproduce el defecto
 Escribe `EstadoConIf.java` y ejecútalo. Comprueba que la última línea dice `cancelar  -> cancelado` aunque el envío
@@ -1142,8 +1128,7 @@ Hereda el formato de `ReporteCSV` y el filtro y el pie de `ReporteDiario`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m7` · Archivo/entorno `ReporteDiario.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m7` · Ejecución: `javac ReporteDiario.java && java ReporteDiario`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Encuentra la copia
 Escribe `ReportesCopiados.java` y ejecútalo. Marca en el código qué líneas se repiten y cuáles cambian entre los dos
@@ -1508,8 +1493,7 @@ Respuesta: `rechazado por Direccion: falta la dirección`. La cadena corta en el
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m7` · Archivo/entorno `Validador.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m7` · Ejecución: `javac Validador.java && java Validador`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Copia y rompe
 Escribe `Pedido.java` y `ValidarTodo.java`, y ejecuta `java ValidarTodo.java`. Comprueba que el punto de recogida acepta 45 kg.
@@ -1842,8 +1826,7 @@ cuatro listas de los demás: cinco listas que mantener, y cualquier olvido repit
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m7` · Archivo/entorno `Central.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m7` · Ejecución: `javac Central.java && java Central`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Cuenta los hilos
 Escribe `MensajerosAcoplados.java` y ejecútalo. Comprueba que Caro dice `nadie libre` y que hay 11 referencias.
@@ -2200,8 +2183,7 @@ Respuesta: nada. `cambiar` vacía `rehechos` (`Historial.java`, línea 16), así
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m7` · Archivo/entorno `Ruta.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/foundations/m7` · Ejecución: `javac Ruta.java && java Ruta`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Demuestra la foto falsa
 Escribe `DeshacerRoto.java` y ejecútalo. Comprueba que `Superficial` muestra la hora `07:45` aunque se copió antes del cambio.
@@ -2529,8 +2511,7 @@ más por cada visitante futuro.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m7` · Archivo/entorno `Visitante.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/foundations/m7` · Ejecución: `javac Visitante.java && java Visitante`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Encuentra el caso olvidado
 Escribe `OperacionesConIf.java` y ejecútalo. Comprueba que la tercera línea empieza con `null`.
@@ -2917,8 +2898,7 @@ Respuesta: 4 objetos de tipo. La memoria medida casi no cambia, porque solo se a
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m7` · Archivo/entorno `TipoMarcador.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/foundations/m7` · Ejecución: `javac TipoMarcador.java && java TipoMarcador`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Mide el problema
 Escribe `MarcadoresCopiados.java` y ejecútalo. Anota la memoria medida: debe rondar los 149 MB.
@@ -2997,4 +2977,4 @@ una medición de memoria con `Runtime`).
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Núcleo de envíos con estados, validadores encadenados, notificaciones decoradas, deshacer, reportes y tarifas por visitante, con README que justifica cada patrón* en `~/labs/foundations/m7`. En el [Módulo 8: Ejecución y contenedores](/curso/foundations/8) tomarás exactamente esta base para construir **Sistemas operativos, concurrencia, Linux y contenedores**.
+> **Hacia dónde vamos:** En el [Módulo 8: Ejecución y contenedores](/curso/foundations/8) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Sistemas operativos, concurrencia, Linux y contenedores**.

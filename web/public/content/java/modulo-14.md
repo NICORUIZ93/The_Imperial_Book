@@ -1,6 +1,6 @@
 # Módulo 14: ORM con JPA e Hibernate: entidades, relaciones y problema N+1
 
-> **De dónde venimos:** En el [Módulo 13: JDBC, DAO y transacciones](/curso/java/13) dejaste funcionando *ProductoDao JDBC con PreparedStatement parametrizado y transferencia de stock atómica con commit y rollback*. Ahora abres `~/labs/java/aurora-java/m14` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **ORM con JPA e Hibernate: entidades, relaciones y problema N+1**.
+> **De dónde venimos:** En el [Módulo 13: JDBC, DAO y transacciones](/curso/java/13) dejaste listo en `~/labs/java/tienda-aurora`: *ProductoDao JDBC con PreparedStatement parametrizado y transferencia de stock atómica con commit y rollback*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **ORM con JPA e Hibernate: entidades, relaciones y problema N+1**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- anotar una clase entidad con `@Entity`, `@Table`, `@Id` y `@GeneratedValue`;
-- distinguir los 4 estados de una entidad: *transient*, *managed*, *detached* y *removed*;
-- entender cómo el *dirty checking* de Hibernate genera `UPDATE` automáticos al hacer commit;
+Al terminar este tema sabrás:
+- anotar una clase entidad con `@Entity`, `@Table`, `@Id` y `@GeneratedValue`
+- distinguir los 4 estados de una entidad: *transient*, *managed*, *detached* y *removed*
+- entender cómo el *dirty checking* de Hibernate genera `UPDATE` automáticos al hacer commit
 
-> **Antes de seguir:** JPA (*Jakarta Persistence*) es la especificación estándar de mapeo objeto-relacional (ORM) y **Hibernate** es su implementación más usada. Por debajo, JPA sigue ejecutando SQL sobre JDBC (Módulo 13).
+> **Antes de empezar:** JPA (*Jakarta Persistence*) es la especificación estándar de mapeo objeto-relacional (ORM) y **Hibernate** es su implementación más usada. Por debajo, JPA sigue ejecutando SQL sobre JDBC (Módulo 13).
 
 > **Problema real:** Un desarrollador usa `record` para una `@Entity` o confunde cuándo hace falta llamar a `persist()` vs `merge()`, provocando errores de mapeo o actualizaciones perdidas.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m14` · Archivo `src/main/java/com/aurora/jpa/PedidoEntity.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m14` con tu entorno verificado · Ejecución: `gradle compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jpa/PedidoEntity.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle compileJava`.
 
-Define `src/main/java/com/aurora/jpa/PedidoEntity.java` siguiendo las reglas correctas de JPA:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/jpa
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/jpa/PedidoEntity.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora.jpa;
@@ -81,7 +87,7 @@ public class PedidoEntity {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m14`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle compileJava
@@ -115,12 +121,12 @@ El constructor `protected PedidoEntity()` permite que Hibernate cree proxies sin
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- marcar siempre `@ManyToOne(fetch = FetchType.LAZY)` porque JPA lo deja `EAGER` por defecto;
-- mantener sincronizados ambos lados de una relación bidireccional con métodos auxiliares;
-- comprender qué causa `LazyInitializationException` y cómo evitarla con diseño limpio;
+Al terminar este tema sabrás:
+- marcar siempre `@ManyToOne(fetch = FetchType.LAZY)` porque JPA lo deja `EAGER` por defecto
+- mantener sincronizados ambos lados de una relación bidireccional con métodos auxiliares
+- comprender qué causa `LazyInitializationException` y cómo evitarla con diseño limpio
 
-> **Antes de seguir:** En JPA `@OneToMany` es `LAZY` por defecto, pero `@ManyToOne` y `@OneToOne` son **`EAGER`** por defecto: cargan tablas relacionadas aunque nunca las uses.
+> **Antes de empezar:** En JPA `@OneToMany` es `LAZY` por defecto, pero `@ManyToOne` y `@OneToOne` son **`EAGER`** por defecto: cargan tablas relacionadas aunque nunca las uses.
 
 > **Problema real:** Al cargar una lista de 500 líneas de pedido, JPA dispara 500 consultas extra innecesarias a la tabla `pedidos` porque `@ManyToOne` quedó en modo `EAGER`.
 
@@ -149,9 +155,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m14` · Archivo `src/main/java/com/aurora/jpa/LineaEntity.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m14` · Ejecución: `gradle compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jpa/LineaEntity.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle compileJava`.
 
-Define `src/main/java/com/aurora/jpa/LineaEntity.java` con `@ManyToOne(fetch = FetchType.LAZY)`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/jpa
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/jpa/LineaEntity.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora.jpa;
@@ -188,7 +200,7 @@ public class LineaEntity {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m14`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle compileJava
@@ -222,12 +234,12 @@ gradle compileJava
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- identificar el problema N+1 activando el log SQL de Hibernate;
-- resolverlo en una sola consulta usando `JOIN FETCH` en JPQL o `@EntityGraph`;
-- usar proyecciones directas a `record` DTO (`SELECT new ...`) para listados de solo lectura;
+Al terminar este tema sabrás:
+- identificar el problema N+1 activando el log SQL de Hibernate
+- resolverlo en una sola consulta usando `JOIN FETCH` en JPQL o `@EntityGraph`
+- usar proyecciones directas a `record` DTO (`SELECT new ...`) para listados de solo lectura
 
-> **Antes de seguir:** Con relaciones `LAZY`, si haces `SELECT p FROM PedidoEntity p` (1 consulta que trae 100 pedidos) y luego en un bucle lees `p.getLineas()`, Hibernate dispara **100 consultas extra** (1 + N = 101 viajes a la BD).
+> **Antes de empezar:** Con relaciones `LAZY`, si haces `SELECT p FROM PedidoEntity p` (1 consulta que trae 100 pedidos) y luego en un bucle lees `p.getLineas()`, Hibernate dispara **100 consultas extra** (1 + N = 101 viajes a la BD).
 
 > **Problema real:** Una pantalla que en tu portátil con 5 pedidos tardaba 12 ms pasa a tardar 4 segundos en producción con 800 pedidos por ejecutar 801 queries secuenciales.
 
@@ -256,9 +268,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m14` · Archivo `src/main/java/com/aurora/jpa/ConsultasPedido.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m14` · Ejecución: `gradle compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jpa/ConsultasPedido.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle compileJava`.
 
-Crea `src/main/java/com/aurora/jpa/ConsultasPedido.java` mostrando `JOIN FETCH` y proyección directa a `record`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/jpa
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/jpa/ConsultasPedido.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora.jpa;
@@ -279,7 +297,7 @@ public class ConsultasPedido {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m14`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle compileJava
@@ -307,4 +325,4 @@ Si una consulta carga 50 pedidos y luego un bucle dispara 1 consulta por cada pe
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Entidades Pedido y LineaPedidoEntity con FetchType.LAZY y consulta JPQL con JOIN FETCH sin N+1* en `~/labs/java/aurora-java/m14`. En el [Módulo 15: Patrones de diseño](/curso/java/15) reutilizarás exactamente estos conceptos para construir **Patrones de diseño en Java moderno**.
+> **Hacia dónde vamos:** Ya tienes listo *Entidades Pedido y LineaPedidoEntity con FetchType.LAZY y consulta JPQL con JOIN FETCH sin N+1* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 15: Patrones de diseño](/curso/java/15) continuaremos sobre estos mismos archivos para avanzar a **Patrones de diseño en Java moderno**.

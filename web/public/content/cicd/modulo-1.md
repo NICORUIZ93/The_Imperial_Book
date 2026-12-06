@@ -1,46 +1,42 @@
-# Módulo 1: Pipelines rápidos: caché, matrices y artefactos de build
+# Módulo 1: Triggers, filtros por ruta, matrices de ejecución y caché rápida
 
-> **Tu punto de partida real:** Ya tienes un pipeline CI básico funcionando, pero si en cada commit descarga de cero 400 MB de `node_modules` o `pip`, tarda diez minutos y los desarrolladores pierden concentración. Aquí aceleras tus pipelines con **caché determinista por hash**, ejecutas pruebas paralelas con **matrices**, y transfieres compilaciones entre jobs mediante **artefactos** siguiendo el patrón de promoción única.
-
-> **De dónde venimos:** En el [Módulo 0: CI/CD desde cero](/curso/cicd/0) cerraste *Workflow CI inicial en GitHub Actions con lint, tests y protección obligatoria de rama*. Ahora abres `~/labs/cicd/m1` dentro del proyecto **Pipeline de la API** para dar el siguiente paso lógico: **Pipelines rápidos: caché, matrices y artefactos de build**.
+> **De dónde venimos:** En el [Módulo 0: Primeros pasos CI/CD](/curso/cicd/0) dejaste listo en `~/labs/cicd/aurora-ci`: *Carpeta viva ~/labs/cicd/aurora-ci con app/precio.mjs y pruebas verdes locales*. Seguimos trabajando dentro de **la misma carpeta `~/labs/cicd/aurora-ci`** de **Pipeline Tienda Aurora (aurora-ci)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Triggers, filtros por ruta, matrices de ejecución y caché rápida**.
 
 ## Aprende construyendo
 
-### Tema 1: Estrategias de caché de dependencias sin invalidaciones rotas · Básico · 30 min
+### Tema 1: Disparadores exactos: push, pull_request, paths, schedule y workflow_dispatch · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar la caché de dependencias en CI usando claves basadas en el hash del lockfile (`hashFiles('**/package-lock.json')`);
-- explicar cómo funciona `restore-keys` como caché de respaldo parcial cuando cambia una dependencia;
-- evitar las dos trampas clásicas de caché: caches corruptas por claves fijas y caches que desperdician cuota cacheando basura temporal.
+Al terminar este tema sabrás:
+- usar `paths-ignore: ["**/*.md"]` para saltarse builds innecesarios en cambios de docs: ¡Cuidado!: si es un check obligatorio de Branch Protection, asegúrate de no bloquear PRs de docs
+- añadir `workflow_dispatch` para ejecuciones manuales bajo demanda: Muy útil para pruebas y despliegues controlados
+- usar `schedule: - cron: "0 6 * * *"` para auditorías diarias de dependencias: Detecta nuevos CVEs aunque nadie haga commits
 
-> **Antes de seguir:** Cada runner de CI empieza con disco vacío; sin caché, descargar cientos de paquetes desde internet en cada pequeño cambio de texto consume el 70 % del tiempo total del pipeline.
+> **Antes de empezar:** Si solo editas un error ortográfico en `README.md`, no hace falta reconstruir 4 contenedores Docker de 5 minutos.
 
-> **Problema real:** Alguien configura `actions/cache` poniendo una clave fija `key: node-mods` sin incluir el hash del lockfile. Meses después actualizan una librería crítica de seguridad en `package-lock.json`, pero la caché sigue restaurando `node_modules` antiguos porque la clave `node-mods` ya existía y nunca se invalidó.
+> **Problema real:** Todos los workflows corren completos ante cualquier cambio de documentación, creando colas largas en CI.
 
-> **Modelo mental:** La caché de CI es como un **casillero con etiqueta de huella dactilar**:
-> - La clave exacta **`key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}`** calcula una huella única del archivo de bloqueo. Si no tocaste dependencias, la huella coincide 100 % (*cache hit*) y restaura la carpeta en 2 segundos.
-> - Si añadiste una librería nueva, la huella cambia (*cache miss*), pero **`restore-keys: ${{ runner.os }}-npm-`** recupera el casillero más reciente de esa familia para descargar únicamente el paquete nuevo y guardar al final un nuevo casillero actualizado.
+> **En palabras sencillas:** Con `paths:` ejecutas el pipeline pesado solo cuando cambian `app/**` o `package.json`; `workflow_dispatch` te da un botón manual y `schedule` corre auditorías nocturnas.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Lock["hashFiles('**/package-lock.json')"] --> Hit{"¿Existe clave exacta?"}
-  Hit -->|"Sí (Cache Hit)"| Fast["Restaura al instante (~3s)"]
-  Hit -->|"No (Cache Miss)"| Fallback["Busca restore-keys parcial -> instala delta -> guarda nueva clave"]
+  Evt["Eventos"] --> P["pull_request (paths: app/**)"]
+  Evt --> S["schedule (cron nocturno)"]
+  Evt --> M["workflow_dispatch (botón manual)"]
 ```
 
-1. **Qué cachear realmente:** En Node cachea la caché global de npm (`~/.npm`, soportado nativo con `cache: 'npm'` en `setup-node`), **no** siempre `node_modules` directo salvo proyectos sin `npm ci`; en Python/Java/Go cachea el almacén de paquetes (`~/.cache/pip`, `~/.m2`, `~/go/pkg/mod`).
-2. **Solo lectura en PRs vs escritura en `main`:** Por aislamiento de seguridad en GitHub Actions, cada rama lee cachés de su propia rama y de `main`, pero los PRs no contaminan la caché de `main`.
-3. **Cuidado con el tamaño:** La caché en GitHub Actions tiene tope total por repositorio (típicamente 10 GB); limpia cachés de artefactos intermedios pesados si no aceleran el build.
+1. **Usar `paths-ignore: ["**/*.md"]` para saltarse builds innecesarios en cambios de docs:** ¡Cuidado!: si es un check obligatorio de Branch Protection, asegúrate de no bloquear PRs de docs.
+2. **Añadir `workflow_dispatch` para ejecuciones manuales bajo demanda:** Muy útil para pruebas y despliegues controlados.
+3. **Usar `schedule: - cron: "0 6 * * *"` para auditorías diarias de dependencias:** Detecta nuevos CVEs aunque nadie haga commits.
 
 #### Glosario del tema
-- **`hashFiles(...)`:** Función de expresión de GitHub Actions que genera un hash SHA-256 determinista a partir de uno o varios archivos (como lockfiles) para invalidar la caché solo cuando cambian las dependencias.
-- **`restore-keys`:** Lista ordenada de prefijos de búsqueda usados cuando no existe coincidencia exacta para `key`, permitiendo descargar una caché anterior cercana.
+- **`workflow_dispatch`:** Disparador manual que habilita un botón «Run workflow» con parámetros opcionales en la interfaz.
+- **`paths`:** Filtro que dispara un workflow únicamente si los archivos modificados coinciden con los patrones indicados.
 
 </details>
 
@@ -49,95 +45,78 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m1` · Archivo/entorno `package-lock.json` · Estado previo: arrancas limpio en `~/labs/cicd/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/cicd-lab-m1/.github/workflows && cd ~/cicd-lab-m1`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/triggers-ci.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `docs/` · Comando para probarlo: `test -f docs/triggers-ci.md && echo "Guia triggers lista"`.
 
-Configura un workflow comparando el uso integrado de caché en `actions/setup-node` (o `actions/cache` explícito con `hashFiles` + `restore-keys`):
+Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/triggers-ci.md`:
 
-```bash
-mkdir -p ~/cicd-lab-m1/.github/workflows && cd ~/cicd-lab-m1
-cat <<'EOF' > .github/workflows/cache-demo.yml
-name: CI con Cache Inteligente
-on: [push, pull_request]
-
-permissions:
-  contents: read
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Cache explicito adicional (ej. herramientas o build)
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/mi-herramienta
-          key: ${{ runner.os }}-tool-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-tool-
-
-      - run: npm ci
-      - run: npm test
-EOF
-
-grep -nE "cache:|key:|restore-keys:" .github/workflows/cache-demo.yml
+```markdown
+# Guía de Triggers en CI
+- **PR rápido:** `pull_request` con pruebas unitarias.
+- **Integración:** `push` a `main`.
+- **Auditoría nocturna:** `schedule: - cron: "0 6 * * *"` (UTC).
+- **Manual con inputs:** `workflow_dispatch`.
 ```
 
-> **Salida esperada:** El workflow configura automáticamente caché de `~/.npm` mediante `cache: "npm"` (que internamente calcula el hash de `package-lock.json`) y muestra cómo declarar una caché manual segura con `hashFiles` + `restore-keys`.
+Ejecuta en tu terminal dentro de `~/labs/cicd/aurora-ci`:
 
-> **Trampa común:** Cachear rutas relativas sin verificar dónde escribe realmente la herramienta (por ejemplo cachear `./.venv` en Python pero correr `pip install` global fuera del entorno virtual): la caché siempre reportará guardados 0 bytes o nunca ahorrará tiempo.
+```bash
+test -f docs/triggers-ci.md && echo "Guia triggers lista"
+```
+
+Recuerda que los horarios `cron` en GitHub Actions siempre están en zona horaria **UTC**.
+
+> **Salida esperada:**
+> ```text
+> Guia triggers lista
+> ```
+
+> **Trampa común:** Poner `paths-ignore: ["*.md"]` en un job marcado como *Required Status Check* en GitHub: un PR que solo toca `README.md` quedará bloqueado esperando un check que nunca corrió.
 
 > **Si algo falla:**
-> - **Error `Some specified paths were not resolved, unable to cache dependencies`:** En `setup-node` con `cache: "npm"`, el repositorio todavía no tiene un `package-lock.json` generado (`npm install --package-lock-only` lo crea).
+> - **Solución para monorepos:** Usa `dorny/paths-filter` dentro de un job siempre ejecutado que decide qué sub-pasos correr.
 
 > **Dudas frecuentes:**
-> - *¿Cuánto tiempo suele ahorrar una caché bien configurada?* En proyectos reales con dependencias medianas o pesadas (Angular, Java Maven, Rust Cargo), pasar de descarga fría a *cache hit* suele recortar entre 40 % y 80 % del tiempo de arranque del job.
+> - *¿Cómo evito que un commit `[skip ci]` rompa checks requeridos?* Úsalo solo en commits de release automatizados fuera de PRs bloqueados.
 
 #### Ejercicio verificable 1
-¿Qué función integrada de GitHub Actions debes incluir dentro de `key:` en `actions/cache` para garantizar que la caché se invalide automáticamente en el instante en que alguien modifique `package-lock.json` o `requirements.txt`?
+¿Qué trampa ocurre si pones `paths-ignore: ["**/*.md"]` en un workflow marcado como check obligatorio (*Required Status Check*) de `main`?
 
-**Respuesta esperada:** hashFiles
+**Respuesta esperada:** Un PR que solo edite archivos Markdown quedará bloqueado indefinidamente esperando un check que nunca se disparó
+
 </details>
 
-### Tema 2: Matrices de ejecución paralela por versión y sistema operativo · Básico · 30 min
+### Tema 2: Matrices de pruebas (strategy.matrix) y fail-fast · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- multiplicar pruebas entre múltiples versiones de runtime (`20`, `22`) o sistemas operativos usando **`strategy.matrix`**;
-- controlar el comportamiento ante fallos parciales con **`fail-fast`** y reducir casos innecesarios con `exclude` / `include`;
-- evitar la explosión combinatoria que quema minutos gratuitos de CI innecesariamente.
+Al terminar este tema sabrás:
+- usar `fail-fast: false` en matrices de compatibilidad: Muestra todos los resultados a la vez
+- usar `exclude` / `include` para ajustar combinaciones puntuales: Sin duplicar bloques
+- escribir `.github/workflows/matrix.yml` validando `app/precio.test.mjs`: Listo para multi-versión
 
-> **Antes de seguir:** Si mantienes una librería o servicio que debe funcionar tanto en Node 20 como en Node 22 (o en Linux y macOS), copiar el mismo job cuatro veces duplica el mantenimiento del YAML.
+> **Antes de empezar:** Si mantienes una librería o servicio compatible con varias versiones (Node 20/22 o Java 21/25), `strategy.matrix` prueba todas en paralelo.
 
-> **Problema real:** Tu librería funciona perfecta en Node 22 en tu portátil, así que solo pruebas Node 22 en CI. Al publicarla, decenas de usuarios en servidores LTS con Node 20 fallan porque usaste una API reciente que no existía en 20. Cuando intentas añadir otra versión copiando el job entero, cualquier cambio posterior obliga a editar cuatro bloques iguales.
+> **Problema real:** Duplicar el mismo job 3 veces cambiando un número de versión.
 
-> **Modelo mental:** **`strategy.matrix`** es como una **tabla de combinaciones automática**: tú defines un único bloque `job` usando variables `${{ matrix.node }}` y `${{ matrix.os }}`, y el motor de CI genera automáticamente en paralelo todas las celdas de la tabla (`ubuntu + node 20`, `ubuntu + node 22`, `macos + node 22`), ahorrando tiempo y manteniendo una sola definición limpia.
+> **En palabras sencillas:** `matrix` genera automáticamente 1 runner paralelo por cada combinación, y `fail-fast: false` evita cancelar la corrida de Node 22 si falla Node 20 para ver el diagnóstico completo.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  M["strategy.matrix: node=[20, 22], os=[ubuntu, macos]"] --> C1["ubuntu + node 20"]
-  M --> C2["ubuntu + node 22"]
-  M --> C3["macos + node 20"]
-  M --> C4["macos + node 22"]
+  M["matrix: node [20, 22]"] --> R1["Job Node 20"]
+  M --> R2["Job Node 22"]
 ```
 
-1. **Paralelismo nativo:** Las combinaciones arrancan simultáneamente; aunque pruebes 4 versiones, el tiempo de reloj sigue siendo el de 1 ejecución.
-2. **`fail-fast: false`:** Por defecto `fail-fast` es `true`, lo que cancela todas las demás versiones en cuanto falla la primera; cambiarlo a `false` te permite ver de una vez si falló únicamente en Node 20 o en todas las versiones.
-3. **`max-parallel` e `include`/`exclude`:** Úsalos para limitar concurrencia contra bases de datos compartidas o descartar combinaciones irrelevantes.
+1. **Usar `fail-fast: false` en matrices de compatibilidad:** Muestra todos los resultados a la vez.
+2. **Usar `exclude` / `include` para ajustar combinaciones puntuales:** Sin duplicar bloques.
+3. **Escribir `.github/workflows/matrix.yml` validando `app/precio.test.mjs`:** Listo para multi-versión.
 
 #### Glosario del tema
-- **`strategy.matrix`:** Configuración de workflow que genera múltiples ejecuciones paralelas de un mismo job variando parámetros como versión de lenguaje, sistema operativo o servicio.
-- **`fail-fast`:** Bandera booleana (`true` por defecto) que aborta inmediatamente el resto de trabajos de una matriz en cuanto uno de ellos falla.
+- **`strategy.matrix`:** Expande un único job en múltiples ejecuciones paralelas combinando listas de parámetros.
+- **`fail-fast: false`:** Permite que terminen todos los jobs de la matriz aunque uno falle primero.
 
 </details>
 
@@ -146,92 +125,91 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m1` · Archivo/entorno terminal en `~/labs/cicd/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cicd/m1` · Ejecución: `cd ~/cicd-lab-m1`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/matrix.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `.github/workflows/ci.yml` · Comando para probarlo: `test -f .github/workflows/matrix.yml && echo "Workflow matriz listo"`.
 
-Define una matriz que pruebe en paralelo Node 20 y Node 22 sobre Linux más un caso extra incluido en macOS, con `fail-fast: false` para diagnóstico completo:
+Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `.github/workflows/matrix.yml`:
 
-```bash
-cd ~/cicd-lab-m1
-cat <<'EOF' > .github/workflows/matrix-demo.yml
-name: Matriz de Compatibilidad
-on: [pull_request]
-
+```yaml
+name: Compatibilidad Matriz
+on:
+  workflow_dispatch:
 permissions:
   contents: read
-
 jobs:
-  compatibilidad:
-    runs-on: ${{ matrix.os }}
+  compat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        node: ["20", "22"]
-        include:
-          - os: macos-latest
-            node: "22"
+        node-version: [20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
-      - run: node -v
+          node-version: ${{ matrix.node-version }}
       - run: npm test
-EOF
-
-grep -nE "fail-fast:|matrix:|include:|node-version:" .github/workflows/matrix-demo.yml
 ```
 
-> **Salida esperada:** Esta matriz dispara exactamente **3 jobs en paralelo** (`ubuntu + 20`, `ubuntu + 22`, `macos + 22`), y si falla `20` no cancela a mitad los otros dos gracias a `fail-fast: false`.
+Ejecuta en tu terminal dentro de `~/labs/cicd/aurora-ci`:
 
-> **Trampa común:** Multiplicar tres dimensiones de 4 opciones cada una (`4 os × 4 node × 3 python = 48 jobs`) en cada commit de PR: consumes en una tarde la cuota mensual de runners (especialmente runners macOS, que consumen 10x minutos). Reserva matrices completas para `push` a `main` o ejecuciones nocturnas, y usa solo el conjunto mínimo en Pull Requests.
+```bash
+test -f .github/workflows/matrix.yml && echo "Workflow matriz listo"
+```
+
+Una sola definición de 15 líneas valida automáticamente múltiples runtimes en paralelo.
+
+> **Salida esperada:**
+> ```text
+> Workflow matriz listo
+> ```
+
+> **Trampa común:** Crear matrices enormes de 5×4×3 = 60 jobs en cada PR: agota la concurrencia de runners y retrasa a todo el equipo.
 
 > **Si algo falla:**
-> - **El nombre de la caché colisiona entre celdas de la matriz:** Incluye siempre `${{ runner.os }}` y `${{ matrix.node }}` dentro de la clave `key:` de `actions/cache` si difieren por versión.
+> - **Tip:** Corre la matriz completa por la noche (`schedule`) o en `main`, y en PRs solo la versión principal de producción.
 
 > **Dudas frecuentes:**
-> - *¿Puedo generar una matriz dinámicamente en tiempo de ejecución?* Sí: un primer job calcula un JSON con los paquetes modificados (`["api", "web"]`) y lo expone en `outputs`, y el segundo job usa `matrix: ${{ fromJson(needs.detectar.outputs.servicios) }}`.
+> - *¿Puedo limitar cuántos jobs de la matriz corren a la vez?* Sí, con `max-parallel: 2`.
 
 #### Ejercicio verificable 2
-Si una matriz de pruebas falla en la versión antigua Node 20 y quieres que CI NO cancele el job de Node 22 para comprobar si el error ocurre solo en 20 o en ambas, ¿qué parámetro debes ajustar en `strategy`?
+¿Qué cambia al configurar `fail-fast: false` dentro de `strategy.matrix`?
 
-**Respuesta esperada:** fail-fast: false
+**Respuesta esperada:** Permite que todas las combinaciones de la matriz completen su ejecución aunque una de ellas falle primero
+
 </details>
 
-### Tema 3: Artefactos entre jobs, reportes de cobertura y promoción única · Básico · 30 min
+### Tema 3: Caché de dependencias (hashFiles) para bajar pipelines de 8 min a 45 s · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- pasar compilaciones, binarios o reportes HTML desde un job hacia el siguiente usando `upload-artifact` y `download-artifact`;
-- aplicar el principio de **promoción única del artefacto (*build once, deploy many*)** evitando recompilar código en cada entorno;
-- configurar políticas de retención (`retention-days`) para no desperdiciar almacenamiento en CI.
+Al terminar este tema sabrás:
+- usar siempre el hash del lockfile como clave de caché: Invalida automáticamente al actualizar librerías
+- aprovechar la caché integrada en `setup-node`, `setup-java` y `gradle/actions/setup-gradle`: Menos código y mejor mantenimiento
+- recordar no cachear carpetas de salida compiladas si corrompen builds incrementales: Cachea solo dependencias descargadas
 
-> **Antes de seguir:** Como cada `job` corre en un runner distinto con disco limpio, si `job-build` compila tu paquete o reporte y quieres subirlo o probarlo en `job-deploy`, necesitas transportarlo explícitamente como un **artefacto**.
+> **Antes de empezar:** Como cada runner nace vacío, volver a descargar cientos de megabytes de npm/Gradle/pub en cada PR desperdicia tiempo y dinero.
 
-> **Problema real:** Un pipeline compila `npm run build` en el entorno `staging` (donde todo pasa), y al promover a `prod` vuelve a ejecutar `npm run build` media hora después. Entre medias una dependencia menor sin fijar se actualiza en el registro público: el código desplegado en producción **no es idéntico byte por byte** al que pasó las pruebas en `staging`.
+> **Problema real:** Un pipeline pasa 5 minutos bajando librerías y solo 15 segundos ejecutando pruebas.
 
-> **Modelo mental:** Un **artefacto de CI** es una **caja precintada** que sale de la línea de montaje (`job build`) y viaja intacta por las siguientes estaciones (`test-e2e`, `staging`, `prod`).
-> - Nunca vuelves a fabricar una caja distinta para el cliente final; promueves **exactamente la misma caja** (mismo paquete compilado o misma imagen `@sha256:...`) cambiando únicamente sus variables de entorno al arrancar.
+> **En palabras sencillas:** Una clave de caché basada en el hash del lockfile (`hashFiles("**/package-lock.json")`) reutiliza al instante las dependencias mientras no cambie el lockfile.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Build["Job 1: build (compila dist/ + coverage/)"] -->|"upload-artifact (retention: 7d)"| Store["Almacén temporal de artefactos"]
-  Store -->|"download-artifact"| Stage["Job 2: deploy-staging (mismo paquete)"]
-  Store -->|"download-artifact tras aprobación"| Prod["Job 3: deploy-prod (mismo paquete exacto)"]
+  Lock["hashFiles('package-lock.json')"] -->|"Hit"| Fast["Restaura en 4s"]
+  Lock -->|"Miss"| Down["Descarga y guarda nueva caché"]
 ```
 
-1. **Construye una vez (`Build Once`):** Genera el artefacto verificable en un único job determinista y adjúntalo junto a reportes de cobertura (`coverage/`) para auditoría humana.
-2. **Retención acotada (`retention-days`):** En artefactos de prueba diarios pon `retention-days: 5` o `7` para no guardar gigabytes de builds olvidados durante 90 días por defecto.
-3. **Diferencia frente a Caché:** La **caché** sirve para acelerar dependencias reutilizables entre ejecuciones distintas (`npm`/`pip`); un **artefacto** sirve para conservar salidas concretas de *esta* ejecución (binarios, reportes, planes) o pasarlas a otro job del mismo workflow.
+1. **Usar siempre el hash del lockfile como clave de caché:** Invalida automáticamente al actualizar librerías.
+2. **Aprovechar la caché integrada en `setup-node`, `setup-java` y `gradle/actions/setup-gradle`:** Menos código y mejor mantenimiento.
+3. **Recordar no cachear carpetas de salida compiladas si corrompen builds incrementales:** Cachea solo dependencias descargadas.
 
 #### Glosario del tema
-- **Artefacto de CI (`upload-artifact`):** Archivo o carpeta producida durante un job que se empaqueta y almacena temporalmente para ser descargada por jobs posteriores (`needs:`) o inspeccionada por desarrolladores.
-- **Promoción única (*Build Once, Deploy Many*):** Principio de entrega continua donde el código se compila exactamente una vez en un artefacto inmutable que recorre todos los entornos hasta producción.
+- **`hashFiles(...)`:** Función de GitHub Actions que genera un hash SHA-256 del contenido de los archivos indicados para usar como clave de caché.
 
 </details>
 
@@ -240,79 +218,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m1` · Archivo/entorno terminal en `~/labs/cicd/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cicd/m1` · Ejecución: `cd ~/cicd-lab-m1`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/cache-ci.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `docs/triggers-ci.md` · Comando para probarlo: `test -f docs/cache-ci.md && echo "Guia cache CI lista"`.
 
-Escribe un workflow con tres jobs encadenados: `compilar` sube el paquete `dist/` y reporte con retención de 5 días; `verificar_paquete` lo descarga en otro runner distinto con `download-artifact` y valida su integridad antes de simular el despliegue:
+Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/cache-ci.md`:
 
-```bash
-cd ~/cicd-lab-m1
-cat <<'EOF' > .github/workflows/artefactos-demo.yml
-name: Promocion de Artefacto Unico
-on: [push]
-
-permissions:
-  contents: read
-
-jobs:
-  compilar:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Compilar artefacto reproducible
-        run: |
-          mkdir -p dist coverage
-          echo "build_sha=${GITHUB_SHA}" > dist/manifest.txt
-          echo "Cobertura: 92%" > coverage/resumen.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: paquete-app
-          path: dist/
-          retention-days: 5
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: reporte-cobertura
-          path: coverage/
-          retention-days: 7
-
-  desplegar_staging:
-    needs: [compilar]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: paquete-app
-          path: ./descargado
-      - name: Verificar mismo artefacto sin recompilar
-        run: cat ./descargado/manifest.txt
-EOF
-
-grep -nE "upload-artifact|download-artifact|retention-days|if: always" .github/workflows/artefactos-demo.yml
+```markdown
+# Claves de caché efectivas en CI
+- Node: `setup-node@v4` con `cache: npm` (usa `package-lock.json`).
+- Gradle: `gradle/actions/setup-gradle@v4` (cachea `~/.gradle/caches`).
+- Docker: BuildKit `cache-from: type=gha` + `cache-to: type=gha,mode=max`.
 ```
 
-> **Salida esperada:** El job `compilar` guarda el artefacto `paquete-app` (retención 5 días) y sube `reporte-cobertura` incluso si fallara un test gracias a `if: always()`; `desplegar_staging` descarga exactamente ese mismo `paquete-app` en un runner distinto sin recompilar nada.
+Ejecuta en tu terminal dentro de `~/labs/cicd/aurora-ci`:
 
-> **Trampa común:** Olvidar poner `if: always()` en el step que sube reportes de cobertura o capturas de fallo (`playwright-report/`): cuando un test falla, GitHub Actions aborta el job en ese step y **nunca** ejecuta el `upload-artifact` siguiente, dejándote sin el reporte justo cuando más necesitabas ver por qué falló.
+```bash
+test -f docs/cache-ci.md && echo "Guia cache CI lista"
+```
+
+Estas 3 configuraciones reducen habitualmente el tiempo de CI entre un 60 % y un 80 %.
+
+> **Salida esperada:**
+> ```text
+> Guia cache CI lista
+> ```
+
+> **Trampa común:** Usar una clave de caché fija sin `hashFiles`: nunca se actualiza cuando cambias dependencias.
 
 > **Si algo falla:**
-> - **`Error: Unable to find any artifacts for the associated workflow` en `download-artifact`:** Revisa que el `name:` en `download-artifact` coincida letra por letra con el `name:` de `upload-artifact` y que hayas declarado `needs: [compilar]` en el job consumidor.
+> - **Límite de caché en GitHub Actions:** 10 GB por repositorio; las entradas sin uso durante 7 días se purgan solas.
 
 > **Dudas frecuentes:**
-> - *¿Por qué un archivo dentro de `upload-artifact` a veces llega con permisos de ejecución perdidos en Linux?* `upload-artifact` comprime en `.zip` estándar; si subes binarios ejecutables, recuerda hacer `chmod +x` tras descargarlo o empaquetarlo en `.tar`.
+> - *¿Una caché de un PR puede ser leída por otro PR?* Por seguridad, las cachés de PRs están aisladas por rama y solo heredan de la rama base (`main`).
 
 #### Ejercicio verificable 3
-Si quieres asegurarte de que tu workflow suba el reporte HTML de fallos o capturas de error incluso cuando el paso anterior `npm test` falle, ¿qué condición debes añadir al step `upload-artifact`?
+¿Por qué la clave de caché en CI debe incluir `hashFiles("**/package-lock.json")` (o el lockfile correspondiente)?
 
-**Respuesta esperada:** if: always()
+**Respuesta esperada:** Para invalidar y regenerar la caché automáticamente cada vez que cambian las dependencias del proyecto
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el módulo verificando las tres técnicas de velocidad y fiabilidad en CI:
-1. Comprueba el uso de `hashFiles` + `restore-keys` en caché para invalidación segura de dependencias.
-2. Verifica una matriz paralela con `fail-fast: false` que no oculte fallos en otras versiones.
-3. Comprueba un flujo `upload-artifact` -> `needs:` -> `download-artifact` con `if: always()` en reportes y `retention-days` acotado.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline optimizado con caché por hash de lockfile, matriz paralela y artefacto único* en `~/labs/cicd/m1`. En el [Módulo 2: Actions y GitLab CI](/curso/cicd/2) tomarás exactamente esta base para construir **GitHub Actions y GitLab CI en profundidad**.
+> **Hacia dónde vamos:** Ya tienes listo *Workflow con matriz Node 20/22, filtro por rutas y guía de caché rápida* dentro de `~/labs/cicd/aurora-ci`. En el [Módulo 2: Puertas de calidad](/curso/cicd/2) continuaremos sobre estos mismos archivos para avanzar a **Puertas automáticas de calidad: formato, linter, tipos y tests rápidos**.

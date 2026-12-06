@@ -1,6 +1,6 @@
 # Módulo 4: Navegación moderna con Navigator y go_router
 
-> **De dónde venimos:** En el [Módulo 3: Estado local y formularios](/curso/flutter/3) dejaste funcionando *Pantalla interactiva de carrito local y formulario validado de alta de producto en aurora_app*. Ahora abres `~/labs/flutter/aurora-app/m04` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Navegación moderna con Navigator y go_router**.
+> **De dónde venimos:** En el [Módulo 3: Estado local y formularios](/curso/flutter/3) dejaste listo en `~/labs/flutter/aurora-app`: *Pantalla interactiva de carrito local y formulario validado de alta de producto en aurora_app*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Navegación moderna con Navigator y go_router**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender la pila de pantallas (`push` / `pop`) de `Navigator` y sus límites con deep links y web;
-- configurar `GoRouter` con `MaterialApp.router` y rutas legibles (`/`, `/producto/:sku`);
-- distinguir `context.go(...)` (reemplaza ruta) de `context.push(...)` (apila encima con botón atrás);
+Al terminar este tema sabrás:
+- entender la pila de pantallas (`push` / `pop`) de `Navigator` y sus límites con deep links y web
+- configurar `GoRouter` con `MaterialApp.router` y rutas legibles (`/`, `/producto/:sku`)
+- distinguir `context.go(...)` (reemplaza ruta) de `context.push(...)` (apila encima con botón atrás)
 
-> **Antes de seguir:** `Navigator.push` sirve para un diálogo rápido, pero cuando tu app necesita deep links desde notificaciones, URLs web y pestañas con historial independiente, el estándar oficial de Flutter es **`go_router`**.
+> **Antes de empezar:** `Navigator.push` sirve para un diálogo rápido, pero cuando tu app necesita deep links desde notificaciones, URLs web y pestañas con historial independiente, el estándar oficial de Flutter es **`go_router`**.
 
 > **Problema real:** Un cliente abre un enlace compartido `aurora://producto/CAF-001` y una app basada solo en `Navigator.push` no sabe qué pantalla abrir ni cómo construir el botón atrás.
 
@@ -45,9 +45,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m04` · Archivo `aurora_app/lib/router/app_router.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m04` con tu entorno verificado · Ejecución: `cd aurora_app && flutter pub add go_router && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/router/app_router.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add go_router && flutter analyze`.
 
-Ejecuta `flutter pub add go_router` dentro de `aurora_app` y crea `lib/router/app_router.dart`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add go_router
+mkdir -p aurora_app/lib/router
+```
+
+**Paso 2 — Escribe `aurora_app/lib/router/app_router.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -84,7 +91,7 @@ final appRouter = GoRouter(
 );
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m04`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter pub add go_router && flutter analyze
@@ -119,12 +126,12 @@ Al anidar `:sku` como subruta de `/catalogo`, abrir `/catalogo/CAF-001` construy
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- crear una barra de navegación inferior (`NavigationBar`) con 3 ramas independientes (Catálogo, Carrito, Perfil);
-- conservar la posición de scroll y pila de navegación de cada pestaña con `StatefulShellRoute.indexedStack`;
-- evitar que cambiar de pestaña reconstruya y reinicie desde cero la pestaña anterior;
+Al terminar este tema sabrás:
+- crear una barra de navegación inferior (`NavigationBar`) con 3 ramas independientes (Catálogo, Carrito, Perfil)
+- conservar la posición de scroll y pila de navegación de cada pestaña con `StatefulShellRoute.indexedStack`
+- evitar que cambiar de pestaña reconstruya y reinicie desde cero la pestaña anterior
 
-> **Antes de seguir:** Si cambias de pestaña con `context.go` plano sin `StatefulShellRoute`, cada vez que regresas a Catálogo pierdes la posición de scroll y vuelves a cargar la lista desde arriba.
+> **Antes de empezar:** Si cambias de pestaña con `context.go` plano sin `StatefulShellRoute`, cada vez que regresas a Catálogo pierdes la posición de scroll y vuelves a cargar la lista desde arriba.
 
 > **Problema real:** El usuario baja 40 productos en Catálogo, toca la pestaña Carrito un segundo y al volver a Catálogo la lista saltó al producto #1.
 
@@ -154,9 +161,15 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m04` · Archivo `aurora_app/lib/router/shell_scaffold.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m04` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/router/shell_scaffold.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/router/shell_scaffold.dart` dibujando el contenedor con `NavigationBar` Material 3:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/router
+```
+
+**Paso 2 — Escribe `aurora_app/lib/router/shell_scaffold.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -187,7 +200,7 @@ class ShellScaffold extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m04`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -222,12 +235,12 @@ Pasar `body: navigationShell` mantiene vivas todas las ramas y `goBranch` altern
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- proteger rutas privadas (`/checkout`, `/perfil`) mediante la función `redirect` de `GoRouter`;
-- evitar bucles infinitos de redirección comprobando `state.matchedLocation == "/login"`;
-- devolver al usuario automáticamente a la ruta que quería abrir tras iniciar sesión;
+Al terminar este tema sabrás:
+- proteger rutas privadas (`/checkout`, `/perfil`) mediante la función `redirect` de `GoRouter`
+- evitar bucles infinitos de redirección comprobando `state.matchedLocation == "/login"`
+- devolver al usuario automáticamente a la ruta que quería abrir tras iniciar sesión
 
-> **Antes de seguir:** En una app real, el catálogo es público pero `/checkout` exige haber iniciado sesión. `GoRouter.redirect` evalúa esa regla de forma centralizada antes de renderizar la pantalla.
+> **Antes de empezar:** En una app real, el catálogo es público pero `/checkout` exige haber iniciado sesión. `GoRouter.redirect` evalúa esa regla de forma centralizada antes de renderizar la pantalla.
 
 > **Problema real:** Un `redirect` devuelve siempre `"/login"` cuando no hay sesión sin verificar si ya está en `"/login"`, produciendo un bucle infinito de redirecciones.
 
@@ -257,9 +270,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m04` · Archivo `aurora_app/lib/router/auth_guard.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m04` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/router/auth_guard.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/router/auth_guard.dart` como función pura fácil de probar con JUnit/flutter_test:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/router
+```
+
+**Paso 2 — Escribe `aurora_app/lib/router/auth_guard.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 String? evaluarRedireccion({required bool autenticado, required String rutaDestino}) {
@@ -274,7 +293,7 @@ String? evaluarRedireccion({required bool autenticado, required String rutaDesti
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m04`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -303,4 +322,4 @@ En `GoRouter.redirect`, ¿qué debes retornar cuando el usuario tiene permiso pa
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Router go_router de aurora_app con rutas /catalogo, /producto/:sku y barra inferior persistente* en `~/labs/flutter/aurora-app/m04`. En el [Módulo 5: Estado con Riverpod](/curso/flutter/5) reutilizarás exactamente estos conceptos para construir **Gestión de estado escalable con ChangeNotifier y Riverpod**.
+> **Hacia dónde vamos:** Ya tienes listo *Router go_router de aurora_app con rutas /catalogo, /producto/:sku y barra inferior persistente* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 5: Estado con Riverpod](/curso/flutter/5) continuaremos sobre estos mismos archivos para avanzar a **Gestión de estado escalable con ChangeNotifier y Riverpod**.

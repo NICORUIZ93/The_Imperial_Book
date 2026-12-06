@@ -1,10 +1,8 @@
 # Módulo 5: Interoperabilidad con iOS
 
-
-> **De dónde venimos:** En el [Módulo 4: Compose Multiplatform](/curso/kotlin-multiplatform/4) cerraste *Pantalla compartida en Compose Multiplatform renderizada en Android e iOS*. Ahora abres `~/labs/kotlin-multiplatform/m5` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Interoperabilidad con iOS**.
+> **De dónde venimos:** En el [Módulo 4: Compose Multiplatform](/curso/kotlin-multiplatform/4) cerraste *Práctica verificable de Compose Multiplatform*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Interoperabilidad con iOS**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: El framework generado para iOS · Avanzado · 40 min
 
@@ -51,8 +49,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m5` · Archivo/entorno `verificar_framework.sh` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo && cd ejemplo`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo && cd ejemplo
@@ -166,7 +163,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m5` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m5` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```swift
 import Shared
@@ -255,7 +252,7 @@ Como **siguiente** paso, lleva lo aprendido al próximo tema y conéctalo con el
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m5` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m5` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```swift
 sharedRepository.obtenerTareas { tareas, error in
@@ -384,8 +381,7 @@ La jerarquía resultante combina tres capas coordinadas en un mismo árbol de ve
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m5` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m5` · Ejecución: `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode   # lo llama Xcode en el build`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.ios
@@ -462,4 +458,4 @@ En `UIKitView(factory = { MKMapView() }, update = { mapa -> ... })`, ¿cuál es 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App SwiftUI consumiendo el módulo compartido KMP a través del framework generado* en `~/labs/kotlin-multiplatform/m5`. En el [Módulo 6: Testing](/curso/kotlin-multiplatform/6) tomarás exactamente esta base para construir **Testing multiplataforma**.
+> **Hacia dónde vamos:** En el [Módulo 6: Testing](/curso/kotlin-multiplatform/6) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing multiplataforma**.

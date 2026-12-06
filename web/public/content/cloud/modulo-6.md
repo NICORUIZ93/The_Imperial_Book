@@ -1,6 +1,6 @@
 # Módulo 6: Bases de datos NoSQL con DynamoDB
 
-> **De dónde venimos:** En el [Módulo 5: S3](/curso/cloud/5) cerraste *Bucket con versionado activo y al menos dos versiones de un mismo archivo subidas y verificadas*. Ahora abres `~/labs/cloud/m6` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Bases de datos NoSQL con DynamoDB**.
+> **De dónde venimos:** En el [Módulo 5: S3](/curso/cloud/5) cerraste *Práctica verificable de S3*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Bases de datos NoSQL con DynamoDB**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -47,7 +47,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: arrancas limpio en `~/labs/cloud/m6` tras completar la preparación inicial del capítulo · Ejecución: `aws dynamodb put-item --table-name ShipmentEvents --item \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Elegir un atributo con baja cardinalidad como clave de partición (por ejemplo `estado="pendiente"`) concentra casi todo el tráfico en una sola partición física (*hot key*), generando estrangulamiento (*throttling*) incluso cuando el resto de la tabla está ociosa.
 
@@ -119,7 +119,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb list-tables`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Llamar a `get-item` enviando únicamente `shipmentId` cuando la tabla tiene clave compuesta (`shipmentId` + `sequence`), o usar `put-item` para cambiar un solo campo olvidando que `put-item` sobrescribe todo el ítem existente en esa clave (a diferencia de `update-item`).
 
@@ -188,7 +188,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb put-item --table-name ShipmentEvents --item \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar palabras reservadas de DynamoDB (como `status`, `data` o `timestamp`) directamente en expresiones sin alias `#campo` provoca `ValidationException`, y enviar números en JSON sin comillas dentro de `{"N": 2}` falla porque el protocolo exige `{"N": "2"}`.
 
@@ -317,7 +317,7 @@ Usa clave simple (solo HASH) cuando cada entidad es un único ítem identificado
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb query --table-name ShipmentEvents \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar cambiar la clave primaria (`HASH` o `RANGE`) de una tabla DynamoDB después de crearla; el `KeySchema` de la tabla base es inmutable tras su creación, por lo que cualquier error de diseño en la clave obliga a crear una tabla nueva y migrar los datos.
 
@@ -370,7 +370,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb update-table --table-name ShipmentEvents \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar pasar `--consistent-read` al consultar un GSI (lo cual falla porque los GSI solo admiten consistencia eventual) o subestimar que si un GSI tiene poca capacidad de escritura aprovisionada puede estrangular las escrituras en la tabla base.
 
@@ -438,7 +438,7 @@ Si conoces la clave de partición que buscas, usa Query: lee solo esa partición
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb scan --table-name ShipmentEvents --select COUNT`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Creer que añadir `--limit 10` o `--filter-expression` a un `Scan` lo vuelve rápido y barato; con `FilterExpression`, DynamoDB lee hasta 1 MB por página de toda la tabla aunque ningún ítem cumpla la condición, consumiendo RCU completas.
 
@@ -495,4 +495,4 @@ aws dynamodb scan --table-name Envios --filter-expression "estado = :e" \
   --expression-attribute-values '{":e":{"S":"EN_RUTA"}}' --return-consumed-capacity TOTAL
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tabla de tareas con operaciones CRUD completas probadas por CLI* en `~/labs/cloud/m6`. En el [Módulo 7: SQS](/curso/cloud/7) tomarás exactamente esta base para construir **Mensajería asíncrona con SQS**.
+> **Hacia dónde vamos:** En el [Módulo 7: SQS](/curso/cloud/7) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Mensajería asíncrona con SQS**.

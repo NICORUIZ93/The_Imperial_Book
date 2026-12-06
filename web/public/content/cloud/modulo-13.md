@@ -1,6 +1,6 @@
 # Módulo 13: Cómputo elástico con EC2 y Auto Scaling
 
-> **De dónde venimos:** En el [Módulo 12: RDS](/curso/cloud/12) cerraste *API que usa RDS PostgreSQL como backend, con migraciones de esquema ejecutadas automáticamente*. Ahora abres `~/labs/cloud/m13` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Cómputo elástico con EC2 y Auto Scaling**.
+> **De dónde venimos:** En el [Módulo 12: RDS](/curso/cloud/12) cerraste *Práctica verificable de RDS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Cómputo elástico con EC2 y Auto Scaling**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -53,8 +53,7 @@ stateDiagram-v2
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m13` · Archivo/entorno `src/labs/modulo-21/tema-1-ciclo-de-vida.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m13` tras completar la preparación inicial del capítulo · Ejecución: `ID=$(aws ec2 run-instances --image-id ami-amazonlinux2023 --instance-type t2.micro \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-1-ciclo-de-vida.sh — ejecutar con: bash tema-1-ciclo-de-vida.sh
@@ -150,7 +149,7 @@ Los grupos de seguridad se crean, almacenan y devuelven correctamente vía `Crea
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m13` · Archivo/entorno `src/labs/modulo-21/tema-2-security-group-y-clave.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m13` · Ejecución: `GROUP_ID=$(aws ec2 create-security-group \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-2-security-group-y-clave.sh — ejecutar con: bash tema-2-security-group-y-clave.sh
@@ -209,7 +208,7 @@ Prerrequisitos: Docker y Node.js; verifica `node --version`.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m13` · Archivo/entorno `src/labs/modulo-21/tema-3-userdata-imds.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m13` · Ejecución: `aws ec2 run-instances --image-id ami-amazonlinux2023 --instance-type t2.micro \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-3-userdata-imds.sh — ejecutar con: bash tema-3-userdata-imds.sh
@@ -310,7 +309,7 @@ aws autoscaling create-auto-scaling-group \
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m13` · Archivo/entorno `launch-config.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m13` · Ejecución: `aws autoscaling create-launch-configuration \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-4-launch-config.sh — ejecutar con: bash tema-4-launch-config.sh
@@ -408,7 +407,7 @@ aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m13` · Archivo/entorno `src/labs/modulo-21/tema-5-reconciliador.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m13` · Ejecución: `aws autoscaling set-desired-capacity --auto-scaling-group-name demo-asg --desired-capacity 3`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-5-reconciliador.sh — ejecutar con: bash tema-5-reconciliador.sh
@@ -482,8 +481,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m13` · Archivo/entorno terminal en `~/labs/cloud/m13` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m13` · Ejecución: `VPC=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 --query Vpc.VpcId --output text)`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # 1. Crear la VPC
@@ -528,4 +526,4 @@ aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names rutaflow
   --query 'AutoScalingGroups[0].Instances[].{Id:InstanceId,Estado:LifecycleState}'
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Una instancia EC2 real con acceso SSH funcional verificado vía IMDS, y un Auto Scaling Group que mantiene su capacidad deseada automáticamente* en `~/labs/cloud/m13`. En el [Módulo 14: ELB, CDN y DNS](/curso/cloud/14) tomarás exactamente esta base para construir **Balanceo de carga, CDN y DNS — ELB, CloudFront, Route53 y ACM**.
+> **Hacia dónde vamos:** En el [Módulo 14: ELB, CDN y DNS](/curso/cloud/14) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Balanceo de carga, CDN y DNS — ELB, CloudFront, Route53 y ACM**.

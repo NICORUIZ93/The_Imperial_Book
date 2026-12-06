@@ -1,44 +1,40 @@
-# Módulo 2: Inyecciones (SQLi, Command Injection) y XSS desde la raíz
+# Módulo 2: Contraseñas seguras (Argon2/scrypt) y gestión de sesiones/cookies
 
-> **Tu punto de partida real:** Ya proteges credenciales y sesiones. El siguiente paso es defender tus entradas de datos: casi todas las brechas graves nacen cuando tu programa mezcla instrucciones (código SQL, comandos del sistema o HTML) con texto escrito por el usuario.
-
-> **De dónde venimos:** En el [Módulo 1: Contraseñas y sesiones](/curso/seguridad/1) cerraste *Módulo de autenticación con scrypt, comparación en tiempo constante y cookies endurecidas*. Ahora abres `~/labs/seguridad/m2` dentro del proyecto **Auditoría de seguridad de una API web** para dar el siguiente paso lógico: **Inyecciones (SQLi, Command Injection) y XSS desde la raíz**.
+> **De dónde venimos:** En el [Módulo 1: Criptografía práctica](/curso/seguridad/1) dejaste listo en `~/labs/seguridad/aurora-sec`: *Utilidades verificables de HMAC-SHA256 y cifrado autenticado AES-256-GCM*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Contraseñas seguras (Argon2/scrypt) y gestión de sesiones/cookies**.
 
 ## Aprende construyendo
 
-### Tema 1: Inyección SQL (SQLi) y consultas parametrizadas frente a concatenación de texto · Intermedio · 35 min
+### Tema 1: Por qué las contraseñas requieren Argon2id o scrypt con sal única (nunca SHA-256) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reproducir por qué concatenar texto en una consulta SQL convierte datos en instrucciones;
-- erradicar la inyección SQL usando **consultas parametrizadas** (*prepared statements*);
-- detectar cuándo un ORM no te salva automáticamente (consultas crudas, `ORDER BY` dinámico).
+Al terminar este tema sabrás:
+- usar `crypto.scryptsync` / `scrypt` (nativo de node) o `argon2` (argon2id, primera opción owasp): Nunca SHA-256/MD5 para contraseñas
+- generar una `salt` aleatoria de 16 bytes distinta para cada usuario: Anula ataques de diccionario precalculado (*rainbow tables*)
+- verificar siempre con `crypto.timingsafeequal`: Cero filtración por tiempo
 
-> **Antes de seguir:** Limpiar comillas a mano con `.replace("'", "")` siempre falla ante codificaciones o dialectos SQL distintos; la solución real es estructural, no cosmética.
+> **Antes de empezar:** Si alguien roba tu tabla `usuarios`, contraseñas guardadas en texto claro o SHA-256 se descifran en minutos usando tablas arcoíris y GPUs.
 
-> **Problema real:** Un buscador construye `SELECT * FROM productos WHERE nombre = '${q}'`. Un atacante envía `' OR '1'='1` y extrae toda la tabla, incluyendo registros ocultos o contraseñas mediante `UNION SELECT`.
+> **Problema real:** Una filtración de base de datos expone todas las contraseñas porque se guardaron con MD5 o SHA-256 simple.
 
-> **Modelo mental:** Concatenar SQL es dictar una carta y dejar que el visitante escriba encima de tu misma hoja: puede añadir órdenes nuevas al final. Una **consulta parametrizada** envía el molde SQL por un carril cerrado y los valores del usuario por casillas aparte: aunque el usuario escriba `DROP TABLE`, el motor lo trata como simple texto literal dentro de la casilla.
+> **En palabras sencillas:** Los algoritmos de contraseñas (**Argon2id**, **scrypt**, **bcrypt**) son **deliberadamente lentos y costosos en memoria**, y añaden una **sal aleatoria única** por usuario para que dos personas con la misma contraseña produzcan hashes totalmente distintos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  In["Entrada: ' OR '1'='1"] --> Bad["Concatenación: SELECT ... WHERE user = '' OR '1'='1' (Ejecuta código)"]
-  In --> Good["Parametrizada: SELECT ... WHERE user = ? + parámetro literal"]
-  Good --> Safe["Motor SQL compara texto literal (0 filas devueltas)"]
+  Pass["Contraseña + Salt única 16B"] -->|"scrypt / Argon2id (lento + RAM)"| Hash["salt:hash guardado en BD"]
 ```
 
-1. **Compilación previa de la plantilla:** El motor SQL analiza primero la estructura de la consulta con marcadores (`?` o `$1`) sin conocer aún los valores.
-2. **Enlace de parámetros (*binding*):** Los datos viajan en un paso separado como valores tipados y nunca pueden alterar verbos, operadores ni condiciones de la consulta.
-3. **Identificadores dinámicos:** Como los marcadores `?` no sirven para nombres de columna o tabla (`ORDER BY`), estos deben pasar por una **lista blanca** estricta antes de interpolarse.
+1. **Usar `crypto.scryptSync` / `scrypt` (nativo de Node) o `argon2` (Argon2id, primera opción OWASP):** Nunca SHA-256/MD5 para contraseñas.
+2. **Generar una `salt` aleatoria de 16 bytes distinta para CADA usuario:** Anula ataques de diccionario precalculado (*rainbow tables*).
+3. **Verificar siempre con `crypto.timingSafeEqual`:** Cero filtración por tiempo.
 
 #### Glosario del tema
-- **Inyección SQL (SQLi):** Vulnerabilidad donde una entrada no confiable altera la estructura sintáctica de una sentencia SQL enviada a la base de datos.
-- **Consulta parametrizada:** Mecanismo nativo del driver SQL que separa la estructura de la consulta de los valores suministrados por el usuario.
+- **Salt (sal):** Valor aleatorio único generado por usuario y concatenado a la contraseña antes de hashear para impedir hashes idénticos y rainbow tables.
+- **Argon2id / scrypt:** Funciones derivadoras de clave resistentes a fuerza bruta con GPU/ASIC por exigir mucha memoria además de CPU.
 
 </details>
 
@@ -47,83 +43,88 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m2` · Archivo/entorno terminal en `~/labs/seguridad/m2` · Estado previo: arrancas limpio en `~/labs/seguridad/m2` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/06_passwords.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/03_timing_safe.mjs` · Comando para probarlo: `node src/06_passwords.mjs`.
 
-Ejecuta un laboratorio real con `sqlite3` integrado en Python comparando la consulta concatenada vulnerable frente a la consulta parametrizada inmune:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/06_passwords.mjs`:
 
-```bash
-python3 - << 'EOF'
-import sqlite3
+```js
+import crypto from 'node:crypto';
 
-db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE usuarios (id INTEGER, nombre TEXT, rol TEXT)")
-db.executemany("INSERT INTO usuarios VALUES (?, ?, ?)", [
-    (1, "ana", "user"),
-    (2, "admin", "superadmin"),
-])
+export function hashearPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
 
-input_malicioso = "' OR '1'='1"
+export function verificarPassword(password, guardado) {
+  const [salt, hashHex] = guardado.split(':');
+  const derivado = crypto.scryptSync(password, salt, 64);
+  return crypto.timingSafeEqual(Buffer.from(hashHex, 'hex'), derivado);
+}
 
-# 1. Vulnerable: concatenación directa
-sql_malo = f"SELECT nombre, rol FROM usuarios WHERE nombre = '{input_malicioso}'"
-print("Vulnerable devuelve:", db.execute(sql_malo).fetchall())
-
-# 2. Seguro: consulta parametrizada
-sql_bueno = "SELECT nombre, rol FROM usuarios WHERE nombre = ?"
-print("Seguro devuelve:    ", db.execute(sql_bueno, (input_malicioso,)).fetchall())
-EOF
+const h = hashearPassword('AuroraSegura#2026');
+console.log('Correcta:', verificarPassword('AuroraSegura#2026', h), '| Incorrecta:', verificarPassword('otra', h));
 ```
 
-> **Salida esperada:** La consulta vulnerable devuelve ambos registros `[('ana', 'user'), ('admin', 'superadmin')]`, mientras la consulta parametrizada devuelve `[]` porque busca literalmente un usuario llamado `' OR '1'='1`.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Usar un ORM como Prisma, Sequelize o SQLAlchemy y creer que estás blindado al 100 %, pero luego escribir un `queryRaw` con template strings o concatenar `ORDER BY ${req.query.sort}` sin lista blanca.
+```bash
+node src/06_passwords.mjs
+```
+
+Hasheo real de contraseñas con sal de 128 bits, `scrypt` resistente a GPU y comparación en tiempo constante.
+
+> **Salida esperada:**
+> ```text
+> Correcta: true | Incorrecta: false
+> ```
+
+> **Trampa común:** Usar una «sal fija global» igual para todos los usuarios o truncar contraseñas cortas por miedo a `bcrypt` (72 bytes).
 
 > **Si algo falla:**
-> - **`sqlite3.ProgrammingError: Incorrect number of bindings supplied` en Python:** Recuerda pasar una tupla de un elemento con coma final `(valor,)` en lugar de `(valor)`.
+> - **En servidores HTTP de alto tráfico:** Usa la versión asíncrona `crypto.scrypt(...)` (con `util.promisify`) para no bloquear el Event Loop de Node.
 
 > **Dudas frecuentes:**
-> - *¿Cómo protejo un `ORDER BY` dinámico si SQL no admite `?` para nombres de columna?* Mapea el parámetro externo mediante un diccionario fijo: `cols = {"fecha": "created_at", "precio": "price"}` y rechaza cualquier clave no presente.
+> - *¿Qué políticas de contraseña recomienda NIST hoy?* Longitud mínima (12+ caracteres, aceptar frases largas), verificar contra listas de contraseñas filtradas y activar MFA, en lugar de forzar cambios cada 30 días.
 
 #### Ejercicio verificable 1
-¿Qué técnica debes aplicar si necesitas ordenar dinámicamente (`ORDER BY`) por una columna elegida por el usuario, dado que los placeholders `?` o `$1` solo sirven para valores?
+¿Por qué dos usuarios que eligen la misma contraseña generan hashes completamente distintos cuando usas `scrypt` o `Argon2id` correctamente?
 
-**Respuesta esperada:** lista blanca|whitelist|diccionario permitido
+**Respuesta esperada:** Porque cada usuario recibe su propia sal (salt) aleatoria única antes de calcular el hash
+
 </details>
 
-### Tema 2: Inyección de comandos en shell y escape seguro de argumentos de proceso · Intermedio · 30 min
+### Tema 2: Cookies de sesión seguras (HttpOnly, Secure, SameSite) y prevención de Session Fixation · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- demostrar cómo caracteres como `;`, `&&`, `|` o `$()` secuestran una llamada que invoca a `/bin/sh`;
-- reemplazar llamadas por shell (`exec` / `shell=True`) por invocación directa del binario con arreglo de argumentos (`execFile` / `subprocess.run(..., shell=False)`);
-- validar nombres de archivo o argumentos con patrones estrictos antes de pasarlos a herramientas CLI.
+Al terminar este tema sabrás:
+- rotar siempre el id de sesión al hacer login: Previene ataques de *Session Fixation*
+- invalidar la sesión en el servidor al cerrar sesión (`logout`): No basta con borrar la cookie en el navegador
+- aplicar tiempos de inactividad y expiración absoluta: Acota la ventana de riesgo
 
-> **Antes de seguir:** Invocar herramientas del sistema (`ffmpeg`, `convert`, `git`) desde una API web es común, pero delegar el comando en una shell abre las puertas del servidor completo al atacante.
+> **Antes de empezar:** Una sesión web comprometida equivale a tener la contraseña del usuario. Blindar la cookie toma solo 4 atributos obligatorios.
 
-> **Problema real:** Un servicio de conversión de PDF ejecuta `exec("pdftotext " + nombreArchivo)`. Un usuario sube un archivo llamado `factura.pdf; cat /etc/passwd` y ejecuta comandos arbitrarios dentro del servidor.
+> **Problema real:** Un script XSS roba `document.cookie` porque la cookie de sesión no tenía `HttpOnly`.
 
-> **Modelo mental:** Usar una shell (`sh -c "..."`) es contratar a un traductor que interpreta puntos y comas, tuberías y comillas antes de llamar al programa. Ejecutar el binario directamente con una lista de argumentos (`["pdftotext", nombre]`) equivale a entregar el parámetro en mano propia al programa sin pasar por ningún intérprete intermedio.
+> **En palabras sencillas:** Los 4 candados de una cookie de sesión: **`HttpOnly`** (JavaScript no puede leerla), **`Secure`** (solo viaja por HTTPS), **`SameSite=Lax`** (o `Strict`, frena CSRF) y prefijo **`__Host-`**.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  In["nombre = 'doc.pdf; id'"] --> Shell["exec('ls ' + nombre) -> /bin/sh interpreta ';'"]
-  Shell --> Pwn["Ejecuta 'ls doc.pdf' Y luego 'id'"]
-  In --> Direct["execFile('ls', [nombre]) -> sin shell"]
-  Direct --> Safe["ls busca un archivo literal llamado 'doc.pdf; id'"]
+  Ck["Set-Cookie: __Host-sid=...; HttpOnly; Secure; SameSite=Lax; Path=/"] --> Safe["Protegida contra XSS, HTTP plano y CSRF"]
 ```
 
-1. **Sin intérprete intermedio:** Al pasar un array de argumentos con `shell=False` (Python) o `execFile` / `spawn` (Node.js), el kernel entrega cada cadena como `argv[i]` literal sin expandir metacaracteres.
-2. **Opciones inyectadas (*Argument Injection*):** Incluso sin shell, un input que empiece por `-` (como `--output=/tmp/x`) puede ser interpretado como bandera por el programa destino; usa `--` para marcar fin de opciones o valida con regex estricta.
-3. **Menor privilegio:** El proceso que ejecuta herramientas externas debe correr sin privilegios root y con timeout explícito.
+1. **Rotar SIEMPRE el ID de sesión al hacer login:** Previene ataques de *Session Fixation*.
+2. **Invalidar la sesión en el servidor al cerrar sesión (`logout`):** No basta con borrar la cookie en el navegador.
+3. **Aplicar tiempos de inactividad y expiración absoluta:** Acota la ventana de riesgo.
 
 #### Glosario del tema
-- **Command Injection:** Ejecución de comandos arbitrarios del sistema operativo al interpolar entrada no confiable dentro de una cadena interpretada por una shell.
-- **Argument Injection:** Abuso de banderas CLI mediante entradas que comienzan con `-` o `--` aun cuando no se invoque una shell.
+- **`HttpOnly`:** Atributo de cookie que bloquea su lectura desde `document.cookie` en JavaScript, protegiéndola frente a robos vía XSS.
+- **Session Fixation:** Ataque donde el atacante fija un ID de sesión conocido antes del login; se previene regenerando el ID tras autenticar.
 
 </details>
 
@@ -132,74 +133,76 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m2` · Archivo/entorno terminal en `~/labs/seguridad/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/seguridad/m2` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/07_cookie_segura.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs` · Comando para probarlo: `node src/07_cookie_segura.mjs`.
 
-Compara en Python la ejecución vulnerable con `shell=True` frente a la ejecución segura sin shell usando lista de argumentos y separador `--`:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/07_cookie_segura.mjs`:
 
-```bash
-python3 - << 'EOF'
-import subprocess
-
-entrada = "archivo.txt; echo HACKED_BY_SHELL"
-
-print("--- Ejecución vulnerable (shell=True) ---")
-subprocess.run(f"echo Procesando {entrada}", shell=True, check=False)
-
-print("--- Ejecución segura (lista argv sin shell) ---")
-subprocess.run(["echo", "Procesando", "--", entrada], shell=False, check=True)
-EOF
+```js
+export function construirCookieSesion(token, maxAgeSeg = 3600) {
+  return `__Host-aurora_sid=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAgeSeg}`;
+}
+console.log(construirCookieSesion('tok_demo_123'));
 ```
 
-> **Salida esperada:** Con `shell=True`, `echo HACKED_BY_SHELL` se ejecuta como un segundo comando independiente; con `shell=False`, imprime literalmente `Procesando -- archivo.txt; echo HACKED_BY_SHELL` sin ejecutar nada adicional.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Usar `child_process.exec` en Node.js pensando que es seguro porque validaste comillas, cuando `child_process.execFile` o `spawn` con `{ shell: false }` eliminan por completo la invocación de `/bin/sh`.
+```bash
+node src/07_cookie_segura.mjs
+```
+
+El prefijo `__Host-` exige además al navegador que la cookie tenga `Secure`, `Path=/` y sin atributo `Domain` amplio.
+
+> **Salida esperada:**
+> ```text
+> __Host-aurora_sid=tok_demo_123; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600
+> ```
+
+> **Trampa común:** Guardar tokens de sesión sensibles en `localStorage`: cualquier librería de terceros con XSS puede leer todo `localStorage` en 1 línea.
 
 > **Si algo falla:**
-> - **`FileNotFoundError` al quitar `shell=True`:** Cuando llamas al programa sin shell debes separar el binario y cada bandera en elementos distintos de la lista (`["ls", "-la"]`, nunca `["ls -la"]`).
+> - **Nota:** Para SPAs con API en el mismo sitio, las cookies `HttpOnly; Secure; SameSite=Lax` son más resistentes al robo por XSS que `localStorage`.
 
 > **Dudas frecuentes:**
-> - *¿Qué pasa si realmente necesito tuberías `|` entre dos programas?* Encadena dos procesos en tu lenguaje conectando `stdout` del primero al `stdin` del segundo en lugar de abrir una shell con `|`.
+> - *¿Qué es MFA (2FA)?* Autenticación multifactor (TOTP / Passkeys WebAuthn) que exige algo que sabes + algo que tienes.
 
 #### Ejercicio verificable 2
-¿Por qué opción debes reemplazar `shell=True` en Python o `child_process.exec` en Node.js al invocar binarios externos con datos del usuario?
+¿Qué ataque específico impide el atributo `HttpOnly` en una cookie de sesión?
 
-**Respuesta esperada:** shell=False|execFile|spawn con lista de argumentos
+**Respuesta esperada:** Impide que código JavaScript malicioso (XSS) lea la cookie de sesión a través de document.cookie
+
 </details>
 
-### Tema 3: Cross-Site Scripting (XSS) reflejado, almacenado y escapado contextual en DOM · Intermedio · 35 min
+### Tema 3: Protección contra fuerza bruta, Credential Stuffing y enumeración de cuentas · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir entre **XSS reflejado**, **XSS almacenado** y **XSS basado en DOM**;
-- aplicar **escapado contextual** HTML frente a inserciones seguras como `textContent`;
-- identificar contextos peligrosos fuera del cuerpo HTML (atributos `href="javascript:..."` o bloques inline).
+Al terminar este tema sabrás:
+- devolver siempre el mismo mensaje y código (`401`) falle el correo o la contraseña: Evita enumeración de usuarios
+- aplicar rate limiting por cuenta + ip (sin bloquear permanentemente cuentas ajenas con 3 intentos por dos): Equilibrio entre seguridad y disponibilidad
+- ofrecer mfa (totp / webauthn passkeys) en cuentas de alto valor y administradores: Bloquea >99 % de robos por contraseñas reutilizadas
 
-> **Antes de seguir:** Si tu aplicación permite a un atacante ejecutar JavaScript dentro de la sesión de otro usuario, ese script hereda el origen del sitio y puede actuar como la víctima en tu API.
+> **Antes de empezar:** Los atacantes prueban millones de pares email/contraseña filtrados de otros sitios (*Credential Stuffing*) contra tu `/login`.
 
-> **Problema real:** Un foro permite guardar comentarios de perfil y los inserta en la página usando `element.innerHTML = comentario`. Alguien publica `<img src=x onerror="fetch('/api/cuenta',{method:'POST'})">` y cada visitante que abre el perfil ejecuta la acción sin saberlo.
+> **Problema real:** Un login responde «Este correo no existe» vs «Contraseña incorrecta», permitiendo a un bot recolectar todos los correos registrados.
 
-> **Modelo mental:** Mostrar texto en HTML es como pegar un cartel en la pared: **`textContent`** mete el texto dentro de un marco de cristal (el navegador lo dibuja literalmente como caracteres aunque diga `<b>` o `<script>`); **`innerHTML`** suelta ladrillos sin cristal y permite que el texto se convierta en botones o scripts activos dentro de la página.
+> **En palabras sencillas:** Combina 3 defensas: mensaje genérico único («Credenciales inválidas»), rate limiting por IP + por cuenta con retraso progresivo, y soporte de **MFA / Passkeys**.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Input["Input: '<img src=x onerror=alert(1)>'"] --> Unsafe["innerHTML / HTML sin escapar"]
-  Unsafe --> Exec["Navegador parsea etiqueta y ejecuta JS"]
-  Input --> Safe["textContent o escape (&lt; &gt; &amp; &quot; &#39;)"]
-  Safe --> Render["Muestra texto literal inofensivo"]
+  Login["POST /login"] --> RL["Rate limit IP + cuenta"] --> Gen["Mensaje único: Credenciales inválidas"]
 ```
 
-1. **Tipos de XSS:** En el **reflejado** el payload viene en la petición actual (ej. `?q=...`); en el **almacenado** queda guardado en base de datos; en el **DOM XSS** el JavaScript del cliente toma datos de `location.search` y los inyecta en sumideros inseguros.
-2. **Escapado contextual:** En texto HTML escapas `&`, `<`, `>`, `"` y `'`; pero dentro de un enlace `<a href="...">` también debes exigir protocolo `https:` o `http:` para bloquear `javascript:alert(1)`.
-3. **Saneamiento de HTML rico:** Cuando realmente necesitas negritas o enlaces (Markdown/WYSIWYG), limpia el HTML con un sanitizador estricto (como DOMPurify) antes de renderizar.
+1. **Devolver siempre el mismo mensaje y código (`401`) falle el correo o la contraseña:** Evita enumeración de usuarios.
+2. **Aplicar rate limiting por cuenta + IP (sin bloquear permanentemente cuentas ajenas con 3 intentos por DoS):** Equilibrio entre seguridad y disponibilidad.
+3. **Ofrecer MFA (TOTP / WebAuthn Passkeys) en cuentas de alto valor y administradores:** Bloquea >99 % de robos por contraseñas reutilizadas.
 
 #### Glosario del tema
-- **Cross-Site Scripting (XSS):** Inyección de código ejecutable en el navegador de la víctima dentro del contexto de seguridad de un sitio confiable.
-- **Escapado contextual:** Transformación de caracteres especiales según el lugar exacto donde cae el dato (cuerpo HTML, atributo, URL o script).
+- **Credential Stuffing:** Ataque automatizado que prueba credenciales filtradas de otros servicios explotando la reutilización de contraseñas.
+- **Enumeración de usuarios:** Fuga de información que permite a un atacante averiguar qué correos están registrados en el sistema.
 
 </details>
 
@@ -208,60 +211,44 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m2` · Archivo/entorno terminal en `~/labs/seguridad/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/seguridad/m2` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/login-seguro.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/06_passwords.mjs` · Comando para probarlo: `test -f docs/login-seguro.md && echo "Checklist login seguro listo"`.
 
-Comprueba en Node.js cómo neutralizar payloads XSS tanto mediante escapado de entidades HTML como validando protocolos en enlaces antes de renderizar en servidor o plantilla:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/login-seguro.md`:
 
-```bash
-node - << 'EOF'
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function safeUrl(raw) {
-  try {
-    const u = new URL(raw);
-    return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#';
-  } catch {
-    return '#';
-  }
-}
-
-const payload = '<img src=x onerror="alert(1)">';
-const enlaceMalo = 'javascript:alert(document.cookie)';
-console.log('HTML escapado:', `<p>${escapeHtml(payload)}</p>`);
-console.log('URL saneada:  ', safeUrl(enlaceMalo));
-EOF
+```markdown
+# Checklist de autenticación robusta
+1. Argon2id o `scrypt` con sal única de 16+ bytes.
+2. Mensajes uniformes en login y recuperación de contraseña.
+3. Rate limit progresivo por IP y cuenta + MFA / Passkeys.
+4. Rotar ID de sesión al autenticar e invalidar sesiones al cambiar contraseña.
 ```
 
-> **Salida esperada:** Muestra `<p>&lt;img src=x onerror=&quot;alert(1)&quot;&gt;</p>` y `URL saneada:   #`, bloqueando tanto la inyección de etiquetas como el esquema `javascript:`.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Escapar únicamente `<script>` pensando que eso detiene el XSS: casi todos los XSS modernos usan atributos de eventos como `onerror`, `onload` o enlaces `javascript:`.
+```bash
+test -f docs/login-seguro.md && echo "Checklist login seguro listo"
+```
+
+Estas 4 medidas bloquean los ataques automatizados más frecuentes contra portales de acceso.
+
+> **Salida esperada:**
+> ```text
+> Checklist login seguro listo
+> ```
+
+> **Trampa común:** Bloquear una cuenta permanentemente tras 3 intentos fallidos sin auto-desbloqueo temporal: un atacante puede bloquear a todos tus clientes con un script (*Account Lockout DoS*).
 
 > **Si algo falla:**
-> - **Los caracteres aparecen literalmente como `&lt;` en la pantalla del usuario:** Significa que aplicaste doble escapado (escapaste primero en backend y luego tu plantilla o `textContent` volvió a escapar). Usa una sola capa responsable de salida.
+> - **Mejor enfoque:** Retraso exponencial / bloqueo temporal breve (5–15 min) + desafío o alerta al usuario.
 
 > **Dudas frecuentes:**
-> - *¿React, Angular o Vue protegen contra XSS por defecto?* Protegen las interpolaciones de texto normales (`{{ texto }}` o `{texto}`), pero vuelves a quedar expuesto si usas escapes manuales como `dangerouslySetInnerHTML`, `[innerHTML]` sin sanitizar o `href` sin validar protocolo.
+> - *¿Qué ventaja tienen las Passkeys (WebAuthn)?* Son criptográficas por dominio, inmunes al phishing y no requieren recordar contraseñas.
 
 #### Ejercicio verificable 3
-Si necesitas mostrar un comentario de usuario como texto plano dentro de un `<div>` desde JavaScript del navegador sin interpretar etiquetas HTML, ¿qué propiedad del DOM debes usar en lugar de `innerHTML`?
+¿Por qué el endpoint de `/login` debe responder siempre el mismo error genérico «Credenciales inválidas» tanto si el correo no existe como si la contraseña falla?
 
-**Respuesta esperada:** textContent
+**Respuesta esperada:** Para evitar la enumeración de cuentas registradas por parte de atacantes
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Verifica en tu aplicación o repositorio actual estos tres controles contra inyección:
-1. Busca todas las consultas SQL y confirma que ninguna concatena variables directamente (solo placeholders `?` / `$1` y listas blancas para `ORDER BY`).
-2. Audita llamadas a subprocesos del sistema buscando usos de shell (`exec` o `shell=True`) y reemplázalos por arreglos de argumentos.
-3. Revisa usos de `innerHTML` o enlaces generados por usuario asegurando escapado contextual y validación de protocolo `http:`/`https:`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite comparativa de código vulnerable vs remediado para SQLi, Command Injection y XSS* en `~/labs/seguridad/m2`. En el [Módulo 3: CSRF, CORS y CSP](/curso/seguridad/3) tomarás exactamente esta base para construir **CSRF, CORS, cabeceras de seguridad y Content Security Policy**.
+> **Hacia dónde vamos:** Ya tienes listo *Módulo verificable src/06_passwords.mjs usando crypto.scrypt con sal aleatoria y tiempo constante* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 3: JWT, OAuth2 y BOLA](/curso/seguridad/3) continuaremos sobre estos mismos archivos para avanzar a **Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)**.

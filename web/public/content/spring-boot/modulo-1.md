@@ -1,6 +1,6 @@
 # Módulo 1: Inversión de Control (IoC), beans y configuración con perfiles
 
-> **De dónde venimos:** En el [Módulo 0: Arranque y primer endpoint](/curso/spring-boot/0) dejaste funcionando *Proyecto aurora-api generado con Spring Initializr y endpoint GET /api/health respondiendo JSON 200 OK*. Ahora abres `~/labs/spring-boot/aurora-api/m01` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Inversión de Control (IoC), beans y configuración con perfiles**.
+> **De dónde venimos:** En el [Módulo 0: Tu primera API Spring](/curso/spring-boot/0) dejaste listo en `~/labs/spring-boot/aurora-api`: *Proyecto vivo ~/labs/spring-boot/aurora-api creado y respondiendo tu primer mensaje JSON en http://localhost:8080/api/hola*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Inversión de Control (IoC), beans y configuración con perfiles**.
 
 ## Aprende construyendo
 
@@ -10,16 +10,16 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar qué hace el contenedor IoC (`ApplicationContext`) al instanciar y conectar tus clases;
-- aplicar inyección por constructor con campos `private final` en lugar de `@Autowired` sobre campos;
-- probar un `@Service` con JUnit puro sin levantar Spring;
+Al terminar este tema sabrás:
+- explicar qué hace el contenedor IoC (`ApplicationContext`) al instanciar y conectar tus clases
+- aplicar inyección por constructor con campos `private final` en lugar de `@Autowired` sobre campos
+- probar un `@Service` con JUnit puro sin levantar Spring
 
-> **Antes de seguir:** En Java puro tú hacías `new PedidoService(new CatalogoEnMemoria())`. Con **Inversión de Control (IoC)**, le dices a Spring qué clases son beans (`@Service`, `@Repository`) y él las crea e inyecta por ti.
+> **Antes de empezar:** En Java puro tú hacías `new PedidoService(new CatalogoEnMemoria())`. Con **Inversión de Control (IoC)**, le dices a Spring qué clases son beans (`@Service`, `@Repository`) y él las crea e inyecta por ti.
 
 > **Problema real:** Inyectar con `@Autowired` directo en campos privados (`@Autowired private CatalogoRepo repo;`) oculta dependencias obligatorias, impide usar `final` y te impide instanciar la clase fácilmente en pruebas unitarias.
 
-> **Modelo mental:** La inyección por constructor es como declarar los ingredientes en la portada de una receta: el compilador te impide crear `CatalogoService` sin entregarle su repositorio, y cuando hay un solo constructor Spring lo inyecta automáticamente sin siquiera escribir `@Autowired`.
+> **En palabras sencillas:** La inyección por constructor es como declarar los ingredientes en la portada de una receta: el compilador te impide crear `CatalogoService` sin entregarle su repositorio, y cuando hay un solo constructor Spring lo inyecta automáticamente sin siquiera escribir `@Autowired`.
 
 #### Cómo funciona
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m01` · Archivo `src/main/java/com/aurora/api/catalogo/CatalogoService.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m01` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/catalogo/CatalogoService.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m01`, crea `CatalogoService.java` inyectando un repositorio por constructor:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/catalogo
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/catalogo/CatalogoService.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.catalogo;
@@ -78,7 +84,7 @@ public class CatalogoService {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m01`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -112,16 +118,16 @@ Al usar constructor único con `private final CatalogoRepositorio repo`, puedes 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- resolver el error `expected single matching bean but found 2` con `@Primary` o `@Qualifier`;
-- registrar clases externas (como `Clock` o `HttpClient`) usando `@Configuration` + `@Bean`;
-- inyectar listas o mapas de estrategias (`Map<String, PoliticaEnvio>`) directamente desde el contenedor;
+Al terminar este tema sabrás:
+- resolver el error `expected single matching bean but found 2` con `@Primary` o `@Qualifier`
+- registrar clases externas (como `Clock` o `HttpClient`) usando `@Configuration` + `@Bean`
+- inyectar listas o mapas de estrategias (`Map<String, PoliticaEnvio>`) directamente desde el contenedor
 
-> **Antes de seguir:** Cuando dos clases implementan la misma interfaz `Notificador` (`EmailNotificador` y `ConsolaNotificador`), Spring no adivina cuál inyectar y falla rápido al arrancar.
+> **Antes de empezar:** Cuando dos clases implementan la misma interfaz `Notificador` (`EmailNotificador` y `ConsolaNotificador`), Spring no adivina cuál inyectar y falla rápido al arrancar.
 
 > **Problema real:** Añades una segunda implementación de una interfaz para pruebas o otro país y al arrancar Spring detiene el arranque con `NoUniqueBeanDefinitionException`.
 
-> **Modelo mental:** `@Primary` elige la opción por defecto cuando nadie especifica preferencia; `@Qualifier("email")` pide explícitamente una implementación concreta por nombre; y `@Bean` registra objetos de terceros que no puedes anotar con `@Service`.
+> **En palabras sencillas:** `@Primary` elige la opción por defecto cuando nadie especifica preferencia; `@Qualifier("email")` pide explícitamente una implementación concreta por nombre; y `@Bean` registra objetos de terceros que no puedes anotar con `@Service`.
 
 #### Cómo funciona
 
@@ -147,9 +153,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m01` · Archivo `src/main/java/com/aurora/api/config/TiempoConfig.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m01` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/config/TiempoConfig.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `src/main/java/com/aurora/api/config/TiempoConfig.java` registrando un `Clock` inyectable:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/config
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/config/TiempoConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.config;
@@ -167,7 +179,7 @@ public class TiempoConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m01`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -201,16 +213,16 @@ Ahora cualquier servicio puede recibir `Clock` en su constructor (usando UTC rea
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- organizar la configuración jerárquica en `src/main/resources/application.yml`;
-- separar ajustes locales (`dev`) de producción (`prod`) usando perfiles de Spring;
-- inyectar secretos desde variables de entorno (`${DB_PASSWORD}`) sin escribir contraseñas en Git;
+Al terminar este tema sabrás:
+- organizar la configuración jerárquica en `src/main/resources/application.yml`
+- separar ajustes locales (`dev`) de producción (`prod`) usando perfiles de Spring
+- inyectar secretos desde variables de entorno (`${DB_PASSWORD}`) sin escribir contraseñas en Git
 
-> **Antes de seguir:** Una misma aplicación compilada (el mismo JAR) debe poder correr en tu portátil contra H2/Docker local y en producción contra PostgreSQL real cambiando solo configuración externa.
+> **Antes de empezar:** Una misma aplicación compilada (el mismo JAR) debe poder correr en tu portátil contra H2/Docker local y en producción contra PostgreSQL real cambiando solo configuración externa.
 
 > **Problema real:** Alguien deja la contraseña de producción en `application.properties`, hace `git push` y expone las credenciales de toda la empresa.
 
-> **Modelo mental:** `application.yml` define los valores comunes seguros; `application-dev.yml` y `application-prod.yml` sobrescriben solo lo que cambia en cada entorno, y los secretos entran únicamente por variables de entorno `${...}`.
+> **En palabras sencillas:** `application.yml` define los valores comunes seguros; `application-dev.yml` y `application-prod.yml` sobrescriben solo lo que cambia en cada entorno, y los secretos entran únicamente por variables de entorno `${...}`.
 
 #### Cómo funciona
 
@@ -236,9 +248,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m01` · Archivo `src/main/resources/application.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m01` · Ejecución: `SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun --args="--server.port=8080"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/resources/application.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun --args="--server.port=8080"`.
 
-Reemplaza `application.properties` por `src/main/resources/application.yml` con bloques por perfil:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/resources
+```
+
+**Paso 2 — Escribe `src/main/resources/application.yml`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```yaml
 server:
@@ -262,7 +280,7 @@ logging:
     com.aurora.api: DEBUG
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m01`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun --args="--server.port=8080"
@@ -291,4 +309,4 @@ El separador `---` permite definir el bloque `dev` en el mismo archivo o en `app
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Servicio de catálogo inyectado por constructor con estereotipos claros y perfiles dev/prod en application.yml* en `~/labs/spring-boot/aurora-api/m01`. En el [Módulo 2: Spring Web MVC y DTOs](/curso/spring-boot/2) reutilizarás exactamente estos conceptos para construir **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457**.
+> **Hacia dónde vamos:** Ya tienes listo *Servicio de catálogo inyectado por constructor con estereotipos claros y perfiles dev/prod en application.yml* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 2: Spring Web MVC y DTOs](/curso/spring-boot/2) continuaremos sobre estos mismos archivos para avanzar a **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457**.

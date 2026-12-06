@@ -1,6 +1,6 @@
 # Módulo 9: Inmutabilidad profunda, copias defensivas y memoria de referencias
 
-> **De dónde venimos:** En el [Módulo 8: Sealed y pattern matching](/curso/java/8) dejaste funcionando *Máquina de estados de Pedido (Pendiente, Pagado, Cancelado) verificada exhaustivamente en compilación*. Ahora abres `~/labs/java/aurora-java/m09` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Inmutabilidad profunda, copias defensivas y memoria de referencias**.
+> **De dónde venimos:** En el [Módulo 8: Sealed y pattern matching](/curso/java/8) dejaste listo en `~/labs/java/tienda-aurora`: *Máquina de estados de Pedido (Pendiente, Pagado, Cancelado) verificada exhaustivamente en compilación*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Inmutabilidad profunda, copias defensivas y memoria de referencias**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- descubrir por qué un `record` con una `List` mutable NO es inmutable por sí solo;
-- blindar colecciones en el constructor compacto usando `List.copyOf(...)`;
-- garantizar que modificar la lista original del llamador nunca corrompa un pedido ya creado;
+Al terminar este tema sabrás:
+- descubrir por qué un `record` con una `List` mutable NO es inmutable por sí solo
+- blindar colecciones en el constructor compacto usando `List.copyOf(...)`
+- garantizar que modificar la lista original del llamador nunca corrompa un pedido ya creado
 
-> **Antes de seguir:** Un campo `final List<String> items` impide cambiar la *referencia* a la lista, pero NO impide que alguien llame a `items.add("hack")` sobre la misma lista en memoria.
+> **Antes de empezar:** Un campo `final List<String> items` impide cambiar la *referencia* a la lista, pero NO impide que alguien llame a `items.add("hack")` sobre la misma lista en memoria.
 
 > **Problema real:** Creas un `Pedido` con una `ArrayList` de líneas, apruebas el cobro y luego otro método hace `listaOriginal.clear()`, dejando el pedido cobrado vacío.
 
@@ -44,9 +44,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m09` · Archivo `PedidoInmutable.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m09` con tu entorno verificado · Ejecución: `javac PedidoInmutable.java && java PedidoInmutable`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `PedidoInmutable.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `EstadosSellados.java`, `PatternMatchingPagos.java`, `DemoEnumEnvio.java`) · Comando para probarlo: `javac PedidoInmutable.java && java PedidoInmutable`.
 
-Crea `PedidoInmutable.java` en `~/labs/java/aurora-java/m09` para blindar un `record` frente a mutaciones externas:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `PedidoInmutable.java` en `~/labs/java/tienda-aurora` para blindar un `record` frente a mutaciones externas:
 
 ```java
 import java.util.*;
@@ -70,7 +70,7 @@ public class PedidoInmutable {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m09`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac PedidoInmutable.java && java PedidoInmutable
@@ -105,12 +105,12 @@ Al añadir `"HACK-999"` a `carritoTemporal`, `pedido.skus()` sigue teniendo solo
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir compartir una referencia interna de clonar realmente el estado;
-- evolucionar objetos inmutables usando métodos *wither* (`conEstado(...)`, `agregarSku(...)`);
-- evitar el método obsoleto `Object.clone()` y sus trampas;
+Al terminar este tema sabrás:
+- distinguir compartir una referencia interna de clonar realmente el estado
+- evolucionar objetos inmutables usando métodos *wither* (`conEstado(...)`, `agregarSku(...)`)
+- evitar el método obsoleto `Object.clone()` y sus trampas
 
-> **Antes de seguir:** Si un objeto es inmutable, ¿cómo cambias un dato? Creando una nueva versión con el cambio aplicado y dejando intacta la anterior.
+> **Antes de empezar:** Si un objeto es inmutable, ¿cómo cambias un dato? Creando una nueva versión con el cambio aplicado y dejando intacta la anterior.
 
 > **Problema real:** Un código intenta duplicar un cliente usando `Object.clone()`; ambos clones terminan apuntando a la misma `ArrayList` de direcciones y borrar una dirección en la copia la borra en el original.
 
@@ -139,9 +139,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m09` · Archivo `DemoWither.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m09` · Ejecución: `javac DemoWither.java && java DemoWither`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoWither.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `PatternMatchingPagos.java`, `DemoEnumEnvio.java`, `PedidoInmutable.java`) · Comando para probarlo: `javac DemoWither.java && java DemoWither`.
 
-Crea `DemoWither.java` para evolucionar un pedido inmutable con métodos *wither*:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoWither.java` para evolucionar un pedido inmutable con métodos *wither*:
 
 ```java
 import java.util.*;
@@ -170,7 +170,7 @@ public class DemoWither {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m09`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoWither.java && java DemoWither
@@ -205,12 +205,12 @@ javac DemoWither.java && java DemoWither
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir una clase anidada `static` de una clase interna no estática;
-- entender la referencia oculta `this$0` que retiene a la clase contenedora en memoria;
-- aplicar la regla de declarar siempre `static class` salvo que realmente necesites el estado de la instancia externa;
+Al terminar este tema sabrás:
+- distinguir una clase anidada `static` de una clase interna no estática
+- entender la referencia oculta `this$0` que retiene a la clase contenedora en memoria
+- aplicar la regla de declarar siempre `static class` salvo que realmente necesites el estado de la instancia externa
 
-> **Antes de seguir:** Una clase declarada dentro de otra sin `static` guarda secretamente un puntero (`this$0`) hacia el objeto padre que la creó.
+> **Antes de empezar:** Una clase declarada dentro de otra sin `static` guarda secretamente un puntero (`this$0`) hacia el objeto padre que la creó.
 
 > **Problema real:** Un objeto grande de 50 MB (caché temporal) crea una clase interna pequeña y la devuelve a un listener de larga vida; los 50 MB jamás pueden ser liberados por el recolector de basura.
 
@@ -239,9 +239,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m09` · Archivo `ClasesAnidadas.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m09` · Ejecución: `javac ClasesAnidadas.java && java ClasesAnidadas`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ClasesAnidadas.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoEnumEnvio.java`, `PedidoInmutable.java`, `DemoWither.java`) · Comando para probarlo: `javac ClasesAnidadas.java && java ClasesAnidadas`.
 
-Crea `ClasesAnidadas.java` para comprobar cómo una clase `static` anidada vive independiente de la instancia padre:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ClasesAnidadas.java` para comprobar cómo una clase `static` anidada vive independiente de la instancia padre:
 
 ```java
 public class ClasesAnidadas {
@@ -260,7 +260,7 @@ public class ClasesAnidadas {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m09`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ClasesAnidadas.java && java ClasesAnidadas
@@ -288,4 +288,4 @@ javac ClasesAnidadas.java && java ClasesAnidadas
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Objeto Pedido inmutable de extremo a extremo protegido contra modificación externa de sus listas internas* en `~/labs/java/aurora-java/m09`. En el [Módulo 10: Fechas, dinero y Regex](/curso/java/10) reutilizarás exactamente estos conceptos para construir **Librería estándar profesional: java.time, BigDecimal y Regex**.
+> **Hacia dónde vamos:** Ya tienes listo *Objeto Pedido inmutable de extremo a extremo protegido contra modificación externa de sus listas internas* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 10: Fechas, dinero y Regex](/curso/java/10) continuaremos sobre estos mismos archivos para avanzar a **Librería estándar profesional: java.time, BigDecimal y Regex**.

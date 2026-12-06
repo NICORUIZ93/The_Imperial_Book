@@ -1,43 +1,41 @@
-# Módulo 2: Ramas, merges y resolución real de conflictos
+# Módulo 2: Ramas (branches): trabajar en paralelo sin romper main
 
-> **Tu punto de partida real:** Trabajar en una única línea `main` se rompe apenas desarrollas dos tareas en paralelo o colaboras con otra persona. Aquí entiendes qué es realmente una rama en Git, cómo se fusionan dos líneas de trabajo y cómo resolver conflictos con contexto completo sin adivinar qué código borrar.
-
-> **De dónde venimos:** En el [Módulo 1: Diff, ignore y deshacer](/curso/git/1) cerraste *Repositorio protegido con .gitignore y práctica verificada de diff, restore, reset y revert*. Ahora abres `~/labs/git/m2` dentro del proyecto **Historial de un equipo** para dar el siguiente paso lógico: **Ramas, merges y resolución real de conflictos**.
+> **De dónde venimos:** En el [Módulo 1: Historial y diff](/curso/git/1) dejaste listo en `~/labs/git/aurora-repo`: *Dominio completo de inspección de cambios e historial en aurora-repo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ramas (branches): trabajar en paralelo sin romper main**.
 
 ## Aprende construyendo
 
-### Tema 1: Qué es una rama en Git (un puntero móvil) y `HEAD` · Básico · 30 min
+### Tema 1: Qué es una rama por dentro (solo una etiqueta ligera hacia un commit) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué crear una rama en Git es instantáneo y no copia carpetas del proyecto;
-- describir la relación exacta entre **rama** y **`HEAD`** al moverte por el historial;
-- crear, listar, cambiar y eliminar ramas limpiamente usando `git switch`.
+Al terminar este tema sabrás:
+- crear y cambiar de rama en un paso con `git switch -c feature/ofertas`: Sintaxis moderna más clara que el antiguo `checkout`
+- crear `ofertas.txt` y hacer commit en la rama: Verifica que `main` no tiene ese archivo todavía
+- volver a `main` con `git switch main`: Comprueba cómo tu carpeta vuelve exactamente al estado de `main`
 
-> **Antes de seguir:** En sistemas antiguos crear una rama copiaba gigabytes de archivos a otra carpeta. En Git, una rama cuesta apenas **41 bytes**: un archivo de texto con el hash de un commit.
+> **Antes de empezar:** Mucha gente le tiene miedo a las ramas creyendo que Git copia toda la carpeta del proyecto. En realidad, una rama es un archivo de 41 bytes que apunta a un commit.
 
-> **Problema real:** Estás a mitad de una funcionalidad compleja que aún no compila y te piden corregir urgente un texto en producción; si trabajas directo sobre `main`, no puedes entregar la corrección sin arrastrar tu código roto a medias.
+> **Problema real:** Trabajar directo sobre `main` mientras desarrollas una funcionalidad incompleta bloquea despliegues urgentes.
 
-> **Modelo mental:** Imagina una cadena de fichas de dominó (commits). Una **rama** (`main`, `feat/login`) es simplemente una **etiqueta móvil** apoyada sobre una ficha concreta; cuando haces un nuevo commit, esa etiqueta avanza automáticamente una ficha hacia adelante. **`HEAD`** es el marcador que indica cuál etiqueta estás usando tú en este momento.
+> **En palabras sencillas:** Una **rama** es una etiqueta adhesiva pegada sobre un commit: al crear `feature/ofertas` y avanzar commits en ella, `main` se queda tranquila y estable atrás hasta que tú decidas unirla.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  C1["C1"] --> C2["C2 (main)"]
-  C2 --> C3["C3 (feat/login - HEAD)"]
+  C1((C1)) --> C2((C2 · main))
+  C2 --> C3((C3 · feature/ofertas))
 ```
 
-1. **Punteros livianos:** Crear `feat/login` con `git switch -c feat/login` solo escribe una referencia apuntando al mismo commit donde estabas parado.
-2. **Cambio de contexto (`git switch`):** Al saltar a otra rama, `HEAD` pasa a apuntar a esa nueva etiqueta y Git actualiza los archivos del Working Directory para reflejar su instantánea exacta.
-3. **Aislamiento total:** Los commits nuevos que hagas en `feat/login` hacen avanzar únicamente a `feat/login`; `main` permanece intacta y lista para emergencias.
+1. **Crear y cambiar de rama en un paso con `git switch -c feature/ofertas`:** Sintaxis moderna más clara que el antiguo `checkout`.
+2. **Crear `ofertas.txt` y hacer commit en la rama:** Verifica que `main` no tiene ese archivo todavía.
+3. **Volver a `main` con `git switch main`:** Comprueba cómo tu carpeta vuelve exactamente al estado de `main`.
 
 #### Glosario del tema
-- **Rama (Branch):** Puntero móvil con nombre hacia un commit específico que avanza automáticamente cada vez que confirmas nuevos cambios estando en ella.
-- **`HEAD`:** Referencia especial que señala a la rama activa actual (o directamente a un commit en casos especiales).
+- **Rama (Branch):** Puntero móvil hacia un commit concreto que avanza automáticamente con cada commit nuevo.
+- **`git switch -c <rama>`:** Comando moderno para crear una rama nueva y cambiarte a ella inmediatamente.
 
 </details>
 
@@ -46,76 +44,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m2` · Archivo/entorno terminal en `~/labs/git/m2` · Estado previo: arrancas limpio en `~/labs/git/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir lab-git-m2 && cd lab-git-m2 && git init`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `04_crear_rama.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `README.md` · Comando para probarlo: `bash 04_crear_rama.sh`.
 
-Crea un repositorio, abre una rama aislada con `git switch -c`, registra un cambio en ella y observa cómo `main` permanece intacta al volver:
+Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `04_crear_rama.sh`:
 
 ```bash
-mkdir lab-git-m2 && cd lab-git-m2 && git init
-printf "v1\n" > app.txt && git add app.txt && git commit -m "Estado base v1"
-git switch -c feat/saludo
-printf "hola mundo\n" > saludo.txt && git add saludo.txt && git commit -m "Agrega saludo"
+#!/usr/bin/env bash
+set -euo pipefail
+git switch -c feature/ofertas
+echo "CAF-001 | 15% descuento" > ofertas.txt
+git add ofertas.txt
+git commit -m "feat: agregar archivo de ofertas"
 git switch main
-ls -la
-git log --oneline --graph --all
+git branch -v
 ```
 
-> **Salida esperada:** Al volver a `main`, `ls -la` muestra que `saludo.txt` desapareció de tu carpeta de trabajo (sigue seguro en la rama `feat/saludo`). `git log --oneline --graph --all` muestra `(HEAD -> main)` en el primer commit y `(feat/saludo)` un paso adelante.
+Ejecuta en tu terminal dentro de `~/labs/git/aurora-repo`:
 
-> **Trampa común:** Intentar cambiar de rama con `git switch` cuando tienes cambios sin guardar que chocan con archivos distintos en la rama destino; Git te bloqueará para no sobrescribir tu trabajo en curso.
+```bash
+bash 04_crear_rama.sh
+```
+
+Ahora tienes `main` intacta y `feature/ofertas` un commit adelante con `ofertas.txt`.
+
+> **Salida esperada:**
+> ```text
+> * main ... docs: agregar README...
+>   feature/ofertas ... feat: agregar archivo de ofertas
+> ```
+
+> **Trampa común:** Intentar cambiar de rama con cambios sin guardar que chocan con la rama destino.
 
 > **Si algo falla:**
-> - **Tu versión antigua de Git no reconoce `git switch`:** Puedes usar `git checkout -b feat/saludo` para crear y cambiar, y `git checkout main` para volver (mismo efecto; `switch` se introdujo en Git 2.23 para mayor claridad).
-> - **Borrar una rama ya fusionada:** Usa `git branch -d nombre`; usa `-D` solo si estás seguro de descartar commits que nunca se integraron.
+> - **Ya existe la rama `feature/ofertas`:** Cambia a ella sin `-c` (`git switch feature/ofertas`) o bórrala si ya se integró (`git branch -d`).
 
 > **Dudas frecuentes:**
-> - *¿Qué pasa si borro una rama con `git branch -d`? ¿Se borra el código integrado?* No. Solo se borra la etiqueta de la rama; los commits que ya están en `main` permanecen intactos en el historial.
+> - *¿`git switch` reemplaza a `git checkout`?* Sí: Git separó `checkout` en `git switch` (cambiar ramas) y `git restore` (restaurar archivos) para evitar confusiones.
 
 #### Ejercicio verificable 1
-¿Qué comando moderno de Git crea una rama nueva llamada `fix/typo` y cambia automáticamente `HEAD` hacia ella en un solo paso?
+En el fondo, ¿qué es una rama en Git?
 
-**Respuesta esperada:** git switch -c fix/typo
+**Respuesta esperada:** Un puntero ligero y móvil que referencia el hash de un commit específico
+
 </details>
 
-### Tema 2: Fast-forward frente a merge de tres vías · Intermedio · 35 min
+### Tema 2: Cómo almacena Git blobs, trees y commits (modelo mental interno) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir cuándo Git realiza un avance directo (**fast-forward**) y cuándo construye un **merge commit**;
-- explicar qué papel juega el **ancestro común** en un merge de tres vías;
-- elegir entre conservar historia lineal o registrar explícitamente la integración de una rama (`--no-ff`).
+Al terminar este tema sabrás:
+- inspeccionar el contenido interno del último commit con `git cat-file -p head`: Ves el `tree`, `parent`, `author` y mensaje reales
+- comprobar que `head` apunta a `refs/heads/main`: Entiendes qué significa *detached HEAD*
+- comprender por qué nada se pierde fácilmente en git: Los objetos siguen en `.git/objects` hasta la recolección de basura
 
-> **Antes de seguir:** Fusionar (`git merge`) siempre integra cambios hacia la rama en la que estás parado actualmente (`HEAD`). Antes de ejecutar `git merge rama`, confirma con `git branch` que estás en la rama receptora (por ejemplo `main`).
+> **Antes de empezar:** Entender que Git guarda instantáneas (no listas de parches) explica por qué crear ramas y cambiar entre ellas es instantáneo.
 
-> **Problema real:** Esperabas que `git merge feat/pago` creara un nodo visible mostrando dónde se unió la funcionalidad al proyecto, pero Git simplemente adelantó `main` en línea recta y perdiste la marca de qué commits pertenecían juntos a esa entrega.
+> **Problema real:** Alguien piensa que borrar una rama borra los commits inmediatamente y entra en pánico.
 
-> **Modelo mental:** Si caminabas solo por un sendero recto y `main` no se movió mientras trabajabas en tu rama, basta con deslizar la etiqueta `main` hacia adelante (**fast-forward**). Si en cambio `main` también avanzó por otro camino mientras tú trabajabas, ambas ramas divergieron desde un cruce pasado (**ancestro común**) y Git necesita unir las tres fotos para crear un nuevo nodo puente (**merge de tres vías**).
+> **En palabras sencillas:** Git es una base de datos de 3 objetos inmutables: **blob** (contenido de un archivo), **tree** (una carpeta con nombres y blobs) y **commit** (un tree + padre + autor + mensaje).
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  subgraph FF["Fast-forward (main no avanzó)"]
-    A1["C1"] --> A2["C2"] --> A3["C3 (main, feat)"]
-  end
-  subgraph M3["Merge 3 vías (ramas divergentes)"]
-    B1["Base común"] --> B2["Cambio en main"]
-    B1 --> B3["Cambio en feat"]
-    B2 --> B4["Merge Commit"]
-    B3 --> B4
-  end
+flowchart TD
+  Com["Commit"] --> Tree["Tree (carpeta raíz)"]
+  Tree --> B1["Blob: catalogo.txt"]
+  Tree --> B2["Blob: README.md"]
 ```
 
-1. **Fast-forward:** Ocurre cuando la rama destino es ancestro directo de la rama entrante. No genera commit de mezcla nuevo; solo mueve el puntero.
-2. **Merge de tres vías:** Busca automáticamente el ancestro común más reciente, compara lo que cambió en `main` y lo que cambió en la rama, y genera un **merge commit** con **dos padres**.
-3. **Control explícito:** Usa `git merge --no-ff` si quieres forzar un merge commit que documente la agrupación de una feature, o `--ff-only` si deseas abortar en caso de que haya divergencia.
+1. **Inspeccionar el contenido interno del último commit con `git cat-file -p HEAD`:** Ves el `tree`, `parent`, `author` y mensaje reales.
+2. **Comprobar que `HEAD` apunta a `refs/heads/main`:** Entiendes qué significa *detached HEAD*.
+3. **Comprender por qué nada se pierde fácilmente en Git:** Los objetos siguen en `.git/objects` hasta la recolección de basura.
 
 #### Glosario del tema
-- **Fast-forward:** Fusión sin commit nuevo que simplemente adelanta el puntero de la rama destino cuando no existieron commits intermedios en ella.
-- **Ancestro común (Merge Base):** El commit compartido más reciente desde el cual divergieron dos ramas antes de seguir caminos separados.
+- **Detached HEAD:** Estado donde `HEAD` apunta directamente a un commit en vez de a una rama; si commiteas ahí, crea una rama antes de salir (`git switch -c rescate`).
+- **`git cat-file -p`:** Comando de inspección interna que muestra el contenido real de cualquier objeto Git.
 
 </details>
 
@@ -124,71 +129,78 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m2` · Archivo/entorno terminal en `~/labs/git/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/git/m2` · Ejecución: `git merge feat/saludo`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `05_inspeccionar_objetos.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 05_inspeccionar_objetos.sh`.
 
-Observa primero un fast-forward y luego provoca dos ramas divergentes para generar un merge commit real de tres vías:
+Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `05_inspeccionar_objetos.sh`:
 
 ```bash
-git merge feat/saludo
-git switch -c feat/pie
-printf "footer\n" > footer.txt && git add footer.txt && git commit -m "Agrega pie de página"
-git switch main
-printf "header\n" > header.txt && git add header.txt && git commit -m "Agrega cabecera"
-git merge --no-edit feat/pie
-git log --oneline --graph --all
+#!/usr/bin/env bash
+set -euo pipefail
+cat .git/HEAD
+git cat-file -p HEAD
 ```
 
-> **Salida esperada:** El primer `merge feat/saludo` indica `Fast-forward`. Tras divergir creando `header.txt` en `main` y `footer.txt` en `feat/pie`, el segundo `merge` imprime `Merge made by the 'ort' strategy.` y `git log --graph` dibuja el rombo con dos ramas uniéndose en el merge commit.
+Ejecuta en tu terminal dentro de `~/labs/git/aurora-repo`:
 
-> **Trampa común:** Ejecutar `git merge main` estando en `main` y preguntarse por qué dice `Already up to date` cuando los cambios estaban en la otra rama; siempre sitúate en la rama que **recibe** los cambios.
+```bash
+bash 05_inspeccionar_objetos.sh
+```
+
+Confirmas con tus propios ojos que `.git/HEAD` es simplemente una línea de texto: `ref: refs/heads/main`.
+
+> **Salida esperada:**
+> ```text
+> ref: refs/heads/main
+> tree ...
+> parent ...
+> ```
+
+> **Trampa común:** Hacer commits en estado *detached HEAD* y luego volver a `main` sin crear una rama: esos commits quedan huérfanos.
 
 > **Si algo falla:**
-> - **Ejecutaste `git merge` sin `--no-edit` y se abrió un editor:** Guarda y cierra el editor para aceptar el mensaje automático `Merge branch '...'`.
-> - **Quieres ver qué commit es el ancestro común entre dos ramas:** Ejecuta `git merge-base main feat/pie`.
+> - **Caíste en detached HEAD:** Si hiciste trabajo valioso ahí, corre `git switch -c mi-rescate` antes de volver a `main`.
 
 > **Dudas frecuentes:**
-> - *Si dos ramas editaron archivos distintos (`header.txt` y `footer.txt`), ¿hay conflicto?* No. Git combina ambos archivos automáticamente durante el merge de tres vías porque sus ediciones no se superponen.
+> - *¿Por qué los hashes SHA de Git son tan seguros?* Si cambias una sola coma en un archivo o en un commit pasado, su hash cambia completamente.
 
 #### Ejercicio verificable 2
-En un merge de tres vías entre dos ramas que divergieron, ¿cuántos commits padre tiene el merge commit resultante?
+¿Qué contiene literalmente el archivo `.git/HEAD` cuando estás trabajando normalmente en la rama `main`?
 
-**Respuesta esperada:** 2|dos
+**Respuesta esperada:** ref: refs/heads/main
+
 </details>
 
-### Tema 3: Resolver conflictos paso a paso con `zdiff3` sin romper código · Intermedio · 40 min
+### Tema 3: Convenciones de nombres de ramas y limpieza tras integrar · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender exactamente cuándo ocurre un conflicto y por qué **no es un error de Git**, sino una pregunta de negocio;
-- activar `merge.conflictStyle = zdiff3` para ver la **versión original común** además de las dos versiones en disputa;
-- resolver un conflicto, comprobar el resultado y completar (o abortar con `--abort`) el merge limpiamente.
+Al terminar este tema sabrás:
+- usar prefijos claros (`feature/`, `fix/`, `hotfix/`, `docs/`): Fácil de filtrar y automatizar en CI
+- distinguir `git branch -d` (seguro: solo si ya se fusionó) de `-d` (forzado): Protege tu trabajo no fusionado
+- listar ramas fusionadas con `git branch --merged`: Limpieza segura en segundos
 
-> **Antes de seguir:** Un conflicto nunca significa que perdiste trabajo. Significa que Git pausó el merge porque dos personas tocaron **las mismas líneas del mismo archivo** de formas incompatibles y necesita tu criterio humano para decidir qué conservar.
+> **Antes de empezar:** Mantener ramas claras (`feature/...`, `fix/...`, `chore/...`) y borrar las que ya integraste evita cementerios de 80 ramas obsoletas.
 
-> **Problema real:** Con los marcadores clásicos (`<<<<<<<`, `=======`, `>>>>>>>`) ves que una rama cambió el timeout a `5000` y la otra a `10000`, pero no sabes cuál era el valor original antes del cambio ni si una rama simplemente formateó la línea mientras la otra cambió lógica real.
+> **Problema real:** Un repositorio tiene ramas llamadas `test`, `juan2`, `nueva-copia` y nadie sabe cuáles ya están en producción.
 
-> **Modelo mental:** Imagina que dos editores corrigen el mismo párrafo de un libro por separado. Para decidir el texto final sin errores, no basta con ver las dos propuestas finales: necesitas ver también el **párrafo original** del que partieron ambos (`|||||||`). Eso es exactamente lo que agrega `zdiff3`.
+> **En palabras sencillas:** Una buena rama vive poco (horas o pocos días), tiene propósito en su nombre y se elimina en cuanto entra a `main`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  B["Base común (|||||||)"] --> L["Tu rama (<<<<<<< HEAD)"]
-  B --> R["Rama entrante (>>>>>>> feat)"]
-  L --> Res["Edición limpia + git add + git commit"]
-  R --> Res
+  B["feature/cupones (corta vida)"] -->|"Integrada en main"| Del["git branch -d feature/cupones"]
 ```
 
-1. **Pausa segura:** Cuando dos ramas editan la misma región de un archivo, Git detiene el merge y escribe ambos bloques delimitados por marcadores dentro del archivo afectado.
-2. **Contexto `zdiff3`:** Al configurar `git config --global merge.conflictStyle zdiff3`, Git inserta una sección central `||||||| base` mostrando cómo era esa línea antes de que cualquiera la tocara.
-3. **Cierre del ciclo:** Editas el archivo dejando únicamente el código final deseado (borrando todos los marcadores `<<<`, `|||`, `===`, `>>>`), ejecutas `git add <archivo>` para marcarlo resuelto y cierras con `git commit`.
+1. **Usar prefijos claros (`feature/`, `fix/`, `hotfix/`, `docs/`):** Fácil de filtrar y automatizar en CI.
+2. **Distinguir `git branch -d` (seguro: solo si ya se fusionó) de `-D` (forzado):** Protege tu trabajo no fusionado.
+3. **Listar ramas fusionadas con `git branch --merged`:** Limpieza segura en segundos.
 
 #### Glosario del tema
-- **Conflicto de merge:** Situación en la que dos ramas modifican la misma sección de un archivo o una borra un archivo que la otra editó, requiriendo decisión manual.
-- **`zdiff3`:** Estilo moderno de marcadores de conflicto en Git que muestra el bloque original del ancestro común entre `|||||||` y `=======`, limpiando líneas idénticas comunes.
+- **`git branch -d` vs `-D`:** `-d` rechaza borrar una rama con commits no integrados; `-D` fuerza el borrado.
+- **Rama de vida corta:** Rama creada para un cambio concreto que se integra a `main` en 1–2 días para minimizar conflictos.
 
 </details>
 
@@ -197,54 +209,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m2` · Archivo/entorno `settings.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/git/m2` · Ejecución: `git config --global merge.conflictStyle zdiff3`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `06_listar_ramas.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 06_listar_ramas.sh`.
 
-Activa `zdiff3` globalmente, provoca un conflicto intencional sobre una misma línea y resuélvelo inspeccionando las tres versiones:
-
-```bash
-git config --global merge.conflictStyle zdiff3
-printf "timeout=3000\n" > net.conf && git add net.conf && git commit -m "Define timeout base 3000"
-git switch -c feat/timeout-alto
-printf "timeout=10000\n" > net.conf && git add net.conf && git commit -m "Sube timeout a 10000"
-git switch main
-printf "timeout=5000\n" > net.conf && git add net.conf && git commit -m "Ajusta timeout a 5000"
-git merge feat/timeout-alto || true
-cat net.conf
-```
-
-Ahora resuelve el conflicto conservando `timeout=10000` (eliminando los marcadores) y completa el merge:
+Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `06_listar_ramas.sh`:
 
 ```bash
-printf "timeout=10000\n" > net.conf
-git add net.conf
-git commit --no-edit
-git status
+#!/usr/bin/env bash
+set -euo pipefail
+git branch -vv
 ```
 
-> **Salida esperada:** `cat net.conf` durante el conflicto muestra `<<<<<<< HEAD` (`5000`), `|||||||` (`3000`, la base común), `=======` y `>>>>>>> feat/timeout-alto` (`10000`). Tras limpiar el archivo, añadirlo y confirmar, `git status` queda en `nothing to commit, working tree clean`.
+Ejecuta en tu terminal dentro de `~/labs/git/aurora-repo`:
 
-> **Trampa común:** Dejar olvidada una línea `>>>>>>> feat/timeout-alto` al editar rápido y hacer `git commit`; tu archivo quedará sintácticamente roto aunque Git acepte el commit. Busca siempre con `git diff --check` antes de confirmar un conflicto resuelto.
+```bash
+bash 06_listar_ramas.sh
+```
+
+Ves todas las ramas locales, su último commit y si tienen rama remota asociada.
+
+> **Salida esperada:**
+> ```text
+> * main ...
+>   feature/ofertas ...
+> ```
+
+> **Trampa común:** Mantener una rama abierta 3 semanas sin sincronizarla con `main`: acumula conflictos enormes.
 
 > **Si algo falla:**
-> - **Te sientes perdido en medio de varios conflictos y quieres volver atrás como antes del merge:** Ejecuta `git merge --abort` y el repositorio regresa al estado exacto previo al intento de fusión.
-> - **Tu versión de Git es muy antigua (< 2.35) y no acepta `zdiff3`:** Usa `diff3` (`git config --global merge.conflictStyle diff3`), que ofrece el mismo bloque base sin recorte inteligente.
+> - **Error `is not fully merged` al borrar:** Git te está protegiendo; integra la rama primero o usa `-D` solo si quieres descartarla.
 
 > **Dudas frecuentes:**
-> - *¿Qué significa `--ours` y `--theirs` al resolver rápido?* Durante un `git merge`, `--ours` (`HEAD`) es la rama receptora donde estás parado y `--theirs` es la rama que estás trayendo adentro.
+> - *¿Puedo renombrar una rama local?* Sí: `git branch -m nombre-viejo nombre-nuevo`.
 
 #### Ejercicio verificable 3
-Si inicias un `git merge`, aparecen conflictos complejos y decides cancelar la fusión para dejar todo exactamente como estaba antes de empezar, ¿qué comando ejecutas?
+¿Por qué `git branch -d` es más seguro que `git branch -D` al limpiar ramas antiguas?
 
-**Respuesta esperada:** git merge --abort
+**Respuesta esperada:** Porque -d impide borrar accidentalmente una rama que contiene commits que todavía no fueron integrados
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Valida tu control completo de ramas y conflictos:
-1. Activa `merge.conflictStyle zdiff3` en tu configuración global y compruébalo con `git config merge.conflictStyle`.
-2. Crea dos ramas desde un commit común que modifiquen la misma línea de un archivo `settings.json` con valores distintos.
-3. Ejecuta `git merge`, verifica que ves el bloque base `|||||||`, resuelve el conflicto limpio sin marcadores residuales y completa el merge commit.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Historial multi-rama con conflictos resueltos limpiamente usando contexto base zdiff3* en `~/labs/git/m2`. En el [Módulo 3: Remotos y Pull Requests](/curso/git/3) tomarás exactamente esta base para construir **Remotos, SSH y flujo profesional de Pull Requests**.
+> **Hacia dónde vamos:** Ya tienes listo *Rama feature/ofertas creada y probada de forma independiente sin tocar main* dentro de `~/labs/git/aurora-repo`. En el [Módulo 3: Merge y conflictos](/curso/git/3) continuaremos sobre estos mismos archivos para avanzar a **Fusionar cambios (merge) y resolver conflictos sin miedo**.

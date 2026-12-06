@@ -1,6 +1,6 @@
 # Módulo 1: Dart orientado a objetos, async/await y tu primera pantalla Flutter
 
-> **De dónde venimos:** En el [Módulo 0: Dart desde cero](/curso/flutter/0) dejaste funcionando *Scripts Dart ejecutables en ~/labs/flutter/aurora-app/m00 aplicando variables, funciones y null safety seguro*. Ahora abres `~/labs/flutter/aurora-app/m01` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Dart orientado a objetos, async/await y tu primera pantalla Flutter**.
+> **De dónde venimos:** En el [Módulo 0: Dart desde cero](/curso/flutter/0) dejaste listo en `~/labs/flutter/aurora-app`: *Tu carpeta viva ~/labs/flutter/aurora-app creada con tus primeros 3 scripts Dart ejecutados*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Dart orientado a objetos, async/await y tu primera pantalla Flutter**.
 
 ## Aprende construyendo
 
@@ -10,16 +10,16 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir una clase de dominio `Producto` con campos `final` y constructor `const` con parámetros nombrados;
-- usar `sealed class` + `switch` exhaustivo en Dart 3 para modelar estados de pantalla (`Cargando`, `Listo`, `Error`);
-- entender cómo `const Producto(...)` ayuda al rendimiento de Flutter;
+Al terminar este tema sabrás:
+- escribir una clase de dominio `Producto` con campos `final` y constructor `const` con parámetros nombrados
+- usar `sealed class` + `switch` exhaustivo en Dart 3 para modelar estados de pantalla (`Cargando`, `Listo`, `Error`)
+- entender cómo `const Producto(...)` ayuda al rendimiento de Flutter
 
-> **Antes de seguir:** En Flutter casi todos tus modelos y widgets son clases inmutables con campos `final` y constructor `const`.
+> **Antes de empezar:** En Flutter casi todos tus modelos y widgets son clases inmutables con campos `final` y constructor `const`.
 
 > **Problema real:** Una pantalla guarda tres booleanos sueltos (`isLoading`, `hasError`, `hasData`) y termina mostrando un spinner encima de un mensaje de error al mismo tiempo.
 
-> **Modelo mental:** Una `sealed class EstadoPantalla` garantiza en Dart 3 que tu pantalla esté en exactamente UN estado (`Cargando`, `Datos(lista)` o `Fallo(mensaje)`) y el `switch` te obliga a dibujar los tres.
+> **En palabras sencillas:** Una `sealed class EstadoPantalla` garantiza en Dart 3 que tu pantalla esté en exactamente UN estado (`Cargando`, `Datos(lista)` o `Fallo(mensaje)`) y el `switch` te obliga a dibujar los tres.
 
 #### Cómo funciona
 
@@ -45,9 +45,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m01` · Archivo `modelo_aurora.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m01` con tu entorno verificado · Ejecución: `dart run modelo_aurora.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `modelo_aurora.dart` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/flutter/aurora-app` (ya tienes `hola.dart`, `carrito_simple.dart`, `cupon_seguro.dart`) · Comando para probarlo: `dart run modelo_aurora.dart`.
 
-En `~/labs/flutter/aurora-app/m01`, crea `modelo_aurora.dart` combinando `const class` y `sealed class`:
+Asegúrate de estar dentro de `~/labs/flutter/aurora-app` y En `~/labs/flutter/aurora-app`, crea `modelo_aurora.dart` combinando `const class` y `sealed class`:
 
 ```dart
 class Producto {
@@ -81,7 +81,7 @@ void main() {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m01`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 dart run modelo_aurora.dart
@@ -116,16 +116,16 @@ Nota `Listo(:final items)` en Dart 3: extrae automáticamente la propiedad `item
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender que Dart corre en un único hilo de UI (*event loop*) y por qué las tareas de red deben ser asíncronas;
-- escribir funciones `async` que devuelven `Future<T>` y esperan resultados limpiamente con `await`;
-- capturar errores asíncronos con `try / catch` y ejecutar varias peticiones en paralelo con `Future.wait`;
+Al terminar este tema sabrás:
+- entender que Dart corre en un único hilo de UI (*event loop*) y por qué las tareas de red deben ser asíncronas
+- escribir funciones `async` que devuelven `Future<T>` y esperan resultados limpiamente con `await`
+- capturar errores asíncronos con `try / catch` y ejecutar varias peticiones en paralelo con `Future.wait`
 
-> **Antes de seguir:** Si una llamada a internet bloqueara el hilo principal de Flutter durante 2 segundos, las animaciones y el scroll de la pantalla se congelarían por completo.
+> **Antes de empezar:** Si una llamada a internet bloqueara el hilo principal de Flutter durante 2 segundos, las animaciones y el scroll de la pantalla se congelarían por completo.
 
 > **Problema real:** Un principiante llama a una función que devuelve `Future<String>` olvidando `await`, e imprime `Instance of 'Future<String>'` en la pantalla del usuario.
 
-> **Modelo mental:** Un `Future<String>` es un ticket de pedido en una cafetería: te lo entregan de inmediato para que sigas atendiendo la UI, y `await` espera sin congelar la interfaz hasta que el café esté listo.
+> **En palabras sencillas:** Un `Future<String>` es un ticket de pedido en una cafetería: te lo entregan de inmediato para que sigas atendiendo la UI, y `await` espera sin congelar la interfaz hasta que el café esté listo.
 
 #### Cómo funciona
 
@@ -151,9 +151,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m01` · Archivo `asincronia_aurora.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m01` · Ejecución: `dart run asincronia_aurora.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `asincronia_aurora.dart` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/flutter/aurora-app` (ya tienes `carrito_simple.dart`, `cupon_seguro.dart`, `modelo_aurora.dart`) · Comando para probarlo: `dart run asincronia_aurora.dart`.
 
-Crea `asincronia_aurora.dart` simulando una consulta de catálogo y saldo en paralelo con `Future.wait`:
+Asegúrate de estar dentro de `~/labs/flutter/aurora-app` y Crea `asincronia_aurora.dart` simulando una consulta de catálogo y saldo en paralelo con `Future.wait`:
 
 ```dart
 Future<String> cargarNombreProducto() async {
@@ -172,7 +172,7 @@ Future<void> main() async {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m01`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 dart run asincronia_aurora.dart
@@ -206,16 +206,16 @@ Ambas funciones esperan `100 ms` simultáneamente mediante `Future.wait`, termin
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- crear el proyecto real `aurora_app` con `flutter create` dentro de `~/labs/flutter/aurora-app/m01`;
-- comprender la jerarquía básica `runApp -> MaterialApp -> Scaffold -> AppBar / body`;
-- usar *Hot Reload* (`r`) para ver cambios de interfaz en menos de un segundo;
+Al terminar este tema sabrás:
+- crear el proyecto real `aurora_app` con `flutter create` dentro de `~/labs/flutter/aurora-app`
+- comprender la jerarquía básica `runApp -> MaterialApp -> Scaffold -> AppBar / body`
+- usar *Hot Reload* (`r`) para ver cambios de interfaz en menos de un segundo
 
-> **Antes de seguir:** En Flutter **todo es un widget**: el texto, el espaciado (`Padding`), la columna (`Column`), el tema (`MaterialApp`) y la estructura de pantalla (`Scaffold`).
+> **Antes de empezar:** En Flutter **todo es un widget**: el texto, el espaciado (`Padding`), la columna (`Column`), el tema (`MaterialApp`) y la estructura de pantalla (`Scaffold`).
 
 > **Problema real:** Un principiante coloca un `Text("Hola")` directo en `runApp(Text("Hola"))` sin `MaterialApp` ni `Scaffold` y obtiene un error rojo de `No Directionality widget found` con texto amarillo subrayado.
 
-> **Modelo mental:** `MaterialApp` es el escenario completo (tema Material 3, idioma, navegación); `Scaffold` es el esqueleto visual de una pantalla (barra superior `appBar`, contenido `body` y botón flotante).
+> **En palabras sencillas:** `MaterialApp` es el escenario completo (tema Material 3, idioma, navegación); `Scaffold` es el esqueleto visual de una pantalla (barra superior `appBar`, contenido `body` y botón flotante).
 
 #### Cómo funciona
 
@@ -242,9 +242,16 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m01` · Archivo `aurora_app/lib/main.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m01` · Ejecución: `flutter create aurora_app && cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/main.dart` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/flutter/aurora-app` (ya tienes `cupon_seguro.dart`, `modelo_aurora.dart`, `asincronia_aurora.dart`) · Comando para probarlo: `flutter create aurora_app && cd aurora_app && flutter analyze`.
 
-Crea el proyecto con `flutter create aurora_app` y reemplaza `aurora_app/lib/main.dart` con tu primera pantalla limpia:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter create --org com.aurora --project-name aurora_app .
+mkdir -p aurora_app/lib
+```
+
+**Paso 2 — Escribe `aurora_app/lib/main.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -286,7 +293,7 @@ class PortadaPage extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m01`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter create aurora_app && cd aurora_app && flutter analyze
@@ -315,4 +322,4 @@ Usar `const` en `AuroraApp`, `PortadaPage`, `Center` e `Icon` permite a Flutter 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Proyecto aurora_app creado con flutter create mostrando el catálogo inicial en MaterialApp y Scaffold* en `~/labs/flutter/aurora-app/m01`. En el [Módulo 2: Widgets y layout responsive](/curso/flutter/2) reutilizarás exactamente estos conceptos para construir **Widgets y Layout responsive: restricciones, Row/Column y ListView**.
+> **Hacia dónde vamos:** Ya tienes listo *Proyecto aurora_app creado con flutter create mostrando el catálogo inicial en MaterialApp y Scaffold* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 2: Widgets y layout responsive](/curso/flutter/2) continuaremos sobre estos mismos archivos para avanzar a **Widgets y Layout responsive: restricciones, Row/Column y ListView**.

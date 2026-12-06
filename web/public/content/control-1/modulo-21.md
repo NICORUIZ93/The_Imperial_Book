@@ -2,10 +2,9 @@
 
 Los dos parciales del curso, resueltos paso a paso. Intenta cada punto en papel antes de abrir la solución.
 
-> **De dónde venimos:** En el [Módulo 20: Bode](/curso/control-1/20) cerraste *Diagrama de Bode con márgenes calculados*. Ahora abres `~/labs/control-1/m21` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Parciales resueltos**.
+> **De dónde venimos:** En el [Módulo 20: Bode](/curso/control-1/20) cerraste *Práctica verificable de Bode*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Parciales resueltos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Parcial 1 resuelto paso a paso · Avanzado · 45 min
 
@@ -207,8 +206,7 @@ Respuesta: queda \(G(0)=-R_2/R_1=-10\). El condensador abierto elimina el camino
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m21` · Archivo/entorno `circuito_opamp.py` · Estado previo: arrancas limpio en `~/labs/control-1/m21` tras completar la preparación inicial del capítulo · Ejecución: `python3 circuito_opamp.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Resolver el primer orden con retardo
 Con \(G(s)=2e^{-0{,}5s}/(3s+1)\), la salida ante un escalón unitario es cero hasta \(0{,}5\) s y después \(2(1-e^{-(t-0{,}5)/3})\). A los \(3\) s del retardo, alcanza el \(63\) %; a los \(9\) s, el \(95\) %.
@@ -282,7 +280,6 @@ Los parciales resueltos sirven como lista de verificación. Antes de entregar un
 En una entrevista técnica, los mismos cuatro pasos aparecen como preguntas: qué es la planta, cómo modelas el sensor, qué retardo tiene el proceso y por qué elegiste PI en vez de PID. La estructura de la respuesta importa tanto como el número.
 
 </details>
-
 
 ### Tema 2: Parcial 2 resuelto paso a paso · Avanzado · 45 min
 
@@ -508,8 +505,7 @@ Respuesta: porque el criterio simple supone un solo cruce de magnitud. Con vario
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m21` · Archivo/entorno `parcial2_lugar.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m21` · Ejecución: `python3 parcial2_lugar.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Sintonizar el PID
 Con \(K_u=8\) y \(T_u=2\) s, aplica la tabla: \(K_p=4{,}8\), \(T_i=1\), \(T_d=0{,}25\). Convierte a la forma paralela para implementar: \(K_i=4{,}8\) y \(K_d=1{,}2\).
@@ -585,4 +581,4 @@ La verificación es lo que separa un cálculo de un diseño. Un margen de fase p
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Los dos parciales resueltos por ti y corregidos* en `~/labs/control-1/m21`. En el [Módulo 22: Simulacro](/curso/control-1/22) tomarás exactamente esta base para construir **Simulacro y formulario**.
+> **Hacia dónde vamos:** En el [Módulo 22: Simulacro](/curso/control-1/22) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Simulacro y formulario**.

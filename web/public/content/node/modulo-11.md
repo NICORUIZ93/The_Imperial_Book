@@ -1,6 +1,6 @@
 # Módulo 11: Despliegue y contenedores
 
-> **De dónde venimos:** En el [Módulo 10: Seguridad](/curso/node/10) cerraste *API con rate limiting, cabeceras seguras y validación estricta de entrada*. Ahora abres `~/labs/node/m11` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Despliegue y contenedores**.
+> **De dónde venimos:** En el [Módulo 10: Seguridad](/curso/node/10) cerraste *Práctica verificable de Seguridad*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Despliegue y contenedores**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
 
 ## Aprende construyendo
 
@@ -53,7 +53,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m11` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/node/m11` tras completar la preparación inicial del capítulo · Ejecución: `mkdir api-multistage`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir api-multistage
@@ -193,7 +193,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m11` · Archivo/entorno `src/server.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m11` · Ejecución: `mkdir configuracion-salud`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir configuracion-salud
@@ -344,7 +344,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m11` · Archivo/entorno terminal en `~/labs/node/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m11` · Ejecución: `mkdir procesos-despliegue`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir procesos-despliegue
@@ -512,7 +512,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m11` · Archivo/entorno terminal en `~/labs/node/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m11` · Ejecución: `mkdir proxy-y-funcion`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir proxy-y-funcion
@@ -597,4 +597,4 @@ Nginx balancea en *round-robin* sobre `node_backends`, por lo que `instance` alt
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Imagen Docker de producción de la API, optimizada y sin dependencias de desarrollo* en `~/labs/node/m11`. En el [Módulo 12: Proyecto final](/curso/node/12) tomarás exactamente esta base para construir **Proyecto integrador — API productiva**.
+> **Hacia dónde vamos:** En el [Módulo 12: Proyecto final](/curso/node/12) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador — API productiva**.

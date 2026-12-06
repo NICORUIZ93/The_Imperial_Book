@@ -9,34 +9,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Qué resuelve TypeScript y cómo compila `tsc` sin tocar el runtime",
+     "title": "Por qué existe TypeScript (explicado simple) y tu carpeta del curso",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-que-resuelve-typescript-y-como-compila-tsc-sin-tocar-el-runtime"
+      "fragment": "tema-1-por-que-existe-typescript-explicado-simple-y-tu-carpeta-del-curso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tipos primitivos, arrays, tuplas, inferencia y `any` vs `unknown`",
+     "title": "Tipos básicos, inferencia inteligente y funciones con contratos claros",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-tipos-primitivos-arrays-tuplas-inferencia-y-any-vs-unknown"
+      "fragment": "tema-2-tipos-basicos-inferencia-inteligente-y-funciones-con-contratos-claros"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Configurar `tsconfig.json` en modo `strict` (`noImplicitAny` y `strictNullChecks`)",
+     "title": "Objetos, interfaces, type aliases y propiedades opcionales (?)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-configurar-tsconfig-json-en-modo-strict-noimplicitany-y-strictnullchecks"
+      "fragment": "tema-3-objetos-interfaces-type-aliases-y-propiedades-opcionales"
      },
      "sources": [],
      "courseSources": []
@@ -50,34 +50,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Interfaces frente a `type` aliases, propiedades opcionales y `readonly`",
+     "title": "Tipos literales y Uniones discriminadas (Discriminated Unions)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-interfaces-frente-a-type-aliases-propiedades-opcionales-y-readonly"
+      "fragment": "tema-1-tipos-literales-y-uniones-discriminadas-discriminated-unions"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Union types, tipos literales y `satisfies` para validar sin perder precisión",
+     "title": "Narrowing con typeof, in, Array.isArray y Type Predicates (x is T)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-union-types-tipos-literales-y-satisfies-para-validar-sin-perder-precision"
+      "fragment": "tema-2-narrowing-con-typeof-in-array-isarray-y-type-predicates-x-is-t"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Narrowing seguro con `typeof`, `in`, `instanceof` y type predicates (`is`)",
+     "title": "Tuplas, as const y el operador moderno satisfies",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-narrowing-seguro-con-typeof-in-instanceof-y-type-predicates-is"
+      "fragment": "tema-3-tuplas-as-const-y-el-operador-moderno-satisfies"
      },
      "sources": [],
      "courseSources": []
@@ -91,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Firmas de funciones, parámetros opcionales y sobrecargas con criterio",
+     "title": "Interfaces como contratos (implements) y campos privados reales (#)",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-firmas-de-funciones-parametros-opcionales-y-sobrecargas-con-criterio"
+      "fragment": "tema-1-interfaces-como-contratos-implements-y-campos-privados-reales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Genéricos reutilizables (`<T>`), restricciones con `extends` y `keyof`",
+     "title": "Errores de dominio tipados extendiendo Error",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-genericos-reutilizables-t-restricciones-con-extends-y-keyof"
+      "fragment": "tema-2-errores-de-dominio-tipados-extendiendo-error"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Utility types clave: `Partial`, `Pick`, `Omit`, `Record` y `ReturnType`",
+     "title": "Composición de funciones puras y módulos ESM limpios",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-utility-types-clave-partial-pick-omit-record-y-returntype"
+      "fragment": "tema-3-composicion-de-funciones-puras-y-modulos-esm-limpios"
      },
      "sources": [],
      "courseSources": []
@@ -132,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Uniones discriminadas para hacer imposibles los estados inválidos",
+     "title": "Funciones y estructuras genéricas (<T>) con inferencia automática",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-uniones-discriminadas-para-hacer-imposibles-los-estados-invalidos"
+      "fragment": "tema-1-funciones-y-estructuras-genericas-t-con-inferencia-automatica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Exhaustividad garantizada en compilación con `assertNever`",
+     "title": "Acceso seguro a propiedades con <T, K extends keyof T>",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-exhaustividad-garantizada-en-compilacion-con-assertnever"
+      "fragment": "tema-2-acceso-seguro-a-propiedades-con-t-k-extends-keyof-t"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Branded types (nominales) y `as const` para evitar mezclar IDs",
+     "title": "Caché genérica tipada con límites y expiración",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-branded-types-nominales-y-as-const-para-evitar-mezclar-ids"
+      "fragment": "tema-3-cache-generica-tipada-con-limites-y-expiracion"
      },
      "sources": [],
      "courseSources": []
@@ -173,34 +173,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Promesas tipadas, `async`/`await` y errores explícitos con `Result<T, E>`",
+     "title": "Partial, Required, Pick, Omit y Readonly aplicados a DTOs reales",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-promesas-tipadas-async-await-y-errores-explicitos-con-result-t-e"
+      "fragment": "tema-1-partial-required-pick-omit-y-readonly-aplicados-a-dtos-reales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Concurrencia acotada, `Promise.allSettled` y cancelación con `AbortSignal`",
+     "title": "Mapped Types: transformar cada propiedad de un tipo con un bucle de tipos",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-concurrencia-acotada-promise-allsettled-y-cancelacion-con-abortsignal"
+      "fragment": "tema-2-mapped-types-transformar-cada-propiedad-de-un-tipo-con-un-bucle-de-tipos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Inversión de dependencias con puertos `interface` y `verbatimModuleSyntax`",
+     "title": "Record, NonNullable, Awaited y ReturnType en el día a día",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-inversion-de-dependencias-con-puertos-interface-y-verbatimmodulesyntax"
+      "fragment": "tema-3-record-nonnullable-awaited-y-returntype-en-el-dia-a-dia"
      },
      "sources": [],
      "courseSources": []
@@ -214,34 +214,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Tipos mapeados (`[K in keyof T]`) y modificadores (`+/- readonly`, `?`)",
+     "title": "Tipos condicionales y extracción de tipos internos con infer",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-tipos-mapeados-k-in-keyof-t-y-modificadores-readonly"
+      "fragment": "tema-1-tipos-condicionales-y-extraccion-de-tipos-internos-con-infer"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Template Literal Types y remapeo de claves con `as`",
+     "title": "Template Literal Types: nombres de eventos, rutas y colores tipados",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-template-literal-types-y-remapeo-de-claves-con-as"
+      "fragment": "tema-2-template-literal-types-nombres-de-eventos-rutas-y-colores-tipados"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tipos condicionales distributivos e `infer` para extraer tipos internos",
+     "title": "Branded Types (Nominal Typing): distinguir Sku de ClienteId en compilación",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-tipos-condicionales-distributivos-e-infer-para-extraer-tipos-internos"
+      "fragment": "tema-3-branded-types-nominal-typing-distinguir-sku-de-clienteid-en-compilacion"
      },
      "sources": [],
      "courseSources": []
@@ -255,34 +255,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Tipos estáticos adentro, datos desconocidos afuera: schemas Zod y `z.infer`",
+     "title": "Las banderas de oro de tsconfig.json para proyectos profesionales",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-tipos-estaticos-adentro-datos-desconocidos-afuera-schemas-zod-y-z-infer"
+      "fragment": "tema-1-las-banderas-de-oro-de-tsconfig-json-para-proyectos-profesionales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Contratos HTTP tipados de extremo a extremo e idempotencia segura",
+     "title": "Frontera de confianza: tipos en compilación NO validan JSON en runtime",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-contratos-http-tipados-de-extremo-a-extremo-e-idempotencia-segura"
+      "fragment": "tema-2-frontera-de-confianza-tipos-en-compilacion-no-validan-json-en-runtime"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pruebas automatizadas de tipos en CI con Vitest `expectTypeOf` (`*.test-d.ts`)",
+     "title": "Archivos de declaración (.d.ts) y tipado de librerías externas",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-pruebas-automatizadas-de-tipos-en-ci-con-vitest-expecttypeof-test-d-ts"
+      "fragment": "tema-3-archivos-de-declaracion-d-ts-y-tipado-de-librerias-externas"
      },
      "sources": [],
      "courseSources": []
@@ -296,34 +296,116 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Tipos recursivos y condicionales profundos (`DeepReadonly` y rutas) con límites",
+     "title": "Patrón Result<T, E> tipado para flujos sin excepciones ocultas",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-tipos-recursivos-y-condicionales-profundos-deepreadonly-y-rutas-con-limites"
+      "fragment": "tema-1-patron-result-t-e-tipado-para-flujos-sin-excepciones-ocultas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Monorepos con Project References, `composite` y validación Zod entre paquetes",
+     "title": "Concurrencia tipada con Promise.all, Promise.allSettled y AbortSignal",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-monorepos-con-project-references-composite-y-validacion-zod-entre-paquetes"
+      "fragment": "tema-2-concurrencia-tipada-con-promise-all-promise-allsettled-y-abortsignal"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Empaquetar y publicar una librería ESM/`.d.ts` moderna con `exports` en `package.json`",
+     "title": "Iteradores asíncronos (AsyncIterable) para streaming y paginación",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-empaquetar-y-publicar-una-libreria-esm-d-ts-moderna-con-exports-en-package-json"
+      "fragment": "tema-3-iteradores-asincronos-asynciterable-para-streaming-y-paginacion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Pruebas automatizadas tipadas con node:test (cero configuración extra)",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-pruebas-automatizadas-tipadas-con-node-test-cero-configuracion-extra"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Compartir contratos entre Backend y Frontend (o OpenAPI -> tipos TS)",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-compartir-contratos-entre-backend-y-frontend-o-openapi-tipos-ts"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Rendimiento del compilador, ESLint tipado y calidad en CI",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-rendimiento-del-compilador-eslint-tipado-y-calidad-en-ci"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Ensamblar el punto de entrada maestro src/index.ts uniendo todo el dominio",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-ensamblar-el-punto-de-entrada-maestro-src-index-ts-uniendo-todo-el-dominio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Documentación reproducible y checklist final de TypeScript Master",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-documentacion-reproducible-y-checklist-final-de-typescript-master"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Auditoría final anti-any y verificación completa del proyecto",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-auditoria-final-anti-any-y-verificacion-completa-del-proyecto"
      },
      "sources": [],
      "courseSources": []

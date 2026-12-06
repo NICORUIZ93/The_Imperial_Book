@@ -1,44 +1,40 @@
-# Módulo 2: Flujos de texto, pipes y filtros esenciales
+# Módulo 2: Filtrar y transformar texto como un cirujano: grep, sed y awk
 
-> **Tu punto de partida real:** Ya dominas archivos y permisos. Ahora aprendes la filosofía central de Unix/Linux: conectar comandos pequeños e independientes mediante flujos estándar y tuberías (`|`) para buscar archivos, filtrar logs con `grep` y transformar datos al instante con `sed` y `awk`.
-
-> **De dónde venimos:** En el [Módulo 1: Permisos y usuarios](/curso/linux/1) cerraste *Scripts y archivos de configuración protegidos con mínimo privilegio y permisos POSIX correctos*. Ahora abres `~/labs/linux/m2` dentro del proyecto **Servidor propio endurecido** para dar el siguiente paso lógico: **Flujos de texto, pipes y filtros esenciales**.
+> **De dónde venimos:** En el [Módulo 1: Pipes y redirecciones](/curso/linux/1) dejaste listo en `~/labs/linux/aurora-sys`: *Flujos combinados de análisis de CSV y logs sobre datos/productos.csv y logs/aurora.log*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Filtrar y transformar texto como un cirujano: grep, sed y awk**.
 
 ## Aprende construyendo
 
-### Tema 1: Entrada/salida estándar (`stdin`, `stdout`, `stderr`) y redirecciones · Básico · 35 min
+### Tema 1: Buscar patrones en logs y código con grep y expresiones regulares · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir los tres descriptores estándar de todo proceso Unix (**`0: stdin`**, **`1: stdout`**, **`2: stderr`**);
-- redirigir resultados normales (`>`) y errores (`2>`) hacia archivos sin mezclarlos ni perder diagnósticos;
-- combinar `stdout` y `stderr` correctamente (`> log.txt 2>&1`) entendiendo el orden de evaluación del shell.
+Al terminar este tema sabrás:
+- usar `-e` (regex extendida), `-i` (ignorar mayúsculas), `-n` (línea) y `-c` (contar): Las 4 banderas más usadas
+- usar `-v` para invertir y excluir ruido (`grep -v "info"`): Deja solo advertencias y errores
+- buscar errores en `logs/aurora.log`: Resultado inmediato en milisegundos
 
-> **Antes de seguir:** Cuando un comando imprime texto en tu pantalla, en realidad está escribiendo por **dos tuberías distintas**: los datos útiles van por el canal `1` (`stdout`) y los mensajes de error van por el canal `2` (`stderr`).
+> **Antes de empezar:** En un incidente de producción, `grep` es tu linterna: encuentra cada línea `ERROR` con su número de línea y el contexto antes y después.
 
-> **Problema real:** Ejecutas `find /etc -name "*.conf" > resultados.txt` creyendo que guardaste todo, pero la pantalla sigue llenándose de líneas `Permission denied`, o peor aún: intentas buscar un error dentro de `salida.log` y está vacío porque el error viajó por `stderr` y no por `stdout`.
+> **Problema real:** Leer un log de 50 000 líneas buscando a ojo el motivo de un error `503`.
 
-> **Modelo mental:** Todo programa en Linux tiene un embudo de entrada (**`0: stdin`**) y dos grifos de salida independientes: un grifo azul de datos normales (**`1: stdout`**) y un grifo rojo de alarmas (**`2: stderr`**). Redirigir con `>` solo conecta el grifo azul a un archivo; el grifo rojo sigue goteando directo a la pantalla a menos que uses `2>` o los unas con `2>&1`.
+> **En palabras sencillas:** `grep -En -C 1 "ERROR|WARN" logs/aurora.log` activa expresiones regulares extendidas (`-E`), muestra número de línea (`-n`) y 1 línea de contexto alrededor (`-C 1`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  In["stdin (0): Teclado o archivo <"] --> Proc["Proceso Linux"]
-  Proc -->|"stdout (1): > sobrescribe, >> añade"| Out["Archivo salida.log"]
-  Proc -->|"stderr (2): 2> errores.log"| Err["Archivo errores.log o /dev/null"]
+  Log["logs/aurora.log"] -->|"grep -En 'ERROR|503'"| Match["Líneas 3 y 5 con su número exacto"]
 ```
 
-1. **Sobrescribir vs Añadir:** `>` crea o vacía el archivo destino antes de escribir; `>>` añade líneas nuevas al final conservando el historial previo.
-2. **Separar canales (`1>` y `2>`):** Puedes enviar datos limpios a `datos.csv` y guardar advertencias en `errores.log`, o silenciar errores esperados enviando `2>/dev/null`.
-3. **Orden estricto en `2>&1`:** El shell lee las redirecciones de izquierda a derecha: `cmd > todo.log 2>&1` primero apunta `1` al archivo y luego apunta `2` adonde apunta `1`. Invertir el orden (`2>&1 > todo.log`) deja los errores en pantalla.
+1. **Usar `-E` (regex extendida), `-i` (ignorar mayúsculas), `-n` (línea) y `-c` (contar):** Las 4 banderas más usadas.
+2. **Usar `-v` para invertir y excluir ruido (`grep -v "INFO"`):** Deja solo advertencias y errores.
+3. **Buscar errores en `logs/aurora.log`:** Resultado inmediato en milisegundos.
 
 #### Glosario del tema
-- **`stdout` y `stderr`:** Descriptores de archivo `1` (salida estándar de datos) y `2` (salida estándar de errores y diagnósticos) abiertos automáticamente para cada proceso.
-- **`/dev/null`:** Dispositivo virtual especial del kernel ("agujero negro") que descarta silenciosamente todo byte escrito en él.
+- **`grep`:** Herramienta estándar para filtrar líneas que coinciden con un texto o expresión regular.
+- **Bandera `-C N`:** Muestra `N` líneas de contexto antes y después de cada coincidencia encontrada.
 
 </details>
 
@@ -47,70 +43,77 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m2` · Archivo/entorno `mi_script.sh` · Estado previo: arrancas limpio en `~/labs/linux/m2` tras completar la preparación inicial del capítulo · Ejecución: `ls /tmp /ruta_inexistente_demo > /tmp/ok.log 2> /tmp/err.log`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/05_grep_errores.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `logs/aurora.log` · Comando para probarlo: `bash scripts/05_grep_errores.sh`.
 
-Ejecuta un comando que genere simultáneamente salida normal y error real, sepáralos en dos archivos y luego únelos limpiamente en un único log:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/05_grep_errores.sh`:
 
 ```bash
-ls /tmp /ruta_inexistente_demo > /tmp/ok.log 2> /tmp/err.log
-cat /tmp/ok.log | head -n 5
-cat /tmp/err.log
-ls /tmp /ruta_inexistente_demo > /tmp/todo.log 2>&1
-grep -i "inexistente" /tmp/todo.log
-rm -f /tmp/ok.log /tmp/err.log /tmp/todo.log
+#!/usr/bin/env bash
+set -euo pipefail
+grep -En "ERROR|WARN" logs/aurora.log
 ```
 
-> **Salida esperada:** `/tmp/ok.log` contiene únicamente el listado de `/tmp`; `/tmp/err.log` contiene únicamente el mensaje `No such file or directory`; y `/tmp/todo.log` reúne ambos flujos permitiendo encontrar la línea con `grep`.
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** Escribir `comando > archivo.txt < archivo.txt` o `cat archivo | ... > archivo` intentando leer y sobrescribir el mismo archivo en una sola línea: el shell trunca `archivo.txt` a `0 bytes` **antes** de que el comando alcance a leerlo, borrando tus datos. Usa siempre un archivo temporal o `tee`.
+```bash
+bash scripts/05_grep_errores.sh
+```
+
+Aísla al instante las líneas 3, 4 y 5 problemáticas del servidor junto con su código HTTP (`503`, `429`, `500`).
+
+> **Salida esperada:**
+> ```text
+> 3:... ERROR POST /api/pagos 503...
+> 4:... WARN ... 429...
+> 5:... ERROR ... 500...
+> ```
+
+> **Trampa común:** Usar `grep -r` sobre una carpeta con `node_modules` o `.git` sin `--exclude-dir=.git`.
 
 > **Si algo falla:**
-> - **`ls: ...: No such file or directory` siguió apareciendo en pantalla aunque usaste `>`:** Porque olvidaste `2>` o `2>&1`; `>` sin número solo redirige el canal `1`.
-> - **Necesitas ver la salida en pantalla Y guardarla en archivo al mismo tiempo:** Usa tubería hacia `tee`: `comando 2>&1 | tee salida.log` (añade `-a` a `tee` para anexar sin sobrescribir).
+> - **Contar solo cuántos errores hay:** `grep -c "ERROR" logs/aurora.log` devuelve `2`.
 
 > **Dudas frecuentes:**
-> - *¿Qué significa `&>` en Bash?* Es una abreviatura cómoda de Bash moderno equivalente a `> archivo 2>&1`, aunque la forma explícita `> archivo 2>&1` funciona en todas las shells POSIX (`sh`, `dash`, `bash`, `zsh`).
+> - *¿Cómo busco un punto literal `.` sin que signifique «cualquier carácter»?* Con `-F` (cadena fija sin regex) o escapando `\.`.
 
 #### Ejercicio verificable 1
-Si quieres ejecutar `mi_script.sh` guardando tanto su salida estándar (`stdout`) como sus errores (`stderr`) dentro del mismo archivo `run.log` de forma portable, ¿qué sintaxis usas al final del comando?
+¿Qué bandera de `grep` invierte la búsqueda para mostrar únicamente las líneas que NO contienen un patrón?
 
-**Respuesta esperada:** > run.log 2>&1
+**Respuesta esperada:** -v
+
 </details>
 
-### Tema 2: Pipes y búsqueda exacta con `grep`, `find` y `sort`/`uniq` · Intermedio · 40 min
+### Tema 2: Transformar y limpiar flujos de texto con sed · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- encadenar varios comandos mediante tuberías (`|`) pasando `stdout` de uno al `stdin` del siguiente;
-- buscar archivos por nombre, tamaño o antigüedad con `find` y contenido dentro de archivos con `grep`;
-- contar frecuencias y eliminar duplicados ordenando correctamente con `sort | uniq -c`.
+Al terminar este tema sabrás:
+- probar siempre `sed` primero en pantalla sin `-i`: Verificas el resultado antes de modificar archivos en disco
+- usar otro delimitador (`s|http://a|https://b|g`) cuando hay barras `/` en urls: Evita un bosque de barras invertidas `\/`
+- limpiar o renombrar etiquetas sobre `datos/productos.csv`: Salida verificada al instante
 
-> **Antes de seguir:** El comando **`uniq`** solo detecta líneas repetidas que estén **adyacentes** (una pegada debajo de la otra). Si no pasas `sort` antes de `uniq`, los duplicados separados no se agruparán jamás.
+> **Antes de empezar:** `sed` (*Stream Editor*) sustituye texto, borra líneas o extrae rangos al vuelo sin abrir ningún editor.
 
-> **Problema real:** Tienes un log de accesos con 50.000 líneas y necesitas saber en cinco segundos cuáles son las 3 direcciones IP o códigos de error que más se repiten, sin abrir Python ni Excel.
+> **Problema real:** Necesitas reemplazar un nombre de host o anonimizar correos en 20 archivos de configuración manualmente.
 
-> **Modelo mental:** Una tubería **`|`** conecta la boca de salida (`stdout`) de una herramienta especializada directo al embudo de entrada (`stdin`) de la siguiente, procesando línea a línea en flujo continuo sin guardar archivos intermedios. Primero **`grep`** filtra paja, luego **`sort`** agrupa iguales juntos, **`uniq -c`** cuenta cada grupo y **`sort -nr`** ordena de mayor a menor frecuencia.
+> **En palabras sencillas:** `sed "s/viejo/nuevo/g"` busca `viejo` y lo reemplaza por `nuevo` en cada línea (`g` = todas las apariciones de la línea).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Log["access.log"] -->|"grep 'ERROR'"| G["Solo errores"]
-  G -->|"sort"| S["Iguales juntos"]
-  S -->|"uniq -c"| U["Cuenta repetidos"]
-  U -->|"sort -nr | head -n 5"| Top["Top 5 errores"]
+  In["productos.csv"] -->|"sed 's/Tecnologia/Tech/g'"| Out["Flujo transformado sin dañar original"]
 ```
 
-1. **Búsqueda de contenido (`grep`):** `grep -rn "patron" carpeta/` busca recursivamente mostrando archivo y número de línea; `-i` ignora mayúsculas y `-E` activa expresiones regulares extendidas.
-2. **Búsqueda de archivos (`find`):** A diferencia de `grep` (que busca **dentro** del texto), `find ruta -name "*.log" -mtime -1` localiza archivos en disco por nombre, tipo (`-type f`), tamaño (`-size +10M`) o fecha de modificación.
-3. **Agregación rápida (`sort | uniq -c`):** Ordena alfabéticamente para juntar repetidos, cuenta con `uniq -c` y vuelve a ordenar numéricamente al revés (`-nr`) para ver el ranking superior.
+1. **Probar siempre `sed` primero en pantalla sin `-i`:** Verificas el resultado antes de modificar archivos en disco.
+2. **Usar otro delimitador (`s|http://a|https://b|g`) cuando hay barras `/` en URLs:** Evita un bosque de barras invertidas `\/`.
+3. **Limpiar o renombrar etiquetas sobre `datos/productos.csv`:** Salida verificada al instante.
 
 #### Glosario del tema
-- **Pipe (`|`):** Operador del shell que conecta la salida estándar (`stdout`) del comando izquierdo directamente con la entrada estándar (`stdin`) del comando derecho.
-- **`find` vs `grep`:** `find` localiza archivos y directorios por sus metadatos (nombre, tamaño, permisos, fecha); `grep` busca líneas coincidentes dentro de un flujo o archivo de texto.
+- **`sed`:** Editor de flujo no interactivo ideal para sustituciones y filtrado de líneas por rango.
+- **Delimitador alternativo (`s|...|...|g`):** Permite elegir `|` o `#` en vez de `/` cuando sustituyes rutas de archivos o URLs.
 
 </details>
 
@@ -119,76 +122,75 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m2` · Archivo/entorno terminal en `~/labs/linux/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/linux/m2` · Ejecución: `mkdir -p /tmp/lab-linux-m2`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/06_sed_limpieza.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash scripts/06_sed_limpieza.sh`.
 
-Genera un archivo de logs simulado con distintos códigos HTTP y construye un pipeline que cuente qué códigos fallaron más veces de mayor a menor, además de ubicar el archivo con `find`:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/06_sed_limpieza.sh`:
 
 ```bash
-mkdir -p /tmp/lab-linux-m2
-cat << 'EOF' > /tmp/lab-linux-m2/api.log
-200 /users
-500 /checkout
-200 /health
-404 /favicon
-500 /checkout
-502 /payments
-500 /checkout
-404 /favicon
-EOF
-grep -E '^(4|5)[0-9]{2}' /tmp/lab-linux-m2/api.log | sort | uniq -c | sort -nr
-find /tmp/lab-linux-m2 -type f -name "*.log"
-rm -rf /tmp/lab-linux-m2
+#!/usr/bin/env bash
+set -euo pipefail
+sed 's/Tecnologia/Tech/g' datos/productos.csv
 ```
 
-> **Salida esperada:** El pipeline imprime `3 500 /checkout` arriba, seguido de `2 404 /favicon` y `1 502 /payments`, omitiendo los `200`. `find` imprime la ruta `/tmp/lab-linux-m2/api.log`.
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** Ejecutar `uniq -c api.log` directamente sin `sort` previo: cuando los eventos vienen intercalados en el tiempo, `uniq` los cuenta por separado en lugar de sumar sus totales.
+```bash
+bash scripts/06_sed_limpieza.sh
+```
+
+Transforma el texto en la salida estándar manteniendo intacto `datos/productos.csv`.
+
+> **Salida esperada:**
+> ```text
+> CSV con Tecnologia sustituido por Tech
+> ```
+
+> **Trampa común:** Usar `sed -i` sin conocer la diferencia entre macOS (`sed -i ""`) y Linux (`sed -i`): en scripts portables es mejor escribir a un archivo temporal y moverlo con `mv`.
 
 > **Si algo falla:**
-> - **`grep` devuelve líneas parciales que no querías:** Añade `-w` para palabras completas o ancla con `^` (inicio de línea) y `$` (fin de línea).
-> - **`find` muestra cientos de líneas `Permission denied` buscando desde `/`:** Filtra el ruido añadiendo `2>/dev/null` al final o restringe la búsqueda a la ruta concreta (`/var/log`).
+> - **Extraer solo líneas 2 a 4 de un archivo:** `sed -n "2,4p" datos/productos.csv`.
 
 > **Dudas frecuentes:**
-> - *¿Cómo veo también 3 líneas antes y después de cada coincidencia en `grep`?* Usa `-C 3` (*context*), `-B 3` (*before*) o `-A 3` (*after*).
+> - *¿Qué hace la `g` al final de `s/a/b/g`?* Reemplaza todas las ocurrencias en la línea; sin `g` solo cambia la primera.
 
 #### Ejercicio verificable 2
-¿Por qué es obligatorio ejecutar `sort` justo antes de `uniq -c` cuando cuentas ocurrencias de errores dispersos a lo largo de un archivo de log?
+¿Por qué al sustituir URLs o rutas de carpetas con `sed` conviene escribir `s|origen|destino|g` en lugar de usar `/`?
 
-**Respuesta esperada:** Porque uniq solo agrupa y cuenta líneas repetidas que están adyacentes|porque uniq requiere entrada ordenada
+**Respuesta esperada:** Para no tener que escapar cada barra diagonal `/` presente dentro de la URL o ruta
+
 </details>
 
-### Tema 3: Transformar texto y logs en línea con `sed` y `awk` · Intermedio · 45 min
+### Tema 3: Extraer columnas, filtrar y sumar números con awk · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- realizar sustituciones de texto limpias en flujos o archivos con `sed`;
-- extraer columnas específicas y calcular sumas o promedios sobre texto estructurado con `awk`;
-- combinar `grep`, `awk` y `sed` sin necesidad de escribir scripts largos para tareas operativas.
+Al terminar este tema sabrás:
+- usar `-f,` para archivos csv y `nr > 1` para saltar la cabecera: Claro y expresivo
+- sumar valor total del inventario (`$4 * $5`) en una línea: Cálculo instantáneo en terminal
+- formatear salida con `printf`: Números limpios con 2 decimales
 
-> **Antes de seguir:** No necesitas dominar todo el lenguaje completo de `sed` ni `awk`. Con conocer `s/viejo/nuevo/g` en `sed` y la extracción de campos `$1, $2, $NF` con delimitador `-F` en `awk` resuelves el 90 % del trabajo diario en servidores.
+> **Antes de empezar:** Cuando necesitas calcular la suma del stock o filtrar filas donde la columna 5 sea menor a 20 directamente en la terminal, `awk` es invencible.
 
-> **Problema real:** Tienes una lista de líneas tipo `2026-12-05T10:15:00Z INFO user=ana latency=140ms` y necesitas extraer únicamente la columna de usuario y el número de latencia limpio (sin `ms`) para calcular el promedio o filtrar los lentos.
+> **Problema real:** Escribir un programa entero en Python o Java solo para sumar una columna de un CSV de 10 000 líneas.
 
-> **Modelo mental:** **`sed`** (*stream editor*) es unas tijeras y pegamento para editar línea por línea según patrones (`s/buscar/reemplazar/g` cambia todas las ocurrencias en cada línea). **`awk`** es una hoja de cálculo programable en terminal: divide cada línea automáticamente en columnas (`$1`, `$2`, `$3`...) usando espacios o el separador `-F','` que indiques, permitiéndote filtrar filas y acumular totales en `END { ... }`.
+> **En palabras sencillas:** `awk -F,` divide cada línea por comas en columnas `$1, $2, $3...`, evalúa condiciones por fila y ejecuta el bloque `END { ... }` al terminar para imprimir totales.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Raw["linea: 200 /api latency=120ms"] -->|"sed 's/ms//'"| Clean["200 /api latency=120"]
-  Clean -->|"awk '{print $2, $3}'"| Cols["/api latency=120"]
+  CSV["productos.csv"] -->|"awk -F, (NR>1)"| Calc["Suma stock += $5 y valor += $4*$5"] --> End["END: imprime total"]
 ```
 
-1. **Sustitución con `sed`:** `sed 's/http:/https:/g'` reemplaza todas las apariciones (`g` global) sin tocar el archivo original salvo que uses `-i` (*in-place*).
-2. **Columnas con `awk`:** `$0` representa la línea completa, `$1` la primera columna, `$NF` la última columna. Con `-F:` cambias el separador (ideal para `/etc/passwd` o CSV simples).
-3. **Agregación con `awk`:** Bloques como `awk '$1 >= 500 {sum += $3; n++} END {print sum/n}'` permiten filtrar y calcular estadísticas en un solo paso sin archivos temporales.
+1. **Usar `-F,` para archivos CSV y `NR > 1` para saltar la cabecera:** Claro y expresivo.
+2. **Sumar valor total del inventario (`$4 * $5`) en una línea:** Cálculo instantáneo en terminal.
+3. **Formatear salida con `printf`:** Números limpios con 2 decimales.
 
 #### Glosario del tema
-- **`sed`:** Editor de flujos no interactivo diseñado para buscar, borrar o sustituir patrones en texto línea a línea.
-- **`awk`:** Herramienta y mini-lenguaje orientado a procesar texto estructurado por columnas/campos y calcular resúmenes.
+- **`awk`:** Lenguaje de procesamiento de texto por columnas (`$1`, `$2`...) integrado en todo sistema Unix/Linux.
+- **`NR` y `NF`:** Variables integradas de `awk`: número de línea actual (`NR`) y cantidad de campos en la línea (`NF`).
 
 </details>
 
@@ -197,46 +199,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m2` · Archivo/entorno terminal en `~/labs/linux/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/linux/m2` · Ejecución: `producto,categoria,precio`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/07_awk_inventario.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash scripts/07_awk_inventario.sh`.
 
-Procesa un archivo CSV delimitado por comas usando `sed` para normalizar texto y `awk` para filtrar filas y sumar un total en una sola tubería:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/07_awk_inventario.sh`:
 
 ```bash
-cat << 'EOF' > /tmp/ventas.csv
-producto,categoria,precio
-teclado,hw,45usd
-cable,hw,10usd
-licencia,sw,120usd
-raton,hw,25usd
-EOF
-sed 's/usd//' /tmp/ventas.csv | awk -F',' 'NR>1 && $2=="hw" {total += $3; count++} END {print "Items HW:", count, "Total USD:", total}'
-rm -f /tmp/ventas.csv
+#!/usr/bin/env bash
+set -euo pipefail
+awk -F, 'NR > 1 { unidades += $5; valor += $4 * $5 }
+END { printf "Unidades: %d | Valor total: $%.2f\n", unidades, valor }' datos/productos.csv
 ```
 
-> **Salida esperada:** `sed` elimina el sufijo `usd`, y `awk` salta la cabecera (`NR>1`), filtra únicamente categoría `hw` (`$2=="hw"`) e imprime `Items HW: 3 Total USD: 80`.
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** Usar `sed -i 's/a/b/' archivo` en macOS sin recordar que BSD `sed` exige argumento de backup (`sed -i ''` o `sed -i.bak`), mientras GNU `sed` en Linux acepta `-i` directo. Usar `sed -i.bak ... && rm -f archivo.bak` funciona de forma portable en ambos sistemas.
+```bash
+bash scripts/07_awk_inventario.sh
+```
+
+En 2 líneas de `awk` sumaste todas las unidades (`85`) y calculaste el valor exacto del inventario en dólares.
+
+> **Salida esperada:**
+> ```text
+> Unidades: 85 | Valor total: $2522.70
+> ```
+
+> **Trampa común:** Usar `awk` con comillas dobles `"..."` en Bash: el shell expande `$5` antes de pasárselo a `awk`; usa siempre comillas simples `'...'`.
 
 > **Si algo falla:**
-> - **`awk` falla en zsh/bash al usar `$1` dentro de comillas dobles:** El shell intenta expandir `$1` como argumento del script antes de que `awk` lo vea! Envuelve siempre el programa de `awk` entre **comillas simples** `'...'`.
-> - **Tu texto contiene barras `/` en la sustitución de `sed` (como URLs o rutas):** Cambia el delimitador `/` por `|` o `#`: `sed 's|http://|https://|g'`.
+> - **Filtrar líneas con latencia > 100 ms en logs:** `awk '$6+0 > 100 { print $0 }' logs/aurora.log`.
 
 > **Dudas frecuentes:**
-> - *¿Qué significa `NR>1` en `awk`?* `NR` es *Number of Record* (número de línea actual). `NR>1` omite la primera línea (la cabecera del CSV).
+> - *¿Cómo muestro la última columna de una línea sin saber cuántas hay?* Usa `$NF`.
 
 #### Ejercicio verificable 3
-Dentro de un bloque `awk -F','`, ¿qué variable representa el valor de la tercera columna de cada línea y qué variable representa el número total de columnas (`last field`)?
+En `awk`, ¿por qué debemos encerrar el programa entre comillas simples (`'...'`) en lugar de comillas dobles?
 
-**Respuesta esperada:** $3 y $NF
+**Respuesta esperada:** Para impedir que Bash interprete y expanda $1, $2 o $NF como variables vacías del shell antes de pasárselas a awk
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Construye un pipeline de diagnóstico real de texto:
-1. Crea un archivo `/tmp/eventos.log` con 6 líneas mezclando niveles `INFO`, `WARN` y `ERROR`.
-2. Separa únicamente los `ERROR` con `grep`, cuenta repeticiones con `sort | uniq -c` y ordénalos de mayor a menor.
-3. Prueba una sustitución con `sed` y extrae una columna específica con `awk` encerrando la expresión entre comillas simples.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline de análisis de logs en una línea capaz de filtrar, contar y reformatear salidas reales* en `~/labs/linux/m2`. En el [Módulo 3: Procesos y systemd](/curso/linux/3) tomarás exactamente esta base para construir **Procesos, señales, memoria y servicios systemd**.
+> **Hacia dónde vamos:** Ya tienes listo *Scripts de análisis de logs y totales de inventario usando grep, sed y awk* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 3: Usuarios y permisos](/curso/linux/3) continuaremos sobre estos mismos archivos para avanzar a **Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio**.

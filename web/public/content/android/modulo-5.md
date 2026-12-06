@@ -1,39 +1,14 @@
 # Módulo 5: Persistencia local con Room
 
-
-> **De dónde venimos:** En el [Módulo 4: Networking](/curso/android/4) cerraste *App que consume una API real con estados loading/error/success explícitos*. Ahora abres `~/labs/android/m5` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Persistencia local con Room**.
-
-## Aprende construyendo
-
 > **Antes de empezar este módulo.** Room genera código con KSP y verifica tus consultas al compilar, así que necesita dos plugins además de las bibliotecas. Con el catálogo del Módulo 0 (Tema 3):
 >
-> ```kotlin
-> // build.gradle.kts de la raíz, dentro de plugins { }
-> alias(libs.plugins.ksp) apply false
-> alias(libs.plugins.room) apply false
->
-> // app/build.gradle.kts
-> plugins {
->     // ...los que ya tienes...
->     alias(libs.plugins.ksp)
->     alias(libs.plugins.room)
-> }
-> android {
->     // ...lo que ya tienes...
-> }
-> room {
->     schemaDirectory("$projectDir/schemas")   // obligatorio con el plugin de Room
-> }
-> dependencies {
->     // ...las que ya tienes...
->     implementation(libs.androidx.room.runtime)
->     ksp(libs.androidx.room.compiler)
->     androidTestImplementation(libs.androidx.room.testing)
-> }
-> ```
+> 
 >
 > Pulsa **Sync Now**. Desde Room 2.7, `room-ktx` está integrado en `room-runtime` y no hace falta declararlo.
 
+> **De dónde venimos:** En el [Módulo 4: Networking](/curso/android/4) cerraste *Práctica verificable de Networking*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Persistencia local con Room**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: Entities, DAOs y Database · Avanzado · 45 min
 
@@ -75,7 +50,35 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m5` · Archivo/entorno `app/src/main/kotlin/com/academia/android/AppDatabase.kt` · Estado previo: arrancas limpio en `~/labs/android/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+
+#### Preparación del módulo en tu carpeta viva
+
+```kotlin
+> // build.gradle.kts de la raíz, dentro de plugins { }
+> alias(libs.plugins.ksp) apply false
+> alias(libs.plugins.room) apply false
+>
+> // app/build.gradle.kts
+> plugins {
+>     // ...los que ya tienes...
+>     alias(libs.plugins.ksp)
+>     alias(libs.plugins.room)
+> }
+> android {
+>     // ...lo que ya tienes...
+> }
+> room {
+>     schemaDirectory("$projectDir/schemas")   // obligatorio con el plugin de Room
+> }
+> dependencies {
+>     // ...las que ya tienes...
+>     implementation(libs.androidx.room.runtime)
+>     ksp(libs.androidx.room.compiler)
+>     androidTestImplementation(libs.androidx.room.testing)
+> }
+>
+```
 
 ```
 ┌── @Entity Tarea ────────────────────┐
@@ -90,7 +93,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -188,7 +191,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m5` · Archivo/entorno `1.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m5` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Room table cambia (insert/update/delete) ──┐
@@ -204,7 +207,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -284,7 +287,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m5` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareaRepository.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m5` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── UI ──────────────┐
@@ -300,7 +303,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -347,4 +350,4 @@ El usuario sigue viendo inmediatamente las 5 tareas guardadas en Room, porque la
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con caché local en Room que funciona sin conexión a internet* en `~/labs/android/m5`. En el [Módulo 6: Hilt](/curso/android/6) tomarás exactamente esta base para construir **Inyección de dependencias con Hilt**.
+> **Hacia dónde vamos:** En el [Módulo 6: Hilt](/curso/android/6) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Inyección de dependencias con Hilt**.

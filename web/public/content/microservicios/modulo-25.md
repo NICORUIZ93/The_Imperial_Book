@@ -1,260 +1,264 @@
-# Módulo 25 · Performance, memoria y escalabilidad en Node.js
+# Módulo 25: Ruta Node · Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché
 
-Escalar un microservicio Node.js exige identificar primero con datos dónde está el cuello de botella real: lecturas repetidas sin caché, bloqueos de CPU dentro del único hilo del Event Loop, fugas silenciosas de memoria hasta `OOMKilled`, o límites arquitectónicos que impiden escalar horizontalmente. Este módulo cubre estrategias prácticas de caching con invalidación real, profiling del Event Loop, diagnóstico de **memory leaks**, clustering multi-núcleo y **load leveling** con colas frente a picos repentinos.
-
-## Objetivos del módulo
-
-- Diseñar capas de caché **Cache-Aside + TTL + invalidación por evento** evitando servir precios o stock obsoletos.
-- Medir antes de optimizar localizando código bloqueante del Event Loop mediante **`perf_hooks` (`monitorEventLoopDelay`)** y **Flamegraphs (`--prof` / `0x`)**.
-- Identificar y corregir **Memory Leaks** habituales en Node.js (mapas globales sin límite, listeners sin limpiar, closures retenidas).
-- Escalar horizontalmente sin estado en memoria local, aprovechar los núcleos del host y suavizar picos de tráfico con colas (**Load Leveling + Backpressure**).
-
-> **De dónde venimos:** En el [Módulo 24: Node · Docker/K8s/CI Node](/curso/microservicios/24) cerraste *Pipeline y despliegue operativo para microservicios Node*. Ahora abres `~/labs/microservicios/m25` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Performance y escalabilidad en Node**.
+> **De dónde venimos:** En el [Módulo 24: Node · Docker/K8s/CI Node](/curso/microservicios/24) dejaste listo en `~/labs/microservicios/aurora-ms`: *Dockerfile multi-stage non-root, manifiesto K8s con probes y workflow CI para node-pedidos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché**.
 
 ## Aprende construyendo
 
-### Tema 1: Capas de caché e invalidación consciente · Intermedio · 120 min
+### Tema 1: Medir el Event Loop Delay con perf_hooks antes de optimizar · Avanzado · 45 min
 
-> **Problema real:** Un servicio cachea resultados en un `Map` para acelerar respuestas, pero nunca expira ni invalida entradas; los clientes ven precios antiguos horas después de cambiar en base de datos, y peor: cada réplica tiene un mapa distinto.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** Cachear es fácil; **invalidar a tiempo** es lo difícil. Combina un **TTL corto con jitter** como red de seguridad más invalidación explícita ante cambios (**`@evict` / evento**), compartiendo el estado en **Redis** cuando hay múltiples réplicas y protegiendo la BD ante expiraciones masivas.
+#### Objetivos
+Al terminar este tema sabrás:
+- medir siempre con `monitoreventloopdelay` de `node:perf_hooks`: Optimiza con datos, nunca a ciegas
+- evitar cualquier método `*sync` en rutas http: Usa siempre versiones asíncronas (`fs/promises`, `crypto.scrypt` async)
+- mover trabajo intensivo de cpu a `worker_threads`: Mantiene el hilo HTTP libre para responder peticiones
 
-<details>
-<summary>Capa 1: Versión esencial — Patrón Cache-Aside con TTL en Node</summary>
+> **Antes de empezar:** Node.js atiende miles de conexiones en un solo hilo JavaScript. Si una operación pesada (como un regex malicioso o comprimir un archivo síncronamente) bloquea ese hilo 300 ms, TODOS los usuarios se congelan 300 ms.
 
+> **Problema real:** Un servicio tiene latencia p99 de 2 segundos aunque la base de datos responde en 5 ms.
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m25` · Archivo/entorno `cache.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m25` tras completar la preparación inicial del capítulo · Ejecución: `node cache.mjs`.
+> **Modelo mental:** El Event Loop es un único cajero rapidísimo: si alguien lo entretiene 5 minutos contando monedas (`JSON.parse` de 50 MB o `crypto.pbkdf2Sync`), se forma una fila enorme detrás.
 
-```js
-// cache.mjs
-const cache = new Map();
+#### Cómo funciona
 
-function getWithTtl(key, ttlMs, loader, now = Date.now()) {
-  const entry = cache.get(key);
-  if (entry && now < entry.expiresAt) return { source: 'cache', value: entry.value };
-  const value = loader();
-  cache.set(key, { value, expiresAt: now + ttlMs });
-  return { source: 'load', value };
-}
-
-console.log(getWithTtl('p1', 5000, () => 100, 0));
-console.log(getWithTtl('p1', 5000, () => 100, 1000));
-console.log(getWithTtl('p1', 5000, () => 100, 6000));
+```mermaid
+flowchart LR
+  Mon["monitorEventLoopDelay()"] --> P99["p99 delay > 50ms -> Alerta bloqueo CPU"]
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Capas de caché del navegador al backend</summary>
-
-Ordena tus cachés de fuera hacia dentro para máxima eficiencia:
-1. **CDN / Edge (`Cache-Control: public, max-age=60, stale-while-revalidate=300`)** para activos estáticos y respuestas públicas idénticas para todos los usuarios.
-2. **Redis distribuido** para estado de catálogo compartido entre todas las réplicas Node.
-3. **LRU en memoria acotado (`lru-cache`)** solo para configuraciones casi estáticas que toleran segundos de latencia de refresco sin riesgo financiero.
-
-</details>
-
-> **Trampa común:** Guardar datos personalizados de usuario en cachés CDN o en cachés sin incluir `userId`/`tenantId` en la clave, o usar caché local infinita sin `max` ni `ttl`.
+1. **Medir siempre con `monitorEventLoopDelay` de `node:perf_hooks`:** Optimiza con datos, nunca a ciegas.
+2. **Evitar cualquier método `*Sync` en rutas HTTP:** Usa siempre versiones asíncronas (`fs/promises`, `crypto.scrypt` async).
+3. **Mover trabajo intensivo de CPU a `worker_threads`:** Mantiene el hilo HTTP libre para responder peticiones.
 
 #### Glosario del tema
-
-- **Cache-Aside con TTL**: patrón donde la app consulta caché antes de BD y guarda el resultado con caducidad acotada.
-- **`stale-while-revalidate`**: directiva HTTP/caché que sirve instantáneamente una copia ligeramente expirada mientras la refresca en segundo plano.
-
-#### Ejercicio verificable
-
-¿Por qué un objeto `const cache = new Map()` en un módulo Node jamás debe usarse sin límite de tamaño ni TTL en un catálogo de 500.000 productos?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque crecerá indefinidamente con cada producto consultado hasta llenar la RAM disponible de V8 y tumbar el contenedor por `Out Of Memory`, además de desincronizarse entre distintas réplicas horizontales.
+- **Event Loop Lag:** Retraso entre el momento en que una tarea asíncrona estaba lista y el momento en que el Event Loop pudo ejecutarla.
 
 </details>
 
----
-
-### Tema 2: Profiling y medición de Event Loop Delay · Avanzado · 120 min
-
-> **Problema real:** Un desarrollador sospecha que PostgreSQL es lento y reescribe consultas enteras durante tres días sin mejora alguna; un flamegraph muestra después que el 85% del tiempo se perdía en una función síncrona de regex/crypto en memoria bloqueando todo el Event Loop.
-
-> **Modelo mental:** Jamás optimices por intuición: **mide primero**. Utiliza **`perf_hooks.monitorEventLoopDelay()`** en runtime para detectar latencias ocultas de bloqueo y genera CPU profiles (`node --cpu-prof`) o flamegraphs antes de tocar una línea de código.
-
 <details>
-<summary>Capa 1: Versión esencial — Medir duración precisa y monitorizar Event Loop</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m25` · Archivo/entorno `prof.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m25` · Ejecución: `node prof.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-catalogo/monitor-event-loop.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-catalogo/package.json` · Comando para probarlo: `node --check node-catalogo/monitor-event-loop.mjs`.
+
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `node-catalogo/monitor-event-loop.mjs`:
 
 ```js
-// prof.mjs
-import { performance, monitorEventLoopDelay } from 'node:perf_hooks';
+import { monitorEventLoopDelay } from 'node:perf_hooks';
 
-const histogram = monitorEventLoopDelay({ resolution: 10 });
-histogram.enable();
-
-const t0 = performance.now();
-let sum = 0;
-for (let i = 0; i < 5_000_000; i++) sum += i;
-const elapsedMs = +(performance.now() - t0).toFixed(2);
-
-histogram.disable();
-console.log({ sumPositive: sum > 0, elapsedMs, p99DelayMs: +(histogram.percentile(99) / 1e6).toFixed(2) });
+export function iniciarMonitorEventLoop() {
+  const hist = monitorEventLoopDelay({ resolution: 20 });
+  hist.enable();
+  return {
+    p99Ms: () => Number((hist.percentile(99) / 1e6).toFixed(2)),
+    detener: () => hist.disable(),
+  };
+}
 ```
 
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+node --check node-catalogo/monitor-event-loop.mjs
+```
+
+`percentile(99) / 1e6` convierte nanosegundos a milisegundos listos para exponer en `/metrics`.
+
+> **Salida esperada:**
+> ```text
+> Sintaxis válida en monitor-event-loop.mjs
+> ```
+
+> **Trampa común:** Usar `fs.readFileSync` o hashing síncrono dentro de un controlador HTTP: bloquea todas las peticiones concurrentes.
+
+> **Si algo falla:**
+> - **¿Cómo perfilar CPU en local?** Ejecuta `node --cpu-prof server.mjs` y abre el `.cpuprofile` generado en Chrome DevTools.
+
+> **Dudas frecuentes:**
+> - *¿Cuándo escalar horizontalmente con réplicas?* Cuando el servicio es stateless y la CPU promedio supera el 60–70 % de forma sostenida.
+
+#### Ejercicio verificable 1
+¿Por qué nunca debes llamar funciones síncronas pesadas (`readFileSync`, `pbkdf2Sync`) dentro de una ruta HTTP en Node.js?
+
+**Respuesta esperada:** Porque bloquean el único hilo del Event Loop y retrasan todas las demás peticiones concurrentes
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Liberar el Event Loop (`Worker Threads`)</summary>
+### Tema 2: Detectar fugas de memoria (Memory Leaks) y límites de caché local · Avanzado · 45 min
 
-Si realmente tienes tareas intensivas de CPU ineludibles (generación PDF, resize de imágenes, parsing CSV masivo, criptografía pesada no nativa), muévelas fuera del hilo principal HTTP hacia un pool de **`node:worker_threads`** (como **Piscina**) o a un servicio/cola worker independiente para no congelar nunca las respuestas de los demás usuarios.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al terminar este tema sabrás:
+- poner siempre tamaño máximo y ttl a cualquier caché en memoria: O mejor aún: usar Redis para estado compartido
+- vigilar `process.memoryusage().heapused` en métricas: Una línea creciente que nunca vuelve a su base tras GC delata fuga
+- comparar dos heap snapshots en devtools: Muestra exactamente qué tipo de objeto crece sin liberarse
 
-> **Trampa común:** Ejecutar `JSON.parse`/`JSON.stringify` sobre payloads gigantes (decenas de MB) en el hilo HTTP o usar funciones síncronas (`fs.readFileSync`, `pbkdf2Sync`, regex complejos vulnerables a ReDoS) en handlers Express/Fastify.
+> **Antes de empezar:** Un `Map` global al que solo le insertas datos sin expiración ni límite crece poco a poco hasta que Kubernetes mata el contenedor por falta de memoria (OOMKilled).
+
+> **Problema real:** El servicio funciona bien al arrancar pero se reinicia cada 6 horas con `Exit Code 137`.
+
+> **Modelo mental:** Una fuga de memoria en Node suele ser una caja donde guardas recuerdos (`Map`, listeners sin quitar, cierres globales) y nunca tiras nada.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Heap["heapUsed sube en sierra sin bajar tras GC"] --> Leak["Fuga: Map sin límite o listener huérfano"]
+```
+
+1. **Poner siempre tamaño máximo y TTL a cualquier caché en memoria:** O mejor aún: usar Redis para estado compartido.
+2. **Vigilar `process.memoryUsage().heapUsed` en métricas:** Una línea creciente que nunca vuelve a su base tras GC delata fuga.
+3. **Comparar dos Heap Snapshots en DevTools:** Muestra exactamente qué tipo de objeto crece sin liberarse.
 
 #### Glosario del tema
-
-- **Event Loop Delay**: tiempo extra de espera que sufren callbacks listos porque el único hilo de ejecución JS está bloqueado por trabajo síncrono pesado o pausas largas de GC.
-- **Flamegraph**: visualización jerárquica donde el ancho de cada bloque representa cuánto tiempo total de CPU consumió cada función y su cadena de llamadas.
-
-#### Ejercicio verificable
-
-En un endpoint HTTP Node.js que responde normalmente en 5 ms, ¿qué le ocurre a otros 50 clientes concurrentes si una sola petición ejecuta un bucle síncrono de cálculo que tarda 800 ms?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Todos los 50 clientes quedan congelados al menos ~800 ms adicionales aunque sus peticiones fueran triviales (`GET /health`), porque el Event Loop de JavaScript es cooperativo y no interrumpe una función síncrona hasta que retorna.
+- **OOMKilled:** Terminación forzosa del contenedor por el kernel al superar su límite de RAM.
 
 </details>
 
----
-
-### Tema 3: Diagnóstico de Memory Leaks y gestión del Heap · Avanzado · 120 min
-
-> **Problema real:** Un microservicio Node funciona estable al arrancar con 90 MB RSS, pero su consumo crece en diente de sierra ascendente durante 18 horas hasta estrellarse repetidamente con `FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory`.
-
-> **Modelo mental:** Un **Memory Leak** ocurre cuando objetos temporales quedan anclados accidentalmente en referencias vivas de larga duración (cachés `Map` sin tope, arrays globales de auditoría, `EventEmitter` / listeners añadidos en cada request sin `.off()`, timers sin `clearInterval`) impidiendo que el recolector de basura V8 los libere.
-
 <details>
-<summary>Capa 1: Versión esencial — Patrón típico de retención frente a LRU acotado</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m25` · Archivo/entorno `leak-vs-bounded.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m25` · Ejecución: `node leak-vs-bounded.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-catalogo/cache-acotada.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-catalogo/package.json` · Comando para probarlo: `node --check node-catalogo/cache-acotada.mjs`.
+
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `node-catalogo/cache-acotada.mjs`:
 
 ```js
-// leak-vs-bounded.mjs
-const unboundedMap = new Map();
-for (let i = 0; i < 1000; i++) {
-  unboundedMap.set(i, { payload: 'x'.repeat(100) });
+export class CacheLruSimple {
+  constructor(maxEntradas = 500, ttlMs = 30_000) {
+    this.maxEntradas = maxEntradas;
+    this.ttlMs = ttlMs;
+    this.datos = new Map();
+  }
+  obtener(clave) {
+    const item = this.datos.get(clave);
+    if (!item || Date.now() > item.expira) { this.datos.delete(clave); return null; }
+    return item.valor;
+  }
+  guardar(clave, valor) {
+    if (this.datos.size >= this.maxEntradas) this.datos.delete(this.datos.keys().next().value);
+    this.datos.set(clave, { valor, expira: Date.now() + this.ttlMs });
+  }
 }
-console.log('unbounded size:', unboundedMap.size);
-
-// Alternativa acotada simple por inserción LRU básica:
-const bounded = new Map();
-const MAX_ITEMS = 100;
-function putBounded(k, v) {
-  if (bounded.size >= MAX_ITEMS) bounded.delete(bounded.keys().next().value);
-  bounded.set(k, v);
-}
-for (let i = 0; i < 1000; i++) putBounded(i, i);
-console.log('bounded size:', bounded.size);
 ```
 
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+node --check node-catalogo/cache-acotada.mjs
+```
+
+Al tener techo (`maxEntradas`) y expiración (`ttlMs`), la memoria consumida queda estrictamente acotada para siempre.
+
+> **Salida esperada:**
+> ```text
+> Sintaxis válida en cache-acotada.mjs
+> ```
+
+> **Trampa común:** Guardar sesiones de usuario o tokens en un `Map` infinito en memoria sin límite ni limpieza.
+
+> **Si algo falla:**
+> - **Advertencia `MaxListenersExceededWarning`:** Indica que estás registrando listeners `.on(...)` repetidamente sin eliminarlos.
+
+> **Dudas frecuentes:**
+> - *¿Caché local o Redis?* Redis es la regla en múltiples réplicas; una caché local mínima de 5 segundos solo se añade encima para datos calientes de lectura extrema.
+
+#### Ejercicio verificable 2
+¿Qué señal en las métricas de memoria indica una fuga de memoria (*memory leak*) en un servicio Node?
+
+**Respuesta esperada:** Que heapUsed crece continuamente con el tiempo sin regresar a su línea base después de las recolecciones de basura (GC)
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Heap Snapshots comparativos</summary>
+### Tema 3: Escalado horizontal stateless, backpressure y load leveling · Avanzado · 45 min
 
-Para encontrar la raíz exacta de un leak real: captura dos o tres **Heap Snapshots** espaciados bajo carga sintética (`kill -USR2` / `--heapsnapshot-signal` / Chrome DevTools Inspector -> Comparison view) y ordena por **Delta positivo (# New / Retained Size)**. La pestaña de **Retainers** muestra exactamente qué variable global o closure sujeta los objetos en memoria.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al terminar este tema sabrás:
+- externalizar sesiones, caché y colas fuera del proceso: Cada réplica es intercambiable
+- nivelar picos de escritura con colas (*load leveling*): Absorbe campañas tipo Black Friday sin ahogar PostgreSQL
+- aplicar backpressure en streams (`pipeline`): Nunca leas archivos gigantes en RAM de una sola vez
 
-> **Trampa común:** Registrar listeners (`emitter.on('data', ...)`) dentro de handlers de peticiones HTTP sin eliminarlos al cerrar la conexión (provocando además el aviso clásico `MaxListenersExceededWarning`).
+> **Antes de empezar:** Para escalar de 1 a 20 réplicas detrás de un balanceador, tu servicio no puede guardar sesiones ni archivos subidos en su disco local.
+
+> **Problema real:** Un usuario inicia sesión en la réplica 1 y al siguiente clic el balanceador lo envía a la réplica 2 donde aparece desconectado.
+
+> **Modelo mental:** Un servicio **stateless** deja toda memoria duradera fuera (PostgreSQL, Redis, S3), así cualquier réplica nueva puede reemplazar a otra al instante.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  LB["Balanceador"] --> R1["node-pedidos #1"]
+  LB --> R2["node-pedidos #2"]
+  R1 --> Redis["Redis + PostgreSQL + Cola"]
+  R2 --> Redis
+```
+
+1. **Externalizar sesiones, caché y colas fuera del proceso:** Cada réplica es intercambiable.
+2. **Nivelar picos de escritura con colas (*load leveling*):** Absorbe campañas tipo Black Friday sin ahogar PostgreSQL.
+3. **Aplicar backpressure en streams (`pipeline`):** Nunca leas archivos gigantes en RAM de una sola vez.
 
 #### Glosario del tema
-
-- **Retainer Path**: cadena exacta de referencias desde la raíz de GC (`global`, módulos activos, stack activo) que mantiene vivo un objeto en el Heap impidiendo liberarlo.
-- **Heap Snapshot**: fotografía completa de todos los objetos alojados en memoria V8 y sus referencias para comparar crecimiento entre dos instantes `t1` y `t2`.
-
-#### Ejercicio verificable
-
-¿Por qué un solo Heap Snapshot casi nunca basta para probar un Memory Leak, y por qué siempre debes comparar al menos dos o tres bajo carga?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Un único snapshot solo muestra memoria en uso legítimo en ese instante (cachés calientes, objetos pendientes de próximo GC menor). Comparando snapshots tras ejecuciones repetidas del mismo endpoint ves qué tipo de objetos aumenta monotónicamente sin liberarse jamás después de forzar GC.
+- **Stateless:** Diseño donde las instancias no guardan estado de sesión ni datos persistentes localmente, permitiendo escalado horizontal libre.
 
 </details>
 
----
-
-### Tema 4: Escalado horizontal, Load Leveling y Backpressure · Avanzado · 120 min
-
-> **Problema real:** Un evento promocional envía 5.000 webhooks por segundo a tu API Node; aunque agregues 20 réplicas HTTP, todas atacan a la vez la misma base PostgreSQL provocando una caída total en segundos.
-
-> **Modelo mental:** Escalar horizontalmente exige que los nodos HTTP sean **stateless** (estado de sesión/rate-limit en Redis/BD) y que las cargas pesadas pasen por un embudo amortiguador (**Load Leveling mediante colas BullMQ/SQS/Kafka** + control de **Backpressure** en streams): aceptas el evento rápido (`202 Accepted`), lo encolas de forma durable y tus workers drenan al ritmo constante que PostgreSQL soporta sano.
-
 <details>
-<summary>Capa 1: Versión esencial — Cola amortiguadora de picos (Load Leveling)</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m25` · Archivo/entorno `load-leveling.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m25` · Ejecución: `node load-leveling.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-pedidos/estado-instancia.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/estado-instancia.mjs`.
+
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `node-pedidos/estado-instancia.mjs`:
 
 ```js
-// load-leveling.mjs
-const bufferQueue = [];
+import os from 'node:os';
 
-function acceptWebhook(job) {
-  bufferQueue.push(job);
-  return { status: 202, queued: bufferQueue.length };
+export function infoInstancia() {
+  return {
+    servicio: 'node-pedidos',
+    host: os.hostname(),
+    uptimeSegundos: Math.floor(process.uptime()),
+  };
 }
-
-function drainBatch(workerCapacity) {
-  return bufferQueue.splice(0, workerCapacity);
-}
-
-acceptWebhook('evt-1');
-acceptWebhook('evt-2');
-acceptWebhook('evt-3');
-console.log('processed-batch:', drainBatch(2));
-console.log('remaining:', bufferQueue.length);
 ```
 
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+node --check node-pedidos/estado-instancia.mjs
+```
+
+Exponer el `hostname` en diagnósticos internos ayuda a verificar que el balanceador reparte tráfico entre tus réplicas.
+
+> **Salida esperada:**
+> ```text
+> Sintaxis válida en estado-instancia.mjs
+> ```
+
+> **Trampa común:** Guardar PDFs o imágenes de usuarios dentro de `./uploads` en el contenedor: desaparecen en el siguiente despliegue.
+
+> **Si algo falla:**
+> - **¿`cluster` de Node o réplicas en Kubernetes?** En contenedores es preferible 1 proceso Node por contenedor y escalar réplicas con Kubernetes HPA.
+
+> **Dudas frecuentes:**
+> - *¿Qué hace `stream.pipeline`?* Conecta streams aplicando backpressure y cerrando recursos automáticamente si hay error.
+
+#### Ejercicio verificable 3
+¿Qué requisito debe cumplir un microservicio Node para poder escalar horizontalmente de 2 a 10 réplicas sin romper sesiones?
+
+**Respuesta esperada:** Debe ser stateless, guardando sesiones, caché y archivos en almacenes externos compartidos como Redis, PostgreSQL o S3
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — `stream.pipeline` contra fugas de memoria y Clustering</summary>
-
-1. **Backpressure en Streams**: nunca leas ni reenvíes archivos/respuestas grandes cargándolos enteros con `Buffer` ni ignorando `.write() === false`. Usa siempre **`stream/promises.pipeline(source, transform, dest)`**, que pausa automáticamente la lectura rápida cuando la escritura lenta se satura.
-2. **En contenedores Kubernetes**: prefiere correr **1 proceso Node por pod pequeño (1 vCPU)** y dejar el escalado a Kubernetes HPA antes que meter procesos maestros pesados `node:cluster` dentro de contenedores grandes, simplificando monitoreo, memoria y recuperación ante fallos.
-
-</details>
-
-> **Trampa común:** Escalar réplicas horizontales de una app Node que guarda sesiones de usuario, contadores de rate limit o colas `Bull` locales en RAM, rompiendo el servicio aleatoriamente según qué pod atienda la petición.
-
-#### Glosario del tema
-
-- **Load Leveling (Queue-based)**: desacoplar picos instantáneos de entrada mediante una cola duradera para que trabajadores secundarios consuman a una tasa constante digerible por la BD.
-- **`stream.pipeline`**: utilidad estándar de Node.js que conecta streams gestionando automáticamente *backpressure*, cierre ante errores y limpieza de file descriptors.
-
-#### Ejercicio verificable
-
-¿Por qué ante un pico de 3.000 notificaciones/segundo hacia envío de emails o procesamiento pesado es mejor responder `202 Accepted` con cola que aumentar `maxReplicas` de PostgreSQL?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque las conexiones concurrentes y escrituras masivas en PostgreSQL escalan mal por contención de bloqueos y IOPS; aplanar la curva con una cola durable protege la base de datos y te permite procesar el pico completo en segundos sin tirar el sistema transaccional principal.
-
-</details>
-
----
-
-## Cierre del módulo
-
-Rendimiento y escalabilidad en Node.js significan medir antes de optimizar: cachés acotados con TTL e invalidación en Redis, vigilancia constante del Event Loop (`perf_hooks` + offloading a Workers cuando toca CPU), prevención de memory leaks comparando snapshots, streams seguros con `pipeline()` y load leveling frente a picos repentinos.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Performance basada en evidencia* en `~/labs/microservicios/m25`. En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) tomarás exactamente esta base para construir **Ruta Spring · Gobernanza, FinOps y organización**.
+> **Hacia dónde vamos:** Ya tienes listo *Monitor de Event Loop delay en perf_hooks y estrategia Cache-Aside segura para node-catalogo* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 27: Node · Gobernanza Node](/curso/microservicios/27) continuaremos sobre estos mismos archivos para avanzar a **Ruta Node · Gobernanza, DDD, Strangler Fig y operación sostenible**.

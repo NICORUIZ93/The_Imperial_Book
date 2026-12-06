@@ -1,16 +1,5 @@
 # Módulo 2: Estado y flujo de datos
 
-**Entorno comprobado para esta edición (2026-11-25):** dos máquinas. En Linux, Swift 6.4.3 compiló y ejecutó el
-núcleo de la app (el modelo `RutaDelDia`, las reglas de la entrega y las unidades de peso) con sus pruebas, y un
-programa que muestra el mecanismo de `@Observable` sin SwiftUI: el módulo Observation sí viene en el Swift de Linux,
-así que `withObservationTracking` y la expansión de la macro se ejecutaron ahí de verdad. En una Mac con macOS 27.2,
-Xcode 27.2 (27B52) y Swift 6.4.2 se compiló la app `FlujoDatos`, se ejecutaron sus pruebas en el simulador del iPhone
-17 con iOS 27.2 y se **contó** cuántas veces SwiftUI evaluó el `body` de cada vista en cada experimento; también se
-capturó la consola de la app con `Self._printChanges()` y el cierre de la app cuando falta un valor en el entorno. Los
-errores de compilación se provocaron a propósito (los de Swift puro en Linux, los de SwiftUI con el SDK del
-simulador). Límite honesto: las pruebas ejecutan las acciones que la vista registra (lo mismo que hace su botón) en
-lugar de tocar la pantalla; las capturas de la app completa sí son de la app real.
-
 En el Módulo 1 las vistas solo dibujaban datos. Ahora cambian: un contador de paquetes, un formulario de entrega, una
 ruta que comparten varias pantallas. Este módulo enseña dónde vive cada dato, quién puede cambiarlo y, sobre todo,
 **qué vistas se vuelven a evaluar cuando cambia**, medido con contadores y no supuesto.
@@ -25,29 +14,9 @@ ruta que comparten varias pantallas. Este módulo enseña dónde vive cada dato,
 **Esquema del módulo:** Tema 1 (`@State`) → Tema 2 (`@Binding`) → Tema 3 (`@Observable` y `@Bindable`) → Tema 4
 (`@Environment` y cuándo se redibuja una vista) → Proyecto 39.
 
-**Qué necesitas saber antes:** el Módulo 1 completo (vistas, composición y el medidor del Tema 2); del Módulo 0,
-**`struct` frente a `class`** (Tema 2) y **closures** (Tema 4). Aparece `@MainActor`, que se estudia a fondo en el
-Módulo 4, Tema 4; aquí basta saber que marca el código que corre en el hilo principal, donde vive la interfaz.
-
-**Qué no se repite:** maquetación y modificadores (Módulo 1); la navegación, que también es estado, es el Módulo 3, y
-la arquitectura de modelos de vista (MVVM) es el Módulo 8.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios2 && cd ~/labs/ios/ios2
-$ mkdir nucleo && cd nucleo && swift package init --type library --name Nucleo
-```
-
-Igual que en el Módulo 1: `nucleo/` (sin SwiftUI, con un ejecutable `Rastreo`), `app/` con el proyecto de Xcode
-`FlujoDatos` (código en `App/`, pruebas en `Pruebas/`, iOS 18 como mínimo) y `errores/`. Copia
-`nucleo/Sources/Nucleo` a `app/App/Nucleo` y `Captura.swift` a `app/Pruebas/`.
-
-
-> **De dónde venimos:** En el [Módulo 1: SwiftUI](/curso/ios/1) cerraste *Pantalla SwiftUI compuesta a partir de al menos 3 vistas reutilizables propias*. Ahora abres `~/labs/ios/m2` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Estado y data flow**.
+> **De dónde venimos:** En el [Módulo 1: SwiftUI](/curso/ios/1) cerraste *Práctica verificable de SwiftUI*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-2`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Estado y data flow**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: @State: el estado que pertenece a una vista · Básico · 45 min
 
@@ -539,8 +508,14 @@ después la ruta avanzara a 4, se quedaría en 3.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m2` · Archivo/entorno `errores/t1-sin-state.swift` · Estado previo: arrancas limpio en `~/labs/ios/m2` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-2 && cd ~/labs/ios/aurora-ios/mod-2
+$ mkdir nucleo && cd nucleo && swift package init --type library --name Nucleo
+```
 
 #### Paso 1 · Provoca el error en Swift puro
 En `linux/`, compila `vista-inmutable.swift` con `swiftc -typecheck`. Agrega `mutating` y vuelve a compilar.
@@ -940,8 +915,7 @@ campo `paquetes`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m2` · Archivo/entorno `Entrega.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m2` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe la entrega
 Crea `Entrega.swift` y sus pruebas en el núcleo; ejecuta `swift test`.
@@ -1725,8 +1699,7 @@ almacenada aparte.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m2` · Archivo/entorno `linux/macro.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m2` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El modelo y el rastreo
 Crea `RutaDelDia.swift` y `Rastreo/main.swift`; ejecuta `swift build` y `.build/debug/Rastreo`.
@@ -2333,8 +2306,7 @@ más cerca que `PantallaEntorno`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m2` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m2` · Ejecución: `PASOS="${PASOS:-pruebas}"`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La unidad en el núcleo
 Crea `UnidadPeso.swift` y su prueba; ejecuta `swift test`.
@@ -2384,7 +2356,6 @@ cierres por «No Observable object of type…» son frecuentes en producción cu
 nuevo (una notificación, un enlace); por eso cada punto de entrada de la app pone su entorno y se prueba por separado.
 
 </details>
-
 
 ### Proyecto 39: el tablero de carga con el estado bien repartido
 
@@ -2499,4 +2470,4 @@ qué.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Formulario con estado compartido entre vistas padre/hijo usando @Binding* en `~/labs/ios/m2`. En el [Módulo 3: Navegación](/curso/ios/3) tomarás exactamente esta base para construir **Navegación**.
+> **Hacia dónde vamos:** En el [Módulo 3: Navegación](/curso/ios/3) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Navegación**.

@@ -1,6 +1,6 @@
 # Módulo 26: Ruta Spring · Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps
 
-> **De dónde venimos:** En el [Módulo 23: Spring · K8s y entrega](/curso/microservicios/23) dejaste funcionando *Manifiestos Kubernetes completos para pedidos-service con probes Actuator, PDB y estrategia Canary*. Ahora abres `~/labs/microservicios/aurora-ms/m26` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**.
+> **De dónde venimos:** En el [Módulo 23: Spring · K8s y entrega](/curso/microservicios/23) dejaste listo en `~/labs/microservicios/aurora-ms`: *Manifiestos Kubernetes completos para pedidos-service con probes Actuator, PDB y estrategia Canary*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir un ADR breve (Contexto, Decisión, Consecuencias) junto al código fuente;
-- comunicar la arquitectura en niveles C4 (Contexto -> Contenedores -> Componentes) usando Mermaid;
-- tratar los ADRs pasados como inmutables (una nueva decisión añade `ADR-002` que sustituye a `ADR-001`);
+Al terminar este tema sabrás:
+- escribir un ADR breve (Contexto, Decisión, Consecuencias) junto al código fuente
+- comunicar la arquitectura en niveles C4 (Contexto -> Contenedores -> Componentes) usando Mermaid
+- tratar los ADRs pasados como inmutables (una nueva decisión añade `ADR-002` que sustituye a `ADR-001`)
 
-> **Antes de seguir:** Seis meses después de lanzar `aurora-ms`, un nuevo ingeniero pregunta «¿por qué usamos Outbox con PostgreSQL en vez de RabbitMQ directo?» y nadie recuerda los motivos reales.
+> **Antes de empezar:** Seis meses después de lanzar `aurora-ms`, un nuevo ingeniero pregunta «¿por qué usamos Outbox con PostgreSQL en vez de RabbitMQ directo?» y nadie recuerda los motivos reales.
 
 > **Problema real:** Las decisiones arquitectónicas viven en chats perdidos o wikis obsoletas; cada año el equipo vuelve a cometer errores ya descartados anteriormente.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m26` · Archivo `docs/adr/0001-database-per-service.md` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m26` con tu entorno verificado · Ejecución: `cat docs/adr/0001-database-per-service.md`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `docs/adr/0001-database-per-service.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat docs/adr/0001-database-per-service.md`.
 
-Crea el ADR `docs/adr/0001-database-per-service.md` dentro de `~/labs/microservicios/aurora-ms/m26`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p docs/adr
+```
+
+**Paso 2 — Escribe `docs/adr/0001-database-per-service.md`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```markdown
 # ADR-0001: Base de datos exclusiva por microservicio
@@ -57,7 +63,7 @@ Crea el ADR `docs/adr/0001-database-per-service.md` dentro de `~/labs/microservi
 - **Consecuencias:** Se eliminan bloqueos de despliegue y acoplamiento SQL; a cambio, las consultas entre dominios requieren contratos HTTP, snapshots o consistencia eventual con Outbox.
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m26`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat docs/adr/0001-database-per-service.md
@@ -91,12 +97,12 @@ En menos de 10 líneas cualquier ingeniero nuevo entiende la regla, el motivo y 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- convertir reglas arquitectónicas («los controladores no acceden a repositorios», «cero inyección por campo `@Autowired`») en pruebas JUnit automáticas;
-- ejecutar reglas **ArchUnit** dentro de `./gradlew check` para impedir degradación progresiva;
-- combinar ArchUnit con Spring Modulith en cada microservicio;
+Al terminar este tema sabrás:
+- convertir reglas arquitectónicas («los controladores no acceden a repositorios», «cero inyección por campo `@Autowired`») en pruebas JUnit automáticas
+- ejecutar reglas **ArchUnit** dentro de `./gradlew check` para impedir degradación progresiva
+- combinar ArchUnit con Spring Modulith en cada microservicio
 
-> **Antes de seguir:** Una regla escrita en un documento que nadie verifica se rompe a las dos semanas bajo la presión de una entrega.
+> **Antes de empezar:** Una regla escrita en un documento que nadie verifica se rompe a las dos semanas bajo la presión de una entrega.
 
 > **Problema real:** Un desarrollador inyecta `PedidoRepository` directo en `PedidoController` saltándose las validaciones y transacciones del `@Service`, y pasa desapercibido en revisión.
 
@@ -126,9 +132,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m26` · Archivo `pedidos-service/src/test/java/com/aurora/pedidos/ArquitecturaArchUnitTest.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m26` · Ejecución: `./gradlew test --tests com.aurora.pedidos.ArquitecturaArchUnitTest`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/test/java/com/aurora/pedidos/ArquitecturaArchUnitTest.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.pedidos.ArquitecturaArchUnitTest`.
 
-Crea `ArquitecturaArchUnitTest.java` haciendo cumplir automáticamente la ausencia de field injection y ciclos:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/test/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/test/java/com/aurora/pedidos/ArquitecturaArchUnitTest.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -148,7 +160,7 @@ class ArquitecturaArchUnitTest {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m26`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew test --tests com.aurora.pedidos.ArquitecturaArchUnitTest
@@ -182,12 +194,12 @@ Si alguien deja un `System.out.println` olvidado o un `@Autowired` en campo priv
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- medir y reducir el desperdicio de cómputo (*over-provisioning*) ajustando `requests`/`limits` reales;
-- evitar el «impuesto de observabilidad» (*Observability Tax*) causado por logs `DEBUG`, alta cardinalidad y 100 % tracing sin muestreo;
-- etiquetar cada microservicio (`team`, `service`, `env`) para atribuir costes por dominio;
+Al terminar este tema sabrás:
+- medir y reducir el desperdicio de cómputo (*over-provisioning*) ajustando `requests`/`limits` reales
+- evitar el «impuesto de observabilidad» (*Observability Tax*) causado por logs `DEBUG`, alta cardinalidad y 100 % tracing sin muestreo
+- etiquetar cada microservicio (`team`, `service`, `env`) para atribuir costes por dominio
 
-> **Antes de seguir:** Dividir un monolito de 1 GB de RAM en 10 microservicios mal dimensionados de 1 GB cada uno multiplica por 10 la factura mensual si no aplicas disciplina FinOps.
+> **Antes de empezar:** Dividir un monolito de 1 GB de RAM en 10 microservicios mal dimensionados de 1 GB cada uno multiplica por 10 la factura mensual si no aplicas disciplina FinOps.
 
 > **Problema real:** La factura mensual de Datadog/CloudWatch supera a la factura de los propios servidores porque todos los microservicios emiten logs verbosos y etiquetas de alta cardinalidad.
 
@@ -217,9 +229,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m26` · Archivo `docs/finops-checklist.md` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m26` · Ejecución: `cat docs/finops-checklist.md`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `docs/finops-checklist.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat docs/finops-checklist.md`.
 
-Plantilla de auditoría FinOps trimestral para cada microservicio de `aurora-ms`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p docs
+```
+
+**Paso 2 — Escribe `docs/finops-checklist.md`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```markdown
 # Checklist FinOps - aurora-ms
@@ -229,7 +247,7 @@ Plantilla de auditoría FinOps trimestral para cada microservicio de `aurora-ms`
 4. Retención acotada en logs (14–30 días) y purga de outbox_events publicados.
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m26`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat docs/finops-checklist.md
@@ -257,4 +275,4 @@ Revisar estos 4 puntos cada trimestre suele reducir entre un 30 % y 60 % la fact
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *ADR versionado en Git, Fitness Function ArchUnit en CI y análisis FinOps de observabilidad y cómputo* en `~/labs/microservicios/aurora-ms/m26`. En el [Módulo 28: Spring · Migración y anti-patrones](/curso/microservicios/28) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Anti-patrones y migración segura con Strangler Fig**.
+> **Hacia dónde vamos:** Ya tienes listo *ADR versionado en Git, Fitness Function ArchUnit en CI y análisis FinOps de observabilidad y cómputo* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 28: Spring · Migración y anti-patrones](/curso/microservicios/28) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Anti-patrones y migración segura con Strangler Fig**.

@@ -2,11 +2,9 @@
 
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria. El modelo reactivo de recomposición se verifica con `runComposeUiTest`, la API de pruebas real de Compose Multiplatform que ejecuta composición y recomposición de verdad sobre JVM/Skiko sin necesitar un emulador, para que la afirmación "solo el estado observable dispara recomposición" sea comprobable, no solo descrita.
 
-
-> **De dónde venimos:** En el [Módulo 3: SQLDelight](/curso/kotlin-multiplatform/3) cerraste *Capa de persistencia compartida con al menos una migración de esquema*. Ahora abres `~/labs/kotlin-multiplatform/m4` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Compose Multiplatform — UI compartida**.
+> **De dónde venimos:** En el [Módulo 3: SQLDelight](/curso/kotlin-multiplatform/3) cerraste *Práctica verificable de SQLDelight*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Compose Multiplatform — UI compartida**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Compose Multiplatform vs Jetpack Compose · Avanzado · 20 min
 
@@ -47,7 +45,7 @@ Compose Multiplatform es Jetpack Compose extendido: la misma anotación `@Compos
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/PantallaTareas.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── commonMain: @Composable fun PantallaTareas(...) ──┐
@@ -58,8 +56,8 @@ Compose Multiplatform es Jetpack Compose extendido: la misma anotación `@Compos
 ```
 
 ```bash
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ```
 
 ```kotlin
@@ -184,12 +182,11 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/PantallaContador.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ```
 
 ```kotlin
@@ -358,7 +355,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/AppTheme.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── AppTheme (commonMain): un único esquema de colores ──┐
@@ -369,8 +366,8 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ```
 
 ```kotlin
@@ -499,7 +496,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/MapaDecisionUI.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Android: Compose Multiplatform sobre el motor nativo, estable ────────┐
@@ -509,8 +506,8 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ```
 
 ```kotlin
@@ -642,8 +639,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `strings.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `./gradlew :composeApp:generateComposeResClass`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```xml
 <resources>
@@ -768,8 +764,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `./gradlew :composeApp:jvmTest`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.ui
@@ -899,8 +894,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `TarjetaEnvio.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `./gradlew :composeApp:hotRunDesktop --auto`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 plugins {
@@ -1016,8 +1010,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `AndroidManifest.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `./gradlew :composeApp:installDebug`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.navegacion
@@ -1097,4 +1090,4 @@ Muestra `Enlace no válido`, porque `"abc"` no cumple el patrón `ENV-\d+` exigi
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla compartida en Compose Multiplatform renderizada en Android e iOS* en `~/labs/kotlin-multiplatform/m4`. En el [Módulo 5: Interop con iOS](/curso/kotlin-multiplatform/5) tomarás exactamente esta base para construir **Interoperabilidad con iOS**.
+> **Hacia dónde vamos:** En el [Módulo 5: Interop con iOS](/curso/kotlin-multiplatform/5) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Interoperabilidad con iOS**.

@@ -9,34 +9,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Por qué los logs en texto libre fallan y cómo diseñar eventos JSON",
+     "title": "Monitoreo clásico vs Observabilidad: los 3 pilares",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-por-que-los-logs-en-texto-libre-fallan-y-como-disenar-eventos-json"
+      "fragment": "tema-1-monitoreo-clasico-vs-observabilidad-los-3-pilares"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Niveles de log, salida a `stdout` y rotación sin llenar el disco",
+     "title": "Niveles de log útiles y wide events (canonical log lines)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-niveles-de-log-salida-a-stdout-y-rotacion-sin-llenar-el-disco"
+      "fragment": "tema-2-niveles-de-log-utiles-y-wide-events-canonical-log-lines"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Correlation ID y `request_id` para seguir una petición completa",
+     "title": "Privacidad en logs: redacción automática de PII y tokens",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-correlation-id-y-request-id-para-seguir-una-peticion-completa"
+      "fragment": "tema-3-privacidad-en-logs-redaccion-automatica-de-pii-y-tokens"
      },
      "sources": [],
      "courseSources": []
@@ -50,34 +50,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Arquitectura de Loki: indexar etiquetas y no el cuerpo completo",
+     "title": "Counters, Gauges e Histograms: los 3 tipos fundamentales de métricas",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-arquitectura-de-loki-indexar-etiquetas-y-no-el-cuerpo-completo"
+      "fragment": "tema-1-counters-gauges-e-histograms-los-3-tipos-fundamentales-de-metricas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pila local Compose con app JSON, Promtail y Grafana Loki",
+     "title": "Señales RED (para APIs), USE (para recursos) y las 4 Golden Signals",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-pila-local-compose-con-app-json-promtail-y-grafana-loki"
+      "fragment": "tema-2-senales-red-para-apis-use-para-recursos-y-las-4-golden-signals"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Consultas LogQL para filtrar errores y calcular tasas desde logs",
+     "title": "La regla de oro de cardinalidad en etiquetas (labels)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-consultas-logql-para-filtrar-errores-y-calcular-tasas-desde-logs"
+      "fragment": "tema-3-la-regla-de-oro-de-cardinalidad-en-etiquetas-labels"
      },
      "sources": [],
      "courseSources": []
@@ -91,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Modelo pull de Prometheus: scraping, targets y formato OpenMetrics",
+     "title": "Arquitectura pull de Prometheus y configuración prometheus.yml",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-modelo-pull-de-prometheus-scraping-targets-y-formato-openmetrics"
+      "fragment": "tema-1-arquitectura-pull-de-prometheus-y-configuracion-prometheus-yml"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tipos de métricas: `Counter`, `Gauge`, `Histogram` y `Summary`",
+     "title": "Dominar PromQL: rate(), sum by(), ratios de error y clamp_min",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-tipos-de-metricas-counter-gauge-histogram-y-summary"
+      "fragment": "tema-2-dominar-promql-rate-sum-by-ratios-de-error-y-clamp-min"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Instrumentación de una API HTTP y control de cardinalidad en labels",
+     "title": "Recording Rules y almacenamiento a largo plazo (Thanos / Mimir / VictoriaMetrics)",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-instrumentacion-de-una-api-http-y-control-de-cardinalidad-en-labels"
+      "fragment": "tema-3-recording-rules-y-almacenamiento-a-largo-plazo-thanos-mimir-victoriametrics"
      },
      "sources": [],
      "courseSources": []
@@ -132,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Consultas PromQL esenciales: `rate`, `irate`, `increase` y agregaciones",
+     "title": "Diseño de dashboards orientados a decisiones (Jerarquía de 3 filas)",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-consultas-promql-esenciales-rate-irate-increase-y-agregaciones"
+      "fragment": "tema-1-diseno-de-dashboards-orientados-a-decisiones-jerarquia-de-3-filas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Percentiles reales con `histogram_quantile` y `sum by (le)`",
+     "title": "Grafana Loki y LogQL: consultar logs JSON a bajo coste",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-percentiles-reales-con-histogram-quantile-y-sum-by-le"
+      "fragment": "tema-2-grafana-loki-y-logql-consultar-logs-json-a-bajo-coste"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Métodos RED y USE para diseñar tableros accionables en Grafana",
+     "title": "Correlación total en 1 clic: Métrica (Exemplar) -> Traza (Tempo) -> Logs (Loki)",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-metodos-red-y-use-para-disenar-tableros-accionables-en-grafana"
+      "fragment": "tema-3-correlacion-total-en-1-clic-metrica-exemplar-traza-tempo-logs-loki"
      },
      "sources": [],
      "courseSources": []
@@ -173,34 +173,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Anatomía de trazas y spans con propagación W3C Trace Context",
+     "title": "Anatomía de una traza: Trace, Root Span, Child Spans y atributos",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-anatomia-de-trazas-y-spans-con-propagacion-w3c-trace-context"
+      "fragment": "tema-1-anatomia-de-una-traza-trace-root-span-child-spans-y-atributos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Instrumentación automática y manual con SDK de OpenTelemetry",
+     "title": "Propagación de contexto en asíncrono (AsyncLocalStorage) y colas de mensajes",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-instrumentacion-automatica-y-manual-con-sdk-de-opentelemetry"
+      "fragment": "tema-2-propagacion-de-contexto-en-asincrono-asynclocalstorage-y-colas-de-mensajes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`OpenTelemetry Collector` y almacenamiento de trazas en `Grafana Tempo`",
+     "title": "Atributos semánticos de OpenTelemetry y detección de N+1 en trazas",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-opentelemetry-collector-y-almacenamiento-de-trazas-en-grafana-tempo"
+      "fragment": "tema-3-atributos-semanticos-de-opentelemetry-y-deteccion-de-n-1-en-trazas"
      },
      "sources": [],
      "courseSources": []
@@ -214,34 +214,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "`Head Sampling` frente a `Tail Sampling` en el Collector",
+     "title": "Auto-instrumentación vs instrumentación manual con OpenTelemetry SDK",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-head-sampling-frente-a-tail-sampling-en-el-collector"
+      "fragment": "tema-1-auto-instrumentacion-vs-instrumentacion-manual-con-opentelemetry-sdk"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`Exemplars`: saltar de un pico de latencia en Prometheus a su traza",
+     "title": "Arquitectura del OpenTelemetry Collector (Receivers -> Processors -> Exporters)",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-exemplars-saltar-de-un-pico-de-latencia-en-prometheus-a-su-traza"
+      "fragment": "tema-2-arquitectura-del-opentelemetry-collector-receivers-processors-exporters"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Correlación completa Métricas, Logs y Trazas con `trace_id`",
+     "title": "Tail Sampling y filtrado en el Collector para controlar costes",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-correlacion-completa-metricas-logs-y-trazas-con-trace-id"
+      "fragment": "tema-3-tail-sampling-y-filtrado-en-el-collector-para-controlar-costes"
      },
      "sources": [],
      "courseSources": []
@@ -255,34 +255,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Perfiles continuos (CPU/memoria) y Flamegraphs con Pyroscope",
+     "title": "Definir SLIs centrados en el usuario y SLOs realistas (nunca 100 %)",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-perfiles-continuos-cpu-memoria-y-flamegraphs-con-pyroscope"
+      "fragment": "tema-1-definir-slis-centrados-en-el-usuario-y-slos-realistas-nunca-100"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Chaos Engineering controlado: hipótesis, estado estable y blast radius",
+     "title": "Alertas por síntomas (Burn Rate) frente a alertas por causas (CPU)",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-chaos-engineering-controlado-hipotesis-estado-estable-y-blast-radius"
+      "fragment": "tema-2-alertas-por-sintomas-burn-rate-frente-a-alertas-por-causas-cpu"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Game Days y redacción de Postmortems blameless con acciones reales",
+     "title": "Alertmanager: agrupación, inhibición y silencios programados",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-game-days-y-redaccion-de-postmortems-blameless-con-acciones-reales"
+      "fragment": "tema-3-alertmanager-agrupacion-inhibicion-y-silencios-programados"
      },
      "sources": [],
      "courseSources": []
@@ -296,34 +296,116 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Definición matemática de `SLI`, `SLO` y presupuesto de error (`Error Budget`)",
+     "title": "Observar bases de datos SQL: consultas lentas, conexiones y bloqueos",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-definicion-matematica-de-sli-slo-y-presupuesto-de-error-error-budget"
+      "fragment": "tema-1-observar-bases-de-datos-sql-consultas-lentas-conexiones-y-bloqueos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Alertas Multi-Window Multi-Burn-Rate en `Alertmanager` sin fatiga",
+     "title": "Observar colas y mensajería: Consumer Lag y crecimiento de DLQ",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-alertas-multi-window-multi-burn-rate-en-alertmanager-sin-fatiga"
+      "fragment": "tema-2-observar-colas-y-mensajeria-consumer-lag-y-crecimiento-de-dlq"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Runbooks accionables y diagnóstico integrado por trazas, métricas y perfiles",
+     "title": "Monitoreo Sintético y Real User Monitoring (RUM / Core Web Vitals)",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-runbooks-accionables-y-diagnostico-integrado-por-trazas-metricas-y-perfiles"
+      "fragment": "tema-3-monitoreo-sintetico-y-real-user-monitoring-rum-core-web-vitals"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Continuous Profiling y lectura de Flamegraphs en producción",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-continuous-profiling-y-lectura-de-flamegraphs-en-produccion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Gestión ordenada de incidentes: roles, comunicación y mitigación primero",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-gestion-ordenada-de-incidentes-roles-comunicacion-y-mitigacion-primero"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Postmortems blameless y acciones preventivas verificables",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-postmortems-blameless-y-acciones-preventivas-verificables"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Ensamblar y ejecutar la verificación integral de los 3 pilares en aurora-obs",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-ensamblar-y-ejecutar-la-verificacion-integral-de-los-3-pilares-en-aurora-obs"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Documentación operativa completa README.md y runbook de arranque",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-documentacion-operativa-completa-readme-md-y-runbook-de-arranque"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cierre Master: de observar síntomas a evolucionar arquitecturas",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-cierre-master-de-observar-sintomas-a-evolucionar-arquitecturas"
      },
      "sources": [],
      "courseSources": []

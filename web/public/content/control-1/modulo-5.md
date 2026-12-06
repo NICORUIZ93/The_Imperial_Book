@@ -8,7 +8,7 @@ Qué es un sistema de control, cuáles son sus partes y cómo combinar bloques p
 - Enumerar y definir los elementos de cualquier sistema (punto 1 del Parcial 1).
 - Reducir diagramas: serie, paralelo y realimentación.
 
-> **De dónde venimos:** En el [Módulo 4: Ecuaciones y G(s)](/curso/control-1/4) cerraste *Funciones de transferencia de tres sistemas con sus polos*. Ahora abres `~/labs/control-1/m5` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Sistemas de control y diagramas de bloques**.
+> **De dónde venimos:** En el [Módulo 4: Ecuaciones y G(s)](/curso/control-1/4) cerraste *Práctica verificable de Ecuaciones y G(s)*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Sistemas de control y diagramas de bloques**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -65,7 +65,7 @@ Cuanto mayor es la magnitud de \(C(s)G_p(s)\), menor es la desviación causada p
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m5` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m5` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -208,7 +208,7 @@ Todo sistema de control realimentado se descompone en bloques funcionales bien d
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m5` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m5` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -307,7 +307,7 @@ Cuando hay lazos anidados, se reduce siempre **de adentro hacia afuera**, movien
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m5` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m5` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -350,4 +350,4 @@ T(0) = \frac{4}{5} = 0.8
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diagrama de bloques completo de un sistema propio* en `~/labs/control-1/m5`. En el [Módulo 6: Bloques y Mason](/curso/control-1/6) tomarás exactamente esta base para construir **Reducción de diagramas de bloques y regla de Mason**.
+> **Hacia dónde vamos:** En el [Módulo 6: Bloques y Mason](/curso/control-1/6) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Reducción de diagramas de bloques y regla de Mason**.

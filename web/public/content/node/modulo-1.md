@@ -1,6 +1,6 @@
 # Módulo 1: Módulos, npm/pnpm y gestión de dependencias
 
-> **De dónde venimos:** En el [Módulo 0: Runtime de Node](/curso/node/0) cerraste *Script que demuestra el orden de ejecución entre setImmediate, setTimeout y process.nextTick*. Ahora abres `~/labs/node/m1` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Módulos, npm/pnpm y gestión de dependencias**.
+> **De dónde venimos:** En el [Módulo 0: Runtime de Node](/curso/node/0) cerraste *Práctica verificable de Runtime de Node*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Módulos, npm/pnpm y gestión de dependencias**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
 
 ## Aprende construyendo
 
@@ -49,7 +49,7 @@ El versionado semántico (`MAJOR.MINOR.PATCH`) comunica el riesgo de actualizar:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/node/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-package-json`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-package-json
@@ -162,7 +162,7 @@ Cuando ejecutas `npm ci`, npm elimina `node_modules` por completo, lee exclusiva
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m1` · Ejecución: `mkdir ejemplo-lockfile`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-lockfile
@@ -278,8 +278,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m1` · Ejecución: `mkdir esm-y-cjs`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir esm-y-cjs
@@ -375,7 +374,7 @@ Al ejecutar `npm install` o `npm ci`, npm recorre fases predefinidas (`preinstal
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m1` · Ejecución: `mkdir ejemplo-hooks-npm`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-hooks-npm
@@ -489,8 +488,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m1` · Ejecución: `mkdir ejemplo-workspaces`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-workspaces
@@ -607,8 +605,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m1` · Ejecución: `mkdir paquete-npm`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir paquete-npm
@@ -840,4 +837,4 @@ npm run generate
 npm test --workspaces --if-present
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Monorepo con dos paquetes propios enlazados vía workspaces* en `~/labs/node/m1`. En el [Módulo 2: FS y streams](/curso/node/2) tomarás exactamente esta base para construir **Sistema de archivos y streams**.
+> **Hacia dónde vamos:** En el [Módulo 2: FS y streams](/curso/node/2) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Sistema de archivos y streams**.

@@ -1,45 +1,42 @@
-# Módulo 2: Fundamentos de Apache Kafka: Topics, particiones, offsets y Consumer Groups
+# Módulo 2: RabbitMQ (AMQP) paso a paso: Exchanges, Bindings, Colas y durabilidad
 
-> **Tu punto de partida real:** Ya dominas RabbitMQ (colas tradicionales donde el mensaje se borra al confirmarse). Ahora das el salto a **Apache Kafka**, cuya filosofía es radicalmente distinta: un **log inmutable distribuido** que retiene los eventos durante días o semanas y permite que múltiples equipos lean el mismo historial a su propio ritmo.
-
-> **De dónde venimos:** En el [Módulo 1: RabbitMQ y AMQP](/curso/mensajeria/1) cerraste *Topología RabbitMQ declarativa con Exchanges Topic/Direct, colas durables y ACK manual*. Ahora abres `~/labs/mensajeria/m2` dentro del proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** para dar el siguiente paso lógico: **Fundamentos de Apache Kafka: Topics, particiones, offsets y Consumer Groups**.
+> **De dónde venimos:** En el [Módulo 1: Colas vs Pub/Sub](/curso/mensajeria/1) dejaste listo en `~/labs/mensajeria/aurora-msg`: *Simulador ejecutable de bus Pub/Sub con múltiples suscriptores independientes*. Seguimos trabajando dentro de **la misma carpeta `~/labs/mensajeria/aurora-msg`** de **Tienda Aurora Mensajería (aurora-msg)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **RabbitMQ (AMQP) paso a paso: Exchanges, Bindings, Colas y durabilidad**.
 
 ## Aprende construyendo
 
-### Tema 1: El log inmutable de Kafka: Topics, particiones y offsets secuenciales · Intermedio · 35 min
+### Tema 1: Cómo enruta RabbitMQ: Producer -> Exchange -> Binding -> Queue · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué un **Topic** de Kafka se divide en **particiones** ordenadas solo de escritura al final (*append-only*);
-- distinguir entre **offset de mensaje** (posición inmutable en la partición) y **committed offset** (progreso del lector);
-- aprovechar la **retención por tiempo/tamaño** para releer eventos históricos sin volver a pedirlos al productor.
+Al terminar este tema sabrás:
+- entender `direct`, `fanout` y `topic` exchanges: Con esos 3 cubres el 99 % de topologías AMQP
+- implementar un enrutador `topic` real en `src/06_rabbitmq_router.mjs`: Verás cómo funcionan `*` y `#` en código puro
+- declarar colas con `durable: true` y mensajes con `deliverymode: 2` (persistentes): Sobreviven a reinicios del broker
 
-> **Antes de seguir:** En RabbitMQ un mensaje consumido se borra de la cola; en Kafka, leer un evento **no lo borra**. Simplemente avanzas tu marcador de lectura (`offset`).
+> **Antes de empezar:** En RabbitMQ un productor **nunca publica directamente en una cola**; publica en un **Exchange** (oficina de correos) con una etiqueta llamada `routingKey`, y las reglas llamadas **Bindings** deciden a qué colas cae cada carta.
 
-> **Problema real:** Un servicio de analítica se despliega tres días después de lanzar la tienda online y necesita procesar todas las ventas de la semana, o un consumidor tuvo un bug el martes y necesita reprocesar los eventos del martes sin molestar al equipo de Pagos.
+> **Problema real:** Un desarrollador intenta hardcodear nombres de colas dentro del servicio productor, rompiendo el desacoplamiento.
 
-> **Modelo mental:** Una **partición** de Kafka es un cuaderno numerado página por página (`offset 0, 1, 2, 3...`): los productores siempre escriben en la última página en blanco (**append-only**). Varios lectores pueden estar leyendo el mismo cuaderno a la vez poniendo cada uno su propio marcapáginas (**consumer offset**) en una página distinta sin borrarse nada entre ellos.
+> **En palabras sencillas:** Los 3 Exchanges esenciales: **`direct`** (coincidencia exacta de `routingKey`), **`fanout`** (copia a TODAS las colas enlazadas ignorando la clave) y **`topic`** (comodines: `*` = 1 palabra, `#` = 0 o más palabras, ej. `pedido.#`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  P["Productor"] -->|"Append"| P0["Partición 0: [0][1][2][3] ->"]
-  P -->|"Append"| P1["Partición 1: [0][1][2] ->"]
-  P0 -->|"Lee desde offset 2"| G1["Grupo Facturación"]
-  P0 -->|"Lee desde offset 0 (replay)"| G2["Grupo Analítica"]
+  P["Productor (key: pedido.pagado.co)"] --> EX["Topic Exchange"]
+  EX -->|"pedido.#"| Q1["Cola Auditoría"]
+  EX -->|"pedido.pagado.*"| Q2["Cola Logística"]
 ```
 
-1. **Particiones como unidad de escalado:** Un Topic se parte en `N` particiones distribuidas entre distintos brokers del clúster para paralelizar disco y red.
-2. **Orden garantizado solo por partición:** Dentro de la Partición 0, el offset `1` siempre ocurrió antes que el `2`; entre Partición 0 y Partición 1 no existe orden relativo garantizado.
-3. **Retención configurable:** Kafka conserva los datos según `retention.ms` (ej. 7 días) o tamaño máximo, permitiendo *replay* inmediato cambiando el offset de lectura.
+1. **Entender `direct`, `fanout` y `topic` exchanges:** Con esos 3 cubres el 99 % de topologías AMQP.
+2. **Implementar un enrutador `topic` real en `src/06_rabbitmq_router.mjs`:** Verás cómo funcionan `*` y `#` en código puro.
+3. **Declarar colas con `durable: true` y mensajes con `deliveryMode: 2` (persistentes):** Sobreviven a reinicios del broker.
 
 #### Glosario del tema
-- **Partición (Kafka):** Subdivisión ordenada e inmutable de un Topic donde los registros se añaden secuencialmente identificados por un número entero creciente (*offset*).
-- **Offset:** Número entero secuencial único que identifica la posición exacta de cada mensaje dentro de una partición concreta.
+- **Exchange:** Componente de RabbitMQ que recibe mensajes de productores y los distribuye a cero, una o varias colas según su tipo y sus bindings.
+- **Binding:** Regla que conecta un Exchange con una Queue mediante un patrón de `routingKey`.
 
 </details>
 
@@ -48,82 +45,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m2` · Archivo/entorno terminal en `~/labs/mensajeria/m2` · Estado previo: arrancas limpio en `~/labs/mensajeria/m2` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/06_rabbitmq_router.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/05_pubsub_bus.mjs` · Comando para probarlo: `node src/06_rabbitmq_router.mjs`.
 
-Simula en Python el log append-only de Kafka con dos particiones y dos grupos independientes leyendo el mismo topic a distinto ritmo (incluyendo rewind/replay al offset 0):
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/06_rabbitmq_router.mjs`:
 
-```bash
-python3 - << 'EOF'
-topic_pedidos = {0: [], 1: []}
-
-def producir(particion, evento):
-    offset = len(topic_pedidos[particion])
-    topic_pedidos[particion].append({"offset": offset, "evento": evento})
-
-producir(0, "Pedido P-10 creado")
-producir(1, "Pedido P-11 creado")
-producir(0, "Pedido P-10 pagado")
-
-# Grupo A va al día; Grupo B hace replay desde offset 0
-offsets_grupo_a = {0: 2, 1: 1}
-offsets_grupo_b = {0: 0, 1: 0}
-
-print("Grupo A lee nuevos en P0:", topic_pedidos[0][offsets_grupo_a[0]:])
-print("Grupo B (replay) en P0:   ", topic_pedidos[0][offsets_grupo_b[0]:])
-EOF
+```js
+function coincideTopic(patron, clave) {
+  const regex = new RegExp('^' + patron.replace(/\./g, '\\.').replace(/\*/g, '[^.]+').replace(/#/g, '.*') + '$');
+  return regex.test(clave);
+}
+const bindings = [
+  { cola: 'q.auditoria', patron: 'pedido.#' },
+  { cola: 'q.envios_co', patron: 'pedido.pagado.co' },
+  { cola: 'q.pagos_todos', patron: 'pedido.pagado.*' },
+];
+const routingKey = 'pedido.pagado.co';
+console.log('Destino para', routingKey, '->', bindings.filter(b => coincideTopic(b.patron, routingKey)).map(b => b.cola));
 ```
 
-> **Salida esperada:** El Grupo A no tiene mensajes pendientes (`[]`), mientras el Grupo B lee todo el historial desde el offset `0` intacto en la partición 0.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Asumir que un Topic con 6 particiones conserva orden cronológico global entre todos los mensajes. El orden en Kafka existe **únicamente dentro de cada partición individual**.
+```bash
+node src/06_rabbitmq_router.mjs
+```
+
+El Topic Exchange entrega el evento automáticamente a las 3 colas cuyos patrones coinciden.
+
+> **Salida esperada:**
+> ```text
+> Destino para pedido.pagado.co -> [ 'q.auditoria', 'q.envios_co', 'q.pagos_todos' ]
+> ```
+
+> **Trampa común:** Crear una cola `durable: true` pero olvidar enviar los mensajes con `persistent: true` (`deliveryMode: 2`): al reiniciar RabbitMQ, la cola sobrevive pero **vacía**.
 
 > **Si algo falla:**
-> - **Un consumidor nuevo arranca y «no ve» mensajes publicados hace 5 minutos:** Comprueba la configuración `auto.offset.reset`: por defecto suele ser `latest` (lee solo mensajes nuevos desde que se conecta). Si quieres leer historial inicial de un grupo nuevo, usa `earliest`.
+> - **En producción (RabbitMQ moderno):** Usa **Quorum Queues** (`x-queue-type: quorum`, basadas en consenso Raft) en vez de las antiguas classic mirrored queues para alta disponibilidad real.
 
 > **Dudas frecuentes:**
-> - *¿Puedo reducir el número de particiones de un Topic después de crearlo?* No en caliente; aumentar particiones es posible (aunque rompe el hash de las claves existentes), pero reducirlas requiere crear un topic nuevo y migrar. Planifica particiones con margen desde el inicio.
+> - *¿Qué pasa si un mensaje llega a un Exchange y no coincide ningún Binding?* RabbitMQ lo descarta silenciosamente (salvo que configures un *Alternate Exchange* o `mandatory: true`).
 
 #### Ejercicio verificable 1
-¿Dónde garantiza Apache Kafka el orden estricto de entrega de mensajes: en todo el Topic globalmente o dentro de cada partición individual?
+En un `topic` exchange de RabbitMQ, ¿qué diferencia hay entre los comodines `*` y `#` en un binding?
 
-**Respuesta esperada:** Dentro de cada partición individual|por partición
+**Respuesta esperada:** * coincide exactamente con una palabra separada por puntos, mientras que # coincide con cero o más palabras
+
 </details>
 
-### Tema 2: Escalado horizontal con Consumer Groups y asignación exclusiva de particiones · Intermedio · 35 min
+### Tema 2: Levantar RabbitMQ en local con Docker Compose y panel de administración · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar cómo un **Consumer Group** reparte las particiones de un topic entre varias instancias de tu aplicación;
-- distinguir cuándo actúan los consumidores en competencia (*queue* dentro de un mismo `group.id`) frente a difusión (*pub/sub* con distintos `group.id`);
-- entender qué ocurre durante un **rebalanceo** cuando entra o sale una instancia.
+Al terminar este tema sabrás:
+- guardar `docker-compose.rabbitmq.yml` en `~/labs/mensajeria/aurora-msg`: Entorno reproducible en 1 comando (`docker compose -f docker-compose.rabbitmq.yml up -d`)
+- usar `healthcheck` real con `rabbitmq-diagnostics ping`: Evita que tus apps arranquen antes de que el broker esté listo
+- validar la existencia y estructura del archivo: Listo para practicar
 
-> **Antes de seguir:** Kafka logra combinar el modelo de cola de trabajo y el modelo pub/sub usando un único mecanismo elegante: el **`group.id`**.
+> **Antes de empezar:** Para probar colas reales en tu máquina no necesitas instalar Erlang a mano: un `docker-compose.rabbitmq.yml` levanta RabbitMQ + su interfaz web visual en el puerto `15672`.
 
-> **Problema real:** Despliegas 10 réplicas de tu microservicio para acelerar un topic que tiene solo 4 particiones. Observas que la CPU no baja de cuello de botella y 6 de tus 10 pods están completamente sin hacer nada.
+> **Problema real:** Aprender AMQP solo en teoría sin ver las colas, tasas de entrega y mensajes sin confirmar en tiempo real.
 
-> **Modelo mental:** Imagina un topic con 4 cajas de supermercado (**particiones**). Un **Consumer Group** es un equipo de cajeros asignado a atender esas 4 cajas: cada caja puede ser atendida **como máximo por un cajero del equipo a la vez** para no leer los mismos productos en desorden. Si contratas 10 cajeros para 4 cajas, **6 cajeros se quedan mirando de brazos cruzados**. Si viene otro equipo distinto (otro `group.id`, por ejemplo Auditoría), puede poner sus propios cajeros leyendo las mismas 4 cajas en paralelo.
+> **En palabras sencillas:** La imagen oficial `rabbitmq:3.13-management-alpine` abre el puerto `5672` (AMQP para tus apps) y `15672` (UI web de monitoreo) con `healthcheck` integrado.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  T["Topic: 4 Particiones (P0..P3)"] --> G1["Consumer Group: pagos (2 instancias)"]
-  G1 --> I1["Instancia 1 -> lee P0, P1"]
-  G1 --> I2["Instancia 2 -> lee P2, P3"]
-  T --> G2["Consumer Group: analitica (1 instancia)"]
-  G2 --> A1["Instancia A -> lee P0, P1, P2, P3"]
+  App["Tus apps (Node/Spring)"] -->|":5672 AMQP"| RMQ["RabbitMQ Container"]
+  Nav["Navegador"] -->|":15672 UI"| RMQ
 ```
 
-1. **Regla de exclusividad:** Dentro de un mismo `group.id`, cada partición se asigna exactamente a **un solo consumidor** en ese instante.
-2. **Tope de paralelismo:** El paralelismo máximo de un Consumer Group es exactamente igual al número de particiones del Topic (`instancias útiles <= particiones`).
-3. **Rebalanceo cooperativo:** Si una instancia muere o se añade otra, el grupo reasigna particiones; configurar *CooperativeStickyAssignor* evita detener todas las lecturas del grupo durante el ajuste.
+1. **Guardar `docker-compose.rabbitmq.yml` en `~/labs/mensajeria/aurora-msg`:** Entorno reproducible en 1 comando (`docker compose -f docker-compose.rabbitmq.yml up -d`).
+2. **Usar `healthcheck` real con `rabbitmq-diagnostics ping`:** Evita que tus apps arranquen antes de que el broker esté listo.
+3. **Validar la existencia y estructura del archivo:** Listo para practicar.
 
 #### Glosario del tema
-- **Consumer Group:** Conjunto de instancias consumidoras con el mismo `group.id` que colaboran repartiéndose las particiones de uno o más topics.
-- **Rebalanceo:** Proceso coordinado por el broker mediante el cual se redistribuye la propiedad de las particiones cuando cambia el número de miembros o particiones de un Consumer Group.
+- **AMQP 0-9-1:** Protocolo binario estándar que hablan clientes de Java, Node, Go, Python y .NET con RabbitMQ.
 
 </details>
 
@@ -132,75 +130,87 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m2` · Archivo/entorno terminal en `~/labs/mensajeria/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/mensajeria/m2` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docker-compose.rabbitmq.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `package.json` · Comando para probarlo: `test -f docker-compose.rabbitmq.yml && grep -q "rabbitmq-diagnostics" docker-compose.rabbitmq.yml && echo "Compose RabbitMQ listo"`.
 
-Escribe una función en Node.js que simule el repartidor de particiones de un Consumer Group y demuestre qué ocurre cuando hay más consumidores que particiones o cuando cae una instancia:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docker-compose.rabbitmq.yml`:
 
-```bash
-node - << 'EOF'
-function asignarParticiones(numParticiones, consumidores) {
-  const mapa = Object.fromEntries(consumidores.map((c) => [c, []]));
-  for (let p = 0; p < numParticiones; p++) {
-    const elegido = consumidores[p % consumidores.length];
-    mapa[elegido].push(`P${p}`);
-  }
-  return mapa;
-}
-
-console.log('4 particiones, 2 pods:', asignarParticiones(4, ['pod-1', 'pod-2']));
-console.log('4 particiones, 6 pods:', asignarParticiones(4, ['pod-1', 'pod-2', 'pod-3', 'pod-4', 'pod-5', 'pod-6']));
-EOF
+```yaml
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: aurora
+      RABBITMQ_DEFAULT_PASS: aurora_dev_123
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 ```
 
-> **Salida esperada:** Con 2 pods cada uno procesa 2 particiones (`P0,P2` y `P1,P3`); con 6 pods, `pod-5` y `pod-6` quedan vacíos (`[]`) sin trabajo asignado.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Bloquear el bucle principal del consumidor procesando llamadas lentas que superan `max.poll.interval.ms`: el coordinador de Kafka cree que el consumidor murió, lo expulsa y dispara rebalanceos continuos (*rebalance storm*).
+```bash
+test -f docker-compose.rabbitmq.yml && grep -q "rabbitmq-diagnostics" docker-compose.rabbitmq.yml && echo "Compose RabbitMQ listo"
+```
+
+Tienes RabbitMQ con UI de gestión y healthcheck listo para levantar en cualquier momento.
+
+> **Salida esperada:**
+> ```text
+> Compose RabbitMQ listo
+> ```
+
+> **Trampa común:** Usar `guest/guest` en producción o exponer el puerto `15672` abierto a internet.
 
 > **Si algo falla:**
-> - **Rebalanceos constantes en producción:** Revisa los logs por `max.poll.interval.ms exceeded`, reduce `max.poll.records` o mueve procesamiento pesado fuera del hilo de polling.
+> - **Nota:** En producción define credenciales rotadas en Secret Manager y habilita TLS (`amqps://`, puerto `5671`).
 
 > **Dudas frecuentes:**
-> - *¿Cómo hago que dos aplicaciones distintas reciban TODOS los mensajes del topic?* Simplemente asigna un `group.id` diferente a cada aplicación (ej. `facturacion-cg` y `analitica-cg`).
+> - *¿Cómo funciona Publisher Confirms en RabbitMQ?* Es el ACK del broker hacia el **productor**, confirmando que el mensaje fue guardado de forma segura en disco/quórum antes de que el productor dé la operación por enviada.
 
 #### Ejercicio verificable 2
-Si un topic de Kafka tiene 6 particiones y levantas 10 instancias dentro del mismo Consumer Group, ¿cuántas instancias quedarán ociosas sin particiones asignadas?
+¿Qué garantiza habilitar *Publisher Confirms* en el productor de RabbitMQ?
 
-**Respuesta esperada:** 4|4 instancias
+**Respuesta esperada:** Que el broker confirme al productor que el mensaje fue recibido y persistido de forma segura, evitando pérdidas silenciosas por cortes de red
+
 </details>
 
-### Tema 3: Llaves de partición (`partition key`), orden local por entidad y riesgo de hot partitions · Intermedio · 35 min
+### Tema 3: ACK, NACK, Reject y Prefetch (QoS) en consumidores AMQP · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- utilizar una **`partition key`** para enviar todos los eventos de una misma entidad a la misma partición;
-- evitar inversiones de estado (`PedidoCancelado` procesado antes que `PedidoCreado`);
-- identificar y mitigar **hot partitions** cuando una única clave concentra el 80 % del tráfico.
+Al terminar este tema sabrás:
+- jamás hacer `nack(requeue=true)` infinito sobre el mismo mensaje fallido: Previene bucles *Poison Pill*
+- separar errores transitorios (bd ocupada -> reintento con retraso) de errores permanentes (json inválido -> dlq directa): Resiliencia limpia
+- documentar la política amqp en `docs/rabbitmq-ack-qos.md`: Guía de producción
 
-> **Antes de seguir:** Si envías mensajes sin clave (`key = null`), Kafka los reparte en *round-robin/sticky* entre particiones; esto maximiza el reparto uniforme, pero rompe el orden entre eventos de un mismo pedido.
+> **Antes de empezar:** Cuando un consumidor falla procesando un mensaje, tiene dos opciones muy distintas: reencolarlo (*requeue*) o mandarlo a una cola de errores (*Dead Letter Queue*).
 
-> **Problema real:** Un usuario crea el pedido `P-500` y 200 ms después lo cancela. Sin `partition key`, `PedidoCreado` cae en P0 y `PedidoCancelado` cae en P1. Como P1 va más rápido, tu consumidor procesa primero la cancelación y luego la creación, dejando un pedido fantasma activo para siempre.
+> **Problema real:** Un mensaje malformado (`JSON corrupto`) recibe `NACK` con `requeue: true`, vuelve inmediatamente al frente de la cola y entra en un bucle infinito quemando el 100 % de CPU (*Poison Pill*).
 
-> **Modelo mental:** La **`partition key`** es el número de carpeta de un expediente: Kafka aplica un hash matemático fijo (`murmur2(key) % numParticiones`) para que todas las hojas de la carpeta `P-500` caigan siempre en el mismo archivador y salgan en orden exacto. Pero si el 90 % de los clientes pertenecen a un único cliente gigante (`tenant_id = "megacorp"`), usar solo `tenant_id` como clave crea una **hot partition**: un archivador desbordado mientras los otros siete están vacíos.
+> **En palabras sencillas:** Usa **`basicQos(prefetch)`** para limitar mensajes en vuelo, **`ACK`** solo al finalizar, y ante errores no recuperables usa **`NACK(requeue=false)`** para enviarlo automáticamente a la **Dead Letter Exchange (DLX)**.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  E1["PedidoCreated (key=P-500)"] -->|"hash('P-500') % 3 = 1"| P1["Partición 1 (Orden garantizado para P-500)"]
-  E2["PedidoCanceled (key=P-500)"] -->|"hash('P-500') % 3 = 1"| P1
-  E3["PedidoCreated (key=P-501)"] -->|"hash('P-501') % 3 = 0"| P0["Partición 0 (En paralelo)"]
+  Msg["Mensaje"] --> Proc{"¿Procesado OK?"}
+  Proc -->|"Sí"| Ack["ACK (listo)"]
+  Proc -->|"Error fatal"| Nack["NACK requeue=false -> DLX / DLQ"]
 ```
 
-1. **Elección de clave granular:** Usa el identificador de la entidad cuyo orden importa (ej. `pedido_id` o `cuenta_id`), no una categoría demasiado gruesa como `pais` o `tipo_evento`.
-2. **Clave compuesta contra hot partitions:** Si una entidad gigante genera demasiado volumen para una sola partición y no exige orden estricto global sobre todo el tenant, combina `tenant_id + "#" + pedido_id` o añade sufijo de shard (`tenant#0..3`).
-3. **Nulos con cuidado:** `key = null` solo sirve cuando los eventos son completamente independientes entre sí (por ejemplo métricas o logs).
+1. **Jamás hacer `NACK(requeue=true)` infinito sobre el mismo mensaje fallido:** Previene bucles *Poison Pill*.
+2. **Separar errores transitorios (BD ocupada -> reintento con retraso) de errores permanentes (JSON inválido -> DLQ directa):** Resiliencia limpia.
+3. **Documentar la política AMQP en `docs/rabbitmq-ack-qos.md`:** Guía de producción.
 
 #### Glosario del tema
-- **Partition Key:** Clave proporcionada al productor cuyo hash determinista decide en qué partición aterrizará el mensaje, garantizando orden para esa clave.
-- **Hot Partition:** Desequilibrio grave donde una sola partición recibe muchísimo más tráfico que las demás debido a una clave poco distribuida, limitando el rendimiento de todo el clúster.
+- **Poison Pill (Píldora venenosa):** Mensaje corrupto o inválido que hace fallar repetidamente a cualquier consumidor que intenta procesarlo, atascando la cola si se reencola sin límite.
 
 </details>
 
@@ -209,55 +219,44 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m2` · Archivo/entorno terminal en `~/labs/mensajeria/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/mensajeria/m2` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/rabbitmq-ack-qos.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `docker-compose.rabbitmq.yml` · Comando para probarlo: `test -f docs/rabbitmq-ack-qos.md && echo "Politica AMQP lista"`.
 
-Implementa un particionador determinista en Node.js comparando una clave gruesa sesgada (`tenant_id`) frente a una clave compuesta (`tenant_id:pedido_id`) en 4 particiones:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/rabbitmq-ack-qos.md`:
 
-```bash
-node - << 'EOF'
-const crypto = require('node:crypto');
-
-function particion(key, total) {
-  const hash = crypto.createHash('md5').update(String(key)).digest().readUInt32BE(0);
-  return hash % total;
-}
-
-const eventos = Array.from({ length: 12 }, (_, i) => ({ tenant: 'megacorp', pedido: `P-${i}` }));
-
-const conteoGrueso = [0, 0, 0, 0];
-const conteoFino = [0, 0, 0, 0];
-for (const e of eventos) {
-  conteoGrueso[particion(e.tenant, 4)]++;
-  conteoFino[particion(`${e.tenant}:${e.pedido}`, 4)]++;
-}
-console.log('Por tenant (hot partition):', conteoGrueso);
-console.log('Por tenant:pedido (reparto):', conteoFino);
-EOF
+```markdown
+# Política de consumo RabbitMQ
+1. Manual ACK obligatorio tras persistir el resultado.
+2. `prefetch` acotado (ej. 20) según capacidad de BD/CPU.
+3. Errores permanentes -> `NACK(requeue=false)` hacia Dead Letter Exchange (DLX).
+4. Quorum Queues en producción con `delivery-limit` configurado.
 ```
 
-> **Salida esperada:** `Por tenant` concentra los 12 eventos en una única partición (ej. `[0, 12, 0, 0]`), mientras `Por tenant:pedido` los distribuye equilibradamente entre las 4 particiones conservando juntos los eventos de cada pedido.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Aumentar el número de particiones de un topic existente cuando ya confías en el orden estricto por clave: al cambiar `numParticiones` de `4` a `8`, los mensajes nuevos de `P-500` caen en otra partición y pueden adelantarse a mensajes viejos de `P-500` aún pendientes en la partición antigua.
+```bash
+test -f docs/rabbitmq-ack-qos.md && echo "Politica AMQP lista"
+```
+
+Con `delivery-limit` en Quorum Queues, RabbitMQ corta automáticamente cualquier bucle infinito de reintentos.
+
+> **Salida esperada:**
+> ```text
+> Politica AMQP lista
+> ```
+
+> **Trampa común:** Olvidar configurar un límite de entregas (`x-delivery-limit`) cuando permites `requeue: true`.
 
 > **Si algo falla:**
-> - **Una partición tiene lag creciente mientras otras están en 0:** Revisa qué valores de `partition key` aparecen más en esa partición; seguramente tienes una clave caliente o estás enviando la mayoría de mensajes con la misma constante.
+> - **Dato experto:** En RabbitMQ existe un *consumer timeout* (30 min por defecto): si un consumidor retiene un mensaje sin ACK más de 30 min, el broker cierra el canal para liberar mensajes colgados.
 
 > **Dudas frecuentes:**
-> - *¿Si uso `pedido_id` como clave, cada pedido tiene su propia partición?* No; miles de pedidos distintos comparten la misma partición (por módulo `% N`), pero todos los eventos de un mismo `pedido_id` siempre van a la misma partición.
+> - *¿Puedo usar conexiones y canales compartidos?* En AMQP abre **1 conexión TCP** por app y usa **canales ligeros** (un canal por hilo/consumidor) —nunca abras una conexión TCP por mensaje.
 
 #### Ejercicio verificable 3
-¿Qué problema operacional aparece si usas `pais = "ES"` como `partition key` en una plataforma cuyo 90 % de usuarios está en España y el topic tiene 12 particiones?
+¿Qué ocurre si un consumidor responde `NACK` con `requeue=true` ante un mensaje con JSON corrupto sin límite de reintentos?
 
-**Respuesta esperada:** Hot partition|una partición saturada y once infrautilizadas
+**Respuesta esperada:** Se crea un bucle infinito (Poison Pill) que consume CPU y bloquea el procesamiento al volver a entregar el mismo mensaje roto una y otra vez
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Valida tu diseño de Apache Kafka comprobando:
-1. Que el número de particiones de cada topic coincide con el paralelismo máximo deseado de tu Consumer Group.
-2. Que cada evento que requiere orden causal especifica una `partition key` granular (`entidad_id`) probada contra riesgo de *hot partition*.
-3. Que los equipos con propósitos distintos (ej. Facturación y Analítica) leen bajo `group.id` separados.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diseño de topics particionados, mapa de Consumer Groups y estrategia de partition keys probada* en `~/labs/mensajeria/m2`. En el [Módulo 3: Idempotencia y backpressure](/curso/mensajeria/3) tomarás exactamente esta base para construir **Garantías de entrega, idempotencia y control de backpressure**.
+> **Hacia dónde vamos:** Ya tienes listo *Simulador verificable del enrutador AMQP (direct, fanout, topic) y compose local* dentro de `~/labs/mensajeria/aurora-msg`. En el [Módulo 3: Apache Kafka esencial](/curso/mensajeria/3) continuaremos sobre estos mismos archivos para avanzar a **Apache Kafka paso a paso: Tópicos, Particiones, Offsets y Consumer Groups**.

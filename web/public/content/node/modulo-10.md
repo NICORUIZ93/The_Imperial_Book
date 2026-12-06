@@ -1,6 +1,6 @@
 # Módulo 10: Seguridad en Node
 
-> **De dónde venimos:** En el [Módulo 9: Observabilidad](/curso/node/9) cerraste *API con logging estructurado, correlation ID y apagado controlado (graceful shutdown)*. Ahora abres `~/labs/node/m10` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Seguridad en Node**.
+> **De dónde venimos:** En el [Módulo 9: Observabilidad](/curso/node/9) cerraste *Práctica verificable de Observabilidad*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Seguridad en Node**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
 
 ## Aprende construyendo
 
@@ -53,7 +53,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno terminal en `~/labs/node/m10` · Estado previo: arrancas limpio en `~/labs/node/m10` tras completar la preparación inicial del capítulo · Ejecución: `mkdir practica-cabeceras`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-cabeceras
@@ -160,7 +160,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno terminal en `~/labs/node/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m10` · Ejecución: `mkdir practica-limite`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-limite
@@ -269,7 +269,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno terminal en `~/labs/node/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m10` · Ejecución: `mkdir practica-datos-salida`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-datos-salida
@@ -387,7 +387,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno terminal en `~/labs/node/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m10` · Ejecución: `mkdir practica-owasp-auditoria`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-owasp-auditoria
@@ -516,7 +516,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m10` · Ejecución: `mkdir auditoria-pipeline`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir auditoria-pipeline
@@ -706,8 +706,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno `leer-envios.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m10` · Ejecución: `cd academia-labs/node/permisos`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -786,4 +785,4 @@ En la primera ejecución de `leer-envios.mjs` (solo con `--allow-fs-read`), ¿qu
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *API con rate limiting, cabeceras seguras y validación estricta de entrada* en `~/labs/node/m10`. En el [Módulo 11: Despliegue](/curso/node/11) tomarás exactamente esta base para construir **Despliegue y contenedores**.
+> **Hacia dónde vamos:** En el [Módulo 11: Despliegue](/curso/node/11) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Despliegue y contenedores**.

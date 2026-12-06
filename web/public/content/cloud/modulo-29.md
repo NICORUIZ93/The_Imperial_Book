@@ -1,6 +1,6 @@
 # Módulo 29: Azure y GCP con Floci
 
-> **De dónde venimos:** En el [Módulo 28: Transfer Family](/curso/cloud/28) cerraste *Un servidor Transfer Family con un usuario, una clave SSH importada, y el ciclo de vida ONLINE/OFFLINE verificado*. Ahora abres `~/labs/cloud/m29` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Azure y GCP con Floci**.
+> **De dónde venimos:** En el [Módulo 28: Transfer Family](/curso/cloud/28) cerraste *Práctica verificable de Transfer Family*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Azure y GCP con Floci**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -28,8 +28,7 @@ Al finalizar este tema podrás: portar la foto de prueba de entrega desde el buc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m29` · Archivo/entorno terminal en `~/labs/cloud/m29` · Estado previo: arrancas limpio en `~/labs/cloud/m29` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo && cd ejemplo && floci az start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `az storage container create` sin haber evaluado `eval "$(floci az env)"` en la terminal actual; sin `AZURE_STORAGE_CONNECTION_STRING` apuntando al puerto `4577`, el CLI intenta autenticarse contra Azure real o falla pidiendo `--account-name` y sesión activa de `az login`.
 
@@ -87,8 +86,7 @@ Al finalizar este tema podrás: modelar el mismo comando "confirmar entrega" de 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m29` · Archivo/entorno terminal en `~/labs/cloud/m29` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m29` · Ejecución: `mkdir ejemplo && cd ejemplo && floci gcp start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Publicar el mensaje con `gcloud pubsub topics publish` antes de ejecutar `gcloud pubsub subscriptions create`, u olvidar `export PUBSUB_EMULATOR_HOST=localhost:4588`: en el primer caso el mensaje se descarta porque no había suscriptores registrados; en el segundo, `gcloud` intenta conectarse a los servidores reales de Google Cloud y falla por falta de credenciales o proyecto.
 
@@ -149,8 +147,7 @@ No asumas que un servicio "equivalente" en otra nube se comporta igual: S3/Blob 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m29` · Archivo/entorno terminal en `~/labs/cloud/m29` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m29` · Ejecución: `mkdir ejemplo && cd ejemplo && floci gcp start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar `--ordering-key` al publicar en una suscripción creada sin ordenamiento habilitado (`--enable-message-ordering`), o asumir que `ordering-key` ordena globalmente todo el topic: el orden se garantiza únicamente por clave y requiere que la suscripción esté configurada explícitamente para respetarlo.
 
@@ -211,4 +208,4 @@ gcloud pubsub topics publish entregas-creadas --message='{"envioId":"RF-801"}'
 gcloud pubsub subscriptions pull sub-notificaciones --auto-ack
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *El mismo archivo subido y recuperado en Blob Storage (Azure) y Cloud Storage (GCP), documentado en una tabla comparativa* en `~/labs/cloud/m29`. En el [Módulo 30: FinOps y gobierno](/curso/cloud/30) tomarás exactamente esta base para construir **FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS**.
+> **Hacia dónde vamos:** En el [Módulo 30: FinOps y gobierno](/curso/cloud/30) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS**.

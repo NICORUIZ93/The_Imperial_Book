@@ -1,44 +1,44 @@
-# Módulo 5: Comunicación entre servicios: REST, gRPC, eventos e idempotencia
+# Módulo 5: Estilos arquitectónicos: Monolito Modular vs Microservicios vs EDA vs Serverless
 
-> **Tu punto de partida real:** Ya diseñaste el borde de entrada hacia los clientes. Ahora resuelves cómo hablan los servicios entre sí por detrás: elegir con criterio entre **HTTP/REST**, **gRPC** y **eventos asíncronos**, sobrevivir a las **falacias de la red distribuida** e implementar **idempotencia** más **Outbox** sin perder ni duplicar datos.
-
-> **De dónde venimos:** En el [Módulo 4: Borde, Gateway y Rate Limit](/curso/arquitectura/4) cerraste *Diseño del borde con health checks L7, BFF resiliente y política de límites por cuota*. Ahora abres `~/labs/arquitectura/m5` dentro del proyecto **Arquitectura de Tienda Aurora** para dar el siguiente paso lógico: **Comunicación entre servicios: REST, gRPC, eventos e idempotencia**.
+> **De dónde venimos:** En el [Módulo 4: DDD Estratégico](/curso/arquitectura/4) dejaste listo en `~/labs/arquitectura/aurora-arq`: *Mapa estratégico de Bounded Contexts y Anti-Corruption Layer (ACL) de Tienda Aurora*. Seguimos trabajando dentro de **la misma carpeta `~/labs/arquitectura/aurora-arq`** de **Tienda Aurora Arquitectura (aurora-arq)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Estilos arquitectónicos: Monolito Modular vs Microservicios vs EDA vs Serverless**.
 
 ## Aprende construyendo
 
-### Tema 1: Cuándo usar HTTP/REST, gRPC binario o mensajería asíncrona según el acoplamiento · Intermedio · 35 min
+### Tema 1: Monolito Modular: el campeón subestimado que el 80 % de proyectos debería elegir primero · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- contrastar **HTTP/REST (JSON)**, **gRPC (Protobuf sobre HTTP/2)** y **Eventos asíncronos** según acoplamiento, latencia y audiencia;
-- elegir el protocolo adecuado sin seguir modas tecnológicas;
-- identificar el costo de las cadenas síncronas largas (*fan-out síncrono*).
+Al terminar este tema sabrás:
+- prohibir que un módulo importe archivos internos (`internal/`) de otro módulo: Solo hablan por su fachada pública (`index.mjs`)
+- evitar `join` sql directos entre tablas de módulos distintos: Mantiene la opción de extraer a microservicio si el negocio lo exige
+- comprobar la encapsulación modular en `src/08_monolito_modular.mjs`: Verás comunicación exclusivamente por API pública de módulo
 
-> **Antes de seguir:** Cada estilo de comunicación optimiza algo distinto: REST optimiza interoperabilidad universal; gRPC optimiza contratos tipados y velocidad binaria interna; los eventos optimizan desacople temporal.
+> **Antes de empezar:** Mucha gente confunde «Monolito» con «código espagueti desordenado». Un **Monolito Modular** tiene fronteras tan limpias como los microservicios, pero desplegado en **1 solo proceso** sin latencia de red ni transacciones distribuidas.
 
-> **Problema real:** Un equipo conecta seis microservicios internos en cadena por HTTP/REST (`A -> B -> C -> D -> E`). Cada servicio tiene 99,5 % de disponibilidad individual, pero al depender todos síncronamente en serie, la disponibilidad combinada cae a `0.995^5 = 97,5 %` y el `p99` se multiplica.
+> **Problema real:** Una startup de 5 devs parte su app en 12 microservicios y termina con un «Monolito Distribuido» lento, caro y difícil de depurar.
 
-> **Modelo mental:** Escoger protocolo es elegir medio de envío: **HTTP/REST** es el correo postal estándar con sobre transparente JSON — cualquier navegador, socio externo o herramienta `curl` lo entiende al instante. **gRPC** es un tubo neumático industrial de alta presión con cápsulas rígidas (**Protobuf**) — rapidísimo y con contrato binario estricto ideal dentro de tu propia fábrica entre servicios internos. **Eventos asíncronos** es el tablón de avisos: nadie espera respuesta en el momento.
+> **Modelo mental:** En un **Monolito Modular**, cada módulo (`catalogo`, `pedidos`, `facturacion`) tiene su propia API pública interna y sus propias tablas (sin `JOIN` salvajes entre tablas de otro módulo). Si un día necesitas extraer un módulo a microservicio, la frontera ya existe!
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  Ext["Navegadores / APIs Públicas"] -->|"Interoperabilidad universal"| REST["HTTP/REST + JSON"]
-  Int["Servicio A <-> Servicio B (interno, baja latencia)"] -->|"Contrato estricto + streaming"| GRPC["gRPC + Protobuf (HTTP/2)"]
-  Evt["Notificar hechos sin esperar respuesta"] -->|"Desacople temporal"| MSG["Eventos (Kafka / RabbitMQ)"]
+flowchart TB
+  subgraph App["1 Solo Despliegue: Monolito Modular"]
+    M1["Módulo Catálogo (API + tablas catálogo)"]
+    M2["Módulo Pedidos (API + tablas pedidos)"]
+    M1 <-->|"Llamada en proceso / Bus interno"| M2
+  end
 ```
 
-1. **HTTP/REST + JSON:** Ganador por defecto para APIs públicas, móviles, web y webhooks externos donde importa legibilidad, caché HTTP y cero herramientas especiales en el cliente.
-2. **gRPC + Protobuf:** Excelente para comunicación interna servicio-a-servicio de alto volumen, contratos fuertemente tipados autogenerados en múltiples lenguajes o *streaming* bidireccional.
-3. **Eventos asíncronos:** Obligatorio cuando el emisor no necesita respuesta inmediata para seguir o cuando múltiples consumidores independientes reaccionan al mismo hecho.
+1. **Prohibir que un módulo importe archivos internos (`internal/`) de otro módulo:** Solo hablan por su fachada pública (`index.mjs`).
+2. **Evitar `JOIN` SQL directos entre tablas de módulos distintos:** Mantiene la opción de extraer a microservicio si el negocio lo exige.
+3. **Comprobar la encapsulación modular en `src/08_monolito_modular.mjs`:** Verás comunicación exclusivamente por API pública de módulo.
 
 #### Glosario del tema
-- **gRPC:** Framework RPC de alto rendimiento sobre HTTP/2 que utiliza Protocol Buffers como formato binario de serialización y contrato IDL estricto (`.proto`).
-- **Acoplamiento temporal:** Situación en que dos servicios deben estar disponibles y responder simultáneamente para completar una operación síncrona.
+- **Monolito Modular:** Arquitectura desplegada como una sola unidad pero dividida internamente en módulos estrictamente encapsulados por Bounded Context con contratos públicos explícitos.
+- **Monolito Distribuido:** Antipatrón donde varios microservicios están tan fuertemente acoplados que siempre deben desplegarse juntos, combinando lo peor del monolito y de la red.
 
 </details>
 
@@ -47,73 +47,87 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m5` · Archivo/entorno terminal en `~/labs/arquitectura/m5` · Estado previo: arrancas limpio en `~/labs/arquitectura/m5` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/08_monolito_modular.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `docs/event-storming-aurora.md` · Comando para probarlo: `node src/08_monolito_modular.mjs`.
 
-Calcula en Python cómo cae la disponibilidad compuesta de una cadena síncrona de `N` servicios frente al mismo flujo desacoplado mediante eventos asíncronos:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/08_monolito_modular.mjs`:
 
-```bash
-python3 - << 'EOF'
-def disponibilidad_cadena(disp_individual, num_servicios):
-    total = disp_individual ** num_servicios
-    minutos_caida_mes = (1 - total) * 30 * 24 * 60
-    return round(total * 100, 3), round(minutos_caida_mes, 1)
-
-for n in [1, 3, 5, 8]:
-    pct, mins = disponibilidad_cadena(0.999, n)
-    print(f"Cadena síncrona de {n} servicios (99.9% c/u): {pct}% -> ~{mins} min caída/mes")
-EOF
+```js
+// Modulo Inventario (estado privado encapsulado)
+const moduloInventario = (() => {
+  const stock = new Map([['SKU-1', 5]]);
+  return {
+    reservar(sku, qty) {
+      const disp = stock.get(sku) ?? 0;
+      if (disp < qty) return false;
+      stock.set(sku, disp - qty);
+      return true;
+    },
+  };
+})();
+// Modulo Pedidos SOLO llama a la API publica de Inventario
+console.log('Reserva 2:', moduloInventario.reservar('SKU-1', 2), '| Reserva 4:', moduloInventario.reservar('SKU-1', 4));
 ```
 
-> **Salida esperada:** Muestra cómo pasar de 1 servicio (`99.9%`, ~43 min caída/mes) a una cadena síncrona de 8 servicios derrumba la disponibilidad real a `99.203%` (~344 min de caída al mes).
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Elegir gRPC para exponer directamente al navegador sin gateway (`grpc-web` proxy) añadiendo fricción innecesaria de depuración, o usar colas asíncronas para una consulta simple de lectura donde el usuario espera el dato en 50 ms.
+```bash
+node src/08_monolito_modular.mjs
+```
+
+El estado interno del inventario es inaccesible desde Pedidos: solo puede interactuar mediante la API pública `reservar`.
+
+> **Salida esperada:**
+> ```text
+> Reserva 2: true | Reserva 4: false
+> ```
+
+> **Trampa común:** Permitir que el Módulo Facturación haga `SELECT * FROM pedidos JOIN usuarios JOIN inventario` saltándose las APIs de módulo: destruye la modularidad.
 
 > **Si algo falla:**
-> - **Necesitas comprobar contratos entre dos servicios REST sin acoplarlos al mismo repositorio:** Usa especificaciones OpenAPI / AsyncAPI y pruebas de contrato dirigidas por el consumidor (*Consumer-Driven Contracts*).
+> - **Regla de Sam Newman / Martin Fowler:** «Monolith First (Modular)»: extrae microservicios solo cuando tengas un motivo real (autonomía de múltiples equipos, escalado drásticamente distinto o aislamiento de fallos).
 
 > **Dudas frecuentes:**
-> - *¿REST siempre es lento frente a gRPC?* No para la mayoría de APIs CRUD web (donde el 90 % del tiempo lo consume la base de datos o red, no parsear JSON); gRPC marca diferencia real en tráfico interno intenso, cargas binarias compactas y *streaming* HTTP/2.
+> - *¿Cómo evito en CI que un módulo importe internos de otro?* Con herramientas de *Fitness Functions* como **ArchUnit** (Java), **Spring Modulith** o **eslint-plugin-boundaries / dependency-cruiser** (JS/TS).
 
 #### Ejercicio verificable 1
-Si un sistema tiene 4 servicios con `99,9 %` de disponibilidad cada uno encadenados de forma síncrona obligatoria, ¿su disponibilidad total es mayor o menor que `99,9 %`?
+¿Por qué el *Monolito Modular* suele ser superior a empezar directamente con microservicios para equipos pequeños o medianos?
 
-**Respuesta esperada:** Menor (aproximadamente 99.6%)|menor que 99.9%
+**Respuesta esperada:** Ofrece fronteras claras por dominio y facilidad de evolución futura sin pagar desde el día 1 el costo operativo, de red y de consistencia distribuida de los microservicios
+
 </details>
 
-### Tema 2: Falacias de la red distribuida: timeouts parciales y por qué el cliente no sabe si ocurrió · Intermedio · 35 min
+### Tema 2: Cuándo SÍ usar Microservicios y cómo migrar con el patrón Strangler Fig · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- enumerar las principales **falacias de la computación distribuida** (la red es confiable, la latencia es cero, el reloj es único);
-- demostrar la **ambigüedad del timeout**: por qué un timeout del cliente deja tres escenarios indistinguibles;
-- configurar **timeouts acotados** y **reintentos seguros con backoff** evitando amplificar caídas (*retry storms*).
+Al terminar este tema sabrás:
+- extraer primero un borde de bajo riesgo o alto valor de cambio frecuente (nunca el núcleo más enredado al primer intento): Ganas experiencia con bajo riesgo
+- enrutar tráfico por ruta o feature flag desde el gateway hacia el servicio nuevo: Rollback instantáneo si algo falla
+- retirar el código muerto del monolito en cuanto el servicio nuevo se estabiliza: Evita mantener dos versiones eternamente
 
-> **Antes de seguir:** En una llamada de función local dentro del mismo proceso, o la función termina bien o lanza una excepción. En una red, existe un tercer resultado aterrador: **no saber qué pasó**.
+> **Antes de empezar:** Los microservicios brillan cuando tienes varios equipos independientes que se pisan al desplegar, o un componente (ej. procesamiento de video/IA) con requisitos de escala y tecnología radicalmente distintos.
 
-> **Problema real:** Un cliente llama `POST /cobrar` con timeout de `3 s`. El servidor de pagos cobra la tarjeta en `3.1 s` y envía el `200 OK`, pero el cliente ya cerró el socket por timeout a los `3.0 s`. El usuario ve «Error de conexión, inténtalo de nuevo», pulsa otra vez y le cobran dos veces.
+> **Problema real:** Un equipo intenta reescribir un monolito legado desde cero durante 18 meses («Big Bang Rewrite») congelando el negocio y el proyecto se cancela antes de lanzar.
 
-> **Modelo mental:** Pedir por correo certificado sin acuse de recibo es vivir la **ambigüedad del timeout**: si pasan diez minutos sin respuesta, no sabes si (1) tu petición se perdió antes de llegar, (2) el servidor está atascado procesándola todavía, o (3) **el servidor ya la ejecutó con éxito y se perdió la respuesta de vuelta**. Por eso **reintentar a ciegas sin idempotencia duplica efectos**, y **no poner timeout deja hilos colgados para siempre**.
+> **Modelo mental:** Con **Strangler Fig** (higuera estranguladora), pones un **API Gateway / Proxy** frente al monolito y migras **una ruta/capacidad a la vez** hacia el nuevo servicio, en producción, con tráfico gradual y cero pausas de 1 año.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Cli["Cliente (Timeout 3s)"] -->|"POST /cobrar"| Net{"Red"}
-  Net -->|"Caso 1: Se pierde ida -> No ocurrió"| Srv["Servidor"]
-  Net -->|"Caso 2: Lento -> Aún ejecutando"| Srv
-  Srv -->|"Caso 3: Ya cobró -> Se pierde respuesta vuelta"| Net
+  Cli["Clientes"] --> GW["API Gateway / Proxy"]
+  GW -->|"/pagos (migrado)"| New["Nuevo Servicio Pagos"]
+  GW -->|"/resto (aún legado)"| Old["Monolito Legado"]
 ```
 
-1. **Timeout obligatorio en toda llamada saliente:** Ningún cliente HTTP, driver SQL ni SDK externo debe quedar con timeout infinito (`0`). Separa *connect timeout* (corto, ej. `1–2 s`) de *read/request timeout*.
-2. **Presupuesto de reintentos acotado:** Reintenta únicamente errores seguros o idempotentes (`GET`, `PUT`, o `POST` con `Idempotency-Key`), máximo 2–3 veces, con backoff + jitter y respetando un **límite total de tiempo (*deadline*)** para no superar el timeout del cliente original.
-3. **Cancelación propagada:** Si el usuario original cerró la petición, propaga señales de cancelación (`AbortController` / `Context`) hacia llamadas internas en curso.
+1. **Extraer primero un borde de bajo riesgo o alto valor de cambio frecuente (nunca el núcleo más enredado al primer intento):** Ganas experiencia con bajo riesgo.
+2. **Enrutar tráfico por ruta o feature flag desde el Gateway hacia el servicio nuevo:** Rollback instantáneo si algo falla.
+3. **Retirar el código muerto del monolito en cuanto el servicio nuevo se estabiliza:** Evita mantener dos versiones eternamente.
 
 #### Glosario del tema
-- **Ambigüedad del Timeout:** Incertidumbre fundamental de red donde quien sufre un timeout no puede distinguir si la operación falló antes de ejecutarse, sigue en curso o ya se completó con éxito.
-- **Retry Storm:** Colapso multiplicativo provocado cuando varias capas de servicios reintentan simultáneamente ante una ralentización (3 capas x 3 reintentos = 27x tráfico extra).
+- **Strangler Fig Pattern:** Estrategia de migración incremental donde nuevas funcionalidades o módulos reemplazan poco a poco partes de un sistema legado detrás de un proxy sin reescrituras Big Bang.
 
 </details>
 
@@ -122,73 +136,78 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m5` · Archivo/entorno terminal en `~/labs/arquitectura/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/arquitectura/m5` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/strangler-fig.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/08_monolito_modular.mjs` · Comando para probarlo: `test -f docs/strangler-fig.md && echo "Plan Strangler Fig listo"`.
 
-Simula en Python el efecto multiplicativo de los reintentos en cascada (*Retry Storm*) y la solución mediante presupuesto de reintentos con `deadline` y capa única de reintento:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/strangler-fig.md`:
 
-```bash
-python3 - << 'EOF'
-def llamadas_totales(capas, reintentos_por_capa):
-    # Cada intento de una capa dispara (1 + reintentos) intentos en la siguiente
-    return (1 + reintentos_por_capa) ** capas
-
-print("3 capas reintentando 3 veces c/u por 1 petición:", llamadas_totales(3, 3), "llamadas en el fondo!")
-print("Solo capa borde reintentando 2 veces + circuit breaker interno:", 1 + 2, "llamadas acotadas.")
-EOF
+```markdown
+# Plan de migración Strangler Fig
+1. Identificar 1 Bounded Context candidato (ej. Notificaciones o Pagos).
+2. Colocar Gateway/Proxy frente al sistema actual.
+3. Desplegar nuevo servicio en paralelo (shadow traffic / canary) y migrar 10% -> 100%.
+4. Eliminar código sustituido del monolito.
 ```
 
-> **Salida esperada:** Demuestra que 3 capas con 3 reintentos cada una convierten `1` petición fallida en `64` golpes contra la base de datos del fondo, frente a `3` golpes acotados cuando solo reintenta una capa con presupuesto claro.
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Poner `timeout = 30s` en tu llamada interna mientras el balanceador de entrada corta al cliente a los `10s`: el usuario ya recibió `504 Gateway Timeout`, pero tus servidores internos siguen gastando CPU 20 segundos más para nadie.
+```bash
+test -f docs/strangler-fig.md && echo "Plan Strangler Fig listo"
+```
+
+Tienes la estrategia probada de la industria para modernizar sistemas legados sin detener el negocio.
+
+> **Salida esperada:**
+> ```text
+> Plan Strangler Fig listo
+> ```
+
+> **Trampa común:** Extraer microservicios compartiendo exactamente la misma base de datos y las mismas tablas entre todos: eso es un Monolito Distribuido disfrazado.
 
 > **Si algo falla:**
-> - **Un servicio lento hace que el Gateway reintente y sature más el servicio:** Desactiva los reintentos automáticos en capas intermedias si ya reintenta el cliente o el borde, y añade un *Circuit Breaker* (Módulo 7).
+> - **Nota:** Si extraes un microservicio, extrae también la **propiedad exclusiva de sus datos**.
 
 > **Dudas frecuentes:**
-> - *¿Los métodos HTTP `PUT` y `DELETE` son seguros para reintentar?* Según la especificación HTTP sí son idempotentes por diseño (`PUT /items/1` con estado completo deja el mismo recurso; `DELETE /items/1` lo deja borrado), pero `POST` **nunca** es idempotente salvo que implementes explícitamente una clave de idempotencia.
+> - *¿Qué es el patrón Branch by Abstraction?* Es el equivalente al Strangler Fig pero **dentro del código** para reemplazar una librería o módulo interno sin mantener ramas gigantes de Git.
 
 #### Ejercicio verificable 2
-Si una petición `POST /pagos` sufre un timeout a los `3 segundos` en el cliente, ¿por qué reintentar automáticamente sin clave de idempotencia puede causar un cobro doble?
+¿Qué ventaja crítica ofrece el patrón *Strangler Fig* frente a una reescritura total (*Big Bang Rewrite*) de un sistema legado?
 
-**Respuesta esperada:** Porque el servidor pudo haber completado el pago pero la respuesta se perdió o tardó más de 3 segundos
+**Respuesta esperada:** Permite migrar funcionalidad gradualmente en producción reduciendo el riesgo, obteniendo valor temprano y manteniendo capacidad de rollback inmediato
+
 </details>
 
-### Tema 3: Claves de idempotencia en APIs HTTP y sincronización de datos con patrón Outbox · Intermedio · 35 min
+### Tema 3: Serverless, Event-Driven y BFF (Backend for Frontend) en arquitecturas híbridas · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diseñar un endpoint `POST` seguro ante reintentos mediante cabecera **`Idempotency-Key`** persistida en servidor;
-- detectar conflictos si un cliente reutiliza la misma `Idempotency-Key` con un payload distinto (**validación de hash de cuerpo**);
-- combinar **estado atómico + tabla Outbox** dentro de la misma transacción para sincronizar cambios hacia otros servicios sin escritura dual.
+Al terminar este tema sabrás:
+- usar **serverless / cloud run** para tareas esporádicas, webhooks y procesamiento elástico por eventos: Cero servidores ociosos de madrugada
+- usar **bff** cuando web y móvil tienen necesidades de datos, red o autenticación muy distintas: Mantiene limpios los servicios core
+- evaluar *cold starts*, límites de tiempo de ejecución y costos a tráfico constante alto antes de meter todo en faas: Trade-off realista
 
-> **Antes de seguir:** La idempotencia no es solo para colas Kafka o RabbitMQ: cualquier API HTTP que cree pagos, reservas o envíos recibe reintentos de redes móviles inestables, dobles clics y proxies intermedios.
+> **Antes de empezar:** Las arquitecturas reales de empresas maduras rara vez son de un solo estilo puro: combinan un núcleo modular o microservicios con funciones Serverless para picos esporádicos y un **BFF** por tipo de cliente.
 
-> **Problema real:** Un usuario en el metro pulsa «Confirmar pedido», pierde señal 4G y su app móvil reintenta el mismo `POST /pedidos` 3 segundos después. Sin `Idempotency-Key`, se crean dos pedidos idénticos y se despachan dos cajas a su casa.
+> **Problema real:** La app móvil Flutter necesita 1 payload ligero de 3 KB pero la API general le obliga a hacer 7 llamadas HTTP que devuelven 400 KB.
 
-> **Modelo mental:** Una **`Idempotency-Key`** es un número de solicitud impreso arriba del formulario (`Idempotency-Key: 9b1deb4d...`). Cuando llega por primera vez, el servidor anota en su libro contable: «solicitud `9b1deb4d` + huella SHA-256 de su cuerpo -> resultado `201 Created {pedidoId: 500}`». Si el mismo cliente reintenta con la misma clave y los mismos datos, le devuelves exactamente esa copia guardada sin volver a cobrar; si intenta colar la misma clave con otro monto distinto, devuelves `422` / `409` por uso indebido.
+> **Modelo mental:** **BFF (Backend for Frontend)** crea una capa fina dedicada a cada experiencia (Móvil vs Web Admin) que agrega datos y adapta respuestas. **Serverless (Lambda/Cloud Run)** es ideal para trabajos esporádicos o impredecibles (redimensionar imágenes, generar PDFs) donde pagas por uso y escalas a cero.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Cli["POST /pagos + Idempotency-Key: K1"] --> Hash["Calcular SHA-256 del cuerpo"]
-  Hash --> Lookup{"¿Existe K1 en tabla idempotency_keys?"}
-  Lookup -->|"No"| Tx["BEGIN: Insertar K1 + Crear pago + Insertar Outbox -> COMMIT"]
-  Tx --> Resp1["Responder 201 y guardar respuesta en K1"]
-  Lookup -->|"Sí y mismo hash"| Replay["Devolver respuesta guardada (201) sin re-ejecutar"]
-  Lookup -->|"Sí pero distinto hash"| Err["422 Unprocessable Entity (conflicto de clave)"]
+  Mob["App Flutter"] --> BFFM["BFF Móvil (payload ligero)"] --> Core["Servicios Core"]
+  Web["Admin Web"] --> BFFW["BFF Web"] --> Core
+  Core -.->|"Evento"| FaaS["Función Serverless (PDF / Miniaturas)"]
 ```
 
-1. **Bloqueo atómico de carrera:** Inserta primero `key` en estado `IN_PROGRESS` (clave primaria única) al iniciar la transacción o usa bloqueo transaccional; si dos reintentos llegan en el mismo milisegundo, el segundo espera o recibe `409 Conflict` temporal en vez de ejecutar doble.
-2. **Verificar huella del payload:** Guarda el `SHA-256` del cuerpo original junto a la clave para impedir reutilizar accidentalmente la misma `Idempotency-Key` en una compra diferente.
-3. **Outbox integrado:** En la misma transacción que guarda el pedido y la clave de idempotencia, inserta el evento `PedidoCreado` en la tabla `outbox` para sincronizar inventario o facturación sin escritura dual.
+1. **Usar **Serverless / Cloud Run** para tareas esporádicas, webhooks y procesamiento elástico por eventos:** Cero servidores ociosos de madrugada.
+2. **Usar **BFF** cuando Web y Móvil tienen necesidades de datos, red o autenticación muy distintas:** Mantiene limpios los servicios core.
+3. **Evaluar *cold starts*, límites de tiempo de ejecución y costos a tráfico constante alto antes de meter todo en FaaS:** Trade-off realista.
 
 #### Glosario del tema
-- **`Idempotency-Key`:** Cabecera HTTP que contiene un identificador único generado por el cliente para cada operación mutadora lógica, permitiendo al servidor deduplicar reintentos devolviendo la respuesta original.
-- **Transactional Outbox:** Patrón donde los eventos de integración se guardan en una tabla local dentro de la misma transacción ACID que el estado de negocio para publicarse de forma fiable asíncronamente.
+- **BFF (Backend for Frontend):** Capa backend intermedia optimizada específicamente para un tipo de cliente (ej. móvil o web), agregando y formateando datos sin contaminar los servicios core.
 
 </details>
 
@@ -197,67 +216,44 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m5` · Archivo/entorno terminal en `~/labs/arquitectura/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/arquitectura/m5` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/estilos-hibridos.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `docs/strangler-fig.md` · Comando para probarlo: `test -f docs/estilos-hibridos.md && echo "Matriz estilos arquitectonicos lista"`.
 
-Implementa en Node.js + almacenamiento en memoria/transaccional un manejador HTTP de `POST /pagos` con `Idempotency-Key`, detección de cambio de payload y emisión atómica a `outbox`:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/estilos-hibridos.md`:
 
-```bash
-node - << 'EOF'
-const crypto = require('node:crypto');
-
-const idempotencyStore = new Map();
-const pagos = [];
-const outbox = [];
-
-function postPago(idemKey, body) {
-  if (!idemKey) return { status: 400, body: { error: 'Falta Idempotency-Key' } };
-  const bodyHash = crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex');
-
-  const previo = idempotencyStore.get(idemKey);
-  if (previo) {
-    if (previo.bodyHash !== bodyHash) return { status: 422, body: { error: 'Idempotency-Key reutilizada con otro payload' } };
-    return { ...previo.response, replayed: true };
-  }
-
-  // Simula transacción única ACID: pago + outbox + registro de idempotencia
-  const pago = { id: `PAY-${pagos.length + 1}`, monto: body.monto };
-  pagos.push(pago);
-  outbox.push({ eventType: 'PagoRegistrado', pagoId: pago.id });
-  const response = { status: 201, body: pago };
-  idempotencyStore.set(idemKey, { bodyHash, response });
-  return { ...response, replayed: false };
-}
-
-console.log('1er envío:', postPago('key-abc', { monto: 50 }));
-console.log('Reintento:', postPago('key-abc', { monto: 50 }));
-console.log('Key reusada mal:', postPago('key-abc', { monto: 999 }));
-console.log('Pagos reales creados:', pagos.length, '| Eventos Outbox:', outbox.length);
-EOF
+```markdown
+# Matriz de estilos arquitectónicos
+- **Monolito Modular:** opción #1 por defecto para productividad y simplicidad.
+- **Microservicios:** cuando múltiples equipos necesitan despliegues, escalas o stacks independientes.
+- **Serverless / Cloud Run:** cargas intermitentes, webhooks, procesadores de archivos.
+- **BFF:** adaptar contratos a clientes Web vs Móvil.
 ```
 
-> **Salida esperada:** El primer envío crea el pago (`replayed: false`), el reintento devuelve exactamente `PAY-1` (`replayed: true`), el tercer intento con distinto monto falla con `422`, y solo existe `1` pago real y `1` evento en `outbox`.
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Guardar los resultados de `Idempotency-Key` en una caché en RAM o Redis independiente de la base de datos SQL del negocio: si la app cae después del `COMMIT` en SQL pero antes de guardar en Redis, un reintento siguiente volverá a cobrar.
+```bash
+test -f docs/estilos-hibridos.md && echo "Matriz estilos arquitectonicos lista"
+```
+
+Puedes combinar estilos con criterio de arquitecto en vez de forzar una sola herramienta a todo.
+
+> **Salida esperada:**
+> ```text
+> Matriz estilos arquitectonicos lista
+> ```
+
+> **Trampa común:** Poner lógica crítica de negocio (reglas de precios, validaciones de inventario) dentro del BFF: el BFF solo **adapta y agrega**, nunca es dueño de reglas core.
 
 > **Si algo falla:**
-> - **La tabla `idempotency_keys` crece indefinidamente:** Añade una columna `expires_at` (ej. 24–72 horas según tu ventana de reintento) y purga filas vencidas con un trabajo periódico.
+> - **Nota sobre Cloud Run / Fargate:** Ofrecen la experiencia «escala a cero / sin gestionar servidores» pero usando contenedores Docker estándar sin lock-in estricto de FaaS.
 
 > **Dudas frecuentes:**
-> - *¿Quién genera la `Idempotency-Key`?* El **cliente** (app móvil/frontend/servicio llamador) justo antes de disparar la acción lógica, conservando exactamente la misma clave en todos sus reintentos hasta recibir respuesta definitiva.
+> - *¿GraphQL puede sustituir a un BFF?* Muchas veces sí: un GraphQL Gateway permite que móvil y web pidan exactamente los campos que necesitan en una sola petición.
 
 #### Ejercicio verificable 3
-¿Para qué sirve almacenar el hash SHA-256 del cuerpo de la petición junto a cada `Idempotency-Key` en el servidor?
+¿Qué responsabilidad debe tener un *BFF (Backend for Frontend)* y qué NO debe contener?
 
-**Respuesta esperada:** Para detectar y rechazar con error si el cliente reutiliza la misma Idempotency-Key con datos diferentes
+**Respuesta esperada:** Debe agregar y adaptar datos específicamente para su cliente (móvil o web), y NO debe contener reglas centrales de negocio que pertenecen a los servicios de dominio
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Valida la comunicación entre servicios en tu diseño comprobando:
-1. Que elegiste entre REST, gRPC y eventos considerando acoplamiento temporal y disponibilidad compuesta.
-2. Que toda llamada externa define timeouts explícitos y evita multiplicar reintentos en cascada entre múltiples capas.
-3. Que tus endpoints críticos `POST` soportan `Idempotency-Key` verificando coincidencia de payload y persistencia atómica junto a Outbox.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tabla de decisión comunicacional y endpoint idempotente probado contra reintentos concurrentes* en `~/labs/arquitectura/m5`. En el [Módulo 6: CAP, consenso y SLOs](/curso/arquitectura/6) tomarás exactamente esta base para construir **Consistencia distribuida, CAP/PACELC, consenso y observabilidad**.
+> **Hacia dónde vamos:** Ya tienes listo *Simulador de fronteras de Monolito Modular y guía de migración Strangler Fig* dentro de `~/labs/arquitectura/aurora-arq`. En el [Módulo 6: Escala, Caché y CAP](/curso/arquitectura/6) continuaremos sobre estos mismos archivos para avanzar a **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos**.

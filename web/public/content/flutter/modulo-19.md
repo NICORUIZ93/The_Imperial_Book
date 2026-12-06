@@ -1,6 +1,6 @@
 # Módulo 19: Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release
 
-> **De dónde venimos:** En el [Módulo 18: Producción y publicación](/curso/flutter/18) dejaste funcionando *Configuración de entornos JSON, reporte global de errores y comando de build release ofuscado listo para tiendas*. Ahora abres `~/labs/flutter/aurora-app/m19` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release**.
+> **De dónde venimos:** En el [Módulo 18: Producción y publicación](/curso/flutter/18) dejaste listo en `~/labs/flutter/aurora-app`: *Configuración de entornos JSON, reporte global de errores y comando de build release ofuscado listo para tiendas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- conectar todas las capas de `aurora-app` en un único `main.dart` limpio sin lógica de negocio dispersa;
-- combinar caché local SQLite con refresco remoto vía Dio para que el catálogo abra al instante incluso sin señal;
-- proteger rutas privadas con `go_router` y manejo global de errores;
+Al terminar este tema sabrás:
+- conectar todas las capas de `aurora-app` en un único `main.dart` limpio sin lógica de negocio dispersa
+- combinar caché local SQLite con refresco remoto vía Dio para que el catálogo abra al instante incluso sin señal
+- proteger rutas privadas con `go_router` y manejo global de errores
 
-> **Antes de seguir:** Llegaste al módulo final habiendo construido paso a paso desde `void main()` en Dart hasta Riverpod, Dio, SQLite, animaciones, testing, canales nativos, mapas, i18n y publicación. Ahora unimos todas las piezas en una app coherente.
+> **Antes de empezar:** Llegaste al módulo final habiendo construido paso a paso desde `void main()` en Dart hasta Riverpod, Dio, SQLite, animaciones, testing, canales nativos, mapas, i18n y publicación. Ahora unimos todas las piezas en una app coherente.
 
 > **Problema real:** Muchos proyectos de portafolio acumulan widgets sueltos sin un flujo real de extremo a extremo ni tolerancia a errores de red.
 
@@ -46,9 +46,15 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m19` · Archivo `lib/main.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m19` con tu entorno verificado · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/main.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Ensambla el arranque limpio de `aurora-app` en `~/labs/flutter/aurora-app/m19/lib/main.dart`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib
+```
+
+**Paso 2 — Escribe `lib/main.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -86,7 +92,7 @@ class AuroraApp extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m19`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -120,12 +126,12 @@ flutter analyze
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- verificar la suite completa (`flutter analyze`, `flutter test --coverage`, pruebas de widgets clave);
-- comprobar el rendimiento en modo Profile (`flutter run --profile`) sin jank en listas ni animaciones;
-- validar accesibilidad: escalado de fuente al 200 %, contraste y etiquetas `Semantics`;
+Al terminar este tema sabrás:
+- verificar la suite completa (`flutter analyze`, `flutter test --coverage`, pruebas de widgets clave)
+- comprobar el rendimiento en modo Profile (`flutter run --profile`) sin jank en listas ni animaciones
+- validar accesibilidad: escalado de fuente al 200 %, contraste y etiquetas `Semantics`
 
-> **Antes de seguir:** Una app terminada no es la que "funciona en tu máquina": es la que pasa análisis estático, pruebas automáticas, soporta texto grande para accesibilidad y mantiene 60 FPS en gama media.
+> **Antes de empezar:** Una app terminada no es la que "funciona en tu máquina": es la que pasa análisis estático, pruebas automáticas, soporta texto grande para accesibilidad y mantiene 60 FPS en gama media.
 
 > **Problema real:** Al subir el tamaño de fuente del sistema al 150 %, los botones del checkout se desbordan con franjas amarillas y negras (`RenderFlex overflowed`).
 
@@ -155,9 +161,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m19` · Archivo `test/aurora_app_smoke_test.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m19` · Ejecución: `flutter test test/aurora_app_smoke_test.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `test/aurora_app_smoke_test.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter test test/aurora_app_smoke_test.dart`.
 
-Crea `test/aurora_app_smoke_test.dart` comprobando el arranque limpio y la presencia de texto con escalado de accesibilidad:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p test
+```
+
+**Paso 2 — Escribe `test/aurora_app_smoke_test.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -190,7 +202,7 @@ void main() {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m19`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter test test/aurora_app_smoke_test.dart
@@ -224,12 +236,12 @@ Probar con `TextScaler.linear(1.5)` y verificar `tester.takeException() == isNul
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir un `README.md` reproducible con comandos de instalación, entornos y pruebas;
-- automatizar `dart format`, `flutter analyze` y `flutter test` en GitHub Actions;
-- documentar decisiones clave (Riverpod, go_router, SQLite offline-first) en un ADR corto;
+Al terminar este tema sabrás:
+- escribir un `README.md` reproducible con comandos de instalación, entornos y pruebas
+- automatizar `dart format`, `flutter analyze` y `flutter test` en GitHub Actions
+- documentar decisiones clave (Riverpod, go_router, SQLite offline-first) en un ADR corto
 
-> **Antes de seguir:** Tu proyecto final también es tu carta de presentación técnica. Un repositorio con CI en verde, arquitectura explicada en 10 líneas y pasos claros de arranque marca la diferencia en cualquier entrevista senior.
+> **Antes de empezar:** Tu proyecto final también es tu carta de presentación técnica. Un repositorio con CI en verde, arquitectura explicada en 10 líneas y pasos claros de arranque marca la diferencia en cualquier entrevista senior.
 
 > **Problema real:** Un candidato entrega una buena app pero sin `README.md`, sin CI y con archivos `.env` faltantes: quien evalúa el proyecto no logra ni compilarlo.
 
@@ -258,9 +270,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m19` · Archivo `.github/workflows/flutter_ci.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m19` · Ejecución: `flutter analyze && flutter test`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `.github/workflows/flutter_ci.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze && flutter test`.
 
-Crea `.github/workflows/flutter_ci.yml` automatizando la validación completa en cada cambio:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p .github/workflows
+```
+
+**Paso 2 — Escribe `.github/workflows/flutter_ci.yml`** dentro de `~/labs/flutter/aurora-app`:
 
 ```yaml
 name: Aurora App CI
@@ -280,7 +298,7 @@ jobs:
       - run: flutter test --coverage
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m19`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze && flutter test
@@ -308,4 +326,4 @@ Este workflow ejecuta exactamente las mismas verificaciones que corres en local:
 
 </details>
 
-> **Hacia dónde vamos:** ¡Curso completado de cero a experto! Con *Aplicación Tienda Aurora App (aurora-app) completa, probada, documentada y lista para publicación en tiendas* terminas **Tienda Aurora App (aurora-app)** en `~/labs/flutter/aurora-app`, listo para ejecutar, probar y presentar en entrevistas o proyectos reales.
+> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora App (aurora-app)** dentro de `~/labs/flutter/aurora-app` con *Aplicación Tienda Aurora App (aurora-app) completa, probada, documentada y lista para publicación en tiendas* verificado y listo para portafolio o producción.

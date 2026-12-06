@@ -1,6 +1,6 @@
 # Módulo 2: Programación orientada a objetos: clases, records e interfaces
 
-> **De dónde venimos:** En el [Módulo 1: Control de flujo y métodos](/curso/java/1) dejaste funcionando *Cotizador modular con reglas de descuento por tramo, métodos puros y recorrido de catálogo en arreglos*. Ahora abres `~/labs/java/aurora-java/m02` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Programación orientada a objetos: clases, records e interfaces**.
+> **De dónde venimos:** En el [Módulo 1: Control de flujo y métodos](/curso/java/1) dejaste listo en `~/labs/java/tienda-aurora`: *Cotizador modular con reglas de descuento por tramo, métodos puros y recorrido de catálogo en arreglos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Programación orientada a objetos: clases, records e interfaces**.
 
 ## Aprende construyendo
 
@@ -10,16 +10,16 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- definir una clase con campos `private` protegidos contra estados inválidos;
-- validar invariantes directamente en el constructor antes de crear el objeto;
-- exponer métodos de negocio claros en lugar de dejar campos públicos editables;
+Al terminar este tema sabrás:
+- definir una clase con campos `private` protegidos contra estados inválidos
+- validar invariantes directamente en el constructor antes de crear el objeto
+- exponer métodos de negocio claros en lugar de dejar campos públicos editables
 
-> **Antes de seguir:** Una **clase** es el plano o molde; un **objeto** es cada instancia concreta creada en memoria con `new Producto(...)`.
+> **Antes de empezar:** Una **clase** es el plano o molde; un **objeto** es cada instancia concreta creada en memoria con `new Producto(...)`.
 
 > **Problema real:** Con campos `public`, cualquier parte del código puede escribir `producto.stock = -50;` y vender inventario inexistente sin que nadie lo detenga.
 
-> **Modelo mental:** Encapsular es poner un mostrador de seguridad alrededor del estado interno: nadie mete la mano a cambiar `stock` directamente; debe pedir `descontarStock(cantidad)` y el objeto valida si hay existencias suficientes.
+> **En palabras sencillas:** Encapsular es poner un mostrador de seguridad alrededor del estado interno: nadie mete la mano a cambiar `stock` directamente; debe pedir `descontarStock(cantidad)` y el objeto valida si hay existencias suficientes.
 
 #### Cómo funciona
 
@@ -45,9 +45,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m02` · Archivo `DemoProducto.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m02` con tu entorno verificado · Ejecución: `javac DemoProducto.java && java DemoProducto`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoProducto.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ReglasDescuento.java`, `MetodosCotizador.java`, `CatalogoArreglos.java`) · Comando para probarlo: `javac DemoProducto.java && java DemoProducto`.
 
-Crea `DemoProducto.java` en `~/labs/java/aurora-java/m02` con la clase `Producto` encapsulada:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoProducto.java` en `~/labs/java/tienda-aurora` con la clase `Producto` encapsulada:
 
 ```java
 class Producto {
@@ -85,7 +85,7 @@ public class DemoProducto {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m02`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoProducto.java && java DemoProducto
@@ -119,16 +119,16 @@ javac DemoProducto.java && java DemoProducto
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- declarar tipos de datos inmutables en una sola línea con `record` (Java 16+);
-- añadir validación en el constructor compacto de un `record`;
-- comprobar que `record` genera automáticamente `equals`, `hashCode`, `toString` y accesores;
+Al terminar este tema sabrás:
+- declarar tipos de datos inmutables en una sola línea con `record` (Java 16+)
+- añadir validación en el constructor compacto de un `record`
+- comprobar que `record` genera automáticamente `equals`, `hashCode`, `toString` y accesores
 
-> **Antes de seguir:** Muchos objetos solo transportan valores (una línea de pedido, una dirección, un dinero). Escribir 60 líneas de getters, `equals`, `hashCode` y `toString` a mano genera errores y ruido.
+> **Antes de empezar:** Muchos objetos solo transportan valores (una línea de pedido, una dirección, un dinero). Escribir 60 líneas de getters, `equals`, `hashCode` y `toString` a mano genera errores y ruido.
 
 > **Problema real:** Dos objetos `LineaPedido` con el mismo SKU y cantidad devuelven `false` al compararlos con `.equals()` porque olvidaste sobrescribir `equals` y `hashCode`.
 
-> **Modelo mental:** Un `record` es una ficha plastificada: una vez impresa con sus datos (`sku`, `cantidad`, `precioCentavos`), nadie puede borrarla ni alterarla, y dos fichas con los mismos datos se consideran iguales automáticamente.
+> **En palabras sencillas:** Un `record` es una ficha plastificada: una vez impresa con sus datos (`sku`, `cantidad`, `precioCentavos`), nadie puede borrarla ni alterarla, y dos fichas con los mismos datos se consideran iguales automáticamente.
 
 #### Cómo funciona
 
@@ -154,9 +154,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m02` · Archivo `DemoRecord.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m02` · Ejecución: `javac DemoRecord.java && java DemoRecord`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoRecord.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `MetodosCotizador.java`, `CatalogoArreglos.java`, `DemoProducto.java`) · Comando para probarlo: `javac DemoRecord.java && java DemoRecord`.
 
-Crea `DemoRecord.java` para modelar líneas de pedido inmutables y comprobar su igualdad por valor:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoRecord.java` para modelar líneas de pedido inmutables y comprobar su igualdad por valor:
 
 ```java
 record LineaPedido(String sku, int cantidad, long precioCentavos) {
@@ -184,7 +184,7 @@ public class DemoRecord {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m02`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoRecord.java && java DemoRecord
@@ -220,16 +220,16 @@ Nota cómo `sku = sku.trim().toUpperCase();` normaliza el parámetro antes de gu
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- definir contratos de comportamiento con `interface`;
-- aplicar polimorfismo pasando distintas implementaciones al mismo método sin `if` gigantes;
-- preferir composición (inyectar una interfaz) frente a cadenas rígidas de herencia (`extends`);
+Al terminar este tema sabrás:
+- definir contratos de comportamiento con `interface`
+- aplicar polimorfismo pasando distintas implementaciones al mismo método sin `if` gigantes
+- preferir composición (inyectar una interfaz) frente a cadenas rígidas de herencia (`extends`)
 
-> **Antes de seguir:** Una **interfaz** describe *qué* sabe hacer un componente (un contrato), sin decir *cómo* lo hace por dentro. Varias clases distintas pueden implementar el mismo contrato.
+> **Antes de empezar:** Una **interfaz** describe *qué* sabe hacer un componente (un contrato), sin decir *cómo* lo hace por dentro. Varias clases distintas pueden implementar el mismo contrato.
 
 > **Problema real:** Cada vez que marketing inventa una nueva promoción (Black Friday, Cupón 2x1, Cliente VIP), terminas modificando un `if/else` de 200 líneas que rompe descuentos anteriores.
 
-> **Modelo mental:** Una interfaz es un enchufe eléctrico estándar: la pared no necesita saber si conectas una lámpara, un cargador o una cafetera; mientras cumplan el contrato del enchufe, todos funcionan igual.
+> **En palabras sencillas:** Una interfaz es un enchufe eléctrico estándar: la pared no necesita saber si conectas una lámpara, un cargador o una cafetera; mientras cumplan el contrato del enchufe, todos funcionan igual.
 
 #### Cómo funciona
 
@@ -255,9 +255,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m02` · Archivo `DemoPolimorfismo.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m02` · Ejecución: `javac DemoPolimorfismo.java && java DemoPolimorfismo`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoPolimorfismo.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `CatalogoArreglos.java`, `DemoProducto.java`, `DemoRecord.java`) · Comando para probarlo: `javac DemoPolimorfismo.java && java DemoPolimorfismo`.
 
-Crea `DemoPolimorfismo.java` para intercambiar políticas de descuento sin tocar la lógica del cotizador:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoPolimorfismo.java` para intercambiar políticas de descuento sin tocar la lógica del cotizador:
 
 ```java
 interface PoliticaDescuento {
@@ -297,7 +297,7 @@ public class DemoPolimorfismo {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m02`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoPolimorfismo.java && java DemoPolimorfismo
@@ -326,4 +326,4 @@ El método `totalFinal` nunca usa `if` ni `instanceof`: funciona igual con cualq
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Modelo de dominio de Tienda Aurora con clase Producto encapsulada, record LineaPedido e interfaz PoliticaDescuento* en `~/labs/java/aurora-java/m02`. En el [Módulo 3: Colecciones y excepciones](/curso/java/3) reutilizarás exactamente estos conceptos para construir **Colecciones (List, Set, Map) y manejo seguro de excepciones**.
+> **Hacia dónde vamos:** Ya tienes listo *Modelo de dominio de Tienda Aurora con clase Producto encapsulada, record LineaPedido e interfaz PoliticaDescuento* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 3: Colecciones y excepciones](/curso/java/3) continuaremos sobre estos mismos archivos para avanzar a **Colecciones (List, Set, Map) y manejo seguro de excepciones**.

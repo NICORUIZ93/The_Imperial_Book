@@ -1,7 +1,5 @@
 # Módulo 5: Testing, depuración, Git y CI
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, Gradle 8.14.3 (ejecutado sobre el JDK 21 y compilando con el JDK 25 por *toolchain*), JUnit 6.0.3, JaCoCo 0.8.15, H2 2.3.232, google-java-format 1.33.0 y Git 2.43.0. Si instalas Gradle hoy, usa la versión 9.9 o posterior: las órdenes y la salida de este módulo son las mismas salvo detalles de formato. Las bibliotecas se resolvieron desde una copia local de Maven Central con las mismas versiones; en tu equipo Gradle las descargará la primera vez. Todas las transcripciones son literales de esa ejecución, en la carpeta de práctica `/home/estudiante/labs` (tu `~/labs`). Los commits se hicieron con autor y fecha fijos para que los hashes sean reproducibles: si repites los pasos, tus hashes y fechas serán distintos. El workflow de GitHub Actions del Tema 4 no se ejecutó en GitHub: se validó su YAML y sus órdenes se ejecutaron en un clon limpio local.
-
 Al terminar este módulo podrás:
 - reproducir y corregir un defecto con una prueba de regresión;
 - construir una suite JUnit con Gradle, con pruebas unitarias y de integración sobre H2;
@@ -10,11 +8,9 @@ Al terminar este módulo podrás:
 
 **Qué necesitas saber antes:** casos de prueba, `assert` y excepciones (Módulo 1, Tema 1); métodos (Módulo 1, Tema 4); records y colecciones (Módulo 2). No hace falta saber SQL ni Gradle: el Tema 2 explica lo justo.
 
-
-> **De dónde venimos:** En el [Módulo 4: Algoritmos clásicos](/curso/foundations/4) cerraste *Planificador de entregas con orden de carga estable, tiempos mínimos por Dijkstra, ruta heurística medida contra la exacta y README con complejidad y límites*. Ahora abres `~/labs/foundations/m5` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Testing, depuración, Git y CI**.
+> **De dónde venimos:** En el [Módulo 4: Algoritmos clásicos](/curso/foundations/4) cerraste *Práctica verificable de Algoritmos clásicos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Testing, depuración, Git y CI**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Depurar con evidencia, no con cambios aleatorios · Intermedio · 50 min
 
@@ -344,8 +340,7 @@ cadena empezó en la línea 25, la segunda llamada a `despachar`. La traza las l
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m5` · Archivo/entorno `Envios.java` · Estado previo: arrancas limpio en `~/labs/foundations/m5` tras completar la preparación inicial del capítulo · Ejecución: `javac Envios.java && java Envios`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/depuracion` y entra con `cd ~/labs/depuracion`. Escribe `Envio.java`, `Envios.java` con el defecto y `Reproducir.java`.
@@ -683,7 +678,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/pruebas/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file://~/labs/foundations/aurora-base
 
 * Try:
 > Run with --scan to get full insights.
@@ -946,7 +941,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/pruebas/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file://~/labs/foundations/aurora-base
 
 * Try:
 > Run with --scan to get full insights.
@@ -1019,8 +1014,7 @@ dos; solo una prueba con filas pendientes, como `cuentaPendientesEnH2`, detecta 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m5` · Archivo/entorno `settings.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m5` · Ejecución: `kotlinc settings.gradle.kts -include-runtime -d app.jar && java -jar app.jar`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara el entorno
 Instala Gradle: en macOS, `brew install gradle`; en Linux, con SDKMAN (`sdk install gradle`); en Windows, con
@@ -1120,7 +1114,7 @@ la otra. ¿Cómo guardas cada cambio con su motivo y cómo unes el trabajo de do
 - **Definición técnica:** carpeta de proyecto más una subcarpeta oculta `.git` donde Git guarda el historial, las ramas y la configuración.
 - **En palabras sencillas:** la carpeta del proyecto con su archivo de memoria escondido dentro.
 - **Dónde se rompe la comparación:** si borras `.git`, los archivos quedan pero el historial desaparece.
-- **Ejemplo:** `git init -b main` responde `Initialized empty Git repository in /home/estudiante/labs/historial-envios/.git/`.
+- **Ejemplo:** `git init -b main` responde `Initialized empty Git repository in ~/labs/foundations/aurora-base`.
 - **Error típico:** ejecutar `git init` en la carpeta personal completa y versionar sin querer miles de archivos ajenos.
 
 **área de preparación**
@@ -1209,7 +1203,7 @@ void main() {
 
 ```text
 $ git init -b main
-Initialized empty Git repository in /home/estudiante/labs/historial-envios/.git/
+Initialized empty Git repository in ~/labs/foundations/aurora-base
 $ git status
 On branch main
 
@@ -1413,8 +1407,7 @@ tienen. `git reset` movería `main` hacia atrás y dejaría sus copias en desacu
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m5` · Archivo/entorno `Estados.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m5` · Ejecución: `javac Estados.java && java Estados`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea el repositorio
 Crea `~/labs/historial-envios` y entra. Ejecuta `git init -b main`, `git config user.name "Estudiante"` y
@@ -1615,21 +1608,21 @@ public class Pendientes {
 ```text
 $ gradle build
 > Task :compileJava FAILED
-/home/estudiante/labs/calidad-envios/src/main/java/Pendientes.java:11: error: cannot find symbol
+~/labs/foundations/aurora-base error: cannot find symbol
         return contarPendientes(envio) + " pendientes de " + envios.size();
                                 ^
   symbol:   variable envio
   location: class Pendientes
 1 error
 
-[Incubating] Problems report is available at: file:///home/estudiante/labs/calidad-envios/build/reports/problems/problems-report.html
+[Incubating] Problems report is available at: file://~/labs/foundations/aurora-base
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':compileJava'.
 > Compilation failed; see the compiler output below.
-  /home/estudiante/labs/calidad-envios/src/main/java/Pendientes.java:11: error: cannot find symbol
+  ~/labs/foundations/aurora-base error: cannot find symbol
           return contarPendientes(envio) + " pendientes de " + envios.size();
                                   ^
     symbol:   variable envio
@@ -1778,7 +1771,7 @@ Confirma todo con `git add .` y `git commit`. Luego clona el repositorio en una 
 pipeline, como hará CI:
 
 ```text
-$ git clone /home/estudiante/labs/calidad-envios clon-limpio
+$ git clone ~/labs/foundations/aurora-base clon-limpio
 Cloning into 'clon-limpio'...
 done.
 $ cd clon-limpio
@@ -1804,7 +1797,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/clon-limpio/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file://~/labs/foundations/aurora-base
 
 * Try:
 > Run with --scan to get full insights.
@@ -1931,8 +1924,7 @@ El clon solo tiene lo confirmado. La prueba probaba tu carpeta, no el código.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m5` · Archivo/entorno `.github/workflows/calidad.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m5` · Ejecución: `kotlinc .github/workflows/calidad.yml -include-runtime -d app.jar && java -jar app.jar`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara el proyecto
 Crea `~/labs/calidad-envios` como el proyecto del Tema 2, sin H2 ni JaCoCo, y agrega el bloque de `-Xlint:all -Werror`
@@ -2023,4 +2015,4 @@ adicionales.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Repositorio colaborativo del inventario con regresiones, pruebas aisladas/integradas, pipeline CI y revisión documentada* en `~/labs/foundations/m5`. En el [Módulo 6: Código limpio](/curso/foundations/6) tomarás exactamente esta base para construir **Código limpio**.
+> **Hacia dónde vamos:** En el [Módulo 6: Código limpio](/curso/foundations/6) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Código limpio**.

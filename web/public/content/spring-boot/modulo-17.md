@@ -1,6 +1,6 @@
 # Módulo 17: Arquitectura Hexagonal, Spring Modulith y despliegue de producción
 
-> **De dónde venimos:** En el [Módulo 16: Spring Security II](/curso/spring-boot/16) dejaste funcionando *Autorización por propiedad de recurso con @EnableMethodSecurity y pruebas de bloqueo BOLA (403)*. Ahora abres `~/labs/spring-boot/aurora-api/m17` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Arquitectura Hexagonal, Spring Modulith y despliegue de producción**.
+> **De dónde venimos:** En el [Módulo 16: Spring Security II](/curso/spring-boot/16) dejaste listo en `~/labs/spring-boot/aurora-api`: *Autorización por propiedad de recurso con @EnableMethodSecurity y pruebas de bloqueo BOLA (403)*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Arquitectura Hexagonal, Spring Modulith y despliegue de producción**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- organizar paquetes por capacidad de negocio (`catalogo`, `pedidos`, `pagos`) en vez de capas técnicas gigantes (`controllers`, `services`, `repositories`);
-- hacer cumplir fronteras entre módulos con pruebas automáticas de Spring Modulith (`ApplicationModules.of(...).verify()`);
-- entender por qué un monolito modular bien delimitado supera a microservicios prematuros;
+Al terminar este tema sabrás:
+- organizar paquetes por capacidad de negocio (`catalogo`, `pedidos`, `pagos`) en vez de capas técnicas gigantes (`controllers`, `services`, `repositories`)
+- hacer cumplir fronteras entre módulos con pruebas automáticas de Spring Modulith (`ApplicationModules.of(...).verify()`)
+- entender por qué un monolito modular bien delimitado supera a microservicios prematuros
 
-> **Antes de seguir:** Agrupar 100 clases en una carpeta `services/` provoca que `PedidosService` importe directamente `InventarioJpaRepository` creando una bola de lodo imposible de separar después.
+> **Antes de empezar:** Agrupar 100 clases en una carpeta `services/` provoca que `PedidosService` importe directamente `InventarioJpaRepository` creando una bola de lodo imposible de separar después.
 
 > **Problema real:** Un equipo quiere extraer `pagos` a un servicio independiente y descubre que 14 clases de `pedidos` hacen `JOIN` y acceden a internals de `pagos`.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m17` · Archivo `src/test/java/com/aurora/api/ArquitecturaModularTest.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m17` con tu entorno verificado · Ejecución: `./gradlew test --tests com.aurora.api.ArquitecturaModularTest`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/ArquitecturaModularTest.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.ArquitecturaModularTest`.
 
-Ejemplo de prueba arquitectónica automatizada con Spring Modulith (`spring-modulith-starter-test`):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/test/java/com/aurora/api
+```
+
+**Paso 2 — Escribe `src/test/java/com/aurora/api/ArquitecturaModularTest.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api;
@@ -62,7 +68,7 @@ class ArquitecturaModularTest {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m17`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew test --tests com.aurora.api.ArquitecturaModularTest
@@ -96,12 +102,12 @@ Este único test de 5 líneas actúa como guardián automático en CI impidiendo
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- extraer el fat JAR de Spring Boot en capas (`dependencies`, `spring-boot-loader`, `application`) para maximizar la caché de Docker;
-- ejecutar la imagen como usuario sin root (`USER 10001`) y respetar límites RAM con `-XX:MaxRAMPercentage=75.0`;
-- reducir subidas de red al cambiar solo 1 línea de código de 60 MB a < 500 KB;
+Al terminar este tema sabrás:
+- extraer el fat JAR de Spring Boot en capas (`dependencies`, `spring-boot-loader`, `application`) para maximizar la caché de Docker
+- ejecutar la imagen como usuario sin root (`USER 10001`) y respetar límites RAM con `-XX:MaxRAMPercentage=75.0`
+- reducir subidas de red al cambiar solo 1 línea de código de 60 MB a < 500 KB
 
-> **Antes de seguir:** Si copias el fat JAR completo (`COPY build/libs/app.jar app.jar`), cambiar una sola línea de Java invalida toda la capa de 60 MB en cada despliegue.
+> **Antes de empezar:** Si copias el fat JAR completo (`COPY build/libs/app.jar app.jar`), cambiar una sola línea de Java invalida toda la capa de 60 MB en cada despliegue.
 
 > **Problema real:** Cada despliegue sube 65 MB nuevos al registro Docker y tarda 4 minutos en descargar en todos los nodos de Kubernetes.
 
@@ -131,9 +137,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m17` · Archivo `Dockerfile` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m17` · Ejecución: `docker build -t aurora-api:1.0 .`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `Dockerfile` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `docker build -t aurora-api:1.0 .`.
 
-Crea `Dockerfile` multi-stage por capas y sin root dentro de `~/labs/spring-boot/aurora-api/m17`:
+Asegúrate de estar dentro de `~/labs/spring-boot/aurora-api` y Crea `Dockerfile` multi-stage por capas y sin root dentro de `~/labs/spring-boot/aurora-api`:
 
 ```dockerfile
 FROM eclipse-temurin:21-jdk-alpine AS build
@@ -154,7 +160,7 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "org.springframework.boot.loader.launch.JarLauncher"]
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m17`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 docker build -t aurora-api:1.0 .
@@ -188,12 +194,12 @@ Usamos `jre-alpine` en la etapa final (sin compilador `javac`), usuario no-root 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- comparar con criterio técnico JVM normal, JVM + CDS/AOT y GraalVM Native Image;
-- entrenar una caché CDS limpia en Spring Boot usando `-Dspring.context.exit=onRefresh`;
-- saber cuándo GraalVM Native compensa (serverless/CLI) y cuándo JVM + CDS es mejor (APIs de larga duración);
+Al terminar este tema sabrás:
+- comparar con criterio técnico JVM normal, JVM + CDS/AOT y GraalVM Native Image
+- entrenar una caché CDS limpia en Spring Boot usando `-Dspring.context.exit=onRefresh`
+- saber cuándo GraalVM Native compensa (serverless/CLI) y cuándo JVM + CDS es mejor (APIs de larga duración)
 
-> **Antes de seguir:** En el Módulo 21 de Java conociste AppCDS; Spring Boot 3.3+ integra entrenamiento CDS nativo saliendo automáticamente justo al terminar de cargar el contexto (`onRefresh`).
+> **Antes de empezar:** En el Módulo 21 de Java conociste AppCDS; Spring Boot 3.3+ integra entrenamiento CDS nativo saliendo automáticamente justo al terminar de cargar el contexto (`onRefresh`).
 
 > **Problema real:** Un equipo intenta compilar a GraalVM Native Image para bajar el arranque de 3 s a 0.1 s, pero sus builds en CI pasan a tardar 12 minutos y se rompen librerías que usan reflexión dinámica.
 
@@ -222,9 +228,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m17` · Archivo `entrenar-cds.sh` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m17` · Ejecución: `java -version`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `entrenar-cds.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `java -version`.
 
-Comandos reproducibles para entrenar y arrancar `aurora-api` con caché CDS:
+Asegúrate de estar dentro de `~/labs/spring-boot/aurora-api` y Comandos reproducibles para entrenar y arrancar `aurora-api` con caché CDS:
 
 ```bash
 java -Djarmode=tools -jar build/libs/aurora-api.jar extract --destination app-cds
@@ -232,7 +238,7 @@ java -XX:ArchiveClassesAtExit=app-cds/application.jsa -Dspring.context.exit=onRe
 java -XX:SharedArchiveFile=app-cds/application.jsa -jar app-cds/aurora-api.jar
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m17`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 java -version
@@ -260,4 +266,4 @@ La segunda línea entrena la caché y sale con código `0` apenas el contexto te
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Monolito modular verificado con ApplicationModules.verify() y Dockerfile multi-stage por capas* en `~/labs/spring-boot/aurora-api/m17`. En el [Módulo 18: Proyecto integrador](/curso/spring-boot/18) reutilizarás exactamente estos conceptos para construir **Proyecto integrador final: aurora-api lista para producción**.
+> **Hacia dónde vamos:** Ya tienes listo *Monolito modular verificado con ApplicationModules.verify() y Dockerfile multi-stage por capas* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 18: Proyecto integrador](/curso/spring-boot/18) continuaremos sobre estos mismos archivos para avanzar a **Proyecto integrador final: aurora-api lista para producción**.

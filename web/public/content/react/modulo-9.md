@@ -1,12 +1,10 @@
 # Módulo 9: Testing en React
 
+**Servidor del módulo:** en este módulo trabajas sobre todo con `npm test`, dentro del proyecto `aurora-react` del módulo 0, que ya tiene Vitest, Testing Library, `user-event`, jsdom y `toBeInTheDocument` configurados («Prepara las pruebas» del módulo 0). Cada tema te da el componente y su prueba completos.
 
-> **De dónde venimos:** En el [Módulo 8: TypeScript + React](/curso/react/8) cerraste *Migración de un componente complejo a TypeScript estricto sin any*. Ahora abres `~/labs/react/m9` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Testing en React**.
+> **De dónde venimos:** En el [Módulo 8: TypeScript + React](/curso/react/8) cerraste *Práctica verificable de TypeScript + React*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Testing en React**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
 
 ## Aprende construyendo
-
-**Servidor del módulo:** en este módulo trabajas sobre todo con `npm test`, dentro del proyecto `mi-react` del módulo 0, que ya tiene Vitest, Testing Library, `user-event`, jsdom y `toBeInTheDocument` configurados («Prepara las pruebas» del módulo 0). Cada tema te da el componente y su prueba completos.
-
 
 ### Tema 1: Queries por rol, no por clase CSS · Intermedio · 40 min
 
@@ -63,8 +61,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m9` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m9` tras completar la preparación inicial del capítulo · Ejecución: `npm test`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 render(<Formulario />);
@@ -148,7 +145,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m9` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m9` · Ejecución: `npm install -D msw@3`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 const server = setupServer(
@@ -272,7 +269,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m9` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m9` · Ejecución: `npm test -- useFiltroZona`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const { result } = renderHook(() => useContador());
@@ -327,4 +324,4 @@ Si llamas `act(() => result.current.setZona('  Sur  '))` en `useFiltroZona`, ¿q
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de pruebas de un flujo completo (formulario + fetching) con MSW* en `~/labs/react/m9`. En el [Módulo 10: Performance](/curso/react/10) tomarás exactamente esta base para construir **Performance en React**.
+> **Hacia dónde vamos:** En el [Módulo 10: Performance](/curso/react/10) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Performance en React**.

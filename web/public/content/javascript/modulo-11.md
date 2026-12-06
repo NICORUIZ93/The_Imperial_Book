@@ -2,7 +2,7 @@
 
 Una aplicación no está terminada cuando muestra datos. En producción recibe entradas hostiles, permanece abierta durante horas, corre en dispositivos diferentes y debe explicar qué falló sin filtrar información privada. En este módulo endurecerás la SPA del módulo 12 mediante evidencia reproducible.
 
-> **De dónde venimos:** En el [Módulo 10: Rendimiento](/curso/javascript/10) cerraste *Optimización medible (antes/después con métricas) de una función costosa*. Ahora abres `~/labs/javascript/m11` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **JavaScript en producción — seguridad, memoria y compatibilidad**.
+> **De dónde venimos:** En el [Módulo 10: Rendimiento](/curso/javascript/10) cerraste *Práctica verificable de Rendimiento*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **JavaScript en producción — seguridad, memoria y compatibilidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
 
 ## Aprende construyendo
 
@@ -50,7 +50,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m11` · Archivo/entorno `src/index.js` · Estado previo: arrancas limpio en `~/labs/javascript/m11` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-seguridad-browser`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 const title = document.createElement('h2');
@@ -147,8 +147,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m11` · Archivo/entorno terminal en `~/labs/javascript/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m11` · Ejecución: `mkdir ejemplo-lifecycle`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-lifecycle
@@ -233,8 +232,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m11` · Archivo/entorno terminal en `~/labs/javascript/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m11` · Ejecución: `mkdir ejemplo-errores-privacidad`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-errores-privacidad
@@ -345,8 +343,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m11` · Archivo/entorno terminal en `~/labs/javascript/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m11` · Ejecución: `mkdir ejemplo-locale-time`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-locale-time
@@ -409,4 +406,4 @@ npm run build
 
 3. **Ampliación recomendada:** agrega una política CSP sin `'unsafe-inline'` y mide la ausencia de fugas de listeners tras 20 cambios de ruta consecutivos.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *SPA endurecida con threat model, CSP, render seguro, auditoría de dependencias, prueba de memoria, telemetría de errores, compatibilidad e internacionalización verificadas* en `~/labs/javascript/m11`. En el [Módulo 12: JavaScript Master](/curso/javascript/12) tomarás exactamente esta base para construir **JavaScript Master: TypeScript, WASM y cómputo emergente**.
+> **Hacia dónde vamos:** En el [Módulo 12: JavaScript Master](/curso/javascript/12) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **JavaScript Master: TypeScript, WASM y cómputo emergente**.

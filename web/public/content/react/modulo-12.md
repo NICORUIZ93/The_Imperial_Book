@@ -2,11 +2,11 @@
 
 Una SPA puede aprobar el flujo feliz y aun desaparecer ante un error de render, perder foco al navegar, ejecutar HTML hostil o hidratar con información distinta a la del servidor. Este módulo convierte el proyecto final en una interfaz que falla de forma contenida, recupera con intención y conserva sus garantías entre cliente y servidor.
 
-> **De dónde venimos:** En el [Módulo 11: Next.js](/curso/react/11) cerraste *Aplicación Next.js con App Router, Server Components y al menos una Server Action*. Ahora abres `~/labs/react/m12` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **React en producción — resiliencia, accesibilidad y seguridad**.
+**Servidor del módulo:** los temas 1 y 2 se ejecutan en `aurora-react` (`npm run dev`, `http://localhost:5173`; `npm test` usa el Vitest configurado en el módulo 0). Los temas 3 y 4 necesitan servidor y se ejecutan en el proyecto Next.js `app` del módulo 10 (`http://localhost:3000`).
+
+> **De dónde venimos:** En el [Módulo 11: Next.js](/curso/react/11) cerraste *Práctica verificable de Next.js*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **React en producción — resiliencia, accesibilidad y seguridad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
 
 ## Aprende construyendo
-
-**Servidor del módulo:** los temas 1 y 2 se ejecutan en `mi-react` (`npm run dev`, `http://localhost:5173`; `npm test` usa el Vitest configurado en el módulo 0). Los temas 3 y 4 necesitan servidor y se ejecutan en el proyecto Next.js `app` del módulo 10 (`http://localhost:3000`).
 
 ### Tema 1: Diseñar estados de carga, error y recuperación · Avanzado · 45 min
 
@@ -68,8 +68,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m12` tras completar la preparación inicial del capítulo · Ejecución: `npm install react-error-boundary`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```tsx
 <ErrorBoundary
@@ -196,7 +195,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m12` · Ejecución: `npm run dev`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```tsx
 function Field({ id, label, error, ...props }: FieldProps) {
@@ -342,8 +341,7 @@ CSP/Trusted Types cubren DOM completo
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m12` · Ejecución: `npm run dev`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Objetivo observable
 Al finalizar vas a auditar la Server Action `confirmarEntregaAction` (Módulo 10) para confirmar que autentica y autoriza dentro de la propia función, no solo ocultando el botón en el cliente. Prerrequisitos: Tema 2 de este módulo.
@@ -450,7 +448,7 @@ graph LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m12` · Ejecución: `npm run dev`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```tsx
 const price = new Intl.NumberFormat(locale, {
@@ -547,8 +545,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/react/m12` · Ejecución: `git switch -c migracion-react-19`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 // ANTES (React 18 y anteriores):
@@ -614,4 +611,4 @@ npm run build
 
 3. **Proyecto de ampliación:** toma una vista del proyecto Next.js con Server Component + formulario con `useActionState`, añade `ErrorBoundary` de recuperación con reintento y verifica el flujo completo sin JavaScript y con red lenta 3G.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación React resiliente con boundaries, flujo accesible, CSP, acciones autorizadas, hidratación estable, dos locales, medición por release y rollback probado* en `~/labs/react/m12`. En el [Módulo 13: Next.js en producción](/curso/react/13) tomarás exactamente esta base para construir **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**.
+> **Hacia dónde vamos:** En el [Módulo 13: Next.js en producción](/curso/react/13) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**.

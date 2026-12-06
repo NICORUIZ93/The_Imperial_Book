@@ -1,6 +1,6 @@
 # Módulo 8: Modelado moderno de dominio: sealed, pattern matching y enum
 
-> **De dónde venimos:** En el [Módulo 7: Concurrencia práctica](/curso/java/7) dejaste funcionando *Cotizador paralelo que consulta stock y tarifa simultáneamente con CompletableFuture y Virtual Threads cerrados limpiamente*. Ahora abres `~/labs/java/aurora-java/m08` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Modelado moderno de dominio: sealed, pattern matching y enum**.
+> **De dónde venimos:** En el [Módulo 7: Concurrencia práctica](/curso/java/7) dejaste listo en `~/labs/java/tienda-aurora`: *Cotizador paralelo que consulta stock y tarifa simultáneamente con CompletableFuture y Virtual Threads cerrados limpiamente*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Modelado moderno de dominio: sealed, pattern matching y enum**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- restringir exactamente qué subtipos pueden implementar una interfaz usando `sealed ... permits`;
-- combinar `sealed interface` + `record` para modelar estados con datos propios;
-- dejar que el compilador te avise si agregas un estado nuevo y olvidas manejarlo;
+Al terminar este tema sabrás:
+- restringir exactamente qué subtipos pueden implementar una interfaz usando `sealed ... permits`
+- combinar `sealed interface` + `record` para modelar estados con datos propios
+- dejar que el compilador te avise si agregas un estado nuevo y olvidas manejarlo
 
-> **Antes de seguir:** En una interfaz normal cualquiera puede crear una implementación desconocida; una `sealed interface` enumera explícitamente todos sus subtipos permitidos.
+> **Antes de empezar:** En una interfaz normal cualquiera puede crear una implementación desconocida; una `sealed interface` enumera explícitamente todos sus subtipos permitidos.
 
 > **Problema real:** Un pedido guarda 5 campos opcionales (`fechaPago`, `motivoCancelacion`, `guiaEnvio`) que pueden quedar mezclados en estados imposibles como «pagado y cancelado sin motivo».
 
@@ -45,9 +45,9 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m08` · Archivo `EstadosSellados.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m08` con tu entorno verificado · Ejecución: `javac EstadosSellados.java && java EstadosSellados`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `EstadosSellados.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoExecutor.java`, `DemoCompletableFuture.java`, `DemoVirtualThreads.java`) · Comando para probarlo: `javac EstadosSellados.java && java EstadosSellados`.
 
-Crea `EstadosSellados.java` en `~/labs/java/aurora-java/m08` modelando el ciclo de un pedido sin estados imposibles:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `EstadosSellados.java` en `~/labs/java/tienda-aurora` modelando el ciclo de un pedido sin estados imposibles:
 
 ```java
 sealed interface EstadoPedido permits Pendiente, Pagado, Cancelado {}
@@ -72,7 +72,7 @@ public class EstadosSellados {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m08`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac EstadosSellados.java && java EstadosSellados
@@ -108,12 +108,12 @@ Observa que el `switch` NO tiene `default`: como `EstadoPedido` es `sealed`, el 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- extraer campos directamente en `instanceof` y `case` sin casts manuales;
-- refinar casos usando cláusulas `when` en `switch`;
-- evitar cadenas frágiles de `instanceof` + castings repetitivos;
+Al terminar este tema sabrás:
+- extraer campos directamente en `instanceof` y `case` sin casts manuales
+- refinar casos usando cláusulas `when` en `switch`
+- evitar cadenas frágiles de `instanceof` + castings repetitivos
 
-> **Antes de seguir:** Con *pattern matching* puedes comprobar el tipo de un objeto, abrir sus campos y aplicar una condición `when` en una sola línea segura.
+> **Antes de empezar:** Con *pattern matching* puedes comprobar el tipo de un objeto, abrir sus campos y aplicar una condición `when` en una sola línea segura.
 
 > **Problema real:** Revisar montos altos dentro de eventos `Pagado` solía requerir `if (e instanceof Pagado) { Pagado p = (Pagado) e; if (p.monto() > ...) }`.
 
@@ -144,9 +144,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m08` · Archivo `PatternMatchingPagos.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m08` · Ejecución: `javac PatternMatchingPagos.java && java PatternMatchingPagos`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `PatternMatchingPagos.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoCompletableFuture.java`, `DemoVirtualThreads.java`, `EstadosSellados.java`) · Comando para probarlo: `javac PatternMatchingPagos.java && java PatternMatchingPagos`.
 
-Crea `PatternMatchingPagos.java` para clasificar pagos aplicando guardas `when`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `PatternMatchingPagos.java` para clasificar pagos aplicando guardas `when`:
 
 ```java
 sealed interface MedioPago permits PagoTarjeta, PagoEfectivo {}
@@ -170,7 +170,7 @@ public class PatternMatchingPagos {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m08`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac PatternMatchingPagos.java && java PatternMatchingPagos
@@ -206,12 +206,12 @@ El caso con `when m >= 50_000L` captura `75000` antes de caer en el caso general
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reemplazar constantes mágicas de texto (`"EXPRESS"`, `"ESTANDAR"`) por `enum` seguros;
-- asociar datos y métodos directamente a cada constante de un `enum`;
-- usar `EnumSet` y `EnumMap` cuando trabajes con colecciones de enums;
+Al terminar este tema sabrás:
+- reemplazar constantes mágicas de texto (`"EXPRESS"`, `"ESTANDAR"`) por `enum` seguros
+- asociar datos y métodos directamente a cada constante de un `enum`
+- usar `EnumSet` y `EnumMap` cuando trabajes con colecciones de enums
 
-> **Antes de seguir:** Un `enum` en Java es una clase completa con un conjunto fijo de instancias conocidas en compilación: puede tener campos `final`, constructor privado y métodos propios.
+> **Antes de empezar:** Un `enum` en Java es una clase completa con un conjunto fijo de instancias conocidas en compilación: puede tener campos `final`, constructor privado y métodos propios.
 
 > **Problema real:** Un desarrollador escribe `"EXPRES"` con una sola `S` en un `String`; el programa compila bien y cobra tarifa equivocada en producción.
 
@@ -241,9 +241,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m08` · Archivo `DemoEnumEnvio.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m08` · Ejecución: `javac DemoEnumEnvio.java && java DemoEnumEnvio`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoEnumEnvio.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoVirtualThreads.java`, `EstadosSellados.java`, `PatternMatchingPagos.java`) · Comando para probarlo: `javac DemoEnumEnvio.java && java DemoEnumEnvio`.
 
-Crea `DemoEnumEnvio.java` para modelar tarifas y tiempos de envío sin `String` mágicos:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoEnumEnvio.java` para modelar tarifas y tiempos de envío sin `String` mágicos:
 
 ```java
 enum TipoEnvio {
@@ -273,7 +273,7 @@ public class DemoEnumEnvio {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m08`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoEnumEnvio.java && java DemoEnumEnvio
@@ -303,4 +303,4 @@ El constructor de un `enum` es siempre privado. `TipoEnvio.values()` devuelve to
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Máquina de estados de Pedido (Pendiente, Pagado, Cancelado) verificada exhaustivamente en compilación* en `~/labs/java/aurora-java/m08`. En el [Módulo 9: Inmutabilidad y referencias](/curso/java/9) reutilizarás exactamente estos conceptos para construir **Inmutabilidad profunda, copias defensivas y memoria de referencias**.
+> **Hacia dónde vamos:** Ya tienes listo *Máquina de estados de Pedido (Pendiente, Pagado, Cancelado) verificada exhaustivamente en compilación* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 9: Inmutabilidad y referencias](/curso/java/9) continuaremos sobre estos mismos archivos para avanzar a **Inmutabilidad profunda, copias defensivas y memoria de referencias**.

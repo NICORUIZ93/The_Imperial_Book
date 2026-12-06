@@ -1,6 +1,6 @@
 # Módulo 7: Testing e integración continua
 
-> **De dónde venimos:** En el [Módulo 6: Auth](/curso/node/6) cerraste *API protegida con JWT, refresh tokens y rutas con control de roles*. Ahora abres `~/labs/node/m7` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Testing e integración continua**.
+> **De dónde venimos:** En el [Módulo 6: Auth](/curso/node/6) cerraste *Práctica verificable de Auth*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Testing e integración continua**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
 
 ## Aprende construyendo
 
@@ -54,7 +54,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno `sumarPrueba.js` · Estado previo: arrancas limpio en `~/labs/node/m7` tras completar la preparación inicial del capítulo · Ejecución: `mkdir practica-node-test`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-node-test
@@ -169,8 +169,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno terminal en `~/labs/node/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-tdd-tarifas`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-tdd-tarifas
@@ -284,8 +283,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno `tarifa.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m7` · Ejecución: `cd academia-labs/node/cobertura`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 export function tarifa(kilos, urgente = false) {
@@ -385,7 +383,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno `src/app.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-vitest-http`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-vitest-http
@@ -530,7 +528,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno terminal en `~/labs/node/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-testcontainers`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-testcontainers
@@ -672,7 +670,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-mocks-ci`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-mocks-ci
@@ -827,7 +825,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno terminal en `~/labs/node/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-debug-testing`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-debug-testing
@@ -1269,4 +1267,4 @@ node --test --experimental-test-coverage
 
 Asegúrate de que las líneas cubiertas superan el umbral definido en tu workflow antes de abrir el pull request.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de pruebas de integración que levanta la API contra una base de datos real en Docker* en `~/labs/node/m7`. En el [Módulo 8: Async avanzado](/curso/node/8) tomarás exactamente esta base para construir **Patrones asíncronos avanzados**.
+> **Hacia dónde vamos:** En el [Módulo 8: Async avanzado](/curso/node/8) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Patrones asíncronos avanzados**.

@@ -1,14 +1,5 @@
 # Módulo 10: Rendimiento, accesibilidad y guías de interfaz de Apple
 
-**Entorno comprobado para esta edición (2026-11-25):** Swift 6.4.3 en Linux x86_64 para la lógica pura: el paquete
-`nucleo` (resumen de la semana y su medición, contraste WCAG, frases para VoiceOver), ejecutado con `swift test` y
-`swift run` en `/home/estudiante/labs/ios/ios10` (tu `~/labs/ios/ios10`). Lo que necesita Apple se compiló y ejecutó
-con Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17 con iOS 27.2, con el script `mac.sh`: la medición con
-`measure` y signposts, la auditoría de accesibilidad de XCUITest, los pantallazos con varios tamaños de texto y en
-modo oscuro, y un intento de perfil con `xctrace` (Instruments por terminal). Límites honestos: los tiempos de Linux
-y del simulador no se comparan entre sí (otro procesador, otra Foundation); el simulador no reemplaza medir en un
-iPhone real; y VoiceOver no se puede «escuchar» en una prueba automática: se comprueba lo que va a leer.
-
 Una app de reparto se usa en la calle, con prisa, con el sol en la pantalla, con el texto grande porque el
 repartidor no lleva gafas, y a veces con VoiceOver. Y se usa con miles de entregas en la semana. Este módulo
 enseña a medir antes de optimizar y a construir pantallas que se puedan usar con cualquier tamaño de texto, con
@@ -23,30 +14,9 @@ VoiceOver, en modo oscuro y con buen contraste, comprobándolo con pruebas.
 **Esquema del módulo:** Tema 1 (medir: reloj, `measure` y signposts) → Tema 2 (VoiceOver y auditoría de
 accesibilidad) → Tema 3 (Dynamic Type) → Tema 4 (contraste, modo oscuro y guías de interfaz) → Proyecto 47.
 
-**Qué necesitas saber antes:** del Módulo 1, **los stacks y los modificadores**; del Módulo 2, **`@Environment`**;
-del Módulo 9, **Swift Testing, las pruebas alojadas, las capturas con una ventana de la app y XCUITest**.
-
-**Qué no se repite:** cómo se escriben y ejecutan pruebas, capturas y pruebas de interfaz (Módulo 9). Aquí se usan
-para medir y para comprobar la accesibilidad.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios10/nucleo && cd ~/labs/ios/ios10/nucleo
-$ swift package init --type library --name Nucleo
-$ mkdir -p Sources/medir
-```
-
-Reemplaza `Package.swift` por el del Tema 1 y copia `Entrega.swift` del Módulo 9. El laboratorio trae
-`app/RutaAccesible.xcodeproj` con la app `RutaAccesible`, las pruebas alojadas `Pruebas` y las de interfaz
-`PruebasUI`, como en el Módulo 9; `mac.sh` copia el núcleo a la app antes de compilar. La app abre una de tres
-pantallas según el argumento de lanzamiento `-escena`: `mala`, `buena` o `rendimiento`.
-
-
-> **De dónde venimos:** En el [Módulo 9: Testing](/curso/ios/9) cerraste *Suite de tests sobre la capa de dominio usando Swift Testing*. Ahora abres `~/labs/ios/m10` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Performance, accesibilidad y HIG**.
+> **De dónde venimos:** En el [Módulo 9: Testing](/curso/ios/9) cerraste *Práctica verificable de Testing*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-10`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Performance, accesibilidad y HIG**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Medir antes de optimizar: reloj, `measure` y signposts · Intermedio · 45 min
 
@@ -603,8 +573,15 @@ Respuesta: la agrupación sola ahorra 1,6 ms (de 867,2 a 865,6); el formateador 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m10` · Archivo/entorno `RendimientoTests.swift` · Estado previo: arrancas limpio en `~/labs/ios/m10` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-10` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-10/nucleo && cd ~/labs/ios/aurora-ios/mod-10/nucleo
+$ swift package init --type library --name Nucleo
+$ mkdir -p Sources/medir
+```
 
 #### Paso 1 · El resumen con sus decisiones
 Crea `ResumenSemana.swift`, `Medicion.swift` y `ResumenTests.swift`, y comprueba con `swift test` que las dos
@@ -1172,7 +1149,7 @@ auditoría buena, texto normal: 3 problemas
   - contraste: Contrast nearly passed → (sin elemento)
   - contraste: Contrast nearly passed → (sin elemento)
   - contraste: Contrast nearly passed → (sin elemento)
-~/labs/ios/ios10/app/PruebasUI/AccesibilidadUITests.swift:60: error: -[PruebasUI.AccesibilidadUITests testAuditoriaPantallaBuena] : XCTAssertEqual failed: ("["contraste: Contrast nearly passed → (sin elemento)", "contraste: Contrast nearly passed → (sin elemento)", "contraste: Contrast nearly passed → (sin elemento)"]") is not equal to ("[]")
+~/labs/ios/aurora-ios/mod-10/app/PruebasUI/AccesibilidadUITests.swift:60: error: -[PruebasUI.AccesibilidadUITests testAuditoriaPantallaBuena] : XCTAssertEqual failed: ("["contraste: Contrast nearly passed → (sin elemento)", "contraste: Contrast nearly passed → (sin elemento)", "contraste: Contrast nearly passed → (sin elemento)"]") is not equal to ("[]")
 Test Case '-[PruebasUI.AccesibilidadUITests testAuditoriaPantallaBuena]' failed (7.746 seconds).
 auditoría mala, texto normal: 8 problemas
   - área táctil: Hit area is too small → (sin elemento)
@@ -1286,8 +1263,7 @@ veces, la segunda con el símbolo.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m10` · Archivo/entorno `Accesibilidad.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m10` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-10` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-10` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La frase
 Crea `Accesibilidad.swift` y las pruebas de etiquetas, y ejecuta `swift test --filter Etiquetas`.
@@ -1683,8 +1659,7 @@ colocan.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m10` · Archivo/entorno `CapturaRasgos.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m10` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-10` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-10` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La tarjeta que crece
 Escribe `TarjetaBuena` con estilos de texto, `@ScaledMetric` y `AnyLayout`. Mírala en la vista previa de Xcode con
@@ -2121,8 +2096,7 @@ Respuesta: para el texto normal no (4,02 < 4,5). Para el icono sí: los elemento
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m10` · Archivo/entorno `Contraste.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m10` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-10` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-10` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El contraste
 Crea `Contraste.swift` y `ContrasteTests.swift` y ejecuta `swift test --filter Contraste`.
@@ -2175,7 +2149,6 @@ sistema.
 
 </details>
 
-
 ### Proyecto 47: la ruta, rápida y para todas las personas
 
 <details open>
@@ -2216,4 +2189,4 @@ que revisó una persona con VoiceOver real.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Auditoría de accesibilidad (VoiceOver) de una pantalla con mejoras aplicadas* en `~/labs/ios/m10`. En el [Módulo 11: Publicación](/curso/ios/11) tomarás exactamente esta base para construir **Publicación en App Store**.
+> **Hacia dónde vamos:** En el [Módulo 11: Publicación](/curso/ios/11) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Publicación en App Store**.

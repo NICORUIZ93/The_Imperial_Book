@@ -1,61 +1,14 @@
 # Módulo 0: Cómo estudiar Control 1
 
-Este curso va desde los números complejos hasta el diseño en frecuencia, en espacio de estados y por el método algebraico. Cada fórmula viene con su demostración paso a paso, y cada tema con ejemplos resueltos que empiezan muy simples y llegan a nivel parcial. Está pensado para Control 1 de Ingeniería.
+> **En palabras sencillas (desde cero absoluto):** ¿Qué es un **sistema de control** explicado de forma sencilla? Piensa en ajustar la llave de la ducha: pruebas el agua (sensor), comparas con la temperatura ideal que quieres (error) y abres o cierras un poco la llave caliente (controlador) hasta estabilizarla sin quemarte. En este curso irás desde repasar números complejos y Laplace paso a paso hasta diseñar controladores PID, Bode, Nyquist y espacio de estados.
 
-**Al terminar este módulo sabrás:**
+## Antes de comenzar (sin requisitos ocultos)
 
-- Cómo está armado cada capítulo y cómo estudiarlo.
-- Qué capítulo cubre cada punto de los parciales.
-- En qué orden estudiar y en qué libros contrastar cada tema.
+- Solo necesitas cuaderno/lápiz (o calculadora científica) y conocimientos básicos de álgebra y derivadas (si quieres repasarlos, tienes el curso [Cálculo](/curso/calculo/0)).
+- Opcional y recomendado para verificar tus cálculos a mano: **Python 3** con `sympy`, `scipy` y `control` instalados en un entorno virtual.
+- En la Capa 2 del Tema 1 crearemos juntos tu carpeta viva `~/labs/control-1/aurora-control` para guardar tus scripts de verificación y ejercicios resueltos.
 
-## Mapa de la ruta
-
-«Control 1 — Sistemas de control desde cero» tiene 29 módulos en 4 etapas. La tabla sigue el orden de estudio: Bode (20) va antes de Nyquist (23) y de los compensadores (19 y 24), y los exámenes van al final. Usa la tabla para saltar a un módulo concreto.
-
-```mermaid
-flowchart LR
-    E0["Fundamentos<br/>módulos 0–5"]
-    E1["Aplicación<br/>módulos 6–7, 10–12 y 14"]
-    E2["Integración<br/>módulos 8, 13 y 15–28"]
-    E3["Experto<br/>módulo 9"]
-    E0 --> E1
-    E1 --> E2
-    E2 --> E3
-```
-
-| Módulo | Etapa | Qué aprendes |
-|---|---|---|
-| 0 | Fundamentos | [Cómo estudiar Control 1](/curso/control-1/0) |
-| 1 | Fundamentos | [Números complejos](/curso/control-1/1) |
-| 2 | Fundamentos | [Transformada de Laplace](/curso/control-1/2) |
-| 3 | Fundamentos | [Transformada inversa](/curso/control-1/3) |
-| 4 | Fundamentos | [Ecuaciones diferenciales y función de transferencia](/curso/control-1/4) |
-| 5 | Fundamentos | [Sistemas de control y diagramas de bloques](/curso/control-1/5) |
-| 6 | Aplicación | [Reducción de diagramas de bloques y regla de Mason](/curso/control-1/6) |
-| 7 | Aplicación | [Circuitos y amplificadores operacionales](/curso/control-1/7) |
-| 8 | Integración | [Modelado de sistemas físicos](/curso/control-1/8) |
-| 9 | Experto | [Linealización](/curso/control-1/9) |
-| 10 | Aplicación | [Introducción al espacio de estados](/curso/control-1/10) |
-| 11 | Aplicación | [Sistemas de primer orden y retardo](/curso/control-1/11) |
-| 12 | Aplicación | [Sistemas de segundo orden](/curso/control-1/12) |
-| 13 | Integración | [Polos dominantes, polos adicionales y ceros](/curso/control-1/13) |
-| 14 | Aplicación | [Error en estado estacionario](/curso/control-1/14) |
-| 15 | Integración | [Estabilidad y criterio de Routh-Hurwitz](/curso/control-1/15) |
-| 16 | Integración | [Plano s, estabilidad y zona de diseño](/curso/control-1/16) |
-| 17 | Integración | [Lugar geométrico de las raíces](/curso/control-1/17) |
-| 18 | Integración | [Acciones básicas de control: P, I, D](/curso/control-1/18) |
-| 20 | Integración | [Respuesta en frecuencia y diagramas de Bode](/curso/control-1/20) |
-| 23 | Integración | [Criterio de Nyquist](/curso/control-1/23) |
-| 19 | Integración | [Compensadores de adelanto y atraso](/curso/control-1/19) |
-| 24 | Integración | [Compensación en el dominio de la frecuencia](/curso/control-1/24) |
-| 25 | Integración | [Controlabilidad, observabilidad y ubicación de polos](/curso/control-1/25) |
-| 26 | Integración | [Observadores de estado](/curso/control-1/26) |
-| 27 | Integración | [Método algebraico de diseño](/curso/control-1/27) |
-| 21 | Integración | [Parciales resueltos](/curso/control-1/21) |
-| 22 | Integración | [Simulacro y formulario](/curso/control-1/22) |
-| 28 | Integración | [Simulacro de examen final](/curso/control-1/28) |
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Control del nivel de un tanque**. Crea tu espacio de trabajo con `mkdir -p ~/labs/control-1/m0 && cd ~/labs/control-1/m0` (herramientas base: Cuaderno, Calculadora); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** dentro de una única carpeta viva: `~/labs/control-1/aurora-control`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -104,12 +57,22 @@ Respuesta: El Módulo 20 (Respuesta en frecuencia y diagramas de Bode).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m0` · Archivo/entorno `academia-labs/control-1/verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m0` tras completar la preparación inicial del capítulo · Ejecución: `cd academia-labs/control-1`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
+#### Paso 0 — Prepara tu carpeta de verificación de Control 1 (solo la primera vez)
+
+```bash
+mkdir -p ~/labs/control-1/aurora-control && cd ~/labs/control-1/aurora-control
+python3 --version
+```
+
+> **Nota:** Si deseas ejecutar las comprobaciones simbólicas y gráficas en Python, prepara un entorno virtual una sola vez con `python3 -m venv .venv && source .venv/bin/activate && pip install sympy scipy control matplotlib`.
 
 #### Paso 1 · Prepara el entorno de verificación en Python
+Guarda el archivo `verificacion.py` dentro de `~/labs/control-1/aurora-control`:
+
 ```python
-# academia-labs/control-1/verificacion.py
+# verificacion.py
 import control
 import sympy
 import scipy
@@ -120,7 +83,7 @@ print("control:", control.__version__)
 ```
 
 ```bash
-cd academia-labs/control-1
+cd ~/labs/control-1/aurora-control
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install sympy scipy matplotlib control
@@ -132,20 +95,99 @@ python3 verificacion.py
 - Cada cálculo a mano se contrasta en Python para detectar errores de signo al instante.
 
 #### Ejercicio verificable 1
-Básico. ¿Qué módulo de esta ruta enseña linealización de sistemas no lineales alrededor de un punto de equilibrio?
+Básico. ¿Qué herramienta del laboratorio permite contrastar paso a paso tus derivaciones algebraicas de Laplace y respuesta en frecuencia?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-El **Módulo 9** (etapa Experto) cubre la linealización mediante expansión de Taylor alrededor del punto de equilibrio antes de aplicar herramientas LTI.
+Python con las librerías `sympy` (cálculo simbólico exacto), `scipy` y `python-control` dentro de `~/labs/control-1/aurora-control`.
 
 </details>
 
-**Respuesta esperada:** Módulo 9
+**Respuesta esperada:** Python con `sympy`, `scipy` y `control`.
 
 #### En el trabajo
 En ingeniería de control real (robótica, aeroespacial, electrónica de potencia), validar analíticamente la estabilidad antes de simular en código evita destruir actuadores físicos o saturar plantas reales.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Plan de estudio personal con los módulos ordenados* en `~/labs/control-1/m0`. En el [Módulo 1: Complejos](/curso/control-1/1) tomarás exactamente esta base para construir **Números complejos**.
+### Tema 2: Lazo abierto vs lazo cerrado (tu primera intuición de control) · Básico · 30 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- diferenciar un sistema en **lazo abierto** (sin sensor ni corrección) de un sistema en **lazo cerrado** (con retroalimentación negativa);
+- identificar las cuatro piezas clásicas de un lazo cerrado: referencia, error, controlador y planta;
+- explicar con una analogía sencilla por qué la retroalimentación reduce el efecto de perturbaciones externas.
+
+> **Problema real:** Un calentador de agua con temporizador fijo (lazo abierto) calienta siempre 5 minutos sin medir la temperatura: en verano hierve el agua y en invierno queda fría.
+
+> **En palabras sencillas:** Un **lazo abierto** es como caminar hacia una puerta con los ojos vendados contando 10 pasos; si alguien te empuja un poco, te desvías y no te enteras. Un **lazo cerrado** es caminar con los ojos abiertos: miras cuánto te falta (error) y corriges cada paso hasta llegar exactamente a la puerta.
+
+#### Glosario del tema
+
+- **Referencia ($r$):** El valor objetivo que deseas alcanzar (por ejemplo, `22 °C` en una habitación o `1.5 m` de nivel en un tanque).
+- **Error ($e = r - y$):** La diferencia entre lo que quieres ($r$) y lo que mide el sensor en este instante ($y$).
+- **Retroalimentación negativa:** Restar la salida medida a la referencia para corregir el rumbo en sentido opuesto a la desviación.
+
+#### CÓMO FUNCIONA
+
+```mermaid
+flowchart LR
+  R["Referencia r(t)"] --> Sum["Comparador (e = r - y)"]
+  Sum -->|"Error e"| Ctrl["Controlador C(s)"]
+  Ctrl -->|"Acción u"| Plant["Planta G(s)"]
+  Plant --> Y["Salida y(t)"]
+  Y -->|"Sensor (retroalimentación negativa)"| Sum
+```
+
+1. **Medición continua:** El sensor lee el valor real de la salida $y(t)$ (por ejemplo, nivel actual de agua en el tanque).
+2. **Cálculo del error:** El comparador calcula $e(t) = r(t) - y(t)$; si el tanque está por debajo de la meta, el error es positivo.
+3. **Acción correctiva:** El controlador traduce ese error en una orden $u(t)$ sobre la válvula o motor hasta que $e(t)$ tiende a cero.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en el Tema 1.
+
+#### Paso 1 · Simula un lazo cerrado proporcional en 10 líneas de Python
+Crea `lazo_simple.py` dentro de `~/labs/control-1/aurora-control`:
+
+```python
+# lazo_simple.py
+referencia = 22.0
+temp = 15.0
+kp = 0.35  # ganancia proporcional
+
+for paso in range(1, 9):
+    error = referencia - temp
+    temp += kp * error
+    print(f"Paso {paso}: temp={temp:.2f} °C | error={error:.2f}")
+```
+
+```bash
+cd ~/labs/control-1/aurora-control
+python3 lazo_simple.py
+```
+
+> **Trampa común:** Subir la ganancia proporcional `kp` demasiado (por ejemplo `kp = 2.5`) hace que el sistema se pase de largo en cada paso y oscile cada vez más fuerte hasta volverse **inestable**.
+
+#### Ejercicio verificable 2
+Básico. ¿Por qué un sistema en lazo cerrado con retroalimentación negativa tolera mejor las perturbaciones externas (como abrir una ventana fría en una habitación con calefacción) que un sistema en lazo abierto?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque el sensor detecta inmediatamente la caída de temperatura, aumenta el error $e = r - y$ y el controlador incrementa la acción calefactora para compensar la perturbación, mientras el lazo abierto jamás se entera de que cambió la temperatura.
+
+</details>
+
+**Respuesta esperada:** Porque mide la salida real, detecta el error provocado por la perturbación y ajusta automáticamente la acción del controlador para compensarlo.
+
+</details>
+
+> **Hacia dónde vamos:** En el [Módulo 1: Complejos](/curso/control-1/1) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Números complejos**.

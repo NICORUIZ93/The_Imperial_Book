@@ -1,12 +1,10 @@
 # Módulo 11: Server Components y Next.js
 
-
-> **De dónde venimos:** En el [Módulo 10: Performance](/curso/react/10) cerraste *Optimización medible (antes/después con el Profiler) de una vista con listas largas*. Ahora abres `~/labs/react/m11` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Server Components y Next.js**.
-
-## Aprende construyendo
-
 **Servidor del módulo:** todo este módulo trabaja en el proyecto Next.js `app` que creas en el Tema 1 (Server Components, `"use client"`, streaming y Server Actions necesitan un framework con soporte de React Server Components; un proyecto Vite sin esa integración no los ejecuta). Arráncalo con `npm run dev` y abre `http://localhost:3000`; la comprobación se hace en el navegador y con `npm run build`.
 
+> **De dónde venimos:** En el [Módulo 10: Performance](/curso/react/10) cerraste *Práctica verificable de Performance*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Server Components y Next.js**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
+
+## Aprende construyendo
 
 ### Tema 1: Server Components por defecto · Avanzado · 45 min
 
@@ -65,8 +63,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m11` · Archivo/entorno `page.tsx` · Estado previo: arrancas limpio en `~/labs/react/m11` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-react-m10`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```tsx
 async function PaginaTareas() {
@@ -134,8 +131,7 @@ Al finalizar vas a marcar `BotonConfirmarEntrega` con `"use client"` porque usa 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m11` · Archivo/entorno `page.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m11` · Ejecución: `npm run build`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```tsx
 // src/components/BotonConfirmarEntrega.tsx
@@ -224,7 +220,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m11` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m11` · Ejecución: `npm run dev`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 <Suspense fallback={<Spinner />}>
@@ -306,8 +302,7 @@ graph LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m11` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m11` · Ejecución: `npm run dev`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Objetivo observable
 Al finalizar vas a implementar `confirmarEntregaAction` como Server Action, invocada directamente desde un `<form>` sin que escribas una ruta API propia, y a tratarla como lo que es: un endpoint POST público que Next.js crea por ti. Prerrequisitos: Tema 3 de este módulo.
@@ -322,4 +317,4 @@ Según el diagrama de flujo de `confirmarEntregaAction`, ¿qué debe ocurrir en 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación Next.js con App Router, Server Components y al menos una Server Action* en `~/labs/react/m11`. En el [Módulo 12: Producción React](/curso/react/12) tomarás exactamente esta base para construir **React en producción — resiliencia, accesibilidad y seguridad**.
+> **Hacia dónde vamos:** En el [Módulo 12: Producción React](/curso/react/12) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **React en producción — resiliencia, accesibilidad y seguridad**.

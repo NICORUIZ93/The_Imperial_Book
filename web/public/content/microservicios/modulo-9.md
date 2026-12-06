@@ -1,6 +1,6 @@
 # Módulo 9: Ruta Spring · Comunicación entre servicios: RestClient, gRPC y Kafka
 
-> **De dónde venimos:** En el [Módulo 8: Spring · Caché y locks Redis](/curso/microservicios/8) dejaste funcionando *Caché Redis con serialización JSON, TTL con jitter y lock distribuido seguro con token de propiedad*. Ahora abres `~/labs/microservicios/aurora-ms/m09` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Comunicación entre servicios: RestClient, gRPC y Kafka**.
+> **De dónde venimos:** En el [Módulo 8: Spring · Caché y locks Redis](/curso/microservicios/8) dejaste listo en `~/labs/microservicios/aurora-ms`: *Caché Redis con serialización JSON, TTL con jitter y lock distribuido seguro con token de propiedad*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Comunicación entre servicios: RestClient, gRPC y Kafka**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- conectar `pedidos-service` (:8082) con `catalogo-service` (:8081) usando `RestClient`;
-- traducir un `404 Not Found` de `catalogo-service` en un `Optional.empty()` limpio sin lanzar `500`;
-- entender cuándo conviene una llamada síncrona (validar precio vigente al instante) frente a un evento asíncrono;
+Al terminar este tema sabrás:
+- conectar `pedidos-service` (:8082) con `catalogo-service` (:8081) usando `RestClient`
+- traducir un `404 Not Found` de `catalogo-service` en un `Optional.empty()` limpio sin lanzar `500`
+- entender cuándo conviene una llamada síncrona (validar precio vigente al instante) frente a un evento asíncrono
 
-> **Antes de seguir:** Cuando llega `POST /api/v1/pedidos`, `pedidos-service` necesita confirmar que el SKU existe y obtener el precio real desde `catalogo-service` (nunca confiar en el precio que manda el navegador).
+> **Antes de empezar:** Cuando llega `POST /api/v1/pedidos`, `pedidos-service` necesita confirmar que el SKU existe y obtener el precio real desde `catalogo-service` (nunca confiar en el precio que manda el navegador).
 
 > **Problema real:** Un frontend manipula el JSON enviando `"precioUnitarioCentavos": 1` y `pedidos-service` lo acepta sin consultar la fuente de verdad (`catalogo-service`).
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m09` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoRestClient.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m09` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoRestClient.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/microservicios/aurora-ms/m09`, crea `CatalogoRestClient.java` dentro de `pedidos-service`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoRestClient.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -82,7 +88,7 @@ public class CatalogoRestClient {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m09`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -116,12 +122,12 @@ Usar `.exchange(...)` permite manejar `404 Not Found` limpiamente como `Optional
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- definir un contrato binario compacto `.proto` con campos numerados;
-- entender por qué gRPC sobre HTTP/2 reduce latencia y consumo de CPU frente a JSON en llamadas internas intensivas;
-- respetar las reglas de evolución de Protobuf (nunca reutilizar un número de campo eliminado);
+Al terminar este tema sabrás:
+- definir un contrato binario compacto `.proto` con campos numerados
+- entender por qué gRPC sobre HTTP/2 reduce latencia y consumo de CPU frente a JSON en llamadas internas intensivas
+- respetar las reglas de evolución de Protobuf (nunca reutilizar un número de campo eliminado)
 
-> **Antes de seguir:** JSON es excelente para clientes web/móviles y APIs públicas, pero en comunicación interna de miles de llamadas por segundo entre microservicios, serializar texto consume mucha CPU y ancho de banda.
+> **Antes de empezar:** JSON es excelente para clientes web/móviles y APIs públicas, pero en comunicación interna de miles de llamadas por segundo entre microservicios, serializar texto consume mucha CPU y ancho de banda.
 
 > **Problema real:** Un cálculo de precios llama 30 veces por segundo entre dos servicios internos enviando JSON pesados; los costes de red y CPU de Jackson dominan el consumo.
 
@@ -150,9 +156,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m09` · Archivo `catalogo-service/src/main/proto/catalogo.proto` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m09` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `catalogo-service/src/main/proto/catalogo.proto` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea el contrato `catalogo-service/src/main/proto/catalogo.proto`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p catalogo-service/src/main/proto
+```
+
+**Paso 2 — Escribe `catalogo-service/src/main/proto/catalogo.proto`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```protobuf
 syntax = "proto3";
@@ -176,7 +188,7 @@ message ProductoResponse {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m09`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -210,12 +222,12 @@ En un archivo `.proto` de Protobuf, ¿qué ocurre si eliminas un campo con índi
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- decidir qué pasos van síncronos (validar precio) y cuáles asíncronos (cobrar, facturar, enviar email);
-- publicar `PedidoCreadoEvent` desde `pedidos-service` hacia Kafka sin conocer cuántos consumidores existen;
-- evitar cadenas síncronas largas (`A -> B -> C -> D`) que multiplican la probabilidad de caída;
+Al terminar este tema sabrás:
+- decidir qué pasos van síncronos (validar precio) y cuáles asíncronos (cobrar, facturar, enviar email)
+- publicar `PedidoCreadoEvent` desde `pedidos-service` hacia Kafka sin conocer cuántos consumidores existen
+- evitar cadenas síncronas largas (`A -> B -> C -> D`) que multiplican la probabilidad de caída
 
-> **Antes de seguir:** Si `pedidos-service` llama síncronamente a `catalogo`, luego a `pagos`, luego a `inventario` y luego a `email`, basta que `email` esté caído para impedir todas las ventas.
+> **Antes de empezar:** Si `pedidos-service` llama síncronamente a `catalogo`, luego a `pagos`, luego a `inventario` y luego a `email`, basta que `email` esté caído para impedir todas las ventas.
 
 > **Problema real:** Se cae el proveedor de correo SMTP y la tienda deja de aceptar pedidos porque `POST /api/v1/pedidos` esperaba una respuesta HTTP de `notificaciones-service`.
 
@@ -245,9 +257,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m09` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PedidoCreadoEvent.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m09` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PedidoCreadoEvent.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Define el contrato inmutable `PedidoCreadoEvent.java` emitido hacia `pagos-service`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PedidoCreadoEvent.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -266,7 +284,7 @@ public record PedidoCreadoEvent(
 ) {}
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m09`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -294,4 +312,4 @@ Llevar `eventId` habilita idempotencia en `pagos-service`, `schemaVersion` facil
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Llamada pedidos -> catalogo vía RestClient con timeouts, contrato .proto y evento PedidoCreado en Kafka* en `~/labs/microservicios/aurora-ms/m09`. En el [Módulo 11: Spring · Discovery y Config](/curso/microservicios/11) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Service Discovery y configuración centralizada**.
+> **Hacia dónde vamos:** Ya tienes listo *Llamada pedidos -> catalogo vía RestClient con timeouts, contrato .proto y evento PedidoCreado en Kafka* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 11: Spring · Discovery y Config](/curso/microservicios/11) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Service Discovery y configuración centralizada**.

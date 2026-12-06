@@ -1,44 +1,41 @@
-# Módulo 7: Coroutines, `Flow`, DSLs con receptores y testing avanzado
+# Módulo 7: Gradle Kotlin DSL y pruebas automatizadas con JUnit 5
 
-> **Tu punto de partida real:** Llegaste al nivel experto de Kotlin puro. Aquí dominas flujos de datos asíncronos con `Flow` y `StateFlow`, construyes DSLs expresivos y seguros en compilación usando lambdas con receptor y `@DslMarker`, y escribes pruebas unitarias de coroutines y `Flow` 100 % deterministas en milisegundos con `runTest`.
-
-> **De dónde venimos:** En el [Módulo 6: Coroutines y concurrencia](/curso/kotlin/6) cerraste *Motor concurrente en Kotlin con async/await estructurado, Dispatchers correctos y sincronización con Mutex*. Ahora abres `~/labs/kotlin/m7` dentro del proyecto **Núcleo de reglas en Kotlin** para dar el siguiente paso lógico: **Coroutines, Flow, DSLs con receptores y testing avanzado**.
+> **De dónde venimos:** En el [Módulo 6: Genéricos y Result](/curso/kotlin/6) dejaste listo en `~/labs/kotlin/aurora-kt`: *Repositorio genérico y manejo de fallos tipado con Result en aurora-kt*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5**.
 
 ## Aprende construyendo
 
-### Tema 1: Flujos reactivos fríos y calientes: `Flow`, operadores, `StateFlow` y `SharedFlow` · Avanzado · 45 min
+### Tema 1: Inicializar build.gradle.kts y estructura estándar src/main/kotlin + src/test/kotlin · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir una llamada `suspend` (devuelve **1 valor**) de un **`Flow<T>`** (emite **múltiples valores asíncronos en el tiempo**);
-- diferenciar **flujos fríos (`flow { ... }`)** de **flujos calientes (`StateFlow`, `SharedFlow`)**;
-- transformar y proteger flujos con operadores declarativos (`map`, `filter`, `catch`, `flowOn`).
+Al terminar este tema sabrás:
+- crear `settings.gradle.kts` y `build.gradle.kts` en `~/labs/kotlin/aurora-kt`: Usa `jvmToolchain(21)` para compilaciones reproducibles
+- crear las carpetas estándar `src/main/kotlin/aurora` y `src/test/kotlin/aurora`: Convención universal de proyectos Kotlin
+- añadir `kotlin("test")` y `kotlinx-coroutines-core`: Listo para testing y corrutinas en los módulos siguientes
 
-> **Antes de seguir:** Una `List<T>` tiene todos sus elementos listos en memoria a la vez; una función `suspend` devuelve un único valor en el futuro. **`Flow<T>`** es el puente entre ambos mundos: un flujo asíncrono secuencial de cero, uno o infinitos valores emitidos a lo largo del tiempo.
+> **Antes de empezar:** Compilar archivos `.kt` uno por uno con `kotlinc` sirve para aprender el lenguaje; para proyectos reales con corrutinas, serialización y tests usamos **Gradle Kotlin DSL** (`build.gradle.kts`).
 
-> **Problema real:** Necesitas transmitir actualizaciones de progreso, eventos de un socket o lecturas de sensores de manera continua, pero al intentar modelarlo con `suspend fun leer(): List<Evento>` tienes que esperar a que terminen todos antes de ver el primero; además, al usar un `Flow` frío para estado compartido, cada nuevo suscriptor vuelve a ejecutar toda la petición de red desde cero.
+> **Problema real:** Gestionar 10 archivos `.jar` manualmente en la terminal se vuelve insostenible al añadir librerías.
 
-> **Modelo mental:** Un **`Flow` frío (`flow { emit(...) }`)** es como ver una película en streaming bajo demanda: la emisión **no arranca** hasta que alguien pulsa *Play* llamando a **`.collect { ... }`**, y si dos espectadores pulsan *Play*, cada uno recibe su propia reproducción independiente desde el principio. Un **`StateFlow` (flujo caliente)** es un televisor encendido en vivo mostrando siempre el **último estado actual (`.value`)**: sigue vivo haya o no espectadores, y quien se sienta a mirar recibe al instante la imagen actual más todos los cambios posteriores sin repetir valores idénticos (*conflated*).
+> **Modelo mental:** `build.gradle.kts` es código Kotlin real con autocompletado que declara tu versión de Kotlin, dependencias (`kotlinx-coroutines`) y ejecuta `gradle test`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Cold["Flow frío: flow { emit(1); delay(100); emit(2) }"] -->|"Solo corre al llamar .collect"| Op["map / filter / catch / flowOn(Dispatchers.IO)"]
-  Op --> Col["Consumidor A y B (ejecuciones independientes)"]
-  Hot["MutableStateFlow(inicial) -> asStateFlow()"] -->|"Siempre tiene .value actual"| Subs["Múltiples observadores comparten mismo estado"]
+  G["build.gradle.kts + settings.gradle.kts"] --> Main["src/main/kotlin/aurora/"]
+  G --> Test["src/test/kotlin/aurora/"]
 ```
 
-1. **Inmutable hacia afuera (`asStateFlow`):** En una clase que gestiona estado, mantén `private val _estado = MutableStateFlow(Inicial)` y expón públicamente `val estado: StateFlow<Estado> = _estado.asStateFlow()`.
-2. **Manejo de errores y contexto:** Nunca envuelvas `emit()` dentro de un `try/catch` si luego quieres que el operador `.catch { e -> emit(respaldo) }` capture fallos aguas arriba; además, cambia el dispatcher del productor limpiamente con `.flowOn(Dispatchers.IO)` (afecta únicamente hacia arriba del operador, nunca al `collect` de abajo).
-3. **`StateFlow` vs `SharedFlow`:** Usa `StateFlow` para **estado** actual persistente (siempre requiere valor inicial y omite duplicados consecutivos); usa `SharedFlow` para **eventos únicos** (como alertas o logs puntuales) sin estado inicial obligatorio.
+1. **Crear `settings.gradle.kts` y `build.gradle.kts` en `~/labs/kotlin/aurora-kt`:** Usa `jvmToolchain(21)` para compilaciones reproducibles.
+2. **Crear las carpetas estándar `src/main/kotlin/aurora` y `src/test/kotlin/aurora`:** Convención universal de proyectos Kotlin.
+3. **Añadir `kotlin("test")` y `kotlinx-coroutines-core`:** Listo para testing y corrutinas en los módulos siguientes.
 
 #### Glosario del tema
-- **Flow frío vs caliente:** Un `Flow` frío inicia su código productor desde cero por cada `collect`; un flujo caliente (`StateFlow`/`SharedFlow`) existe independientemente de sus recolectores y comparte emisiones entre todos ellos.
-- **`flowOn`:** Operador que cambia el `CoroutineDispatcher` donde se ejecutan el productor `flow { ... }` y los operadores colocados **encima** de él.
+- **Gradle Kotlin DSL:** Configuración de build de Gradle escrita en Kotlin tipado (`build.gradle.kts`).
+- **`jvmToolchain(21)`:** Fija exactamente la versión de Java objetivo para que el proyecto compile igual en cualquier máquina.
 
 </details>
 
@@ -47,95 +44,88 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m7` · Archivo/entorno `Main.kt` · Estado previo: arrancas limpio en `~/labs/kotlin/m7` tras completar la preparación inicial del capítulo · Ejecución: `kotlinc Main.kt -include-runtime -d app.jar && java -jar app.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `build.gradle.kts` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/kotlin/aurora-kt` (ya tienes `Genericos.kt`, `Varianza.kt`, `ErroresResult.kt`) · Comando para probarlo: `test -f build.gradle.kts && test -f settings.gradle.kts && echo "Proyecto Gradle Kotlin configurado"`.
 
-Crea un productor frío `Flow<Int>` con operadores `filter`, `map`, `catch` y `flowOn(Dispatchers.Default)`, y acompáñalo de un `MutableStateFlow` seguro para estado compartido:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
-```kotlin
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.runBlocking
-
-fun lecturasSensor(): Flow<Int> = flow {
-    for (v in listOf(10, 25, 40, -1)) {
-        delay(20)
-        if (v < 0) error("Lectura corrupta: $v")
-        emit(v)
-    }
-}.flowOn(Dispatchers.Default)
-
-fun main() = runBlocking {
-    val procesadas = lecturasSensor()
-        .filter { it >= 20 }
-        .map { "Alerta: ${it}°C" }
-        .catch { e -> emit("Recuperado (${e.message})") }
-        .toList()
-    println(procesadas)
-
-    val _estado = MutableStateFlow("INICIANDO")
-    val estado = _estado.asStateFlow()
-    _estado.value = "LISTO"
-    println("Estado actual: ${estado.value}")
-}
+```bash
+mkdir -p src/main/kotlin/aurora src/test/kotlin/aurora && echo 'rootProject.name = "aurora-kt"' > settings.gradle.kts
 ```
 
-> **Salida esperada:** Imprime `[Alerta: 25°C, Alerta: 40°C, Recuperado (Lectura corrupta: -1)]` y `Estado actual: LISTO`.
+**Paso 2 — Escribe `build.gradle.kts`** dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Llamar `withContext(Dispatchers.IO)` manualmente dentro del bloque `flow { withContext(...) { emit(x) } }`: `Flow` prohíbe cambiar de contexto al emitir (`Flow invariant is violated`) para preservar seguridad de contexto; usa siempre el operador `.flowOn(Dispatchers.IO)` por fuera.
+```kotlin
+plugins {
+    kotlin("jvm") version "2.1.0"
+}
+repositories { mavenCentral() }
+kotlin { jvmToolchain(21) }
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    testImplementation(kotlin("test"))
+}
+tasks.test { useJUnitPlatform() }
+```
+
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
+
+```bash
+test -f build.gradle.kts && test -f settings.gradle.kts && echo "Proyecto Gradle Kotlin configurado"
+```
+
+A partir de aquí `aurora-kt` ya tiene su estructura real de proyecto Gradle con corrutinas y `kotlin.test`/JUnit 5 declarados.
+
+> **Salida esperada:**
+> ```text
+> Proyecto Gradle Kotlin configurado
+> ```
+
+> **Trampa común:** Olvidar `tasks.test { useJUnitPlatform() }`: Gradle no descubrirá las pruebas de JUnit 5.
 
 > **Si algo falla:**
-> - **El `StateFlow` no notificó una actualización aunque asignaste `_estado.value = nuevo`:** `StateFlow` compara por igualdad estructural (`equals`) y descarta valores idénticos al actual; si modificaste una lista mutable in-place sin crear una copia nueva (`copy`), nunca emitirá. Usa siempre objetos inmutables (`data class` / `List`).
+> - **Nota:** Ejecuta `gradle wrapper` si quieres incluir `./gradlew` dentro de tu repositorio.
 
 > **Dudas frecuentes:**
-> - *¿Cómo recojo solo el primer valor emitido por un `Flow` sin dejar un bucle infinito abierto?* Usa la función terminal `.first()` (o `.first { condicion }`), que cancela automáticamente el productor en cuanto recibe el primer elemento que cumple.
+> - *¿`kotlin("test")` usa JUnit 5?* Sí: al activar `useJUnitPlatform()`, `kotlin("test")` delega automáticamente en JUnit Jupiter.
 
 #### Ejercicio verificable 1
-Si necesitas cambiar el `Dispatcher` en el que corre el bloque productor `flow { ... }` sin romper las invariantes de contexto de `Flow`, ¿qué operador debes encadenar en lugar de usar `withContext` adentro?
+¿Qué configuración en `build.gradle.kts` garantiza que el proyecto compile siempre con la misma versión de JDK en cualquier máquina?
 
-**Respuesta esperada:** flowOn
+**Respuesta esperada:** kotlin { jvmToolchain(21) }
+
 </details>
 
-### Tema 2: DSLs expresivos con lambdas con receptor y protección `@DslMarker` · Avanzado · 45 min
+### Tema 2: Escribir pruebas legibles con nombres en backticks (`...`) y kotlin.test · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diseñar constructores declarativos tipados (*Domain-Specific Languages*) usando **lambdas con receptor (`T.() -> Unit`)**;
-- anidar bloques limpios (por ejemplo `servidor { ruta("/api") { ... } }`) sin perder seguridad de tipos;
-- impedir errores de alcance entre bloques padres e hijos mediante **`@DslMarker`**.
+Al terminar este tema sabrás:
+- escribir la clase `carrito` en `src/main/kotlin/aurora/carrito.kt`: Regla pura sin dependencias externas
+- probar caso normal y error con `assertfailswith<illegalargumentexception>`: Cobertura de bordes real
+- compilar y verificar limpieza: Código 100 % idiomatico
 
-> **Antes de seguir:** Herramientas populares como Gradle Kotlin DSL (`dependencies { ... }`), Ktor (`routing { get("/") { ... } }`) y `kotlinx.html` no son extensiones mágicas del compilador: están construidas 100 % con características normales de Kotlin llamadas **lambdas con receptor**.
+> **Antes de empezar:** Kotlin permite escribir nombres de pruebas como frases en español natural usando backticks: ``fun `aplica descuento del 15 por ciento a clientes ORO`()``.
 
-> **Problema real:** Construyes un DSL anidado `pipeline { etapa("build") { ... } }`. Sin protección, dentro de `etapa("build") { ... }` el compilador permite accidentalmente llamar métodos pertenecientes al `pipeline` exterior (por ejemplo abrir una segunda `etapa("deploy")` anidada ilegalmente dentro de la primera etapa).
+> **Problema real:** Nombres ilegibles como `testCalcDescOro15Valid` que nadie entiende cuando fallan en CI.
 
-> **Modelo mental:** Una lambda normal `() -> Unit` es un bloque de código suelto. Una **lambda con receptor (`Config.() -> Unit`)** es un bloque de código que corre **"sentado dentro" de una instancia de `Config`**, por lo que `this` apunta automáticamente a ese objeto y puedes llamar sus métodos directos sin prefijo (`puerto = 8080`, `ruta("/salud")`). Al decorar las clases constructoras con una anotación marcada **`@DslMarker`**, el compilador levanta una cerca alrededor de cada nivel: dentro del bloque hijo solo ves los métodos del hijo (acceso al receptor padre queda bloqueado implícitamente salvo `this@Padre`).
+> **Modelo mental:** Un buen test de dominio es especificación ejecutable: lees el nombre del test en español y sabes exactamente qué regla protege.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Def["fun servidor(block: ServidorBuilder.() -> Unit)"] -->|"Instancia b = ServidorBuilder().apply(block)"| Outer["this = ServidorBuilder"]
-  Outer -->|"ruta('/health') { ... }"| Inner["this = RutaBuilder (@DslMarker bloquea métodos del padre)"]
+  Dom["src/main/kotlin/aurora/Carrito.kt"] --> Test["src/test/kotlin/aurora/CarritoTest.kt"] --> Ver["assertEquals / assertFailsWith"]
 ```
 
-1. **Lambda con receptor (`T.() -> Unit`):** La función constructora crea el builder, ejecuta `builder.apply(block)` y devuelve el objeto inmutable resultante (`builder.build()`).
-2. **`@DslMarker`:** Defines `@DslMarker annotation class MiDsl` y aplicas `@MiDsl` sobre tus clases builder padre e hija. Al instante el compilador prohíbe invocar funciones del receptor externo por accidente dentro del bloque interno.
-3. **Builders inmutables al salir:** Aunque el builder interno use `var` o listas mutables mientras se configura dentro del bloque, el método `.build()` devuelve finalmente `data class` completamente inmutables.
+1. **Escribir la clase `Carrito` en `src/main/kotlin/aurora/Carrito.kt`:** Regla pura sin dependencias externas.
+2. **Probar caso normal y error con `assertFailsWith<IllegalArgumentException>`:** Cobertura de bordes real.
+3. **Compilar y verificar limpieza:** Código 100 % idiomatico.
 
 #### Glosario del tema
-- **Lambda con receptor (`T.() -> R`):** Tipo función en Kotlin que vincula un objeto receptor de tipo `T` como `this` implícito dentro del cuerpo de la lambda.
-- **`@DslMarker`:** Meta-anotación de Kotlin que restringe la resolución implícita de `this` en DSLs anidados para evitar llamadas accidentales a receptores exteriores.
+- **`assertFailsWith<E>`:** Aserción de `kotlin.test` que verifica que el bloque lanza exactamente la excepción `E`.
+- **Nombres con backticks:** Sintaxis de Kotlin (solo recomendada en tests) para escribir nombres de funciones descriptivos con espacios.
 
 </details>
 
@@ -144,99 +134,91 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m7` · Archivo/entorno `kotlinx.html` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin/m7` · Ejecución: `kotlinc kotlinx.html -include-runtime -d app.jar && java -jar app.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/Carrito.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `build.gradle.kts`, `src/main/kotlin/aurora/` · Comando para probarlo: `kotlinc src/main/kotlin/aurora/Carrito.kt -d /tmp/carrito_check.jar && echo "Carrito.kt compilado OK"`.
 
-Construye un mini-DSL seguro para definir un servidor HTTP declarativo en Kotlin puro protegido con `@DslMarker`:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/main/kotlin/aurora/Carrito.kt`:
 
 ```kotlin
-@DslMarker
-annotation class ServidorDsl
+package aurora
 
-data class Ruta(val path: String, val metodo: String)
-data class ConfigHttp(val puerto: Int, val rutas: List<Ruta>)
-
-@ServidorDsl
-class RutaBuilder(private val path: String) {
-    var metodo: String = "GET"
-    fun build(): Ruta = Ruta(path, metodo)
+data class ItemCarrito(val sku: String, val precioCentavos: Long, val cantidad: Int) {
+    init {
+        require(cantidad > 0) { "Cantidad debe ser positiva" }
+        require(precioCentavos >= 0) { "Precio invalido" }
+    }
 }
 
-@ServidorDsl
-class ServidorBuilder {
-    var puerto: Int = 8080
-    private val rutas = mutableListOf<Ruta>()
-
-    fun ruta(path: String, config: RutaBuilder.() -> Unit = {}) {
-        rutas += RutaBuilder(path).apply(config).build()
+class Carrito(private val items: List<ItemCarrito> = emptyList()) {
+    fun agregar(item: ItemCarrito): Carrito = Carrito(items + item)
+    fun totalCentavos(descuentoPct: Int = 0): Long {
+        require(descuentoPct in 0..50) { "Descuento fuera de rango" }
+        val bruto = items.sumOf { it.precioCentavos * it.cantidad }
+        return bruto - (bruto * descuentoPct) / 100
     }
-
-    fun build(): ConfigHttp = ConfigHttp(puerto, rutas.toList())
-}
-
-fun servidorHttp(config: ServidorBuilder.() -> Unit): ConfigHttp =
-    ServidorBuilder().apply(config).build()
-
-fun main() {
-    val cfg = servidorHttp {
-        puerto = 9000
-        ruta("/salud")
-        ruta("/ordenes") {
-            metodo = "POST"
-            // Gracias a @DslMarker, llamar aquí 'ruta("/otra")' da error de compilación!
-        }
-    }
-    println(cfg)
 }
 ```
 
-> **Salida esperada:** Imprime `ConfigHttp(puerto=9000, rutas=[Ruta(path=/salud, metodo=GET), Ruta(path=/ordenes, metodo=POST)])`, impidiendo en tiempo de compilación cualquier intento de anidar `ruta(...)` dentro de otro bloque `ruta(...)`.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Devolver el mismo objeto mutable `Builder` al usuario en lugar de llamar a `.build()`: si devuelves un tipo mutable, alguien puede modificar la configuración después de haber arrancado el servidor. Separa siempre la clase `Builder` (mutable, corta vida) del modelo resultante inmutable (`ConfigHttp`).
+```bash
+kotlinc src/main/kotlin/aurora/Carrito.kt -d /tmp/carrito_check.jar && echo "Carrito.kt compilado OK"
+```
+
+`Carrito` es 100 % inmutable (`agregar` devuelve un nuevo `Carrito`), lo que lo hace trivial de probar y seguro bajo concurrencia.
+
+> **Salida esperada:**
+> ```text
+> Carrito.kt compilado OK
+> ```
+
+> **Trampa común:** Usar backticks con espacios en funciones de producción: resérvalos exclusivamente para funciones `@Test`.
 
 > **Si algo falla:**
-> - **`'fun ruta(...)' can't be called in this context by implicit receiver`:** ¡Es `@DslMarker` protegiéndote! Si alguna vez necesitas de forma intencional llamar a un miembro exterior dentro de un DSL marcado, debes calificar explícitamente `this@ServidorBuilder.metodo()`.
+> - **Nota:** Con `gradle test` corres toda la suite en `src/test/kotlin`.
 
 > **Dudas frecuentes:**
-> - *¿Cómo hacen DSLs como Gradle o Ktor para permitir bloques sin llaves opcionales o con sintaxis tipo `10.segundos`?* Combinando lambdas con receptor, extensiones sobre `Int`/`Duration` (`val Int.segundos`) e `operator fun invoke()`.
+> - *¿Qué librería de mocks se usa más en Kotlin?* `MockK` (idiomática con soporte nativo para `suspend` y corrutinas).
 
 #### Ejercicio verificable 2
-¿Qué meta-anotación de Kotlin debes aplicar a tu anotación personalizada de DSL para impedir que dentro de un bloque hijo se llamen accidentalmente métodos del receptor padre?
+¿Qué aserción de `kotlin.test` verifica que un bloque lanza una excepción específica como `IllegalArgumentException`?
 
-**Respuesta esperada:** @DslMarker|DslMarker
+**Respuesta esperada:** assertFailsWith<IllegalArgumentException> { ... }
+
 </details>
 
-### Tema 3: Testing determinista de coroutines y `Flow` con `runTest` y `StandardTestDispatcher` · Avanzado · 40 min
+### Tema 3: Suite de pruebas en src/test/kotlin/aurora/CarritoTest.kt · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- probar funciones `suspend` con `delay(...)` en **menos de 10 milisegundos** sin esperas reales de reloj mediante **`runTest`**;
-- controlar el reloj virtual paso a paso (`advanceTimeBy`, `advanceUntilIdle`) con **`StandardTestDispatcher`**;
-- escribir tests confiables y deterministas (*zero flakiness*) sobre flujos `Flow` y `StateFlow`.
+Al terminar este tema sabrás:
+- escribir `carritotest.kt` en `src/test/kotlin/aurora/`: Separación limpia de código y tests
+- probar cada invariante de `require`: Confirma que tus defensas funcionan de verdad
+- mantener cada test independiente sin estado compartido: Cero tests frágiles
 
-> **Antes de seguir:** Probar coroutines usando `runBlocking` con `delay(5000)` reales vuelve lentísima tu suite de CI y causa fallos aleatorios (*flaky tests*) en máquinas cargadas cuando una tarea tarda `52ms` en vez de `50ms`.
+> **Antes de empezar:** Probemos `Carrito.kt` cubriendo camino feliz, inmutabilidad y límites de descuento.
 
-> **Problema real:** Tu servicio tiene un algoritmo de reintentos exponenciales que espera 1 s, 2 s y 4 s entre fallos (`delay(7000)` en total), o un `debounce(300)` en un `Flow`. Con `runBlocking`, cada test unitario tarda 7 segundos de reloj real y falla al azar cuando el servidor de CI está ocupado.
+> **Problema real:** Probar solo el caso ideal sin probar si alguien envía `descuentoPct = 90` o `cantidad = 0`.
 
-> **Modelo mental:** **`runTest`** reemplaza el reloj físico del muro por un **reloj virtual controlado por el test**. Cuando el código bajo prueba encuentra un `delay(5_000)` dentro de un **`StandardTestDispatcher`**, el test **no espera 5 segundos reales**: simplemente adelanta su reloj virtual `+5000 ms` al instante en memoria y ejecuta las coroutines programadas exactamente en ese orden cronológico determinista.
+> **Modelo mental:** Tres tests claros: 1) suma exacta con descuento válido, 2) `agregar` no muta el carrito anterior, 3) rechaza descuento mayor a 50 %.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Test["runTest { ... } (Reloj virtual t=0ms)"] -->|"Código llama delay(5000)"| Pause["Coroutine en cola para t=5000ms"]
-  Pause -->|"advanceTimeBy(5000) / auto-skip al final"| Run["Ejecuta al instante en <1ms real"]
+  T1["Test 1: total con 10%"] --> Green["Suite CarritoTest"]
+  T2["Test 2: inmutabilidad"] --> Green
+  T3["Test 3: descuento > 50% falla"] --> Green
 ```
 
-1. **Salto automático de `delay`:** `runTest` avanza automáticamente el reloj virtual sobre llamadas `delay` cuando las coroutines están dentro de su `TestScope`, haciendo que un test con 10 segundos de backoff tarde `2 ms` reales.
-2. **Inyección de `Dispatcher`:** Nunca escribas `Dispatchers.IO` o `Dispatchers.Default` clavado (*hardcoded*) dentro de tus clases si vas a testearlas con reloj virtual: recíbelo por constructor (`dispatcher: CoroutineDispatcher = Dispatchers.Default`) para inyectar `StandardTestDispatcher(testScheduler)` en los tests.
-3. **Testing de `Flow`:** Para recolectar un `Flow` finito basta `.toList()`; para flujos infinitos o `StateFlow` usa `backgroundScope.launch { flujo.toList(lista) }` o la librería estándar **Turbine** (`flujo.test { assertEquals(..., awaitItem()) }`) evitando colgar `runTest` esperando que termine un flujo caliente infinito.
+1. **Escribir `CarritoTest.kt` en `src/test/kotlin/aurora/`:** Separación limpia de código y tests.
+2. **Probar cada invariante de `require`:** Confirma que tus defensas funcionan de verdad.
+3. **Mantener cada test independiente sin estado compartido:** Cero tests frágiles.
 
 #### Glosario del tema
-- **`runTest`:** Constructor de pruebas de `kotlinx-coroutines-test` que ejecuta pruebas `suspend` usando un reloj virtual (`TestCoroutineScheduler`) saltándose tiempos muertos de `delay`.
-- **`StandardTestDispatcher`:** Dispatcher de pruebas que encola nuevas coroutines en el scheduler virtual sin ejecutarlas inmediatamente hasta que el test ceda o avance el tiempo (`runCurrent`, `advanceUntilIdle`), garantizando orden 100 % determinista.
+- **Arrange-Act-Assert:** Estructura en 3 pasos de toda prueba clara: preparar datos, ejecutar acción y comprobar resultado.
+- **Prueba determinista:** Test que siempre produce el mismo resultado sin depender de reloj, red ni orden de ejecución.
 
 </details>
 
@@ -245,76 +227,58 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m7` · Archivo/entorno `Main.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin/m7` · Ejecución: `kotlinc Main.kt -include-runtime -d app.jar && java -jar app.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/test/kotlin/aurora/CarritoTest.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/Carrito.kt`, `src/test/kotlin/aurora/` · Comando para probarlo: `test -f src/test/kotlin/aurora/CarritoTest.kt && echo "CarritoTest.kt listo para gradle test"`.
 
-Escribe una clase de reintentos con `CoroutineDispatcher` inyectable y su test determinista usando `runTest` y `StandardTestDispatcher` (dependencia `org.jetbrains.kotlinx:kotlinx-coroutines-test`):
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/test/kotlin/aurora/CarritoTest.kt`:
 
 ```kotlin
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
+package aurora
+
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
-class ServicioConRetardo(
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
-) {
-    suspend fun calcularTrasEspera(): Int = withContext(dispatcher) {
-        delay(5_000) // 5 segundos reales en producción, 0 ms en test virtual
-        42
-    }
-}
-
-class ServicioConRetardoTest {
+class CarritoTest {
     @Test
-    fun `completa calculo tras 5 segundos virtuales sin esperar reloj real`() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        val servicio = ServicioConRetardo(testDispatcher)
+    fun `calcula total exacto con descuento del 10 por ciento`() {
+        val carrito = Carrito().agregar(ItemCarrito("CAF-001", 1500L, 2))
+        assertEquals(2700L, carrito.totalCentavos(descuentoPct = 10))
+    }
 
-        var resultado: Int? = null
-        launch { resultado = servicio.calcularTrasEspera() }
-
-        advanceTimeBy(4_999)
-        runCurrent()
-        assertEquals(null, resultado) // Aún no pasaron los 5000ms virtuales
-
-        advanceTimeBy(1)
-        runCurrent()
-        assertEquals(42, resultado) // Completa exactamente en el milisegundo 5000
+    @Test
+    fun `rechaza descuentos mayores al 50 por ciento`() {
+        val carrito = Carrito().agregar(ItemCarrito("CAF-001", 1500L, 1))
+        assertFailsWith<IllegalArgumentException> { carrito.totalCentavos(descuentoPct = 80) }
     }
 }
 ```
 
-> **Salida esperada:** Al ejecutar `./gradlew test`, la prueba verifica con precisión de milisegundo que a los `4.999 ms` todavía no terminó y al llegar a `5.000 ms` devuelve `42`, completándose en apenas unos pocos milisegundos de tiempo real.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Colectar un `StateFlow` infinito directamente con `launch { stateFlow.collect { ... } }` dentro del cuerpo principal de `runTest`: como `StateFlow` nunca completa por sí solo, `runTest` esperará indefinidamente y fallará por timeout tras 10-60 s! Lanza recolectores de flujos infinitos dentro de **`backgroundScope.launch { ... }`** (que se cancela automáticamente al acabar el test), o usa `stateFlow.take(2).toList()`.
+```bash
+test -f src/test/kotlin/aurora/CarritoTest.kt && echo "CarritoTest.kt listo para gradle test"
+```
+
+Pruebas súper legibles que documentan las reglas reales del carrito de Tienda Aurora.
+
+> **Salida esperada:**
+> ```text
+> CarritoTest.kt listo para gradle test
+> ```
+
+> **Trampa común:** Poner lógica `if` o bucles complejos dentro de un test: un test debe ser tan simple que su corrección sea obvia a simple vista.
 
 > **Si algo falla:**
-> - **`After waiting for 10s, the test coroutine is not completing`:** Tenías un `Flow` caliente infinito corriendo en `launch` normal o un `Dispatchers.IO` real hardcodeado en lugar del `testDispatcher` inyectado.
-> - **Tu assertion corrió antes de que avanzara el `launch`:** Con `StandardTestDispatcher`, los `launch` quedan en cola hasta que llamas `runCurrent()` o `advanceUntilIdle()`.
+> - **Nota:** Si instalaste Gradle (`gradle test`), ejecuta `gradle test --info` dentro de `~/labs/kotlin/aurora-kt`.
 
 > **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre `StandardTestDispatcher` y `UnconfinedTestDispatcher`?* `StandardTestDispatcher` encola cada coroutine explícitamente dándote control total sobre cada estado intermedio; `UnconfinedTestDispatcher` ejecuta eager inmediatamente hasta el primer `delay` (útil en tests simples de estado, aunque menos fiel para verificar estados intermedios).
+> - *¿Cómo pruebo funciones `suspend`?* Con `runTest { ... }` de `kotlinx-coroutines-test`, que además salta `delay(...)` en tiempo virtual instantáneo.
 
 #### Ejercicio verificable 3
-Si dentro de un test con `runTest` lanzas un colector sobre un `StateFlow` infinito (que nunca cierra), ¿en qué scope secundario integrado en `runTest` debes lanzarlo para que no bloquee la finalización del test?
+¿Qué utilidad de `kotlinx-coroutines-test` permite probar funciones `suspend` con `delay(...)` sin esperar segundos reales?
 
-**Respuesta esperada:** backgroundScope|backgroundScope.launch
+**Respuesta esperada:** runTest
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra tu ruta de Kotlin puro integrando las tres piezas avanzadas en un mini-proyecto Gradle:
-1. Modela un flujo de métricas `Flow<Metrica>` transformado con `filter`/`map` y protegido con `.catch`, más un `StateFlow` inmutable expuesto con `.asStateFlow()`.
-2. Diseña un DSL declarativo `monitoreo { umbral("cpu") { maximo = 85 } }` usando lambdas con receptor y `@DslMarker`.
-3. Escribe una prueba en `src/test/kotlin` usando `runTest` + `StandardTestDispatcher` que valide la evolución exacta de tus métricas virtuales en menos de 100 ms reales.
-
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Módulo completo con Flow reactivo, DSL seguro con @DslMarker y suite de tests determinista con runTest* cierras el proyecto integral **Núcleo de reglas en Kotlin** en `~/labs/kotlin`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Ya tienes listo *Proyecto Gradle build.gradle.kts en aurora-kt con suite de pruebas unitarias* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 8: Corrutinas Kotlin](/curso/kotlin/8) continuaremos sobre estos mismos archivos para avanzar a **Corrutinas desde cero: suspend, launch, async y concurrencia estructurada**.

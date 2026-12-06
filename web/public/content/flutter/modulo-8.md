@@ -1,6 +1,6 @@
 # Módulo 8: Diseño Material 3, temas claro/oscuro y accesibilidad real
 
-> **De dónde venimos:** En el [Módulo 7: Persistencia y offline-first](/curso/flutter/7) dejaste funcionando *Almacén SQLite versionado de productos + cola de pedidos pendientes sincronizable al volver la red*. Ahora abres `~/labs/flutter/aurora-app/m08` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Diseño Material 3, temas claro/oscuro y accesibilidad real**.
+> **De dónde venimos:** En el [Módulo 7: Persistencia y offline-first](/curso/flutter/7) dejaste listo en `~/labs/flutter/aurora-app`: *Almacén SQLite versionado de productos + cola de pedidos pendientes sincronizable al volver la red*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Diseño Material 3, temas claro/oscuro y accesibilidad real**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- generar una paleta armónica completa desde un color semilla (`ColorScheme.fromSeed`) para modo claro y modo oscuro;
-- usar colores semánticos (`Theme.of(context).colorScheme.surface`, `onSurface`, `primary`) en vez de `Colors.black` o `Colors.white` fijos;
-- respetar la preferencia del sistema con `ThemeMode.system` y permitir cambio manual;
+Al terminar este tema sabrás:
+- generar una paleta armónica completa desde un color semilla (`ColorScheme.fromSeed`) para modo claro y modo oscuro
+- usar colores semánticos (`Theme.of(context).colorScheme.surface`, `onSurface`, `primary`) en vez de `Colors.black` o `Colors.white` fijos
+- respetar la preferencia del sistema con `ThemeMode.system` y permitir cambio manual
 
-> **Antes de seguir:** Si escribes `color: Colors.black` en tus textos, cuando el usuario activa el modo oscuro en su teléfono el texto negro desaparece sobre el fondo oscuro.
+> **Antes de empezar:** Si escribes `color: Colors.black` en tus textos, cuando el usuario activa el modo oscuro en su teléfono el texto negro desaparece sobre el fondo oscuro.
 
 > **Problema real:** La app se ve bien en modo claro pero en modo oscuro la mitad de los botones quedan ilegibles porque los colores estaban hardcodeados.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m08` · Archivo `aurora_app/lib/theme/aurora_theme.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m08` con tu entorno verificado · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/theme/aurora_theme.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/theme/aurora_theme.dart` con ambos modos Material 3 listos:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/theme
+```
+
+**Paso 2 — Escribe `aurora_app/lib/theme/aurora_theme.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -67,7 +73,7 @@ abstract final class AuroraTheme {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m08`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -102,12 +108,12 @@ En `MaterialApp.router` conectas `theme: AuroraTheme.claro()`, `darkTheme: Auror
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- garantizar áreas táctiles mínimas de `48 x 48` píxeles lógicos en todos los botones e iconos interactivos;
-- añadir `tooltip` y `Semantics(label: ...)` a botones solo-icono para TalkBack (Android) y VoiceOver (iOS);
-- soportar usuarios con texto agrandado (200 %) sin recortes ni overflows;
+Al terminar este tema sabrás:
+- garantizar áreas táctiles mínimas de `48 x 48` píxeles lógicos en todos los botones e iconos interactivos
+- añadir `tooltip` y `Semantics(label: ...)` a botones solo-icono para TalkBack (Android) y VoiceOver (iOS)
+- soportar usuarios con texto agrandado (200 %) sin recortes ni overflows
 
-> **Antes de seguir:** La accesibilidad no es un extra opcional: mejora la usabilidad para personas con baja visión, lectores de pantalla y cualquier usuario usando el móvil con una sola mano.
+> **Antes de empezar:** La accesibilidad no es un extra opcional: mejora la usabilidad para personas con baja visión, lectores de pantalla y cualquier usuario usando el móvil con una sola mano.
 
 > **Problema real:** Un botón de cerrar es un `GestureDetector(child: Icon(Icons.close, size: 18))`: es casi imposible tocarlo con el pulgar y TalkBack solo anuncia «botón sin etiqueta».
 
@@ -137,9 +143,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m08` · Archivo `aurora_app/lib/widgets/boton_favorito_accesible.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m08` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/boton_favorito_accesible.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/widgets/boton_favorito_accesible.dart` cumpliendo tamaño táctil y etiqueta hablada:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/widgets
+```
+
+**Paso 2 — Escribe `aurora_app/lib/widgets/boton_favorito_accesible.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -173,7 +185,7 @@ class BotonFavoritoAccesible extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m08`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -208,12 +220,12 @@ cd aurora_app && flutter analyze
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- añadir tokens semánticos propios (ej. color `exito`, `advertencia`) sin contaminar clases sueltas;
-- implementar `ThemeExtension<AuroraColores>` con `copyWith` y `lerp` para transiciones suaves al cambiar de tema;
-- consumir tus tokens con una extensión limpia `context.auroraColores`;
+Al terminar este tema sabrás:
+- añadir tokens semánticos propios (ej. color `exito`, `advertencia`) sin contaminar clases sueltas
+- implementar `ThemeExtension<AuroraColores>` con `copyWith` y `lerp` para transiciones suaves al cambiar de tema
+- consumir tus tokens con una extensión limpia `context.auroraColores`
 
-> **Antes de seguir:** `ColorScheme` de Material 3 cubre `primary`, `secondary` y `error`, pero muchas apps necesitan también colores semánticos de negocio como `exito` (pedido entregado) o `advertencia` (stock bajo).
+> **Antes de empezar:** `ColorScheme` de Material 3 cubre `primary`, `secondary` y `error`, pero muchas apps necesitan también colores semánticos de negocio como `exito` (pedido entregado) o `advertencia` (stock bajo).
 
 > **Problema real:** Cada pantalla elige un tono distinto de verde (`Colors.green`, `Color(0xFF00AA00)`, `Colors.teal`) rompiendo la coherencia visual en modo oscuro.
 
@@ -242,9 +254,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m08` · Archivo `aurora_app/lib/theme/aurora_colores.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m08` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/theme/aurora_colores.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/theme/aurora_colores.dart` con tokens `exito` y `advertencia`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/theme
+```
+
+**Paso 2 — Escribe `aurora_app/lib/theme/aurora_colores.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -272,7 +290,7 @@ class AuroraColores extends ThemeExtension<AuroraColores> {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m08`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -301,4 +319,4 @@ En modo oscuro los tonos pasan a verde/ámbar más luminosos (`0xFF4ADE80`, `0xF
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Sistema de temas claro/oscuro Material 3 y componentes accesibles verificados con Semantics* en `~/labs/flutter/aurora-app/m08`. En el [Módulo 9: Animaciones y rendimiento UI](/curso/flutter/9) reutilizarás exactamente estos conceptos para construir **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps**.
+> **Hacia dónde vamos:** Ya tienes listo *Sistema de temas claro/oscuro Material 3 y componentes accesibles verificados con Semantics* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 9: Animaciones y rendimiento UI](/curso/flutter/9) continuaremos sobre estos mismos archivos para avanzar a **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps**.

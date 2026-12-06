@@ -1,10 +1,8 @@
 # Módulo 35: Proyecto integrador: API multi-nube con AWS, Azure y GCP
 
-
-> **De dónde venimos:** En el [Módulo 34: Proyecto: tareas](/curso/cloud/34) cerraste *Sistema de Gestión de Tareas funcional: CRUD de tareas, adjuntos en S3, cola de procesamiento y API documentada*. Ahora abres `~/labs/cloud/m35` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Proyecto integrador: API multi-nube con AWS, Azure y GCP**.
+> **De dónde venimos:** En el [Módulo 34: Proyecto: tareas](/curso/cloud/34) cerraste *Práctica verificable de Proyecto: tareas*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Proyecto integrador: API multi-nube con AWS, Azure y GCP**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Arquitectura multi-nube y portabilidad de conocimiento · Avanzado · 45 min
 
@@ -41,8 +39,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `src/confirm-delivery.ts` · Estado previo: arrancas limpio en `~/labs/cloud/m35` tras completar la preparación inicial del capítulo · Ejecución: `mkdir rutaflow-puertos`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Filtrar tipos de respuesta propios del SDK de AWS/Azure/GCP (como `AttributeValue` de DynamoDB) dentro de la interfaz del puerto, o comprobar `findCommandResult(commandId)` después de ejecutar la escritura en lugar de hacerlo antes de confirmar.
 ```
@@ -197,8 +194,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `ci-integracion.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m35` · Ejecución: `mkdir ejemplo-ci && cd ejemplo-ci`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `aws s3 mb` inmediatamente después de `docker run -d` sin esperar a que `/_floci/health` responda HTTP 200, u olvidar el `trap` de limpieza dejando contenedores huérfanos bloqueando el puerto `4566` en runners autoalojados.
 
@@ -272,8 +268,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `docker-compose.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m35` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Asumir que porque una operación no falla por permisos IAM en el emulador local tampoco fallará en AWS/Azure/GCP real, o conservar variables `AWS_ENDPOINT_URL` / `AZURITE_*` de emuladores previos apuntando a puertos antiguos tras migrar a `eval $(floci env)`.
 
@@ -438,8 +433,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m35` · Ejecución: `mkdir -p ejemplo-isolated-tests/src/test/java && cd ejemplo-isolated-tests`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Declarar `FlociContainer` como campo no estático por cada método `@Test` (arrancando un contenedor Docker completo en cada prueba y multiplicando la duración del build), o olvidar `.forcePathStyle(true)` en `S3Client` al conectarse al puerto aleatorio de `floci.getEndpoint()`.
 ```java
@@ -661,8 +655,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `SieteR.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m35` · Ejecución: `cd academia-labs/cloud/migracion`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Migrar servidores sin validar antes si la aplicación sigue en uso (desperdiciando dinero en la nube por cargas candidatas a *Retire*), o confundir *Replatform* con *Refactor* elevando innecesariamente el alcance técnico de una migración de plataforma.
 
@@ -758,8 +751,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m35` · Ejecución: `terraform -chdir=infra plan`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Configurar `aws_vpn_connection_route` olvidando añadir la ruta correspondiente en `aws_route` dentro de la `aws_route_table` privada de la VPC (el tráfico nunca sale hacia el VGW), o usar rangos CIDR solapados entre la VPC (`10.20.0.0/16`) y la sede local impidiendo el enrutamiento IPsec.
 
@@ -817,4 +809,4 @@ terraform -chdir=infra plan -no-color | grep -E "Plan:|192\.168\.10\.50/32"
 
 </details>
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *API completa con los mismos endpoints funcionando en AWS local, Azure local y GCP local* cierras el proyecto integral **Cloud local multi-nube** en `~/labs/cloud`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **Cloud local multi-nube con Floci (aurora-cloud)** dentro de `~/labs/cloud/aurora-cloud`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

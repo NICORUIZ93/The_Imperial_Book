@@ -1,43 +1,41 @@
-# Módulo 3: Programación funcional: lambdas, colecciones y scope functions
+# Módulo 3: Interfaces, sealed class y modelado de estados imposibles de romper
 
-> **Tu punto de partida real:** Ya diseñas modelos cerrados y extensiones. Ahora aprovechas la potencia funcional de Kotlin: funciones como valores de primera clase, optimización sin costo de objetos mediante `inline`, pipelines sobre listas frente a `Sequence` perezosa y uso limpio de `let`, `apply`, `also`, `run` y `with`.
-
-> **De dónde venimos:** En el [Módulo 2: Sealed y extensiones](/curso/kotlin/2) cerraste *Máquina de estados exhaustiva con sealed interface, delegación by y utilidades por extensión*. Ahora abres `~/labs/kotlin/m3` dentro del proyecto **Núcleo de reglas en Kotlin** para dar el siguiente paso lógico: **Programación funcional: lambdas, colecciones y scope functions**.
+> **De dónde venimos:** En el [Módulo 2: Clases y data class](/curso/kotlin/2) dejaste listo en `~/labs/kotlin/aurora-kt`: *Modelos inmutables Producto y Pedido con validaciones en aurora-kt*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Interfaces, sealed class y modelado de estados imposibles de romper**.
 
 ## Aprende construyendo
 
-### Tema 1: Lambdas, tipos función y funciones de orden superior con `inline` · Intermedio · 35 min
+### Tema 1: Interfaces con métodos por defecto y composición limpia · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- declarar parámetros con tipo función `(A, B) -> R` y pasar lambdas usando **trailing lambda syntax**;
-- usar el parámetro implícito `it` cuando es claro y nombrar parámetros explícitamente en lambdas largas;
-- eliminar el costo de crear objetos lambda en memoria marcando utilidades de orden superior con **`inline`**.
+Al terminar este tema sabrás:
+- definir `fun interface` (interfaz funcional sam) para estrategias de un solo método: Permite pasar lambdas directamente
+- componer múltiples reglas en una lista: Abierto a extensión, cerrado a modificación
+- probar dos implementaciones intercambiables: Cero herencia frágil
 
-> **Antes de seguir:** En Kotlin las funciones son ciudadanos de primera clase: puedes guardar una función en una variable, recibirla como parámetro de otra función y devolverla como resultado.
+> **Antes de empezar:** Las interfaces en Kotlin pueden declarar contratos abstractos e incluso implementaciones por defecto y propiedades, facilitando desacoplar reglas de negocio.
 
-> **Problema real:** Repites en diez sitios el mismo bloque `val inicio = System.nanoTime(); ...; loguearDuracion(...)` o bloques `try { abrir(); ... } finally { cerrar() }`. Si escribes una función envoltorio normal en un bucle caliente, crear miles de instancias lambda en la JVM añade presión al recolector de basura.
+> **Problema real:** Crear árboles de herencia de 4 niveles (`Producto -> ProductoFisico -> ProductoBebida -> Cafe`) rígidos y difíciles de cambiar.
 
-> **Modelo mental:** Una **función de orden superior** es un molde reutilizable que recibe un "hueco de comportamiento" (`accion: () -> T`). Cuando el último parámetro es una función, Kotlin te deja sacar las llaves fuera del paréntesis (`medirTiempo { procesarDatos() }`) pareciendo sintaxis nativa del lenguaje. Y al marcar la función con **`inline`**, el compilador **copia y pega el cuerpo del molde y de la lambda directo en el punto de llamada**, logrando abstracción total con **cero objetos extra en runtime**.
+> **Modelo mental:** Una interfaz es un enchufe estándar: cualquier estrategia de descuento que enchufe en `ReglaDescuento` funciona con el carrito sin cambiar el carrito.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  HOF["inline fun medir(bloque: () -> T): T"] -->|"Al compilar en llamada"| Inline["Código insertado directo sin crear objeto Function0"]
-  Lam["lista.filter { x -> x > 10 }"] -->|"Trailing lambda (1 arg)"| It["lista.filter { it > 10 }"]
+  Int["interface ReglaDescuento"] --> I1["DescuentoPorcentaje"]
+  Int --> I2["DescuentoFijo"]
 ```
 
-1. **Tipos función:** `(Int, Int) -> Boolean` significa "una función que recibe dos `Int` y devuelve `Boolean`". Con `() -> Unit` recibe nada y no retorna valor útil.
-2. **Trailing lambda & `it`:** Si una lambda es el único argumento, puedes omitir los paréntesis (`run { ... }`, `repeat(3) { ... }`). Si tiene un solo parámetro, se llama `it` por defecto, pero dale un nombre claro (`usuario -> ...`) cuando anides lambdas.
-3. **Cuándo usar `inline`:** Úsalo en funciones pequeñas que reciben lambdas (como `let`, `filter`, `medirTiempo`), no sobre funciones enormes sin parámetros lambda.
+1. **Definir `fun interface` (interfaz funcional SAM) para estrategias de un solo método:** Permite pasar lambdas directamente.
+2. **Componer múltiples reglas en una lista:** Abierto a extensión, cerrado a modificación.
+3. **Probar dos implementaciones intercambiables:** Cero herencia frágil.
 
 #### Glosario del tema
-- **Función de orden superior:** Función que recibe una o más funciones como parámetros o devuelve otra función como resultado.
-- **`inline fun`:** Modificador que instruye al compilador a inyectar el bytecode de la función y de sus lambdas directamente en cada lugar donde se invoca, evitando instanciar objetos función.
+- **`fun interface`:** Interfaz con un único método abstracto (SAM) que puede implementarse directamente con una lambda `{ ... }`.
+- **Composición:** Construir comportamiento combinando objetos pequeños por interfaz en lugar de heredar de clases padre rígidas.
 
 </details>
 
@@ -46,86 +44,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m3` · Archivo/entorno terminal en `~/labs/kotlin/m3` · Estado previo: arrancas limpio en `~/labs/kotlin/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p /tmp/lab-kt-m3`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Estrategias.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `LineaPedido.kt` · Comando para probarlo: `kotlinc Estrategias.kt -include-runtime -d estrategias.jar && java -jar estrategias.jar`.
 
-Implementa una función `inline` de reintentos y medición de tiempo en Kotlin puro invocándola con sintaxis *trailing lambda*:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Estrategias.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-m3
-cat << 'EOF' > /tmp/lab-kt-m3/Lambdas.kt
-inline fun <T> medirMs(etiqueta: String, accion: () -> T): T {
-    val inicio = System.nanoTime()
-    val resultado = accion()
-    val ms = (System.nanoTime() - inicio) / 1_000_000.0
-    println("[$etiqueta] completado en ${"%.2f".format(ms)} ms")
-    return resultado
+```kotlin
+fun interface ReglaDescuento {
+    fun aplicar(subtotalCentavos: Long): Long
 }
-
-fun filtrarAplicando(numeros: List<Int>, criterio: (Int) -> Boolean): List<Int> =
-    numeros.filter(criterio)
 
 fun main() {
-    val suma = medirMs("Calculo") {
-        (1..100_000).sum()
-    }
-    println("Suma: $suma")
-    val grandes = filtrarAplicando(listOf(3, 12, 7, 25)) { n -> n > 10 }
-    println("Mayores a 10: $grandes")
+    val diezPorCiento = ReglaDescuento { it - (it * 10) / 100 }
+    val bonoFijo = ReglaDescuento { (it - 500L).coerceAtLeast(0L) }
+    println("10%: ${diezPorCiento.aplicar(10000L)} | Bono: ${bonoFijo.aplicar(10000L)}")
 }
-EOF
-kotlinc /tmp/lab-kt-m3/Lambdas.kt -include-runtime -d /tmp/lab-kt-m3/lam.jar
-java -jar /tmp/lab-kt-m3/lam.jar
-rm -rf /tmp/lab-kt-m3
 ```
 
-> **Salida esperada:** Imprime `[Calculo] completado en ... ms`, `Suma: ...` y `Mayores a 10: [12, 25]`.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Hacer `return` directo sin etiqueta dentro de una lambda **no inline** (no compila) frente a dentro de una lambda **`inline`**: dentro de una función `inline`, un `return` seco sale de la función exterior completa (*non-local return*). Para salir solo de la lambda usa siempre `return@etiqueta` (por ejemplo `return@forEach`), o marca el parámetro como `crossinline` si no debe permitir retornos locales externos.
+```bash
+kotlinc Estrategias.kt -include-runtime -d estrategias.jar && java -jar estrategias.jar
+```
+
+`coerceAtLeast(0L)` garantiza en una sola llamada legible que un bono fijo jamás produzca un total negativo.
+
+> **Salida esperada:**
+> ```text
+> 10%: 9000 | Bono: 9500
+> ```
+
+> **Trampa común:** Usar herencia cuando dos clases solo comparten un comportamiento puntual y no una relación estricta «es un».
 
 > **Si algo falla:**
-> - **Aviso del compilador `Expected performance impact from inlining is insignificant`:** Pusiste `inline` en una función que no recibe parámetros de tipo función (ni usa `reified`); quita `inline` en funciones comunes.
+> - **Delegación de interfaces con `by`:** `class CarritoLogueado(base: Repositorio) : Repositorio by base` reenvía todos los métodos automáticamente sin código repetitivo.
 
 > **Dudas frecuentes:**
-> - *¿Cómo ignoro un parámetro que no necesito dentro de una lambda de dos parámetros (como al iterar un mapa)?* Usa guion bajo `_`: `mapa.forEach { (_, valor) -> println(valor) }`.
+> - *¿Una clase puede implementar múltiples interfaces?* Sí, tantas como necesite.
 
 #### Ejercicio verificable 1
-Cuando una función recibe un parámetro de tipo `(String) -> Int` como **último** parámetro, ¿cómo permite llamarla la sintaxis de *trailing lambda* de Kotlin?
+¿Qué ventaja ofrece declarar `fun interface` en lugar de una `interface` normal cuando tiene un único método abstracto?
 
-**Respuesta esperada:** Sacando las llaves { ... } de la lambda fuera de los paréntesis de llamada
+**Respuesta esperada:** Permite instanciarla directamente pasando una expresión lambda compacta sin crear una clase aparte
+
 </details>
 
-### Tema 2: Transformar datos con `map`, `filter`, `groupBy`, `fold` y `Sequences` perezosas · Intermedio · 40 min
+### Tema 2: sealed interface y when exhaustivo: el compilador vigila tus estados · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- encadenar transformaciones legibles sobre colecciones sin bucles con variables acumuladoras mutables;
-- agrupar y reducir datos con **`groupBy`**, **`associateBy`**, **`flatMap`** y **`fold`**;
-- evitar listas intermedias innecesarias en cadenas largas o grandes volúmenes cambiando a **`asSequence()`**.
+Al terminar este tema sabrás:
+- usar `data object` para estados sin datos extra (kotlin 1.9+): Genera un `toString()` limpio
+- usar `data class` para estados que transportan información propia: Cada rama tiene exactamente los datos que le corresponden
+- escribir `when (estado)` sin `else`: Así el compilador garantiza exhaustividad al 100 %
 
-> **Antes de seguir:** En colecciones estándar (`List`), **cada** `.filter`, `.map` y `.sorted` recorre toda la lista y crea una nueva `List` intermedia en memoria antes de pasar al paso siguiente. En 20 elementos no importa; en 500.000 elementos seguidos de `.take(5)` desperdicias casi todo el trabajo.
+> **Antes de empezar:** Un pago puede estar `Pendiente`, `Aprobado(referencia)` o `Rechazado(motivo)`. Con `enum` no puedes guardar datos distintos por estado; con `sealed interface` sí, y el compilador te exige cubrir TODOS los casos.
 
-> **Problema real:** Lees 200.000 registros, aplicas `registros.filter { ... }.map { ... }.firstOrNull()` y el programa procesa y asigna en memoria 200.000 objetos transformados aunque solo necesitaba el **primero** que cumpliera el filtro.
+> **Problema real:** Añades un nuevo estado `Reembolsado` y olvidas manejarlo en la pantalla de facturas, causando un bug silencioso.
 
-> **Modelo mental:** Las colecciones normales (`List`) trabajan **por capas horizontales (eager)**: cocinan los 200.000 platos del paso 1 antes de empezar a emplatar el paso 2. Una **`Sequence` (`asSequence()`)** trabaja **en línea de montaje vertical (lazy)**: toma el elemento #1, lo pasa por `filter` y `map`, y si ya encontraste lo que querías (`.first()`, `.take(3)`), **detiene la cinta al instante sin tocar los otros 199.999 elementos**.
+> **Modelo mental:** Una `sealed interface` es una caja cerrada con un número conocido de formas posibles: si mañana agregas `Reembolsado`, cada `when` del proyecto te avisa en compilación dónde falta atenderlo.
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  Eager["List (Eager): filter(100k) -> crea lista -> map(50k) -> crea lista -> take(3)"]
-  Lazy["asSequence() (Lazy): elem1 -> filter -> map -> take(3) y PARA"]
+flowchart TD
+  S["sealed interface EstadoPago"] --> P["data object Pendiente"]
+  S --> A["data class Aprobado(ref)"]
+  S --> R["data class Rechazado(motivo)"]
 ```
 
-1. **Operadores esenciales:** `map` transforma 1-a-1; `filter` descarta; `flatMap` aplana listas anidadas; `groupBy { it.categoria }` devuelve `Map<Categoria, List<Item>>`; `fold(inicial) { acc, x -> ... }` acumula un resumen total.
-2. **Evaluación perezosa (`Sequence`):** Las transformaciones intermedias (`map`, `filter`) en una `Sequence` no ejecutan nada hasta que invocas una operación **terminal** (`toList()`, `first()`, `sum()`, `count()`).
-3. **Regla práctica de rendimiento:** Usa `List` normal para colecciones pequeñas o pasos únicos (`< 1.000` elementos); cambia a `.asSequence()` cuando encadenes **3 o más pasos** sobre miles de elementos o uses terminación temprana como `first`/`take`.
+1. **Usar `data object` para estados sin datos extra (Kotlin 1.9+):** Genera un `toString()` limpio.
+2. **Usar `data class` para estados que transportan información propia:** Cada rama tiene exactamente los datos que le corresponden.
+3. **Escribir `when (estado)` SIN `else`:** Así el compilador garantiza exhaustividad al 100 %.
 
 #### Glosario del tema
-- **`Sequence<T>`:** Contenedor evaluado de forma perezosa (*lazy*) elemento por elemento sin asignar colecciones intermedias entre operadores.
-- **`groupBy` vs `associateBy`:** `groupBy` agrupa múltiples elementos bajo cada clave (`Map<K, List<V>>`); `associateBy` indexa asumiendo clave única (`Map<K, V>`, ganando el último si hay colisión).
+- **`sealed interface` / `sealed class`:** Jerarquía cerrada cuyos subtipos son todos conocidos en tiempo de compilación dentro del mismo módulo.
+- **`when` exhaustivo:** Comprobación del compilador de que todas las ramas de un tipo sellado o enum están cubiertas.
 
 </details>
 
@@ -134,90 +129,89 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m3` · Archivo/entorno terminal en `~/labs/kotlin/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin/m3` · Ejecución: `mkdir -p /tmp/lab-kt-seq`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `EstadoPago.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Estrategias.kt` · Comando para probarlo: `kotlinc EstadoPago.kt -include-runtime -d pago.jar && java -jar pago.jar`.
 
-Compara en vivo el orden de ejecución *eager* (`List`) frente a *lazy* (`asSequence()`) con `.take(2)`, y calcula estadísticas por categoría usando `groupBy` y `fold`:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `EstadoPago.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-seq
-cat << 'EOF' > /tmp/lab-kt-seq/ColeccionesFuncionales.kt
-data class Venta(val categoria: String, val monto: Double)
+```kotlin
+sealed interface EstadoPago {
+    data object Pendiente : EstadoPago
+    data class Aprobado(val referencia: String) : EstadoPago
+    data class Rechazado(val motivo: String) : EstadoPago
+}
+
+fun mensajeCliente(estado: EstadoPago): String = when (estado) {
+    EstadoPago.Pendiente -> "Verificando tu pago..."
+    is EstadoPago.Aprobado -> "Pago aprobado (ref ${estado.referencia})"
+    is EstadoPago.Rechazado -> "Pago rechazado: ${estado.motivo}"
+}
 
 fun main() {
-    val ventas = listOf(
-        Venta("Libros", 25.0),
-        Venta("Tech", 120.0),
-        Venta("Libros", 15.0),
-        Venta("Tech", 80.0)
-    )
-
-    val totalesPorCat = ventas
-        .groupBy { it.categoria }
-        .mapValues { (_, items) -> items.fold(0.0) { acc, v -> acc + v.monto } }
-    println("Totales: $totalesPorCat")
-
-    var pasosEager = 0
-    (1..1000).filter { pasosEager++; it % 2 == 0 }.map { pasosEager++; it * 10 }.take(2)
-
-    var pasosLazy = 0
-    (1..1000).asSequence().filter { pasosLazy++; it % 2 == 0 }.map { pasosLazy++; it * 10 }.take(2).toList()
-
-    println("Operaciones Eager: $pasosEager vs Lazy Sequence: $pasosLazy")
+    println(mensajeCliente(EstadoPago.Aprobado("AUR-901")))
+    println(mensajeCliente(EstadoPago.Rechazado("Fondos insuficientes")))
 }
-EOF
-kotlinc /tmp/lab-kt-seq/ColeccionesFuncionales.kt -include-runtime -d /tmp/lab-kt-seq/seq.jar
-java -jar /tmp/lab-kt-seq/seq.jar
-rm -rf /tmp/lab-kt-seq
 ```
 
-> **Salida esperada:** Imprime `Totales: {Libros=40.0, Tech=200.0}` y demuestra `Operaciones Eager: 1500 vs Lazy Sequence: 6` (un ahorro masivo al detenerse apenas completó los 2 elementos buscados).
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Olvidar la operación terminal (`.toList()`, `.sum()`, `.forEach`) al final de una `Sequence`: las lambdas internas jamás se ejecutarán y al imprimir la secuencia verás solo `TransformingSequence@...`.
+```bash
+kotlinc EstadoPago.kt -include-runtime -d pago.jar && java -jar pago.jar
+```
+
+Si mañana agregas `data class Reembolsado(val id: String) : EstadoPago`, el compilador marcará en rojo `mensajeCliente` hasta que lo atiendas.
+
+> **Salida esperada:**
+> ```text
+> Pago aprobado (ref AUR-901)
+> Pago rechazado: Fondos insuficientes
+> ```
+
+> **Trampa común:** Poner un `else -> "desconocido"` en un `when` sobre `sealed interface`: anula la protección del compilador cuando añadas nuevos estados.
 
 > **Si algo falla:**
-> - **Usaste `reduce` sobre una lista vacía:** `reduce` lanza `UnsupportedOperationException` si la lista está vacía; usa `fold(valorInicial)` o `reduceOrNull()` para seguridad total.
+> - **Nota:** Usa `sealed interface` por defecto (más flexible y ligero); usa `sealed class` solo si los hijos comparten estado o constructor común.
 
 > **Dudas frecuentes:**
-> - *¿Puedo crear una secuencia infinita de números en Kotlin?* Sí: `generateSequence(1) { it * 2 }.take(5).toList()` genera `[1, 2, 4, 8, 16]` sin colgar la memoria porque solo calcula bajo demanda.
+> - *¿Sirve este patrón para UI en Android/Compose?* Es literalmente la base del manejo de estado `UiState` (`Cargando`, `Exito`, `Error`).
 
 #### Ejercicio verificable 2
-Si encadenas `.asSequence().filter { ... }.map { ... }` sin llamar a `.toList()`, `.first()` ni otra operación terminal al final, ¿qué ocurre con las lambdas de `filter` y `map`?
+¿Por qué debes evitar agregar una rama `else ->` en un `when` sobre una `sealed interface`?
 
-**Respuesta esperada:** No se ejecutan|no se evalúan porque Sequence es perezosa
+**Respuesta esperada:** Porque perderías la verificación exhaustiva del compilador cuando agregues nuevos subtipos en el futuro
+
 </details>
 
-### Tema 3: Scope functions con criterio real: `let`, `run`, `apply`, `also` y `with` · Intermedio · 35 min
+### Tema 3: Igualdad, hashCode y diseño de modelos inmutables de dominio · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir exactamente las cinco *scope functions* de Kotlin por dos ejes simples: **objeto receptor (`this` vs `it`)** y **valor de retorno (el objeto mismo vs resultado de la lambda)**;
-- elegir la función idiomática correcta para cada caso (`let`, `apply`, `also`, `run`, `with`);
-- evitar el abuso ilegible de encadenar múltiples scope functions anidadas.
+Al terminar este tema sabrás:
+- representar estados con datos distintos como subtipos de una `sealed interface`: Elimina decenas de `if (x != null)`
+- mantener colecciones de solo lectura (`list`, no `mutablelist`) en propiedades públicas: Impide mutaciones externas
+- probar transiciones de estado puras sin efectos secundarios: Fácil de testear en milisegundos
 
-> **Antes de seguir:** Las 5 *scope functions* no hacen nada mágico que no puedas hacer con variables normales; existen para hacer más claro el propósito de un bloque corto cuando configuras un objeto, transformas un anulable o insertas un efecto secundario.
+> **Antes de empezar:** Combinar `data class` + `sealed interface` + `value class` te permite modelar dominios complejos sin estados ilegales.
 
-> **Problema real:** Un desarrollador mezcla `let`, `apply` y `run` al azar en cada línea, anidando tres bloques donde nadie sabe a qué objeto apunta `it` o `this` en el nivel interior ni qué valor devuelve el bloque entero.
+> **Problema real:** Un `Pedido` tiene `fechaEnvio != null` pero `estado == "CANCELADO"` porque se modeló con 10 campos anulables sueltos.
 
-> **Modelo mental:** Memoriza una única matriz de 2x2 y jamás volverás a dudar. Pregúntate dos cosas: **1) ¿Qué devuelve?** Si quieres **el objeto mismo** para seguir usándolo, es **`apply`** (usa `this`, ideal para configurar propiedades al crear) o **`also`** (usa `it`, ideal para efectos secundarios como loguear o validar sin tocar el objeto). Si quieres el **resultado de la última línea**, usa **`let`** (usa `it`, ideal tras `?.` en anulables) o **`run` / `with`** (usa `this`, ideal para calcular algo llamando varios métodos de un objeto).
+> **Modelo mental:** El principio **«hacer imposibles los estados ilegales»** usa tipos sellados para que solo `PedidoEnviado` tenga `codigoSeguimiento`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Q{"¿Qué necesitas que devuelva?"} -->|"El mismo objeto original"| Obj["apply (this: configurar) / also (it: loguear o auditar)"]
-  Q -->|"El resultado de la lambda"| Res["let (it: nulos y mapear) / run o with (this: calcular)"]
+  Bad["1 clase con 8 campos null"] -.-> Good["sealed interface: cada estado tiene solo sus campos reales"]
 ```
 
-1. **`apply` (`this` -> objeto):** Configurar un objeto mutable al construirlo (`StringBuilder().apply { append("A"); append("B") }`).
-2. **`also` (`it` -> objeto):** Inspección o efecto lateral en medio de una cadena (`crearUsuario().also { log("Creado ${it.id}") }`).
-3. **`let` (`it` -> resultado):** Transformar únicamente cuando algo no es nulo (`email?.let { enviarCorreo(it) }`), o limitar el alcance de una variable temporal. `run` / `with` agrupan llamadas sobre un mismo receptor (`this`) devolviendo el cálculo final.
+1. **Representar estados con datos distintos como subtipos de una `sealed interface`:** Elimina decenas de `if (x != null)`.
+2. **Mantener colecciones de solo lectura (`List`, no `MutableList`) en propiedades públicas:** Impide mutaciones externas.
+3. **Probar transiciones de estado puras sin efectos secundarios:** Fácil de testear en milisegundos.
 
 #### Glosario del tema
-- **Scope function:** Función de orden superior de la biblioteca estándar (`let`, `run`, `with`, `apply`, `also`) que ejecuta un bloque de código dentro del contexto de un objeto.
-- **Receptor `this` vs argumento `it`:** En `apply`/`run`/`with` accedes directo a los miembros del objeto (`this` implícito); en `let`/`also` el objeto entra nombrado como `it` (renombrable).
+- **Estados ilegales irrepresentables:** Técnica de diseño donde el sistema de tipos impide construir combinaciones contradictorias de datos.
+- **`List` vs `MutableList`:** En Kotlin las colecciones son de solo lectura por defecto (`listOf`); solo usas `mutableListOf` cuando realmente mutas localmente.
 
 </details>
 
@@ -226,67 +220,53 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m3` · Archivo/entorno `AnalizadorLogs.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin/m3` · Ejecución: `mkdir -p /tmp/lab-kt-scope`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `EstadosPedido.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `EstadoPago.kt` · Comando para probarlo: `kotlinc EstadosPedido.kt -include-runtime -d pedido_estado.jar && java -jar pedido_estado.jar`.
 
-Observa cada una de las cinco *scope functions* aplicada exactamente en su caso ideal dentro de un ejemplo limpio en consola:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `EstadosPedido.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-scope
-cat << 'EOF' > /tmp/lab-kt-scope/ScopeDemo.kt
-class ConfigServidor {
-    var host: String = "localhost"
-    var puerto: Int = 8080
-    override fun toString() = "$host:$puerto"
+```kotlin
+sealed interface PedidoEstado {
+    data class Creado(val totalCentavos: Long) : PedidoEstado
+    data class Enviado(val totalCentavos: Long, val guia: String) : PedidoEstado
+}
+
+fun enviar(pedido: PedidoEstado.Creado, guia: String): PedidoEstado.Enviado {
+    require(guia.isNotBlank())
+    return PedidoEstado.Enviado(pedido.totalCentavos, guia)
 }
 
 fun main() {
-    // 1. apply: configurar objeto recién creado (devuelve el ConfigServidor)
-    val cfg = ConfigServidor().apply {
-        host = "0.0.0.0"
-        puerto = 9090
-    }.also {
-        // 2. also: efecto secundario (log) devolviendo el mismo objeto
-        println("Config creada -> $it")
-    }
-
-    // 3. let: ejecutar y transformar solo si no es nulo
-    val entrada: String? = "  kotlin "
-    val longitud = entrada?.let { it.trim().length } ?: 0
-    println("Longitud limpia: $longitud")
-
-    // 4. with: agrupar operaciones sobre un objeto ya existente
-    val resumen = with(cfg) { "Escuchando en http://$host:$puerto" }
-    println(resumen)
+    val enviado = enviar(PedidoEstado.Creado(4470L), "GUIA-77")
+    println(enviado)
 }
-EOF
-kotlinc /tmp/lab-kt-scope/ScopeDemo.kt -include-runtime -d /tmp/lab-kt-scope/scope.jar
-java -jar /tmp/lab-kt-scope/scope.jar
-rm -rf /tmp/lab-kt-scope
 ```
 
-> **Salida esperada:** Imprime `Config creada -> 0.0.0.0:9090`, `Longitud limpia: 6` y `Escuchando en http://0.0.0.0:9090`.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Escribir `archivo?.let { ... } ?: run { ... }` para simular un `if / else`: si la lambda dentro de `let` llega a devolver `null`, ¡el operador Elvis `?: run` también se ejecutará aunque `archivo` **no** fuera nulo! Cuando necesites dos ramas claras, usa un `if (archivo != null) ... else ...` explícito.
+```bash
+kotlinc EstadosPedido.kt -include-runtime -d pedido_estado.jar && java -jar pedido_estado.jar
+```
+
+Es físicamente imposible llamar a `enviar(...)` con un pedido ya enviado o crear un `Enviado` sin `guia`.
+
+> **Salida esperada:**
+> ```text
+> Enviado(totalCentavos=4470, guia=GUIA-77)
+> ```
+
+> **Trampa común:** Devolver una `MutableList` interna directamente como `List`: alguien podría hacer cast y mutar tu estado interno (usa `.toList()` si la lista interna cambia).
 
 > **Si algo falla:**
-> - **Dentro de `apply` escribes `nombre = nombre` y no cambia la propiedad:** Si una variable local exterior tiene el mismo nombre que la propiedad de `this`, la variable local hace sombra (*shadowing*); usa `this.nombre = ...` o prefiere `also { it.nombre = ... }`.
+> - **Nota:** Kotlin distingue claramente `List` (lectura) y `MutableList` (lectura y escritura) en el propio sistema de tipos.
 
 > **Dudas frecuentes:**
-> - *¿Cuándo usar `run` en vez de `with`?* Ambas reciben `this` y devuelven el resultado de la lambda, pero `run` es función de extensión y funciona seguro con anulables (`cfg?.run { ... }`), mientras `with(cfg) { ... }` es una función normal para objetos no nulos.
+> - *¿Cómo funciona esto con JSON?* Con `kotlinx.serialization` puedes serializar polimórficamente clases `@Serializable` selladas.
 
 #### Ejercicio verificable 3
-Si acabas de crear un objeto y quieres insertar un `println(...)` intermedio para depurar sin cambiar el valor que devuelve la expresión (para seguir encadenándolo), ¿qué *scope function* deberías usar?
+¿Por qué Kotlin separa `List<T>` de `MutableList<T>` en su librería estándar?
 
-**Respuesta esperada:** also
+**Respuesta esperada:** Para favorecer la inmutabilidad por defecto y evitar que el código consumidor modifique inesperadamente una lista expuesta
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Construye un procesador funcional en `AnalizadorLogs.kt`:
-1. Usa `listOf` de líneas de log simuladas y aplica `.asSequence().filter { ... }.map { ... }.take(3).toList()` para procesarlo de forma perezosa.
-2. Agrupa los registros por nivel usando `groupBy` y calcula totales con `fold` o `counting`.
-3. Envuelve la operación principal con una función `inline fun <T> medir(nombre: String, fn: () -> T): T` y configura el reporte final usando `StringBuilder().apply { ... }`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline funcional de datos con Sequences y uso idiomático de funciones inline y scope functions* en `~/labs/kotlin/m3`. En el [Módulo 4: Genéricos y Result](/curso/kotlin/4) tomarás exactamente esta base para construir **Genéricos, varianza y manejo funcional de errores**.
+> **Hacia dónde vamos:** Ya tienes listo *Jerarquía sellada EstadoPago y estrategias de descuento con interfaces en aurora-kt* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 4: Colecciones y lambdas](/curso/kotlin/4) continuaremos sobre estos mismos archivos para avanzar a **Colecciones funcionales, lambdas y rendimiento con Sequence**.

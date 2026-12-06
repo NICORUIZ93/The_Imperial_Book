@@ -1,10 +1,8 @@
 # Módulo 33: Cloud Master: plataforma, seguridad, datos y FinOps
 
-
-> **De dónde venimos:** En el [Módulo 32: DevOps + Cloud](/curso/cloud/32) cerraste *Documento de checklist de producción aplicado a un proyecto propio*. Ahora abres `~/labs/cloud/m33` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Cloud Master: plataforma, seguridad, datos y FinOps**.
+> **De dónde venimos:** En el [Módulo 32: DevOps + Cloud](/curso/cloud/32) cerraste *Práctica verificable de DevOps + Cloud*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Cloud Master: plataforma, seguridad, datos y FinOps**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Terraform avanzado y CI/CD cloud · Avanzado · 45 min
 
@@ -43,8 +41,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: arrancas limpio en `~/labs/cloud/m33` tras completar la preparación inicial del capítulo · Ejecución: `aws s3 mb s3://demo-terraform-state`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `terraform init` antes de crear el bucket S3 o la tabla `demo-terraform-locks` con la clave de partición exacta `LockID` (tipo `S`), o almacenar el `tfstate` en Git exponiendo secretos y valores sensibles en el historial.
 
@@ -122,8 +119,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno terminal en `~/labs/cloud/m33` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m33` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Instalar un Service Mesh completo solo para conseguir logs o reintentos básicos en un único servicio ECS, duplicando los puntos de falla de red y complicando la depuración de timeouts entre la aplicación y su proxy sidecar.
 
@@ -180,8 +176,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno terminal en `~/labs/cloud/m33` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m33` · Ejecución: `aws autoscaling put-scaling-policy --auto-scaling-group-name rutaflow-workers \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Asumir consistencia fuerte inmediata al leer desde una réplica de lectura RDS o una réplica multi-región de DynamoDB: como la replicación es asíncrona, existe un desfase (`ReplicaLag`) de milisegundos o segundos donde una lectura tras escritura aún no refleja el cambio.
 
@@ -256,8 +251,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno `salida.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m33` · Ejecución: `aws logs start-query --log-group-name /aws/lambda/confirmar-entrega \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Configurar `put-provisioned-concurrency-config` contra `$LATEST` (lo cual falla porque solo acepta versiones numéricas o alias) o invocar la función sin especificar el calificador `:produccion`, desperdiciando la capacidad reservada que se factura por hora.
 
@@ -340,8 +334,7 @@ descubrirse en la factura final.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno `template.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m33` · Ejecución: `--start-time $(date -d '-7 days' +%Y-%m-%dT%H:%M:%SZ)`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Configurar únicamente notificaciones de tipo `ACTUAL` al 100% del presupuesto en lugar de alertas escalonadas (por ejemplo 80% `FORECASTED` y 80% `ACTUAL`), enterándose del sobrecosto días después de haberse consumido el límite.
 
@@ -404,8 +397,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno terminal en `~/labs/cloud/m33` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m33` · Ejecución: `aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].Name'`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Invocar modelos de Bedrock con payloads grandes o sin `max_tokens` acotado dentro de rutas síncronas críticas de confirmación de entrega, exponiendo la experiencia del usuario final a latencias variables o throttling del modelo.
 
@@ -461,8 +453,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno `detectar.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/cloud/m33` · Ejecución: `jq -r '`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Monitorear únicamente `StopLogging` e ignorar `DeleteTrail` o `UpdateTrail` (que puede vaciar los selectores de eventos), o no agrupar los `AccessDenied` por identidad provocando fatiga de alertas o falsos negativos cuando faltan campos opcionales como `userIdentity.arn` en eventos `Root`.
 
@@ -520,4 +511,4 @@ Agrega a `eventos.json` un nuevo evento `"eventName": "DeleteTrail"` ejecutado p
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Arquitectura cloud Master con IaC, plataforma, datos, seguridad, observabilidad, FinOps y DR* en `~/labs/cloud/m33`. En el [Módulo 34: Proyecto: tareas](/curso/cloud/34) tomarás exactamente esta base para construir **Proyecto final: Sistema de Gestión de Tareas**.
+> **Hacia dónde vamos:** En el [Módulo 34: Proyecto: tareas](/curso/cloud/34) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto final: Sistema de Gestión de Tareas**.

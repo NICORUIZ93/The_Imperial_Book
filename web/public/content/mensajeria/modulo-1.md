@@ -1,46 +1,42 @@
-# Módulo 1: Fundamentos de RabbitMQ: Exchanges, Bindings, colas y ACK manual
+# Módulo 1: Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers
 
-> **Tu punto de partida real:** Ya sabes por qué existen las colas y qué separa a un comando de un evento. Ahora entras a tu primer broker real de propósito general: **RabbitMQ** (protocolo AMQP 0-9-1), entendiendo su arquitectura de **Exchange -> Binding -> Queue**, sus tipos de enrutamiento y cómo evitar perder mensajes con **ACK manual** y durabilidad.
-
-> **De dónde venimos:** En el [Módulo 0: Colas y asincronía](/curso/mensajeria/0) cerraste *Prototipo productor-cola-consumidor funcionando con separación clara entre comandos y eventos*. Ahora abres `~/labs/mensajeria/m1` dentro del proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** para dar el siguiente paso lógico: **Fundamentos de RabbitMQ: Exchanges, Bindings, colas y ACK manual**.
+> **De dónde venimos:** En el [Módulo 0: Mensajería desde cero](/curso/mensajeria/0) dejaste listo en `~/labs/mensajeria/aurora-msg`: *Carpeta viva ~/labs/mensajeria/aurora-msg con simulador de cola FIFO ejecutable*. Seguimos trabajando dentro de **la misma carpeta `~/labs/mensajeria/aurora-msg`** de **Tienda Aurora Mensajería (aurora-msg)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers**.
 
 ## Aprende construyendo
 
-### Tema 1: Modelo AMQP en RabbitMQ: Productor, Exchange, Binding y Queue · Básico · 35 min
+### Tema 1: Point-to-Point (Cola de tareas) y Competing Consumers para escalar trabajo · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- describir la regla central de RabbitMQ: **el productor nunca publica directamente a una cola, sino a un Exchange**;
-- conectar Exchanges y Colas mediante reglas declarativas llamadas **Bindings**;
-- diferenciar papel del **Virtual Host (`vhost`)**, **Channel** y conexión TCP en AMQP.
+Al terminar este tema sabrás:
+- usar **cola (point-to-point)** para repartir trabajo entre réplicas del mismo servicio: Escalado horizontal puro
+- confirmar con `ack` solo después de completar la tarea: Si el Worker 2 cae a mitad de camino, el broker reentrega Msg 2 al Worker 1
+- distinguir cuándo quieres «uno de ellos» vs «todos ellos»: Decisión arquitectónica #1 en mensajería
 
-> **Antes de seguir:** En sistemas sencillos de cola única, productor y consumidor comparten un buzón; en RabbitMQ existe una oficina postal intermedia (**Exchange**) que decide a qué buzones copiar cada sobre.
+> **Antes de empezar:** Cuando necesitas que una tarea (como generar una factura) se haga **exactamente una vez**, todos los trabajadores compiten por sacar el siguiente mensaje de la misma cola.
 
-> **Problema real:** Un servicio de pagos empieza enviando eventos a una cola llamada `facturas`. Luego Marketing y Auditoría también quieren copia. Sin un Exchange, el código de Pagos tiene que editarse cada vez para escribir en tres colas distintas.
+> **Problema real:** Un equipo escala de 1 a 4 instancias de un worker usando Pub/Sub por error, ¡y envía 4 correos duplicados por cada compra!
 
-> **Modelo mental:** En AMQP, el **Productor** deposita cartas en una mesa de clasificación (**Exchange**) pegándoles una etiqueta (**`routing_key`**). Las **Bindings** son las instrucciones colgadas en la pared que dicen «todo sobre con etiqueta `pago.ok` cópialo hacia la bandeja `facturacion` y hacia la bandeja `auditoria`». Los consumidores únicamente leen de sus bandejas (**Queues**).
+> **En palabras sencillas:** En **Point-to-Point (Competing Consumers)**, el broker entrega cada mensaje a **uno solo** de los workers disponibles. Si tienes 4 workers, procesas 4 veces más rápido sin repetir trabajo.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  P["Productor"] -->|"Publica con routing_key='pedido.pagado'"| Ex["Exchange (ej. pedidos.events)"]
-  Ex -->|"Binding: pedido.pagado"| Q1["Queue: facturacion"]
-  Ex -->|"Binding: pedido.*"| Q2["Queue: notificaciones"]
-  Q1 --> C1["Consumidor Facturación"]
-  Q2 --> C2["Consumidor Emails"]
+  Q["Cola: facturas"] -->|"Msg 1"| W1["Worker 1"]
+  Q -->|"Msg 2"| W2["Worker 2"]
+  Q -->|"Msg 3"| W3["Worker 3"]
 ```
 
-1. **Publicación en el Exchange:** El productor solo conoce el nombre del Exchange; si no hay ninguna cola enlazada aún, el mensaje simplemente se descarta salvo que configures rutas alternativas.
-2. **Enlazado con Bindings:** Cada consumidor declara su propia cola y la enlaza al Exchange mediante un `binding_key`.
-3. **Canales sobre una conexión TCP:** Abrir una conexión TCP por petición HTTP es carísimo; un proceso mantiene 1 conexión TCP AMQP por servicio y abre **Channels** ligeros multiplexados dentro de ella.
+1. **Usar **Cola (Point-to-Point)** para repartir trabajo entre réplicas del mismo servicio:** Escalado horizontal puro.
+2. **Confirmar con `ACK` solo después de completar la tarea:** Si el Worker 2 cae a mitad de camino, el broker reentrega Msg 2 al Worker 1.
+3. **Distinguir cuándo quieres «uno de ellos» vs «todos ellos»:** Decisión arquitectónica #1 en mensajería.
 
 #### Glosario del tema
-- **Exchange:** Componente de RabbitMQ que recibe mensajes de los productores y los enruta hacia cero o más colas según su tipo y las reglas de *Binding*.
-- **Binding:** Vínculo declarativo entre un Exchange y una Queue, opcionalmente filtrado por una `binding_key` o cabeceras.
+- **Competing Consumers:** Patrón donde múltiples instancias del mismo servicio leen de una misma cola para repartirse la carga en paralelo.
+- **ACK (Acknowledgement):** Confirmación que envía el consumidor al broker indicando que ya procesó el mensaje y puede eliminarse o avanzar el puntero.
 
 </details>
 
@@ -49,82 +45,84 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m1` · Archivo/entorno terminal en `~/labs/mensajeria/m1` · Estado previo: arrancas limpio en `~/labs/mensajeria/m1` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/04_competing_consumers.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/03_amortiguador.mjs` · Comando para probarlo: `node src/04_competing_consumers.mjs`.
 
-Simula el enrutamiento declarativo Exchange -> Bindings -> Queues y verifica cómo declarar una topología AMQP mediante `rabbitmqadmin` o un script local reproducible:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/04_competing_consumers.mjs`:
 
-```bash
-python3 - << 'EOF'
-# Simulación fiel del modelo AMQP Exchange + Bindings + Queues
-bindings = [
-    {"exchange": "pedidos.events", "pattern": "pedido.pagado", "queue": "facturacion"},
-    {"exchange": "pedidos.events", "pattern": "pedido.pagado", "queue": "auditoria"},
-    {"exchange": "pedidos.events", "pattern": "pedido.cancelado", "queue": "reembolsos"},
-]
-queues = {"facturacion": [], "auditoria": [], "reembolsos": []}
-
-def publish(exchange, routing_key, payload):
-    entregados = 0
-    for b in bindings:
-        if b["exchange"] == exchange and b["pattern"] == routing_key:
-            queues[b["queue"]].append(payload)
-            entregados += 1
-    return entregados
-
-print("Enrutados para pedido.pagado:", publish("pedidos.events", "pedido.pagado", {"id": "P-1"}))
-print("Estado de colas:", queues)
-EOF
+```js
+const cola = ['FAC-1', 'FAC-2', 'FAC-3', 'FAC-4', 'FAC-5', 'FAC-6'];
+const workers = ['Worker-A', 'Worker-B'];
+let idx = 0;
+while (cola.length > 0) {
+  const tarea = cola.shift();
+  const w = workers[idx++ % workers.length];
+  console.log(`${w} procesó y confirmó ACK de ${tarea}`);
+}
 ```
 
-> **Salida esperada:** Imprime `Enrutados para pedido.pagado: 2` y coloca el mensaje tanto en `facturacion` como en `auditoria`, sin tocar `reembolsos` y sin que el productor conozca el nombre de ninguna cola.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Abrir y cerrar una conexión TCP nueva hacia RabbitMQ dentro de cada petición HTTP: agotarás descriptores de archivo y saturarás el handshake TLS/TCP del broker en segundos. Reutiliza conexiones largas y usa canales.
+```bash
+node src/04_competing_consumers.mjs
+```
+
+Cada factura es atendida por un único worker y la carga se reparte equitativamente.
+
+> **Salida esperada:**
+> ```text
+> Worker-A procesó y confirmó ACK de FAC-1
+> Worker-B procesó y confirmó ACK de FAC-2
+> ...
+> ```
+
+> **Trampa común:** Enviar `ACK` automático nada más recibir el mensaje (*auto-ack*) antes de guardar en BD: si el proceso falla 2 ms después, el mensaje desaparece para siempre.
 
 > **Si algo falla:**
-> - **Al publicar a un Exchange con RabbitMQ en Docker el mensaje desaparece:** Verifica que la cola existe y tiene un `binding` activo hacia ese Exchange **antes** de que el productor publique.
+> - **Regla de oro:** Siempre **Manual ACK** después de completar y persistir el trabajo.
 
 > **Dudas frecuentes:**
-> - *¿Qué es el Exchange por defecto `""` (vacío) en RabbitMQ?* Es un Exchange `direct` especial predefinido donde cada cola queda enlazada automáticamente usando como `routing_key` exactamente el nombre de la cola.
+> - *¿Qué pasa si un worker tarda demasiado en enviar ACK?* El broker asume que murió (tras un timeout) y reenvía el mensaje a otro worker.
 
 #### Ejercicio verificable 1
-En el modelo AMQP de RabbitMQ, ¿qué componente recibe los mensajes publicados por el productor y decide hacia qué colas copiarlos?
+¿Por qué nunca debes usar `auto-ack` en tareas críticas como cobros o generación de facturas?
 
-**Respuesta esperada:** Exchange
+**Respuesta esperada:** Porque el broker borra el mensaje antes de que el worker termine; si el proceso cae a mitad del trabajo, el mensaje se pierde para siempre
+
 </details>
 
-### Tema 2: Tipos de Exchange en acción: Direct, Fanout, Topic y enrutamiento por `routing_key` · Básico · 30 min
+### Tema 2: Publish/Subscribe (Pub/Sub): un mismo hecho interesa a muchos servicios · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- elegir con criterio entre **Direct**, **Fanout** y **Topic** según el patrón de distribución necesario;
-- escribir patrones con comodines **`*`** (exactamente una palabra) y **`#`** (cero o más palabras) en Exchanges `topic`;
-- evitar el acoplamiento de enrutar por contenido dentro del Exchange cuando basta una clave limpia.
+Al terminar este tema sabrás:
+- desacoplar emisor de receptores: el productor nunca sabe cuántos suscriptores hay: Puedes añadir «Puntos de Lealtad» mañana sin tocar 1 línea de Pedidos
+- combinar pub/sub + competing consumers en sistemas reales: Cada servicio suscrito tiene su propio *Consumer Group* (Kafka) o su propia cola enlazada al Exchange (RabbitMQ)
+- ejecutar el bus pub/sub en `src/05_pubsub_bus.mjs`: Verás un solo evento entregándose a 3 servicios independientes
 
-> **Antes de seguir:** No todos los mensajes necesitan difusión masiva ni filtros complejos; RabbitMQ ofrece distintos tipos de Exchange optimizados para cada caso.
+> **Antes de empezar:** Cuando ocurre el evento `pedido.pagado`, **Inventario** quiere descontar stock, **Facturación** quiere emitir PDF y **Notificaciones** quiere mandar WhatsApp/Email.
 
-> **Problema real:** Un equipo crea un Exchange `fanout` para todo, obligando a diez microservicios a recibir, parsear y descartar miles de mensajes que no les interesan, desperdiciando CPU y red.
+> **Problema real:** El servicio de Pedidos tiene que llamar por HTTP a 6 servicios distintos y conocer las URLs de todos; cada vez que nace un nuevo consumidor hay que modificar Pedidos.
 
-> **Modelo mental:** Los tres tipos de Exchange principales corresponden a tres formas de repartir correo: **`Direct`** entrega solo a quien coincida exactamente en nombre (`pagos.tarjeta`); **`Fanout`** fotocopia la carta para todos los suscriptores sin mirar etiquetas; **`Topic`** usa filtros por patrones jerárquicos con puntos (`pedidos.*.es` o `logs.#`).
+> **En palabras sencillas:** En **Pub/Sub**, Pedidos publica UNA sola vez el evento `pedido.pagado` en un **Tópico/Exchange**. Cada servicio interesado se suscribe con su propia cola y recibe su copia independiente sin que Pedidos sepa siquiera que existen.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Topic["Exchange Topic (routing: pedido.es.pagado)"] -->|"* = 1 palabra: pedido.*.pagado"| Q1["Queue: pagos-global"]
-  Topic -->|"# = N palabras: pedido.es.#"| Q2["Queue: espana-todo"]
-  Fanout["Exchange Fanout"] -->|"Copia sin filtrar"| Q3["Todas las colas enlazadas"]
+  Ped["Pedidos"] -->|"Publica 1 vez"| Top["Tópico: pedido.pagado"]
+  Top --> S1["Suscriptor: Inventario"]
+  Top --> S2["Suscriptor: Facturación"]
+  Top --> S3["Suscriptor: Analítica"]
 ```
 
-1. **`Direct`:** Coincidencia exacta `routing_key === binding_key`. Ideal para enrutamiento por comando concreto o colas de trabajo segmentadas.
-2. **`Fanout`:** Ignora la `routing_key` y copia el mensaje a todas las colas conectadas. Ideal para eventos de broadcast puro.
-3. **`Topic`:** Divide la `routing_key` por puntos (`.`); `*` sustituye exactamente una palabra y `#` sustituye cero o más palabras. Ideal para taxonomías como `<dominio>.<pais>.<accion>`.
+1. **Desacoplar emisor de receptores: el productor nunca sabe cuántos suscriptores hay:** Puedes añadir «Puntos de Lealtad» mañana sin tocar 1 línea de Pedidos.
+2. **Combinar Pub/Sub + Competing Consumers en sistemas reales:** Cada servicio suscrito tiene su propio *Consumer Group* (Kafka) o su propia cola enlazada al Exchange (RabbitMQ).
+3. **Ejecutar el bus Pub/Sub en `src/05_pubsub_bus.mjs`:** Verás un solo evento entregándose a 3 servicios independientes.
 
 #### Glosario del tema
-- **Exchange `topic`:** Exchange de RabbitMQ que enruta mensajes comparando la `routing_key` delimitada por puntos contra patrones con comodines `*` y `#`.
-- **`routing_key`:** Etiqueta corta adjuntada por el productor al publicar un mensaje para guiar su enrutamiento en el Exchange.
+- **Pub/Sub (Publish/Subscribe):** Modelo donde un productor publica un evento en un tópico/exchange y múltiples suscriptores independientes reciben cada uno su copia.
 
 </details>
 
@@ -133,82 +131,88 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m1` · Archivo/entorno terminal en `~/labs/mensajeria/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/mensajeria/m1` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/05_pubsub_bus.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/04_competing_consumers.mjs` · Comando para probarlo: `node src/05_pubsub_bus.mjs`.
 
-Implementa en Python un evaluador exacto de reglas AMQP `topic` (`*` y `#`) y comprueba qué colas reciben `pedido.mx.pagado` frente a `pedido.es.creado`:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/05_pubsub_bus.mjs`:
 
-```bash
-python3 - << 'EOF'
-def match_topic(pattern, routing_key):
-    p_parts = pattern.split(".")
-    k_parts = routing_key.split(".")
-    def dp(i, j):
-        if i == len(p_parts) and j == len(k_parts): return True
-        if i == len(p_parts): return False
-        if p_parts[i] == "#":
-            return dp(i + 1, j) or (j < len(k_parts) and dp(i, j + 1))
-        if j < len(k_parts) and (p_parts[i] == "*" or p_parts[i] == k_parts[j]):
-            return dp(i + 1, j + 1)
-        return False
-    return dp(0, 0)
-
-bindings = {"pagos_all": "pedido.*.pagado", "solo_mx": "pedido.mx.#", "audit": "#"}
-for rk in ["pedido.mx.pagado", "pedido.es.creado"]:
-    destinos = [q for q, pat in bindings.items() if match_topic(pat, rk)]
-    print(f"{rk:18} -> {destinos}")
-EOF
+```js
+const suscriptores = new Map();
+function suscribir(evento, nombre, fn) {
+  const lista = suscriptores.get(evento) ?? [];
+  lista.push({ nombre, fn });
+  suscriptores.set(evento, lista);
+}
+function publicar(evento, data) {
+  for (const s of suscriptores.get(evento) ?? []) s.fn(data);
+}
+suscribir('pedido.pagado', 'Inventario', (d) => console.log('[Inventario] Descontando stock de', d.id));
+suscribir('pedido.pagado', 'Facturacion', (d) => console.log('[Facturacion] Emitiendo PDF de', d.id));
+suscribir('pedido.pagado', 'Email', (d) => console.log('[Email] Enviando recibo de', d.id));
+publicar('pedido.pagado', { id: 'PED-77', total: 89 });
 ```
 
-> **Salida esperada:** `pedido.mx.pagado -> ['pagos_all', 'solo_mx', 'audit']` y `pedido.es.creado -> ['audit']`, verificando la semántica exacta de `*` y `#`.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Confundir `*` con `#` en `topic`: el patrón `pedido.*` **no** coincide con `pedido.es.pagado` porque tiene dos palabras tras `pedido.`; para múltiples niveles debes usar `pedido.#`.
+```bash
+node src/05_pubsub_bus.mjs
+```
+
+Un único `publicar(...)` dispara los 3 módulos independientes con cero acoplamiento directo.
+
+> **Salida esperada:**
+> ```text
+> [Inventario] Descontando stock de PED-77
+> [Facturacion] Emitiendo PDF de PED-77
+> [Email] Enviando recibo de PED-77
+> ```
+
+> **Trampa común:** Que un fallo del consumidor de Email bloquee al consumidor de Inventario: cada suscriptor debe leer su propia cola/grupo aislado.
 
 > **Si algo falla:**
-> - **Un mensaje no llega a una cola `topic`:** Verifica que no haya espacios ni mayúsculas inconsistentes y que usaste `.` (punto) como separador de segmentos en vez de `/` o `:`.
+> - **Combinación ganadora:** Pub/Sub entre **servicios distintos** (Inventario vs Email) + Competing Consumers entre **réplicas del mismo servicio** (Email-1 vs Email-2).
 
 > **Dudas frecuentes:**
-> - *¿Existe un Exchange `headers`?* Sí, enruta según cabeceras clave-valor, pero `topic` suele ser mucho más rápido, claro y suficiente para el 95 % de arquitecturas.
+> - *¿Puedo usar Request-Reply sobre colas?* Sí (con cabecera `replyTo` y `correlationId`), aunque suele ser preferible HTTP/gRPC salvo que necesites colas por firewall o asincronía larga.
 
 #### Ejercicio verificable 2
-En un Exchange `topic` de RabbitMQ, ¿cuál de los patrones `logs.*` o `logs.#` coincide con la clave `logs.api.error`?
+En una arquitectura con Inventario (3 réplicas) y Facturación (2 réplicas) escuchando `pedido.pagado`, ¿cuántas veces debe procesarse el evento en total?
 
-**Respuesta esperada:** logs.#
+**Respuesta esperada:** Exactamente una vez en una de las 3 réplicas de Inventario y exactamente una vez en una de las 2 réplicas de Facturación
+
 </details>
 
-### Tema 3: Confirmación manual (`basic_ack` / `basic_nack`), durabilidad de mensajes y prefetch · Básico · 35 min
+### Tema 3: Comparativa clara: RabbitMQ (Message Broker) vs Apache Kafka (Event Log) vs SQS/PubSub · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- desactivar `autoAck` y usar **confirmación manual (`basic_ack`)** únicamente tras completar el trabajo;
-- distinguir entre **`basic_nack(requeue=true)`** y descartar hacia DLQ (`requeue=false`) para evitar bucles infinitos;
-- configurar colas **`durable: true`**, mensajes **`persistent` (`deliveryMode: 2`)** y **`prefetch` (`basic_qos`)**.
+Al terminar este tema sabrás:
+- elegir **rabbitmq / sqs** para colas de tareas, enrutamiento complejo, prioridades y simplicidad operativa: Cubre el 80 % de apps empresariales
+- elegir **kafka / redpanda** cuando necesitas alto volumen (decenas de miles msg/s), replay histórico o streaming de eventos: Ideal para analítica, auditoría y Event-Driven a gran escala
+- registrar la matriz de decisión en `docs/elegir-broker.md`: Referencia rápida para entrevistas y diseño
 
-> **Antes de seguir:** Si activas `autoAck: true`, RabbitMQ borra el mensaje de su memoria en el instante exacto en que lo empuja por el socket TCP hacia tu consumidor, aunque tu consumidor explote un milisegundo después.
+> **Antes de empezar:** Muchos principiantes eligen Kafka solo porque «está de moda» cuando una cola simple de RabbitMQ o SQS habría sido 10 veces más sencilla de operar.
 
-> **Problema real:** Un worker toma un mensaje de pago con `autoAck: true`. Justo antes de guardar en PostgreSQL, Kubernetes reinicia el pod por falta de memoria. Para RabbitMQ el mensaje ya estaba completado y el pago desaparece para siempre.
+> **Problema real:** Un equipo pequeño instala un clúster Kafka complejo solo para enviar 50 correos al día.
 
-> **Modelo mental:** **`autoAck`** es firmar la entrega de un paquete antes de abrir la puerta: si el repartidor tropieza en la escalera y rompe la caja, ya consta como entregado. Con **ACK manual**, firmas (`basic_ack`) **después** de guardar el resultado en tu base de datos; y con **`durable` + `deliveryMode: 2`**, el paquete se anota en el disco del almacén para sobrevivir si el propio RabbitMQ se reinicia.
+> **En palabras sencillas:** **RabbitMQ / Amazon SQS** son buzones clásicos: borran el mensaje al confirmarlo (`ACK`), ideales para tareas, enrutamiento fino y colas de trabajo. **Apache Kafka** es un **libro contable inmutable (log distribuido)**: guarda los eventos días o semanas permitiendo que varios consumidores los lean a su ritmo e incluso los **reproduzcan (replay)** desde el principio.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Q["Queue durable (deliveryMode=2)"] -->|"Entrega hasta N mensajes (prefetch=10)"| W["Worker (noAck=false)"]
-  W -->|"1. Procesa + guarda DB"| OK{"¿Éxito?"}
-  OK -->|"Sí"| Ack["basic_ack -> RabbitMQ borra mensaje"]
-  OK -->|"Fallo temporal"| Nack["basic_nack -> Reintento / DLQ"]
+  RMQ["RabbitMQ / SQS: borra al ACK (tareas + enrutamiento)"]
+  KFK["Kafka / Redpanda: log retenido + replay + alto caudal"]
 ```
 
-1. **Durabilidad en tres piezas:** Para que un mensaje sobreviva a un reinicio del broker necesitas **Exchange durable**, **Queue durable (`durable: true`)** y **mensaje persistente (`deliveryMode: 2` / `persistent: true`)**.
-2. **ACK manual al final:** Ejecuta `channel.ack(msg)` solo cuando tu transacción en base de datos haya hecho `COMMIT`.
-3. **Control de flujo (`basic_qos`):** Fija `channel.prefetch(10)` para que RabbitMQ no inunde a un solo worker con 50.000 mensajes en RAM mientras otros workers están libres.
+1. **Elegir **RabbitMQ / SQS** para colas de tareas, enrutamiento complejo, prioridades y simplicidad operativa:** Cubre el 80 % de apps empresariales.
+2. **Elegir **Kafka / Redpanda** cuando necesitas alto volumen (decenas de miles msg/s), replay histórico o streaming de eventos:** Ideal para analítica, auditoría y Event-Driven a gran escala.
+3. **Registrar la matriz de decisión en `docs/elegir-broker.md`:** Referencia rápida para entrevistas y diseño.
 
 #### Glosario del tema
-- **ACK manual (`basic_ack`):** Señal explícita del consumidor confirmando al broker que procesó con éxito el mensaje y puede eliminarlo de la cola.
-- **Prefetch (`basic_qos`):** Límite máximo de mensajes sin confirmar que RabbitMQ envía simultáneamente a un consumidor o canal.
+- **Log distribuido (Event Log):** Estructura solo de anexado (*append-only*) usada por Kafka donde los eventos permanecen almacenados según una política de retención aunque ya hayan sido leídos.
+- **Replay:** Capacidad de rebobinar el offset de un consumidor en Kafka para volver a procesar eventos pasados (por ejemplo, tras corregir un bug o poblar una nueva vista).
 
 </details>
 
@@ -217,66 +221,45 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m1` · Archivo/entorno terminal en `~/labs/mensajeria/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/mensajeria/m1` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/elegir-broker.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `docs/` · Comando para probarlo: `test -f docs/elegir-broker.md && echo "Matriz broker lista"`.
 
-Escribe y verifica una máquina de ciclo de vida de entrega RabbitMQ en Node.js simulando caída del worker sin ACK vs confirmación exitosa con ACK manual:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/elegir-broker.md`:
 
-```bash
-node - << 'EOF'
-class ColaRabbitSim {
-  constructor() { this.pendientes = [{ id: 1, body: 'Cobro #10', persistent: true }]; this.enVuelo = []; }
-  entregar(autoAck) {
-    const msg = this.pendientes.shift();
-    if (!msg) return null;
-    if (!autoAck) this.enVuelo.push(msg);
-    return msg;
-  }
-  ack(id) { this.enVuelo = this.enVuelo.filter((m) => m.id !== id); }
-  simularCaidaWorker() {
-    // Los mensajes sin ACK regresan a la cola
-    this.pendientes.unshift(...this.enVuelo);
-    this.enVuelo = [];
-  }
-}
-
-const colaAuto = new ColaRabbitSim();
-colaAuto.entregar(true); // autoAck=true -> borrado antes de procesar
-colaAuto.simularCaidaWorker();
-console.log('Tras caída con autoAck=true (perdido!):', colaAuto.pendientes.length);
-
-const colaManual = new ColaRabbitSim();
-const m = colaManual.entregar(false); // manual ACK
-colaManual.simularCaidaWorker(); // Muere antes de ack()
-console.log('Tras caída con ACK manual (recuperado!):', colaManual.pendientes.length);
-const m2 = colaManual.entregar(false);
-colaManual.ack(m2.id);
-console.log('Tras procesar y ack():', colaManual.pendientes.length + colaManual.enVuelo.length);
-EOF
+```markdown
+# Matriz de decisión de brokers — Tienda Aurora
+| Necesidad | Broker recomendado |
+|---|---|
+| Colas de tareas (emails, PDFs, jobs) con enrutamiento flexible | RabbitMQ / Amazon SQS |
+| Streaming masivo, múltiples consumidores independientes y replay histórico | Apache Kafka / Redpanda |
+| Mensajería gestionada sin operar servidores en nube | AWS SQS+SNS / GCP Pub/Sub |
 ```
 
-> **Salida esperada:** Muestra `Tras caída con autoAck=true (perdido!): 0`, `Tras caída con ACK manual (recuperado!): 1` y `Tras procesar y ack(): 0`.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Configurar `durable: true` en la cola, pero olvidar `persistent: true` (`deliveryMode: 2`) en el mensaje al publicar: la definición de la cola sobrevive a un reinicio del broker, pero los mensajes dentro de ella desaparecen.
+```bash
+test -f docs/elegir-broker.md && echo "Matriz broker lista"
+```
+
+Ya sabes elegir el broker correcto por requisitos técnicos, no por moda.
+
+> **Salida esperada:**
+> ```text
+> Matriz broker lista
+> ```
+
+> **Trampa común:** Usar Redis Pub/Sub básico para pagos críticos: Redis Pub/Sub es *fire-and-forget* (si nadie está conectado en ese milisegundo, el mensaje se pierde; para persistencia en Redis existen **Redis Streams**).
 
 > **Si algo falla:**
-> - **RabbitMQ cierra el canal con `PRECONDITION_FAILED: inequivalent arg 'durable'`:** Intentaste redeclarar una cola existente cambiando `durable: false` a `true`. Borra la cola de pruebas vacía o crea una con nuevo nombre.
+> - **Nota:** Si ya usas nube (AWS/GCP), SQS+SNS o Cloud Pub/Sub eliminan casi todo el mantenimiento operativo.
 
 > **Dudas frecuentes:**
-> - *¿Qué valor de `prefetch` debo usar?* Empieza con valores pequeños (`1` a `20`) si cada mensaje tarda cientos de milisegundos (PDFs, llamadas API), o `50–200` para tareas muy rápidas en base de datos, midiendo latencia y memoria.
+> - *¿Qué es Redpanda?* Un broker 100 % compatible con el protocolo de Kafka escrito en C++ sin JVM, mucho más liviano en desarrollo y producción.
 
 #### Ejercicio verificable 3
-Si marcas una cola como `durable: true`, ¿qué propiedad adicional debe incluir el productor en cada mensaje para que sobreviva a un reinicio del servidor RabbitMQ?
+¿Qué capacidad clave ofrece el modelo de *Event Log* de Apache Kafka que una cola tradicional de RabbitMQ no ofrece por defecto?
 
-**Respuesta esperada:** deliveryMode: 2|persistent: true|persistente
+**Respuesta esperada:** Retener los eventos durante un período configurable permitiendo que múltiples consumidores independientes lean el historial o hagan replay rebobinando su offset
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Revisa tu diseño RabbitMQ comprobando estos tres puntos:
-1. Que los productores publican hacia un **Exchange** (`direct`, `fanout` o `topic`) con `routing_key` clara y nunca conocen colas concretas.
-2. Que tus colas críticas son `durable: true` y los mensajes se publican como persistentes (`deliveryMode: 2`).
-3. Que todos los consumidores usan ACK manual (`noAck: false`) y `prefetch` acotado.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Topología RabbitMQ declarativa con Exchanges Topic/Direct, colas durables y ACK manual* en `~/labs/mensajeria/m1`. En el [Módulo 2: Kafka y particiones](/curso/mensajeria/2) tomarás exactamente esta base para construir **Fundamentos de Apache Kafka: Topics, particiones, offsets y Consumer Groups**.
+> **Hacia dónde vamos:** Ya tienes listo *Simulador ejecutable de bus Pub/Sub con múltiples suscriptores independientes* dentro de `~/labs/mensajeria/aurora-msg`. En el [Módulo 2: RabbitMQ (AMQP)](/curso/mensajeria/2) continuaremos sobre estos mismos archivos para avanzar a **RabbitMQ (AMQP) paso a paso: Exchanges, Bindings, Colas y durabilidad**.

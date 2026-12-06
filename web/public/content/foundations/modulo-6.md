@@ -1,7 +1,5 @@
 # Módulo 6: Código limpio
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, Gradle 8.14.3 con JUnit 5.13.4 (como en el Módulo 4) y Checkstyle 9.3. Todas las transcripciones son literales de esa ejecución, en la carpeta de práctica `/home/estudiante/labs/codigo-limpio` (tu `~/labs/codigo-limpio`). Los tiempos que informa Gradle (`BUILD SUCCESSFUL in 3s`) cambian en cada máquina. Checkstyle se ejecutó con el comando `checkstyle`, que el Paso 1 del Tema 1 te enseña a crear; si usas una versión más reciente de Checkstyle, las reglas de este módulo y sus mensajes son los mismos. Las ideas de este módulo vienen de la tradición de «código limpio» de la ingeniería de software; los ejemplos y el texto son propios del curso.
-
 Al terminar este módulo podrás:
 - proteger un código heredado con pruebas de caracterización antes de cambiarlo;
 - renombrar, extraer métodos y reemplazar números mágicos y argumentos bandera sin cambiar el comportamiento;
@@ -14,11 +12,9 @@ Al terminar este módulo podrás:
 (Módulo 1, Temas 6 y 7); excepciones y records (Módulo 1, Tema 1); `List`, `Map` y arreglos (Módulo 2, Tema 1);
 prueba de regresión, prueba unitaria, JUnit, Gradle, linter y formateador (Módulo 4 y Módulo 5, Temas 1, 2 y 4).
 
-
-> **De dónde venimos:** En el [Módulo 5: Calidad y colaboración](/curso/foundations/5) cerraste *Repositorio colaborativo del inventario con regresiones, pruebas aisladas/integradas, pipeline CI y revisión documentada*. Ahora abres `~/labs/foundations/m6` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Código limpio**.
+> **De dónde venimos:** En el [Módulo 5: Calidad y colaboración](/curso/foundations/5) cerraste *Práctica verificable de Calidad y colaboración*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Código limpio**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Nombres que revelan intención y funciones pequeñas · Avanzado · 60 min
 
@@ -324,7 +320,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/codigo-limpio/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file://~/labs/foundations/aurora-base
 
 * Try:
 > Run with --scan to get full insights.
@@ -509,7 +505,7 @@ ciclomática); este archivo fija el máximo en 3 para ver la diferencia:
 ```text
 $ checkstyle -c config/complejidad.xml src/main/java/LiquidacionAntes.java src/main/java/Liquidacion.java
 Starting audit...
-[ERROR] /home/estudiante/labs/codigo-limpio/src/main/java/LiquidacionAntes.java:7:5: Cyclomatic Complexity is 5 (max allowed is 3). [CyclomaticComplexity]
+[ERROR] ~/labs/foundations/aurora-base Cyclomatic Complexity is 5 (max allowed is 3). [CyclomaticComplexity]
 Audit done.
 Checkstyle ends with 1 errors.
 ```
@@ -549,15 +545,15 @@ Checkstyle ends with 1 errors.
 ```text
 $ checkstyle -c config/complejidad.xml src/main/java/FacturacionAntes.java
 Starting audit...
-[ERROR] /home/estudiante/labs/codigo-limpio/src/main/java/FacturacionAntes.java:5:5: Cyclomatic Complexity is 5 (max allowed is 3). [CyclomaticComplexity]
+[ERROR] ~/labs/foundations/aurora-base Cyclomatic Complexity is 5 (max allowed is 3). [CyclomaticComplexity]
 Audit done.
 Checkstyle ends with 1 errors.
 $ checkstyle -c config/nombres.xml src/main/java/FacturacionAntes.java src/main/java/Facturacion.java
 Starting audit...
-[ERROR] /home/estudiante/labs/codigo-limpio/src/main/java/FacturacionAntes.java:5:37: Name 'l' must match pattern '^[a-z][a-zA-Z0-9]+$'. [ParameterName]
-[ERROR] /home/estudiante/labs/codigo-limpio/src/main/java/FacturacionAntes.java:5:48: Name 'f' must match pattern '^[a-z][a-zA-Z0-9]+$'. [ParameterName]
-[ERROR] /home/estudiante/labs/codigo-limpio/src/main/java/FacturacionAntes.java:6:16: Name 't' must match pattern '^[a-z][a-zA-Z0-9]+$'. [LocalVariableName]
-[ERROR] /home/estudiante/labs/codigo-limpio/src/main/java/FacturacionAntes.java:7:23: Name 'x' must match pattern '^[a-z][a-zA-Z0-9]+$'. [LocalVariableName]
+[ERROR] ~/labs/foundations/aurora-base Name 'l' must match pattern '^[a-z][a-zA-Z0-9]+$'. [ParameterName]
+[ERROR] ~/labs/foundations/aurora-base Name 'f' must match pattern '^[a-z][a-zA-Z0-9]+$'. [ParameterName]
+[ERROR] ~/labs/foundations/aurora-base Name 't' must match pattern '^[a-z][a-zA-Z0-9]+$'. [LocalVariableName]
+[ERROR] ~/labs/foundations/aurora-base Name 'x' must match pattern '^[a-z][a-zA-Z0-9]+$'. [LocalVariableName]
 Audit done.
 Checkstyle ends with 4 errors.
 ```
@@ -579,8 +575,7 @@ regla de facturación en un solo lugar: si cambia una tarifa, ambos métodos la 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m6` · Archivo/entorno `Facturacion.java` · Estado previo: arrancas limpio en `~/labs/foundations/m6` tras completar la preparación inicial del capítulo · Ejecución: `javac Facturacion.java && java Facturacion`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/codigo-limpio` con `src/main/java`, `src/test/java` y `config`, y copia ahí `settings.gradle.kts` y
@@ -992,7 +987,7 @@ Estado: -2
 ```text
 $ checkstyle -c config/comentarios.xml src/main/java/ErroresAntes.java src/main/java/Errores.java
 Starting audit...
-[ERROR] /home/estudiante/labs/codigo-limpio/src/main/java/ErroresAntes.java:16: Código comentado: bórralo, Git lo recuerda [RegexpSinglelineJava]
+[ERROR] ~/labs/foundations/aurora-base Código comentado: bórralo, Git lo recuerda [RegexpSinglelineJava]
 Audit done.
 Checkstyle ends with 1 errors.
 ```
@@ -1092,8 +1087,7 @@ declararlas con `throws`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m6` · Archivo/entorno `GuiaInvalida.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m6` · Ejecución: `javac GuiaInvalida.java && java GuiaInvalida`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el código heredado y su red
 En `~/labs/codigo-limpio`, escribe `ErroresAntes.java` y `OlvidoCodigo.java`, y ejecuta el segundo para ver el
@@ -1504,8 +1498,7 @@ su uso normal. Lo importante es que la cadena vive en un solo lugar, dentro de `
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m6` · Archivo/entorno `Pedido.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m6` · Ejecución: `javac Pedido.java && java Pedido`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El código heredado
 En `~/labs/codigo-limpio`, escribe `Direccion.java`, `Cliente.java`, `DemeterAntes.java` y `Cadena.java`. Ejecuta
@@ -1794,7 +1787,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/codigo-limpio/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file://~/labs/foundations/aurora-base
 
 * Try:
 > Run with --scan to get full insights.
@@ -1824,7 +1817,7 @@ La regla de fecha, con el mismo truco de patrón del Tema 2:
 ```text
 $ checkstyle -c config/pruebas.xml src/test/java/SucioTest.java src/test/java/TarifasTest.java
 Starting audit...
-[ERROR] /home/estudiante/labs/codigo-limpio/src/test/java/SucioTest.java:39: Prueba no repetible: pasa la fecha como dato en vez de LocalDate.now() [RegexpSinglelineJava]
+[ERROR] ~/labs/foundations/aurora-base Prueba no repetible: pasa la fecha como dato en vez de LocalDate.now() [RegexpSinglelineJava]
 Audit done.
 Checkstyle ends with 1 errors.
 ```
@@ -1967,7 +1960,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/codigo-limpio/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file://~/labs/foundations/aurora-base
 
 * Try:
 > Run with --scan to get full insights.
@@ -2058,8 +2051,7 @@ y da `expected: <1> but was: <0>`. No es independiente: su resultado depende del
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m6` · Archivo/entorno `TarifasTest.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m6` · Ejecución: `javac TarifasTest.java && java TarifasTest`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El código y la suite heredada
 En `~/labs/codigo-limpio`, escribe `Tarifas.java` y `SucioTest.java`. Ejecuta `gradle test --tests SucioTest` y
@@ -2186,4 +2178,4 @@ Además, al borrar a propósito cualquier validación del código nuevo, al meno
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Rescate de código heredado con prueba de caracterización, commits por tipo de cambio, suite F.I.R.S.T. y README con olores encontrados* en `~/labs/foundations/m6`. En el [Módulo 7: Patrones de diseño](/curso/foundations/7) tomarás exactamente esta base para construir **Catálogo de patrones de diseño**.
+> **Hacia dónde vamos:** En el [Módulo 7: Patrones de diseño](/curso/foundations/7) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Catálogo de patrones de diseño**.

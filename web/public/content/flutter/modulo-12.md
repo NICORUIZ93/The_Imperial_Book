@@ -1,6 +1,6 @@
 # Módulo 12: Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets
 
-> **De dónde venimos:** En el [Módulo 11: Canales nativos y Pigeon](/curso/flutter/11) dejaste funcionando *Puente nativo tipado para consultar estado de batería/hardware y flujo de eventos en Tienda Aurora App*. Ahora abres `~/labs/flutter/aurora-app/m12` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets**.
+> **De dónde venimos:** En el [Módulo 11: Canales nativos y Pigeon](/curso/flutter/11) dejaste listo en `~/labs/flutter/aurora-app`: *Puente nativo tipado para consultar estado de batería/hardware y flujo de eventos en Tienda Aurora App*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- manejar todos los estados de permiso GPS (`denied`, `deniedForever`, servicio apagado) sin bloquear al usuario;
-- explicar el propósito del permiso antes de lanzar el diálogo del sistema operativo;
-- modelar coordenadas geográficas y distancia entre tienda y cliente en Dart puro;
+Al terminar este tema sabrás:
+- manejar todos los estados de permiso GPS (`denied`, `deniedForever`, servicio apagado) sin bloquear al usuario
+- explicar el propósito del permiso antes de lanzar el diálogo del sistema operativo
+- modelar coordenadas geográficas y distancia entre tienda y cliente en Dart puro
 
-> **Antes de seguir:** iOS y Android rechazan apps que piden ubicación apenas abren sin explicar para qué la usan. En Tienda Aurora solo pediremos ubicación cuando el cliente abre "Seguir entrega" o "Tiendas cercanas".
+> **Antes de empezar:** iOS y Android rechazan apps que piden ubicación apenas abren sin explicar para qué la usan. En Tienda Aurora solo pediremos ubicación cuando el cliente abre "Seguir entrega" o "Tiendas cercanas".
 
 > **Problema real:** Un usuario rechaza el permiso GPS una vez y la pantalla se queda en un spinner eterno porque el código solo contemplaba el camino feliz.
 
@@ -45,9 +45,16 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m12` · Archivo `lib/mapa/estado_ubicacion.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m12` con tu entorno verificado · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/mapa/estado_ubicacion.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/mapa/estado_ubicacion.dart` en `~/labs/flutter/aurora-app/m12` modelando coordenadas y los estados posibles de permiso:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add flutter_map latlong2 web_socket_channel
+mkdir -p lib/mapa
+```
+
+**Paso 2 — Escribe `lib/mapa/estado_ubicacion.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'dart:math' as math;
@@ -80,7 +87,7 @@ class PuntoGeo {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m12`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -114,12 +121,12 @@ La fórmula de Haversine encapsulada en `PuntoGeo.distanciaKmHasta` calcula la d
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- renderizar teselas OpenStreetMap con `flutter_map` y configurar `userAgentPackageName`;
-- colocar marcadores de tienda y repartidor sobre `MarkerLayer`;
-- mover la cámara suavemente con `MapController`;
+Al terminar este tema sabrás:
+- renderizar teselas OpenStreetMap con `flutter_map` y configurar `userAgentPackageName`
+- colocar marcadores de tienda y repartidor sobre `MarkerLayer`
+- mover la cámara suavemente con `MapController`
 
-> **Antes de seguir:** `flutter_map` es 100 % Dart/Flutter (sin vistas nativas pesadas ni API keys obligatorias para aprender), funciona en móvil, web y desktop, y soporta cualquier proveedor de teselas.
+> **Antes de empezar:** `flutter_map` es 100 % Dart/Flutter (sin vistas nativas pesadas ni API keys obligatorias para aprender), funciona en móvil, web y desktop, y soporta cualquier proveedor de teselas.
 
 > **Problema real:** Cargar Google Maps SDK requiere configurar facturación y claves distintas en Android e iOS desde el primer minuto, frenando el desarrollo local.
 
@@ -149,9 +156,15 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m12` · Archivo `lib/mapa/mapa_entrega_page.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m12` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/mapa/mapa_entrega_page.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/mapa/mapa_entrega_page.dart` mostrando el marcador del repartidor sobre `FlutterMap`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/mapa
+```
+
+**Paso 2 — Escribe `lib/mapa/mapa_entrega_page.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -197,7 +210,7 @@ class MapaEntregaPage extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m12`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -231,12 +244,12 @@ Cada `Marker` acepta cualquier widget Flutter (iconos, avatares o etiquetas anim
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- consumir eventos JSON en vivo con `web_socket_channel`;
-- reintentar la conexión automáticamente con espera exponencial (*backoff*) si el túnel móvil se cae;
-- cerrar el canal y el `StreamController` al salir de la pantalla;
+Al terminar este tema sabrás:
+- consumir eventos JSON en vivo con `web_socket_channel`
+- reintentar la conexión automáticamente con espera exponencial (*backoff*) si el túnel móvil se cae
+- cerrar el canal y el `StreamController` al salir de la pantalla
 
-> **Antes de seguir:** Las redes móviles 4G/5G cambian de antena o pasan por túneles constantemente. Un WebSocket que no se reconecta deja el mapa congelado para siempre.
+> **Antes de empezar:** Las redes móviles 4G/5G cambian de antena o pasan por túneles constantemente. Un WebSocket que no se reconecta deja el mapa congelado para siempre.
 
 > **Problema real:** Cuando el usuario entra al ascensor 10 segundos y vuelve a tener señal, el punto del repartidor nunca vuelve a moverse hasta reiniciar la app.
 
@@ -265,9 +278,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m12` · Archivo `lib/mapa/cliente_tracking_ws.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m12` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/mapa/cliente_tracking_ws.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/mapa/cliente_tracking_ws.dart` implementando recepción de coordenadas con reconexión segura:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/mapa
+```
+
+**Paso 2 — Escribe `lib/mapa/cliente_tracking_ws.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'dart:async';
@@ -329,7 +348,7 @@ class ClienteTrackingWs {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m12`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -357,4 +376,4 @@ En cuanto llega un mensaje válido, `_intento = 0` reinicia el backoff; si el us
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pantalla de seguimiento de pedidos con mapa, marcadores dinámicos y cliente WebSocket con backoff exponencial* en `~/labs/flutter/aurora-app/m12`. En el [Módulo 13: Generación de código y features](/curso/flutter/13) reutilizarás exactamente estos conceptos para construir **Generación de código (build_runner, freezed, json_serializable) y arquitectura por features**.
+> **Hacia dónde vamos:** Ya tienes listo *Pantalla de seguimiento de pedidos con mapa, marcadores dinámicos y cliente WebSocket con backoff exponencial* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 13: Generación de código y features](/curso/flutter/13) continuaremos sobre estos mismos archivos para avanzar a **Generación de código (build_runner, freezed, json_serializable) y arquitectura por features**.

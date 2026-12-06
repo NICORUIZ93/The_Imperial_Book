@@ -9,10 +9,9 @@ Un sistema real suele tener más polos de los que importan. Este módulo enseña
 - Explicar el efecto de un cero sobre el sobrepico y el tiempo de subida.
 - Reconocer un cero de fase no mínima por su respuesta inversa.
 
-> **De dónde venimos:** En el [Módulo 12: Segundo orden](/curso/control-1/12) cerraste *Tabla de especificaciones de tres sistemas verificada por simulación*. Ahora abres `~/labs/control-1/m13` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Polos dominantes, polos adicionales y ceros**.
+> **De dónde venimos:** En el [Módulo 12: Segundo orden](/curso/control-1/12) cerraste *Práctica verificable de Segundo orden*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Polos dominantes, polos adicionales y ceros**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Polos dominantes · Integración · 45 min
 
@@ -210,8 +209,7 @@ Respuesta: porque su constante de tiempo es \(0{,}05\) s. Después de \(1\) s, s
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m13` · Archivo/entorno `polos_dominantes.py` · Estado previo: arrancas limpio en `~/labs/control-1/m13` tras completar la preparación inicial del capítulo · Ejecución: `python3 polos_dominantes.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Elegir el modelo reducido
 Para \(G(s)=10/((s+1)(s+10)(s+20))\), conserva el polo \(-1\) y calcula la ganancia de continua: \(K=10/(10\cdot20)=0{,}05\). El modelo reducido es \(0{,}05/(s+1)\).
@@ -276,7 +274,6 @@ En control de procesos, los modelos de orden alto se reducen para sintonizar con
 La reducción también ayuda a explicar fallos. Un controlador diseñado sobre un modelo de segundo orden puede fallar si el modelo real tiene un modo lento oculto o un cero cercano que el reducido no incluía.
 
 </details>
-
 
 ### Tema 2: Efecto de un cero · Integración · 45 min
 
@@ -474,8 +471,7 @@ Respuesta: porque cambia los residuos de los modos. El cero acerca la respuesta 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m13` · Archivo/entorno `efecto_cero.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m13` · Ejecución: `python3 efecto_cero.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Leer el numerador
 Escribe el sistema en la forma \(\omega_n^2(s/z+1)/(s^2+2\zeta\omega_n s+\omega_n^2)\). Identifica \(z\) y compáralo con \(\zeta\omega_n\). Si \(z>5\zeta\omega_n\), el cero es lejano; si \(z<\zeta\omega_n\), su efecto es dominante.
@@ -535,7 +531,6 @@ Los ceros aparecen en sensores, actuadores y acoplamientos mecánicos. Un aceler
 En diseño, a veces se agrega un cero a propósito para acelerar la respuesta o estabilizar un lazo. El costo es mayor sensibilidad al ruido y al sobrepico. Ese compromiso se evalúa con las métricas de este tema.
 
 </details>
-
 
 ### Tema 3: Cero de fase no mínima · Integración · 45 min
 
@@ -734,8 +729,7 @@ Respuesta: porque cancelar un cero en \(s=+z\) exige un polo en \(s=+z\) en el c
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m13` · Archivo/entorno `cero_fase_no_minima.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m13` · Ejecución: `python3 cero_fase_no_minima.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Detectar el cero inestable
 Escribe el numerador y busca raíces con parte real positiva. Si el coeficiente de \(s\) tiene signo opuesto al término constante, el cero es positivo. Normaliza la ganancia para que \(G(0)=1\) antes de comparar respuestas.
@@ -795,4 +789,4 @@ Reconocerlos temprano evita prometer especificaciones imposibles. Si el proceso 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Comparación simulada entre un sistema completo y su aproximación* en `~/labs/control-1/m13`. En el [Módulo 14: Error estacionario](/curso/control-1/14) tomarás exactamente esta base para construir **Error en estado estacionario**.
+> **Hacia dónde vamos:** En el [Módulo 14: Error estacionario](/curso/control-1/14) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Error en estado estacionario**.

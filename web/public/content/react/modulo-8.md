@@ -1,20 +1,12 @@
 # Módulo 8: TypeScript con React
 
-
-> **De dónde venimos:** En el [Módulo 7: Estado global](/curso/react/7) cerraste *Store global propio (carrito de compras o similar) con Zustand*. Ahora abres `~/labs/react/m8` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **TypeScript con React**.
-
-## Aprende construyendo
-
-**Servidor del módulo:** este módulo necesita un proyecto con TypeScript, porque las comprobaciones son errores de tipos. Créalo una vez, junto a `mi-react`:
-
-```bash
-npm create vite@latest mi-react-ts -- --template react-ts
-cd mi-react-ts
-npm install
-```
+**Servidor del módulo:** este módulo necesita un proyecto con TypeScript, porque las comprobaciones son errores de tipos. Créalo una vez, junto a `aurora-react`:
 
 Cada ejemplo reemplaza `src/App.tsx`. `npm run dev` lo sirve en `http://localhost:5173` (sin revisar tipos); `npm run build` ejecuta `tsc -b` y **es la prueba de este módulo**: falla si hay un error de tipos.
 
+> **De dónde venimos:** En el [Módulo 7: Estado global](/curso/react/7) cerraste *Práctica verificable de Estado global*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **TypeScript con React**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
+
+## Aprende construyendo
 
 ### Tema 1: Tipado de props y children · Intermedio · 40 min
 
@@ -71,8 +63,15 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m8` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m8` tras completar la preparación inicial del capítulo · Ejecución: `npm run build`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
+#### Preparación del módulo en tu carpeta viva
+
+```bash
+npm create vite@latest aurora-react-ts -- --template react-ts
+cd aurora-react-ts
+npm install
+```
 
 ```typescript
 interface TarjetaProps {
@@ -159,7 +158,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m8` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m8` · Ejecución: `npm run build`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```tsx
 function useLocalStorage<T>(clave: string, valorInicial: T) {
@@ -291,7 +290,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m8` · Archivo/entorno `App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m8` · Ejecución: `npm run build`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```tsx
 function manejarCambio(e: React.ChangeEvent<HTMLInputElement>) {
@@ -347,4 +346,4 @@ Con la definición de `Boton<T extends React.ElementType = 'button'>` en `App.ts
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Migración de un componente complejo a TypeScript estricto sin any* en `~/labs/react/m8`. En el [Módulo 9: Testing](/curso/react/9) tomarás exactamente esta base para construir **Testing en React**.
+> **Hacia dónde vamos:** En el [Módulo 9: Testing](/curso/react/9) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing en React**.

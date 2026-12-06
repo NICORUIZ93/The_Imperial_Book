@@ -1,6 +1,6 @@
 # Módulo 7: Asincronía II — async/await y fetch
 
-> **De dónde venimos:** En el [Módulo 6: Event Loop](/curso/javascript/6) cerraste *Diagrama y demo ejecutable que predice el orden exacto de ejecución de un script asíncrono*. Ahora abres `~/labs/javascript/m7` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Asincronía II — async/await y fetch**.
+> **De dónde venimos:** En el [Módulo 6: Event Loop](/curso/javascript/6) cerraste *Práctica verificable de Event Loop*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Asincronía II — async/await y fetch**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
 
 ## Aprende construyendo
 
@@ -51,8 +51,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m7` · Archivo/entorno `src/consultas.js` · Estado previo: arrancas limpio en `~/labs/javascript/m7` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-async-await`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-async-await
@@ -126,7 +125,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m7` · Archivo/entorno `src/index.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m7` · Ejecución: `mkdir ejemplo-errores-async`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 function normalizarRechazo(valor) {
@@ -203,7 +202,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m7` · Archivo/entorno terminal en `~/labs/javascript/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m7` · Ejecución: `mkdir ejemplo-fetch-abort`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-fetch-abort
@@ -266,7 +265,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m7` · Archivo/entorno terminal en `~/labs/javascript/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m7` · Ejecución: `mkdir ejemplo-reintentos`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-reintentos
@@ -337,7 +336,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m7` · Archivo/entorno terminal en `~/labs/javascript/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m7` · Ejecución: `mkdir ejemplo-generadores`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-generadores
@@ -415,7 +414,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m7` · Archivo/entorno `src/proxy.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/javascript/m7` · Ejecución: `mkdir ejemplo-proxy`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-proxy
@@ -508,8 +507,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m7` · Archivo/entorno `src/index.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/javascript/m7` · Ejecución: `cd academia-labs/javascript/streams-web`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { createServer } from 'node:http';
@@ -581,4 +579,4 @@ Ejecuta el script con trazado de promesas y verifica en consola que la cadena as
 node src/async/flujo-entregas.js
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cliente que consume una API pública con reintentos, timeout y cancelación* en `~/labs/javascript/m7`. En el [Módulo 8: Módulos y build](/curso/javascript/8) tomarás exactamente esta base para construir **Módulos modernos y herramientas de build**.
+> **Hacia dónde vamos:** En el [Módulo 8: Módulos y build](/curso/javascript/8) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Módulos modernos y herramientas de build**.

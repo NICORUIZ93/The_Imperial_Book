@@ -1,44 +1,40 @@
-# Módulo 2: Modelado seguro: `sealed` hierarchies, interfaces y extensiones
+# Módulo 2: Clases, data class, object y diseño de modelos de dominio
 
-> **Tu punto de partida real:** Ya modelas datos limpios con `data class`. Ahora aprovechas el verdadero superpoder de Kotlin para arquitectura limpia: interfaces con implementación por defecto, delegación sin boilerplate (`by`), jerarquías cerradas `sealed` verificadas por el compilador y funciones de extensión.
-
-> **De dónde venimos:** En el [Módulo 1: POO y data classes](/curso/kotlin/1) cerraste *Modelo de dominio en consola con data classes inmutables, enums y singletons object*. Ahora abres `~/labs/kotlin/m2` dentro del proyecto **Núcleo de reglas en Kotlin** para dar el siguiente paso lógico: **Modelado seguro: sealed hierarchies, interfaces y extensiones**.
+> **De dónde venimos:** En el [Módulo 1: Null Safety](/curso/kotlin/1) dejaste listo en `~/labs/kotlin/aurora-kt`: *Validador de cupones y perfiles sin un solo NullPointerException en aurora-kt*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Clases, data class, object y diseño de modelos de dominio**.
 
 ## Aprende construyendo
 
-### Tema 1: Interfaces, delegación con `by` y composición sobre herencia · Intermedio · 35 min
+### Tema 1: data class: igualdad por valor, toString y copy() gratis · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diseñar contratos flexibles mediante **interfaces** (incluyendo métodos con implementación por defecto);
-- preferir **composición** sobre herencia de clases profundas usando la palabra clave **`by`**;
-- evitar clases base gigantes e incompatibilidades de herencia múltiple.
+Al terminar este tema sabrás:
+- declarar propiedades `val` en el constructor primario: Inmutabilidad desde el nacimiento
+- validar invariantes dentro del bloque `init { require(...) }`: Imposible instanciar productos inválidos
+- usar desestructuración `val (sku, nombre) = prod`: Lectura súper limpia
 
-> **Antes de seguir:** En Kotlin las clases solo pueden heredar de una superclase (y deben marcarse explícitamente `open`), pero pueden implementar **múltiples interfaces** y delegarlas automáticamente en una línea con **`by`**.
+> **Antes de empezar:** En otros lenguajes escribir una clase de datos con `equals`, `hashCode`, `toString` y clonado toma 80 líneas. En Kotlin toma 1 sola línea: `data class`.
 
-> **Problema real:** Creas una clase base `RepositorioBase` con caché, logs y métricas; luego necesitas un repositorio con métricas pero sin caché, o quieres envolver un `RepositorioReal` para añadirle auditoría y terminas escribiendo manualmente veinte métodos puente que solo llaman a `interno.metodo()`.
+> **Problema real:** Dos objetos `Producto("CAF-001", 1490)` con los mismos datos dicen `p1 == p2 -> false` si usas una clase normal sin `equals`.
 
-> **Modelo mental:** La herencia dice *"soy una variante de mi padre"* y te ata de por vida a su estructura. La **delegación por interfaz con `by`** dice *"tengo un especialista contratado dentro (`val impl: Notificador`) y le delego todo el contrato de `Notificador by impl`, sobrescribiendo únicamente el método puntual que yo quiera personalizar"*. Cero código repetitivo, máxima flexibilidad.
+> **En palabras sencillas:** Una `data class` es una ficha inmutable inteligente: compara por contenido (`==`), se imprime legible y te deja crear una versión modificada con `.copy(precioCentavos = 1590)` sin mutar el original.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  I["interface Repositorio { fun guardar(); fun buscar() }"] --> Impl["RepositorioMemoria : Repositorio"]
-  Impl -->|"by"| Deco["RepositorioAuditado(private val base: Repositorio) : Repositorio by base"]
-  Deco -->|"Sobrescribe solo guardar()"| Log["Registra log + llama base.guardar()"]
+  P1["Producto('CAF-001', 1490)"] -->|"p1.copy(precioCentavos=1590)"| P2["Nueva instancia inmutable"]
 ```
 
-1. **Interfaces ricas:** Una `interface` puede declarar propiedades abstractas (`val nombre: String`) y métodos concretos por defecto sin necesidad de crear clases abstractas intermedias.
-2. **Patrón Decorador en 1 línea (`by`):** `class RepoConLog(private val real: Repo) : Repo by real` implementa automáticamente todos los métodos de `Repo` reenviándolos a `real`.
-3. **Sobrescritura selectiva:** Dentro de `RepoConLog`, solo escribes `override fun guardar(...)` para añadir logging antes/después; todos los demás métodos se delegan solos.
+1. **Declarar propiedades `val` en el constructor primario:** Inmutabilidad desde el nacimiento.
+2. **Validar invariantes dentro del bloque `init { require(...) }`:** Imposible instanciar productos inválidos.
+3. **Usar desestructuración `val (sku, nombre) = prod`:** Lectura súper limpia.
 
 #### Glosario del tema
-- **Delegación de interfaz (`by`):** Mecanismo nativo de Kotlin que reenvía automáticamente todas las llamadas de una interfaz hacia un objeto interno encapsulado sin escribir métodos puente manuales.
-- **Composición sobre herencia:** Principio de diseño que favorece combinar objetos pequeños mediante interfaces en lugar de extender jerarquías rígidas de clases padre.
+- **`data class`:** Clase especializada para datos que genera automáticamente `equals`, `hashCode`, `toString`, `copy` y `componentN`.
+- **Bloque `init`:** Código de inicialización y validación que corre automáticamente al construir la clase.
 
 </details>
 
@@ -47,94 +43,86 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m2` · Archivo/entorno terminal en `~/labs/kotlin/m2` · Estado previo: arrancas limpio en `~/labs/kotlin/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p /tmp/lab-kt-m2`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Producto.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Precondiciones.kt` · Comando para probarlo: `kotlinc Producto.kt -include-runtime -d producto.jar && java -jar producto.jar`.
 
-Implementa una interfaz `Almacen` con un almacenamiento en memoria y un decorador `AlmacenAuditado` que delegue mediante `by` interceptando únicamente las escrituras:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Producto.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-m2
-cat << 'EOF' > /tmp/lab-kt-m2/Delegacion.kt
-interface Almacen {
-    fun guardar(clave: String, valor: String)
-    fun leer(clave: String): String?
-}
-
-class AlmacenMemoria : Almacen {
-    private val datos = mutableMapOf<String, String>()
-    override fun guardar(clave: String, valor: String) { datos[clave] = valor }
-    override fun leer(clave: String): String? = datos[clave]
-}
-
-class AlmacenAuditado(private val interno: Almacen) : Almacen by interno {
-    override fun guardar(clave: String, valor: String) {
-        println("[AUDIT] Guardando '$clave'")
-        interno.guardar(clave, valor)
+```kotlin
+data class Producto(val sku: String, val nombre: String, val precioCentavos: Long) {
+    init {
+        require(sku.isNotBlank()) { "SKU obligatorio" }
+        require(precioCentavos >= 0) { "Precio invalido" }
     }
 }
 
 fun main() {
-    val almacen: Almacen = AlmacenAuditado(AlmacenMemoria())
-    almacen.guardar("token", "abc123")
-    println("Leído: ${almacen.leer("token")}")
+    val cafe = Producto("CAF-001", "Cafe Origen", 1490L)
+    val oferta = cafe.copy(precioCentavos = 1290L)
+    println(cafe)
+    println("Igual SKU en oferta?: ${cafe.sku == oferta.sku} | Precio oferta: ${oferta.precioCentavos}")
 }
-EOF
-kotlinc /tmp/lab-kt-m2/Delegacion.kt -include-runtime -d /tmp/lab-kt-m2/del.jar
-java -jar /tmp/lab-kt-m2/del.jar
-rm -rf /tmp/lab-kt-m2
 ```
 
-> **Salida esperada:** Imprime `[AUDIT] Guardando 'token'` y `Leído: abc123`. Observa que `AlmacenAuditado` no tuvo que escribir ni una línea para `leer()`, pues `by interno` la delegó automáticamente.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Pensar que si un método en `AlmacenMemoria` llama a otro método de sí mismo (`this.guardar()`), pasará por el decorador `AlmacenAuditado`: la delegación envuelve llamadas externas sobre el decorador, no llamadas internas `this` dentro del objeto delegado.
+```bash
+kotlinc Producto.kt -include-runtime -d producto.jar && java -jar producto.jar
+```
+
+Nota cómo `cafe` sigue intacto con `1490` mientras `oferta` es una copia nueva con `1290`.
+
+> **Salida esperada:**
+> ```text
+> Producto(sku=CAF-001, nombre=Cafe Origen, precioCentavos=1490)
+> Igual SKU en oferta?: true | Precio oferta: 1290
+> ```
+
+> **Trampa común:** Poner propiedades `var` mutables dentro de una `data class` usada como clave de un `HashMap` o `Set`: cambiar el valor cambia su `hashCode` y «pierde» la clave.
 
 > **Si algo falla:**
-> - **Dos interfaces implementadas declaran el mismo método por defecto:** El compilador te obliga a sobrescribir ese método y resolver cuál invocar usando `super<InterfazA>.metodo()`.
+> - **Nota:** `equals` y `hashCode` de una `data class` solo incluyen propiedades declaradas en el constructor primario.
 
 > **Dudas frecuentes:**
-> - *¿Para qué más se usa `by` en Kotlin aparte de interfaces?* Para **propiedades delegadas**, como `val config by lazy { cargarArchivoPesado() }`, que calcula el valor una sola vez únicamente cuando alguien lo lee por primera vez.
+> - *¿Qué hace `===` frente a `==`?* `==` llama a `.equals()` (contenido); `===` compara si son la misma referencia exacta en memoria.
 
 #### Ejercicio verificable 1
-En `class Wrapper(private val base: Servicio) : Servicio by base`, ¿qué ocurre si mañana añades un nuevo método `ping()` a la interfaz `Servicio` y lo implementas en la clase original?
+¿Qué ventaja ofrece `cafe.copy(precioCentavos = 1290L)` sobre modificar un campo mutable `cafe.precioCentavos = 1290L`?
 
-**Respuesta esperada:** Wrapper lo delega automáticamente a base sin necesidad de editar Wrapper
+**Respuesta esperada:** Crea una nueva instancia sin mutar el objeto original, evitando efectos secundarios inesperados en el resto del programa
+
 </details>
 
-### Tema 2: `sealed class` y `sealed interface` con `when` exhaustivo sin `else` · Intermedio · 40 min
+### Tema 2: object, companion object y value class (tipos sin sobrecosto) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- modelar conjuntos cerrados de variantes heterogéneas (cada una con sus propios datos) mediante **`sealed interface`** y **`sealed class`**;
-- aprovechar la verificación **exhaustiva del compilador** en `when` omitiendo intencionalmente `else`;
-- distinguir cuándo elegir `enum class` frente a `sealed interface`.
+Al terminar este tema sabrás:
+- usar `companion object` para métodos fábrica (`producto.gratis(...)`): Alternativa idiomática a `static` de Java
+- crear `@jvminline value class sku(val codigo: string)`: Impide mezclar `Sku` con `Email` o `PedidoId`
+- probar en compilación real: Cero sobrecosto en tiempo de ejecución
 
-> **Antes de seguir:** Un `enum` sirve cuando todas las opciones comparten exactamente la misma forma (constantes fijas). Cuando cada caso lleva **datos distintos** (por ejemplo, `Éxito` lleva los datos recibidos, `Error` lleva código y mensaje, `Cargando` no lleva nada), necesitas una jerarquía **`sealed`**.
+> **Antes de empezar:** Kotlin ofrece `object` para singletons limpios, `companion object` para fábricas de una clase y `@JvmInline value class` para evitar confundir un `String` de SKU con un `String` de Email.
 
-> **Problema real:** Modelas el resultado de una operación con un `enum` más campos anulables (`data: User?, error: String?`), o usas una interfaz abierta con rama `else` en tu `when`. Meses después agregas un nuevo estado `Reintentando`, el código compila feliz cayendo silenciosamente en el `else` y el error pasa desapercibido en producción.
+> **Problema real:** Alguien llama `buscarPedido(email, sku)` pasando los dos `String` en orden invertido y el compilador no avisa.
 
-> **Modelo mental:** Una **`sealed interface` (o `sealed class`)** funciona como un club cerrado cuyo listado completo de subtipos vive en el mismo paquete/módulo y es **conocido en tiempo de compilación**. Como el compilador conoce cada miembro posible del club, al escribir un `when (estado)` **sin rama `else`**, el propio compilador actúa como guardián: si algún día creas un nuevo subtipo, **todos los `when` del proyecto dejan de compilar inmediatamente** señalándote exactamente dónde falta manejar el caso nuevo.
+> **En palabras sencillas:** Envolver `Sku` en `@JvmInline value class Sku(val valor: String)` da seguridad total de tipos en compilación sin crear un objeto extra en la memoria JVM.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Sealed["sealed interface ResultadoPago"] --> OK["data class Aprobado(val idTx: String)"]
-  Sealed --> Pend["data object Pendiente"]
-  Sealed --> Fail["data class Rechazado(val motivo: String, val codigo: Int)"]
-  OK --> When["when (res) sin else (100% verificado al compilar)"]
-  Pend --> When
-  Fail --> When
+  Raw["String suelto (confundible)"] --> VC["@JvmInline value class Sku (seguro, 0 overhead)"]
 ```
 
-1. **`sealed interface` vs `sealed class`:** Prefiere `sealed interface` por defecto (es más liviano, permite que un mismo tipo pertenezca a varias jerarquías cerradas y soporta `data object` sin estado). Usa `sealed class` si requieres estado o constructor compartido en la superclase.
-2. **Sin `else` a propósito:** Escribir `else ->` dentro de un `when` sobre un tipo `sealed` desactiva el superpoder de seguridad: omite el `else` para que el compilador te avise ante futuros cambios.
-3. **`data object` (Kotlin 1.9+):** Para variantes sin campos como `Cargando` o `Pendiente`, `data object` genera un `toString()` limpio (`Pendiente` en lugar de `Pendiente@4f3a2b`).
+1. **Usar `companion object` para métodos fábrica (`Producto.gratis(...)`):** Alternativa idiomática a `static` de Java.
+2. **Crear `@JvmInline value class Sku(val codigo: String)`:** Impide mezclar `Sku` con `Email` o `PedidoId`.
+3. **Probar en compilación real:** Cero sobrecosto en tiempo de ejecución.
 
 #### Glosario del tema
-- **`sealed interface` / `sealed class`:** Tipo padre sellado cuya jerarquía de subtipos directos está restringida al mismo módulo y es conocida íntegramente por el compilador.
-- **Exhaustividad en `when`:** Garantía del compilador de que todas las ramas posibles de un `enum`, `Boolean` o tipo `sealed` han sido cubiertas explícitamente.
+- **`object`:** Declaración de singleton thread-safe garantizado por el lenguaje.
+- **`@JvmInline value class`:** Envoltorio tipado de una propiedad que el compilador desempaqueta a su tipo primitivo/String en bytecode.
 
 </details>
 
@@ -143,90 +131,86 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m2` · Archivo/entorno terminal en `~/labs/kotlin/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin/m2` · Ejecución: `mkdir -p /tmp/lab-kt-sealed`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `TiposDominio.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Producto.kt` · Comando para probarlo: `kotlinc TiposDominio.kt -include-runtime -d tipos.jar && java -jar tipos.jar`.
 
-Modela el resultado de un cobro CLI con `sealed interface`, `data class` y `object`, procesándolo con un `when` exhaustivo sin `else`:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `TiposDominio.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-sealed
-cat << 'EOF' > /tmp/lab-kt-sealed/SealedDemo.kt
-sealed interface ResultadoCobro {
-    data class Aprobado(val transaccionId: String, val monto: Double) : ResultadoCobro
-    data class Rechazado(val codigo: Int, val motivo: String) : ResultadoCobro
-    object EnRevision : ResultadoCobro {
-        override fun toString() = "EnRevision"
-    }
+```kotlin
+@JvmInline
+value class Sku(val codigo: String) {
+    init { require(codigo.isNotBlank()) }
 }
 
-fun resumir(resultado: ResultadoCobro): String = when (resultado) {
-    is ResultadoCobro.Aprobado -> "OK #${resultado.transaccionId} por $${resultado.monto}"
-    is ResultadoCobro.Rechazado -> "ERROR ${resultado.codigo}: ${resultado.motivo}"
-    ResultadoCobro.EnRevision -> "PENDIENTE de verificación manual"
+object ImpuestosAurora {
+    const val IVA_PCT = 19
+    fun conIva(centavos: Long): Long = centavos + (centavos * IVA_PCT) / 100
 }
 
 fun main() {
-    val casos = listOf(
-        ResultadoCobro.Aprobado("TX-900", 49.99),
-        ResultadoCobro.Rechazado(402, "Fondos insuficientes"),
-        ResultadoCobro.EnRevision
-    )
-    casos.forEach { println(resumir(it)) }
+    val sku = Sku("CAF-001")
+    println("SKU=${sku.codigo} | Con IVA=${ImpuestosAurora.conIva(1000L)}")
 }
-EOF
-kotlinc /tmp/lab-kt-sealed/SealedDemo.kt -include-runtime -d /tmp/lab-kt-sealed/sealed.jar
-java -jar /tmp/lab-kt-sealed/sealed.jar
-rm -rf /tmp/lab-kt-sealed
 ```
 
-> **Salida esperada:** Imprime cada caso formateado aprovechando el *smart cast* automático dentro de cada rama `is` (accediendo a `transaccionId` o `codigo` sin casts manuales) y sin requerir ninguna rama `else`.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Agregar `else -> Unit` por costumbre dentro de un `when` sobre un tipo `sealed`; al hacerlo pierdes la alerta automática del compilador cuando alguien agregue un cuarto subtipo el próximo mes.
+```bash
+kotlinc TiposDominio.kt -include-runtime -d tipos.jar && java -jar tipos.jar
+```
+
+Combinas seguridad de dominio (`Sku`) con un singleton puro sin estado mutable (`ImpuestosAurora`).
+
+> **Salida esperada:**
+> ```text
+> SKU=CAF-001 | Con IVA=1190
+> ```
+
+> **Trampa común:** Guardar estado mutable de usuarios dentro de un `object` global compartido: provoca condiciones de carrera y tests contaminados.
 
 > **Si algo falla:**
-> - **`'when' expression must be exhaustive, add necessary 'is ...' branch`:** ¡Excelente! El compilador acaba de salvarte de un bug al recordarte un subtipo que olvidaste cubrir.
-> - **Intentas implementar una `sealed interface` desde otro módulo Gradle distinto:** Por seguridad de compilación separada, todos los subtipos directos de un tipo `sealed` deben pertenecer al mismo módulo y paquete.
+> - **Nota:** `const val` dentro de un `object` se compila como constante en línea en tiempo de compilación.
 
 > **Dudas frecuentes:**
-> - *¿Puedo tener subtipos `sealed` dentro de otra `sealed` (jerarquías anidadas)?* Sí, incluso puedes tener una `sealed interface Error : Resultado` agrupando subtipos de errores específicos y manejar `is Error` o cada error individual.
+> - *¿Cuándo usar `enum class` vs `object`?* `enum` para un conjunto fijo de opciones simples (`PENDIENTE`, `PAGADO`, `ENVIADO`).
 
 #### Ejercicio verificable 2
-¿Por qué se recomienda **no** escribir una rama `else -> ...` cuando haces un `when` sobre una `sealed interface`?
+¿Qué ventaja ofrece `@JvmInline value class Sku(val codigo: String)` frente a pasar un `String` normal?
 
-**Respuesta esperada:** Para que el compilador te avise con un error si en el futuro agregas un nuevo subtipo a la jerarquía sealed
+**Respuesta esperada:** Evita mezclar por error parámetros del mismo tipo primitivo en compilación sin agregar sobrecosto de memoria en ejecución
+
 </details>
 
-### Tema 3: Funciones de extensión, propiedades de extensión y sobrecarga de operadores · Intermedio · 35 min
+### Tema 3: Propiedades computadas, visibilidad (internal) y constructores secundarios · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- añadir funciones y propiedades utilitarias a tipos que no te pertenecen (como `String`, `Int` o librerías externas) sin heredar ni crear clases `*Utils`;
-- entender que las extensiones se resuelven **estáticamente** y respetan el receptor anulable (`String?.orEmpty()`);
-- definir operadores limpios (`operator fun plus`) e infijos (`infix fun`) con mesura.
+Al terminar este tema sabrás:
+- usar propiedades computadas (`get() = ...`) para valores derivados: Nunca almacenes `total` si ya tienes `precio * cantidad`
+- usar `internal` para clases de implementación que no forman parte de la api pública: Mejor encapsulamiento que el paquete de Java
+- preferir parámetros por defecto sobre múltiples constructores secundarios: Menos código repetitivo
 
-> **Antes de seguir:** En Java abundan clases estáticas ruidosas como `StringUtils.capitalize(texto)`. En Kotlin escribes `texto.capitalizar()` directamente como si el método perteneciera al propio `String`, manteniendo autocompletado del IDE y código que se lee de izquierda a derecha.
+> **Antes de empezar:** En Kotlin las clases son cerradas (`final`) por defecto, los campos tienen propiedades con getters/setters limpios y existe el modificador `internal` (visible solo dentro del mismo módulo Gradle).
 
-> **Problema real:** Tienes una librería externa de dinero o fechas cuyas clases son `final` y no puedes modificar su código fuente, pero todo tu proyecto repite validaciones y formateos idénticos envueltos en funciones estáticas incómodas.
+> **Problema real:** Exponer todo como `public` hace que otros módulos dependan de clases internas que mañana quieres refactorizar.
 
-> **Modelo mental:** Una **función de extensión** `fun String.esEmailValido(): Boolean` no modifica realmente la clase `String` dentro del bytecode: el compilador la traduce a una función estática normal que recibe el `String` como primer argumento oculto (`this`), pero en tu código fuente te permite invocarla con sintaxis de punto limpia (`correo.esEmailValido()`). Incluso puedes extender tipos anulables como `fun String?.nuloSeguro(): String = this ?: ""`.
+> **En palabras sencillas:** Una propiedad computada (`val precioUsd: Double get() = precioCentavos / 100.0`) se calcula al vuelo sin guardar datos redundantes que puedan desincronizarse.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Ext["fun String.ocultarParcial(): String"] -->|"Compila como método estático"| Byte["ocultarParcial(texto: String)"]
-  Call["'secreto123'.ocultarParcial()"] -->|"this = 'secreto123'"| Res["'sec*******'"]
+  Priv["private (archivo/clase)"] --> Int["internal (mismo módulo)"] --> Pub["public (contrato externo)"]
 ```
 
-1. **Receptor explícito (`Tipo.nombre`):** El tipo antes del punto es el receptor (`this` dentro del cuerpo); solo accede a miembros públicos de ese tipo, respetando el encapsulamiento.
-2. **Extensión sobre anulables:** `fun String?.vacioOSeguro()` permite llamarse incluso cuando la variable vale `null` sin usar `?.`.
-3. **Operadores e `infix`:** Marcar `operator fun plus(...)` habilita `+` en tus propios tipos de valor (como `Dinero + Dinero` o vectores), y `infix` permite sintaxis fluida como `10 minutos` o `"clave" to "valor"`.
+1. **Usar propiedades computadas (`get() = ...`) para valores derivados:** Nunca almacenes `total` si ya tienes `precio * cantidad`.
+2. **Usar `internal` para clases de implementación que no forman parte de la API pública:** Mejor encapsulamiento que el paquete de Java.
+3. **Preferir parámetros por defecto sobre múltiples constructores secundarios:** Menos código repetitivo.
 
 #### Glosario del tema
-- **Función de extensión:** Función declarada fuera de una clase usando `TipoReceptor.nombre()` que puede invocarse con notación de punto sobre instancias de `TipoReceptor`.
-- **`operator fun`:** Función con un nombre predefinido por Kotlin (`plus`, `minus`, `get`, `contains`, `invoke`) que habilita el uso de operadores simbólicos (`+`, `[]`, `in`, `()`).
+- **Propiedad computada:** Propiedad sin campo en memoria cuyo valor se calcula dinámicamente en su `get()`.
+- **`internal`:** Visibilidad de Kotlin restringida al mismo módulo de compilación.
 
 </details>
 
@@ -235,61 +219,47 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m2` · Archivo/entorno `Notificador.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin/m2` · Ejecución: `mkdir -p /tmp/lab-kt-ext`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `LineaPedido.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `TiposDominio.kt` · Comando para probarlo: `kotlinc LineaPedido.kt -include-runtime -d linea.jar && java -jar linea.jar`.
 
-Escribe extensiones limpias para validar correos, normalizar nulos y sumar importes mediante un `operator fun plus` sobre una `data class Dinero`:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `LineaPedido.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-ext
-cat << 'EOF' > /tmp/lab-kt-ext/Extensiones.kt
-fun String.esEmailBasico(): Boolean = contains("@") && substringAfter("@").contains(".")
-
-val String.iniciales: String
-    get() = split(" ").filter { it.isNotBlank() }.map { it.first().uppercaseChar() }.joinToString("")
-
-data class Dinero(val centavos: Long, val moneda: String = "USD") {
-    operator fun plus(otro: Dinero): Dinero {
-        require(moneda == otro.moneda) { "Monedas distintas: $moneda vs ${otro.moneda}" }
-        return Dinero(centavos + otro.centavos, moneda)
-    }
+```kotlin
+data class LineaPedido(val sku: String, val precioCentavos: Long, val cantidad: Int) {
+    val subtotalCentavos: Long get() = precioCentavos * cantidad
 }
 
 fun main() {
-    println("ana@floci.dev".esEmailBasico())
-    println("Ada Lovelace".iniciales)
-    val total = Dinero(1250) + Dinero(750)
-    println("Total: ${total.centavos / 100.0} ${total.moneda}")
+    val linea = LineaPedido("CAF-001", 1490L, 3)
+    println("Subtotal calculado: ${linea.subtotalCentavos} centavos")
 }
-EOF
-kotlinc /tmp/lab-kt-ext/Extensiones.kt -include-runtime -d /tmp/lab-kt-ext/ext.jar
-java -jar /tmp/lab-kt-ext/ext.jar
-rm -rf /tmp/lab-kt-ext
 ```
 
-> **Salida esperada:** Imprime `true`, `AL` y `Total: 20.0 USD` combinando la función de extensión, propiedad de extensión y suma idiomática con `+`.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Esperar comportamiento polimórfico (dispatch dinámico) de una función de extensión cuando una variable está tipada como clase padre: como las extensiones se resuelven estáticamente en compilación según el **tipo declarado** de la variable, siempre prevalece la extensión del tipo estático, no del subtipo en runtime.
+```bash
+kotlinc LineaPedido.kt -include-runtime -d linea.jar && java -jar linea.jar
+```
+
+Si mañana creas `linea.copy(cantidad = 4)`, `subtotalCentavos` se actualiza solo sin poder desincronizarse jamás.
+
+> **Salida esperada:**
+> ```text
+> Subtotal calculado: 4470 centavos
+> ```
+
+> **Trampa común:** Almacenar `subtotalCentavos` como propiedad fija aparte y olvidar recalcularlo en un `.copy(...)`.
 
 > **Si algo falla:**
-> - **Una extensión tiene exactamente el mismo nombre y firma que un método miembro real de la clase:** Siempre gana el método miembro; evita duplicar nombres para no confundir al lector.
-> - **Sobrecargaste un operador `+` donde el significado no es obvio (por ejemplo `Usuario + Rol`):** No abuses de `operator fun`; úsalos únicamente donde la operación matemática o de colección sea universalmente intuitiva (`Dinero + Dinero`, `Vector + Vector`).
+> - **Clases abiertas a herencia:** En Kotlin debes escribir explícitamente `open class` si permites heredar de una clase (favorece composición sobre herencia).
 
 > **Dudas frecuentes:**
-> - *¿Una propiedad de extensión puede guardar un campo real de estado en memoria (backing field)?* No, las propiedades de extensión solo pueden tener getter (y setter si delegan a métodos existentes del receptor) porque no agregan campos físicos al objeto original.
+> - *¿Puedo tener `private set` en un `var`?* Sí: cualquiera puede leerla, solo la propia clase puede modificarla.
 
 #### Ejercicio verificable 3
-Si defines `fun Int.esPar(): Boolean = this % 2 == 0`, ¿a qué objeto hace referencia `this` dentro del cuerpo de la función cuando ejecutas `42.esPar()`?
+¿Por qué las clases en Kotlin son `final` (cerradas a herencia) por defecto salvo que marques `open` o `sealed`?
 
-**Respuesta esperada:** Al valor entero 42|al receptor Int sobre el que se invocó
+**Respuesta esperada:** Para fomentar la composición sobre la herencia frágil y evitar subclases inesperadas que rompan invariantes
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Integra interfaces, tipos `sealed` y extensiones en `Notificador.kt`:
-1. Crea `sealed interface EventoAlerta` con `data class Critica(val servicio: String, val codigo: Int)` y `object Recuperada`.
-2. Define `interface CanalEnvio` con `fun enviar(mensaje: String)`, impleméntala en `CanalConsola` y envuélvela con un decorador `CanalConPrefijo` usando delegación **`by`**.
-3. Escribe una extensión `fun EventoAlerta.aTexto(): String` usando `when (this)` exhaustivo sin `else` y compila todo con `kotlinc`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Máquina de estados exhaustiva con sealed interface, delegación by y utilidades por extensión* en `~/labs/kotlin/m2`. En el [Módulo 3: Funcional y colecciones](/curso/kotlin/3) tomarás exactamente esta base para construir **Programación funcional: lambdas, colecciones y scope functions**.
+> **Hacia dónde vamos:** Ya tienes listo *Modelos inmutables Producto y Pedido con validaciones en aurora-kt* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 3: Interfaces y sealed class](/curso/kotlin/3) continuaremos sobre estos mismos archivos para avanzar a **Interfaces, sealed class y modelado de estados imposibles de romper**.

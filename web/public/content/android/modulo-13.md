@@ -2,15 +2,14 @@
 
 Este módulo cubre seis huecos detectados al contrastar el track completo con Android
 Basics with Compose, las guías de calidad de Google, temarios actuales por proyectos
-y libros modernos de Kotlin/Compose. Continúa sobre `academia-android`; cada tema deja
+y libros modernos de Kotlin/Compose. Continúa sobre `aurora-android`; cada tema deja
 una evidencia independiente y termina integrándose en RutaFlow.
-
-> **De dónde venimos:** En el [Módulo 12: Build profesional](/curso/android/12) cerraste *RutaFlow multi-módulo con variantes seguras, release optimizada y pipeline reproducible*. Ahora abres `~/labs/android/m13` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Android profesional — privacidad, datos, escala e identidad**.
-
-## Aprende construyendo
 
 > **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3), dentro de `dependencies { }` de `app/build.gradle.kts`: Tema 2, `implementation(libs.androidx.datastore.preferences)`; Tema 3, `implementation(libs.androidx.paging.runtime)` e `implementation(libs.androidx.paging.compose)`; Tema 4, `implementation(platform(libs.firebase.bom))` e `implementation(libs.firebase.messaging)`, más el plugin `alias(libs.plugins.google.services)` (raíz con `apply false`) y el `google-services.json` de tu proyecto de Firebase en `app/`; Tema 6, `implementation(libs.androidx.credentials)` e `implementation(libs.androidx.credentials.play.services.auth)`; Tema 7, `implementation(libs.play.integrity)`.
 
+> **De dónde venimos:** En el [Módulo 12: Build profesional](/curso/android/12) cerraste *Práctica verificable de Build profesional*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Android profesional — privacidad, datos, escala e identidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: Permisos en tiempo de ejecución y alternativas sin permiso · Avanzado · 45 min
 
@@ -60,7 +59,7 @@ contrato usado.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `AndroidManifest.xml` · Estado previo: arrancas limpio en `~/labs/android/m13` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :app:assembleDebug :app:processDebugMainManifest`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.privacidad
@@ -86,7 +85,7 @@ fun AdjuntarFoto(onSeleccionada: (Uri) -> Unit) {
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:assembleDebug :app:processDebugMainManifest
 grep -R "READ_MEDIA_IMAGES" app/build/intermediates/merged_manifests || echo "sin permiso amplio"
 ```
@@ -143,7 +142,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.ajustes
@@ -170,7 +169,7 @@ class AjustesRepository(private val context: Context) {
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:compileDebugKotlin :app:testDebugUnitTest
 ./gradlew :app:test
 ```
@@ -240,7 +239,7 @@ repone el depósito local, no entrega directamente a cada pantalla.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:testDebugUnitTest --tests '*PagingSource*'`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.paging
@@ -273,7 +272,7 @@ class EntregasPagingSource(
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:testDebugUnitTest --tests '*PagingSource*'
 ```
 
@@ -350,8 +349,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:processDebugMainManifest :app:testDebugUnitTest`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.push
@@ -374,7 +372,7 @@ class RutaFlowMessagingService : FirebaseMessagingService() {
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:processDebugMainManifest :app:testDebugUnitTest
 ./gradlew :app:test
 grep -R "MESSAGING_EVENT\|exported=\"false\"" app/build/intermediates/merged_manifests
@@ -464,8 +462,7 @@ La función pura `presentacion(ancho: Ancho)` desacopla la regla de decisión ad
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:testDebugUnitTest --tests '*Adaptive*' :app:connectedDebugAndroidTest`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.adaptive
@@ -480,7 +477,7 @@ fun presentacion(ancho: Ancho): Presentacion = when (ancho) {
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:testDebugUnitTest --tests '*Adaptive*' :app:connectedDebugAndroidTest
 ```
 
@@ -560,8 +557,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `assetlinks.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.identidad
@@ -587,7 +583,7 @@ class IniciarSesion(private val context: Context, private val api: IdentidadApi)
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:compileDebugKotlin :app:testDebugUnitTest
 ./gradlew :app:test
 ```
@@ -689,8 +685,7 @@ Al iniciar la app, `Integridad.preparar()` calienta el proveedor estándar una s
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/android/m13` · Ejecución: `./gradlew bundleRelease   # sube el .aab a la pista de prueba interna de Play Console`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.integridad
@@ -769,4 +764,4 @@ Observa la función `decidir(veredicto, hashEsperado)` en el servidor. ¿Qué `D
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *RutaFlow con permisos mínimos, datos paginados/offline, push reconciliado, interfaz adaptativa y autenticación resistente a replay* en `~/labs/android/m13`. En el [Módulo 14: Compose Master](/curso/android/14) tomarás exactamente esta base para construir **Compose Master — pruebas, accesibilidad y animación**.
+> **Hacia dónde vamos:** En el [Módulo 14: Compose Master](/curso/android/14) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Compose Master — pruebas, accesibilidad y animación**.

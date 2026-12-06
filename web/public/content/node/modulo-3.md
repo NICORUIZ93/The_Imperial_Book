@@ -1,10 +1,8 @@
 # Módulo 3: Servidores HTTP nativos
 
-> **De dónde venimos:** En el [Módulo 2: FS y streams](/curso/node/2) cerraste *Script que transforma un archivo CSV grande a JSON usando streams, sin cargarlo completo en RAM*. Ahora abres `~/labs/node/m3` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Servidores HTTP nativos**.
+> **De dónde venimos:** En el [Módulo 2: FS y streams](/curso/node/2) cerraste *Práctica verificable de FS y streams*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Servidores HTTP nativos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
 
 ## Aprende construyendo
-
-Cada tema comienza en una carpeta vacía y usa únicamente Node.js LTS y `curl`. Escribe manualmente los archivos indicados; no necesitas Express, código prefabricado de la academia ni archivos de otros temas.
 
 ### Tema 1: El modelo request/response · Intermedio · 45 min
 
@@ -51,7 +49,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno `src/server.js` · Estado previo: arrancas limpio en `~/labs/node/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-http-basico`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-http-basico
@@ -150,7 +148,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno terminal en `~/labs/node/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m3` · Ejecución: `mkdir ejemplo-routing-manual`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-routing-manual
@@ -274,7 +272,7 @@ Node normaliza todas las claves de `req.headers` a minúsculas (`req.headers["co
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno `src/server.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m3` · Ejecución: `mkdir ejemplo-body-headers`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-body-headers
@@ -399,7 +397,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno terminal en `~/labs/node/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m3` · Ejecución: `mkdir ejemplo-content-negotiation`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-content-negotiation
@@ -509,7 +507,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno terminal en `~/labs/node/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m3` · Ejecución: `mkdir cursor-envios`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir cursor-envios
@@ -626,8 +624,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno `redes.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m3` · Ejecución: `cd academia-labs/node/redes`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { createServer, connect } from 'node:net';
@@ -748,8 +745,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno `servidor-h2.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/node/m3` · Ejecución: `cd academia-labs/node/http2-tls`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -828,4 +824,4 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/tareas
 curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"Revisar manifiesto"}' http://127.0.0.1:3000/tareas
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Servidor HTTP nativo con 3 rutas y manejo de errores, sin frameworks* en `~/labs/node/m3`. En el [Módulo 4: Express/Fastify](/curso/node/4) tomarás exactamente esta base para construir **Express/Fastify — routing y middleware**.
+> **Hacia dónde vamos:** En el [Módulo 4: Express/Fastify](/curso/node/4) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Express/Fastify — routing y middleware**.

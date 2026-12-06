@@ -1,12 +1,10 @@
 # Módulo 3: Servicios e inyección de dependencias
 
-
-> **De dónde venimos:** En el [Módulo 2: Signals](/curso/angular/2) cerraste *Componente con estado derivado completamente con signals, computed, linkedSignal y resource(), sin RxJS*. Ahora abres `~/labs/angular/m3` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Servicios e inyección de dependencias**.
-
-## Aprende construyendo
-
 Cada tema verifica su garantía con comparaciones reales de identidad de objeto (`toBe`) y errores genuinos de Angular: el singleton real de `providedIn: 'root'`, el error real `NG0203` al usar `inject()` fuera de contexto, la jerarquía real de inyectores con overrides a nivel de componente, y `NG0201` (*No provider found*) real al faltar un `InjectionToken`.
 
+> **De dónde venimos:** En el [Módulo 2: Signals](/curso/angular/2) cerraste *Práctica verificable de Signals*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Servicios e inyección de dependencias**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
+
+## Aprende construyendo
 
 ### Tema 1: @Injectable y providedIn: root · Básico · 30 min
 
@@ -50,7 +48,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m3` · Archivo/entorno `tareas.service.spec.ts` · Estado previo: arrancas limpio en `~/labs/angular/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir demo-di`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 @Injectable({ providedIn: 'root' }) // singleton de toda la app, tree-shakeable
@@ -170,7 +168,7 @@ Usa inyección por constructor cuando ya estás dentro de una clase (es la opci�
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m3` · Archivo/entorno `inject-fuera-de-contexto.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m3` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── constructor(private s: Servicio) ┐  SOLO dentro de una clase con constructor
@@ -272,8 +270,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m3` · Archivo/entorno `src/app/contador-intentos.service.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m3` · Ejecución: `mkdir -p src/app`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -391,8 +388,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m3` · Archivo/entorno `app.config.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m3` · Ejecución: `mkdir -p src/app`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 export const API_URL = new InjectionToken<string>('API_URL');
@@ -459,4 +455,4 @@ En `api-url.spec.ts`, si agregas `providers: [{ provide: API_URL, useValue: 'htt
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Servicio compartido de estado consumido por al menos tres componentes distintos* en `~/labs/angular/m3`. En el [Módulo 4: Routing](/curso/angular/4) tomarás exactamente esta base para construir **Routing y navegación**.
+> **Hacia dónde vamos:** En el [Módulo 4: Routing](/curso/angular/4) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Routing y navegación**.

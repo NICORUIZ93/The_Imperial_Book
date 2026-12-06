@@ -1,47 +1,40 @@
-# Módulo 6: Empaquetado y personalización con Helm y Kustomize
+# Módulo 6: Exposición externa: Ingress, cert-manager (TLS) y Gateway API
 
-> **Tu punto de partida real:** Ya despliegas aplicaciones seguras usando archivos YAML individuales, pero copiar cinco YAMLs por cada entorno (`dev`, `staging`, `prod`) y actualizar etiquetas a mano escala fatal. Aquí dominas los dos estándares reales de gestión de manifiestos en Kubernetes: **Helm** (charts parametrizables, dependencias, hooks y rollback de releases) y **Kustomize** (personalización declarativa por capas `base` + `overlays` sin plantillas).
-
-> **De dónde venimos:** En el [Módulo 5: RBAC y Zero Trust](/curso/kubernetes/5) cerraste *Namespace blindado con ServiceAccount acotado, NetworkPolicy Zero Trust y securityContext no-root*. Ahora abres `~/labs/kubernetes/m6` dentro del proyecto **Tienda Aurora en Kubernetes** para dar el siguiente paso lógico: **Empaquetado y personalización con Helm y Kustomize**.
+> **De dónde venimos:** En el [Módulo 5: PVC y StatefulSets](/curso/kubernetes/5) dejaste listo en `~/labs/kubernetes/aurora-k8s`: *Manifiestos de almacenamiento manifests/07-pvc.yaml y StatefulSet de datos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kubernetes/aurora-k8s`** de **Plataforma Tienda Aurora K8s (aurora-k8s)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Exposición externa: Ingress, cert-manager (TLS) y Gateway API**.
 
 ## Aprende construyendo
 
-### Tema 1: Helm charts desde cero: `Chart.yaml`, `templates` y `values.yaml` · Avanzado · 35 min
+### Tema 1: Ingress: enrutamiento HTTP/HTTPS por dominio y ruta hacia Services ClusterIP · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar qué resuelve **Helm** como gestor de paquetes y plantillas Go para Kubernetes;
-- crear un **Helm Chart** limpio desde cero identificando `Chart.yaml`, `values.yaml` y `templates/`;
-- renderizar manifiestos localmente sin tocar ningún clúster usando `helm template` y `helm lint`.
+Al terminar este tema sabrás:
+- especificar `ingressclassname` (ej. `nginx`): Indica qué Ingress Controller atiende este manifiesto
+- definir reglas por `host` y `pathtype: prefix`: Enrutamiento limpio y explícito
+- añadir sección `tls:` referenciando el secret del certificado gestionado por `cert-manager`: HTTPS automático renovado sin intervención humana
 
-> **Antes de seguir:** Igual que `npm` o `pip` empaquetan librerías de código con versiones, **Helm** empaqueta conjuntos completos de manifiestos Kubernetes (Deployment + Service + Ingress + PDB) bajo una única unidad versionada llamada **Chart**.
+> **Antes de empezar:** Tus servicios internos (`aurora-api`, `aurora-web`) son `ClusterIP`. Un `Ingress` le dice a un controlador frontal (Nginx Ingress, Traefik, Envoy) cómo repartir peticiones según dominio y ruta.
 
-> **Problema real:** Mantienes doce microservicios casi idénticos donde cada uno tiene sus propios archivos `deployment.yaml`, `service.yaml` y `hpa.yaml` copiados y pegados. Cuando seguridad pide añadir un bloque `securityContext` estándar en toda la empresa, tienes que editar cuarenta archivos a mano en doce repositorios distintos.
+> **Problema real:** Exponer cada servicio con su propia IP pública complica certificados, CORS y costos.
 
-> **Modelo mental:** Un **Helm Chart** es una **receta parametrizada** con tres ingredientes:
-> - **`Chart.yaml`** es la portada con el nombre del paquete y su versión (`version: 0.1.0`, `appVersion: "1.26"`).
-> - **`templates/`** son los esqueletos YAML con huecos (`{{ .Values.replicaCount }}`) que se rellenan dinámicamente.
-> - **`values.yaml`** trae los valores por defecto; luego, al instalar o actualizar, pasas un archivo concreto por entorno (`-f values-prod.yaml`) o `--set` puntual para adaptar el mismo chart a `dev`, `staging` o `prod`.
+> **Modelo mental:** El `Ingress` es el directorio en la recepción de un edificio: `tienda.aurora.com/api` va al piso de `aurora-api` y `tienda.aurora.com/` va a `aurora-web`, todo tras una única puerta HTTPS.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Tpl["templates/*.yaml (plantillas Go)"] --> Engine["Motor Helm (helm template / install)"]
-  Val["values.yaml + -f values-prod.yaml"] -->|"Inyecta valores"| Engine
-  Engine -->|"Genera YAML final"| K8s["Clúster Kubernetes (Release v1)"]
+  Ext["HTTPS tienda.aurora.com/api"] --> Ing["Ingress Controller (TLS)"] --> Svc["Service aurora-api (:80)"]
 ```
 
-1. **Validación sin clúster (`helm lint` y `helm template`):** `helm lint` detecta errores de estructura y `helm template` imprime exactamente el YAML final que recibirá Kubernetes.
-2. **Release con nombre:** Al instalar (`helm install mi-api ./mi-chart`), Helm crea un objeto **Release** versionado dentro del Namespace para recordar exactamente qué recursos desplegó juntos.
-3. **Helper `_helpers.tpl`:** Centraliza nombres seguros (`fullname`) y etiquetas estándar compartidas entre todos los recursos del chart.
+1. **Especificar `ingressClassName` (ej. `nginx`):** Indica qué Ingress Controller atiende este manifiesto.
+2. **Definir reglas por `host` y `pathType: Prefix`:** Enrutamiento limpio y explícito.
+3. **Añadir sección `tls:` referenciando el Secret del certificado gestionado por `cert-manager`:** HTTPS automático renovado sin intervención humana.
 
 #### Glosario del tema
-- **Helm Chart:** Paquete estándar de Kubernetes que agrupa plantillas YAML parametrizables (`templates/`), valores por defecto (`values.yaml`) y metadatos (`Chart.yaml`).
-- **Release (Helm):** Instancia concreta de un Chart desplegada en un Namespace de Kubernetes con su propio historial de revisiones.
+- **`Ingress`:** Recurso de Kubernetes que define reglas HTTP/HTTPS de entrada (hosts, rutas y TLS) hacia Services internos.
+- **`cert-manager`:** Operador estándar que solicita y renueva certificados Let's Encrypt automáticamente como Secrets TLS.
 
 </details>
 
@@ -50,121 +43,95 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora en Kubernetes** · Carpeta `~/labs/kubernetes/m6` · Archivo/entorno `Chart.yaml` · Estado previo: arrancas limpio en `~/labs/kubernetes/m6` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/k8s-lab-m6/mi-app-chart/templates && cd ~/k8s-lab-m6/mi-app-chart`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/10-ingress.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f manifests/10-ingress.yaml && echo "Ingress TLS listo"`.
 
-Crea un Helm chart mínimo limpio desde cero (sin código innecesario), valídalo con `helm lint` y previsualiza el resultado para dos entornos con `helm template`:
+Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/10-ingress.yaml`:
 
-```bash
-mkdir -p ~/k8s-lab-m6/mi-app-chart/templates && cd ~/k8s-lab-m6/mi-app-chart
-cat <<'EOF' > Chart.yaml
-apiVersion: v2
-name: mi-app
-description: Chart didactico minimo para despliegue web
-type: application
-version: 0.1.0
-appVersion: "1.26-alpine"
-EOF
-
-cat <<'EOF' > values.yaml
-replicaCount: 1
-image:
-  repository: nginx
-  tag: "1.26-alpine"
-service:
-  port: 80
-EOF
-
-cat <<'EOF' > values-prod.yaml
-replicaCount: 3
-image:
-  repository: nginx
-  tag: "1.27-alpine"
-EOF
-
-cat <<'EOF' > templates/deployment.yaml
-apiVersion: apps/v1
-kind: Deployment
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
 metadata:
-  name: {{ .Release.Name }}-web
-  labels:
-    app.kubernetes.io/name: {{ .Chart.Name }}
-    app.kubernetes.io/instance: {{ .Release.Name }}
+  name: aurora-ingress
+  namespace: aurora
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
-  replicas: {{ .Values.replicaCount }}
-  selector:
-    matchLabels:
-      app.kubernetes.io/instance: {{ .Release.Name }}
-  template:
-    metadata:
-      labels:
-        app.kubernetes.io/instance: {{ .Release.Name }}
-    spec:
-      containers:
-        - name: web
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          ports:
-            - containerPort: {{ .Values.service.port }}
-EOF
-
-cd ~/k8s-lab-m6
-helm lint ./mi-app-chart
-helm template demo-prod ./mi-app-chart -f ./mi-app-chart/values-prod.yaml
+  ingressClassName: nginx
+  tls:
+    - hosts: ["tienda.aurora.example"]
+      secretName: aurora-tls-cert
+  rules:
+    - host: tienda.aurora.example
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: aurora-api
+                port:
+                  number: 80
 ```
 
-> **Salida esperada:** `helm lint` devuelve `1 chart(s) linted, 0 chart(s) failed`, y `helm template` imprime el Deployment con `name: demo-prod-web`, `replicas: 3` e imagen `nginx:1.27-alpine`.
+Ejecuta en tu terminal dentro de `~/labs/kubernetes/aurora-k8s`:
 
-> **Trampa común:** Pasar valores numéricos o versiones como `tag: 1.26` sin comillas en `values.yaml` o intentar meter lógica de programación compleja dentro de plantillas Go (`if`/`range` anidados 5 niveles): el YAML pierde legibilidad y `helm template` puede interpretar números flotantes erróneos. Mantén las plantillas simples y siempre pon las etiquetas de imagen entre comillas.
+```bash
+test -f manifests/10-ingress.yaml && echo "Ingress TLS listo"
+```
+
+Observa cómo conecta directo con el `Service aurora-api` del Módulo 2 y automatiza TLS mediante la anotación de `cert-manager`.
+
+> **Salida esperada:**
+> ```text
+> Ingress TLS listo
+> ```
+
+> **Trampa común:** Olvidar instalar un Ingress Controller en el clúster: crear solo el YAML `kind: Ingress` sin un controlador instalado no enruta nada.
 
 > **Si algo falla:**
-> - **`helm: command not found`:** Instala Helm v3 (`brew install helm` o script oficial `get-helm-3`).
-> - **Error `parse error` en plantilla YAML por indentación:** Revisa que las expresiones `{{ ... }}` que insertan bloques multilínea usen `| nindent N` exacto.
+> - **Verificar dirección asignada:** `kubectl -n aurora get ingress aurora-ingress`.
 
 > **Dudas frecuentes:**
-> - *¿Dónde guarda Helm el historial de releases en Helm v3?* Directamente dentro del clúster como objetos `Secret` (tipo `helm.sh/release.v1`) en el mismo Namespace del release, sin ningún componente servidor (`Tiller` desapareció en v3).
+> - *¿Qué es Gateway API?* La evolución oficial moderna de Ingress en Kubernetes.
 
 #### Ejercicio verificable 1
-¿Qué comando de Helm te permite renderizar localmente todas las plantillas de un chart con un archivo `values-prod.yaml` para revisar el YAML exacto generado antes de instalar nada en el clúster?
+¿Por qué crear un manifiesto `kind: Ingress` por sí solo no sirve tráfico si no existe un Ingress Controller instalado en el clúster?
 
-**Respuesta esperada:** helm template
+**Respuesta esperada:** Porque el Ingress es solo una declaración de reglas que necesita un controlador (como Nginx, Envoy o Traefik) para configurar el proxy real
+
 </details>
 
-### Tema 2: Dependencias, hooks, `helm diff` y rollback de releases · Avanzado · 35 min
+### Tema 2: Gateway API: el estándar moderno para Canary, división de tráfico y roles · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- instalar, actualizar idempotente con **`helm upgrade --install`** y revertir una entrega completa en un solo comando (`helm rollback`);
-- declarar dependencias externas en `Chart.yaml` y actualizar `Chart.lock` con `helm dependency update`;
-- previsualizar cambios antes de aplicarlos con `--dry-run` (o el plugin `helm diff`) y entender para qué sirven los **Helm Hooks** (como migraciones `pre-upgrade`).
+Al terminar este tema sabrás:
+- conocer la separación `gatewayclass` -> `gateway` -> `httproute`: Mejor gobernanza entre equipos
+- usar `weight: 95` y `weight: 5` en `backendrefs` para entregas canary nativas: Sin anotaciones frágiles
+- adoptar gateway api en proyectos nuevos de kubernetes 1.29+: Futuro oficial de Kubernetes networking
 
-> **Antes de seguir:** Hacer `kubectl rollout undo` revierte únicamente los Pods de un solo Deployment; si una actualización cambió a la vez el ConfigMap, el Ingress, un Service y dos Deployments, solo **`helm rollback`** revierte el paquete completo coordinadamente.
+> **Antes de empezar:** `Ingress` clásico obligaba a usar docenas de anotaciones propietarias distintas para cada controlador. **Gateway API** (`Gateway` + `HTTPRoute`) estandariza todo de forma tipada y nativa.
 
-> **Problema real:** Actualizas un chart de terceros en producción con nuevos valores y un ConfigMap modificado. La nueva versión falla en runtime y si corres `kubectl rollout undo` sobre el Deployment, este vuelve al código viejo pero sigue leyendo el ConfigMap nuevo incompatible, agravando la caída.
+> **Problema real:** Cambiar de Nginx Ingress a Envoy obliga a reescribir 40 anotaciones específicas.
 
-> **Modelo mental:** Un **Release de Helm** funciona como una **cápsula temporal de transacciones**:
-> - La revisión `1` contiene el mapa completo de objetos (Deployment + ConfigMap + Service) de ayer.
-> - **`helm upgrade --install mi-api ./chart --atomic --timeout 3m`** despliega la revisión `2`; si algún Pod no llega a `Ready` antes de los 3 minutos, **`--atomic`** deshace automáticamente toda la actualización volviendo a la revisión `1` intacta.
-> - Y con **`helm rollback mi-api 1`** puedes volver manualmente en cualquier momento a cualquier revisión pasada del paquete entero.
+> **Modelo mental:** Gateway API separa responsabilidades limpiamente: el equipo de plataforma gestiona el `Gateway` (puertos y certificados) y los equipos de producto escriben sus `HTTPRoute` (rutas, cabeceras y pesos Canary 95 % / 5 %).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Up["helm upgrade --install --atomic"] -->|"Pre-upgrade hook (Job)"| Hook["Migración previa"]
-  Hook -->|"Aplica revisión 2"| NewRel["Deployment + ConfigMap v2"]
-  NewRel -->|"Listo en timeout"| OK["Release v2 DEPLOYED"]
-  NewRel -->|"Falla readiness"| Roll["Rollback automático a Release v1"]
+  GW["Gateway (Plataforma · HTTPS)"] --> HR["HTTPRoute (Equipo App: 95% v1 / 5% v2)"]
 ```
 
-1. **Comando estándar en CI (`upgrade --install`):** Crea el release si no existe o lo actualiza si ya existe, evitando tener que decidir entre `install` y `upgrade`.
-2. **Dependencias fijadas (`Chart.lock`):** Cuando un chart usa un subchart (como Redis), `dependencies:` en `Chart.yaml` y `helm dependency update` fijan las versiones descargadas en `charts/` y `Chart.lock`.
-3. **Hooks (`helm.sh/hook`):** Anotaciones en Jobs temporales (por ejemplo `pre-upgrade` o `test`) que corren en momentos exactos del ciclo de vida y luego se limpian con `hook-delete-policy`.
+1. **Conocer la separación `GatewayClass` -> `Gateway` -> `HTTPRoute`:** Mejor gobernanza entre equipos.
+2. **Usar `weight: 95` y `weight: 5` en `backendRefs` para entregas Canary nativas:** Sin anotaciones frágiles.
+3. **Adoptar Gateway API en proyectos nuevos de Kubernetes 1.29+:** Futuro oficial de Kubernetes networking.
 
 #### Glosario del tema
-- **`helm upgrade --install --atomic`:** Comando idempotente que instala o actualiza un release y ejecuta rollback automático completo si los recursos no alcanzan estado sano dentro del `--timeout`.
-- **Helm Hook:** Recurso anotado (`"helm.sh/hook": pre-upgrade`) que Helm ejecuta fuera del flujo normal en un instante preciso del ciclo de instalación o actualización.
+- **Gateway API:** API oficial sucesora de Ingress con soporte nativo para división de tráfico ponderada, cabeceras, gRPC y separación de roles.
+- **`HTTPRoute`:** Recurso de Gateway API que define cómo enrutar peticiones HTTP hacia uno o más Services con pesos opcionales.
 
 </details>
 
@@ -173,74 +140,88 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora en Kubernetes** · Carpeta `~/labs/kubernetes/m6` · Archivo/entorno `Chart.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kubernetes/m6` · Ejecución: `cd ~/k8s-lab-m6`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/gateway-api-canary.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/10-ingress.yaml` · Comando para probarlo: `test -f docs/gateway-api-canary.yaml && echo "HTTPRoute Canary listo"`.
 
-Instala tu chart `mi-app-chart` en tu clúster local con `helm upgrade --install`, actualiza a `replicaCount=2`, revisa `helm history` y ejecuta un `helm rollback` limpio antes de desinstalar:
+Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/gateway-api-canary.yaml`:
 
-```bash
-cd ~/k8s-lab-m6
-helm upgrade --install mi-web ./mi-app-chart --wait --timeout 60s
-helm list
-helm upgrade --install mi-web ./mi-app-chart -f ./mi-app-chart/values-prod.yaml --set replicaCount=2 --wait --timeout 60s
-helm history mi-web
-
-# Revierte al release completo número 1
-helm rollback mi-web 1 --wait
-helm get values mi-web
-helm uninstall mi-web
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: aurora-canary
+  namespace: aurora
+spec:
+  parentRefs:
+    - name: aurora-gateway
+  rules:
+    - backendRefs:
+        - name: aurora-api
+          port: 80
+          weight: 95
+        - name: aurora-api-canary
+          port: 80
+          weight: 5
 ```
 
-> **Salida esperada:** `helm history mi-web` muestra revisiones `1`, `2` y `3` (el rollback genera una nueva revisión `3` con el contenido exacto de la `1`), y `helm uninstall mi-web` borra todos los recursos creados por el chart.
+Ejecuta en tu terminal dentro de `~/labs/kubernetes/aurora-k8s`:
 
-> **Trampa común:** Usar `--reuse-values` sin cuidado en `helm upgrade` cuando cambias la versión del chart y el chart nuevo añadió nuevas claves obligatorias en `values.yaml`: puedes conservar valores obsoletos o omitir nuevos defaults. Prefiere pasar explícitamente tus archivos `-f values-<env>.yaml` completos versionados en Git.
+```bash
+test -f docs/gateway-api-canary.yaml && echo "HTTPRoute Canary listo"
+```
+
+En 15 líneas estándar envías el 5 % del tráfico a la versión nueva y el 95 % a la estable.
+
+> **Salida esperada:**
+> ```text
+> HTTPRoute Canary listo
+> ```
+
+> **Trampa común:** Intentar aplicar `HTTPRoute` sin haber instalado antes los CRDs de Gateway API y un controlador compatible (Envoy Gateway, Cilium, Traefik, Istio).
 
 > **Si algo falla:**
-> - **Un release fallido queda en estado `pending-upgrade` bloqueando futuros intentos:** Usa `helm rollback mi-web <ultima-revision-sana>` o añade `--cleanup-on-fail` en tu próximo `helm upgrade`.
+> - **Nota:** En clústeres existentes `Ingress` sigue siendo totalmente válido; usa Gateway API cuando necesites tráfico ponderado o estandarización.
 
 > **Dudas frecuentes:**
-> - *¿Para qué sirve el plugin `helm diff upgrade`?* Muestra línea por línea qué atributos concretos de qué objetos Kubernetes van a cambiar antes de ejecutar el `helm upgrade` real (muy usado junto a Helmfile o Argo CD).
+> - *¿Gateway API soporta gRPC y TCP?* Sí: incluye `GRPCRoute`, `TCPRoute` y `TLSRoute`.
 
 #### Ejercicio verificable 2
-¿Qué bandera de `helm upgrade` ordena revertir automáticamente el release completo a la revisión anterior sana si los nuevos Pods no quedan listos antes del `--timeout`?
+¿Qué dos ventajas principales ofrece **Gateway API** frente al recurso clásico `Ingress`?
 
-**Respuesta esperada:** --atomic
+**Respuesta esperada:** Estandariza funciones avanzadas como tráfico ponderado Canary sin anotaciones propietarias y separa la gestión del Gateway (plataforma) de las HTTPRoute (equipos de app)
+
 </details>
 
-### Tema 3: Kustomize sin plantillas: `base`, `overlays` y `kustomization.yaml` · Avanzado · 30 min
+### Tema 3: Certificados automáticos con cert-manager y renovación sin interrupciones · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar la filosofía **sin plantillas** de **Kustomize** (integrado nativamente en `kubectl apply -k` y `kubectl kustomize`);
-- estructurar un repositorio limpio con **`base/`** común y **`overlays/dev`**, **`overlays/prod`** mediante parches declarativos;
-- generar `ConfigMap` con sufijo hash automático (`configMapGenerator`) para forzar reinicio limpio de Deployments al cambiar configuraciones.
+Al terminar este tema sabrás:
+- probar primero con el `clusterissuer` de **staging** de let's encrypt: Evita agotar los límites de tasa (*rate limits*) de producción al depurar
+- cambiar a `letsencrypt-prod` solo cuando el flujo de staging entregue el certificado: Práctica obligatoria
+- alertar si algún certificado tiene menos de 14 días restantes: Red de seguridad en observabilidad
 
-> **Antes de seguir:** No siempre quieres llenar archivos YAML de llaves `{{ if ... }}` difíciles de validar en tu editor; cuando tú mismo eres autor de los manifiestos de tu aplicación, existe un camino más limpio.
+> **Antes de empezar:** Configurar HTTPS manualmente renovando archivos cada 90 días es receta segura para caídas de fin de semana.
 
-> **Problema real:** Un equipo mantiene tres carpetas `dev/`, `staging/` y `prod/` con los mismos 200 líneas de `deployment.yaml` copiadas, cambiando únicamente `replicas: 1` -> `3` y el tag de imagen. Si intentan usar Helm solo para su propia app interna, acaban escribiendo plantillas Go llenas de `nindent` donde el linter YAML ya no entiende el archivo.
+> **Problema real:** Un certificado TLS caduca sin aviso y los navegadores bloquean el acceso a Tienda Aurora.
 
-> **Modelo mental:** **Kustomize** funciona como **capas transparentes de acetato**:
-> - La carpeta **`base/`** contiene YAML 100 % puro y válido de Kubernetes (Deployment + Service comunes).
-> - La carpeta **`overlays/prod/`** no copia ese YAML; solo declara un archivo `kustomization.yaml` que dice: *"toma `../../base`, súmale el prefijo `prod-`, sube `replicas` a `3` con este pequeño parche y genera un `ConfigMap` nuevo con hash único"*.
+> **Modelo mental:** `cert-manager` vigila la fecha de expiración de `aurora-tls-cert` y 30 días antes renueva automáticamente contra Let's Encrypt mediante protocolo ACME sin que nadie haga clic.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Base["base/ (YAML puro: deployment.yaml + service.yaml)"] --> KDev["overlays/dev/kustomization.yaml (1 réplica)"]
-  Base --> KProd["overlays/prod/kustomization.yaml (3 réplicas + patch)"]
-  KProd -->|"kubectl kustomize / apply -k"| Out["YAML final válido sin llaves {{ }}"]
+  CM["cert-manager"] -->|"ACME HTTP-01 / DNS-01"| LE["Lets Encrypt"] --> Sec["Secret aurora-tls-cert renovado"]
 ```
 
-1. **Integrado en `kubectl`:** No necesitas instalar nada adicional: `kubectl kustomize <dir>` imprime el YAML final y `kubectl apply -k <dir>` lo aplica.
-2. **Parches mínimos (*Strategic Merge* / JSON6902):** Un parche de Kustomize para producción suele medir apenas 8 líneas indicando solo lo que cambia (`replicas: 3`, límites de CPU/RAM).
-3. **`configMapGenerator` con hash:** Cada vez que cambias una clave en el archivo `.env` del overlay, Kustomize crea un `ConfigMap` con nuevo hash (`app-cfg-7f9b2c`) y actualiza automáticamente el nombre en el Deployment, disparando un `RollingUpdate` limpio sin tener que correr `rollout restart` a mano.
+1. **Probar primero con el `ClusterIssuer` de **staging** de Let's Encrypt:** Evita agotar los límites de tasa (*rate limits*) de producción al depurar.
+2. **Cambiar a `letsencrypt-prod` solo cuando el flujo de staging entregue el certificado:** Práctica obligatoria.
+3. **Alertar si algún certificado tiene menos de 14 días restantes:** Red de seguridad en observabilidad.
 
 #### Glosario del tema
-- **Kustomize:** Herramienta integrada en `kubectl` (`-k`) que personaliza manifiestos YAML puros de Kubernetes por composición de capas (`base` y `overlays`) sin usar sintaxis de plantillas.
-- **`configMapGenerator`:** Directiva de `kustomization.yaml` que genera un ConfigMap añadiendo un sufijo hash de contenido para desencadenar despliegues automáticos cuando cambia la configuración.
+- **ACME:** Protocolo automatizado de emisión y renovación de certificados TLS (usado por Let's Encrypt).
+- **`ClusterIssuer`:** Recurso de `cert-manager` que define contra qué autoridad certificadora emitir certificados en todo el clúster.
 
 </details>
 
@@ -249,91 +230,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora en Kubernetes** · Carpeta `~/labs/kubernetes/m6` · Archivo/entorno `kustomization.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kubernetes/m6` · Ejecución: `cd ~/k8s-lab-m6/kustomize-lab`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/cert-manager-guia.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/10-ingress.yaml` · Comando para probarlo: `test -f docs/cert-manager-guia.md && echo "Guia cert-manager lista"`.
 
-Crea una estructura limpia `base/` + `overlays/dev` + `overlays/prod`, usa `configMapGenerator` y renderiza ambos entornos con `kubectl kustomize` para comprobar las diferencias sin alterar `base/`:
+Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/cert-manager-guia.md`:
 
-```bash
-mkdir -p ~/k8s-lab-m6/kustomize-lab/base ~/k8s-lab-m6/kustomize-lab/overlays/dev ~/k8s-lab-m6/kustomize-lab/overlays/prod
-cd ~/k8s-lab-m6/kustomize-lab
-
-cat <<'EOF' > base/deployment.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: web-app
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: web-app
-  template:
-    metadata:
-      labels:
-        app: web-app
-    spec:
-      containers:
-        - name: web
-          image: nginx:1.26-alpine
-          envFrom:
-            - configMapRef:
-                name: web-env
-EOF
-
-cat <<'EOF' > base/kustomization.yaml
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-resources:
-  - deployment.yaml
-EOF
-
-cat <<'EOF' > overlays/prod/kustomization.yaml
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-namePrefix: prod-
-resources:
-  - ../../base
-configMapGenerator:
-  - name: web-env
-    literals:
-      - APP_ENV=production
-      - LOG_LEVEL=warn
-patches:
-  - target:
-      kind: Deployment
-      name: web-app
-    patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: 3
-EOF
-
-kubectl kustomize overlays/prod
+```markdown
+# Flujo seguro con cert-manager
+1. Probar primero con `letsencrypt-staging` para evitar rate limits.
+2. Confirmar `kubectl -n aurora get certificate` -> `READY: True`.
+3. Cambiar anotación a `letsencrypt-prod`.
 ```
 
-> **Salida esperada:** `kubectl kustomize overlays/prod` genera un `ConfigMap` llamado `prod-web-env-<hash>` y un `Deployment` llamado `prod-web-app` con `replicas: 3` apuntando exactamente a ese `configMapRef.name` con hash incluido.
+Ejecuta en tu terminal dentro de `~/labs/kubernetes/aurora-k8s`:
 
-> **Trampa común:** Añadir `disableNameSuffixHash: true` en `configMapGenerator` por costumbre: al quitar el hash, pierdes la gran ventaja de Kustomize de forzar un `RollingUpdate` automático cada vez que cambias una variable de configuración.
+```bash
+test -f docs/cert-manager-guia.md && echo "Guia cert-manager lista"
+```
+
+Automatizar TLS desde el inicio elimina para siempre las caídas por certificados vencidos.
+
+> **Salida esperada:**
+> ```text
+> Guia cert-manager lista
+> ```
+
+> **Trampa común:** Apuntar directamente a `letsencrypt-prod` con un DNS mal configurado y bloquear tu dominio una semana por exceder intentos fallidos.
 
 > **Si algo falla:**
-> - **Error `may not add resource with an already registered id`:** Comprueba que no listaste dos veces el mismo archivo o recurso en `resources:` o entre `base` y el `overlay`.
+> - **Diagnosticar fallo de certificado:** `kubectl -n aurora describe certificate aurora-tls-cert` y `describe challenge`.
 
 > **Dudas frecuentes:**
-> - *¿Cuándo elegir Helm y cuándo elegir Kustomize?* **Helm** brilla para empaquetar software distribuible o instalar terceros (Ingress, Prometheus, Cert-Manager) con versionado de releases; **Kustomize** brilla para gestionar los manifiestos propios de tus microservicios sin mantener plantillas complejas (e incluso puedes combinarlos con `helmCharts` en Kustomize o post-renderers).
+> - *¿Cómo emito certificados wildcard (`*.aurora.com`)?* Usando reto `DNS-01` en lugar de `HTTP-01`.
 
 #### Ejercicio verificable 3
-¿Por qué es tan valioso que `configMapGenerator` de Kustomize añada un sufijo hash aleatorio al nombre del `ConfigMap` generado?
+¿Por qué debes probar primero tu configuración de `cert-manager` contra `letsencrypt-staging` antes de usar `letsencrypt-prod`?
 
-**Respuesta esperada:** Porque al cambiar el contenido del ConfigMap cambia su nombre y actualiza la referencia del Deployment, provocando un RollingUpdate automático para que los Pods reciban la nueva configuración
+**Respuesta esperada:** Para verificar DNS y retos ACME sin arriesgarte a agotar los estrictos rate limits de emisión de producción
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra tu práctica de empaquetado verificando:
-1. Tu Helm chart pasa `helm lint`, muestra valores por entorno con `helm template` y ejecuta un `helm rollback` limpio.
-2. Tu estructura Kustomize `base/` + `overlays/prod` renderiza con `kubectl kustomize overlays/prod` mostrando el `ConfigMap` con hash y `replicas: 3`.
-3. No dejas releases de prueba instalados (`helm list` limpio).
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Helm chart empaquetado con rollback verificado y repositorio equivalente en overlays Kustomize* en `~/labs/kubernetes/m6`. En el [Módulo 7: HPA, Ops y GitOps](/curso/kubernetes/7) tomarás exactamente esta base para construir **Autoscaling (HPA), observabilidad de clúster, troubleshooting en producción y GitOps**.
+> **Hacia dónde vamos:** Ya tienes listo *Manifiesto manifests/10-ingress.yaml enrutando tienda.aurora.local con TLS hacia aurora-api* dentro de `~/labs/kubernetes/aurora-k8s`. En el [Módulo 7: RBAC y Seguridad K8s](/curso/kubernetes/7) continuaremos sobre estos mismos archivos para avanzar a **Seguridad en Kubernetes: ServiceAccounts, RBAC y Pod Security Standards**.

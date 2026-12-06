@@ -2,11 +2,9 @@
 
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria — modelos de dominio, repositorios con interfaz común, inyección de dependencias con Koin, y modelado explícito de errores son la base de cualquier capa de dominio compartida entre Android e iOS.
 
-
-> **De dónde venimos:** En el [Módulo 0: Arquitectura KMP](/curso/kotlin-multiplatform/0) cerraste *Proyecto KMP con un módulo compartido que compila para Android e iOS*. Ahora abres `~/labs/kotlin-multiplatform/m1` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Lógica de negocio compartida**.
+> **De dónde venimos:** En el [Módulo 0: Arquitectura KMP](/curso/kotlin-multiplatform/0) cerraste *Práctica verificable de Arquitectura KMP*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Lógica de negocio compartida**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Modelos de dominio y casos de uso · Avanzado · 35 min
 
@@ -61,8 +59,7 @@ El caso de uso recibe `TareaRepository` por constructor y expone `suspend operat
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.kmp
@@ -82,8 +79,8 @@ class ObtenerTareasPendientesUseCase(private val repositorio: TareaRepository) {
 
 ```bash
 # compila el módulo compartido de Kotlin Multiplatform con Gradle
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ./gradlew :shared:compileKotlinMetadata
 ```
 
@@ -123,7 +120,7 @@ class DominioTest {
 
 ```bash
 # ejecuta el test Kotlin del módulo compartido
-cd academia-kmp
+cd aurora-kmp
 ./gradlew :shared:allTests
 ```
 
@@ -185,7 +182,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m1` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── interface TareaRepository ─────────────────────────────┐
@@ -215,8 +212,8 @@ class FakeTareaRepository(private val datos: MutableList<Tarea> = mutableListOf(
 
 ```bash
 # compila el módulo compartido de Kotlin Multiplatform con Gradle
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ./gradlew :shared:compileKotlinMetadata
 ```
 
@@ -240,7 +237,7 @@ class RepositorioTest {
 
 ```bash
 # ejecuta el test Kotlin del módulo compartido
-cd academia-kmp
+cd aurora-kmp
 ./gradlew :shared:allTests
 ```
 
@@ -322,8 +319,7 @@ Dentro de `module { }`, la función `get()` resuelve automáticamente el paráme
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m1` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.kmp
@@ -338,8 +334,8 @@ val sharedModule = module {
 
 ```bash
 # compila el módulo compartido de Kotlin Multiplatform con Gradle
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ./gradlew :shared:compileKotlinMetadata
 ```
 
@@ -381,7 +377,7 @@ class DiModuleTest : KoinTest {
 
 ```bash
 # ejecuta el test Kotlin del módulo compartido, arrancando Koin de verdad
-cd academia-kmp
+cd aurora-kmp
 ./gradlew :shared:allTests
 ```
 
@@ -443,7 +439,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m1` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── fun guardarTarea(): Resultado<Tarea> ──────────────┐
@@ -477,8 +473,8 @@ fun guardarTareaConExcepcion(tarea: Tarea, simularFalloRed: Boolean): Tarea {
 
 ```bash
 # compila el módulo compartido de Kotlin Multiplatform con Gradle
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ./gradlew :shared:compileKotlinMetadata
 ```
 
@@ -518,7 +514,7 @@ class ResultadoTest {
 
 ```bash
 # ejecuta el test Kotlin del módulo compartido
-cd academia-kmp
+cd aurora-kmp
 ./gradlew :shared:allTests
 ```
 
@@ -581,7 +577,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno terminal en `~/labs/kotlin-multiplatform/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m1` · Ejecución: `mkdir reloj-kotlin`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir reloj-kotlin
@@ -628,4 +624,4 @@ Avanzado. En `class Oferta(private val venceEnMs: Long, private val ahoraMs: () 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Capa de dominio compartida (modelos + casos de uso) sin código específico de plataforma* en `~/labs/kotlin-multiplatform/m1`. En el [Módulo 2: Ktor Client](/curso/kotlin-multiplatform/2) tomarás exactamente esta base para construir **Networking compartido con Ktor Client**.
+> **Hacia dónde vamos:** En el [Módulo 2: Ktor Client](/curso/kotlin-multiplatform/2) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Networking compartido con Ktor Client**.

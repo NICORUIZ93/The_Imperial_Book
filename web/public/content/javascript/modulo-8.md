@@ -1,6 +1,6 @@
 # Módulo 8: Módulos modernos y herramientas de build
 
-> **De dónde venimos:** En el [Módulo 7: Async/await](/curso/javascript/7) cerraste *Cliente que consume una API pública con reintentos, timeout y cancelación*. Ahora abres `~/labs/javascript/m8` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Módulos modernos y herramientas de build**.
+> **De dónde venimos:** En el [Módulo 7: Async/await](/curso/javascript/7) cerraste *Práctica verificable de Async/await*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Módulos modernos y herramientas de build**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
 
 ## Aprende construyendo
 
@@ -48,8 +48,7 @@ Para código nuevo, usa ESM (`import`/`export`): al ser estático, una herramien
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/javascript/m8` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-esm-cjs`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-esm-cjs
@@ -146,8 +145,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `auditoria.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-code-splitting`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-code-splitting
@@ -243,8 +241,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `index-4a9b2c.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-vite`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-vite
@@ -343,7 +340,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-package-exports`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-package-exports
@@ -422,7 +419,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `./datos/catalogo.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-import-dinamico`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-import-dinamico
@@ -519,8 +516,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `scripts/medir-build.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-build-tools`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-build-tools
@@ -619,8 +615,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `a.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/javascript/m8` · Ejecución: `valida el archivo con jq . o en la herramienta del módulo`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```json
 { "region": "bogota" }
@@ -720,8 +715,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/javascript/m8` · Ejecución: `cd academia-labs/javascript/cadena-suministro`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { createHash } from 'node:crypto';
@@ -789,4 +783,4 @@ npm ci --dry-run
 npm test
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto multi-módulo construido con Vite con bundle final auditado* en `~/labs/javascript/m8`. En el [Módulo 9: Testing](/curso/javascript/9) tomarás exactamente esta base para construir **Testing y calidad de código**.
+> **Hacia dónde vamos:** En el [Módulo 9: Testing](/curso/javascript/9) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing y calidad de código**.

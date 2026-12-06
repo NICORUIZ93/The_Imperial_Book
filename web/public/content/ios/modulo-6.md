@@ -1,16 +1,5 @@
 # Módulo 6: Persistencia con SwiftData
 
-**Entorno comprobado para esta edición (2026-11-25):** SwiftData solo existe en las plataformas de Apple, así que
-este módulo se ejecutó sobre todo en una Mac con macOS 27.2, Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17
-con iOS 27.2: las pruebas de SwiftData corren dentro del simulador (con contenedores en memoria y en disco), los
-errores de compilación se obtuvieron con el compilador del SDK de iOS (`swiftc -typecheck`), y la app real se abrió,
-se cerró y se volvió a abrir para ver que los datos siguen ahí. Lo que no depende de Apple (los estados de una
-entrega, los datos de muestra, un almacén en un archivo JSON para comparar y los predicados de Foundation) se
-escribió en Swift 6.4.3 y se probó en Linux x86_64 con Swift Testing 6.4.3, en `/home/estudiante/labs/ios/ios6`
-(tu `~/labs/ios/ios6`), y otra vez en la Mac con `swift test`. Límites honestos: la sincronización con iCloud
-(CloudKit) necesita una cuenta de desarrollador y un dispositivo con sesión iniciada, y no se ejecutó; se explica al
-final del Tema 3 sin salidas.
-
 Una app de reparto no puede perder lo que el repartidor hizo porque el teléfono se quedó sin batería o porque
 cerró la app. En este módulo la ruta del día se guarda en el dispositivo con SwiftData: los modelos se declaran como
 clases de Swift, se consultan con predicados que el compilador revisa, se relacionan entre sí con reglas de
@@ -26,61 +15,9 @@ borrado y cambian de versión sin perder lo que ya estaba guardado.
 **Esquema del módulo:** Tema 1 (`@Model`, contenedor y contexto; comparación con un archivo JSON) → Tema 2
 (consultas y `@Query`) → Tema 3 (relaciones) → Tema 4 (migraciones) → Proyecto 43.
 
-**Qué necesitas saber antes:** del Módulo 5, **`Codable` y `JSONDecoder`** (Tema 1); del Módulo 4, **`@MainActor` y
-`Sendable`** (Tema 4); del Módulo 2, **`@State` y `@Environment`** (Temas 1 y 4); del Módulo 0, **`struct` y
-`class`** (Tema 2) y **los enums con valor bruto** (Tema 3).
-
-**Qué no se repite:** cómo se arma una lista en SwiftUI (Módulo 1) ni cómo se decodifica JSON (Módulo 5). Aquí se
-trata de **guardar**: dónde, cómo se consulta y qué pasa cuando el modelo cambia.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios6 && cd ~/labs/ios/ios6
-$ mkdir nucleo && cd nucleo
-$ swift package init --type library --name Nucleo
-```
-
-```swift
-// swift-tools-version: 6.0
-import PackageDescription
-
-let package = Package(
-    name: "Nucleo",
-    platforms: [.macOS(.v15), .iOS(.v18)],
-    products: [.library(name: "Entregas", targets: ["Entregas"])],
-    targets: [
-        // Lógica sin SwiftData: estados, datos de muestra, un almacén en JSON. Se copia a la app.
-        .target(name: "Entregas"),
-        .testTarget(name: "EntregasTests", dependencies: ["Entregas"]),
-    ]
-)
-```
-
-La estructura final:
-
-```text
-ios6/
-├── nucleo/                              paquete de Swift sin SwiftData (swift test en Linux y en la Mac)
-│   ├── Sources/Entregas/                estados, datos de muestra, almacén JSON; se copia a la app
-│   └── Tests/EntregasTests/             pruebas por tema
-├── ejemplos_que_fallan/                 errores de compilación provocados a propósito
-└── app/                                 proyecto de Xcode DatosApp
-    ├── App/Esquemas.swift               modelos @Model en dos versiones y el plan de migración
-    ├── App/PantallaRuta.swift           la lista con @Query
-    ├── App/DatosApp.swift               la app
-    └── Pruebas/                         pruebas de SwiftData en el simulador y capturas
-```
-
-En la Mac, crea la app con **File ▸ New ▸ Project ▸ iOS ▸ App**, nombre `DatosApp`, interfaz SwiftUI, almacenamiento
-**None** (el contenedor se crea a mano en el Tema 1), pruebas con Swift Testing, iOS 18.0 como mínimo; y agrega una
-copia de `nucleo/Sources/Entregas` en `App/Nucleo/`.
-
-
-> **De dónde venimos:** En el [Módulo 5: Networking](/curso/ios/5) cerraste *Cliente de red que consume una API real con manejo de errores tipado*. Ahora abres `~/labs/ios/m6` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Persistencia con SwiftData**.
+> **De dónde venimos:** En el [Módulo 5: Networking](/curso/ios/5) cerraste *Práctica verificable de Networking*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-6`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Persistencia con SwiftData**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: @Model, ModelContainer y ModelContext · Intermedio · 50 min
 
@@ -1001,8 +938,44 @@ aplica completo o no se aplica.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m6` · Archivo/entorno `DatosApp.swift` · Estado previo: arrancas limpio en `~/labs/ios/m6` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-6 && cd ~/labs/ios/aurora-ios/mod-6
+$ mkdir nucleo && cd nucleo
+$ swift package init --type library --name Nucleo
+```
+
+```swift
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "Nucleo",
+    platforms: [.macOS(.v15), .iOS(.v18)],
+    products: [.library(name: "Entregas", targets: ["Entregas"])],
+    targets: [
+        // Lógica sin SwiftData: estados, datos de muestra, un almacén en JSON. Se copia a la app.
+        .target(name: "Entregas"),
+        .testTarget(name: "EntregasTests", dependencies: ["Entregas"]),
+    ]
+)
+```
+
+```text
+ios6/
+├── nucleo/                              paquete de Swift sin SwiftData (swift test en Linux y en la Mac)
+│   ├── Sources/Entregas/                estados, datos de muestra, almacén JSON; se copia a la app
+│   └── Tests/EntregasTests/             pruebas por tema
+├── ejemplos_que_fallan/                 errores de compilación provocados a propósito
+└── app/                                 proyecto de Xcode DatosApp
+    ├── App/Esquemas.swift               modelos @Model en dos versiones y el plan de migración
+    ├── App/PantallaRuta.swift           la lista con @Query
+    ├── App/DatosApp.swift               la app
+    └── Pruebas/                         pruebas de SwiftData en el simulador y capturas
+```
 
 #### Paso 1 · Escribe el núcleo
 Crea `EstadoEntrega.swift`, `EntregaDatos.swift` y `AlmacenJSON.swift`, y las pruebas `Apoyo.swift` y
@@ -1015,7 +988,7 @@ En la app, crea `Esquemas.swift`. Por ahora basta con `EsquemaV1` y `EsquemaV2` 
 Crea `Tema1ModeloTests.swift` y ejecútalo con ⌘U. Lee `modelo.txt`.
 
 #### Paso 4 · Compila los errores
-En la Terminal de la Mac, desde `ios6/`:
+En la Terminal de la Mac, desde `mod-6/`:
 `xcrun --sdk iphonesimulator swiftc -typecheck -swift-version 6 -target arm64-apple-ios18.0-simulator
 app/App/Esquemas.swift app/App/Nucleo/*.swift ejemplos_que_fallan/ModeloStruct.swift`. Repite con
 `ModeloEntreTareas.swift` (¿avisa?) y con la versión con `@ModelActor` (lee la advertencia).
@@ -1684,8 +1657,7 @@ cuando cambian el interruptor o la búsqueda, y con ella la consulta.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m6` · Archivo/entorno `ejemplos_que_fallan/PredicadosNoSoportados.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m6` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Predicados en Linux
 Crea `Tema2PredicadosTests.swift` y ejecútalo con `swift test --filter Tema2PredicadosTests`.
@@ -2016,8 +1988,7 @@ módulo se mantiene `.cascade` y la regla de negocio iría en la acción de borr
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m6` · Archivo/entorno `Esquemas.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m6` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Declara las relaciones
 En `EsquemaV2`, agrega `Conductor` y las relaciones con sus reglas.
@@ -2663,8 +2634,7 @@ orden: no hace falta (ni conviene) escribir una etapa directa de la 1 a la 3.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m6` · Archivo/entorno `Esquemas.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m6` · Ejecución: `set -u`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Versiona el JSON
 Crea `VersionesJSON.swift` y `Tema4VersionesTests.swift` y ejecútalos con `swift test --filter Tema4VersionesTests`.
@@ -2754,4 +2724,4 @@ capturas de la lista, el filtro y la app relanzada; y `persistencia.md` con la c
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con persistencia local en SwiftData y una vista que reacciona a cambios* en `~/labs/ios/m6`. En el [Módulo 7: Combine](/curso/ios/7) tomarás exactamente esta base para construir **Combine y programación reactiva**.
+> **Hacia dónde vamos:** En el [Módulo 7: Combine](/curso/ios/7) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Combine y programación reactiva**.

@@ -1,6 +1,6 @@
 # Módulo 13: Procesamiento por lotes con Spring Batch
 
-> **De dónde venimos:** En el [Módulo 12: Kafka e idempotencia](/curso/spring-boot/12) dejaste funcionando *Productor Kafka con clave pedidoId, consumidor idempotente con @RetryableTopic/DLT y diseño Outbox*. Ahora abres `~/labs/spring-boot/aurora-api/m13` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Procesamiento por lotes con Spring Batch**.
+> **De dónde venimos:** En el [Módulo 12: Kafka e idempotencia](/curso/spring-boot/12) dejaste listo en `~/labs/spring-boot/aurora-api`: *Productor Kafka con clave pedidoId, consumidor idempotente con @RetryableTopic/DLT y diseño Outbox*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Procesamiento por lotes con Spring Batch**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- dividir procesos masivos en lotes (*chunks*) transaccionales pequeños (ej. 100 filas por commit);
-- separar responsabilidades en `ItemReader`, `ItemProcessor` e `ItemWriter`;
-- entender cómo `JobRepository` guarda el progreso para reanudar exactamente donde falló;
+Al terminar este tema sabrás:
+- dividir procesos masivos en lotes (*chunks*) transaccionales pequeños (ej. 100 filas por commit)
+- separar responsabilidades en `ItemReader`, `ItemProcessor` e `ItemWriter`
+- entender cómo `JobRepository` guarda el progreso para reanudar exactamente donde falló
 
-> **Antes de seguir:** Intentar procesar 1 millón de pedidos en un único `@Transactional` gigante bloquea tablas enteras y agota la RAM; Spring Batch procesa en bloques acotados (*chunks*) con commit independiente.
+> **Antes de empezar:** Intentar procesar 1 millón de pedidos en un único `@Transactional` gigante bloquea tablas enteras y agota la RAM; Spring Batch procesa en bloques acotados (*chunks*) con commit independiente.
 
 > **Problema real:** Un cierre mensual falla en el registro 850,000 de 1,000,000; sin Spring Batch debes reiniciar desde el registro 1 duplicando los 850,000 previos.
 
@@ -46,9 +46,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m13` · Archivo `src/main/java/com/aurora/api/batch/CierreBatchConfig.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m13` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/batch/CierreBatchConfig.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m13` (con `spring-boot-starter-batch`), crea `CierreBatchConfig.java`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/batch
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/batch/CierreBatchConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.batch;
@@ -85,7 +91,7 @@ public class CierreBatchConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m13`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -119,12 +125,12 @@ Spring Batch 5 usa `JobBuilder` y `StepBuilder` directamente con `JobRepository`
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar `.faultTolerant().skip(...).skipLimit(50)` para no abortar un lote de 100,000 filas por 1 fila mal formada;
-- reintentar errores transitorios de red/BD con `.retry(TransientDataAccessException.class).retryLimit(3)`;
-- auditar cada fila saltada mediante un `SkipListener`;
+Al terminar este tema sabrás:
+- configurar `.faultTolerant().skip(...).skipLimit(50)` para no abortar un lote de 100,000 filas por 1 fila mal formada
+- reintentar errores transitorios de red/BD con `.retry(TransientDataAccessException.class).retryLimit(3)`
+- auditar cada fila saltada mediante un `SkipListener`
 
-> **Antes de seguir:** En un archivo CSV enviado por un proveedor siempre puede venir una línea corrupta; abortar todo el lote por 1 fila desperdicia horas de proceso.
+> **Antes de empezar:** En un archivo CSV enviado por un proveedor siempre puede venir una línea corrupta; abortar todo el lote por 1 fila desperdicia horas de proceso.
 
 > **Problema real:** La línea 48,312 tiene un precio `"N/A"` y el job nocturno muere completo sin procesar los 50,000 pedidos válidos restantes.
 
@@ -154,9 +160,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m13` · Archivo `src/main/java/com/aurora/api/batch/PoliticaTolerancia.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m13` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/batch/PoliticaTolerancia.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Ejemplo de `Step` resiliente combinando `skip` para formato inválido y `retry` para fallos transitorios:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/batch
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/batch/PoliticaTolerancia.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.batch;
@@ -184,7 +196,7 @@ public final class PoliticaTolerancia {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m13`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -218,12 +230,12 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m13`:
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- identificar cada corrida de negocio con `JobParameters` (por ejemplo `fechaCierre=2026-12-05`);
-- evitar ejecuciones duplicadas del mismo cierre mensual gracias a la unicidad de `JobInstance`;
-- probar un Job completo en JUnit usando `spring-batch-test`;
+Al terminar este tema sabrás:
+- identificar cada corrida de negocio con `JobParameters` (por ejemplo `fechaCierre=2026-12-05`)
+- evitar ejecuciones duplicadas del mismo cierre mensual gracias a la unicidad de `JobInstance`
+- probar un Job completo en JUnit usando `spring-batch-test`
 
-> **Antes de seguir:** En Spring Batch, `Job + JobParameters` identifican una `JobInstance` única: si el cierre del `2026-12-05` ya terminó `COMPLETED`, Spring Batch impide ejecutarlo dos veces por error.
+> **Antes de empezar:** En Spring Batch, `Job + JobParameters` identifican una `JobInstance` única: si el cierre del `2026-12-05` ya terminó `COMPLETED`, Spring Batch impide ejecutarlo dos veces por error.
 
 > **Problema real:** Un operador dispara dos veces el job de cobro mensual y factura dos veces a toda la base de clientes.
 
@@ -253,9 +265,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m13` · Archivo `src/main/java/com/aurora/api/batch/LanzadorCierre.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m13` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/batch/LanzadorCierre.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `LanzadorCierre.java` disparando el Job con una fecha identificadora:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/batch
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/batch/LanzadorCierre.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.batch;
@@ -284,7 +302,7 @@ public class LanzadorCierre {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m13`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -312,4 +330,4 @@ Llamar a `ejecutarPara(LocalDate.of(2026, 12, 5))` una segunda vez después de c
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Job nocturno de cierre de facturación por chunks de 100 registros con skip de filas inválidas y reinicio seguro* en `~/labs/spring-boot/aurora-api/m13`. En el [Módulo 14: Spring WebFlux](/curso/spring-boot/14) reutilizarás exactamente estos conceptos para construir **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**.
+> **Hacia dónde vamos:** Ya tienes listo *Job nocturno de cierre de facturación por chunks de 100 registros con skip de filas inválidas y reinicio seguro* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 14: Spring WebFlux](/curso/spring-boot/14) continuaremos sobre estos mismos archivos para avanzar a **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**.

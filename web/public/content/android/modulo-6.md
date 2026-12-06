@@ -1,34 +1,14 @@
 # Módulo 6: Inyección de dependencias con Hilt
 
-
-> **De dónde venimos:** En el [Módulo 5: Room](/curso/android/5) cerraste *App con caché local en Room que funciona sin conexión a internet*. Ahora abres `~/labs/android/m6` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Inyección de dependencias con Hilt**.
-
-## Aprende construyendo
-
 > **Antes de empezar este módulo.** Hilt necesita su plugin de Gradle, KSP para generar código y que el manifiesto use tu clase `Application`. Con el catálogo del Módulo 0 (Tema 3):
 >
-> ```kotlin
-> // build.gradle.kts de la raíz, dentro de plugins { }
-> alias(libs.plugins.ksp) apply false   // si no lo añadiste en el Módulo 6
-> alias(libs.plugins.hilt) apply false
->
-> // app/build.gradle.kts
-> plugins {
->     // ...los que ya tienes...
->     alias(libs.plugins.ksp)
->     alias(libs.plugins.hilt)
-> }
-> dependencies {
->     // ...las que ya tienes...
->     implementation(libs.hilt.android)
->     ksp(libs.hilt.compiler)
->     androidTestImplementation(libs.hilt.android.testing)
->     kspAndroidTest(libs.hilt.compiler)
-> }
-> ```
+> 
 >
 > En `app/src/main/AndroidManifest.xml`, añade `android:name=".MiApp"` a la etiqueta `<application>`; sin él, Android crea un `Application` genérico y Hilt nunca se inicializa. Pulsa **Sync Now**.
 
+> **De dónde venimos:** En el [Módulo 5: Room](/curso/android/5) cerraste *Práctica verificable de Room*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Inyección de dependencias con Hilt**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: Configuración básica de Hilt · Avanzado · 40 min
 
@@ -83,7 +63,30 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m6` · Archivo/entorno `AndroidManifest.xml` · Estado previo: arrancas limpio en `~/labs/android/m6` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+
+#### Preparación del módulo en tu carpeta viva
+
+```kotlin
+> // build.gradle.kts de la raíz, dentro de plugins { }
+> alias(libs.plugins.ksp) apply false   // si no lo añadiste en el Módulo 6
+> alias(libs.plugins.hilt) apply false
+>
+> // app/build.gradle.kts
+> plugins {
+>     // ...los que ya tienes...
+>     alias(libs.plugins.ksp)
+>     alias(libs.plugins.hilt)
+> }
+> dependencies {
+>     // ...las que ya tienes...
+>     implementation(libs.hilt.android)
+>     ksp(libs.hilt.compiler)
+>     androidTestImplementation(libs.hilt.android.testing)
+>     kspAndroidTest(libs.hilt.compiler)
+> }
+>
+```
 
 ```
 ┌── SIN inyección de dependencias ─────────────┐
@@ -99,7 +102,7 @@ flowchart LR
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -196,7 +199,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m6` · Archivo/entorno `app/src/main/kotlin/com/academia/android/NetworkModule.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m6` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── @Provides (clase EXTERNA, sin @Inject propio) ──┐
@@ -210,7 +213,7 @@ flowchart LR
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -330,7 +333,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m6` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/HiltTestRunner.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m6` · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── @Singleton ──────────────────────┐
@@ -346,7 +349,7 @@ flowchart TB
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/androidTest/kotlin/com/academia/android
 ```
 
@@ -432,4 +435,4 @@ Primero, anotar la clase de test con `@UninstallModules(NetworkModule::class)` p
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con todas sus dependencias (repos, servicios) inyectadas vía Hilt* en `~/labs/android/m6`. En el [Módulo 7: Background work](/curso/android/7) tomarás exactamente esta base para construir **Trabajo en segundo plano**.
+> **Hacia dónde vamos:** En el [Módulo 7: Background work](/curso/android/7) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Trabajo en segundo plano**.

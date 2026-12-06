@@ -9,34 +9,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Instalar el JDK y ejecutar tu primer programa con main",
+     "title": "Qué es un programa y tu primer saludo en pantalla",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-instalar-el-jdk-y-ejecutar-tu-primer-programa-con-main"
+      "fragment": "tema-1-que-es-un-programa-y-tu-primer-saludo-en-pantalla"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Variables, tipos primitivos y cálculo exacto de dinero",
+     "title": "Variables: guardar textos y números en cajas con etiqueta",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-variables-tipos-primitivos-y-calculo-exacto-de-dinero"
+      "fragment": "tema-2-variables-guardar-textos-y-numeros-en-cajas-con-etiqueta"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cadenas con String: inmutabilidad, métodos útiles y equals",
+     "title": "Centavos exactos, textos limpios y leer datos desde teclado",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-cadenas-con-string-inmutabilidad-metodos-utiles-y-equals"
+      "fragment": "tema-3-centavos-exactos-textos-limpios-y-leer-datos-desde-teclado"
      },
      "sources": [],
      "courseSources": []

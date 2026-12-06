@@ -1,12 +1,10 @@
 # Módulo 7: Gestión de estado global
 
+**Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 6: Data fetching](/curso/react/6) cerraste *Lista de datos con fetching, cache y mutaciones optimistas usando TanStack Query*. Ahora abres `~/labs/react/m7` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Gestión de estado global**.
+> **De dónde venimos:** En el [Módulo 6: Data fetching](/curso/react/6) cerraste *Práctica verificable de Data fetching*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Gestión de estado global**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
 
 ## Aprende construyendo
-
-**Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
-
 
 ### Tema 1: Zustand — stores mínimos sin boilerplate · Intermedio · 40 min
 
@@ -59,8 +57,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m7` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m7` tras completar la preparación inicial del capítulo · Ejecución: `npm install zustand`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const useCarrito = create((set, get) => ({
@@ -156,7 +153,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m7` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m7` · Ejecución: `npm install @reduxjs/toolkit react-redux`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const carritoSlice = createSlice({
@@ -257,7 +254,7 @@ Si el dato vive en un servidor remoto y necesita cache/revalidación (la lista d
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m7` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m7` · Ejecución: `npm install zustand`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Estado de servidor (API, cache, expiración) → TanStack Query
@@ -372,8 +369,7 @@ stateDiagram-v2
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m7` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m7` · Ejecución: `npm install xstate @xstate/react`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { createMachine } from 'xstate';
@@ -448,4 +444,4 @@ En `maquinaConfirmacion`, si la aplicación acaba de cargar (`estado.value === '
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Store global propio (carrito de compras o similar) con Zustand* en `~/labs/react/m7`. En el [Módulo 8: TypeScript + React](/curso/react/8) tomarás exactamente esta base para construir **TypeScript con React**.
+> **Hacia dónde vamos:** En el [Módulo 8: TypeScript + React](/curso/react/8) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **TypeScript con React**.

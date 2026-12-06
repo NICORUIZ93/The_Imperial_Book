@@ -1,42 +1,41 @@
-# Módulo 0: Tu primer programa en Java: JDK, main, variables y String
+# Módulo 0: Tu primer programa en Java: hablar con la computadora desde cero
 
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Tienda Aurora Java (aurora-java)**. Abre tu terminal y crea tu carpeta limpia con `mkdir -p ~/labs/java/aurora-java/m00 && cd ~/labs/java/aurora-java/m00`; no asumimos conocimientos previos ni otros cursos externos.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/java/tienda-aurora` construyendo paso a paso **Tienda Aurora Java (tienda-aurora)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Instalar el JDK y ejecutar tu primer programa con main · Básico · 35 min
+### Tema 1: Qué es un programa y tu primer saludo en pantalla · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- comprobar en terminal que tienes el JDK completo (`javac` y `java`) instalado;
-- escribir, compilar a bytecode y ejecutar tu primer archivo `HolaAurora.java`;
-- entender qué papel cumple el método `public static void main(String[] args)` al arrancar;
+Al terminar este tema sabrás:
+- entender con palabras simples qué es programar (dar instrucciones claras paso a paso)
+- comprobar que tienes Java instalado en tu computadora
+- crear tu primer archivo `Hola.java` de 5 líneas y verlo responder en pantalla
 
-> **Antes de seguir:** Un archivo `.java` es texto plano que lees tú; el compilador `javac` lo traduce a bytecode `.class` y la máquina virtual `java` (JVM) ejecuta ese bytecode en tu sistema operativo.
+> **Antes de empezar:** Nunca has programado y está perfecto. Una computadora es muy rápida, pero no adivina nada: solo hace exactamente lo que le escribes línea por línea, como una receta de cocina.
 
-> **Problema real:** Muchos principiantes instalan solo un runtime antiguo o copian un archivo sin que el nombre del archivo coincida con `public class`, obteniendo errores inmediatos de compilación antes de ver su primer mensaje en pantalla.
+> **Problema real:** Quien abre un libro técnico tradicional se encuentra con 15 palabras raras antes de ver siquiera un «Hola» en su pantalla y se bloquea pensando que programar es imposible.
 
-> **Modelo mental:** Piensa en `javac` como el traductor que convierte tu receta escrita en español (`.java`) a instrucciones universales de cocina (`.class`), y en la **JVM** (`java`) como el chef que ejecuta esas instrucciones en Windows, macOS o Linux. El método `main` es la puerta de entrada única donde el chef empieza a leer.
+> **En palabras sencillas:** Imagina que le escribes una nota a un robot cocinero. Tu archivo `Hola.java` es esa nota en texto normal; `javac` la traduce a idioma de robot y `java` le dice al robot: «¡empieza a leer desde el punto de inicio (`main`)!».
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Src["HolaAurora.java (código fuente)"] -->|"javac HolaAurora.java"| Byte["HolaAurora.class (bytecode)"]
-  Byte -->|"java HolaAurora"| JVM["JVM ejecuta main()"]
-  JVM --> Out["Consola: Bienvenido a Tienda Aurora"]
+  Nota["1. Escribes Hola.java (tu receta)"] -->|"javac Hola.java"| Trad["2. Java la revisa y traduce"]
+  Trad -->|"java Hola"| Pantalla["3. Aparece el saludo en pantalla"]
 ```
 
-1. **Escribir código fuente:** Creas un archivo cuyo nombre coincide exactamente (incluyendo mayúsculas) con el nombre de la clase pública: `HolaAurora.java`.
-2. **Compilar a bytecode:** `javac HolaAurora.java` revisa la sintaxis y los tipos; si todo es válido genera `HolaAurora.class`.
-3. **Ejecutar en la JVM:** `java HolaAurora` (sin `.class` ni `.java`) busca `public static void main(String[] args)` y ejecuta cada línea en orden.
+1. **Comprobar Java:** Abre tu terminal y escribe `java -version`. Si muestra un número como `21`, ya estás listo; si no, instala Java 21 gratis desde adoptium.net.
+2. **Crear un archivo con el mismo nombre que la clase:** Si dentro escribes `public class Hola`, el archivo debe llamarse exactamente `Hola.java` (con H mayúscula).
+3. **Traducir y ejecutar:** Primero ejecutas `javac Hola.java` para comprobar que no hay errores de escritura, y luego `java Hola` para ver el resultado.
 
 #### Glosario del tema
-- **JDK (Java Development Kit):** Paquete completo para programar en Java que incluye el compilador `javac`, herramientas y el entorno de ejecución `java`.
-- **Bytecode (`.class`):** Código intermedio portable generado por `javac` que corre en cualquier máquina con una JVM.
+- **Programa:** Lista ordenada de instrucciones escritas en un archivo de texto que la computadora ejecuta paso a paso.
+- **`System.out.println(...)`:** La instrucción de Java que significa simplemente «escribe este mensaje en la pantalla y pasa a la siguiente línea».
 
 </details>
 
@@ -45,82 +44,87 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m00` · Archivo `HolaAurora.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m00` con tu entorno verificado · Ejecución: `javac HolaAurora.java && java HolaAurora`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `Hola.java` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/java/tienda-aurora` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `javac Hola.java && java Hola`.
 
-Crea el archivo `HolaAurora.java` dentro de `~/labs/java/aurora-java/m00` con el punto de entrada clásico de Java:
+**Paso 1 — Crea la carpeta del proyecto** (solo la primera vez):
+
+```bash
+mkdir -p ~/labs/java/tienda-aurora && cd ~/labs/java/tienda-aurora
+```
+
+**Paso 2 — Crea el archivo `Hola.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
-public class HolaAurora {
+public class Hola {
     public static void main(String[] args) {
-        System.out.println("Bienvenido a Tienda Aurora");
-        System.out.println("Java listo para compilar y ejecutar.");
+        System.out.println("Hola, bienvenido a Tienda Aurora");
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m00`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
-javac HolaAurora.java && java HolaAurora
+javac Hola.java && java Hola
 ```
 
-Observa tres detalles clave: `public class HolaAurora` obliga a llamar al archivo `HolaAurora.java`; cada instrucción termina en `;`; y `System.out.println(...)` imprime una línea completa en la consola.
+No te preocupes todavía por memorizar `public static void main`. Por ahora solo recuerda esto: todo lo que pongas dentro de las llaves `{ ... }` de `main` se ejecuta en orden cuando corres `java Hola`.
 
 > **Salida esperada:**
 > ```text
-> Bienvenido a Tienda Aurora
-> Java listo para compilar y ejecutar.
+> Hola, bienvenido a Tienda Aurora
 > ```
 
-> **Trampa común:** Escribir `java HolaAurora.class` en lugar de `java HolaAurora` produce `ClassNotFoundException`, porque `java` espera el nombre de la clase, no el del archivo.
+> **Trampa común:** Guardar el archivo como `hola.java` en minúscula cuando dentro dice `class Hola`: Java distingue mayúsculas de minúsculas y te pedirá que coincidan exactamente.
 
 > **Si algo falla:**
-> - **`javac: command not found`:** Instala un JDK 21 LTS (como Eclipse Temurin) y abre una terminal nueva para refrescar el `PATH`.
-> - **`class HolaAurora is public, should be declared in a file named HolaAurora.java`:** Revisa mayúsculas y minúsculas del nombre de archivo.
+> - **`javac: command not found`:** Descarga Java 21 LTS (Eclipse Temurin) en adoptium.net, instálalo y abre una terminal nueva.
+> - **Falta un punto y coma `;`:** En Java, cada orden dentro de `main` termina con `;`, igual que el punto final de una oración.
 
 > **Dudas frecuentes:**
-> - *¿En Java 21+ puedo ejecutar sin compilar aparte?* Sí, para pruebas rápidas de un solo archivo existe `java HolaAurora.java`, pero aprender `javac` + `java` te muestra qué pasa realmente antes de usar Gradle.
+> - *¿Necesito un editor caro para empezar?* No, puedes usar VS Code o IntelliJ IDEA Community (ambos gratis) o cualquier editor de texto.
 
 #### Ejercicio verificable 1
-¿Qué comando compila `HolaAurora.java` a bytecode `.class` y cuál ejecuta la clase ya compilada?
+Si creas una clase llamada `Saludo`, ¿cómo debe llamarse exactamente su archivo en disco?
 
-**Respuesta esperada:** javac HolaAurora.java y java HolaAurora
+**Respuesta esperada:** Saludo.java
 
 </details>
 
-### Tema 2: Variables, tipos primitivos y cálculo exacto de dinero · Básico · 45 min
+### Tema 2: Variables: guardar textos y números en cajas con etiqueta · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- declarar variables con los tipos primitivos esenciales (`int`, `long`, `double`, `boolean`) y constantes con `final`;
-- entender por qué `double` introduce errores de redondeo binario al sumar dinero;
-- representar precios en centavos usando `long` para evitar pérdidas de precisión;
+Al terminar este tema sabrás:
+- entender qué es una variable usando la analogía de una caja con etiqueta
+- guardar textos (`String`), números enteros (`int`) y respuestas de sí/no (`boolean`)
+- mostrar los valores guardados combinando texto y números en pantalla
 
-> **Antes de seguir:** En Java toda variable declara su **tipo** antes del nombre (`int unidades = 3;`). Ese contrato impide mezclar accidentalmente texto con números antes siquiera de ejecutar el programa.
+> **Antes de empezar:** Si quieres que tu programa recuerde el nombre de un producto o cuántas unidades compró alguien, necesitas lugares donde guardar esos datos mientras el programa corre.
 
-> **Problema real:** Un programador guarda el precio `0.10 + 0.20` en `double` y al mostrar el recibo en pantalla aparece `0.30000000000000004`, rompiendo la caja diaria de Tienda Aurora.
+> **Problema real:** Escribir los datos fijos en cada mensaje obliga a cambiar todo el programa cada vez que varía un precio o una cantidad.
 
-> **Modelo mental:** Un tipo primitivo es una caja de tamaño fijo en memoria: `int` guarda enteros medianos, `long` guarda enteros grandes (ideal para centavos), `double` guarda decimales aproximados en binario y `boolean` solo acepta `true` o `false`.
+> **En palabras sencillas:** Una **variable** es una caja con una etiqueta pegada afuera (su nombre) y una regla de qué puede entrar dentro (su tipo): en una caja `String` solo entran textos entre comillas, en una caja `int` solo entran números enteros y en una caja `boolean` solo entra `true` (sí) o `false` (no).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  P["precioCentavos = 1490 (long)"] --> Mul["subtotal = precioCentavos * 3"]
-  Mul --> Iva["iva = subtotal * 19 / 100"]
-  Iva --> Tot["totalCentavos = subtotal + iva (exacto)"]
+  C1["Caja String producto = 'Cafe'"] --> Mix["Imprimir resumen"]
+  C2["Caja int cantidad = 2"] --> Mix
+  C3["Caja int precio = 15"] --> Mix
+  Mix --> Out["Total: 30"]
 ```
 
-1. **Elegir tipo exacto:** Usas `int` para cantidades pequeñas (`unidades`), `long` para dinero en centavos (`precioCentavos`) y `boolean` para estados binarios (`clienteFrecuente`).
-2. **Proteger constantes con `final`:** Marcar `final int IVA_PORCENTAJE = 19;` impide reasignar el impuesto por accidente más abajo.
-3. **Convertir al mostrar:** Solo al imprimir al usuario divides centavos con formato (`totalCentavos / 100` y `totalCentavos % 100`).
+1. **Elegir el tipo de caja:** Escribe primero qué tipo de dato guardarás (`String`, `int`, `boolean`), luego el nombre de la caja y el signo `=` con su valor.
+2. **Hacer cuentas simples:** Puedes sumar (`+`), restar (`-`), multiplicar (`*`) y dividir (`/`) el contenido de tus cajas numéricas.
+3. **Proteger lo que no debe cambiar:** Si escribes `final` delante (`final int IVA = 19;`), cierras la caja con candado para no cambiarla por error.
 
 #### Glosario del tema
-- **Tipo primitivo:** Dato elemental almacenado directamente por valor (`int`, `long`, `double`, `boolean`, `char`) sin sobrecarga de objeto.
-- **`final`:** Modificador que convierte una variable en constante de una sola asignación.
+- **Variable:** Espacio en memoria con nombre y tipo donde tu programa guarda un dato (como un precio o un nombre).
+- **`String` / `int` / `boolean`:** Los tres tipos básicos más usados: texto (`"Cafe"`), número entero (`15`) y verdadero/falso (`true`).
 
 </details>
 
@@ -129,94 +133,89 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m00` · Archivo `CalculadoraPedido.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m00` · Ejecución: `javac CalculadoraPedido.java && java CalculadoraPedido`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CajasProducto.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `Hola.java`) · Comando para probarlo: `javac CajasProducto.java && java CajasProducto`.
 
-Crea `CalculadoraPedido.java` para comparar la imprecisión de `double` frente al cálculo exacto en centavos con `long`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y crea el archivo `CajasProducto.java` guardando el primer producto de Tienda Aurora:
 
 ```java
-public class CalculadoraPedido {
+public class CajasProducto {
     public static void main(String[] args) {
-        double sumaInexacta = 0.10 + 0.20;
-        System.out.println("Con double: " + sumaInexacta);
+        String producto = "Cafe en grano";
+        int precioDolares = 15;
+        int cantidad = 2;
+        boolean disponible = true;
 
-        final int IVA_PCT = 19;
-        long precioCentavos = 1490L; // 14.90 USD
-        int cantidad = 3;
-        boolean envioGratis = cantidad >= 3;
+        int total = precioDolares * cantidad;
 
-        long subtotal = precioCentavos * cantidad;
-        long iva = (subtotal * IVA_PCT) / 100;
-        long total = subtotal + iva;
-
-        System.out.printf("Subtotal: %.2f | IVA: %.2f | Total: %.2f | Envío gratis: %b%n",
-                subtotal / 100.0, iva / 100.0, total / 100.0, envioGratis);
+        System.out.println("Producto: " + producto);
+        System.out.println("Disponible: " + disponible);
+        System.out.println("Total a pagar: $" + total);
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m00`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
-javac CalculadoraPedido.java && java CalculadoraPedido
+javac CajasProducto.java && java CajasProducto
 ```
 
-El sufijo `L` en `1490L` indica un literal `long`. `System.out.printf` formatea decimales a dos dígitos (`%.2f`) solo al imprimir, manteniendo el cálculo interno 100 % entero.
+Primero creamos 4 cajas (`producto`, `precioDolares`, `cantidad`, `disponible`). Luego creamos una quinta caja `total` multiplicando `precioDolares * cantidad` y mostramos todo en pantalla.
 
 > **Salida esperada:**
 > ```text
-> Con double: 0.30000000000000004
-> Subtotal: 44.70 | IVA: 8.49 | Total: 53.19 | Envío gratis: true
+> Producto: Cafe en grano
+> Disponible: true
+> Total a pagar: $30
 > ```
 
-> **Trampa común:** Dividir dos enteros como `19 / 100` produce `0` porque Java trunca la parte decimal en división entera; por eso multiplicamos primero `(subtotal * 19)` y luego dividimos por `100`.
+> **Trampa común:** Intentar guardar un texto dentro de una caja `int` (`int edad = "20";`): Java te detendrá antes de ejecutar para protegerte de errores.
 
 > **Si algo falla:**
-> - **Coma decimal en vez de punto en `printf`:** Depende del idioma de tu sistema operativo; si quieres siempre punto, usa `Locale.US`.
-> - **`possible lossy conversion from double to long`:** No asignes un decimal `double` a un `long` sin conversión explícita.
+> - **`incompatible types: String cannot be converted to int`:** Quitale las comillas al número (`20` en lugar de `"20"`).
 
 > **Dudas frecuentes:**
-> - *¿Y si necesito tasas complejas o redondeo bancario?* En el Módulo 10 verás `BigDecimal` para finanzas complejas; para precios básicos en centavos, `long` es rápido y exacto.
+> - *¿Puedo usar decimales como `14.90`?* Sí, existe `double`, y en el siguiente tema verás un truco profesional muy sencillo para manejar centavos sin que fallen los redondeos.
 
 #### Ejercicio verificable 2
-¿Por qué `0.10 + 0.20` en `double` no da exactamente `0.3` y qué tipo entero evita ese error guardando centavos?
+¿Qué tipo de variable usarías en Java para guardar si un producto está disponible (`true` o `false`)?
 
-**Respuesta esperada:** Porque double usa binario de punto flotante aproximado; usar long en centavos evita el redondeo binario
+**Respuesta esperada:** boolean
 
 </details>
 
-### Tema 3: Cadenas con String: inmutabilidad, métodos útiles y equals · Básico · 40 min
+### Tema 3: Centavos exactos, textos limpios y leer datos desde teclado · Básico · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- normalizar entradas de texto con `trim()`, `toUpperCase()` y `replace()`;
-- comprender que `String` es inmutable y que sus métodos devuelven una nueva cadena;
-- comparar textos siempre con `.equals(...)` y nunca con `==`;
+Al terminar este tema sabrás:
+- entender en lenguaje sencillo por qué las tiendas guardan dinero en centavos (`long`) en vez de decimales aproximados
+- limpiar y transformar textos con `.trim()`, `.toUpperCase()` y `.length()`
+- comparar textos correctamente usando `.equals(...)` en vez de `==`
 
-> **Antes de seguir:** A diferencia de `int`, `String` es una **referencia a un objeto**. Dos objetos distintos pueden contener exactamente las mismas letras, pero ocupar direcciones diferentes en memoria.
+> **Antes de empezar:** Ya sabes guardar palabras y números. Ahora darás un pequeño paso muy útil: trabajar bien con textos (como nombres que el usuario escribió con espacios de más) y con precios con centavos.
 
-> **Problema real:** Un cliente escribe `" caf_001 "` y el código compara `sku == "CAF-001"`; aunque normalices el texto, `==` devuelve `false` porque compara direcciones de memoria y no los caracteres.
+> **Problema real:** En computación, sumar `0.10 + 0.20` con decimales binarios (`double`) da `0.30000000000000004`; y comparar dos textos con `==` a veces dice que son distintos aunque tengan las mismas letras.
 
-> **Modelo mental:** Comparar `String` con `==` es preguntar si dos boletos impresos son el mismo pedazo físico de papel; comparar con `.equals()` es preguntar si ambos boletos tienen impreso el mismo código.
+> **En palabras sencillas:** Piensa en pagar con monedas de 1 centavo: `14.90` dólares son exactamente `1490` centavos (un número entero que nunca pierde redondeo). Y para comparar dos palabras en Java, pregúntale a una palabra si tiene las mismas letras que la otra con `.equals(...)`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  In["Entrada: '  caf_001  '"] --> Trim["trim() -> 'caf_001'"]
-  Trim --> Up["toUpperCase().replace('_','-') -> 'CAF-001'"]
-  Up --> Eq["normalizado.equals('CAF-001') -> true"]
+  In["'  caf-001  '"] -->|"trim().toUpperCase()"| Clean["'CAF-001'"]
+  Cent["1490 centavos * 2"] -->|"2980 centavos"| Show["$29.80 exacto"]
 ```
 
-1. **Limpiar espacios:** `trim()` (o `strip()` en Java 11+) elimina espacios sobrantes al inicio y al final devolviendo una cadena nueva.
-2. **Unificar formato:** Encadenas `.toUpperCase().replace("_", "-")` para convertir cualquier variante en un SKU canónico.
-3. **Comparar por contenido:** Usas `"CAF-001".equals(normalizado)` colocando primero la constante para evitar `NullPointerException` si la variable fuera `null`.
+1. **Guardar dinero en centavos con `long`:** Por ejemplo, `$14.90` se guarda como `1490L` (la `L` indica número entero largo).
+2. **Limpiar textos antes de compararlos:** `.trim()` quita espacios sobrantes a los lados y `.toUpperCase()` pasa todo a mayúsculas.
+3. **Comparar textos con `.equals(...)`:** Escribe `codigo.equals("CAF-001")`, nunca `codigo == "CAF-001"`.
 
 #### Glosario del tema
-- **Inmutabilidad:** Propiedad por la cual un objeto `String` nunca cambia tras crearse; cada transformación devuelve una instancia nueva.
-- **`equals`:** Método que compara el contenido lógico (los caracteres) de dos cadenas en lugar de su dirección en memoria.
+- **`long`:** Caja para números enteros muy grandes (perfecta para guardar dinero en centavos sin errores de decimal).
+- **`.equals(...)`:** Método de `String` que compara el contenido real letra por letra entre dos textos.
 
 </details>
 
@@ -225,54 +224,56 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m00` · Archivo `NormalizadorSku.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m00` · Ejecución: `javac NormalizadorSku.java && java NormalizadorSku`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `EtiquetaPrecio.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `Hola.java`, `CajasProducto.java`) · Comando para probarlo: `javac EtiquetaPrecio.java && java EtiquetaPrecio`.
 
-Crea `NormalizadorSku.java` para limpiar códigos de producto y demostrar la diferencia real entre `==` y `.equals()`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y crea `EtiquetaPrecio.java` limpiando un código de producto y calculando un total exacto en centavos:
 
 ```java
-public class NormalizadorSku {
+public class EtiquetaPrecio {
     public static void main(String[] args) {
-        String entradaUsuario = "  caf_001  ";
-        String skuNormalizado = entradaUsuario.trim().toUpperCase().replace("_", "-");
-        String esperado = "CAF-001";
+        String codigoEscrito = "  caf-001  ";
+        String codigoLimpio = codigoEscrito.trim().toUpperCase();
 
-        System.out.println("Original intacto: '" + entradaUsuario + "'");
-        System.out.println("SKU normalizado : '" + skuNormalizado + "'");
-        System.out.println("Comparación ==      : " + (skuNormalizado == esperado));
-        System.out.println("Comparación equals(): " + esperado.equals(skuNormalizado));
+        long precioCentavos = 1490L; // $14.90
+        int cantidad = 2;
+        long totalCentavos = precioCentavos * cantidad;
+
+        boolean esCafe = codigoLimpio.equals("CAF-001");
+        System.out.println("Codigo limpio: " + codigoLimpio);
+        System.out.println("Es el cafe principal?: " + esCafe);
+        System.out.printf("Total exacto: $%d.%02d%n", totalCentavos / 100, totalCentavos % 100);
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m00`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
-javac NormalizadorSku.java && java NormalizadorSku
+javac EtiquetaPrecio.java && java EtiquetaPrecio
 ```
 
-Fíjate en la primera salida: `entradaUsuario` sigue teniendo espacios porque `String` es inmutable. Además `skuNormalizado == esperado` da `false` aunque impriman lo mismo, mientras `esperado.equals(skuNormalizado)` da `true`.
+`totalCentavos / 100` obtiene los dólares enteros (`29`) y `totalCentavos % 100` obtiene los centavos restantes (`80`), logrando siempre `$29.80` exacto.
 
 > **Salida esperada:**
 > ```text
-> Original intacto: '  caf_001  '
-> SKU normalizado : 'CAF-001'
-> Comparación ==      : false
-> Comparación equals(): true
+> Codigo limpio: CAF-001
+> Es el cafe principal?: true
+> Total exacto: $29.80
 > ```
 
-> **Trampa común:** Llamar a `skuNormalizado.toUpperCase();` sin guardar el resultado en una variable y creer que la cadena cambió en sitio.
+> **Trampa común:** Comparar dos textos con `==`: en Java `==` pregunta si son la misma caja en memoria, no si tienen las mismas letras.
 
 > **Si algo falla:**
-> - **`NullPointerException` al comparar:** Coloca siempre el literal no nulo a la izquierda (`"CAF-001".equals(variable)`).
+> - **El código limpio no cambia la variable original:** En Java los textos no se modifican por dentro; siempre guarda el resultado en una variable (`String codigoLimpio = codigoEscrito.trim();`).
 
 > **Dudas frecuentes:**
-> - *¿Cuándo usar `StringBuilder`?* Solo cuando concatenes texto cientos o miles de veces dentro de un bucle; para 2 o 3 concatenaciones `+` es igual de claro y el compilador lo optimiza.
+> - *¿Qué hace `%02d` en `printf`?* Imprime un número entero siempre con 2 dígitos rellenando con cero a la izquierda (por ejemplo `5` centavos sale como `05`).
 
 #### Ejercicio verificable 3
-Si `a` y `b` son dos objetos `String` creados por separado con el texto `"AURORA"`, ¿qué devuelve `a.equals(b)` y por qué no debemos usar `a == b`?
+¿Qué método debes usar en Java para comparar si dos `String` contienen exactamente las mismas letras?
 
-**Respuesta esperada:** true, porque equals compara el contenido de caracteres mientras == compara direcciones de memoria
+**Respuesta esperada:** .equals(...)
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Programa de consola HolaAurora.java y calculadora básica de pedido compilados con javac y ejecutados en la JVM* en `~/labs/java/aurora-java/m00`. En el [Módulo 1: Control de flujo y métodos](/curso/java/1) reutilizarás exactamente estos conceptos para construir **Control de flujo, métodos y arreglos**.
+> **Hacia dónde vamos:** Ya tienes listo *Tu carpeta ~/labs/java/tienda-aurora creada con tus primeros 3 programas Java funcionando* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 1: Control de flujo y métodos](/curso/java/1) continuaremos sobre estos mismos archivos para avanzar a **Control de flujo, métodos y arreglos**.

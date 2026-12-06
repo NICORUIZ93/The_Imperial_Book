@@ -1,6 +1,6 @@
 # Módulo 7: Configuración tipada (@ConfigurationProperties), Actuator y observabilidad
 
-> **De dónde venimos:** En el [Módulo 6: Spring Security I](/curso/spring-boot/6) dejaste funcionando *Configuración SecurityFilterChain stateless con JWT, roles explícitos y pruebas de acceso 401/403/200*. Ahora abres `~/labs/spring-boot/aurora-api/m07` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Configuración tipada (@ConfigurationProperties), Actuator y observabilidad**.
+> **De dónde venimos:** En el [Módulo 6: Spring Security I](/curso/spring-boot/6) dejaste listo en `~/labs/spring-boot/aurora-api`: *Configuración SecurityFilterChain stateless con JWT, roles explícitos y pruebas de acceso 401/403/200*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Configuración tipada (@ConfigurationProperties), Actuator y observabilidad**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reemplazar múltiples `@Value("${...}")` dispersos por un `record` `@ConfigurationProperties` tipado;
-- anotar el `record` con `@Validated` + `@Min`/`@NotBlank` para fallar al instante si falta una propiedad en producción;
-- inyectar la configuración inmutable directamente en cualquier `@Service`;
+Al terminar este tema sabrás:
+- reemplazar múltiples `@Value("${...}")` dispersos por un `record` `@ConfigurationProperties` tipado
+- anotar el `record` con `@Validated` + `@Min`/`@NotBlank` para fallar al instante si falta una propiedad en producción
+- inyectar la configuración inmutable directamente en cualquier `@Service`
 
-> **Antes de seguir:** Con `@Value` es fácil escribir mal el nombre de una propiedad o descubrir a las 3 a. m. que faltaba un valor solo cuando alguien toca un endpoint raro.
+> **Antes de empezar:** Con `@Value` es fácil escribir mal el nombre de una propiedad o descubrir a las 3 a. m. que faltaba un valor solo cuando alguien toca un endpoint raro.
 
 > **Problema real:** Falta `aurora.iva-porcentaje` en producción y la aplicación arranca con `0`, facturando toda la noche sin impuestos.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m07` · Archivo `src/main/java/com/aurora/api/config/AuroraProps.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m07` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/config/AuroraProps.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m07`, crea `AuroraProps.java` con validación estricta:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/config
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/config/AuroraProps.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.config;
@@ -64,7 +70,7 @@ public record AuroraProps(
 ) {}
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m07`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -98,12 +104,12 @@ Añade `aurora.moneda-por-defecto: USD` en `application.yml` y `@ConfigurationPr
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- exponer únicamente los endpoints seguros de Actuator (`health`, `metrics`, `prometheus`);
-- distinguir *liveness* (¿el proceso sigue vivo?) de *readiness* (¿está listo para recibir tráfico?);
-- escribir un `HealthIndicator` personalizado para verificar una dependencia propia;
+Al terminar este tema sabrás:
+- exponer únicamente los endpoints seguros de Actuator (`health`, `metrics`, `prometheus`)
+- distinguir *liveness* (¿el proceso sigue vivo?) de *readiness* (¿está listo para recibir tráfico?)
+- escribir un `HealthIndicator` personalizado para verificar una dependencia propia
 
-> **Antes de seguir:** Kubernetes y los balanceadores necesitan saber automáticamente si una instancia de `aurora-api` debe recibir tráfico (`readiness`) o reiniciarse (`liveness`).
+> **Antes de empezar:** Kubernetes y los balanceadores necesitan saber automáticamente si una instancia de `aurora-api` debe recibir tráfico (`readiness`) o reiniciarse (`liveness`).
 
 > **Problema real:** Un equipo expone `management.endpoints.web.exposure.include: "*"` en internet y publica `/actuator/env` y `/actuator/heapdump` filtrando secretos y memoria.
 
@@ -132,9 +138,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m07` · Archivo `src/main/java/com/aurora/api/observabilidad/CatalogoHealthIndicator.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m07` · Ejecución: `curl -s http://localhost:8080/actuator/health`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/observabilidad/CatalogoHealthIndicator.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -s http://localhost:8080/actuator/health`.
 
-Crea `CatalogoHealthIndicator.java` reportando el estado de negocio en `/actuator/health`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/observabilidad
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/observabilidad/CatalogoHealthIndicator.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.observabilidad;
@@ -152,7 +164,7 @@ public class CatalogoHealthIndicator implements HealthIndicator {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m07`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 curl -s http://localhost:8080/actuator/health
@@ -186,12 +198,12 @@ Spring Boot descubre cualquier `@Component` que implemente `HealthIndicator` y l
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- registrar contadores y tiempos personalizados con `MeterRegistry` de Micrometer;
-- correlacionar todos los logs de una misma petición usando `MDC` (`requestId`);
-- evitar la trampa de alta cardinalidad (no usar `userId` ni `pedidoId` como tag de métrica);
+Al terminar este tema sabrás:
+- registrar contadores y tiempos personalizados con `MeterRegistry` de Micrometer
+- correlacionar todos los logs de una misma petición usando `MDC` (`requestId`)
+- evitar la trampa de alta cardinalidad (no usar `userId` ni `pedidoId` como tag de métrica)
 
-> **Antes de seguir:** Los logs de texto suelto sin un ID de petición son imposibles de leer cuando 200 usuarios compran al mismo segundo. **Micrometer** (métricas) y **MDC** (contexto de log por hilo) resuelven esto.
+> **Antes de empezar:** Los logs de texto suelto sin un ID de petición son imposibles de leer cuando 200 usuarios compran al mismo segundo. **Micrometer** (métricas) y **MDC** (contexto de log por hilo) resuelven esto.
 
 > **Problema real:** Alguien añade `.tag("pedidoId", id)` a un `Counter` de Micrometer; tras 100,000 pedidos la JVM se queda sin memoria almacenando 100,000 series de tiempo.
 
@@ -220,9 +232,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m07` · Archivo `src/main/java/com/aurora/api/observabilidad/MetricasPedido.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m07` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/observabilidad/MetricasPedido.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `MetricasPedido.java` registrando un contador de negocio acotado y logging estructurado:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/observabilidad
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/observabilidad/MetricasPedido.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.observabilidad;
@@ -251,7 +269,7 @@ public class MetricasPedido {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m07`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -279,4 +297,4 @@ La métrica `aurora.pedidos.total` solo tiene valores acotados (`resultado=aprob
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Record @ConfigurationProperties validado fail-fast y endpoints /actuator/health y métricas Micrometer activos* en `~/labs/spring-boot/aurora-api/m07`. En el [Módulo 8: AOP, eventos y tareas](/curso/spring-boot/8) reutilizarás exactamente estos conceptos para construir **AOP, proxies en acción, eventos locales y tareas programadas**.
+> **Hacia dónde vamos:** Ya tienes listo *Record @ConfigurationProperties validado fail-fast y endpoints /actuator/health y métricas Micrometer activos* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 8: AOP, eventos y tareas](/curso/spring-boot/8) continuaremos sobre estos mismos archivos para avanzar a **AOP, proxies en acción, eventos locales y tareas programadas**.

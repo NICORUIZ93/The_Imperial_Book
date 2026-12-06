@@ -1,12 +1,10 @@
 # Módulo 6: Data fetching moderno
 
+**Servidor del módulo:** cada ejemplo se sirve con `npm run dev`; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0 dentro de `aurora-react`). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 5: React Router](/curso/react/5) cerraste *Aplicación con rutas anidadas, un loader y una ruta protegida probada*. Ahora abres `~/labs/react/m6` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Data fetching moderno**.
+> **De dónde venimos:** En el [Módulo 5: React Router](/curso/react/5) cerraste *Práctica verificable de React Router*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Data fetching moderno**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
 
 ## Aprende construyendo
-
-**Servidor del módulo:** cada ejemplo se sirve con `npm run dev`; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0 dentro de `mi-react`). Si el puerto cambia, usa el que imprima la terminal.
-
 
 ### Tema 1: useQuery y el problema que resuelve · Intermedio · 45 min
 
@@ -65,8 +63,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m6` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m6` tras completar la preparación inicial del capítulo · Ejecución: `npm create vite@8 consulta-envios -- --template react`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const { data, isLoading, error } = useQuery({
@@ -193,8 +190,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m6` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m6` · Ejecución: `npm install @tanstack/react-query@5`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const queryClient = useQueryClient();
@@ -331,7 +327,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m6` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m6` · Ejecución: `npm test -- useMarcarEntregado`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 useMutation({
@@ -427,4 +423,4 @@ En `PanelEnvios`, ¿qué observa el usuario exactamente durante los 1500 ms post
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Lista de datos con fetching, cache y mutaciones optimistas usando TanStack Query* en `~/labs/react/m6`. En el [Módulo 7: Estado global](/curso/react/7) tomarás exactamente esta base para construir **Gestión de estado global**.
+> **Hacia dónde vamos:** En el [Módulo 7: Estado global](/curso/react/7) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Gestión de estado global**.

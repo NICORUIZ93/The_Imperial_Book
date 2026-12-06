@@ -1,12 +1,10 @@
 # Módulo 1: Jetpack Compose: UI declarativa
 
-
-> **De dónde venimos:** En el [Módulo 0: Ciclo de vida](/curso/android/0) cerraste *Pantalla que sobrevive a rotación de pantalla sin perder estado, usando ViewModel*. Ahora abres `~/labs/android/m1` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Jetpack Compose: UI declarativa**.
-
-## Aprende construyendo
-
 > **Antes de empezar este módulo.** No necesitas dependencias nuevas: la plantilla Empty Activity ya declara el BOM de Compose, `ui`, `material3` y `activity-compose`.
 
+> **De dónde venimos:** En el [Módulo 0: Ciclo de vida](/curso/android/0) cerraste *Práctica verificable de Ciclo de vida*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Jetpack Compose: UI declarativa**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: Composables y recomposición · Básico · 45 min
 
@@ -47,7 +45,7 @@ Durante la composición inicial, Compose registra qué valores de estado lee cad
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m1` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TarjetaTarea.kt` · Estado previo: arrancas limpio en `~/labs/android/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── TarjetaTarea(titulo, completada) ──────┐
@@ -63,7 +61,7 @@ Durante la composición inicial, Compose registra qué valores de estado lee cad
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -144,7 +142,7 @@ En `PantallaCrearTarea`, `titulo` es la única fuente de verdad (*single source 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m1` · Archivo/entorno `app/src/main/kotlin/com/academia/android/CampoTitulo.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m1` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── PantallaCrearTarea (padre) ─────────────┐
@@ -160,7 +158,7 @@ En `PantallaCrearTarea`, `titulo` es la única fuente de verdad (*single source 
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -253,7 +251,7 @@ En `PantallaContador`, ambos contadores sobreviven mientras solo cambien otros e
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m1` · Archivo/entorno `app/src/main/kotlin/com/academia/android/PantallaContador.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m1` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── remember { mutableStateOf(0) } ────────┐   ┌── rememberSaveable { mutableStateOf(0) } ─┐
@@ -264,7 +262,7 @@ En `PantallaContador`, ambos contadores sobreviven mientras solo cambien otros e
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -386,7 +384,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m1` · Archivo/entorno `build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m1` · Ejecución: `./gradlew installDebug`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Usa Android Studio con un proyecto «Empty Activity» (Compose) llamado `RutaFlowConductor`. Verifica que `build.gradle.kts` del módulo `app` tenga `androidx.compose.material3:material3` (viene en la plantilla).
 
@@ -478,4 +476,4 @@ Aplica `Oscuro` (`darkColorScheme`), porque aunque `colorDinamico` sea `true`, l
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla Compose con estado elevado (state hoisting) correctamente aplicado* en `~/labs/android/m1`. En el [Módulo 2: Navegación](/curso/android/2) tomarás exactamente esta base para construir **Navegación con Navigation Compose**.
+> **Hacia dónde vamos:** En el [Módulo 2: Navegación](/curso/android/2) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Navegación con Navigation Compose**.

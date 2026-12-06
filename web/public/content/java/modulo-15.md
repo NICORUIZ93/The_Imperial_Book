@@ -1,6 +1,6 @@
 # Módulo 15: Patrones de diseño en Java moderno
 
-> **De dónde venimos:** En el [Módulo 14: JPA e Hibernate](/curso/java/14) dejaste funcionando *Entidades Pedido y LineaPedidoEntity con FetchType.LAZY y consulta JPQL con JOIN FETCH sin N+1*. Ahora abres `~/labs/java/aurora-java/m15` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Patrones de diseño en Java moderno**.
+> **De dónde venimos:** En el [Módulo 14: JPA e Hibernate](/curso/java/14) dejaste listo en `~/labs/java/tienda-aurora`: *Entidades Pedido y LineaPedidoEntity con FetchType.LAZY y consulta JPQL con JOIN FETCH sin N+1*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Patrones de diseño en Java moderno**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reemplazar constructores telescópicos ilegibles de 7 argumentos por un `Builder` con nombres claros;
-- validar todas las reglas de consistencia dentro de `.build()` antes de devolver un objeto inmutable;
-- saber cuándo un `record` simple basta y cuándo realmente conviene un `Builder`;
+Al terminar este tema sabrás:
+- reemplazar constructores telescópicos ilegibles de 7 argumentos por un `Builder` con nombres claros
+- validar todas las reglas de consistencia dentro de `.build()` antes de devolver un objeto inmutable
+- saber cuándo un `record` simple basta y cuándo realmente conviene un `Builder`
 
-> **Antes de seguir:** Si una clase tiene 2 o 3 parámetros obligatorios, un `record` basta. Cuando tiene 6+ opciones combinables (descuento, envío, notas, moneda, prioridad), un constructor largo invita a invertir argumentos del mismo tipo.
+> **Antes de empezar:** Si una clase tiene 2 o 3 parámetros obligatorios, un `record` basta. Cuando tiene 6+ opciones combinables (descuento, envío, notas, moneda, prioridad), un constructor largo invita a invertir argumentos del mismo tipo.
 
 > **Problema real:** Alguien llama `new Envio(true, false, 500, 1200, "CO", "BOG")` y confunde el primer `boolean` (`asegurado`) con el segundo (`fragil`).
 
@@ -45,9 +45,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m15` · Archivo `DemoBuilder.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m15` con tu entorno verificado · Ejecución: `javac DemoBuilder.java && java DemoBuilder`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoBuilder.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoBuilder.java && java DemoBuilder`.
 
-Crea `DemoBuilder.java` en `~/labs/java/aurora-java/m15` implementando un Builder limpio sobre un `record`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoBuilder.java` en `~/labs/java/tienda-aurora` implementando un Builder limpio sobre un `record`:
 
 ```java
 record ConfigEnvio(String sku, boolean prioritario, long seguroCentavos, String destino) {
@@ -84,7 +84,7 @@ public class DemoBuilder {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m15`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoBuilder.java && java DemoBuilder
@@ -118,12 +118,12 @@ El código que construye `ConfigEnvio` se lee como una frase, no permite olvidar
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- implementar el patrón Strategy con interfaces funcionales sin crear decenas de archivos innecesarios;
-- seleccionar implementaciones dinámicamente mediante una Factory respaldada por `Map`;
-- abrir el diseño a nuevas estrategias sin modificar el despachador central (principio Open/Closed);
+Al terminar este tema sabrás:
+- implementar el patrón Strategy con interfaces funcionales sin crear decenas de archivos innecesarios
+- seleccionar implementaciones dinámicamente mediante una Factory respaldada por `Map`
+- abrir el diseño a nuevas estrategias sin modificar el despachador central (principio Open/Closed)
 
-> **Antes de seguir:** Strategy encapsula una familia de algoritmos intercambiables; Factory centraliza qué implementación concreta crear a partir de un código o configuración.
+> **Antes de empezar:** Strategy encapsula una familia de algoritmos intercambiables; Factory centraliza qué implementación concreta crear a partir de un código o configuración.
 
 > **Problema real:** Un `switch` gigante de 150 líneas decide cómo calcular impuestos para 12 países y se duplica en facturación y cotización.
 
@@ -153,9 +153,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m15` · Archivo `StrategyFactory.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m15` · Ejecución: `javac StrategyFactory.java && java StrategyFactory`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `StrategyFactory.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac StrategyFactory.java && java StrategyFactory`.
 
-Crea `StrategyFactory.java` combinando Strategy funcional y Factory basada en `Map`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `StrategyFactory.java` combinando Strategy funcional y Factory basada en `Map`:
 
 ```java
 import java.util.Map;
@@ -186,7 +186,7 @@ public class StrategyFactory {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m15`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac StrategyFactory.java && java StrategyFactory
@@ -221,12 +221,12 @@ Añadir un país nuevo solo exige una nueva entrada en `POR_PAIS` sin tocar el c
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- añadir responsabilidades transversales (auditoría, tiempo de ejecución, caché) envolviendo una interfaz existente;
-- combinar múltiples decoradores en tiempo de ejecución sin explosión de subclases;
-- reconocer este patrón dentro del propio JDK (`BufferedReader`, `Collections.synchronizedList`);
+Al terminar este tema sabrás:
+- añadir responsabilidades transversales (auditoría, tiempo de ejecución, caché) envolviendo una interfaz existente
+- combinar múltiples decoradores en tiempo de ejecución sin explosión de subclases
+- reconocer este patrón dentro del propio JDK (`BufferedReader`, `Collections.synchronizedList`)
 
-> **Antes de seguir:** Si tienes `ServicioEnvio` y quieres añadirle logging, métricas y reintentos mediante herencia, acabarías con `ServicioEnvioConLogYMetricasYReintentos`.
+> **Antes de empezar:** Si tienes `ServicioEnvio` y quieres añadirle logging, métricas y reintentos mediante herencia, acabarías con `ServicioEnvioConLogYMetricasYReintentos`.
 
 > **Problema real:** Mezclar `System.nanoTime()` y trazas de auditoría dentro de la lógica de negocio ensucia las reglas y obliga a duplicar el código en cada implementación.
 
@@ -255,9 +255,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m15` · Archivo `DemoDecorator.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m15` · Ejecución: `javac DemoDecorator.java && java DemoDecorator`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoDecorator.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoDecorator.java && java DemoDecorator`.
 
-Crea `DemoDecorator.java` envolviendo un cotizador puro con un decorador de auditoría:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoDecorator.java` envolviendo un cotizador puro con un decorador de auditoría:
 
 ```java
 interface Cotizador {
@@ -285,7 +285,7 @@ public class DemoDecorator {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m15`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoDecorator.java && java DemoDecorator
@@ -314,4 +314,4 @@ javac DemoDecorator.java && java DemoDecorator
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Constructor fluido de cotizaciones (Builder), estrategias funcionales (Strategy) y decoradores de auditoría (Decorator)* en `~/labs/java/aurora-java/m15`. En el [Módulo 16: HTTP y seguridad JCA](/curso/java/16) reutilizarás exactamente estos conceptos para construir **Cliente HTTP moderno (HttpClient) y criptografía con JCA**.
+> **Hacia dónde vamos:** Ya tienes listo *Constructor fluido de cotizaciones (Builder), estrategias funcionales (Strategy) y decoradores de auditoría (Decorator)* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 16: HTTP y seguridad JCA](/curso/java/16) continuaremos sobre estos mismos archivos para avanzar a **Cliente HTTP moderno (HttpClient) y criptografía con JCA**.

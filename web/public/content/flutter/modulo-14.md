@@ -1,6 +1,6 @@
 # Módulo 14: Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml
 
-> **De dónde venimos:** En el [Módulo 13: Generación de código y features](/curso/flutter/13) dejaste funcionando *Modelos inmutables con copyWith/igualdad/JSON generados y estructura feature-first para catálogo y carrito*. Ahora abres `~/labs/flutter/aurora-app/m14` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml**.
+> **De dónde venimos:** En el [Módulo 13: Generación de código y features](/curso/flutter/13) dejaste listo en `~/labs/flutter/aurora-app`: *Modelos inmutables con copyWith/igualdad/JSON generados y estructura feature-first para catálogo y carrito*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar `l10n.yaml` y `generate: true` en `pubspec.yaml`;
-- escribir cadenas con parámetros y plurales ICU en `app_es.arb` y `app_en.arb`;
-- consumir textos con `AppLocalizations.of(context)!.productosEnCarrito(n)` sin claves mágicas;
+Al terminar este tema sabrás:
+- configurar `l10n.yaml` y `generate: true` en `pubspec.yaml`
+- escribir cadenas con parámetros y plurales ICU en `app_es.arb` y `app_en.arb`
+- consumir textos con `AppLocalizations.of(context)!.productosEnCarrito(n)` sin claves mágicas
 
-> **Antes de seguir:** Si dejas textos en español escritos directamente en cada `Text("Comprar")`, cuando Tienda Aurora abra en Estados Unidos o Brasil tendrás que buscar y reemplazar cientos de archivos a mano.
+> **Antes de empezar:** Si dejas textos en español escritos directamente en cada `Text("Comprar")`, cuando Tienda Aurora abra en Estados Unidos o Brasil tendrás que buscar y reemplazar cientos de archivos a mano.
 
 > **Problema real:** Una app traduce cadenas concatenando `"Tienes " + n.toString() + " productos"`, produciendo `"Tienes 1 productos"` y rompiendo el orden gramatical en otros idiomas.
 
@@ -44,9 +44,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m14` · Archivo `lib/l10n/app_es.arb` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m14` con tu entorno verificado · Ejecución: `flutter gen-l10n`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/l10n/app_es.arb` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter gen-l10n`.
 
-Crea `lib/l10n/app_es.arb` en `~/labs/flutter/aurora-app/m14` con saludo parametrizado y pluralización ICU:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add intl
+mkdir -p lib/l10n
+```
+
+**Paso 2 — Escribe `lib/l10n/app_es.arb`** dentro de `~/labs/flutter/aurora-app`:
 
 ```json
 {
@@ -67,7 +74,7 @@ Crea `lib/l10n/app_es.arb` en `~/labs/flutter/aurora-app/m14` con saludo paramet
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m14`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter gen-l10n
@@ -101,12 +108,12 @@ Cada clave con `{param}` declara su tipo en `@clave.placeholders`, de modo que `
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- formatear precios en centavos según el `Locale` activo usando `NumberFormat.simpleCurrency`;
-- formatear fechas con `DateFormat.yMMMd(locale)` respetando orden día/mes de cada país;
-- centralizar formateadores para evitar inconsistencias visuales en toda la app;
+Al terminar este tema sabrás:
+- formatear precios en centavos según el `Locale` activo usando `NumberFormat.simpleCurrency`
+- formatear fechas con `DateFormat.yMMMd(locale)` respetando orden día/mes de cada país
+- centralizar formateadores para evitar inconsistencias visuales en toda la app
 
-> **Antes de seguir:** En `es_ES` el precio se muestra `14,90 €` y la fecha `5 dic 2026`; en `en_US` es `$14.90` y `Dec 5, 2026`. Nunca formatees dinero ni fechas concatenando puntos o comas a mano.
+> **Antes de empezar:** En `es_ES` el precio se muestra `14,90 €` y la fecha `5 dic 2026`; en `en_US` es `$14.90` y `Dec 5, 2026`. Nunca formatees dinero ni fechas concatenando puntos o comas a mano.
 
 > **Problema real:** Un cliente en Estados Unidos lee `04/05/2026` como 5 de abril cuando la tienda quiso decir 4 de mayo, generando reclamos por retrasos ficticios.
 
@@ -136,9 +143,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m14` · Archivo `lib/core/formato_aurora.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m14` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/core/formato_aurora.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/core/formato_aurora.dart` encapsulando el formato de monedas y fechas según el idioma activo:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/core
+```
+
+**Paso 2 — Escribe `lib/core/formato_aurora.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:intl/intl.dart';
@@ -159,7 +172,7 @@ class FormatoAurora {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m14`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -193,12 +206,12 @@ Pasar `fechaUtc.toLocal()` antes de formatear asegura que el cliente vea la hora
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- activar modo estricto del analizador (`strict-casts`, `strict-inference`, `strict-raw-types`);
-- habilitar reglas clave de rendimiento y seguridad (`prefer_const_constructors`, `unawaited_futures`, `cancel_subscriptions`);
-- ejecutar `dart analyze --fatal-infos` y `dart format --set-exit-if-changed` como puerta de calidad;
+Al terminar este tema sabrás:
+- activar modo estricto del analizador (`strict-casts`, `strict-inference`, `strict-raw-types`)
+- habilitar reglas clave de rendimiento y seguridad (`prefer_const_constructors`, `unawaited_futures`, `cancel_subscriptions`)
+- ejecutar `dart analyze --fatal-infos` y `dart format --set-exit-if-changed` como puerta de calidad
 
-> **Antes de seguir:** Dart incluye uno de los analizadores estáticos más potentes del ecosistema, pero la configuración por defecto deja pasar `dynamic` implícitos y `Future` olvidados sin `await`.
+> **Antes de empezar:** Dart incluye uno de los analizadores estáticos más potentes del ecosistema, pero la configuración por defecto deja pasar `dynamic` implícitos y `Future` olvidados sin `await`.
 
 > **Problema real:** Un `Future` que guarda el carrito en disco se llama sin `await` y falla silenciosamente; el bug pasa revisión porque nadie vio ningún aviso en el editor.
 
@@ -229,9 +242,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m14` · Archivo `analysis_options.yaml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m14` · Ejecución: `dart analyze --fatal-infos`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `analysis_options.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `dart analyze --fatal-infos`.
 
-Configura `analysis_options.yaml` en la raíz de `~/labs/flutter/aurora-app/m14` con reglas de calidad profesional:
+Asegúrate de estar dentro de `~/labs/flutter/aurora-app` y Configura `analysis_options.yaml` en la raíz de `~/labs/flutter/aurora-app` con reglas de calidad profesional:
 
 ```yaml
 include: package:flutter_lints/flutter.yaml
@@ -258,7 +271,7 @@ linter:
     always_declare_return_types: true
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m14`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 dart analyze --fatal-infos
@@ -286,4 +299,4 @@ Elevar `unawaited_futures` y `cancel_subscriptions` a `error` impide que código
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Archivos app_es.arb y app_en.arb con plurales/fechas locales y analysis_options.yaml estricto en cero avisos* en `~/labs/flutter/aurora-app/m14`. En el [Módulo 15: Isolates y Dart FFI](/curso/flutter/15) reutilizarás exactamente estos conceptos para construir **Rendimiento nativo: Isolates para cómputo pesado sin trabar UI y Dart FFI**.
+> **Hacia dónde vamos:** Ya tienes listo *Archivos app_es.arb y app_en.arb con plurales/fechas locales y analysis_options.yaml estricto en cero avisos* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 15: Isolates y Dart FFI](/curso/flutter/15) continuaremos sobre estos mismos archivos para avanzar a **Rendimiento nativo: Isolates para cómputo pesado sin trabar UI y Dart FFI**.

@@ -8,11 +8,7 @@ El diagrama de Bode (módulo 20) te dio los márgenes. El criterio de Nyquist ex
 - Aplicar \(Z = N + P\) para decidir la estabilidad del lazo cerrado y hallar el rango de \(K\).
 - Tratar polos en el origen y lazos abiertos inestables, y saber cuándo los márgenes de Bode engañan.
 
-**Prerrequisitos:** módulos 15 (Routh-Hurwitz) y 20 (Bode y márgenes). **Lee en la bibliografía:** Ogata, cap. 7; Nise, cap. 10; Dorf y Bishop, cap. 9; Golnaraghi y Kuo, cap. 10.
-
-**Laboratorio.** Trabajas en `academia-labs/control-1` con el entorno del módulo 0. Si aún no tienes `python-control`, instálalo con `python3 -m pip install control` (este módulo se verificó con `control 0.10.2`).
-
-> **De dónde venimos:** En el [Módulo 22: Simulacro](/curso/control-1/22) cerraste *Simulacro resuelto y corregido con plan de repaso*. Ahora abres `~/labs/control-1/m23` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Criterio de Nyquist**.
+> **De dónde venimos:** En el [Módulo 22: Simulacro](/curso/control-1/22) cerraste *Práctica verificable de Simulacro*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Criterio de Nyquist**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -60,7 +56,7 @@ Para \(L(s) = \dfrac{K}{(s+1)(s+2)(s+3)}\), evaluar en \(s = j\omega\) produce \
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m23` · Archivo/entorno `nyquist_puntos.py` · Estado previo: arrancas limpio en `~/labs/control-1/m23` tras completar la preparación inicial del capítulo · Ejecución: `python3 nyquist_puntos.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # nyquist_puntos.py
@@ -159,7 +155,7 @@ La ecuación característica del lazo cerrado es \(F(s) = 1 + L(s) = 0\). Los po
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m23` · Archivo/entorno `nyquist_criterio.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m23` · Ejecución: `python3 nyquist_criterio.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # nyquist_criterio.py
@@ -262,7 +258,7 @@ En el sistema de tipo 1 \(L(s) = \dfrac{K}{s(s+1)(s+2)}\), para \(\omega \to 0^+
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m23` · Archivo/entorno `nyquist_integrador.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m23` · Ejecución: `python3 nyquist_integrador.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # nyquist_integrador.py
@@ -322,4 +318,4 @@ Para la planta con integrador \(L(s) = \dfrac{K}{s(s+1)(s+2)}\) (\(K > 0\)), cal
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Rango de K de tres lazos verificado con Nyquist, Routh y los polos del lazo cerrado* en `~/labs/control-1/m23`. En el [Módulo 24: Compensación en frecuencia](/curso/control-1/24) tomarás exactamente esta base para construir **Compensación en el dominio de la frecuencia**.
+> **Hacia dónde vamos:** En el [Módulo 24: Compensación en frecuencia](/curso/control-1/24) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Compensación en el dominio de la frecuencia**.

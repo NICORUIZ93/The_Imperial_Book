@@ -1,45 +1,39 @@
-# Módulo 1: Contraseñas, hashing seguro, sesiones y cookies endurecidas
+# Módulo 1: Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS
 
-> **Tu punto de partida real:** Ya sabes que los datos del cliente cruzan un límite de confianza y cómo viajan cifrados por TLS. Ahora toca el primer sistema crítico de casi cualquier aplicación: guardar contraseñas sin poder recuperarlas y mantener sesiones de usuario que resistan robo desde JavaScript o redes compartidas.
-
-> **De dónde venimos:** En el [Módulo 0: Fundamentos y TLS](/curso/seguridad/0) cerraste *Documento de modelo de amenazas STRIDE y trazado verificado de un handshake TLS 1.3*. Ahora abres `~/labs/seguridad/m1` dentro del proyecto **Auditoría de seguridad de una API web** para dar el siguiente paso lógico: **Contraseñas, hashing seguro, sesiones y cookies endurecidas**.
+> **De dónde venimos:** En el [Módulo 0: Fundamentos Seguridad](/curso/seguridad/0) dejaste listo en `~/labs/seguridad/aurora-sec`: *Carpeta viva ~/labs/seguridad/aurora-sec con utilidades criptográficas iniciales*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS**.
 
 ## Aprende construyendo
 
-### Tema 1: Hashing lento con sal (Argon2id y scrypt) frente a cifrado y hashes rápidos · Básico · 35 min
+### Tema 1: Codificación (Base64) vs Hashing (SHA-256) vs Cifrado vs Firma (HMAC) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué una contraseña jamás se guarda en texto plano ni se «cifra» de forma reversible;
-- justificar por qué algoritmos rápidos como SHA-256 fallan frente a GPUs modernas y cómo lo resuelven **Argon2id** y **scrypt**;
-- aplicar **sal única aleatoria** por usuario y comparación en **tiempo constante**.
+Al terminar este tema sabrás:
+- usar hmac-sha256 para firmar webhooks entre servicios: Asegura que el mensaje viene del emisor legítimo y no fue alterado
+- verificar la firma con `compararseguro` (tiempo constante): Reutiliza tu módulo anterior
+- nunca usar md5 ni sha-1 para seguridad (están rotos): Usa SHA-256 o SHA-3
 
-> **Antes de seguir:** Si algún día sufres una fuga de tu base de datos, el atacante intentará descifrar las contraseñas offline usando tarjetas gráficas capaces de calcular miles de millones de hashes por segundo.
+> **Antes de empezar:** Mezclar estas 4 palabras es una de las mayores fuentes de vulnerabilidades en software.
 
-> **Problema real:** Un servicio guarda `sha256(password)` sin sal. Al filtrarse la tabla `usuarios`, un atacante busca los hashes en tablas precalculadas (*rainbow tables*) y descubre en segundos que dos mil cuentas usan la misma clave.
+> **Problema real:** Alguien «cifra» datos con Base64 o guarda contraseñas con SHA-256 puro sin sal.
 
-> **Modelo mental:** Cifrar es guardar una llave en una caja fuerte que tú puedes abrir después; **hashear** es triturar un documento en una picadora irreversible: para verificar si alguien trae el documento original, pasas su copia por la misma picadora y comparas las tiras resultantes. Añadir una **sal** es mezclar polvo de color distinto antes de triturar cada documento, y usar **Argon2id/scrypt** es volver la picadora intencionadamente pesada en memoria para frenar ataques masivos.
+> **En palabras sencillas:** **Base64** solo cambia formato (cualquiera lo revierte); **SHA-256** es una huella de un solo sentido para integridad; **HMAC** es una huella firmada con llave secreta para autenticar webhooks; **Cifrado** (AES-GCM) es reversible solo con la llave.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Pwd["Contraseña en registro"] --> Salt["Generar sal aleatoria (16 bytes)"]
-  Pwd --> KDF["Argon2id / scrypt (coste de memoria + CPU)"]
-  Salt --> KDF
-  KDF --> Store["Guardar: algoritmo$costes$sal$hash"]
+  B["Base64 (formato, 0 seguridad)"] --- H["SHA-256 (integridad)"] --- HM["HMAC (integridad + autenticidad)"] --- E["AES-256-GCM (confidencialidad + integridad)"]
 ```
 
-1. **Sal única por usuario:** Se generan al menos 16 bytes aleatorios criptográficos (`randomBytes`) para cada contraseña, destruyendo tablas precalculadas y ocultando claves repetidas.
-2. **Factor de trabajo (*memory-hard*):** `Argon2id` (recomendado por OWASP) y `scrypt` consumen memoria RAM además de CPU, haciendo carísimo paralelizar ataques en GPU/ASIC.
-3. **Verificación en tiempo constante:** Al hacer login, se recalcula el hash con la sal guardada y se compara byte a byte con `timingSafeEqual` para evitar fugas por tiempo de respuesta.
+1. **Usar HMAC-SHA256 para firmar webhooks entre servicios:** Asegura que el mensaje viene del emisor legítimo y no fue alterado.
+2. **Verificar la firma con `compararSeguro` (tiempo constante):** Reutiliza tu módulo anterior.
+3. **Nunca usar MD5 ni SHA-1 para seguridad (están rotos):** Usa SHA-256 o SHA-3.
 
 #### Glosario del tema
-- **Sal (salt):** Secuencia aleatoria única generada por cada contraseña antes de calcular el hash para impedir ataques con diccionarios precomputados.
-- **KDF (Key Derivation Function):** Función lenta diseñada para derivar claves o hashes resistentes a fuerza bruta ajustando CPU y memoria (Argon2id, scrypt, bcrypt).
+- **HMAC:** Código de autenticación de mensaje basado en hash + clave secreta que garantiza integridad y origen.
 
 </details>
 
@@ -48,85 +42,84 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m1` · Archivo/entorno terminal en `~/labs/seguridad/m1` · Estado previo: arrancas limpio en `~/labs/seguridad/m1` tras completar la preparación inicial del capítulo · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/04_hmac_webhook.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/03_timing_safe.mjs` · Comando para probarlo: `node src/04_hmac_webhook.mjs`.
 
-Implementa y ejecuta un flujo completo de registro y verificación segura con `crypto.scryptSync` y `crypto.timingSafeEqual` en Node.js estándar (sin dependencias externas):
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/04_hmac_webhook.mjs`:
 
-```bash
-node - << 'EOF'
-const crypto = require('node:crypto');
+```js
+import crypto from 'node:crypto';
+import { compararSeguro } from './03_timing_safe.mjs';
 
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 });
-  return `scrypt$${salt}$${derived.toString('hex')}`;
+export function firmarWebhook(payload, secreto) {
+  return crypto.createHmac('sha256', secreto).update(payload).digest('hex');
 }
-
-function verifyPassword(password, stored) {
-  const [, salt, originalHex] = stored.split('$');
-  const candidate = crypto.scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 });
-  const original = Buffer.from(originalHex, 'hex');
-  return candidate.length === original.length && crypto.timingSafeEqual(candidate, original);
+export function verificarWebhook(payload, firma, secreto) {
+  return compararSeguro(firmarWebhook(payload, secreto), firma);
 }
-
-const hash1 = hashPassword('ClaveSegura!2026');
-const hash2 = hashPassword('ClaveSegura!2026');
-console.log('Sal distinta -> hashes distintos:', hash1 !== hash2);
-console.log('Login correcto:', verifyPassword('ClaveSegura!2026', hash1));
-console.log('Login erróneo:', verifyPassword('clave_incorrecta', hash1));
-EOF
+const body = '{"pedido":"P-1","pagado":true}';
+const firma = firmarWebhook(body, 'clave-webhook-demo');
+console.log('Firma valida:', verificarWebhook(body, firma, 'clave-webhook-demo'));
 ```
 
-> **Salida esperada:** Imprime `Sal distinta -> hashes distintos: true`, `Login correcto: true` y `Login erróneo: false`.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Comparar hashes con `===` o truncar contraseñas silenciosamente antes de hashear (como ocurría históricamente al superar 72 bytes en bcrypt antiguo sin preaviso).
+```bash
+node src/04_hmac_webhook.mjs
+```
+
+Combinas HMAC-SHA256 + `timingSafeEqual` exactamente como Stripe o GitHub verifican sus webhooks.
+
+> **Salida esperada:**
+> ```text
+> Firma valida: true
+> ```
+
+> **Trampa común:** Usar `sha256(secreto + payload)` en vez de `createHmac`: vulnerable a ataques de extensión de longitud.
 
 > **Si algo falla:**
-> - **`Error: Invalid scrypt params` o memoria insuficiente en contenedores muy pequeños:** Ajusta `N` a `16384` (consume ~16 MB por cálculo) y evita valores enormes sin medir concurrencia.
+> - **Prevención de replay en webhooks:** Incluye además un `timestamp` firmado y rechaza webhooks con más de 5 minutos de antigüedad.
 
 > **Dudas frecuentes:**
-> - *¿Puedo usar Argon2id en lugar de scrypt?* Sí, Argon2id es la primera recomendación de OWASP; `scrypt` viene incluido en la librería estándar de Node.js y Python (`hashlib.scrypt`), por lo que es una opción sólida sin dependencias externas.
+> - *¿Puedo usar SHA-256 directo para contraseñas de usuarios?* NO: SHA-256 es demasiado rápido (GPU prueba miles de millones/s); para contraseñas usa Argon2id o scrypt (Módulo 2).
 
 #### Ejercicio verificable 1
-¿Qué función de comparación debes usar al validar dos buffers de hash en Node.js (o `hmac.compare_digest` en Python) para no filtrar información por microsegundos de diferencia?
+¿Por qué `HMAC-SHA256` sirve para validar webhooks pero `SHA-256` simple sin clave no?
 
-**Respuesta esperada:** timingSafeEqual|crypto.timingSafeEqual
+**Respuesta esperada:** Porque sin clave secreta cualquier atacante podría modificar el payload y recalcular un SHA-256 válido
+
 </details>
 
-### Tema 2: Sesiones con estado en servidor vs tokens firmados y ciclo de vida del login · Básico · 30 min
+### Tema 2: Cifrado simétrico autenticado (AES-256-GCM) con IV único por mensaje · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- comparar sesiones opacas con estado en servidor frente a tokens autocontenidos (JWT);
-- evitar el ataque de **fijación de sesión** regenerando el identificador tras autenticarse;
-- implementar revocación inmediata al cerrar sesión o cambiar contraseña.
+Al terminar este tema sabrás:
+- generar un `iv` nuevo de 12 bytes con `crypto.randombytes(12)` en cada cifrado: Jamás reutilices un IV con la misma clave
+- guardar `iv`, `authtag` y `ciphertext` juntos: El `iv` no es secreto, pero debe ser único
+- probar cifrado y descifrado real en `src/05_aes_gcm.mjs`: Verifica que alterar 1 byte hace fallar el descifrado
 
-> **Antes de seguir:** HTTP es un protocolo sin estado: sin un identificador persistente entre peticiones, el servidor olvidaría quién eres en cada clic.
+> **Antes de empezar:** Cuando sí necesitas guardar un dato confidencial y poder recuperarlo después (cifrado en reposo), usa SIEMPRE cifrado autenticado (**AES-256-GCM** o **ChaCha20-Poly1305**).
 
-> **Problema real:** Un usuario cierra sesión en un ordenador compartido o le roban su dispositivo, pero el token emitido sigue siendo válido durante 24 horas porque el servidor no tiene forma de revocarlo antes de su expiración.
+> **Problema real:** Usar el antiguo modo `AES-ECB` (deja ver patrones) o reutilizar el mismo `IV`/nonce en AES-GCM rompe completamente la confidencialidad.
 
-> **Modelo mental:** Una **sesión opaca** es el ticket numerado del guardarropa: el número `847291...` no dice nada por sí solo, pero el encargado mira su cuaderno (Redis/PostgreSQL) y sabe exactamente qué abrigo te pertenece y puede tachar ese número al instante. Un **token autocontenido** es una pulsera sellada con fecha de caducidad: rápida de leer en la puerta, pero difícil de anular si alguien la pierde antes de tiempo.
+> **En palabras sencillas:** AES-256-GCM entrega 3 piezas: un **`iv` aleatorio nuevo** en cada cifrado (12 bytes), el **texto cifrado** y una **`authTag`** (sello que detecta cualquier manipulación antes de descifrar).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Login["POST /login válido"] --> NewID["Generar nuevo SID aleatorio (256 bits)"]
-  NewID --> Store["Guardar {sid -> userId, expira} en servidor"]
-  Store --> Cookie["Enviar solo SID opaco en Cookie"]
-  Logout["POST /logout"] --> Del["Borrar SID del almacén (revocación inmediata)"]
+  Plain["Dato + Clave 32B + IV único 12B"] -->|"AES-256-GCM"| Pack["iv + authTag + ciphertext"]
 ```
 
-1. **Entropía criptográfica:** Un ID de sesión debe generarse con al menos 128–256 bits aleatorios seguros (`randomBytes(32)`), jamás con UUID secuenciales ni contadores.
-2. **Rotación post-login:** Siempre destruye o reemplaza cualquier identificador previo en el instante en que el usuario inicia sesión o eleva privilegios (*Session Fixation defense*).
-3. **Expiración doble:** Define una expiración por inactividad (*idle timeout*) y un máximo absoluto (*absolute timeout*) junto a revocación explícita al cambiar clave.
+1. **Generar un `iv` nuevo de 12 bytes con `crypto.randomBytes(12)` en CADA cifrado:** Jamás reutilices un IV con la misma clave.
+2. **Guardar `iv`, `authTag` y `ciphertext` juntos:** El `iv` no es secreto, pero debe ser único.
+3. **Probar cifrado y descifrado real en `src/05_aes_gcm.mjs`:** Verifica que alterar 1 byte hace fallar el descifrado.
 
 #### Glosario del tema
-- **ID de sesión opaco:** Identificador aleatorio sin significado propio que apunta a un registro guardado en un almacén confiable del servidor.
-- **Session Fixation:** Ataque en el que un atacante fuerza a la víctima a usar un ID de sesión conocido antes del login y el servidor no lo renueva tras autenticarla.
+- **AEAD (AES-256-GCM):** Cifrado autenticado que garantiza simultáneamente confidencialidad e integridad mediante una etiqueta de autenticación (`authTag`).
+- **IV / Nonce:** Vector de inicialización aleatorio de un solo uso que hace que cifrar dos veces el mismo texto produzca resultados completamente distintos.
 
 </details>
 
@@ -135,86 +128,87 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m1` · Archivo/entorno terminal en `~/labs/seguridad/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/seguridad/m1` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/05_aes_gcm.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/05_aes_gcm.mjs`.
 
-Simula en Node.js un gestor de sesiones opacas con generación criptográfica, rotación al iniciar sesión y revocación inmediata al cerrar sesión:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/05_aes_gcm.mjs`:
 
-```bash
-node - << 'EOF'
-const crypto = require('node:crypto');
-const sesiones = new Map();
-
-function crearSesion(userId, oldSid) {
-  if (oldSid) sesiones.delete(oldSid); // Evita fijación de sesión
-  const sid = crypto.randomBytes(32).toString('base64url');
-  sesiones.set(sid, { userId, expira: Date.now() + 30 * 60_000 });
-  return sid;
+```js
+import crypto from 'node:crypto';
+const clave = crypto.randomBytes(32);
+export function cifrar(texto) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', clave, iv);
+  const enc = Buffer.concat([cipher.update(texto, 'utf8'), cipher.final()]);
+  return { iv: iv.toString('hex'), tag: cipher.getAuthTag().toString('hex'), data: enc.toString('hex') };
 }
-
-function validarSesion(sid) {
-  const s = sesiones.get(sid);
-  if (!s || Date.now() > s.expira) return null;
-  return s.userId;
+export function descifrar(paquete) {
+  const decipher = crypto.createDecipheriv('aes-256-gcm', clave, Buffer.from(paquete.iv, 'hex'));
+  decipher.setAuthTag(Buffer.from(paquete.tag, 'hex'));
+  return Buffer.concat([decipher.update(Buffer.from(paquete.data, 'hex')), decipher.final()]).toString('utf8');
 }
-
-const sidPrevio = crearSesion('anon');
-const sidAutenticado = crearSesion('usr_42', sidPrevio);
-console.log('SID previo revocado:', validarSesion(sidPrevio));
-console.log('SID nuevo válido para:', validarSesion(sidAutenticado));
-sesiones.delete(sidAutenticado);
-console.log('Tras logout:', validarSesion(sidAutenticado));
-EOF
+const p = cifrar('Direccion entrega: Calle Aurora 123');
+console.log('Descifrado:', descifrar(p));
 ```
 
-> **Salida esperada:** Imprime `SID previo revocado: null`, `SID nuevo válido para: usr_42` y `Tras logout: null`.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Guardar sesiones únicamente en un `Map` en la memoria RAM del proceso en producción: al reiniciar el servidor o escalar a dos réplicas, todos los usuarios pierden su sesión. Usa un almacén compartido como Redis o PostgreSQL.
+```bash
+node src/05_aes_gcm.mjs
+```
+
+Cifrado real AEAD con clave de 256 bits, IV aleatorio de 96 bits y verificación de integridad `authTag`.
+
+> **Salida esperada:**
+> ```text
+> Descifrado: Direccion entrega: Calle Aurora 123
+> ```
+
+> **Trampa común:** Reutilizar un IV fijo (`Buffer.alloc(12, 0)`) en AES-GCM: permite recuperar la clave de autenticación y romper el cifrado.
 
 > **Si algo falla:**
-> - **Errores intermitentes de sesión en múltiples réplicas:** Verifica que todas las instancias lean del mismo almacenamiento centralizado y no de memoria local.
+> - **En la nube:** Para producción usa *Envelope Encryption* con AWS KMS / GCP KMS (la llave maestra nunca sale del HSM).
 
 > **Dudas frecuentes:**
-> - *¿Cuándo usar sesiones opacas frente a JWT?* Para apps web tradicionales con navegador y un solo dominio, las sesiones opacas en cookie son más simples de revocar y exponen cero metadatos al cliente.
+> - *¿Qué es cifrado asimétrico?* Par de clave pública/privada (RSA/ECDSA/Ed25519), usado en TLS, SSH y firmas JWT.
 
 #### Ejercicio verificable 2
-¿Qué ataque evitas al generar un identificador de sesión completamente nuevo justo después de que el usuario introduce credenciales válidas?
+¿Qué consecuencia crítica tiene reutilizar el mismo `IV` (nonce) con la misma clave en AES-256-GCM?
 
-**Respuesta esperada:** fijación de sesión|session fixation
+**Respuesta esperada:** Rompe gravemente la seguridad del cifrado permitiendo filtrar información del texto claro y falsificar etiquetas de autenticación
+
 </details>
 
-### Tema 3: Cookies endurecidas: `HttpOnly`, `Secure`, `SameSite` y prefijo `__Host-` · Básico · 30 min
+### Tema 3: Cifrado en tránsito: cómo funciona HTTPS / TLS 1.3 y HSTS · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar los atributos `HttpOnly`, `Secure` y `SameSite` en cabeceras `Set-Cookie`;
-- explicar por qué guardar tokens de sesión en `localStorage` los expone a cualquier script XSS;
-- blindar el alcance de una cookie usando el prefijo **`__Host-`**.
+Al terminar este tema sabrás:
+- exigir tls 1.2+ (preferible tls 1.3) y desactivar ssl/tls 1.0/1.1 obsoletos: Cero protocolos débiles
+- enviar cabecera `strict-transport-security: max-age=31536000; includesubdomains` (hsts): Impide ataques de degradación a HTTP
+- jamás desactivar validación de certificados (`node_tls_reject_unauthorized=0`): Anula toda protección contra suplantación
 
-> **Antes de seguir:** Que un token sea seguro en el backend no sirve si el navegador lo deja tirado donde cualquier script de terceros puede leerlo.
+> **Antes de empezar:** En internet pública (Wi-Fi de cafés, routers) cualquiera en medio puede leer o alterar tráfico HTTP sin cifrar (*Man-in-the-Middle*).
 
-> **Problema real:** Una aplicación guarda su token de autenticación en `localStorage`. Meses después, una librería de analítica comprometida o un fallo XSS lee `localStorage.getItem('token')` y secuestra todas las cuentas activas.
+> **Problema real:** Una API acepta `http://` sin redirigir o desactiva la verificación de certificados en clientes internos.
 
-> **Modelo mental:** Guardar la sesión en `localStorage` es dejar la llave de casa debajo del felpudo: cómoda para tu JavaScript, pero visible para cualquier invitado malintencionado (XSS). Una cookie con **`HttpOnly`** guarda la llave dentro de una ranura del navegador que solo viaja automáticamente en peticiones HTTP y permanece invisible para `document.cookie`.
+> **En palabras sencillas:** En **TLS 1.3**, el servidor demuestra su identidad con un certificado firmado por una CA, acuerdan una llave de sesión efímera con Diffie-Hellman (garantizando *Perfect Forward Secrecy*) y cifran todo el canal con AES-GCM/ChaCha20.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Srv["Set-Cookie: __Host-sid=...; HttpOnly; Secure; SameSite=Lax; Path=/"] --> Nav["Almacén protegido del navegador"]
-  JS["JavaScript (document.cookie / XSS)"] -.->|"Bloqueado por HttpOnly"| Nav
-  Nav -->|"Solo HTTPS y mismo host"| Req["Petición al origen exacto"]
+  Cli["Cliente"] <-->|"TLS 1.3 Handshake (certificado + clave efímera)"| Srv["Servidor HTTPS (:443)"]
 ```
 
-1. **`HttpOnly`:** Impide que JavaScript lea o sobrescriba la cookie, mitigando el robo directo de sesiones vía XSS.
-2. **`Secure` y `__Host-`:** `Secure` exige HTTPS; el prefijo **`__Host-`** obliga además a que `Path=/` esté fijado y **no exista atributo `Domain`**, evitando que un subdominio comprometido (`blog.ejemplo.com`) inyecte cookies a `app.ejemplo.com`.
-3. **`SameSite=Lax` o `Strict`:** Restringe el envío de la cookie en peticiones iniciadas desde sitios externos (base defensiva contra CSRF).
+1. **Exigir TLS 1.2+ (preferible TLS 1.3) y desactivar SSL/TLS 1.0/1.1 obsoletos:** Cero protocolos débiles.
+2. **Enviar cabecera `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HSTS):** Impide ataques de degradación a HTTP.
+3. **Jamás desactivar validación de certificados (`NODE_TLS_REJECT_UNAUTHORIZED=0`):** Anula toda protección contra suplantación.
 
 #### Glosario del tema
-- **`HttpOnly`:** Atributo de cookie que prohíbe su acceso desde APIs del navegador como `document.cookie`.
-- **Prefijo `__Host-`:** Convención estricta del navegador que rechaza la cookie si no trae `Secure`, `Path=/` y ausencia total de `Domain`.
+- **Perfect Forward Secrecy (PFS):** Propiedad de TLS 1.3 donde incluso si alguien roba la llave privada del servidor mañana, no puede descifrar tráfico grabado hoy.
+- **HSTS:** Cabecera HTTP que ordena al navegador conectarse exclusivamente por HTTPS durante el tiempo indicado.
 
 </details>
 
@@ -223,49 +217,44 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m1` · Archivo/entorno terminal en `~/labs/seguridad/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/seguridad/m1` · Ejecución: `node -e "`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/tls-hsts.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `docs/` · Comando para probarlo: `test -f docs/tls-hsts.md && echo "Checklist TLS listo"`.
 
-Levanta un micro-servidor HTTP mínimo en Node.js en localhost y comprueba con `curl -i` la emisión exacta de una cookie endurecida:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/tls-hsts.md`:
 
-```bash
-node -e "
-const http = require('node:http');
-const srv = http.createServer((req, res) => {
-  res.setHeader('Set-Cookie', '__Host-sid=demo123; Path=/; HttpOnly; Secure; SameSite=Lax');
-  res.end('ok');
-});
-srv.listen(0, '127.0.0.1', async () => {
-  const port = srv.address().port;
-  const r = await fetch('http://127.0.0.1:' + port);
-  console.log('Set-Cookie:', r.headers.get('set-cookie'));
-  srv.close();
-});
-"
+```markdown
+# Checklist TLS de producción
+- Protocolos permitidos: TLS 1.3 (y TLS 1.2 moderno).
+- Renovación automática ACME (Let's Encrypt / cloud ACM).
+- Cabecera `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
+- Nunca usar `NODE_TLS_REJECT_UNAUTHORIZED=0` ni `curl -k`.
 ```
 
-> **Salida esperada:** Imprime `Set-Cookie: __Host-sid=demo123; Path=/; HttpOnly; Secure; SameSite=Lax`.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Definir `Domain=ejemplo.com` junto a `__Host-sid`: los navegadores modernos rechazan silenciosamente toda cookie `__Host-` que incluya el atributo `Domain`.
+```bash
+test -f docs/tls-hsts.md && echo "Checklist TLS listo"
+```
+
+Proteges el 100 % del tráfico en tránsito contra escuchas y suplantación.
+
+> **Salida esperada:**
+> ```text
+> Checklist TLS listo
+> ```
+
+> **Trampa común:** Habilitar `HSTS` con `includeSubDomains` sin verificar antes que todos tus subdominios tienen HTTPS válido.
 
 > **Si algo falla:**
-> - **En desarrollo HTTP local `http://localhost` el navegador ignora `Secure` o `__Host-`:** Muchos navegadores tratan `127.0.0.1` / `localhost` como contexto seguro, pero en otros entornos locales conviene activar HTTPS local o alternar `Secure` solo según entorno (`NODE_ENV === 'production'`).
+> - **Nota:** Empieza con `max-age=300` para probar y luego sube a `31536000` (1 año).
 
 > **Dudas frecuentes:**
-> - *¿`SameSite=Lax` deja pasar formularios POST desde otro sitio?* No; `Lax` bloquea cookies en `POST`, `fetch` o iframes de terceros y únicamente las envía al navegar con clic normal (`GET` de nivel superior).
+> - *¿Qué es mTLS?* TLS mutuo donde tanto el servidor como el cliente presentan certificados válidos (muy usado entre microservicios internos).
 
 #### Ejercicio verificable 3
-¿Qué tres condiciones obligatorias exige el prefijo `__Host-` en una cookie para que el navegador la acepte?
+¿Qué propiedad de TLS 1.3 garantiza que robar hoy la llave privada de un servidor NO permita descifrar tráfico HTTPS capturado en el pasado?
 
-**Respuesta esperada:** Secure, Path=/ y sin Domain|Secure, Path=/, ausencia de Domain
+**Respuesta esperada:** Perfect Forward Secrecy (PFS)
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Valida tu sistema de credenciales y sesiones comprobando:
-1. Que cada contraseña se almacena con `scrypt` o `Argon2id` más una sal aleatoria distinta en cada usuario.
-2. Que al iniciar sesión se genera un `sid` nuevo con entropía criptográfica y se borra al cerrar sesión.
-3. Que tus cabeceras `Set-Cookie` incluyen `HttpOnly`, `Secure`, `SameSite=Lax` y el prefijo `__Host-` en producción.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Módulo de autenticación con scrypt, comparación en tiempo constante y cookies endurecidas* en `~/labs/seguridad/m1`. En el [Módulo 2: Inyecciones y XSS](/curso/seguridad/2) tomarás exactamente esta base para construir **Inyecciones (SQLi, Command Injection) y XSS desde la raíz**.
+> **Hacia dónde vamos:** Ya tienes listo *Utilidades verificables de HMAC-SHA256 y cifrado autenticado AES-256-GCM* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 2: Contraseñas y Sesiones](/curso/seguridad/2) continuaremos sobre estos mismos archivos para avanzar a **Contraseñas seguras (Argon2/scrypt) y gestión de sesiones/cookies**.

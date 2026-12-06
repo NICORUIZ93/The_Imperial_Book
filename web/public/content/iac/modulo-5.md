@@ -1,44 +1,41 @@
-# Módulo 5: Packer para imágenes inmutables y Ansible para configuración
+# Módulo 5: Estado remoto cifrado, bloqueo (locking) y colaboración en equipo
 
-> **Tu punto de partida real:** Terraform aprovisiona redes, buckets y servidores, pero **no** sustituye bien la construcción de imágenes de máquina ni la configuración fina de software dentro de un sistema operativo. Aquí completas la tríada profesional de IaC: **Packer** para hornear imágenes doradas inmutables, **Ansible** para configuración idempotente con playbooks y secretos en **Ansible Vault**, y la integración limpia entre Terraform y Ansible.
-
-> **De dónde venimos:** En el [Módulo 4: Workspaces y testing](/curso/iac/4) cerraste *Refactorización segura con moved/import y suite de pruebas .tftest.hcl ejecutada en limpio*. Ahora abres `~/labs/iac/m5` dentro del proyecto **Infraestructura de Tienda Aurora en código** para dar el siguiente paso lógico: **Packer para imágenes inmutables y Ansible para configuración**.
+> **De dónde venimos:** En el [Módulo 4: Módulos IaC](/curso/iac/4) dejaste listo en `~/labs/iac/aurora-infra`: *Módulo reutilizable modules/servicio-aurora consumido desde la raíz de aurora-infra*. Seguimos trabajando dentro de **la misma carpeta `~/labs/iac/aurora-infra`** de **Infraestructura Tienda Aurora (aurora-infra)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Estado remoto cifrado, bloqueo (locking) y colaboración en equipo**.
 
 ## Aprende construyendo
 
-### Tema 1: Infraestructura inmutable con Packer y plantillas HCL · Intermedio · 35 min
+### Tema 1: Backend remoto cifrado + versionado + State Locking · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar el patrón de **infraestructura inmutable** frente al parcheo manual de servidores vivos;
-- leer y escribir una plantilla **Packer HCL2** (`source`, `build`, `provisioner`);
-- construir imágenes reproducibles (Docker o AMI) sin pasos manuales posteriores al arranque.
+Al terminar este tema sabrás:
+- activar cifrado en reposo (`encrypt = true`) y versionado de objetos en el bucket de estado: Permite restaurar el estado si algo falla
+- activar state locking (`use_lockfile = true` en terraform 1.10+ o tabla dynamodb): Impide ejecuciones concurrentes destructivas
+- separar la clave del estado por entorno y capa (`prod/red/terraform.tfstate`): Aislamiento limpio
 
-> **Antes de seguir:** Cuando una máquina virtual o contenedor tarda 8 minutos en arrancar porque al encenderse descarga paquetes con `apt-get`, corre el riesgo de fallar justo cuando el autoescalado intenta levantar capacidad urgente bajo tráfico pico.
+> **Antes de empezar:** Si el `terraform.tfstate` vive en tu portátil, tu compañera no puede correr `apply`; y si ambos corren `apply` al mismo segundo sin bloqueo, corrompen el estado.
 
-> **Problema real:** En un pico de tráfico, el grupo de autoescalado lanza cuatro servidores nuevos usando un script *user-data* que descarga paquetes de internet al encender. Un repositorio externo falla temporalmente o actualiza una librería menor incompatible: dos servidores arrancan rotos y los otros dos quedan con versiones distintas a los del mes pasado.
+> **Problema real:** Dos pipelines de CI ejecutan `terraform apply` en paralelo y corrompen el estado dejando recursos duplicados huérfanos.
 
-> **Modelo mental:** **Packer** es la **panadería previa** de tu infraestructura: antes del despliegue, levanta un entorno temporal limpio, instala todas tus dependencias, aplica endurecimiento de seguridad, guarda la fotografía congelada (**Golden Image** como AMI o imagen OCI) y apaga el horno temporal. Cuando Terraform despliega servidores después, solo clona esa imagen ya horneada en segundos y **nunca** parchea máquinas viejas en vivo: si hay actualización, horneas imagen v2 y reemplazas instancias.
+> **Modelo mental:** Un **backend remoto con locking** (ej. S3 con cifrado KMS, versionado y `use_lockfile = true` / DynamoDB) guarda el estado en una caja fuerte compartida con un candado que solo deja pasar un `apply` a la vez.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Base["Imagen base (Ubuntu / Alpine)"] --> Packer["Packer HCL2 (source + provisioner)"]
-  Packer -->|"Instala y endurece"| Golden["Imagen Dorada inmutable v1.2"]
-  Golden -->|"Referenciada por Terraform"| Fleet["Instancias idénticas en segundos"]
+  Dev1["Pipeline A"] -->|"Adquiere Lock"| S3["Backend remoto cifrado + versionado"]
+  Dev2["Pipeline B"] -.->|"Espera: State Locked"| S3
 ```
 
-1. **Bloque `source`:** Define qué constructor usa Packer (`docker`, `amazon-ebs`, `qemu`) y desde qué imagen base parte.
-2. **Bloque `build` y `provisioner`:** Lista qué imagen construir y qué pasos ejecutar dentro (`shell`, `file` o incluso `ansible`).
-3. **Inmutabilidad real:** Cero configuración manual tras desplegar; si algo cambia, se genera una nueva versión etiquetada de la imagen y se reemplazan las instancias.
+1. **Activar cifrado en reposo (`encrypt = true`) y versionado de objetos en el bucket de estado:** Permite restaurar el estado si algo falla.
+2. **Activar State Locking (`use_lockfile = true` en Terraform 1.10+ o tabla DynamoDB):** Impide ejecuciones concurrentes destructivas.
+3. **Separar la clave del estado por entorno y capa (`prod/red/terraform.tfstate`):** Aislamiento limpio.
 
 #### Glosario del tema
-- **Golden Image (imagen dorada):** Imagen de sistema operativo o contenedor preconfigurada, endurecida y versionada por Packer lista para arrancar en producción sin instalaciones en caliente.
-- **Packer HCL2:** Formato declarativo moderno (`.pkr.hcl`) de HashiCorp Packer que comparte sintaxis de bloques y variables con Terraform.
+- **State Locking:** Bloqueo exclusivo automático que impide que dos operaciones de escritura modifiquen el estado simultáneamente.
+- **Backend remoto:** Almacén compartido seguro (S3, GCS, Azure Blob, HCP Terraform) donde reside el estado en equipo.
 
 </details>
 
@@ -47,105 +44,82 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura de Tienda Aurora en código** · Carpeta `~/labs/iac/m5` · Archivo/entorno `.pkr.hcl` · Estado previo: arrancas limpio en `~/labs/iac/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/iac-lab-m5/packer-demo && cd ~/iac-lab-m5/packer-demo`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/backend-s3.tf.example` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/backend-s3.tf.example && echo "Backend remoto cifrado documentado"`.
 
-Escribe una plantilla `imagen.pkr.hcl` usando el constructor `docker` (que funciona 100 % local sin cuenta cloud), valida su sintaxis con `packer validate` e inspecciona el flujo de compilación:
+Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/backend-s3.tf.example`:
 
-```bash
-mkdir -p ~/iac-lab-m5/packer-demo && cd ~/iac-lab-m5/packer-demo
-cat <<'EOF' > imagen.pkr.hcl
-packer {
-  required_plugins {
-    docker = {
-      version = ">= 1.0.8"
-      source  = "github.com/hashicorp/docker"
-    }
-  }
-}
-
-variable "app_version" {
-  type    = string
-  default = "1.0.0"
-}
-
-source "docker" "base_alpine" {
-  image  = "alpine:3.20"
-  commit = true
-}
-
-build {
-  name    = "golden-tools"
-  sources = ["source.docker.base_alpine"]
-
-  provisioner "shell" {
-    inline = [
-      "apk add --no-cache curl jq ca-certificates",
-      "echo version=${var.app_version} > /etc/golden-release"
-    ]
-  }
-
-  post-processor "docker-tag" {
-    repository = "academia/golden-tools"
-    tags       = [var.app_version]
-  }
-}
-EOF
-
-packer init imagen.pkr.hcl
-packer validate imagen.pkr.hcl
-packer build imagen.pkr.hcl
+```hcl
+# Configuración estándar de backend remoto seguro:
+# terraform {
+#   backend "s3" {
+#     bucket       = "aurora-tfstate-prod"
+#     key          = "aurora/prod/app/terraform.tfstate"
+#     region       = "us-east-1"
+#     encrypt      = true
+#     use_lockfile = true
+#   }
+# }
 ```
 
-> **Salida esperada:** `packer init` descarga el plugin Docker, `validate` responde `The configuration is valid.` y `build` genera la imagen local `academia/golden-tools:1.0.0` con `curl`, `jq` y `/etc/golden-release` prehorneados.
+Ejecuta en tu terminal dentro de `~/labs/iac/aurora-infra`:
 
-> **Trampa común:** Dejar caches de gestores de paquetes (`/var/cache/apk/*`, `/var/lib/apt/lists/*`) o claves SSH temporales dentro de la imagen tras el `provisioner`: inflan la imagen y filtran credenciales en producción.
+```bash
+test -f docs/backend-s3.tf.example && echo "Backend remoto cifrado documentado"
+```
+
+Recuerda que el bloque `backend {}` no acepta variables `var.*`; en CI se inyecta con `-backend-config=env/prod.hcl`.
+
+> **Salida esperada:**
+> ```text
+> Backend remoto cifrado documentado
+> ```
+
+> **Trampa común:** Usar `terraform force-unlock` sin confirmar primero que ningún compañero ni pipeline CI sigue corriendo `apply` en ese instante.
 
 > **Si algo falla:**
-> - **`packer: command not found`:** Puedes instalar Packer vía `brew install packer` o ejecutar la validación con la imagen oficial `docker run --rm -v "$PWD":/work -w /work hashicorp/packer:1.11 validate imagen.pkr.hcl`.
+> - **Migrar estado local a remoto:** Añade el bloque `backend` y ejecuta `terraform init -migrate-state`.
 
 > **Dudas frecuentes:**
-> - *¿Packer reemplaza a `Dockerfile`?* Para contenedores puros suele bastar `Dockerfile` + `buildx`; Packer brilla especialmente para **imágenes de máquinas virtuales** (AMI en AWS, GCP Images, VMware, QEMU) y para reutilizar un mismo playbook de Ansible entre VM y contenedor.
+> - *¿Debo activar versionado en el bucket del estado?* Obligatorio: es tu botón de deshacer si el estado se corrompe.
 
 #### Ejercicio verificable 1
-¿Qué bloque de una plantilla Packer HCL2 define los pasos de instalación (`shell`, `file`, `ansible`) que se ejecutan temporalmente antes de sellar la imagen final?
+¿Qué incidente crítico impide el mecanismo de *State Locking* en un backend remoto?
 
-**Respuesta esperada:** provisioner
+**Respuesta esperada:** Que dos desarrolladores o pipelines ejecuten terraform apply simultáneamente corrompiendo el archivo de estado
+
 </details>
 
-### Tema 2: Ansible desde cero: inventario, playbooks idempotentes y módulos · Intermedio · 35 min
+### Tema 2: Aislar entornos dev, staging y prod: carpetas separadas vs Workspaces · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir el enfoque **agentless** (sin agente previo, sobre SSH o local) de **Ansible** frente a herramientas basadas en agente;
-- escribir un **inventario** (`inventory.ini` / `.yml`) y un **playbook** YAML usando módulos idempotentes (`copy`, `template`, `package`, `service`);
-- verificar cambios antes de tocar el host usando `--check --diff`.
+Al terminar este tema sabrás:
+- crear carpetas `envs/dev/` y `envs/prod/` con archivos `terraform.tfvars` claros: Imposible confundir el entorno activo
+- mantener `prod` idealmente en su propia cuenta cloud aislada: Máximo aislamiento de seguridad y facturación
+- reservar `workspaces` solo para entornos efímeros temporales de pr: Cada herramienta en su mejor caso
 
-> **Antes de seguir:** A diferencia de Terraform (que gestiona el ciclo de vida de recursos cloud y mantiene un archivo `.tfstate`), Ansible se conecta directamente a sistemas ya encendidos (vía SSH o conexión local), comprueba el estado de cada archivo o servicio y aplica únicamente lo que falta.
+> **Antes de empezar:** Un error en `dev` jamás debe poder tocar `prod`. Existen dos formas de separar entornos: directorios independientes (`envs/dev`, `envs/prod`) o `terraform workspace`.
 
-> **Problema real:** Tienes diez servidores Linux ya desplegados y necesitas actualizar la configuración de `nginx`, crear un usuario operativo y reiniciar el servicio solo si el archivo cambió. Correr un bucle SSH con `scp` y `systemctl restart` a mano reinicia el servicio incluso cuando no hubo cambios y si un servidor falla a mitad deja la flota inconsistente.
+> **Problema real:** Alguien olvida en qué `workspace` estaba parado y ejecuta `terraform destroy` sobre `prod` creyendo estar en `dev`.
 
-> **Modelo mental:** Un **playbook de Ansible** es una lista de deseos idempotentes por tareas (*tasks*). En lugar de escribir `echo "hola" >> archivo` (que añade otra línea cada vez que lo corres), usas el módulo `ansible.builtin.copy` o `lineinfile`: Ansible lee primero si el archivo ya tiene exactamente ese contenido; si coincide marca **`ok`** (verde, sin tocar nada); si difiere lo actualiza y marca **`changed`** (amarillo), disparando opcionalmente un **`handler`** para recargar el servicio una sola vez al final.
+> **Modelo mental:** Para entornos críticos (`dev`, `staging`, `prod`), **carpetas separadas** (con backends y cuentas cloud separadas) compartiendo los mismos `modules/` son mucho más seguras y legibles que los workspaces.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Ctrl["Nodo de control (Ansible CLI)"] -->|"Lee inventory.ini + playbook.yml"| SSH["SSH / Conexión local (sin agente)"]
-  SSH -->|"Chequea estado actual"| Mod["Módulo idempotente (copy / lineinfile)"]
-  Mod -->|"Si difiere"| Chg["changed -> notifica handler"]
-  Mod -->|"Si ya coincide"| Ok["ok (no toca nada)"]
+  Mod["modules/ (código único)"] --> Dev["envs/dev (estado propio)"]
+  Mod --> Prod["envs/prod (estado y cuenta propia)"]
 ```
 
-1. **Sin agente (`agentless`):** No necesitas instalar ningún demonio en los nodos destino; basta acceso SSH y Python básico.
-2. **Idempotencia por módulos:** Prefiere módulos declarativos (`copy`, `file`, `template`, `user`) antes que `command` o `shell`; si usas `command`, añade `creates:` o `changed_when:` para no romper la idempotencia.
-3. **Modo ensayo (`--check --diff`):** Ejecuta cualquier playbook en simulación previa para ver qué líneas exactas cambiarían antes de aplicarlo.
+1. **Crear carpetas `envs/dev/` y `envs/prod/` con archivos `terraform.tfvars` claros:** Imposible confundir el entorno activo.
+2. **Mantener `prod` idealmente en su propia cuenta cloud aislada:** Máximo aislamiento de seguridad y facturación.
+3. **Reservar `workspaces` solo para entornos efímeros temporales de PR:** Cada herramienta en su mejor caso.
 
 #### Glosario del tema
-- **Inventario (Ansible):** Archivo (INI o YAML) o script dinámico que lista los hosts destino agrupados por rol (`[web]`, `[db]`) junto a sus variables de conexión.
-- **Playbook y Handler:** Archivo YAML con jugadas (*plays*) y tareas (*tasks*); un *handler* es una tarea especial (como reiniciar un demonio) que solo se ejecuta si otra tarea reportó `changed` y la notificó con `notify:`.
+- **Aislamiento por directorio:** Separar cada entorno en su propia carpeta raíz con estado independiente llamando a los mismos módulos versionados.
 
 </details>
 
@@ -154,103 +128,79 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura de Tienda Aurora en código** · Carpeta `~/labs/iac/m5` · Archivo/entorno terminal en `~/labs/iac/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/iac/m5` · Ejecución: `mkdir -p ~/iac-lab-m5/ansible-demo && cd ~/iac-lab-m5/ansible-demo`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `envs/prod/prod.tfvars` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `variables.tf` · Comando para probarlo: `test -f envs/prod/prod.tfvars && echo "Variables de entorno prod listas"`.
 
-Ejecuta un playbook Ansible 100 % local (usando `ansible_connection=local`) para observar el paso de `changed` en la primera ejecución a `ok` idempotente en la segunda:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-mkdir -p ~/iac-lab-m5/ansible-demo && cd ~/iac-lab-m5/ansible-demo
-cat <<'EOF' > inventory.ini
-[locales]
-localhost ansible_connection=local
-EOF
-
-cat <<'EOF' > setup.yml
----
-- name: Configurar directorio de aplicacion de forma idempotente
-  hosts: locales
-  vars:
-    entorno: staging
-  tasks:
-    - name: Asegurar carpeta destino
-      ansible.builtin.file:
-        path: ./app-conf
-        state: directory
-        mode: "0755"
-
-    - name: Escribir configuracion controlada
-      ansible.builtin.copy:
-        dest: ./app-conf/service.env
-        mode: "0644"
-        content: |
-          ENV={{ entorno }}
-          LOG_FORMAT=json
-      notify: registrar_cambio
-
-  handlers:
-    - name: registrar_cambio
-      ansible.builtin.debug:
-        msg: "Handler disparado: la configuracion cambio y se recargaria el servicio."
-EOF
-
-ansible-playbook -i inventory.ini setup.yml --check --diff
-ansible-playbook -i inventory.ini setup.yml
-ansible-playbook -i inventory.ini setup.yml
+mkdir -p envs/dev envs/prod
 ```
 
-> **Salida esperada:** La primera ejecución real marca `changed=2` y dispara el handler; la **segunda ejecución inmediata** muestra `ok=3 changed=0` y **no** dispara el handler, demostrando idempotencia real.
+**Paso 2 — Escribe `envs/prod/prod.tfvars`** dentro de `~/labs/iac/aurora-infra`:
 
-> **Trampa común:** Abusar de `ansible.builtin.shell` para editar archivos o crear carpetas: cada corrida aparece como `changed` aunque nada haya variado, dispara handlers innecesarios y rompe la fiabilidad del reporte.
+```hcl
+entorno  = "prod"
+proyecto = "aurora"
+```
+
+Ejecuta en tu terminal dentro de `~/labs/iac/aurora-infra`:
+
+```bash
+test -f envs/prod/prod.tfvars && echo "Variables de entorno prod listas"
+```
+
+Mantener un `dev.tfvars` y `prod.tfvars` explícitos hace obvio qué parámetros cambian entre ambientes.
+
+> **Salida esperada:**
+> ```text
+> Variables de entorno prod listas
+> ```
+
+> **Trampa común:** Cambiar de `workspace` en la misma carpeta y correr `destroy` pensando que estabas en `dev`.
 
 > **Si algo falla:**
-> - **`ansible-playbook: command not found`:** Instala Ansible en un entorno virtual limpio (`python3 -m pip install --user ansible-core`) o con `brew install ansible`.
+> - **Buena práctica adicional:** En `envs/dev/` creas también `dev.tfvars` con `entorno = "dev"`.
 
 > **Dudas frecuentes:**
-> - *¿Qué hace `--limit web-01` al correr un playbook?* Restringe la ejecución únicamente al host o grupo indicado sin modificar el inventario principal.
+> - *¿Qué hace Terragrunt?* Es un wrapper popular que reduce repetición de configuración de backends entre muchas carpetas de entornos.
 
 #### Ejercicio verificable 2
-Si ejecutas dos veces seguidas un playbook bien escrito usando módulos nativos (`file`, `copy`, `template`) sin cambiar variables, ¿qué contador debería aparecer en `0` en la segunda corrida?
+¿Por qué muchos equipos prefieren carpetas separadas (`envs/dev`, `envs/prod`) con estados independientes frente a usar `terraform workspace` para producción?
 
-**Respuesta esperada:** changed
+**Respuesta esperada:** Porque hacen explícito el entorno activo evitando errores humanos y permiten aislar cuentas cloud, backends y versiones de módulos
+
 </details>
 
-### Tema 3: Roles reutilizables, Ansible Vault y puente Terraform + Ansible · Intermedio · 30 min
+### Tema 3: Revisión de planes en Pull Requests (CI/CD para IaC) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- organizar playbooks largos en **Roles** estándar (`tasks/`, `handlers/`, `templates/`, `defaults/`);
-- cifrar credenciales o variables sensibles en Git mediante **`ansible-vault`**;
-- conectar las salidas (`outputs`) de Terraform con el inventario de Ansible sin inventar IPs a mano.
+Al terminar este tema sabrás:
+- ejecutar `fmt -check`, `validate` y `plan` en cada pr: Detecta cambios destructivos antes del merge
+- usar oidc (github -> aws/gcp) en vez de access keys estáticas: Cero llaves permanentes que rotar
+- bloquear merges si hay `-/+ replace` no justificado en bases de datos: Revisión obligatoria
 
-> **Antes de seguir:** Un archivo `setup.yml` de 600 líneas es tan difícil de leer como un `main.tf` gigante; además, guardar contraseñas en claro dentro de `vars/` compromete todo tu repositorio Git.
+> **Antes de empezar:** En IaC profesional, nadie corre `terraform apply` a producción desde su portátil: el PR ejecuta `terraform plan` y pega el resumen en el comentario del PR; solo al aprobar y hacer merge a `main`, CI ejecuta `apply`.
 
-> **Problema real:** Necesitas pasar contraseñas de base de datos en un repositorio compartido de Ansible, y cada vez que Terraform recrea servidores con nuevas IPs tienes que editar a mano `inventory.ini` antes de correr el playbook.
+> **Problema real:** Un desarrollador aplica cambios locales desde una rama no mergeada y el repo de Git deja de reflejar producción.
 
-> **Modelo mental:**
-> - Un **Rol de Ansible** es el equivalente exacto a un módulo de Terraform: empaqueta tareas (`tasks/main.yml`), plantillas Jinja2 (`templates/`), valores por defecto (`defaults/main.yml`) y handlers en una carpeta reutilizable.
-> - **Ansible Vault** guarda esos archivos de secretos cifrados con AES-256 directamente en Git (seguro para compartir), descifrándolos solo en memoria durante la ejecución.
-> - El **puente Terraform -> Ansible** consiste en que Terraform exporte la topología creada (IPs o nombres de buckets/endpoints vía `local_file` o `terraform output -json`) y Ansible la consuma como inventario sin duplicar fuentes de verdad.
+> **Modelo mental:** PR = `fmt` + `validate` + `plan` (visible para revisores); Merge a `main` = `apply` auditado con credenciales OIDC de vida corta.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  TF["Terraform apply"] -->|"Genera inventory.json / outputs"| Inv["Inventario generado"]
-  Vault["secrets.vault.yml (cifrado AES-256)"] -->|"--vault-password-file"| Play["Playbook + Roles"]
-  Inv --> Play
-  Play -->|"Configura software y servicios"| Nodes["Servidores / Contenedores"]
+  PR["Pull Request"] --> Plan["CI comenta terraform plan"] --> Approve["Revisión humana"] --> Merge["Merge main -> CI ejecuta apply"]
 ```
 
-1. **Roles limpios (`ansible-galaxy role init`):** Separa la lógica de Nginx, Postgres o hardening en roles reutilizables invocados desde un playbook ligero (`roles: [hardening, app]`).
-2. **Secretos cifrados (`ansible-vault`):** Cifra archivos completos (`vars/prod.vault.yml`) o cadenas puntuales (`encrypt_string`) para poder revisar diffs del resto del YAML sin exponer claves.
-3. **Frontera clara de responsabilidades:** **Terraform** crea y destruye la infraestructura; **Packer** prepara imágenes base; **Ansible** configura software interno si no basta con contenedores inmutables.
+1. **Ejecutar `fmt -check`, `validate` y `plan` en cada PR:** Detecta cambios destructivos antes del merge.
+2. **Usar OIDC (GitHub -> AWS/GCP) en vez de Access Keys estáticas:** Cero llaves permanentes que rotar.
+3. **Bloquear merges si hay `-/+ replace` no justificado en bases de datos:** Revisión obligatoria.
 
 #### Glosario del tema
-- **Ansible Role:** Estructura estándar de directorios (`tasks`, `handlers`, `templates`, `defaults`, `vars`) diseñada para compartir y reutilizar automatización entre playbooks.
-- **Ansible Vault:** Utilidad integrada que cifra con AES-256 archivos YAML o variables sensibles para versionarlos con seguridad en Git.
+- **OIDC en CI:** Autenticación federada con tokens efímeros de minutos entre GitHub Actions y tu proveedor cloud sin guardar claves estáticas.
 
 </details>
 
@@ -259,66 +209,56 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura de Tienda Aurora en código** · Carpeta `~/labs/iac/m5` · Archivo/entorno `setup.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/iac/m5` · Ejecución: `cd ~/iac-lab-m5/ansible-demo`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `.github/workflows/iac-ci.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f .github/workflows/iac-ci.yml && echo "Workflow IaC CI listo"`.
 
-Crea un archivo cifrado con `ansible-vault` usando una contraseña temporal de laboratorio y lee cómo Terraform puede generar dinámicamente el inventario para Ansible:
-
-```bash
-cd ~/iac-lab-m5/ansible-demo
-echo "clave-laboratorio-segura" > .vault_pass
-chmod 600 .vault_pass
-
-cat <<'EOF' > secretos.yml
-api_token_interno: "tok_demo_987654"
-EOF
-ansible-vault encrypt secretos.yml --vault-password-file .vault_pass
-head -n 3 secretos.yml
-```
-
-Ahora verifica que Ansible descifra y utiliza ese secreto en vuelo, y genera un ejemplo de plantilla `inventory.tpl` que Terraform rellenaría tras `apply`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-cat <<'EOF' > playbook-vault.yml
----
-- name: Consumir secreto cifrado
-  hosts: locales
-  vars_files:
-    - secretos.yml
-  tasks:
-    - name: Confirmar longitud del secreto sin imprimirlo
-      ansible.builtin.assert:
-        that:
-          - api_token_interno | length > 10
-        success_msg: "Secreto descifrado correctamente en memoria."
-EOF
-
-ansible-playbook -i inventory.ini playbook-vault.yml --vault-password-file .vault_pass
-rm -f .vault_pass
+mkdir -p .github/workflows
 ```
 
-> **Salida esperada:** `head -n 3 secretos.yml` muestra la cabecera `$ANSIBLE_VAULT;1.1;AES256` (seguro para subir a Git), y `ansible-playbook` valida el secreto descifrado en memoria sin exponer su valor en consola.
+**Paso 2 — Escribe `.github/workflows/iac-ci.yml`** dentro de `~/labs/iac/aurora-infra`:
 
-> **Trampa común:** Subir el archivo `.vault_pass` con la contraseña maestra al mismo repositorio Git que contiene `secretos.yml`: si guardas la llave pegada al candado, el cifrado no sirve de nada. Ignora siempre `.vault_pass` en `.gitignore`.
+```yaml
+name: Aurora IaC CI
+on: [pull_request]
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+      - run: tofu fmt -check -recursive
+      - run: tofu init -backend=false
+      - run: tofu validate
+```
+
+Ejecuta en tu terminal dentro de `~/labs/iac/aurora-infra`:
+
+```bash
+test -f .github/workflows/iac-ci.yml && echo "Workflow IaC CI listo"
+```
+
+`init -backend=false` + `validate` valida toda la sintaxis y tipos de tus archivos `.tf` en segundos sin credenciales cloud.
+
+> **Salida esperada:**
+> ```text
+> Workflow IaC CI listo
+> ```
+
+> **Trampa común:** Aplicar cambios a producción desde portátiles personales saltándose los PRs.
 
 > **Si algo falla:**
-> - **Error `Attempting to decrypt but no vault secrets found`:** Olvidaste pasar `--ask-vault-pass` o `--vault-password-file` al lanzar `ansible-playbook`.
+> - **Herramientas dedicadas de GitOps para IaC:** Atlantis, Spacelift o Terraform Cloud automatizan comentarios de `plan` y locks por PR.
 
 > **Dudas frecuentes:**
-> - *¿Cómo evito que Ansible imprima una contraseña accidentalmente cuando corre con `-v`?* Añade `no_log: true` a cualquier tarea que manipule tokens, contraseñas o claves privadas.
+> - *¿Debo correr `apply` automático en `dev` y con aprobación manual en `prod`?* Exactamente: es el equilibrio ideal entre velocidad y seguridad.
 
 #### Ejercicio verificable 3
-En un archivo cifrado con `ansible-vault`, ¿qué atributo booleano debes añadir en una tarea de Ansible para impedir que los logs de ejecución revelen valores sensibles incluso en modo verbose?
+¿Por qué es mejor ejecutar `terraform apply` a producción desde un pipeline CI tras aprobar un PR en lugar de hacerlo desde el portátil de un desarrollador?
 
-**Respuesta esperada:** no_log: true
+**Respuesta esperada:** Garantiza que todo cambio fue revisado en Git, evita conflictos de estado y usa credenciales auditadas de vida corta
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el módulo verificando la separación de herramientas:
-1. Valida tu plantilla `imagen.pkr.hcl` con `packer validate` comprobando que incluye el `provisioner` limpio.
-2. Verifica que tu playbook de Ansible reporta `changed=0` en la segunda ejecución sucesiva.
-3. Confirma con `head -n 1 secretos.yml` que tu archivo de secretos comienza por `$ANSIBLE_VAULT;` y que `.vault_pass` nunca queda en el directorio versionado.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Plantilla Packer HCL y playbook Ansible con roles e inventario conectado a salidas de Terraform* en `~/labs/iac/m5`. En el [Módulo 6: OpenTofu y seguridad](/curso/iac/6) tomarás exactamente esta base para construir **OpenTofu, cifrado de estado, variables ephemeral y secretos**.
+> **Hacia dónde vamos:** Ya tienes listo *Plantilla de backend remoto cifrado con locking y separación de entornos dev/prod* dentro de `~/labs/iac/aurora-infra`. En el [Módulo 6: Redes VPC en IaC](/curso/iac/6) continuaremos sobre estos mismos archivos para avanzar a **Redes en la nube como código: VPC, subredes públicas/privadas y Security Groups**.

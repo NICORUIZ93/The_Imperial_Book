@@ -1,49 +1,41 @@
-# Módulo 6: Técnicas de integración, valor esperado e integrales impropias
+# Módulo 6: Cálculo Multivariable: derivadas parciales, Gradiente y Descenso de Gradiente en IA
 
-> **Tu punto de partida real:** Ya integras funciones elementales y métodos numéricos. Ahora amplías tu caja de herramientas para funciones compuestas y productos mediante **sustitución** e **integración por partes**, dominas **integrales impropias** sobre dominios infinitos y conectas directamente el cálculo integral con la **densidad de probabilidad y el valor esperado en Machine Learning**.
-
-> **De dónde venimos:** En el [Módulo 5: Integrales y Riemann](/curso/calculo/5) cerraste *Comparador de sumas de Riemann, regla del trapecio en NumPy e integral simbólica SymPy*. Ahora abres `~/labs/calculo/m6` dentro del proyecto **Laboratorio interactivo de cálculo y optimización** para dar el siguiente paso lógico: **Técnicas de integración, valor esperado e integrales impropias**.
+> **De dónde venimos:** En el [Módulo 5: La Integral](/curso/calculo/5) dejaste listo en `~/labs/calculo/aurora-calc`: *Integrador numérico (Trapecio y Simpson) comparado con primitiva exacta en src/15_integral.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/calculo/aurora-calc`** de **Cálculo Aplicado (aurora-calc)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Cálculo Multivariable: derivadas parciales, Gradiente y Descenso de Gradiente en IA**.
 
 ## Aprende construyendo
 
-### Tema 1: Cambio de variable (sustitución) e integración por partes paso a paso · Avanzado · 40 min
+### Tema 1: Funciones de varias variables y Derivadas Parciales ($\partial f / \partial x$) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reconocer cuándo una integral es la inversa de la regla de la cadena y resolverla mediante **cambio de variable (\(u\)-sustitución)**;
-- actualizar correctamente los **límites de integración** al sustituir en integrales definidas;
-- resolver integrales de productos como \(\int x e^{-x}\,dx\) o \(\int \ln(x)\,dx\) aplicando **integración por partes**.
+Al terminar este tema sabrás:
+- practicar derivadas parciales congelando el resto de variables: Las mismas reglas de 1 variable funcionan sin cambios
+- interpretar geométricamente $\partial f / \partial x$ como la pendiente al caminar hacia el este en una montaña 3d, y $\partial f / \partial y$ hacia el norte: Imagen mental inolvidable
+- unir todas las derivadas parciales en el vector **gradiente** $\nabla f = (\partial f/\partial x, \partial f/\partial y)$: La brújula del Cálculo Multivariable
 
-> **Antes de seguir:** Así como la derivada tiene dos reglas estrella para funciones compuestas y productos (regla de la cadena y regla del producto), la integración tiene sus dos espejos exactos: **sustitución** e **integración por partes**.
+> **Antes de empezar:** En la vida real casi nada depende de una sola variable: el precio de una casa depende de `metros`, `habitaciones` y `ubicación`; una red neuronal depende de millones de pesos $w_1, w_2, \dots, w_n$.
 
-> **Problema real:** Necesitas calcular la esperanza matemática de un tiempo de fallo \(\int_0^\infty t \lambda e^{-\lambda t}\,dt\) o integrar una función logística \(\int \frac{2x}{1 + x^2}\,dx\). Ninguna sale por potencia directa; sin sustitución ni partes te quedas atascado.
+> **Problema real:** Asustarse con el símbolo $\partial$ pensando que es una derivada totalmente nueva y complicada.
 
-> **Modelo mental:**
-> - **Sustitución (\(u = g(x)\)):** Es rebobinar la regla de la cadena. Si ves dentro de la integral una expresión \(g(x)\) acompañada por su derivada \(g'(x)\,dx\), cambias el idioma de la integral sustituyendo `g(x) -> u` y `g'(x) dx -> du`, convirtiéndola en una integral elemental inmediata.
-> - **Integración por partes:** Es despejar la regla del producto \((u \cdot v)' = u'v + uv'\): cuando un factor se simplifica al derivarse (`u = x -> du = dx`) y el otro es fácil de integrar (`dv = e^{-x} dx`), intercambias una integral difícil por otra sencilla:
-
-\[
-\int u\,dv = u v - \int v\,du
-\]
+> **Modelo mental:** Una **derivada parcial** $\frac{\partial f}{\partial x}$ es facilísima: **derivas respecto a `x` tratando a todas las demás variables (`y`, `z`) como si fueran números constantes congelados**.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Int["Integral difícil"] -->|"¿Aparece g(x) y casi su derivada g'(x)?"| Sub["Sustitución u = g(x), du = g'(x) dx (y actualizar límites!)"]
-  Int -->|"¿Producto de tipos distintos (x * e^x, x * ln x)?"| Parts["Por partes: elegir u (fácil de derivar) y dv (fácil de integrar)"]
+  F["f(x, y) = x² + 3xy + y²"] --> Px["∂f/∂x = 2x + 3y (y congelada)"]
+  F --> Py["∂f/∂y = 3x + 2y (x congelada)"]
 ```
 
-1. **Actualizar límites en sustitución definida:** Si \(x\) va de `0` a `2` y eliges \(u = x^2 + 1\), entonces \(u\) va desde \(0^2 + 1 = 1\) hasta \(2^2 + 1 = 5\); así jamás tienes que deshacer la sustitución al final.
-2. **Elegir `u` en partes (regla LIATE):** Prioriza para `u` en orden: **L**ogarítmicas, **I**nversas trigonométricas, **A**lgebraicas (`x`, `x^2`), **T**rigonométricas, **E**xponenciales. Por eso en \(\int \ln(x)\,dx\) eliges \(u = \ln(x)\) y \(dv = 1\,dx\)!
-3. **Verificación instantánea:** Deriva siempre tu respuesta obtenida para comprobar al 100 % si regresas al integrando original.
+1. **Practicar derivadas parciales congelando el resto de variables:** Las mismas reglas de 1 variable funcionan sin cambios.
+2. **Interpretar geométricamente $\partial f / \partial x$ como la pendiente al caminar hacia el Este en una montaña 3D, y $\partial f / \partial y$ hacia el Norte:** Imagen mental inolvidable.
+3. **Unir todas las derivadas parciales en el vector **Gradiente** $\nabla f = (\partial f/\partial x, \partial f/\partial y)$:** La brújula del Cálculo Multivariable.
 
 #### Glosario del tema
-- **Integración por sustitución:** Método inverso a la regla de la cadena que introduce una nueva variable \(u = g(x)\) para simplificar el integrando y los diferenciales.
-- **Integración por partes:** Técnica derivada de la regla del producto que transforma \(\int u\,dv\) en \(uv - \int v\,du\).
+- **Derivada parcial $\frac{\partial f}{\partial x}$:** Tasa de cambio de una función multivariable respecto a una sola variable mientras todas las demás se mantienen constantes.
+- **Gradiente $\nabla f$:** Vector formado por todas las derivadas parciales de $f$; siempre apunta en la dirección de **máximo ascenso** de la superficie.
 
 </details>
 
@@ -52,85 +44,75 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m6` · Archivo/entorno terminal en `~/labs/calculo/m6` · Estado previo: arrancas limpio en `~/labs/calculo/m6` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/parciales-gradiente.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/16_simpson.mjs` · Comando para probarlo: `test -f docs/parciales-gradiente.md && echo "Guia gradiente lista"`.
 
-Comprueba en SymPy una sustitución definida cambiando límites y una integración por partes \(\int x e^{-x}\,dx\), validando la antiderivada derivando de vuelta:
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `docs/parciales-gradiente.md`:
 
-```bash
-python3 - << 'EOF'
-import sympy as sp
-
-x, u = sp.symbols('x u')
-
-# 1. Sustitución definida: int_0^2 2*x / (x^2 + 1) dx -> u = x^2 + 1 (límites 1 a 5)
-orig = sp.integrate(2*x / (x**2 + 1), (x, 0, 2))
-sust = sp.integrate(1 / u, (u, 1, 5))
-print("Original:", orig, "| Sustitución límites [1,5]:", sust, "| Iguales:", orig == sust)
-
-# 2. Integración por partes: int x * exp(-x) dx
-# u = x (du = dx), dv = exp(-x) dx (v = -exp(-x)) -> uv - int v du = -x*e^-x - e^-x
-por_partes_manual = -x * sp.exp(-x) - sp.exp(-x)
-sympy_res = sp.integrate(x * sp.exp(-x), x)
-print("Por partes manual:", por_partes_manual)
-print("¿Derivada recupera x*exp(-x)?:", sp.simplify(sp.diff(por_partes_manual, x) - x*sp.exp(-x)) == 0)
-assert sp.simplify(por_partes_manual - sympy_res) == 0
-EOF
+```markdown
+# Derivadas parciales y Gradiente
+- Para $f(x, y) = x^2 + y^2$: $\nabla f(x, y) = (2x, 2y)$.
+- **Propiedad clave:** $+\nabla f$ apunta cuesta arriba (máximo aumento); **$-\nabla f$ apunta cuesta abajo (máximo descenso)**.
 ```
 
-> **Salida esperada:** Confirma `Original: log(5) | Sustitución límites [1,5]: log(5) | Iguales: True`, imprime `-x*exp(-x) - exp(-x)` y valida que su derivada recupera exactamente `x*exp(-x)`.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** En una integral definida por sustitución, cambiar la variable a \(u\) pero olvidar cambiar también los límites de \(x\) a \(u\), evaluando `F(u)` en los viejos números de \(x\).
+```bash
+test -f docs/parciales-gradiente.md && echo "Guia gradiente lista"
+```
+
+Ya conoces la brújula exacta que guía a todos los algoritmos modernos de Inteligencia Artificial.
+
+> **Salida esperada:**
+> ```text
+> Guia gradiente lista
+> ```
+
+> **Trampa común:** Confundir el Gradiente (un **vector** con dirección) con una derivada simple (un número escalar).
 
 > **Si algo falla:**
-> - **En sustitución te falta una constante multiplicativa (ej. aparece `x dx` en vez de `2x dx`):** Despeja `x dx = du / 2` y saca la constante `1/2` fuera de la integral; lo que **nunca** puedes sacar fuera de la integral es una variable `x`.
+> - **Dato extra:** Si quieres saber la pendiente en cualquier dirección unitaria $\vec{u}$, calculas la **derivada direccional** como el producto punto $\nabla f \cdot \vec{u}$.
 
 > **Dudas frecuentes:**
-> - *¿A veces hay que aplicar integración por partes dos veces seguidas?* Sí, por ejemplo en \(\int x^2 e^x\,dx\) bajas el grado de `x^2 -> 2x -> 2` en dos pasos consecutivos manteniendo la misma elección de `u` polinómica.
+> - *¿Qué son el Jacobiano y el Hessiano?* El **Jacobiano** es la matriz de primeras derivadas parciales para funciones vectoriales; el **Hessiano** es la matriz de segundas derivadas parciales (curvatura multivariable).
 
 #### Ejercicio verificable 1
-Al integrar por sustitución \(\int_0^3 x \sqrt{x^2 + 16}\,dx\) eligiendo \(u = x^2 + 16\), ¿cuáles son los nuevos límites inferior y superior de la variable \(u\)?
+Geométricamente, ¿en qué dirección exacta apunta el vector negativo del gradiente ($-\nabla f$) en una superficie de error?
 
-**Respuesta esperada:** 16 y 25|de 16 a 25
+**Respuesta esperada:** En la dirección de descenso más empinado (máxima disminución local de la función)
+
 </details>
 
-### Tema 2: Integrales impropias y convergencia hacia el infinito en colas y probabilidades · Avanzado · 35 min
+### Tema 2: Descenso de Gradiente (Gradient Descent): bajar la montaña del error paso a paso · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- expresar una **integral impropia** con límite infinito (\(\int_a^\infty\)) o asíntota vertical usando límites formales;
-- distinguir cuándo un área de longitud infinita **converge** a un número finito y cuándo **diverge** a infinito;
-- aplicar el criterio de referencia \(\int_1^\infty \frac{1}{x^p}\,dx\) (\(p > 1\) converge, \(p \le 1\) diverge).
+Al terminar este tema sabrás:
+- definir una función de pérdida mse (error cuadrático medio) sobre datos reales `(x, y)`: Mide qué tan mal predice tu recta `y = wx + b`
+- programar descenso de gradiente desde cero en `src/17_gradient_descent.mjs` (0 librerías!): Verás cómo aprende `w ≈ 2` y `b ≈ 1` por sí solo desde `0`
+- ejecutar `node src/17_gradient_descent.mjs`: Tu primer modelo de Machine Learning puramente con Cálculo
 
-> **Antes de seguir:** Que una región se extienda infinitamente hacia la derecha **no** significa necesariamente que su área sea infinita: si la curva cae suficientemente rápido hacia cero, la suma infinita se estabiliza en un número finito exacto.
+> **Antes de empezar:** Imagina que estás en una montaña con niebla espesa buscando el punto más bajo del valle: miras bajo tus pies hacia dónde baja más empinado ($-\nabla f$) y das un paso de tamaño $\eta$ (**learning rate**).
 
-> **Problema real:** En teoría de colas, fiabilidad de servidores y probabilidad continua, los tiempos de espera \(t \in [0, \infty)\) no tienen tope fijo. Necesitas saber si la probabilidad acumulada hasta infinito suma exactamente `1` o si la cola pesada (*heavy-tailed*) hace que la media diverja a infinito!
+> **Problema real:** Elegir un *learning rate* $\eta$ demasiado grande hace que saltes de un lado a otro del valle y explotes a infinito; uno demasiado diminuto tarda horas en avanzar.
 
-> **Modelo mental:** Imagina que te pagan `1` dólar hoy, `1/2` mañana, `1/4` pasado, `1/8` después... Aunque el proceso dure infinitos días, el total jamás pasa de `2` dólares (**converge**). En cálculo continuo, evaluamos hasta un tope finito \(b\) y luego tomamos el límite cuando \(b \to \infty\):
-
-\[
-\int_a^\infty f(x)\,dx = \lim_{b \to \infty} \int_a^b f(x)\,dx
-\]
+> **Modelo mental:** La fórmula más famosa de la IA moderna es una sola línea: **`w = w - learningRate * gradiente`**. Repites ese paso y el algoritmo converge automáticamente al mínimo error sin despejar ecuaciones gigantes.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Imp["Integral impropia int_a^oo f(x) dx"] --> Lim["Reescribir como lim_{b->oo} int_a^b f(x) dx"]
-  Lim --> Res{"¿El límite es finito?"}
-  Res -->|"Sí (ej. 1/x^2, e^-x)"| Conv["Converge (área total finita)"]
-  Res -->|"No (+oo, ej. 1/x)"| Div["Diverge (cola demasiado pesada)"]
+  W["Parámetros actuales (w, b)"] --> Grad["Calcular ∇Loss(w, b)"] --> Step["Actualizar: w <- w - η · ∂Loss/∂w"] --> W
 ```
 
-1. **Nunca evalúes «en \(\infty\)» como si fuera un número:** Reemplaza siempre \(\infty\) por una letra \(b\), integra en \([a, b]\) y toma \(\lim_{b \to \infty}\).
-2. **La frontera crítica \(p = 1\):** \(\int_1^\infty \frac{1}{x^2}\,dx = 1\) (converge), mientras \(\int_1^\infty \frac{1}{x}\,dx = \lim_{b\to\infty}\ln(b) = \infty\) (**diverge**): \(1/x\) cae demasiado lento para encerrar área finita.
-3. **Integrales impropias en asíntotas:** Si \(f(x)\) explota en un borde (ej. \(\int_0^1 \frac{1}{\sqrt{x}}\,dx\)), también es impropia: reemplaza `0` por `t -> 0+` y evalúa el límite.
+1. **Definir una función de pérdida MSE (Error Cuadrático Medio) sobre datos reales `(x, y)`:** Mide qué tan mal predice tu recta `y = wx + b`.
+2. **Programar Descenso de Gradiente desde cero en `src/17_gradient_descent.mjs` (0 librerías!):** Verás cómo aprende `w ≈ 2` y `b ≈ 1` por sí solo desde `0`.
+3. **Ejecutar `node src/17_gradient_descent.mjs`:** Tu primer modelo de Machine Learning puramente con Cálculo.
 
 #### Glosario del tema
-- **Integral impropia:** Integral definida donde al menos uno de los límites es infinito (\(\pm\infty\)) o el integrando tiene una discontinuidad infinita en el intervalo.
-- **Convergencia de integral:** Propiedad de una integral impropia cuyo límite asociado existe como número real finito.
+- **Descenso de Gradiente:** Algoritmo iterativo de optimización que actualiza parámetros en dirección opuesta al gradiente para minimizar una función de costo.
+- **Learning Rate ($\eta$):** Hiperparámetro que controla el tamaño de cada paso durante el descenso de gradiente.
 
 </details>
 
@@ -139,78 +121,86 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m6` · Archivo/entorno terminal en `~/labs/calculo/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/calculo/m6` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/17_gradient_descent.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `docs/parciales-gradiente.md` · Comando para probarlo: `node src/17_gradient_descent.mjs`.
 
-Comprueba en SymPy la diferencia radical entre \(\int_1^\infty \frac{1}{x^2}\,dx\) (converge a `1`), \(\int_1^\infty \frac{1}{x}\,dx\) (diverge a `oo`) y la normalización exponencial \(\int_0^\infty 2 e^{-2t}\,dt\):
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/17_gradient_descent.mjs`:
 
-```bash
-python3 - << 'EOF'
-import sympy as sp
-
-x, t, b = sp.symbols('x t b', positive=True)
-
-# 1. Paso formal mediante límite b -> oo
-area_b = sp.integrate(1 / x**2, (x, 1, b))
-print("Área hasta b de 1/x^2:", area_b, "| Límite b->oo:", sp.limit(area_b, b, sp.oo))
-
-print("Directo int_1^oo 1/x^2:", sp.integrate(1 / x**2, (x, 1, sp.oo)))
-print("Directo int_1^oo 1/x:  ", sp.integrate(1 / x, (x, 1, sp.oo)))
-print("Densidad exp int_0^oo 2*e^(-2t):", sp.integrate(2 * sp.exp(-2*t), (t, 0, sp.oo)))
-EOF
+```js
+// Datos reales que siguen y = 2x + 1
+const datos = [{ x: 1, y: 3 }, { x: 2, y: 5 }, { x: 3, y: 7 }, { x: 4, y: 9 }];
+let w = 0, b = 0;
+const lr = 0.05;
+for (let epoca = 0; epoca < 400; epoca++) {
+  let dw = 0, db = 0;
+  for (const { x, y } of datos) {
+    const err = (w * x + b) - y;
+    dw += (2 / datos.length) * err * x;
+    db += (2 / datos.length) * err;
+  }
+  w -= lr * dw;
+  b -= lr * db;
+}
+console.log(`Aprendido -> w=${w.toFixed(3)} (real 2.000), b=${b.toFixed(3)} (real 1.000)`);
 ```
 
-> **Salida esperada:** Muestra `1 - 1/b` convergiendo a `1` para \(1/x^2\), `oo` (diverge) para \(1/x\) y `1` exacto para la densidad exponencial \(2e^{-2t}\).
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Aplicar el Teorema Fundamental ciegamente en \(\int_{-1}^{1} \frac{1}{x^2}\,dx\) evaluando `-1/x` en `1` y `-1` dando `-2` (¡área negativa para una función siempre positiva!). En `x = 0` hay una asíntota infinita dentro del intervalo: al partir en `0`, la integral diverge a \(+\infty\).
+```bash
+node src/17_gradient_descent.mjs
+```
+
+Partiendo de cero absoluto (`w=0, b=0`), el cálculo multivariable descubrió por sí solo la regla `y = 2x + 1`!
+
+> **Salida esperada:**
+> ```text
+> Aprendido -> w=2.000 (real 2.000), b=1.000 (real 1.000)
+> ```
+
+> **Trampa común:** Poner `lr = 1.0` en este script: los pesos oscilan y se disparan a `NaN` (divergencia).
 
 > **Si algo falla:**
-> - **SymPy no simplifica un límite hacia infinito con parámetros desconocidos (`sp.exp(-lam * b)`):** Declara los parámetros positivos explícitamente (`lam = sp.Symbol('lam', positive=True)`) para que SymPy sepa que \(e^{-\lambda b} \to 0\).
+> - **En LLMs y Deep Learning:** Se usa **Stochastic Gradient Descent (SGD)** por mini-lotes + optimizadores adaptativos como **Adam / AdamW** que ajustan el paso usando momento y curvatura estimada.
 
 > **Dudas frecuentes:**
-> - *¿En una distribución de Pareto (ley de potencias con cola pesada) \(f(x) \propto x^{-2}\), el promedio puede ser infinito aunque el área total valga `1`?* ¡Sí! El área usa \(x^{-2}\) (converge), pero la esperanza multiplica por \(x\): \(\int x \cdot x^{-2}\,dx = \int x^{-1}\,dx\) (diverge!). Por eso los eventos extremos dominan sistemas de cola pesada.
+> - *¿Por qué normalizamos las entradas `x` antes de entrenar?* Porque si una variable va de `0..1` y otra de `0..100000`, el valle queda muy alargado y el gradiente zigzaguea lentamente.
 
 #### Ejercicio verificable 2
-¿Para qué valores de \(p\) converge a un número finito la integral impropia \(\int_1^\infty \frac{1}{x^p}\,dx\)?
+¿Qué sucede durante el Descenso de Gradiente si el *learning rate* ($\eta$) es demasiado grande?
 
-**Respuesta esperada:** p > 1
+**Respuesta esperada:** Los pasos saltan más allá del mínimo de un lado al otro del valle provocando oscilaciones violentas o divergencia hacia infinito
+
 </details>
 
-### Tema 3: Valor promedio, área entre curvas y conexión con densidad de probabilidad en ML · Avanzado · 35 min
+### Tema 3: Integrales múltiples y multiplicadores de Lagrange (optimización con restricciones) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- calcular el **valor promedio continuo** de una función en \([a, b]\) y el **área entre dos curvas**;
-- definir las dos propiedades obligatorias de toda **función de densidad de probabilidad (PDF)** continua;
-- calcular **probabilidades por intervalo**, **esperanza matemática \(\mathbb{E}[X]\)** y **varianza** integrando densidades usadas en Machine Learning.
+Al terminar este tema sabrás:
+- entender una integral doble como el volumen bajo una superficie 3d (o probabilidad conjunta 2d): Generalización directa de 1D
+- interpretar el multiplicador $\lambda$ como el «precio sombra»: cuánto mejora tu objetivo si te dan `$1` más de presupuesto: Oro puro en economía e ingeniería de operaciones
+- documentar ambos conceptos en `docs/multivariable-avanzado.md`: Referencia limpia
 
-> **Antes de seguir:** En probabilidad continua (tiempos de respuesta, pesos de una red neuronal, errores gaussianos), la probabilidad de acertar un número exacto infinito-decimal como `t = 3.00000...` es **cero**; solo tienen sentido las probabilidades sobre intervalos \(\mathbb{P}(a \le X \le b)\), que son exactamente integrales!
+> **Antes de empezar:** Dos extensiones clave en ingeniería: calcular volúmenes/masas sobre áreas 2D (**integrales dobles**) y optimizar una función **respetando un presupuesto máximo** (**Lagrange**).
 
-> **Problema real:** Quieres saber qué porcentaje de peticiones de tu servidor tardará más de `500 ms` bajo un modelo exponencial de tiempos de respuesta, o cuál es el tiempo medio esperado de vida de un componente antes de fallar.
+> **Problema real:** Optimizar ganancia sin respetar la restricción de presupuesto o capacidad de producción.
 
-> **Modelo mental:** La **Función de Densidad (PDF)** \(f(x)\) no es una probabilidad directa (puede valer más de 1 en un tramo estrecho), sino la **densidad de masa** por unidad de ancho. Para obtener probabilidad real, integras sobre un rango:
-> 1. \(f(x) \ge 0\) en todas partes.
-> 2. La masa total sobre todo el universo suma `1`: \(\int_{-\infty}^{\infty} f(x)\,dx = 1\).
-> Y el **valor esperado \(\mathbb{E}[X]\)** es simplemente el centro de gravedad de esa masa: \(\int_{-\infty}^{\infty} x f(x)\,dx\).
+> **Modelo mental:** En una **integral doble** $\iint f(x, y)\,dx\,dy$ integras primero una variable (congelando la otra) y luego la segunda. En **Multiplicadores de Lagrange**, el óptimo restringido ocurre exactamente donde los contornos de tu objetivo y tu restricción son tangentes: $\nabla f = \lambda \nabla g$.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  PDF["Densidad f(x) >= 0 con integral total = 1"] --> Prob["Probabilidad P(a <= X <= b) = int_a^b f(x) dx"]
-  PDF --> Esp["Esperanza E[X] = int x * f(x) dx (Centro de masa)"]
-  Curvas["Área entre f(x) y g(x)"] --> Diff["int_a^b |f(x) - g(x)| dx"]
+  Lag["Optimizar f(x,y) sujeto a g(x,y)=c"] --> Eq["∇f = λ · ∇g (curvas de nivel tangentes)"]
 ```
 
-1. **Valor promedio continuo:** \(\bar{f} = \frac{1}{b - a} \int_a^b f(x)\,dx\) (la altura de un rectángulo de base \(b-a\) que encierra exactamente la misma área que la curva).
-2. **Área entre dos curvas:** Integra `(techo - piso)` en todo el tramo; si se cruzan dentro de \([a, b]\), parte el intervalo en el punto de intersección para integrar siempre en positivo (`|f(x) - g(x)|`).
-3. **Esperanza y Varianza continua:** \(\mu = \mathbb{E}[X] = \int x f(x)\,dx\), y \(\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2 = \int x^2 f(x)\,dx - \mu^2\).
+1. **Entender una integral doble como el volumen bajo una superficie 3D (o probabilidad conjunta 2D):** Generalización directa de 1D.
+2. **Interpretar el multiplicador $\lambda$ como el «precio sombra»: cuánto mejora tu objetivo si te dan `$1` más de presupuesto:** Oro puro en economía e ingeniería de operaciones.
+3. **Documentar ambos conceptos en `docs/multivariable-avanzado.md`:** Referencia limpia.
 
 #### Glosario del tema
-- **Función de densidad (PDF):** Función no negativa \(f(x)\) cuya integral sobre todo el dominio vale `1` y cuya integral sobre \([a, b]\) entrega la probabilidad \(\mathbb{P}(a \le X \le b)\).
-- **Esperanza matemática (\(\mathbb{E}[X]\)):** Valor medio teórico de una variable aleatoria continua obtenido integrando \(x f(x)\) sobre todo su soporte.
+- **Multiplicador de Lagrange $\lambda$:** Escalar que relaciona el gradiente de la función objetivo con el de la restricción ($\nabla f = \lambda \nabla g$) e indica la sensibilidad del óptimo ante relajar la restricción.
 
 </details>
 
@@ -219,54 +209,42 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m6` · Archivo/entorno terminal en `~/labs/calculo/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/calculo/m6` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/multivariable-avanzado.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/17_gradient_descent.mjs` · Comando para probarlo: `test -f docs/multivariable-avanzado.md && echo "Guia multivariable avanzada lista"`.
 
-Verifica en Python con SymPy + NumPy una distribución exponencial continua \(f(t) = \lambda e^{-\lambda t}\) para \(\lambda = 0.5\text{ s}^{-1}\): normalización, \(\mathbb{P}(T > 4\text{ s})\) y esperanza \(\mathbb{E}[T]\):
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `docs/multivariable-avanzado.md`:
 
-```bash
-python3 - << 'EOF'
-import sympy as sp
-
-t = sp.Symbol('t', nonnegative=True)
-lam = sp.Rational(1, 2)  # lambda = 0.5
-pdf = lam * sp.exp(-lam * t)
-
-area_total = sp.integrate(pdf, (t, 0, sp.oo))
-prob_mayor_4 = sp.integrate(pdf, (t, 4, sp.oo))
-esperanza = sp.integrate(t * pdf, (t, 0, sp.oo))
-segundo_momento = sp.integrate(t**2 * pdf, (t, 0, sp.oo))
-varianza = segundo_momento - esperanza**2
-
-print("Normalización (integral total):", area_total)
-print("P(T > 4s):                    ", prob_mayor_4, f"(~{float(prob_mayor_4)*100:.2f}%)")
-print("Esperanza E[T] = 1/lambda:    ", esperanza, "s")
-print("Varianza Var(T) = 1/lambda^2: ", varianza, "s^2")
-EOF
+```markdown
+# Integrales múltiples y Lagrange
+- **Integral doble:** suma de volúmenes infinitesimales $f(x,y)\,dx\,dy$ (ej. probabilidad conjunta en 2 variables).
+- **Lagrange:** para maximizar $f(x,y)$ sujeto a $g(x,y) = c$, resolver $\nabla f = \lambda \nabla g$ junto a $g(x,y) = c$.
 ```
 
-> **Salida esperada:** Imprime normalización `1`, probabilidad `exp(-2)` (`~13.53%` de superar 4s), esperanza `2` segundos (`1/0.5`) y varianza `4` (`1/0.5^2`).
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Olvidar el factor de normalización o evaluar una PDF directamente como probabilidad (por ejemplo decir «como \(f(0.1) = 1.8\), hay 180 % de probabilidad»). Una densidad sí puede superar `1` localmente siempre que su **integral** total valga `1`.
+```bash
+test -f docs/multivariable-avanzado.md && echo "Guia multivariable avanzada lista"
+```
+
+Ya tienes el mapa completo del Cálculo Multivariable usado en ciencia, finanzas e IA.
+
+> **Salida esperada:**
+> ```text
+> Guia multivariable avanzada lista
+> ```
+
+> **Trampa común:** Intentar optimizar un problema con restricciones igualando $\nabla f = 0$ e ignorando la restricción $g(x,y) = c$: el óptimo suele estar pegado a la frontera de la restricción.
 
 > **Si algo falla:**
-> - **Al calcular área entre dos curvas obtienes un área neta menor o negativa:** No identificaste el punto donde `f(x) == g(x)` dentro de \([a, b]\). Resuelve `sp.solve(f - g, x)` primero para saber en qué tramos va una encima de la otra.
+> - **Nota:** Para restricciones con desigualdades ($g(x) \le c$) el estándar avanzado son las condiciones **KKT (Karush-Kuhn-Tucker)**.
 
 > **Dudas frecuentes:**
-> - *¿Qué relación hay entre la PDF \(f(x)\) y la función de distribución acumulada CDF \(F(x)\)?* Exactamente el Teorema Fundamental del Cálculo: \(F(x) = \int_{-\infty}^x f(t)\,dt\), y recíprocamente \(f(x) = F'(x)\)!
+> - *¿Dónde se usan las integrales dobles en gráficos 3D?* En *Physically Based Rendering (PBR)* para integrar la luz incidente sobre toda una semiesfera (ecuación de renderizado).
 
 #### Ejercicio verificable 3
-Si \(f(x) = k \cdot x^2\) es una función de densidad de probabilidad definida únicamente en el intervalo \([0, 3]\) (y `0` fuera), ¿qué valor debe tener la constante de normalización \(k\) para que el área total valga `1`?
+En el método de Multiplicadores de Lagrange, ¿qué condición geométrica cumplen los gradientes $\nabla f$ y $\nabla g$ en el punto óptimo restringido?
 
-**Respuesta esperada:** 1/9
+**Respuesta esperada:** Son paralelos (∇f = λ∇g), lo que significa que la curva de nivel del objetivo es tangente a la curva de la restricción
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el Módulo 6 verificando en papel y Python:
-1. Resuelve \(\int x \cos(x)\,dx\) por partes eligiendo `u = x`, y comprueba derivando el resultado.
-2. Verifica si \(\int_2^\infty \frac{1}{\sqrt{x}}\,dx\) converge o diverge aplicando el límite \(b \to \infty\).
-3. Calcula el valor promedio continuo de \(f(x) = x^2\) en el intervalo \([0, 3]\) y compáralo con SymPy.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cuaderno de técnicas de integración, integrales impropias y esperanza continua verificada* en `~/labs/calculo/m6`. En el [Módulo 7: Gradientes, Descent y EDOs](/curso/calculo/7) tomarás exactamente esta base para construir **Gradientes, Jacobianos, optimización (gradient descent) y ecuaciones diferenciales básicas**.
+> **Hacia dónde vamos:** Ya tienes listo *Entrenador real de regresión lineal con Descenso de Gradiente en src/17_gradient_descent.mjs* dentro de `~/labs/calculo/aurora-calc`. En el [Módulo 7: Ecuaciones Diferenciales](/curso/calculo/7) continuaremos sobre estos mismos archivos para avanzar a **Ecuaciones Diferenciales (EDOs) y Simulación Dinámica (Euler y RK4)**.

@@ -9,10 +9,9 @@ Un controlador no solo debe estabilizar el lazo: también debe llevar la salida 
 - Elegir una ganancia para cumplir un error de seguimiento.
 - Reconocer cuándo el error pedido exige algo más que subir la ganancia.
 
-> **De dónde venimos:** En el [Módulo 13: Polos dominantes](/curso/control-1/13) cerraste *Comparación simulada entre un sistema completo y su aproximación*. Ahora abres `~/labs/control-1/m14` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Error en estado estacionario**.
+> **De dónde venimos:** En el [Módulo 13: Polos dominantes](/curso/control-1/13) cerraste *Práctica verificable de Polos dominantes*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Error en estado estacionario**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Fórmula general del error en estado estacionario · Aplicación · 45 min
 
@@ -256,8 +255,7 @@ Respuesta: \(K_p\) se duplica y el error baja de \(1/(1+K_p)\) a \(1/(1+2K_p)\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m14` · Archivo/entorno `error_escalon.py` · Estado previo: arrancas limpio en `~/labs/control-1/m14` tras completar la preparación inicial del capítulo · Ejecución: `python3 error_escalon.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribir el error del lazo
 Para cualquier lazo de realimentación unitaria, el error se obtiene de \(E=R/(1+G)\). Escríbelo antes de sustituir la entrada: así puedes cambiar de escalón a rampa sin repetir el álgebra.
@@ -311,7 +309,6 @@ En la puesta en marcha de un lazo, el error estacionario se mide con una consign
 El cálculo también orienta el diseño: si la especificación pide error cero ante escalón, el integrador es obligatorio. Si pide un error pequeño ante rampa, hay que decidir entre subir la ganancia y agregar un compensador.
 
 </details>
-
 
 ### Tema 2: Tipo de sistema y constantes · Aplicación · 45 min
 
@@ -541,8 +538,7 @@ Respuesta: porque el integrador acumula el error hasta anularlo cuando la refere
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m14` · Archivo/entorno `tipo_y_constantes.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m14` · Ejecución: `python3 tipo_y_constantes.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Construir la tabla de tres sistemas
 Calcula las constantes para tres plantas: tipo 0, tipo 1 y tipo 2. La comparación muestra cómo el integrador cambia la columna de errores.
@@ -625,4 +621,4 @@ Cuando la ganancia necesaria no es estable, el diseño pasa a compensación. Un 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tabla de errores de tres sistemas* en `~/labs/control-1/m14`. En el [Módulo 15: Routh-Hurwitz](/curso/control-1/15) tomarás exactamente esta base para construir **Estabilidad y criterio de Routh-Hurwitz**.
+> **Hacia dónde vamos:** En el [Módulo 15: Routh-Hurwitz](/curso/control-1/15) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Estabilidad y criterio de Routh-Hurwitz**.

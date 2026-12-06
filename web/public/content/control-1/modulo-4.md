@@ -8,10 +8,9 @@ Todo sistema físico se describe con una ecuación diferencial. Laplace la convi
 - Obtener \(G(s) = Y(s)/U(s)\) a partir de la ecuación.
 - Resolver la ecuación para una entrada dada, con o sin condiciones iniciales.
 
-> **De dónde venimos:** En el [Módulo 3: Inversa](/curso/control-1/3) cerraste *Respuestas en el tiempo verificadas con SymPy*. Ahora abres `~/labs/control-1/m4` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Ecuaciones diferenciales y función de transferencia**.
+> **De dónde venimos:** En el [Módulo 3: Inversa](/curso/control-1/3) cerraste *Práctica verificable de Inversa*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Ecuaciones diferenciales y función de transferencia**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Qué es la función de transferencia · Básico · 45 min
 
@@ -234,8 +233,7 @@ Respuesta: \(G(s)\) no cambia, porque solo depende del sistema. La salida se dup
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m4` · Archivo/entorno `gs_primer_orden.py` · Estado previo: arrancas limpio en `~/labs/control-1/m4` tras completar la preparación inicial del capítulo · Ejecución: `python3 gs_primer_orden.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · De la ecuación diferencial a G(s)
 Toma el sistema \(\ddot y+6\dot y+25y=50u\), con condiciones iniciales nulas. Aplica Laplace término a término:
@@ -311,4 +309,4 @@ Sus límites importan tanto como su utilidad. Un modelo lineal no reproduce satu
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Funciones de transferencia de tres sistemas con sus polos* en `~/labs/control-1/m4`. En el [Módulo 5: Sistemas de control](/curso/control-1/5) tomarás exactamente esta base para construir **Sistemas de control y diagramas de bloques**.
+> **Hacia dónde vamos:** En el [Módulo 5: Sistemas de control](/curso/control-1/5) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Sistemas de control y diagramas de bloques**.

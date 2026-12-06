@@ -9,34 +9,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Virtualización frente a contenedores (namespaces y cgroups)",
+     "title": "Qué es Docker explicado simple: imagen vs contenedor",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-virtualizacion-frente-a-contenedores-namespaces-y-cgroups"
+      "fragment": "tema-1-que-es-docker-explicado-simple-imagen-vs-contenedor"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ciclo de vida práctico: `run`, `ps`, `logs`, `exec`, `stop` y `rm`",
+     "title": "Ciclo de vida de un contenedor: run, ps, logs, exec y rm",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-ciclo-de-vida-practico-run-ps-logs-exec-stop-y-rm"
+      "fragment": "tema-2-ciclo-de-vida-de-un-contenedor-run-ps-logs-exec-y-rm"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Inspección de recursos, variables de entorno y limpieza del sistema",
+     "title": "Imágenes, etiquetas (tags) y registros (Docker Hub / GHCR)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-inspeccion-de-recursos-variables-de-entorno-y-limpieza-del-sistema"
+      "fragment": "tema-3-imagenes-etiquetas-tags-y-registros-docker-hub-ghcr"
      },
      "sources": [],
      "courseSources": []
@@ -50,34 +50,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Anatomía de una imagen en capas y sistema de archivos en unión (OverlayFS)",
+     "title": "Crear la mini API de Tienda Aurora para contenerizar",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-anatomia-de-una-imagen-en-capas-y-sistema-de-archivos-en-union-overlayfs"
+      "fragment": "tema-1-crear-la-mini-api-de-tienda-aurora-para-contenerizar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Escribir tu primer `Dockerfile` limpio (`FROM`, `WORKDIR`, `COPY`, `RUN`, `EXPOSE`)",
+     "title": "Escribir tu primer Dockerfile y entender cada instrucción (FROM, WORKDIR, COPY, CMD)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-escribir-tu-primer-dockerfile-limpio-from-workdir-copy-run-expose"
+      "fragment": "tema-2-escribir-tu-primer-dockerfile-y-entender-cada-instruccion-from-workdir-copy-cmd"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`CMD` vs `ENTRYPOINT` (forma exec vs shell) y `.dockerignore`",
+     "title": "Proteger tu build con .dockerignore y probar tu imagen viva",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-cmd-vs-entrypoint-forma-exec-vs-shell-y-dockerignore"
+      "fragment": "tema-3-proteger-tu-build-con-dockerignore-y-probar-tu-imagen-viva"
      },
      "sources": [],
      "courseSources": []
@@ -91,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Por qué mueren los datos dentro del contenedor y tipos de montaje",
+     "title": "Cómo funciona el caché de capas e inspeccionar tamaños con docker history",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-por-que-mueren-los-datos-dentro-del-contenedor-y-tipos-de-montaje"
+      "fragment": "tema-1-como-funciona-el-cache-de-capas-e-inspeccionar-tamanos-con-docker-history"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Permisos de usuario (`UID/GID`) en volúmenes y bind mounts",
+     "title": "Builds multi-stage: compilar en grande, publicar en pequeño",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-permisos-de-usuario-uid-gid-en-volumenes-y-bind-mounts"
+      "fragment": "tema-2-builds-multi-stage-compilar-en-grande-publicar-en-pequeno"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Respaldo, restauración y migración portátil de volúmenes",
+     "title": "Variables de entorno y configuración limpia en tiempo de ejecución",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-respaldo-restauracion-y-migracion-portatil-de-volumenes"
+      "fragment": "tema-3-variables-de-entorno-y-configuracion-limpia-en-tiempo-de-ejecucion"
      },
      "sources": [],
      "courseSources": []
@@ -132,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Por qué `localhost` falla entre contenedores: red `bridge` por defecto vs red de usuario",
+     "title": "Por qué el disco del contenedor es efímero y cómo crear un volumen nombrado",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-por-que-localhost-falla-entre-contenedores-red-bridge-por-defecto-vs-red-de-usuario"
+      "fragment": "tema-1-por-que-el-disco-del-contenedor-es-efimero-y-como-crear-un-volumen-nombrado"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Modos `host`, `none`, publicación segura (`127.0.0.1`) e `internal: true`",
+     "title": "Bind mounts para desarrollo en vivo y bandera :ro (solo lectura)",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-modos-host-none-publicacion-segura-127-0-0-1-e-internal-true"
+      "fragment": "tema-2-bind-mounts-para-desarrollo-en-vivo-y-bandera-ro-solo-lectura"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Diagnóstico real de red y comunicación entre contenedores",
+     "title": "Backup y restauración reproducible de un volumen Docker",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-diagnostico-real-de-red-y-comunicacion-entre-contenedores"
+      "fragment": "tema-3-backup-y-restauracion-reproducible-de-un-volumen-docker"
      },
      "sources": [],
      "courseSources": []
@@ -173,34 +173,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "`compose.yaml`, redes automáticas y `depends_on` con `service_healthy`",
+     "title": "Red bridge personalizada y resolución automática por nombre DNS",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-compose-yaml-redes-automaticas-y-depends-on-con-service-healthy"
+      "fragment": "tema-1-red-bridge-personalizada-y-resolucion-automatica-por-nombre-dns"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Variables con `.env`, perfiles por entorno y `compose watch`",
+     "title": "Segmentación frontend/backend y redes internas sin acceso a internet",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-variables-con-env-perfiles-por-entorno-y-compose-watch"
+      "fragment": "tema-2-segmentacion-frontend-backend-y-redes-internas-sin-acceso-a-internet"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pila local completa con servicios cloud emulados (Floci AWS en Docker)",
+     "title": "Diagnóstico de red entre contenedores (ping, nc, DNS y puertos)",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-pila-local-completa-con-servicios-cloud-emulados-floci-aws-en-docker"
+      "fragment": "tema-3-diagnostico-de-red-entre-contenedores-ping-nc-dns-y-puertos"
      },
      "sources": [],
      "courseSources": []
@@ -214,34 +214,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Compilación Multi-Stage: separar herramientas de build del runtime final",
+     "title": "Tu primer compose.yaml: servicios, puertos, redes y volúmenes declarativos",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-compilacion-multi-stage-separar-herramientas-de-build-del-runtime-final"
+      "fragment": "tema-1-tu-primer-compose-yaml-servicios-puertos-redes-y-volumenes-declarativos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Elección de imagen base: `debian-slim` vs `alpine` vs `distroless` vs `scratch`",
+     "title": "Comandos diarios de Compose: up, logs -f, ps, exec y down",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-eleccion-de-imagen-base-debian-slim-vs-alpine-vs-distroless-vs-scratch"
+      "fragment": "tema-2-comandos-diarios-de-compose-up-logs-f-ps-exec-y-down"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "BuildKit moderno: `--mount=type=cache` y `--mount=type=secret`",
+     "title": "Variables con .env y archivos override por entorno",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-buildkit-moderno-mount-type-cache-y-mount-type-secret"
+      "fragment": "tema-3-variables-con-env-y-archivos-override-por-entorno"
      },
      "sources": [],
      "courseSources": []
@@ -255,34 +255,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Mínimo privilegio en runtime: `USER` sin root, `--cap-drop=ALL` y `--read-only`",
+     "title": "HEALTHCHECK propio en tu aplicación y reinicios seguros",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-minimo-privilegio-en-runtime-user-sin-root-cap-drop-all-y-read-only"
+      "fragment": "tema-1-healthcheck-propio-en-tu-aplicacion-y-reinicios-seguros"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cuotas de recursos (`memory`, `cpus`, `pids-limit`) contra agotamiento",
+     "title": "Secretos montados como archivos en Compose (sin variables planas)",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-cuotas-de-recursos-memory-cpus-pids-limit-contra-agotamiento"
+      "fragment": "tema-2-secretos-montados-como-archivos-en-compose-sin-variables-planas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Escaneo de vulnerabilidades (CVEs) y generación de SBOM con Trivy",
+     "title": "Compose Watch y desarrollo fluido sin reconstrucciones manuales",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-escaneo-de-vulnerabilidades-cves-y-generacion-de-sbom-con-trivy"
+      "fragment": "tema-3-compose-watch-y-desarrollo-fluido-sin-reconstrucciones-manuales"
      },
      "sources": [],
      "courseSources": []
@@ -296,34 +296,280 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Builds multi-arquitectura (`docker buildx`), digests `@sha256` y firma Cosign",
+     "title": "Límites de CPU y memoria (cgroups) y cómo detectar OOMKilled (código 137)",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-builds-multi-arquitectura-docker-buildx-digests-sha256-y-firma-cosign"
+      "fragment": "tema-1-limites-de-cpu-y-memoria-cgroups-y-como-detectar-oomkilled-codigo-137"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "PID 1, apagado limpio (`SIGTERM`) y `HEALTHCHECK` sin herramientas pesadas",
+     "title": "Rotación de logs para no llenar el disco del servidor",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-pid-1-apagado-limpio-sigterm-y-healthcheck-sin-herramientas-pesadas"
+      "fragment": "tema-2-rotacion-de-logs-para-no-llenar-el-disco-del-servidor"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Operación en vivo: rotación de logs, `docker stats`, `events` y proyecto final",
+     "title": "El problema del PID 1, señales SIGTERM y procesos zombis (--init)",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-operacion-en-vivo-rotacion-de-logs-docker-stats-events-y-proyecto-final"
+      "fragment": "tema-3-el-problema-del-pid-1-senales-sigterm-y-procesos-zombis-init"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Correr sin root, eliminar capabilities (--cap-drop=ALL) y --read-only",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-correr-sin-root-eliminar-capabilities-cap-drop-all-y-read-only"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Escaneo de vulnerabilidades (CVE) y SBOM antes de publicar",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-escaneo-de-vulnerabilidades-cve-y-sbom-antes-de-publicar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Aislamiento por Namespaces: cómo Linux crea la ilusión de una máquina propia",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-aislamiento-por-namespaces-como-linux-crea-la-ilusion-de-una-maquina-propia"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "BuildKit: cache mounts y secret mounts sin dejar rastros en la imagen",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-buildkit-cache-mounts-y-secret-mounts-sin-dejar-rastros-en-la-imagen"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Imágenes multi-arquitectura (linux/amd64 y linux/arm64) con Buildx",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-imagenes-multi-arquitectura-linux-amd64-y-linux-arm64-con-buildx"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Optimización de caché remota en CI (GHA cache / registry cache)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-optimizacion-de-cache-remota-en-ci-gha-cache-registry-cache"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Etiquetado inmutable (git SHA + SemVer) y flujo de promoción sin recompilar",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-etiquetado-inmutable-git-sha-semver-y-flujo-de-promocion-sin-recompilar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas de humo automatizadas (smoke tests) sobre la imagen compilada",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-pruebas-de-humo-automatizadas-smoke-tests-sobre-la-imagen-compilada"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pipeline completo de imagen Docker en GitHub Actions",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-pipeline-completo-de-imagen-docker-en-github-actions"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Por qué colocar un Reverse Proxy (Nginx / Caddy / Traefik) delante de tu API",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-por-que-colocar-un-reverse-proxy-nginx-caddy-traefik-delante-de-tu-api"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Balanceo entre múltiples réplicas con Docker Compose (--scale)",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-balanceo-entre-multiples-replicas-con-docker-compose-scale"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Certificados TLS en contenedores y cabeceras HTTPS modernas",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 3,
+      "fragment": "tema-3-certificados-tls-en-contenedores-y-cabeceras-https-modernas"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Auditoría de disco (docker system df) y limpieza segura sin accidentes",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 1,
+      "fragment": "tema-1-auditoria-de-disco-docker-system-df-y-limpieza-segura-sin-accidentes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Monitoreo de contenedores en producción: docker events, stats y cAdvisor",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 2,
+      "fragment": "tema-2-monitoreo-de-contenedores-en-produccion-docker-events-stats-y-cadvisor"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Del contenedor único a orquestación: cuándo Compose basta y cuándo saltar a Kubernetes",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 3,
+      "fragment": "tema-3-del-contenedor-unico-a-orquestacion-cuando-compose-basta-y-cuando-saltar-a-kubernetes"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Ensamblaje final: compose.master.yaml con redes segmentadas, límites y healthchecks",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 1,
+      "fragment": "tema-1-ensamblaje-final-compose-master-yaml-con-redes-segmentadas-limites-y-healthchecks"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Verificación end-to-end automatizada del stack maestro",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 2,
+      "fragment": "tema-2-verificacion-end-to-end-automatizada-del-stack-maestro"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Auditoría final de portafolio y documentación reproducible",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 3,
+      "fragment": "tema-3-auditoria-final-de-portafolio-y-documentacion-reproducible"
      },
      "sources": [],
      "courseSources": []

@@ -2,7 +2,7 @@
 
 La app integradora demuestra que el código común compila y funciona. Un producto multiplataforma añade otra responsabilidad: una decisión en `commonMain` se convierte en API para equipos, compiladores y runtimes diferentes. Este módulo enseña a compartir solo lo estable, mantener la frontera consumible y actualizar Android/iOS sin obligarlos a desplegar simultáneamente.
 
-> **De dónde venimos:** En el [Módulo 7: CI/CD](/curso/kotlin-multiplatform/7) cerraste *Pipeline CI que compila el módulo compartido para Android e iOS en cada push*. Ahora abres `~/labs/kotlin-multiplatform/m8` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **KMP en producción — fronteras, compatibilidad y observabilidad**.
+> **De dónde venimos:** En el [Módulo 7: CI/CD](/curso/kotlin-multiplatform/7) cerraste *Práctica verificable de CI/CD*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **KMP en producción — fronteras, compatibilidad y observabilidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
 
 ## Aprende construyendo
 
@@ -49,7 +49,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m8` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m8` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```swift
 final class TaskScreenModel: ObservableObject {
@@ -143,7 +143,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m8` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m8` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```text
 Swift ViewModel -> Kotlin client -> callback closure -> Swift ViewModel
@@ -261,7 +261,7 @@ Tu proyecto RutaFlow ilustra el mismo riesgo sin `abiValidation`: si el `SyncEng
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m8` · Archivo/entorno `shared/build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m8` · Ejecución: `mkdir -p ejemplo-abi/src/commonMain/kotlin/academia && cd ejemplo-abi`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 kotlin {
@@ -339,7 +339,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m8` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m8` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 public interface Diagnostics {
@@ -398,4 +398,4 @@ Valida que el núcleo compartido compila y ejecuta sus pruebas en cada target so
 2. **Recursos externos cerrados:** todo cliente HTTP, base de datos SQLDelight o flujo `CoroutineScope` expone un método explícito de cierre (`close()` / `cancel()`) probado bajo rotación o baja de memoria.
 3. **Compatibilidad binaria y diagnósticos:** se validan cambios de API pública con compatibilidad binaria y símbolos (`dSYM`/mapping) archivados por versión antes de publicar el `.xcframework` y el artefacto `.aar`.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *SDK compartido con superficie estable, cancelación/recursos probados, gates de API y schemas, artefactos versionados, telemetría simbolizada y estrategia de release compatible para Android/iOS* en `~/labs/kotlin-multiplatform/m8`. En el [Módulo 9: KMP Master](/curso/kotlin-multiplatform/9) tomarás exactamente esta base para construir **KMP Master: Native, Swift Export y publicación**.
+> **Hacia dónde vamos:** En el [Módulo 9: KMP Master](/curso/kotlin-multiplatform/9) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **KMP Master: Native, Swift Export y publicación**.

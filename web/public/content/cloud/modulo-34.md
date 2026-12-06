@@ -1,6 +1,6 @@
 # Módulo 34: Proyecto final — Sistema de Gestión de Tareas
 
-> **De dónde venimos:** En el [Módulo 33: Cloud Master](/curso/cloud/33) cerraste *Arquitectura cloud Master con IaC, plataforma, datos, seguridad, observabilidad, FinOps y DR*. Ahora abres `~/labs/cloud/m34` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Proyecto final: Sistema de Gestión de Tareas**.
+> **De dónde venimos:** En el [Módulo 33: Cloud Master](/curso/cloud/33) cerraste *Práctica verificable de Cloud Master*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Proyecto final: Sistema de Gestión de Tareas**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -42,8 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno terminal en `~/labs/cloud/m34` · Estado previo: arrancas limpio en `~/labs/cloud/m34` tras completar la preparación inicial del capítulo · Ejecución: `aws dynamodb create-table --table-name Tareas \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear la tabla `Tareas` olvidando definir en `--attribute-definitions` los atributos usados en el GSI (`estado` y `fecha_creacion`), o declarar atributos extra que no forman parte de ninguna clave o índice: DynamoDB rechaza la creación con `ValidationException` si sobran o faltan definiciones de clave.
 
@@ -111,8 +110,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno terminal en `~/labs/cloud/m34` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m34` · Ejecución: `aws dynamodb put-item --table-name Tareas --item \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar `put-item` para actualizar solo el `estado` de una tarea o usar palabras reservadas como `status` o `date` sin alias en `--expression-attribute-names`: `put-item` reemplaza el ítem completo borrando campos previos como `titulo` o `adjunto_key`, y las palabras reservadas sin `#alias` lanzan `ValidationException`.
 
@@ -171,8 +169,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno terminal en `~/labs/cloud/m34` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m34` · Ejecución: `aws s3 cp entrega-001.jpg s3://adjuntos-tareas/t-001/factura.jpg`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Guardar en el mensaje SQS el archivo completo codificado en Base64 en vez de su referencia (`tarea_id` y clave S3), o enviar el mensaje a SQS antes de confirmar que el objeto S3 y el ítem DynamoDB existen: los mensajes SQS tienen un límite de 256 KB y el worker fallaría con `NoSuchKey` si lee antes de que termine la subida.
 
@@ -234,8 +231,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno `policy-crud.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m34` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Autorizar `dynamodb:Query` únicamente sobre `arn:aws:dynamodb:...:table/Tareas` sin añadir `.../table/Tareas/index/*`: en AWS real, consultar el GSI `estado-fecha` falla con `AccessDeniedException` aunque `Query` esté permitido sobre la tabla base.
 
@@ -301,8 +297,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno `scripts/desplegar.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m34` · Ejecución: `mkdir -p ejemplo-documentado/scripts && cd ejemplo-documentado`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar comandos dependientes justo después de `create-table` sin usar `aws dynamodb wait table-exists`, o ejecutar el script sin `eval "$(floci env)"`: en el primer caso, insertar ítems falla porque la tabla sigue en estado `CREATING`; en el segundo, los comandos intentan apuntar a AWS real sin credenciales.
 
@@ -359,4 +354,4 @@ Ejecuta `scripts/desplegar.sh` primero en una subshell limpia sin `AWS_ENDPOINT_
    - **API Gateway:** endpoints `POST /pedidos` y `GET /pedidos/{id}` devolviendo `201`, `400` y `404`.
    - **IAM:** rol mínimo con `s3:PutObject`, `dynamodb:PutItem/GetItem` y `sqs:ReceiveMessage` únicamente sobre los ARN del proyecto (`No *` en producción).
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Sistema de Gestión de Tareas funcional: CRUD de tareas, adjuntos en S3, cola de procesamiento y API documentada* en `~/labs/cloud/m34`. En el [Módulo 35: Proyecto multi-nube](/curso/cloud/35) tomarás exactamente esta base para construir **Proyecto integrador: API multi-nube con AWS, Azure y GCP**.
+> **Hacia dónde vamos:** En el [Módulo 35: Proyecto multi-nube](/curso/cloud/35) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador: API multi-nube con AWS, Azure y GCP**.

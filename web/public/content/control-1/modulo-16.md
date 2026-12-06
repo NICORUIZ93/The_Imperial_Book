@@ -9,10 +9,9 @@ Los polos no son solo números: su posición en el plano \(s\) dice cómo respon
 - Dibujar la zona del plano \(s\) que cumple varias especificaciones.
 - Decidir si un par de polos candidatos es aceptable.
 
-> **De dónde venimos:** En el [Módulo 15: Routh-Hurwitz](/curso/control-1/15) cerraste *Rango de estabilidad de un lazo con su frecuencia de oscilación*. Ahora abres `~/labs/control-1/m16` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Plano s, estabilidad y zona de diseño**.
+> **De dónde venimos:** En el [Módulo 15: Routh-Hurwitz](/curso/control-1/15) cerraste *Práctica verificable de Routh-Hurwitz*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Plano s, estabilidad y zona de diseño**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Geometría de un polo en el plano s · Integración · 45 min
 
@@ -234,8 +233,7 @@ Respuesta: ambos tienen \(\zeta=0{,}707\), así que se pasan lo mismo (\(4{,}3\)
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m16` · Archivo/entorno `geometria_polo.py` · Estado previo: arrancas limpio en `~/labs/control-1/m16` tras completar la preparación inicial del capítulo · Ejecución: `python3 geometria_polo.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Leer un polo en sus tres coordenadas
 Escribe el polo, calcula su módulo, su ángulo y su parte real. Con esos tres números ya tienes \(\omega_n\), \(\zeta\) y \(t_s\). No hace falta simular para una primera evaluación.
@@ -294,7 +292,6 @@ La geometría del plano \(s\) se usa para comunicar especificaciones entre dise�
 También sirve para diagnosticar. Si la respuesta medida tiene más sobrepico del previsto, los polos efectivos están más cerca del eje imaginario o hay un cero que el modelo no incluía.
 
 </details>
-
 
 ### Tema 2: Estabilidad según la posición de los polos · Integración · 45 min
 
@@ -494,8 +491,7 @@ Respuesta: el primero es inestable por el polo \(+0{,}1\), aunque los otros dos 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m16` · Archivo/entorno `clasificacion_polos.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m16` · Ejecución: `python3 clasificacion_polos.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Aplicar Routh a un lazo cerrado
 Para \(1+G(s)=0\) con \(G=K/(s(s+5)(s+1))\), el polinomio es \(s^3+6s^2+5s+K\). El arreglo de Routh empieza:
@@ -560,7 +556,6 @@ La clasificación de estabilidad es el primer filtro de cualquier diseño. Un co
 En sistemas multivariables, la estabilidad se evalúa con los valores propios de \(A\). Las herramientas numéricas los calculan directamente; Routh se reserva para análisis simbólicos y para lazos de orden bajo.
 
 </details>
-
 
 ### Tema 3: La zona de diseño · Integración · 45 min
 
@@ -782,8 +777,7 @@ Respuesta: que ningún segundo orden sin ceros cumple todas las especificaciones
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m16` · Archivo/entorno `zona_diseno.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m16` · Ejecución: `python3 zona_diseno.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Dibujar las tres fronteras
 Convierte cada especificación en una línea o curva. El sector se dibuja con dos rayos desde el origen; la velocidad, con una vertical; la frecuencia, con una horizontal. La zona es la intersección hacia la izquierda.
@@ -844,4 +838,4 @@ También guía la sintonización. Un controlador que coloca los polos en el cent
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Zona de diseño dibujada para unas especificaciones dadas* en `~/labs/control-1/m16`. En el [Módulo 17: Lugar de raíces](/curso/control-1/17) tomarás exactamente esta base para construir **Lugar geométrico de las raíces**.
+> **Hacia dónde vamos:** En el [Módulo 17: Lugar de raíces](/curso/control-1/17) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Lugar geométrico de las raíces**.

@@ -2,10 +2,9 @@
 
 Un parcial nuevo con el estilo de los anteriores y el formulario completo para el examen.
 
-> **De dónde venimos:** En el [Módulo 21: Parciales resueltos](/curso/control-1/21) cerraste *Los dos parciales resueltos por ti y corregidos*. Ahora abres `~/labs/control-1/m22` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Simulacro y formulario**.
+> **De dónde venimos:** En el [Módulo 21: Parciales resueltos](/curso/control-1/21) cerraste *Práctica verificable de Parciales resueltos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Simulacro y formulario**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Simulacro con solución · Avanzado · 45 min
 
@@ -233,8 +232,7 @@ Respuesta: porque son cortos y verificables en pocos minutos. Asegurar esos punt
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m22` · Archivo/entorno `p5_lugar.py` · Estado previo: arrancas limpio en `~/labs/control-1/m22` tras completar la preparación inicial del capítulo · Ejecución: `python3 p5_lugar.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Resolver el simulacro con cronómetro
 Copia los siete enunciados en una hoja, sin soluciones, y pon 90 minutos. Marca cada punto al terminarlo y anota el tiempo. Al final, compara con las soluciones del tema y clasifica cada error.
@@ -303,7 +301,6 @@ El formato de simulacro se repite en las certificaciones profesionales y en las 
 Aun así, la disciplina de repartir el esfuerzo y verificar cada resultado se traslada. Un ingeniero que documenta sus comprobaciones detecta antes los errores que uno que solo entrega números.
 
 </details>
-
 
 ### Tema 2: Formulario completo · Avanzado · 45 min
 
@@ -539,8 +536,7 @@ Respuesta: debe ser estable. Si algún polo del lazo cerrado tiene parte real no
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m22` · Archivo/entorno `formulario.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m22` · Ejecución: `python3 formulario.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Armar la hoja de una página
 Organiza el formulario en seis bloques: Laplace, primer y segundo orden, errores, lugar de raíces, Bode y sintonía. En cada fórmula anota la condición de aplicación al margen.
@@ -597,4 +593,4 @@ La disciplina de anotar condiciones evita el error más caro: aplicar una fórmu
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Simulacro resuelto y corregido con plan de repaso* en `~/labs/control-1/m22`. En el [Módulo 23: Nyquist](/curso/control-1/23) tomarás exactamente esta base para construir **Criterio de Nyquist**.
+> **Hacia dónde vamos:** En el [Módulo 23: Nyquist](/curso/control-1/23) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Criterio de Nyquist**.

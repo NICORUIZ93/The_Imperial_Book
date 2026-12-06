@@ -1,16 +1,5 @@
 # Módulo 7: Combine y programación reactiva
 
-**Entorno comprobado para esta edición (2026-11-25):** Combine es un framework de Apple: existe en macOS, iOS y sus
-hermanos, y **no existe en Linux** (el Tema 1 muestra el error real). Por eso este módulo se ejecutó en dos lugares.
-En la Mac (Xcode 27.2 (27B52), Swift 6.4.2, simulador del iPhone 17 con iOS 27.2) se ejecutaron el paquete `combine`
-(demostraciones y pruebas de Combine con `swift run` y `swift test`) y la app SwiftUI con sus pruebas y pantallazos.
-En Linux (Swift 6.4.3, Ubuntu 24.04) se ejecutó todo lo que no es Combine: la búsqueda, el tecleo simulado y sus
-equivalentes con `AsyncStream`, con los que se compara Combine en los Temas 3 y 4. Todo está en
-`/home/estudiante/labs/ios/ios7` (tu `~/labs/ios/ios7`). El paquete `combine` necesitó tres rondas en la Mac: las dos primeras fallaron por errores de
-módulos (un paquete sin `platforms` y un inicializador `internal`), que se cuentan en el Tema 4; la tercera compiló en
-modo Swift 6 y sus 4 pruebas pasaron. Límite honesto: los tiempos se muestran redondeados a la
-centena de milisegundos, porque los exactos cambian en cada ejecución.
-
 Antes de `async`/`await`, la forma de Apple de manejar valores que llegan con el tiempo era Combine (2019): una
 biblioteca de **publicadores** que emiten valores, **operadores** que los transforman y **suscriptores** que los
 reciben. Mucho código de apps reales sigue escrito así, y SwiftUI lo usó durante años para su estado
@@ -27,138 +16,9 @@ ruta como ejemplo, y a decidir cuándo conviene pasarlo a `async`/`await`.
 **Esquema del módulo:** Tema 1 (publicadores, suscriptores y cancelables) → Tema 2 (operadores para un buscador) →
 Tema 3 (Combine en SwiftUI y la memoria) → Tema 4 (Combine frente a `async`/`await`) → Proyecto 44.
 
-**Qué necesitas saber antes:** del Módulo 0, **los closures que escapan y `[weak self]`** (Tema 4); del Módulo 2,
-**`@State`, `@Observable` y los *bindings***; del Módulo 4, **`Task`, la cancelación** (Temas 1 y 2) y **`AsyncStream`
-con `for await`** (Tema 5), que aquí se usan como punto de comparación.
-
-**Qué no se repite:** `AsyncStream`, sus políticas de búfer y `onTermination` se explicaron en el Módulo 4, Tema 5;
-aquí solo se usan para escribir el equivalente de dos operadores de Combine. La red de verdad es el Módulo 5: el
-«servidor» de este módulo es un publicador con demora.
-
-**Prepara el proyecto:** son tres piezas, y la lógica que no depende de Combine se escribe una sola vez:
-
-```text
-$ mkdir -p ~/labs/ios/ios7 && cd ~/labs/ios/ios7
-$ mkdir nucleo combine app
-```
-
-- `nucleo/` — paquete SwiftPM sin Combine (búsqueda, tecleo, rebote con `AsyncStream`): compila en Linux y en la Mac.
-  Declara el producto `Nucleo` para que otro paquete lo use:
-
-```swift
-// swift-tools-version: 6.0
-import PackageDescription
-
-let package = Package(
-    name: "Nucleo",
-    platforms: [.macOS(.v15)],  // en la Mac: Duration pide macOS 13 y Mutex, macOS 15 (en Linux no cuenta)
-    products: [.library(name: "Nucleo", targets: ["Nucleo"])],  // lo usa también el paquete `combine` (en la Mac)
-    targets: [
-        .target(name: "Nucleo"),
-        .executableTarget(name: "Demos", dependencies: ["Nucleo"]),
-        .testTarget(name: "NucleoTests", dependencies: ["Nucleo"]),
-    ]
-)
-```
-
-- `combine/` — paquete SwiftPM con Combine, para la Mac. Depende de `nucleo` por ruta local (sin descargar nada):
-
-```swift
-// swift-tools-version: 6.0
-// Paquete de Combine: SOLO compila en sistemas de Apple (en Linux no existe el módulo Combine).
-import PackageDescription
-
-let package = Package(
-    name: "Reactivo",
-    platforms: [.macOS(.v15)],
-    dependencies: [.package(path: "../nucleo")],  // la búsqueda y el tecleo, los mismos de Linux
-    targets: [
-        .target(name: "Reactivo", dependencies: [.product(name: "Nucleo", package: "nucleo")]),
-        .executableTarget(
-            name: "DemosCombine", dependencies: ["Reactivo", .product(name: "Nucleo", package: "nucleo")]),
-        .testTarget(name: "ReactivoTests", dependencies: ["Reactivo", .product(name: "Nucleo", package: "nucleo")]),
-    ]
-)
-```
-
-- `app/` — la app SwiftUI (`App/`, `Pruebas/` y el proyecto de Xcode `Buscador.xcodeproj`, iOS 18 como mínimo y
-  Swift 6). `mac.sh` copia `nucleo/Sources/Nucleo` dentro de `App/Nucleo` antes de compilar.
-
-La lógica compartida, que usan las tres piezas:
-
-```swift
-// Catalogo.swift — los envíos del día y la búsqueda (lógica pura: la usan Combine, AsyncStream y la app)
-
-public enum EstadoEnvio: String, CaseIterable, Hashable, Sendable {
-    case pendiente
-    case enRuta = "en ruta"
-    case entregado
-}
-
-public struct Envio: Identifiable, Equatable, Sendable {
-    public let id: String  // la guía
-    public let destinatario: String
-    public let barrio: String
-    public let estado: EstadoEnvio
-}
-
-public let enviosDelDia: [Envio] = [
-    Envio(id: "EN-4471", destinatario: "Ana Ruiz", barrio: "Chapinero", estado: .pendiente),
-    Envio(id: "EN-4472", destinatario: "Luis Pardo", barrio: "Teusaquillo", estado: .enRuta),
-    Envio(id: "EN-4473", destinatario: "Marta Gil", barrio: "Suba", estado: .pendiente),
-    Envio(id: "EN-4474", destinatario: "Pedro Díaz", barrio: "Kennedy", estado: .entregado),
-    Envio(id: "EN-4475", destinatario: "Sara León", barrio: "Usaquén", estado: .enRuta),
-    Envio(id: "EN-4476", destinatario: "Jorge Rincón", barrio: "Suba", estado: .entregado),
-    Envio(id: "EN-4477", destinatario: "Lucía Mora", barrio: "Chapinero", estado: .pendiente),
-    Envio(id: "EN-4478", destinatario: "Andrés Vela", barrio: "Bosa", estado: .pendiente),
-]
-
-/// Texto vacío: todos. Si no, los que contienen el texto en la guía, el nombre o el barrio (sin distinguir mayúsculas).
-public func buscar(_ texto: String, en envios: [Envio], estado: EstadoEnvio? = nil) -> [Envio] {
-    let consulta = texto.lowercased()
-    return envios.filter { envio in
-        let coincide =
-            consulta.isEmpty || envio.id.lowercased().contains(consulta)
-            || envio.destinatario.lowercased().contains(consulta) || envio.barrio.lowercased().contains(consulta)
-        return coincide && (estado == nil || envio.estado == estado)
-    }
-}
-
-/// Lo que llega del lector de códigos de barras.
-public struct Escaneo: Equatable, Sendable {
-    public let guia: String
-    public let lector: String
-    public init(guia: String, lector: String) {
-        self.guia = guia
-        self.lector = lector
-    }
-}
-
-/// Una tecla del buscador: el texto que queda después de escribirla y la pausa (ms) desde la tecla anterior.
-public struct Tecla: Sendable {
-    public let texto: String
-    public let pausaMs: Int
-
-    /// El inicializador automático de un struct es `internal`: para usarlo desde otro módulo hay que escribirlo.
-    public init(texto: String, pausaMs: Int) {
-        self.texto = texto
-        self.pausaMs = pausaMs
-    }
-}
-
-/// El repartidor escribe «EN-», se detiene, escribe «EN-4471», borra un dígito y lo vuelve a escribir.
-public let tecleoDeEjemplo: [Tecla] = [
-    Tecla(texto: "E", pausaMs: 0), Tecla(texto: "EN", pausaMs: 90), Tecla(texto: "EN-", pausaMs: 90),
-    Tecla(texto: "EN-44", pausaMs: 600), Tecla(texto: "EN-447", pausaMs: 90), Tecla(texto: "EN-4471", pausaMs: 90),
-    Tecla(texto: "EN-447", pausaMs: 600), Tecla(texto: "EN-4471", pausaMs: 90),
-]
-```
-
-
-> **De dónde venimos:** En el [Módulo 6: SwiftData](/curso/ios/6) cerraste *App con persistencia local en SwiftData y una vista que reacciona a cambios*. Ahora abres `~/labs/ios/m7` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Combine y programación reactiva**.
+> **De dónde venimos:** En el [Módulo 6: SwiftData](/curso/ios/6) cerraste *Práctica verificable de SwiftData*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-7`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Combine y programación reactiva**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Publicadores, suscriptores y cancelables · Intermedio · 40 min
 
@@ -458,7 +318,7 @@ func demoPublicadores() {
 }
 ```
 
-Desde `~/labs/ios/ios7/combine`, en la Mac:
+Desde `~/labs/ios/aurora-ios/mod-7/combine`, en la Mac:
 
 ```text
 $ (cd combine && swift run -q  DemosCombine publicadores)
@@ -515,8 +375,116 @@ el momento de suscribirse; por eso la pantalla que se abre tarde sabe en qué es
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m7` · Archivo/entorno `ejemplos_que_fallan/combine_en_linux.swift` · Estado previo: arrancas limpio en `~/labs/ios/m7` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-7 && cd ~/labs/ios/aurora-ios/mod-7
+$ mkdir nucleo combine app
+```
+
+```swift
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "Nucleo",
+    platforms: [.macOS(.v15)],  // en la Mac: Duration pide macOS 13 y Mutex, macOS 15 (en Linux no cuenta)
+    products: [.library(name: "Nucleo", targets: ["Nucleo"])],  // lo usa también el paquete `combine` (en la Mac)
+    targets: [
+        .target(name: "Nucleo"),
+        .executableTarget(name: "Demos", dependencies: ["Nucleo"]),
+        .testTarget(name: "NucleoTests", dependencies: ["Nucleo"]),
+    ]
+)
+```
+
+```swift
+// swift-tools-version: 6.0
+// Paquete de Combine: SOLO compila en sistemas de Apple (en Linux no existe el módulo Combine).
+import PackageDescription
+
+let package = Package(
+    name: "Reactivo",
+    platforms: [.macOS(.v15)],
+    dependencies: [.package(path: "../nucleo")],  // la búsqueda y el tecleo, los mismos de Linux
+    targets: [
+        .target(name: "Reactivo", dependencies: [.product(name: "Nucleo", package: "nucleo")]),
+        .executableTarget(
+            name: "DemosCombine", dependencies: ["Reactivo", .product(name: "Nucleo", package: "nucleo")]),
+        .testTarget(name: "ReactivoTests", dependencies: ["Reactivo", .product(name: "Nucleo", package: "nucleo")]),
+    ]
+)
+```
+
+```swift
+// Catalogo.swift — los envíos del día y la búsqueda (lógica pura: la usan Combine, AsyncStream y la app)
+
+public enum EstadoEnvio: String, CaseIterable, Hashable, Sendable {
+    case pendiente
+    case enRuta = "en ruta"
+    case entregado
+}
+
+public struct Envio: Identifiable, Equatable, Sendable {
+    public let id: String  // la guía
+    public let destinatario: String
+    public let barrio: String
+    public let estado: EstadoEnvio
+}
+
+public let enviosDelDia: [Envio] = [
+    Envio(id: "EN-4471", destinatario: "Ana Ruiz", barrio: "Chapinero", estado: .pendiente),
+    Envio(id: "EN-4472", destinatario: "Luis Pardo", barrio: "Teusaquillo", estado: .enRuta),
+    Envio(id: "EN-4473", destinatario: "Marta Gil", barrio: "Suba", estado: .pendiente),
+    Envio(id: "EN-4474", destinatario: "Pedro Díaz", barrio: "Kennedy", estado: .entregado),
+    Envio(id: "EN-4475", destinatario: "Sara León", barrio: "Usaquén", estado: .enRuta),
+    Envio(id: "EN-4476", destinatario: "Jorge Rincón", barrio: "Suba", estado: .entregado),
+    Envio(id: "EN-4477", destinatario: "Lucía Mora", barrio: "Chapinero", estado: .pendiente),
+    Envio(id: "EN-4478", destinatario: "Andrés Vela", barrio: "Bosa", estado: .pendiente),
+]
+
+/// Texto vacío: todos. Si no, los que contienen el texto en la guía, el nombre o el barrio (sin distinguir mayúsculas).
+public func buscar(_ texto: String, en envios: [Envio], estado: EstadoEnvio? = nil) -> [Envio] {
+    let consulta = texto.lowercased()
+    return envios.filter { envio in
+        let coincide =
+            consulta.isEmpty || envio.id.lowercased().contains(consulta)
+            || envio.destinatario.lowercased().contains(consulta) || envio.barrio.lowercased().contains(consulta)
+        return coincide && (estado == nil || envio.estado == estado)
+    }
+}
+
+/// Lo que llega del lector de códigos de barras.
+public struct Escaneo: Equatable, Sendable {
+    public let guia: String
+    public let lector: String
+    public init(guia: String, lector: String) {
+        self.guia = guia
+        self.lector = lector
+    }
+}
+
+/// Una tecla del buscador: el texto que queda después de escribirla y la pausa (ms) desde la tecla anterior.
+public struct Tecla: Sendable {
+    public let texto: String
+    public let pausaMs: Int
+
+    /// El inicializador automático de un struct es `internal`: para usarlo desde otro módulo hay que escribirlo.
+    public init(texto: String, pausaMs: Int) {
+        self.texto = texto
+        self.pausaMs = pausaMs
+    }
+}
+
+/// El repartidor escribe «EN-», se detiene, escribe «EN-4471», borra un dígito y lo vuelve a escribir.
+public let tecleoDeEjemplo: [Tecla] = [
+    Tecla(texto: "E", pausaMs: 0), Tecla(texto: "EN", pausaMs: 90), Tecla(texto: "EN-", pausaMs: 90),
+    Tecla(texto: "EN-44", pausaMs: 600), Tecla(texto: "EN-447", pausaMs: 90), Tecla(texto: "EN-4471", pausaMs: 90),
+    Tecla(texto: "EN-447", pausaMs: 600), Tecla(texto: "EN-4471", pausaMs: 90),
+]
+```
 
 #### Paso 1 · Compruébalo en Linux
 Compila `ejemplos_que_fallan/combine_en_linux.swift` en Linux. Lee el error y no busques cómo instalar Combine: no
@@ -941,8 +909,7 @@ puede durar más de 100.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m7` · Archivo/entorno `Catalogo.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m7` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Simula el tecleo
 `tecleo` ya está en `Publicadores.swift` (Tema 1), junto con `consultasConRebote` y `servidor`.
@@ -1523,8 +1490,7 @@ retendría a sí mismo.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m7` · Archivo/entorno `BuscadorCombine.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m7` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el *view model*
 Crea `BuscadorCombine.swift` en la app y `VistasBuscador.swift` con `VistaBuscadorCombine`.
@@ -1966,8 +1932,8 @@ En la primera ronda, el paquete `combine` no llegó a compilar, y no por Combine
 
 ```text
 $ (cd combine && swift build 2>&1 | grep -E 'error|warning|Compiling|Build complete' | grep -v '^\[' | tail -40)
-error: SwiftCompile normal arm64 failed with a nonzero exit code. Command line:     cd ~/labs/ios/ios7
-~/labs/ios/ios7/nucleo/Sources/Nucleo/Rebote.swift:6:27: error: 'Duration' is only available in macOS 13.0 or newer
+error: SwiftCompile normal arm64 failed with a nonzero exit code. Command line:     cd ~/labs/ios/aurora-ios/mod-7
+~/labs/ios/aurora-ios/mod-7/nucleo/Sources/Nucleo/Rebote.swift:6:27: error: 'Duration' is only available in macOS 13.0 or newer
    |                           `- error: 'Duration' is only available in macOS 13.0 or newer
 error: Build failed
 ```
@@ -1979,10 +1945,10 @@ En la segunda ronda apareció el siguiente error, también de módulos y no de C
 
 ```text
 $ (cd combine && swift build 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -E 'error:|warning:|^Build complete' | head -40)
-error: SwiftCompile normal arm64 ~/labs/ios/ios7/combine/Sources/DemosCombine/Demo2Operadores.swift failed with a nonzero exit code. Command line:     cd ~/labs/ios/ios7
-~/labs/ios/ios7/combine/Sources/DemosCombine/Demo2Operadores.swift:47:22: error: 'Tecla' initializer is inaccessible due to 'internal' protection level
+error: SwiftCompile normal arm64 ~/labs/ios/aurora-ios/mod-7/combine/Sources/DemosCombine/Demo2Operadores.swift failed with a nonzero exit code. Command line:     cd ~/labs/ios/aurora-ios/mod-7
+~/labs/ios/aurora-ios/mod-7/combine/Sources/DemosCombine/Demo2Operadores.swift:47:22: error: 'Tecla' initializer is inaccessible due to 'internal' protection level
    |                      `- error: 'Tecla' initializer is inaccessible due to 'internal' protection level
-~/labs/ios/ios7/combine/Sources/DemosCombine/Demo2Operadores.swift:47:56: error: 'Tecla' initializer is inaccessible due to 'internal' protection level
+~/labs/ios/aurora-ios/mod-7/combine/Sources/DemosCombine/Demo2Operadores.swift:47:56: error: 'Tecla' initializer is inaccessible due to 'internal' protection level
    |                                                        `- error: 'Tecla' initializer is inaccessible due to 'internal' protection level
 error: Build failed
 ```
@@ -2126,8 +2092,7 @@ espera y entrega. Entregar en el ciclo sería no tener rebote.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m7` · Archivo/entorno `Catalogo.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m7` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe los operadores
 Crea `Rebote.swift` en `nucleo/` con `conRebote`, `sinRepetidos` y `teclear`.
@@ -2219,4 +2184,4 @@ tres pantallas de tu app.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Buscador con debounce implementado con Combine* en `~/labs/ios/m7`. En el [Módulo 8: MVVM](/curso/ios/8) tomarás exactamente esta base para construir **Arquitectura MVVM**.
+> **Hacia dónde vamos:** En el [Módulo 8: MVVM](/curso/ios/8) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Arquitectura MVVM**.

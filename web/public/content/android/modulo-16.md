@@ -1,10 +1,8 @@
 # Módulo 16: Publicación en Google Play
 
-
-> **De dónde venimos:** En el [Módulo 15: Producción Android](/curso/android/15) cerraste *App con threat model, almacenamiento y enlaces endurecidos, sincronización idempotente con conflictos probados, diagnóstico ANR/crash y release gradual recuperable*. Ahora abres `~/labs/android/m16` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Publicación en Google Play**.
+> **De dónde venimos:** En el [Módulo 15: Producción Android](/curso/android/15) cerraste *Práctica verificable de Producción Android*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Publicación en Google Play**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Firma de la app · Avanzado · 40 min
 
@@ -48,7 +46,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m16` · Archivo/entorno `app/build.gradle.kts` · Estado previo: arrancas limpio en `~/labs/android/m16` tras completar la preparación inicial del capítulo · Ejecución: `export KEYSTORE_PATH="$HOME/claves-android/academia-upload.jks"`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── tu clave de subida (academia-upload.jks) ──┐
@@ -63,7 +61,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p "$HOME/claves-android"                        # fuera del proyecto: nunca se sube a Git
 export KEYSTORE_PATH="$HOME/claves-android/academia-upload.jks"
 export KEYSTORE_PASSWORD="clave-de-prueba-academia"
@@ -165,7 +163,7 @@ Para publicar en Google Play, sube siempre el App Bundle (`.aab`), nunca un APK 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m16` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m16` · Ejecución: `mkdir -p app/src`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── app-release.aab (UN único artefacto) ──────┐
@@ -180,7 +178,7 @@ APK (ARM64,      APK (x86,        APK (ARM64,
 
 ```bash
 # modela lo que Gradle produciría con ./gradlew bundleRelease, antes de medir el efecto real
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src
 mkdir -p simulacion-bundle/recursos-es simulacion-bundle/recursos-en simulacion-bundle/recursos-pt
 # genera contenido real (no solo metadatos) para medir tamaño real en disco
@@ -262,7 +260,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m16` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m16` · Ejecución: `mkdir -p app`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── versionCode: 11 → 12 → 13 ── entero, SIEMPRE incremental, uso interno de Play ┐
@@ -274,7 +272,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app
 ```
 
@@ -344,4 +342,4 @@ El script imprime `RECHAZADO` para `12` (igual al máximo publicado), `ACEPTADO`
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App Bundle firmado, listo para subir a un track de pruebas internas en Play Console* en `~/labs/android/m16`. En el [Módulo 17: Proyecto final](/curso/android/17) tomarás exactamente esta base para construir **Proyecto integrador: app Android completa**.
+> **Hacia dónde vamos:** En el [Módulo 17: Proyecto final](/curso/android/17) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador: app Android completa**.

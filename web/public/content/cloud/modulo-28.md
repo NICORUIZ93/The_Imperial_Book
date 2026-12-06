@@ -1,6 +1,6 @@
 # Módulo 28: Transferencia de archivos gestionada con Transfer Family
 
-> **De dónde venimos:** En el [Módulo 27: Config, AppConfig y Backup](/curso/cloud/27) cerraste *Una configuración desplegada y leída dinámicamente con AppConfig, y un plan de respaldo funcionando con un punto de recuperación real para una tabla DynamoDB*. Ahora abres `~/labs/cloud/m28` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Transferencia de archivos gestionada con Transfer Family**.
+> **De dónde venimos:** En el [Módulo 27: Config, AppConfig y Backup](/curso/cloud/27) cerraste *Práctica verificable de Config, AppConfig y Backup*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Transferencia de archivos gestionada con Transfer Family**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -28,8 +28,7 @@ Al finalizar este tema podrás: crear un servidor SFTP gestionado en AWS Transfe
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m28` · Archivo/entorno `src/labs/modulo-30/tema-1-por-que-transfer-family.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m28` tras completar la preparación inicial del capítulo · Ejecución: `aws s3 mb s3://demo-intercambio-socios`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Dejar servidores de Transfer Family en estado `ONLINE` tras terminar pruebas en AWS real (AWS factura por hora cada protocolo habilitado aunque no transfiera archivos), o buscar un parámetro `--server-name` en `create-server` que la API no posee.
 ```bash
@@ -81,8 +80,7 @@ Al finalizar este tema podrás: administrar el ciclo de vida de un servidor etiq
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m28` · Archivo/entorno `src/labs/modulo-30/tema-2-ciclo-de-vida.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m28` · Ejecución: `SERVER_ID=$(aws transfer create-server --protocols SFTP --endpoint-type PUBLIC \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar ejecutar `delete-server` sobre un servidor en estado `ONLINE` o antes de detenerlo (o dejar usuarios huérfanos en flujos estrictos), u olvidar etiquetar el servidor con `--tags Key=Name,Value=demo-transfer` y luego no poder distinguir múltiples `ServerId` generados en pruebas sucesivas.
 ```bash
@@ -143,8 +141,7 @@ Al finalizar este tema podrás: generar un par de claves SSH, importar la clave 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m28` · Archivo/entorno `src/labs/modulo-30/tema-3-clave-ssh.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m28` · Ejecución: `SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Pasar el archivo de clave **privada** (`/tmp/clave-socio`) en lugar de la clave **pública** (`/tmp/clave-socio.pub`) en `--ssh-public-key-body` (exponiendo el secreto y fallando la validación de formato OpenSSH), o incluir saltos de línea extra que rompan el parsing de la clave pública.
 ```bash
@@ -207,8 +204,7 @@ Al finalizar este tema podrás: comprobar en vivo, mediante un intento de conexi
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m28` · Archivo/entorno `src/labs/modulo-30/tema-4-limites-fase-1.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m28` · Ejecución: `SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Configurar pipelines automatizados esperando que `sftp -i /tmp/clave-socio socio-logistico@localhost` complete una transferencia de archivos contra Floci Fase 1, en lugar de usar Floci para validar IaC/gestión de usuarios y probar la transferencia SFTP real contra un servidor OpenSSH de pruebas o AWS Transfer Family.
 ```bash
@@ -252,4 +248,4 @@ aws transfer create-user --server-id "$SERVER_ID" \
   --ssh-public-key-body "$(cat ~/.ssh/id_ed25519.pub)"
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Un servidor Transfer Family con un usuario, una clave SSH importada, y el ciclo de vida ONLINE/OFFLINE verificado* en `~/labs/cloud/m28`. En el [Módulo 29: Azure y GCP](/curso/cloud/29) tomarás exactamente esta base para construir **Azure y GCP con Floci**.
+> **Hacia dónde vamos:** En el [Módulo 29: Azure y GCP](/curso/cloud/29) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Azure y GCP con Floci**.

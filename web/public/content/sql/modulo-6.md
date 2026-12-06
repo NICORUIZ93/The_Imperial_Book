@@ -1,44 +1,39 @@
-# Módulo 6: Índices B-Tree, `EXPLAIN ANALYZE` y optimización real
+# Módulo 6: Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)
 
-> **Tu punto de partida real:** Ya escribes consultas SQL expresivas y potentes. Ahora abrirás el capó del motor para entender por qué una consulta tarda 4 segundos y otra 0.3 milisegundos, cómo diseñar índices B-Tree compuestos (regla del prefijo izquierdo), leer `EXPLAIN (ANALYZE, BUFFERS)` y escribir predicados *sargables*.
-
-> **De dónde venimos:** En el [Módulo 5: Window Functions](/curso/sql/5) cerraste *Suite analítica con Top-N por grupo, delta diario con LAG y acumulado progresivo*. Ahora abres `~/labs/sql/m6` dentro del proyecto **Base de datos de Tienda Aurora** para dar el siguiente paso lógico: **Índices B-Tree, EXPLAIN ANALYZE y optimización real**.
+> **De dónde venimos:** En el [Módulo 5: JOINs a fondo](/curso/sql/5) dejaste listo en `~/labs/sql/tienda-aurora`: *Consultas multi-tabla de facturación, clientes sin compras y catálogo vendido sobre aurora.db*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)**.
 
 ## Aprende construyendo
 
-### Tema 1: Cómo funciona un índice B-Tree y cuándo empeora escrituras · Avanzado · 40 min
+### Tema 1: Subconsultas con EXISTS frente a IN (y la trampa de NOT IN con NULL) · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar qué diferencia un **Full Table Scan** (*Seq Scan*) de una búsqueda logarítmica en **B-Tree** (`Index Scan`);
-- aplicar la **regla del prefijo izquierdo** al diseñar índices compuestos `(colA, colB)`;
-- medir el costo real de mantener índices excesivos en `INSERT` / `UPDATE`.
+Al terminar este tema sabrás:
+- preferir `not exists` sobre `not in` siempre: Inmune a `NULL` y más fácil de optimizar para el motor
+- encontrar productos sin ventas en `aurora.db`: Detecta el Monitor (`MON-005`) al instante
+- entender subconsultas escalares: Como comparar contra `(SELECT AVG(precio_centavos) FROM productos)`
 
-> **Antes de seguir:** Sin índice, buscar un cliente por email obliga al motor a leer la tabla entera desde la fila 1 hasta la última (*O(n)*). Un árbol B-Tree ordena las claves en páginas enlazadas para encontrar cualquier registro en 3–4 saltos (*O(log n)*) incluso con 10 millones de filas.
+> **Antes de empezar:** ¿Quieres encontrar los clientes que han comprado Tecnología o productos que nunca se han vendido? Puedes usar subconsultas, pero `NOT IN` esconde una trampa mortal con `NULL`.
 
-> **Problema real:** Una tabla de `ordenes` con 5 millones de filas tiene un índice `(estado, cliente_id)`, pero la pantalla de perfil busca `WHERE cliente_id = 42` ignorando `estado`; el índice no sirve para saltar directo y cada petición de usuario lee cientos de megabytes del disco.
+> **Problema real:** Una consulta `WHERE id NOT IN (SELECT producto_id FROM ...)` devuelve CERO filas si tan solo una fila de la subconsulta contiene `NULL`.
 
-> **Modelo mental:** Un índice compuesto `(apellido, nombre)` funciona exactamente como una **guía telefónica ordenada primero por apellido y luego por nombre**: puedes buscar por `apellido` solo, o por `apellido + nombre`, pero si buscas únicamente por `nombre` sin saber el apellido, la ordenación alfabética del libro entero no te sirve para saltar.
+> **Modelo mental:** `EXISTS` pregunta «¿existe al menos una fila que cumpla esto?» y se detiene apenas encuentra la primera coincidencia, además de ser inmune a la trampa de `NULL`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Query["WHERE colA = ? AND colB = ?"] --> Index{"Índice (colA, colB)"}
-  Index -->|"Usa prefijo colA o (colA, colB)"| Fast["Index Scan (3-4 saltos B-Tree)"]
-  Query2["WHERE colB = ? (omite colA)"] --> Slow["Seq Scan / Full Scan (ignora índice)"]
+  Prod["productos pr"] -->|"NOT EXISTS en items_pedido"| Never["Productos nunca vendidos"]
 ```
 
-1. **Orden de columnas clave:** Coloca primero las columnas de igualdad (`tenant_id = ?`, `estado = ?`) y al final las columnas de rango (`created_at >= ?`) o de ordenación.
-2. **Regla del prefijo izquierdo:** Un índice `(a, b, c)` acelera filtros sobre `(a)`, `(a, b)` y `(a, b, c)`, **no** sobre `(b)` o `(c)` solos.
-3. **Costo en escritura:** Cada `INSERT`, `UPDATE` de columna indexada o `DELETE` debe actualizar todos los árboles secundarios de esa tabla; nunca indexes todas las columnas por si acaso.
+1. **Preferir `NOT EXISTS` sobre `NOT IN` siempre:** Inmune a `NULL` y más fácil de optimizar para el motor.
+2. **Encontrar productos sin ventas en `aurora.db`:** Detecta el Monitor (`MON-005`) al instante.
+3. **Entender subconsultas escalares:** Como comparar contra `(SELECT AVG(precio_centavos) FROM productos)`.
 
 #### Glosario del tema
-- **Seq Scan (Sequential Scan):** Lectura lineal completa de todas las páginas de la tabla en disco/caché; rápida en tablas diminutas, fatal en tablas grandes para búsquedas selectivas.
-- **Regla del prefijo izquierdo:** Propiedad de los índices B-Tree compuestos por la que solo aprovechan filtros contiguos empezando desde la primera columna declarada.
+- **`EXISTS` / `NOT EXISTS`:** Predicado booleano que verifica si una subconsulta correlacionada devuelve al menos una fila.
 
 </details>
 
@@ -47,86 +42,79 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m6` · Archivo/entorno `consulta.sql` · Estado previo: arrancas limpio en `~/labs/sql/m6` tras completar la preparación inicial del capítulo · Ejecución: `sqlite3 ~/labs/sql/m6/aurora.db < consulta.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `19_not_exists.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 19_not_exists.sql`.
 
-Genera 10 000 filas de prueba en SQLite con CTE recursiva y compara el plan de ejecución antes (`SCAN`) y después (`SEARCH`) de crear el índice B-Tree adecuado:
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `19_not_exists.sql`:
 
 ```sql
-CREATE TABLE IF NOT EXISTS logs_eventos (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  servicio TEXT NOT NULL,
-  creado_en TEXT NOT NULL
-);
-
-WITH RECURSIVE seq(n) AS (
+SELECT pr.sku, pr.nombre
+FROM productos pr
+WHERE NOT EXISTS (
   SELECT 1
-  UNION ALL
-  SELECT n + 1 FROM seq WHERE n < 10000
-)
-INSERT INTO logs_eventos (servicio, creado_en)
-SELECT
-  CASE WHEN n % 500 = 0 THEN 'pagos-critico' ELSE 'catalogo' END,
-  datetime('2026-01-01', '+' || n || ' seconds')
-FROM seq;
-
-EXPLAIN QUERY PLAN
-SELECT * FROM logs_eventos WHERE servicio = 'pagos-critico' AND creado_en >= '2026-01-01 01:00:00';
-
-CREATE INDEX IF NOT EXISTS idx_logs_servicio_fecha ON logs_eventos (servicio, creado_en);
-
-EXPLAIN QUERY PLAN
-SELECT * FROM logs_eventos WHERE servicio = 'pagos-critico' AND creado_en >= '2026-01-01 01:00:00';
+  FROM items_pedido i
+  WHERE i.producto_id = pr.id
+);
 ```
 
-> **Salida esperada:** El primer `EXPLAIN QUERY PLAN` imprime `SCAN logs_eventos`; tras crear el índice compuesto, imprime `SEARCH logs_eventos USING INDEX idx_logs_servicio_fecha (servicio=? AND creado_en>?)`.
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
-> **Trampa común:** Crear índice sobre un booleano de bajísima cardinalidad (`activo = true` con 98 % de filas verdaderas) o poner primero la columna de rango `(fecha, servicio)` antes que la de igualdad `(servicio, fecha)`: cuando el filtro devuelve más del ~15 % de la tabla, el optimizador prefiere ignorar el índice y hacer *Seq Scan*.
+```bash
+sqlite3 -header -column aurora.db < 19_not_exists.sql
+```
+
+Devuelve `MON-005` (Monitor 27 pulgadas), que todavía no figura en ningún `items_pedido`.
+
+> **Salida esperada:**
+> ```text
+> sku      nombre
+> MON-005  Monitor 27 pulgadas
+> ```
+
+> **Trampa común:** Usar `NOT IN` sobre una columna nullable: `x NOT IN (1, NULL)` evalúa `x <> 1 AND x <> NULL`, lo cual nunca es `TRUE`.
 
 > **Si algo falla:**
-> - **Aun con índice sigue saliendo `SCAN`:** Verifica que la tabla tiene suficientes filas y ejecuta `ANALYZE;` para actualizar las estadísticas del planificador (el motor no usará un índice para leer 3 páginas cuando un `SCAN` secuencial ya basta).
+> - **¿Qué significa `SELECT 1` dentro de `EXISTS`?** Solo indica presencia de fila; el motor ni siquiera lee columnas innecesarias.
 
 > **Dudas frecuentes:**
-> - *¿La `PRIMARY KEY` ya crea un índice automático?* Sí: tanto SQLite como PostgreSQL crean automáticamente un índice único B-Tree para cada `PRIMARY KEY` y cada restricción `UNIQUE`.
+> - *¿`EXISTS` siempre gana a `IN`?* Para listas pequeñas constantes (`IN ("Bebidas", "Hogar")`), `IN` es perfecto; para subconsultas sobre tablas, `EXISTS`/`NOT EXISTS` es más seguro.
 
 #### Ejercicio verificable 1
-Si tienes un índice compuesto `(tenant_id, estado, creado_en)`, ¿puede ese índice acelerar eficazmente una consulta que filtra **únicamente** `WHERE creado_en >= '2026-01-01'`?
+¿Por qué `NOT EXISTS` es más seguro que `NOT IN` cuando la subconsulta puede devolver valores `NULL`?
 
-**Respuesta esperada:** No
+**Respuesta esperada:** Porque NOT IN devuelve cero filas si aparece cualquier NULL en la subconsulta, mientras NOT EXISTS maneja NULL correctamente
+
 </details>
 
-### Tema 2: Índices parciales, Covering Indexes (`INCLUDE`) y consultas *Sargables* · Avanzado · 40 min
+### Tema 2: CTEs (WITH): dividir consultas complejas en pasos legibles · Intermedio · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reescribir predicados envueltos en funciones (**no sargables**) a rangos limpios que sí aprovechan índices (**sargables**);
-- reducir tamaño y escritura del índice en un 95 % usando **índices parciales** (`CREATE INDEX ... WHERE estado = 'pendiente'`);
-- lograr **`Index-Only Scan`** evitando leer la tabla principal mediante *Covering Indexes*.
+Al terminar este tema sabrás:
+- encadenar múltiples ctes separadas por coma: Cada paso puede leer el anterior de arriba hacia abajo
+- evitar repetir la misma expresión agregada varias veces: Calcula una sola vez y reutiliza
+- ejecutar el ranking de gasto por cliente en `aurora.db`: Muestra cuánto ha gastado cada cliente en total
 
-> **Antes de seguir:** Que una columna tenga un índice B-Tree **no garantiza que se use**: si transformas la columna dentro del `WHERE` (ej. `LOWER(email)` o `YEAR(fecha)`), los valores guardados en el árbol ya no coinciden con tu expresión y el motor barre toda la tabla.
+> **Antes de empezar:** Anidar 3 subconsultas una dentro de otra produce código imposible de leer y depurar. Una **CTE** (`WITH nombre AS (...)`) convierte esa consulta en pasos nombrados de arriba hacia abajo.
 
-> **Problema real:** Creas un índice en `ordenes(creado_en)` y consultas `WHERE strftime('%Y', creado_en) = '2026'` (o `EXTRACT(YEAR FROM creado_en) = 2026` en PostgreSQL); en producción hace *Seq Scan* de 20 millones de filas porque aplicaste una función a la columna indexada.
+> **Problema real:** Un analista hereda una consulta de 90 líneas con 4 niveles de paréntesis anidados y tarda 2 horas en cambiar un filtro.
 
-> **Modelo mental:** Un predicado **sargable** (*Search ARGument ABLE*) deja la columna **desnuda e intacta a un lado del operador** (`creado_en >= '2026-01-01' AND creado_en < '2027-01-01'`), permitiendo comparar el árbol directamente contra constantes limpias. Y un **índice parcial** indexa únicamente el subconjunto activo útil (ej. las 500 órdenes pendientes en vez de 10 millones históricas ya entregadas).
+> **Modelo mental:** Una CTE es como crear variables intermedias con nombre claro: paso 1 calcula `totales_por_pedido`, paso 2 suma `gasto_por_cliente` y al final haces un `SELECT` limpio.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Bad["WHERE strftime('%Y', fecha) = '2026' (No sargable)"] -->|"Función oculta valores"| Scan["Full Scan inevitable"]
-  Good["WHERE fecha >= '2026-01-01' AND fecha < '2027-01-01' (Sargable)"] -->|"Columna limpia"| Tree["Index Scan veloz"]
-  Part["CREATE INDEX ... WHERE estado = 'pendiente'"] --> Small["Índice 20x más pequeño en RAM"]
+  C1["CTE 1: totales_pedido"] --> C2["CTE 2: gasto_cliente"] --> Out["SELECT clientes sobre promedio"]
 ```
 
-1. **Columna desnuda siempre:** Mueve cualquier cálculo al lado de las constantes (`fecha >= hoy - 7 días`), nunca alrededor de la columna (`fecha + 7 días >= hoy`).
-2. **Índices parciales:** Ideales para colas, tareas pendientes o registros no borrados (`WHERE eliminado_en IS NULL`).
-3. **Covering Index (`USING COVERING INDEX` / `INCLUDE`):** Si todas las columnas del `SELECT` viven dentro del índice, el motor contesta directo desde el índice sin ir a la tabla (*Index Only Scan*).
+1. **Encadenar múltiples CTEs separadas por coma:** Cada paso puede leer el anterior de arriba hacia abajo.
+2. **Evitar repetir la misma expresión agregada varias veces:** Calcula una sola vez y reutiliza.
+3. **Ejecutar el ranking de gasto por cliente en `aurora.db`:** Muestra cuánto ha gastado cada cliente en total.
 
 #### Glosario del tema
-- **Predicado sargable:** Condición en `WHERE` formulada sobre una columna sin envolverla en funciones o operaciones aritméticas, habilitando búsqueda directa en B-Tree.
-- **Índice parcial:** Índice creado con una cláusula `WHERE` que almacena únicamente las filas que cumplen dicha condición, reduciendo disco, RAM y costo de escritura.
+- **CTE (Common Table Expression):** Consulta temporal con nombre definida mediante `WITH` que vive durante la ejecución de una sentencia SQL.
 
 </details>
 
@@ -135,81 +123,88 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m6` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/sql/m6` · Ejecución: `sqlite3 ~/labs/sql/m6/aurora.db < consulta.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `20_cte_gasto_clientes.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 20_cte_gasto_clientes.sql`.
 
-Crea un índice parcial específico sobre errores críticos y compara consulta sargable frente a no sargable:
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `20_cte_gasto_clientes.sql`:
 
 ```sql
--- Índice parcial diminuto solo para servicio crítico
-CREATE INDEX IF NOT EXISTS idx_solo_criticos
-ON logs_eventos (creado_en)
-WHERE servicio = 'pagos-critico';
-
--- NO SARGABLE (obliga a SCAN completo porque envuelve creado_en en substr):
-EXPLAIN QUERY PLAN
-SELECT id FROM logs_eventos WHERE substr(creado_en, 1, 10) = '2026-01-01';
-
--- SARGABLE + usa índice parcial diminuto:
-EXPLAIN QUERY PLAN
-SELECT id FROM logs_eventos
-WHERE servicio = 'pagos-critico'
-  AND creado_en >= '2026-01-01' AND creado_en < '2026-01-02';
+WITH totales_pedido AS (
+  SELECT pedido_id,
+         SUM(cantidad * precio_unitario_centavos) AS total_centavos
+  FROM items_pedido
+  GROUP BY pedido_id
+),
+gasto_cliente AS (
+  SELECT c.id, c.nombre,
+         COALESCE(SUM(tp.total_centavos), 0) AS total_gastado_centavos
+  FROM clientes c
+  LEFT JOIN pedidos p ON p.cliente_id = c.id
+  LEFT JOIN totales_pedido tp ON tp.pedido_id = p.id
+  GROUP BY c.id, c.nombre
+)
+SELECT nombre, ROUND(total_gastado_centavos / 100.0, 2) AS gasto_usd
+FROM gasto_cliente
+ORDER BY total_gastado_centavos DESC;
 ```
 
-> **Salida esperada:** La consulta no sargable muestra `SCAN logs_eventos`; la sargable imprime `USING INDEX idx_solo_criticos` (o covering index).
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
-> **Trampa común:** Usar `LIKE '%termino'` (comodín `%` al inicio) en un índice B-Tree estándar esperando rapidez: un B-Tree ordena de izquierda a derecha, así que `%al final` (`'pagos%'`) usa índice, pero `%al principio` (`'%pagos%'`) fuerza escaneo completo salvo que uses índices trigrama (`pg_trgm` GIN en PostgreSQL) o *Full-Text Search*.
+```bash
+sqlite3 -header -column aurora.db < 20_cte_gasto_clientes.sql
+```
+
+Además de ser clarísima, pre-agregar `totales_pedido` en la primera CTE evita cualquier riesgo de fan-out.
+
+> **Salida esperada:**
+> ```text
+> Ana Lopez: 149.60 | Luis Perez: 83.90 | Sofia Ruiz: 0.0
+> ```
+
+> **Trampa común:** Olvidar que una CTE solo existe dentro de esa consulta puntual (si necesitas reutilizarla en 10 reportes, crea una `VIEW`).
 
 > **Si algo falla:**
-> - **Mi índice parcial no se usa en la consulta:** La consulta **debe repetir exactamente** la misma condición `WHERE` del índice (`servicio = 'pagos-critico'`) para que el optimizador pueda demostrar que el índice contiene todas las filas necesarias.
+> - **En PostgreSQL 12+:** El optimizador puede hacer *inline* de CTEs automáticamente o materializarlas con `AS MATERIALIZED`.
 
 > **Dudas frecuentes:**
-> - *¿Cómo indexo búsquedas insensibles a mayúsculas en `email`?* Crea un índice funcional explícito (`CREATE INDEX idx_email_lower ON usuarios(LOWER(email))`) y consulta siempre usando exactamente `WHERE LOWER(email) = ...` (o usa tipo `CITEXT` / colación en PostgreSQL).
+> - *¿Las CTEs funcionan con `UPDATE` o `DELETE`?* Sí, en PostgreSQL y SQLite moderno puedes anteponer `WITH ...` a `UPDATE`/`DELETE`.
 
 #### Ejercicio verificable 2
-Reescribe de forma **sargable** (sin envolver la columna en función) la condición `WHERE EXTRACT(YEAR FROM fecha) = 2026`:
+¿Qué ventaja de legibilidad y corrección aporta pre-agregar en una CTE `totales_pedido` antes de unir con `clientes`?
 
-**Respuesta esperada:** WHERE fecha >= '2026-01-01' AND fecha < '2027-01-01'|fecha >= '2026-01-01' AND fecha < '2027-01-01'
+**Respuesta esperada:** Divide la consulta en pasos claros y evita la multiplicación accidental de filas (fan-out) al sumar totales
+
 </details>
 
-### Tema 3: Leer `EXPLAIN (ANALYZE, BUFFERS)` en PostgreSQL e identificar N+1 · Avanzado · 35 min
+### Tema 3: CTEs recursivas: recorrer jerarquías y generar series de fechas · Avanzado · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir **`EXPLAIN`** (estimación teórica) de **`EXPLAIN ANALYZE`** (ejecución real con tiempos medidos);
-- detectar estadísticas obsoletas comparando `rows=` estimado frente a `actual rows=`;
-- localizar el problema clásico **N+1 queries** desde aplicación y resolverlo en SQL con 1 sola consulta (`JOIN` / `WHERE IN`).
+Al terminar este tema sabrás:
+- definir el caso base y la condición de parada: Sin condición de parada (`WHERE fecha < ...`), el ciclo nunca termina
+- usar `union all` (más rápido que `union`): Evita deduplicación innecesaria en series
+- generar una serie de 5 días para reportes continuos: Luego haces `LEFT JOIN` contra tus ventas diarias para mostrar `0` en días sin ventas
 
-> **Antes de seguir:** En PostgreSQL, añadir `(ANALYZE, BUFFERS)` ejecuta de verdad la consulta, mide milisegundos reales por nodo y revela cuántos bloques de 8 KB tocó en memoria (`shared hit`) o leyó del disco (`read`).
+> **Antes de empezar:** ¿Cómo consultas un árbol de categorías (`Tecnologia -> Perifericos -> Teclados`) de profundidad desconocida o generas todos los días de un mes sin huecos? Con `WITH RECURSIVE`.
 
-> **Problema real:** Una vista de listado de pedidos hace 1 consulta para traer 50 pedidos y luego un bucle que dispara 50 consultas `SELECT * FROM items_orden WHERE orden_id = ?` (total: **51 viajes de red**). Localmente con 5 pedidos tarda 4 ms; en producción con latencia de red tarda 400 ms por usuario y colapsa las conexiones.
+> **Problema real:** Un reporte diario omite los días sin ventas en la gráfica porque solo existen filas en los días con pedidos.
 
-> **Modelo mental:** Leer `EXPLAIN ANALYZE` es leer una factura de abajo hacia arriba (los nodos más indentados se ejecutan primero). Tres pistas delatan problemas:
-> 1. **`actual rows` muy distinto de `rows` estimado** → falta `ANALYZE tabla;`
-> 2. **`Seq Scan` descartando millones (`Rows Removed by Filter: 999990`)** → falta índice selectivo.
-> 3. **Cientos de llamadas casi idénticas en logs de app** → consulta **N+1**.
+> **Modelo mental:** Una CTE recursiva tiene 2 piezas unidas por `UNION ALL`: el **caso base** (dónde empiezas) y el **paso recursivo** (cómo avanzas un nivel más) con una condición de parada clara.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Est["EXPLAIN (solo plan estimado)"] --> Real["EXPLAIN (ANALYZE, BUFFERS) (ejecución real)"]
-  Real --> Check1{"¿Rows Removed enorme?"}
-  Real --> Check2{"¿Estimated vs Actual desfasado?"}
-  Check1 -->|"Sí"| Fix1["Crear índice B-Tree selectivo"]
-  Check2 -->|"Sí"| Fix2["Ejecutar ANALYZE tabla"]
+  Base["Caso base: día 1"] -->|"UNION ALL (+1 día)"| Step["Hasta día 7"]
 ```
 
-1. **Estimar vs Medir:** `EXPLAIN` solo adivina; nunca optimices a ciegas sin `EXPLAIN ANALYZE`.
-2. **Lectura bottom-up:** Revisa `actual time=inicio..fin` (en ms, multiplicado por `loops=`) para hallar el cuello de botella real.
-3. **Eliminación N+1:** Reemplaza `50` rondas por 1 `WHERE orden_id IN (...)` o `JOIN` con agregación.
+1. **Definir el caso base y la condición de parada:** Sin condición de parada (`WHERE fecha < ...`), el ciclo nunca termina.
+2. **Usar `UNION ALL` (más rápido que `UNION`):** Evita deduplicación innecesaria en series.
+3. **Generar una serie de 5 días para reportes continuos:** Luego haces `LEFT JOIN` contra tus ventas diarias para mostrar `0` en días sin ventas.
 
 #### Glosario del tema
-- **`EXPLAIN (ANALYZE, BUFFERS)`:** Comando de diagnóstico de PostgreSQL que ejecuta la consulta y muestra el árbol real de operadores, filas reales, tiempos en ms y páginas leídas de caché/disco.
-- **Problema N+1:** Anti-patrón de acceso a datos donde cargar una lista de `N` registros dispara 1 consulta inicial más `N` consultas individuales en bucle para sus hijos.
+- **`WITH RECURSIVE`:** CTE capaz de referenciarse a sí misma para recorrer árboles, grafos o generar secuencias.
 
 </details>
 
@@ -218,51 +213,51 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m6` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/sql/m6` · Ejecución: `sqlite3 ~/labs/sql/m6/aurora.db < consulta.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `21_cte_recursiva_dias.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 21_cte_recursiva_dias.sql`.
 
-Analiza la estructura de una salida real de `EXPLAIN (ANALYZE, BUFFERS)` en PostgreSQL y la solución al N+1 en SQL puro:
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `21_cte_recursiva_dias.sql`:
 
 ```sql
--- En PostgreSQL ejecuta sobre un entorno protegido (ROLLBACK si analiza UPDATE/DELETE):
--- BEGIN;
--- EXPLAIN (ANALYZE, BUFFERS)
--- SELECT o.id, COUNT(i.producto_id) AS num_items
--- FROM cabeceras_orden o
--- LEFT JOIN items_orden i ON i.orden_id = o.id
--- GROUP BY o.id;
--- ROLLBACK;
-
--- Alternativa de 1 solo viaje que reemplaza el N+1 en aplicación:
-SELECT o.id, o.cliente_email, COUNT(i.producto_id) AS items_count
-FROM cabeceras_orden o
-LEFT JOIN items_orden i ON i.orden_id = o.id
-WHERE o.estado = 'pagado'
-GROUP BY o.id, o.cliente_email;
+WITH RECURSIVE calendario(dia) AS (
+  SELECT DATE('2026-02-14')
+  UNION ALL
+  SELECT DATE(dia, '+1 day')
+  FROM calendario
+  WHERE dia < '2026-02-18'
+)
+SELECT c.dia, COUNT(p.id) AS pedidos_del_dia
+FROM calendario c
+LEFT JOIN pedidos p ON p.creado_en = c.dia
+GROUP BY c.dia
+ORDER BY c.dia;
 ```
 
-> **Salida esperada:** Muestra el conteo exacto de ítems por orden pagada en **una sola consulta** en lugar de `1 + N` rondas contra la base.
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
-> **Trampa común:** Correr `EXPLAIN ANALYZE DELETE FROM ...` o `UPDATE ...` en producción pensando que solo muestra el plan sin tocar datos: **`EXPLAIN ANALYZE` SÍ ejecuta la modificación** realmente! Envuelve siempre `UPDATE`/`DELETE` entre `BEGIN;` y `ROLLBACK;` si usas `ANALYZE`.
+```bash
+sqlite3 -header -column aurora.db < 21_cte_recursiva_dias.sql
+```
+
+Muestra los 5 días consecutivos (`2026-02-14` a `2026-02-18`), con `1` pedido el día 14 y `0` en los días sin ventas.
+
+> **Salida esperada:**
+> ```text
+> 5 filas del 2026-02-14 (1) al 2026-02-18 (0)
+> ```
+
+> **Trampa común:** Olvidar la condición de parada `WHERE dia < ...` o tener ciclos en un grafo padre-hijo sin limitar profundidad.
 
 > **Si algo falla:**
-> - **`shared read` enorme y primera ejecución lenta, segunda muy rápida:** La primera corrida cargó páginas desde el disco físico al `shared_buffers` del servidor; repite la medición para distinguir I/O frío de coste de CPU/plan.
+> - **En PostgreSQL:** Para series de fechas puedes usar la función nativa `generate_series("2026-02-14"::date, "2026-02-18"::date, "1 day")`.
 
 > **Dudas frecuentes:**
-> - *¿SQLite tiene equivalente a `EXPLAIN QUERY PLAN`?* Sí: `EXPLAIN QUERY PLAN SELECT ...` es seguro (no modifica) y muestra al instante `SCAN` vs `SEARCH ... USING INDEX`.
+> - *¿Cómo evito ciclos infinitos en un árbol?* Llevando un contador `nivel` y poniendo `WHERE nivel < 20`.
 
 #### Ejercicio verificable 3
-Si ejecutas `EXPLAIN ANALYZE DELETE FROM ordenes WHERE id < 100;` sin transacción alrededor, ¿qué ocurre con esas 100 filas?
+¿Qué dos partes obligatorias componen una CTE recursiva (`WITH RECURSIVE`)?
 
-**Respuesta esperada:** Se borran realmente|se eliminan de verdad
+**Respuesta esperada:** Un caso base inicial y un paso recursivo unido con UNION ALL con condición de parada
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Ejecuta sobre `tienda.db`:
-1. Comprueba con `EXPLAIN QUERY PLAN` cómo pasa de `SCAN` a `SEARCH ... USING INDEX` al añadir un índice compuesto `(servicio, creado_en)`.
-2. Verifica que reescribir un filtro con función a rango sargable activa el índice parcial.
-3. Sustituye cualquier consulta en bucle N+1 por un `LEFT JOIN` agrupado en una sola sentencia.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diagnóstico antes/después con planes de ejecución optimizados e índice parcial activo* en `~/labs/sql/m6`. En el [Módulo 7: ACID, locks y producción](/curso/sql/7) tomarás exactamente esta base para construir **Transacciones, concurrencia, migraciones sin downtime y operación**.
+> **Hacia dónde vamos:** Ya tienes listo *Reportes modulares con CTEs encadenadas y una CTE recursiva de categorías en aurora.db* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 7: Funciones de ventana](/curso/sql/7) continuaremos sobre estos mismos archivos para avanzar a **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD**.

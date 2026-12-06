@@ -1,6 +1,6 @@
 # Módulo 8: Ruta Spring · Caché distribuida y locks con Redis
 
-> **De dónde venimos:** En el [Módulo 6: Spring · Testing distribuido](/curso/microservicios/6) dejaste funcionando *Pruebas de integración Testcontainers en pedidos-service y verificación de contrato HTTP con catalogo-service*. Ahora abres `~/labs/microservicios/aurora-ms/m08` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Caché distribuida y locks con Redis**.
+> **De dónde venimos:** En el [Módulo 6: Spring · Testing distribuido](/curso/microservicios/6) dejaste listo en `~/labs/microservicios/aurora-ms`: *Pruebas de integración Testcontainers en pedidos-service y verificación de contrato HTTP con catalogo-service*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Caché distribuida y locks con Redis**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- compartir caché entre múltiples réplicas de `catalogo-service` usando Redis en vez de caché local en RAM;
-- configurar `RedisCacheManager` con TTL obligatorio y serialización JSON (nunca binaria Java);
-- invalidar claves precisas al actualizar precios con `@CacheEvict`;
+Al terminar este tema sabrás:
+- compartir caché entre múltiples réplicas de `catalogo-service` usando Redis en vez de caché local en RAM
+- configurar `RedisCacheManager` con TTL obligatorio y serialización JSON (nunca binaria Java)
+- invalidar claves precisas al actualizar precios con `@CacheEvict`
 
-> **Antes de seguir:** Si guardas caché en un `Map` en RAM y despliegas 4 réplicas de `catalogo-service`, actualizar el precio en la réplica 1 deja obsoletas a las réplicas 2, 3 y 4.
+> **Antes de empezar:** Si guardas caché en un `Map` en RAM y despliegas 4 réplicas de `catalogo-service`, actualizar el precio en la réplica 1 deja obsoletas a las réplicas 2, 3 y 4.
 
 > **Problema real:** Un cliente recarga la página del producto y ve `$14.90`, recarga de nuevo y ve `$18.00` porque cada réplica tenía su propia caché local desincronizada.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m08` · Archivo `catalogo-service/src/main/java/com/aurora/catalogo/RedisCacheConfig.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m08` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `catalogo-service/src/main/java/com/aurora/catalogo/RedisCacheConfig.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/microservicios/aurora-ms/m08`, crea `RedisCacheConfig.java` con JSON y TTL explícito:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p catalogo-service/src/main/java/com/aurora/catalogo
+```
+
+**Paso 2 — Escribe `catalogo-service/src/main/java/com/aurora/catalogo/RedisCacheConfig.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.catalogo;
@@ -76,7 +82,7 @@ public class RedisCacheConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m08`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -110,12 +116,12 @@ Combinamos 4 protecciones: TTL de 5 minutos, no cachear nulos, prefijo `catalogo
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- comparar Cache-Aside (lectura perezosa) frente a Write-Through (actualizar caché al escribir);
-- configurar `CacheErrorHandler` para que una caída de Redis degrade a PostgreSQL sin tumbar el servicio;
-- medir tasa de aciertos (*hit ratio*) en Micrometer antes de optimizar más;
+Al terminar este tema sabrás:
+- comparar Cache-Aside (lectura perezosa) frente a Write-Through (actualizar caché al escribir)
+- configurar `CacheErrorHandler` para que una caída de Redis degrade a PostgreSQL sin tumbar el servicio
+- medir tasa de aciertos (*hit ratio*) en Micrometer antes de optimizar más
 
-> **Antes de seguir:** La caché es una optimización, nunca tu fuente de verdad: si Redis se apaga durante 30 segundos, `catalogo-service` debe seguir respondiendo desde PostgreSQL con algo más de latencia, no con `500`.
+> **Antes de empezar:** La caché es una optimización, nunca tu fuente de verdad: si Redis se apaga durante 30 segundos, `catalogo-service` debe seguir respondiendo desde PostgreSQL con algo más de latencia, no con `500`.
 
 > **Problema real:** Se reinicia el nodo Redis por mantenimiento y `catalogo-service` empieza a lanzar `500 Internal Server Error` en el 100 % de peticiones.
 
@@ -145,9 +151,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m08` · Archivo `catalogo-service/src/main/java/com/aurora/catalogo/ResilientCacheErrorHandler.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m08` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `catalogo-service/src/main/java/com/aurora/catalogo/ResilientCacheErrorHandler.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `ResilientCacheErrorHandler.java` evitando que una caída de Redis tumbe `catalogo-service`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p catalogo-service/src/main/java/com/aurora/catalogo
+```
+
+**Paso 2 — Escribe `catalogo-service/src/main/java/com/aurora/catalogo/ResilientCacheErrorHandler.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.catalogo;
@@ -170,7 +182,7 @@ public class ResilientCacheErrorHandler implements CacheErrorHandler {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m08`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -204,12 +216,12 @@ Al registrar este handler en una `@Configuration implements CachingConfigurer`, 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- adquirir un lock distribuido atómico en Redis con `SET key token NX PX 10000`;
-- liberar el lock verificando siempre el token de propietario (evitando borrar el lock de otra réplica);
-- entender por qué un lock con TTL por sí solo no basta para consistencia crítica sin un *fencing token* validado por el recurso destino;
+Al terminar este tema sabrás:
+- adquirir un lock distribuido atómico en Redis con `SET key token NX PX 10000`
+- liberar el lock verificando siempre el token de propietario (evitando borrar el lock de otra réplica)
+- entender por qué un lock con TTL por sí solo no basta para consistencia crítica sin un *fencing token* validado por el recurso destino
 
-> **Antes de seguir:** En una sola JVM bastaba `ReentrantLock`; con 4 réplicas en distintos servidores necesitas un coordinador externo para tareas exclusivas (ej. reconciliar un pago).
+> **Antes de empezar:** En una sola JVM bastaba `ReentrantLock`; con 4 réplicas en distintos servidores necesitas un coordinador externo para tareas exclusivas (ej. reconciliar un pago).
 
 > **Problema real:** La réplica A toma un lock con TTL de 10 s, sufre una pausa GC de 12 s, el lock expira y lo toma la réplica B; al despertar A borra el lock de B y ambas cobran al mismo cliente.
 
@@ -238,9 +250,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m08` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/RedisLockService.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m08` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/RedisLockService.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `RedisLockService.java` adquiriendo locks con `setIfAbsent` + TTL y liberando mediante script Lua atómico:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/RedisLockService.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -273,7 +291,7 @@ public class RedisLockService {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m08`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -301,4 +319,4 @@ El script Lua corre atómicamente dentro de Redis, impidiendo que la réplica A 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Caché Redis con serialización JSON, TTL con jitter y lock distribuido seguro con token de propiedad* en `~/labs/microservicios/aurora-ms/m08`. En el [Módulo 9: Spring · Comunicación](/curso/microservicios/9) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Comunicación entre servicios: RestClient, gRPC y Kafka**.
+> **Hacia dónde vamos:** Ya tienes listo *Caché Redis con serialización JSON, TTL con jitter y lock distribuido seguro con token de propiedad* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 9: Spring · Comunicación](/curso/microservicios/9) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Comunicación entre servicios: RestClient, gRPC y Kafka**.

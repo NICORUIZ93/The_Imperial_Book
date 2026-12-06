@@ -1,10 +1,8 @@
 # Módulo 6: RxJS esencial para Angular
 
-
-> **De dónde venimos:** En el [Módulo 5: Formularios](/curso/angular/5) cerraste *Formulario multi-paso con validación reactiva y mensajes de error claros*. Ahora abres `~/labs/angular/m6` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **RxJS esencial para Angular**.
+> **De dónde venimos:** En el [Módulo 5: Formularios](/curso/angular/5) cerraste *Práctica verificable de Formularios*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **RxJS esencial para Angular**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Observable frente a Promise · Intermedio · 45 min
 
@@ -48,7 +46,7 @@ Si la operación produce un único valor y no necesitas cancelarla a medias, una
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m6` · Archivo/entorno `src/app/observable-vs-promise.ts` · Estado previo: arrancas limpio en `~/labs/angular/m6` tras completar la preparación inicial del capítulo · Ejecución: `npx -y @angular/cli@22 new demo-rxjs --standalone --skip-git --defaults`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -226,7 +224,7 @@ resultados = toSignal(
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m6` · Archivo/entorno `buscador.pipeline.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m6` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌───────────┐      ┌────────────────┐
@@ -358,7 +356,7 @@ Cuando llamas a `takeUntilDestroyed()` dentro del constructor o como inicializad
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m6` · Archivo/entorno `src/app/eventos.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m6` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌────────────────┐  componente vivo  ┌─────────────────┐
@@ -485,7 +483,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m6` · Archivo/entorno `src/app/envio.pipeline.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m6` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌───────────┬──────────────────────────────────────────────┐
@@ -567,4 +565,4 @@ Intermedio. En el fragmento de relleno anterior (`click$.pipe(____(() => api.env
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Buscador con debounce y cancelación de peticiones previas usando switchMap* en `~/labs/angular/m6`. En el [Módulo 7: HttpClient](/curso/angular/7) tomarás exactamente esta base para construir **HttpClient e interceptores**.
+> **Hacia dónde vamos:** En el [Módulo 7: HttpClient](/curso/angular/7) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **HttpClient e interceptores**.

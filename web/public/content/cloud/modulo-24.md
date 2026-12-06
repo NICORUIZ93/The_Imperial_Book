@@ -1,6 +1,6 @@
 # Módulo 24: Bases de datos de grafos y búsqueda — Neptune y OpenSearch
 
-> **De dónde venimos:** En el [Módulo 23: Athena / BigQuery](/curso/cloud/23) cerraste *Query SQL que analiza 100k registros en S3 y devuelve el top 10 de clientes en menos de 1 segundo*. Ahora abres `~/labs/cloud/m24` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Bases de datos de grafos y búsqueda — Neptune y OpenSearch**.
+> **De dónde venimos:** En el [Módulo 23: Athena / BigQuery](/curso/cloud/23) cerraste *Práctica verificable de Athena / BigQuery*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Bases de datos de grafos y búsqueda — Neptune y OpenSearch**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -28,8 +28,7 @@ Al finalizar este tema podrás: reconocer, mediante el caso real de sugerir repa
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m24` · Archivo/entorno terminal en `~/labs/cloud/m24` · Estado previo: arrancas limpio en `~/labs/cloud/m24` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar modelar recorridos de 3 o más saltos en DynamoDB mediante `Scan` encadenados o múltiples GSIs buscando latencia constante, o caer en el error inverso de usar un grafo costoso para simples búsquedas puntuales por ID de guía.
 ```bash
@@ -79,8 +78,7 @@ Al finalizar este tema podrás: crear el clúster real de Amazon Neptune en Floc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m24` · Archivo/entorno `src/labs/modulo-28/tema-2-neptune-real.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m24` · Ejecución: `aws neptune create-db-cluster --db-cluster-identifier demo-grafo --engine neptune`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar abrir una sesión Gremlin contra el puerto devuelto inmediatamente después de `create-db-cluster` sin esperar a que el clúster alcance estado `available` y el contenedor Docker termine de iniciar, o intentar enviar consultas Gremlin directamente al endpoint de control de AWS CLI (`4566`) en lugar del puerto específico de Neptune.
 ```bash
@@ -134,8 +132,7 @@ Al finalizar este tema podrás: crear un dominio OpenSearch, indexar la descripc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m24` · Archivo/entorno `src/labs/modulo-28/tema-3-opensearch.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m24` · Ejecución: `aws opensearch create-domain --domain-name demo-busqueda --engine-version "OpenSearch_2.11" \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Esperar en AWS real que `create-domain` esté listo en segundos (un dominio real tarda 10–15 minutos en pasar de `Processing=true` a disponible), o asumir que el modo simulado soporta todas las consultas DSL avanzadas (fuzziness, pipelines de ingesta o agregaciones complejas) igual que un nodo OpenSearch real.
 ```bash
@@ -197,8 +194,7 @@ Al finalizar este tema podrás: mapear las tres preguntas operativas reales de R
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m24` · Archivo/entorno `src/labs/modulo-28/tema-4-tres-vistas.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m24` · Ejecución: `aws dynamodb get-item --table-name demo-entregas --key '{"guia":{"S":"RF-001"}}'`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Escribir en DynamoDB, OpenSearch y Neptune de forma síncrona dentro del mismo endpoint HTTP sin compensación: si falla el tercer motor, los datos quedan desincronizados; en su lugar, escribe en la fuente de verdad y propaga cambios vía DynamoDB Streams o EventBridge.
 ```bash
@@ -273,8 +269,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m24` · Archivo/entorno `series.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m24` · Ejecución: `cd academia-labs/cloud/series`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Reducir resolución guardando únicamente el promedio (`avg`) y descartando `min`/`max`, lo que oculta picos peligrosos de corta duración (como una puerta abierta a `9.5 °C` dentro de una hora con promedio `5.1 °C`), o indexar solo por `instante` sin incluir la entidad (`camion`) al inicio del índice.
 
@@ -344,4 +339,4 @@ curl -fsS -X POST "http://localhost:9200/envios/_search" \
 aws neptune describe-db-clusters --query 'DBClusters[].{Id:DBClusterIdentifier,Estado:Status,Endpoint:Endpoint}'
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Un grafo de relaciones consultado con Gremlin, y un dominio OpenSearch en modo real con un documento indexado y buscado por texto completo* en `~/labs/cloud/m24`. En el [Módulo 25: Bedrock / IA](/curso/cloud/25) tomarás exactamente esta base para construir **IA y servicios especializados: Bedrock, Textract y Transcribe**.
+> **Hacia dónde vamos:** En el [Módulo 25: Bedrock / IA](/curso/cloud/25) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **IA y servicios especializados: Bedrock, Textract y Transcribe**.

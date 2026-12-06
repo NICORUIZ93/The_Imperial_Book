@@ -1,45 +1,40 @@
-# Módulo 5: Discos, sistemas de archivos, inodos y LVM
+# Módulo 5: Gestión de paquetes, discos, montaje y archivos comprimidos (tar)
 
-> **Tu punto de partida real:** Ya automatizas tareas con scripts seguros. Ahora resuelves los fallos de almacenamiento más engañosos de producción: discos que parecen llenos sin archivos grandes visibles, agotamiento silencioso de inodos (`df -i`), archivos borrados retenidos por procesos (`lsof +L1`) y crecimiento flexible de particiones con LVM.
-
-> **De dónde venimos:** En el [Módulo 4: Bash profesional](/curso/linux/4) cerraste *Script Bash idempotente tolerante a fallos con limpieza garantizada, argumentos claros y lock anti-solapamiento*. Ahora abres `~/labs/linux/m5` dentro del proyecto **Servidor propio endurecido** para dar el siguiente paso lógico: **Discos, sistemas de archivos, inodos y LVM**.
+> **De dónde venimos:** En el [Módulo 4: Procesos y recursos](/curso/linux/4) dejaste listo en `~/labs/linux/aurora-sys`: *Script de diagnóstico de salud de servidor 11_salud_sistema.sh verificando disco y procesos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Gestión de paquetes, discos, montaje y archivos comprimidos (tar)**.
 
 ## Aprende construyendo
 
-### Tema 1: Particiones, montaje, `df -h` y agotamiento silencioso de inodos (`df -i`) · Intermedio · 35 min
+### Tema 1: Empaquetar y verificar respaldos con tar y huellas SHA-256 · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- interpretar correctamente las columnas de `df -h` (capacidad, punto de montaje y `%Use`);
-- diagnosticar el agotamiento de **inodos** con `df -i` cuando el disco aún tiene gigabytes libres;
-- explicar qué es un punto de montaje y cómo el kernel reserva el 5 % de bloques para `root` en `ext4`.
+Al terminar este tema sabrás:
+- comprimir `datos/` y `logs/` en `backups/aurora.tar.gz`: Conservando estructura limpia
+- generar y verificar el checksum sha-256: Integridad verificable en cualquier máquina
+- recordar las banderas de `tar`: `-c` crear, `-x` extraer, `-t` listar, `-z` gzip, `-f` archivo: Fáciles de recordar
 
-> **Antes de seguir:** Un sistema de archivos Linux no solo tiene límite de **bytes totales**: también tiene un límite fijo de **inodos** (fichas de metadatos, uno por cada archivo o carpeta). Millones de archivos tiny de `100 bytes` pueden agotar todos los inodos dejando el disco bloqueado aunque sobre espacio en gigabytes.
+> **Antes de empezar:** En Linux `tar` empaqueta carpetas conservando permisos y fechas, `gzip`/`zstd` las comprime y `sha256sum` demuestra que el archivo no se corrompió al viajar por red.
 
-> **Problema real:** Una aplicación falla en producción con `No space left on device`. Ejecutas `df -h` y ves que todavía quedan **35 GB libres** en `/var`, quedando totalmente desconcertado hasta que revisas `df -i` y descubres `100% IUse` por culpa de dos millones de archivos de sesión olvidados.
+> **Problema real:** Un backup se descarga incompleto y nadie se da cuenta hasta el día en que falla la restauración.
 
-> **Modelo mental:** Imagina un estacionamiento con superficie asfaltada (**bloques de disco**) y un talonario finito de tickets impresos en la caseta (**inodos**). Si entran mil motos pequeñitas (archivos de 1 KB), todavía queda medio estacionamiento vacío en metros cuadrados (`df -h`), pero en cuanto se acaba el talonario de tickets (`df -i` al 100 %), **no puede entrar ni un vehículo más**.
+> **Modelo mental:** Un hash **SHA-256** es el sello de cera digital: si cambia un solo bit del archivo `.tar.gz`, la verificación de checksum falla al instante.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Err["Error: No space left on device"] --> B["1. df -h (¿Faltan bytes/bloques?)"]
-  Err --> I["2. df -i (¿Se agotaron los inodos?)"]
-  B -->|"Montajes"| Mnt["/ , /var , /boot (sistemas de archivos separados)"]
-  I -->|"100% IUse"| Clean["Buscar carpetas con millones de archivos pequeños"]
+  Dir["datos/ + logs/"] -->|"tar -czf"| Arc["backup.tar.gz"] -->|"shasum -a 256"| Sum["backup.tar.gz.sha256"]
 ```
 
-1. **Espacio en bloques (`df -h`):** Muestra tamaño humano (`-h`), usado, disponible, porcentaje y en qué directorio está montado (`Mounted on`) cada sistema de archivos.
-2. **Espacio en inodos (`df -i`):** Muestra cuántos archivos más pueden crearse en cada partición (`IUsed`, `IFree`, `IUse%`).
-3. **Reserva de `ext4`:** En sistemas `ext4`, verás que `Size - Used` es algo mayor que `Avail`: Linux reserva un 5 % de margen para que `root` y servicios críticos puedan seguir arrancando aunque un usuario normal llene la partición.
+1. **Comprimir `datos/` y `logs/` en `backups/aurora.tar.gz`:** Conservando estructura limpia.
+2. **Generar y verificar el checksum SHA-256:** Integridad verificable en cualquier máquina.
+3. **Recordar las banderas de `tar`: `-c` crear, `-x` extraer, `-t` listar, `-z` gzip, `-f` archivo:** Fáciles de recordar.
 
 #### Glosario del tema
-- **Inodo (inode):** Estructura de datos del sistema de archivos que almacena los metadatos de un archivo (tamaño, permisos, dueño, marcas de tiempo y punteros a sus bloques de datos), excepto su nombre.
-- **Punto de montaje:** Directorio del árbol único (`/`, `/mnt/datos`, `/var/log`) donde el kernel acopla un sistema de archivos o disco para hacerlo accesible.
+- **`tar`:** Utilidad estándar de archivado en Unix/Linux que agrupa directorios conservando permisos y enlaces.
+- **Checksum SHA-256:** Huella criptográfica única usada para verificar que un archivo descargado o respaldado está íntegro.
 
 </details>
 
@@ -48,69 +43,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m5` · Archivo/entorno terminal en `~/labs/linux/m5` · Estado previo: arrancas limpio en `~/labs/linux/m5` tras completar la preparación inicial del capítulo · Ejecución: `df -hT -x tmpfs -x devtmpfs 2>/dev/null || df -h`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/13_backup_checksum.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/productos.csv`, `logs/aurora.log` · Comando para probarlo: `bash scripts/13_backup_checksum.sh`.
 
-Audita simultáneamente el espacio en bytes y en inodos de tus sistemas de archivos reales excluyendo pseudo-sistemas en memoria (`tmpfs`, `devtmpfs`), e inspecciona el inodo exacto de un archivo con `stat`:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/13_backup_checksum.sh`:
 
 ```bash
-df -hT -x tmpfs -x devtmpfs 2>/dev/null || df -h
-df -i 2>/dev/null | head -n 10
-touch /tmp/test_inodo.txt
-stat /tmp/test_inodo.txt
-rm -f /tmp/test_inodo.txt
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p backups
+tar -czf backups/aurora.tar.gz datos logs
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256sum backups/aurora.tar.gz > backups/aurora.tar.gz.sha256
+  sha256sum -c backups/aurora.tar.gz.sha256
+else
+  shasum -a 256 backups/aurora.tar.gz > backups/aurora.tar.gz.sha256
+  shasum -a 256 -c backups/aurora.tar.gz.sha256
+fi
 ```
 
-> **Salida esperada:** `df -hT` lista particiones físicas con su tipo (`ext4`, `xfs`, `apfs`), tamaño y punto de montaje; `df -i` muestra conteo e `IUse%`; y `stat` imprime el número exacto de `Inode`, bloque, dueño y marcas de tiempo del archivo de prueba.
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** Mirar únicamente `df -h` sin verificar dónde está montada la ruta que falló: si `/var/log` es una partición separada pequeña de `2 GB` y está al 100 %, no importa que `/` tenga `100 GB` libres, todo lo que escriba en `/var/log` seguirá fallando.
+```bash
+bash scripts/13_backup_checksum.sh
+```
+
+Script 100 % portable (funciona tanto en Linux con `sha256sum` como en macOS con `shasum -a 256`) y confirma `: OK`.
+
+> **Salida esperada:**
+> ```text
+> backups/aurora.tar.gz: OK
+> ```
+
+> **Trampa común:** Extraer un `.tar.gz` desconocido sin inspeccionarlo primero con `tar -tzf archivo.tar.gz`: podría descomprimir cientos de archivos sueltos en tu carpeta actual (tarbomb).
 
 > **Si algo falla:**
-> - **Encontraste `IUse% = 100%` y necesitas hallar qué carpeta acumuló millones de archivos:** Ejecuta `find /ruta -xdev -printf '%h\n' | sort | uniq -c | sort -nr | head -n 10` (Linux GNU) para detectar el directorio culpable sin cruzar a otros discos (`-xdev`).
-> - **Un usuario normal dice disco lleno en `96%` pero `root` aún puede escribir:** Es la reserva del 5 % de `ext4`; libera espacio de usuario antes de llegar al 100 % real.
+> - **Extraer en una carpeta específica:** `tar -xzf backups/aurora.tar.gz -C /tmp/prueba`.
 
 > **Dudas frecuentes:**
-> - *¿Qué hace un hard link (`ln a b`) frente a un symlink (`ln -s a b`) respecto a los inodos?* Un hard link crea otro nombre apuntando exactamente **al mismo número de inodo** dentro del mismo disco; un enlace simbólico (`ln -s`) tiene su propio inodo nuevo que guarda texto apuntando a una ruta.
+> - *¿`gzip` o `zstd`?* `zstd` (`tar --zstd`) comprime mejor y descomprime mucho más rápido en servidores Linux modernos.
 
 #### Ejercicio verificable 1
-¿Qué bandera debes pasarle al comando `df` para inspeccionar el porcentaje de **inodos** consumidos en cada sistema de archivos en lugar del espacio en bytes?
+¿Qué bandera de `tar` te permite listar el contenido de un `.tar.gz` sin extraer ningún archivo todavía?
 
-**Respuesta esperada:** -i|df -i
+**Respuesta esperada:** -t (tar -tzf archivo.tar.gz)
+
 </details>
 
-### Tema 2: Archivos abiertos borrados (`lsof +L1`) y uso de disco con `du`/`ncdu` · Intermedio · 35 min
+### Tema 2: Gestión de paquetes en Linux (apt, dnf) y actualizaciones seguras · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- localizar qué carpetas consumen más gigabytes sin salir del mismo sistema de archivos (`du -xhd1`);
-- explicar por qué `df -h` puede marcar 100 % ocupado mientras `du -sh /` suma mucho menos;
-- detectar archivos gigantes eliminados con `rm` que siguen retenidos en disco por un proceso vivo mediante `lsof +L1`.
+Al terminar este tema sabrás:
+- entender `apt update` (actualiza el catálogo) vs `apt upgrade` (actualiza paquetes instalados): Son dos pasos distintos
+- usar `--no-install-recommends` en contenedores y servidores mínimos: Reduce tamaño y superficie de ataque
+- activar actualizaciones automáticas solo de seguridad (`unattended-upgrades`): Mantiene tus servidores protegidos
 
-> **Antes de seguir:** En Linux, borrar un archivo con `rm` mientras un servidor lo tiene abierto **no libera sus bloques en disco**: simplemente elimina el nombre visible del directorio, pero el contenido sigue ocupando gigabytes invisibles hasta que el proceso cierre el descriptor de archivo.
+> **Antes de empezar:** En Linux rara vez descargas instaladores `.exe` de páginas al azar: instalas software firmado criptográficamente desde repositorios oficiales (`apt` en Debian/Ubuntu, `dnf` en RHEL/Rocky/Fedora).
 
-> **Problema real:** Un disco se llena por culpa de `/var/log/app.log` de `20 GB`. Un compañero ejecuta `rm /var/log/app.log` para salvar el servidor, hace `ls` y ve que desapareció, pero `df -h` sigue al 100 % y la aplicación sigue cayéndose por falta de espacio.
+> **Problema real:** Un servidor nunca recibe parches de seguridad en 2 años y queda expuesto a vulnerabilidades públicas.
 
-> **Modelo mental:** Un archivo vivo en disco desaparece realmente cuando se cumplen **dos condiciones**: su contador de nombres llega a `0` (`rm`) **y** ningún proceso mantiene abierto su descriptor (`FD`). Si solo haces `rm` sobre un log abierto, el archivo queda como un fantasma invisible (**link count = 0**, `deleted` en `lsof +L1`): `du` ya no lo ve en las carpetas, pero el kernel sigue guardando sus gigabytes hasta que reinicies el proceso o envíes una señal de reapertura de logs (`SIGHUP`/`SIGUSR1`).
+> **Modelo mental:** Un gestor de paquetes es una tienda oficial con verificación criptográfica de firmas GPG y resolución automática de dependencias.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  App["Proceso activo (FD abierto a app.log de 20 GB)"] -->|"rm app.log"| Ghost["Archivo sin nombre (deleted, link=0)"]
-  Ghost -->|"du -sh"| Miss["No aparece en carpetas"]
-  Ghost -->|"df -h"| Full["Sigue ocupando 20 GB"]
-  Ghost -->|"lsof +L1 (o reiniciar proceso)"| Free["Detecta PID -> cierra FD -> libera 20 GB"]
+  Upd["apt update (índice)"] --> Inst["apt install --no-install-recommends pkg"] --> Sec["unattended-upgrades (parches seguridad)"]
 ```
 
-1. **Mapa rápido con `du`:** `du -xh --max-depth=1 /ruta | sort -hr | head -n 15` (en macOS `du -hd 1 /ruta`) encuentra al instante qué subdirectorio creció sin cruzar a otros puntos de montaje (`-x`).
-2. **Regla de oro antes de borrar un log activo:** Nunca uses `rm` sobre un log que un proceso está escribiendo si no vas a reiniciar o recargar ese proceso; en caso de emergencia, **trunca** el archivo con `: > /ruta/activo.log` para vaciarlo a `0 bytes` conservando el descriptor vivo.
-3. **Caza de fantasmas (`lsof +L1`):** Lista únicamente archivos abiertos cuyo número de enlaces en disco es menor que `1` (`0`), mostrando el `PID`, el tamaño y el comando culpable.
+1. **Entender `apt update` (actualiza el catálogo) vs `apt upgrade` (actualiza paquetes instalados):** Son dos pasos distintos.
+2. **Usar `--no-install-recommends` en contenedores y servidores mínimos:** Reduce tamaño y superficie de ataque.
+3. **Activar actualizaciones automáticas solo de seguridad (`unattended-upgrades`):** Mantiene tus servidores protegidos.
 
 #### Glosario del tema
-- **`du` (Disk Usage):** Comando que recorre directorios sumando el tamaño de los archivos visibles en el árbol de carpetas.
-- **`lsof +L1`:** Invocación de `lsof` (*List Open Files*) que filtra archivos abiertos cuyo contador de enlaces duros cayó por debajo de `1` (borrados con `rm` pero aún abiertos en memoria).
+- **`apt` / `dnf`:** Gestores oficiales de paquetes en distribuciones basadas en Debian/Ubuntu (`apt`) y Red Hat (`dnf`).
+- **Repositorio firmado:** Fuente de paquetes verificada criptográficamente con claves GPG.
 
 </details>
 
@@ -119,79 +128,76 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m5` · Archivo/entorno terminal en `~/labs/linux/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/linux/m5` · Ejecución: `mkdir -p /tmp/lab-linux-m5/subA /tmp/lab-linux-m5/subB`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/gestion-paquetes.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `docs/chuleta-procesos.md` · Comando para probarlo: `test -f docs/gestion-paquetes.md && echo "Guia paquetes lista"`.
 
-Audita el tamaño por subcarpetas en `/tmp` o tu proyecto con `du`, y simula en vivo un archivo abierto cuyo nombre borras mientras otro proceso lo mantiene vivo, comprobando cómo `lsof` o `truncate` actúan:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/gestion-paquetes.md`:
 
-```bash
-mkdir -p /tmp/lab-linux-m5/subA /tmp/lab-linux-m5/subB
-dd if=/dev/zero of=/tmp/lab-linux-m5/subA/grande.bin bs=1024 count=2048 2>/dev/null
-printf "pequeño\n" > /tmp/lab-linux-m5/subB/chico.txt
-du -sh /tmp/lab-linux-m5/* | sort -hr
-# Forma segura de vaciar un archivo vivo sin romper su descriptor (truncado a 0 bytes):
-: > /tmp/lab-linux-m5/subA/grande.bin
-ls -lh /tmp/lab-linux-m5/subA/grande.bin
-rm -rf /tmp/lab-linux-m5
+```markdown
+# Comandos esenciales de paquetes Linux
+- Debian/Ubuntu: `sudo apt update && sudo apt install -y --no-install-recommends curl jq`
+- RHEL/Rocky/Fedora: `sudo dnf install -y curl jq`
+- Auditoría: `apt list --upgradable`
 ```
 
-Y en un servidor Linux con un incidente real de `df` vs `du`:
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
 ```bash
-# sudo lsof +L1
-# (Muestra archivos "(deleted)" con su SIZE/OFF y el PID culpable)
+test -f docs/gestion-paquetes.md && echo "Guia paquetes lista"
 ```
 
-> **Salida esperada:** `du -sh ... | sort -hr` coloca `2.0M /tmp/lab-linux-m5/subA` arriba y `subB` abajo. Tras `: > ...grande.bin`, `ls -lh` confirma que su tamaño pasó inmediatamente a `0B` conservando el mismo inodo y archivo abierto.
+Dominar `apt` y `dnf` te permite administrar el 99 % de servidores Linux en la nube.
 
-> **Trampa común:** Ejecutar `sudo truncate -s 0 archivo.log` usando redirección `sudo echo "" > /var/log/privado.log`: en `sudo cmd > archivo`, la redirección `>` la abre **tu shell actual sin `sudo`**, fallando con `Permission denied`. Usa `sudo truncate -s 0 /var/log/privado.log` o `printf "" | sudo tee /var/log/privado.log >/dev/null`.
+> **Salida esperada:**
+> ```text
+> Guia paquetes lista
+> ```
+
+> **Trampa común:** Ejecutar `curl https://sitio-desconocido.com/install.sh | sudo bash` sin descargar y leer el script primero.
 
 > **Si algo falla:**
-> - **`du: unrecognized option '--max-depth'` en macOS/BSD:** Usa `-d 1` (`du -hd 1 ruta`), que además funciona en GNU Linux moderno.
-> - **`lsof +L1` requiere `sudo` para ver archivos de otros usuarios:** Si lo corres sin `sudo` solo verás tus propios procesos.
+> - **Limpiar caché tras instalar en Docker:** `rm -rf /var/lib/apt/lists/*` en el mismo `RUN`.
 
 > **Dudas frecuentes:**
-> - *¿Cómo evito para siempre que los logs llenen el disco?* Configurando **`logrotate`** con rotación diaria/por tamaño (`maxsize`, `rotate`, `compress`, `copytruncate` o `postrotate` con señal de reapertura).
+> - *¿Cómo sé qué paquete instaló un binario?* `dpkg -S $(which curl)` en Debian/Ubuntu o `rpm -qf $(which curl)` en RHEL.
 
 #### Ejercicio verificable 2
-Si un disco marca 100 % lleno en `df -h`, pero `du -sh /` muestra 30 GB menos porque alguien usó `rm` sobre un log gigante abierto por NGINX, ¿qué comando revela qué proceso sigue reteniendo ese archivo eliminado?
+En Debian/Ubuntu, ¿qué diferencia existe entre `apt update` y `apt upgrade`?
 
-**Respuesta esperada:** lsof +L1|sudo lsof +L1
+**Respuesta esperada:** apt update descarga la lista actualizada de versiones disponibles y apt upgrade instala efectivamente las actualizaciones de los paquetes
+
 </details>
 
-### Tema 3: Volúmenes dinámicos con LVM (`PV`, `VG`, `LV`) y extensión en caliente · Avanzado · 45 min
+### Tema 3: Discos, particiones, montaje y /etc/fstab sin bloquear el arranque · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar las tres capas del modelo **LVM** (*Physical Volume*, *Volume Group*, *Logical Volume*);
-- distinguir ventajas prácticas de LVM frente a particiones rígidas tradicionales (`fdisk`/`parted`);
-- describir la secuencia exacta para extender un volumen lógico y su sistema de archivos **en caliente** sin desmontar.
+Al terminar este tema sabrás:
+- inspeccionar dispositivos de bloque con `lsblk -f`: Muestra discos, particiones, formato y `UUID`
+- usar `uuid=...` y opción `nofail` en `/etc/fstab`: Si el disco auxiliar falla, el servidor sigue arrancando igual
+- validar siempre con `sudo mount -a` tras editar `/etc/fstab`: Atrapa errores antes del próximo reinicio
 
-> **Antes de seguir:** En particiones clásicas fijas, si `/var` se queda pequeño y al lado hay otra partición, mover fronteras exige paradas de servicio riesgosas. **LVM** (*Logical Volume Manager*) añade una capa de abstracción elástica entre los discos físicos y tus sistemas de archivos.
+> **Antes de empezar:** En la nube añades un disco extra (ej. EBS en AWS para PostgreSQL), lo formateas (`ext4` o `xfs`), lo montas en `/mnt/datos` y lo registras en `/etc/fstab` por `UUID`.
 
-> **Problema real:** Configuraste un servidor de base de datos con `100 GB` en `/var/lib/postgresql`. Seis meses después crece al 95 %, añades un nuevo disco de `200 GB` en la nube o hipervisor, pero con particiones fijas no puedes unir el disco nuevo a `/var/lib/postgresql` sin copiar todo fuera y reiniciar el servicio.
+> **Problema real:** Un administrador escribe `/dev/sdb` en `/etc/fstab` con un error tipográfico y al reiniciar el servidor no arranca.
 
-> **Modelo mental:** LVM funciona como convertir bloques físicos de Lego en piscinas de espacio moldeables. Primero registras tus discos o particiones crudas como ladrillos base (**`PV` — Physical Volume**). Luego juntas uno o más `PV` dentro de un único depósito grande (**`VG` — Volume Group**). Finalmente cortas desde ese depósito volúmenes flexibles listos para formatear (**`LV` — Logical Volume**). Si mañana añades otro disco físico al `VG`, puedes estirar cualquier `LV` al instante sin reiniciar.
+> **Modelo mental:** Montar siempre por **`UUID`** (identificador único del disco, visible con `lsblk -f` / `blkid`), añadir `nofail` en discos secundarios y probar SIEMPRE con `sudo mount -a` antes de reiniciar.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  D1["/dev/sdb (100 GB) -> pvcreate"] --> VG["Volume Group: vg_datos (300 GB total)"]
-  D2["/dev/sdc (200 GB) -> pvcreate"] --> VG
-  VG -->|"lvcreate"| LV1["Logical Volume: lv_pg (/var/lib/postgresql)"]
-  VG -->|"lvcreate"| LV2["Logical Volume: lv_logs (/var/log)"]
+  Disk["Disco /dev/nvme1n1"] -->|"mkfs.ext4"| UUID["UUID=... en /etc/fstab (nofail)"] -->|"sudo mount -a"| Mnt["/mnt/datos listo"]
 ```
 
-1. **Tres capas (`PV` -> `VG` -> `LV`):** `pvcreate /dev/sdb` prepara discos físicos; `vgcreate vg_datos /dev/sdb` crea el pool combinado; `lvcreate -L 80G -n lv_pg vg_datos` recorta el volumen lógico que formateas con `mkfs.ext4` o `mkfs.xfs`.
-2. **Extensión en caliente (`lvextend -r`):** Cuando agregas capacidad (`vgextend vg_datos /dev/sdc`), ejecutar `lvextend -r -L +100G /dev/vg_datos/lv_pg` agranda **tanto el volumen lógico como el sistema de archivos** (`-r`, `--resizefs`) en una sola orden mientras el servicio sigue activo.
-3. **Snapshots LVM:** Permite congelar una vista instantánea consistente (*copy-on-write*) de un volumen lógico para tomar backups coherentes sin detener lecturas normales.
+1. **Inspeccionar dispositivos de bloque con `lsblk -f`:** Muestra discos, particiones, formato y `UUID`.
+2. **Usar `UUID=...` y opción `nofail` en `/etc/fstab`:** Si el disco auxiliar falla, el servidor sigue arrancando igual.
+3. **Validar siempre con `sudo mount -a` tras editar `/etc/fstab`:** Atrapa errores antes del próximo reinicio.
 
 #### Glosario del tema
-- **LVM (Logical Volume Manager):** Gestor de volúmenes del kernel Linux que desacopla los sistemas de archivos lógicos de la geometría fija de los discos físicos.
-- **`PV`, `VG`, `LV`:** Las tres capas jerárquicas de LVM: *Physical Volume* (discos/particiones base), *Volume Group* (almacén agrupado) y *Logical Volume* (dispositivos lógicos formateables y redimensionables).
+- **`/etc/fstab`:** Tabla de configuración de sistemas de archivos que Linux monta automáticamente al arrancar.
+- **`UUID` de partición:** Identificador único persistente que no cambia aunque el kernel renumere `/dev/sda` o `/dev/sdb`.
 
 </details>
 
@@ -200,54 +206,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m5` · Archivo/entorno terminal en `~/labs/linux/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/linux/m5` · Ejecución: `lsblk -f`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/discos-fstab.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `docs/gestion-paquetes.md` · Comando para probarlo: `test -f docs/discos-fstab.md && echo "Guia discos lista"`.
 
-Revisa el flujo completo de creación, inspección y extensión en caliente en un servidor Linux con LVM (inspecciona primero con comandos de solo lectura si estás en tu máquina local):
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/discos-fstab.md`:
 
-```bash
-lsblk -f
-command -v pvs >/dev/null 2>&1 && sudo pvs || echo "LVM (lvm2) listo para usar en hosts Linux con discos dedicados"
+```markdown
+# Montaje seguro de disco secundario en Linux
+1. Identificar UUID: `lsblk -f`
+2. Añadir a `/etc/fstab`: `UUID=<uuid> /mnt/datos ext4 defaults,noatime,nofail 0 2`
+3. Probar ANTES de reiniciar: `sudo mount -a && df -h /mnt/datos`
 ```
 
-Flujo estándar en un host Linux al añadir un disco `/dev/sdc` para ampliar `/var/lib/postgresql` sin downtime:
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
 ```bash
-# 1. Crear disco físico LVM y sumarlo al Volume Group existente:
-# sudo pvcreate /dev/sdc
-# sudo vgextend vg_datos /dev/sdc
-
-# 2. Inspeccionar espacio libre disponible en el VG:
-# sudo vgs
-
-# 3. Extender el LV y el sistema de archivos (-r) en un solo paso en caliente:
-# sudo lvextend -r -l +100%FREE /dev/vg_datos/lv_pg
-# df -h /var/lib/postgresql
+test -f docs/discos-fstab.md && echo "Guia discos lista"
 ```
 
-> **Salida esperada:** `lsblk -f` muestra la topología actual de dispositivos de bloque, puntos de montaje y sistemas de archivos (`ext4`, `xfs`, `LVM2_member`). En un entorno con LVM, `vgs` confirma los gigabytes libres sumados y `lvextend -r` refleja inmediatamente el nuevo tamaño en `df -h`.
+La opción `noatime` además ahorra escrituras innecesarias de fecha de lectura en discos de bases de datos.
 
-> **Trampa común:** Ejecutar `lvextend -L +50G ...` **olvidando la bandera `-r` (`--resizefs`)**: el volumen lógico crece en `lvs`, pero el sistema de archivos `ext4`/`xfs` interior sigue viendo el tamaño antiguo hasta que corras `resize2fs` o `xfs_growfs` (o uses `-r` desde el principio).
+> **Salida esperada:**
+> ```text
+> Guia discos lista
+> ```
+
+> **Trampa común:** Reiniciar un servidor tras editar `/etc/fstab` sin ejecutar `sudo mount -a` primero.
 
 > **Si algo falla:**
-> - **Intentas encoger un sistema de archivos `xfs`:** Atención crítica: `ext4` soporta reducirse desmontado, pero **`XFS` no soporta reducirse jamás**, solo crecer. Asigna tamaños iniciales conservadores en LVM y amplía bajo demanda.
-> - **No ves un disco recién ampliado en la nube dentro de `lsblk`:** Reescanea el bus o usa `growpart` si agrandaste un disco virtual existente antes de `pvresize`.
+> - **Nota:** `xfs` y `ext4` son los dos sistemas de archivos estándar de producción en Linux.
 
 > **Dudas frecuentes:**
-> - *¿Por qué usar `lvextend -r` en vez de recordar `resize2fs` vs `xfs_growfs`?* Porque la bandera `-r` detecta automáticamente qué sistema de archivos vive dentro del `LV` y llama a la herramienta correcta por ti.
+> - *¿Qué hace `noatime`?* Evita escribir en disco la hora del último acceso cada vez que solo lees un archivo, mejorando rendimiento.
 
 #### Ejercicio verificable 3
-Dentro de LVM, ¿qué bandera clave añades a `lvextend` para que redimensione automáticamente el sistema de archivos interno (`ext4` o `xfs`) además del volumen lógico?
+¿Por qué debes usar `UUID=...` y la opción `nofail` en `/etc/fstab` al montar un disco de datos secundario?
 
-**Respuesta esperada:** -r|--resizefs
+**Respuesta esperada:** Porque el UUID no cambia si el orden de discos varía y nofail evita que el servidor falle al arrancar si ese disco no está disponible
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Consolida tu capacidad de diagnóstico en almacenamiento Linux:
-1. Ejecuta `df -h` y `df -i` y anota qué partición tiene mayor porcentaje de bloques usados y cuál tiene mayor porcentaje de inodos usados.
-2. Verifica con `du -hd 1` (o `-d 1`) qué carpeta ocupa más dentro de tu directorio de trabajo actual, ordenando de mayor a menor con `sort -hr`.
-3. Explica en tus notas la secuencia exacta de tres capas `pvcreate -> vgcreate -> lvcreate` y por qué `lvextend -r` evita desincronización entre `LV` y `ext4`/`xfs`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diagnóstico completo de capacidad en disco/inodos y esquema de crecimiento dinámico con LVM* en `~/labs/linux/m5`. En el [Módulo 6: Redes y SSH](/curso/linux/6) tomarás exactamente esta base para construir **Redes en Linux, SSH seguro, firewall y diagnóstico TCP**.
+> **Hacia dónde vamos:** Ya tienes listo *Backup comprimido verificado con huella SHA-256 en aurora-sys* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 6: Redes en Linux](/curso/linux/6) continuaremos sobre estos mismos archivos para avanzar a **Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico**.

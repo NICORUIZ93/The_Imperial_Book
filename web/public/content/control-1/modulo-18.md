@@ -9,7 +9,7 @@ El controlador decide cuánta acción aplicar según el error. Aquí verás qué
 - Mostrar con un ejemplo numérico el efecto de cada ganancia.
 - Responder el punto 4 del Parcial 1 con argumentos técnicos.
 
-> **De dónde venimos:** En el [Módulo 17: Lugar de raíces](/curso/control-1/17) cerraste *Lugar de las raíces con K elegido para una especificación*. Ahora abres `~/labs/control-1/m18` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Acciones básicas de control: P, I, D**.
+> **De dónde venimos:** En el [Módulo 17: Lugar de raíces](/curso/control-1/17) cerraste *Práctica verificable de Lugar de raíces*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Acciones básicas de control: P, I, D**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -64,7 +64,7 @@ Observa que reducir \(T_i\) **aumenta** la acción integral (\(K_i = K_p/T_i\)),
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m18` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -148,7 +148,7 @@ e_{ss} = \lim_{s \to 0} s\,E(s) = \lim_{s \to 0} \frac{1}{1 + C(s)P(s)} = \frac{
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m18` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -231,7 +231,7 @@ Considera el efecto numérico sobre una planta de primer orden \(P(s) = \frac{1}
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m18` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -310,7 +310,7 @@ Resumen técnico para seleccionar y justificar cada estructura:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m18` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -395,7 +395,7 @@ Estas reglas buscan una razón de decaimiento de \(1/4\) entre picos consecutivo
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/control-1/m18` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -434,4 +434,4 @@ En una prueba en lazo cerrado con control proporcional puro sobre una planta té
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Respuesta del punto 4 del Parcial 1 con ejemplos numéricos* en `~/labs/control-1/m18`. En el [Módulo 19: Compensadores](/curso/control-1/19) tomarás exactamente esta base para construir **Compensadores de adelanto y atraso**.
+> **Hacia dónde vamos:** En el [Módulo 19: Compensadores](/curso/control-1/19) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Compensadores de adelanto y atraso**.

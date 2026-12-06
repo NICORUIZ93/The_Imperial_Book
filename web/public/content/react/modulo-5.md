@@ -1,12 +1,10 @@
 # Módulo 5: React Router — navegación
 
+**Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 4: Context](/curso/react/4) cerraste *Theme switcher (claro/oscuro) implementado con Context, sin prop drilling*. Ahora abres `~/labs/react/m5` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **React Router — navegación**.
+> **De dónde venimos:** En el [Módulo 4: Context](/curso/react/4) cerraste *Práctica verificable de Context*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **React Router — navegación**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
 
 ## Aprende construyendo
-
-**Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
-
 
 ### Tema 1: Rutas anidadas y layouts compartidos · Intermedio · 45 min
 
@@ -65,8 +63,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m5` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m5` tras completar la preparación inicial del capítulo · Ejecución: `npm install react-router@8`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const router = createBrowserRouter([
@@ -175,7 +172,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m5` · Archivo/entorno `index.html` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m5` · Ejecución: `npm run dev`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 {
@@ -303,8 +300,7 @@ graph LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m5` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m5` · Ejecución: `npm install react-router@8`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 export default function Admin() {
@@ -378,4 +374,4 @@ En `App`, con `operador = { nombre: 'Ana', rol: 'conductor' }`, ¿qué sucede cu
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación con rutas anidadas, un loader y una ruta protegida probada* en `~/labs/react/m5`. En el [Módulo 6: Data fetching](/curso/react/6) tomarás exactamente esta base para construir **Data fetching moderno**.
+> **Hacia dónde vamos:** En el [Módulo 6: Data fetching](/curso/react/6) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Data fetching moderno**.

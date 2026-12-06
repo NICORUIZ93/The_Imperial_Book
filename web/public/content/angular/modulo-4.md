@@ -1,12 +1,10 @@
 # Módulo 4: Routing y navegación
 
-
-> **De dónde venimos:** En el [Módulo 3: DI](/curso/angular/3) cerraste *Servicio compartido de estado consumido por al menos tres componentes distintos*. Ahora abres `~/labs/angular/m4` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Routing y navegación**.
-
-## Aprende construyendo
-
 Cada tema verifica su garantía con navegación real (`RouterTestingHarness` oficial de Angular): el orden real del array de rutas, la invocación directa de un guard como función pura, un espía real confirmando que `loadComponent` no descarga hasta navegar, y el input binding real de parámetros de ruta.
 
+> **De dónde venimos:** En el [Módulo 3: DI](/curso/angular/3) cerraste *Práctica verificable de DI*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Routing y navegación**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
+
+## Aprende construyendo
 
 ### Tema 1: Router config con rutas standalone · Intermedio · 25 min
 
@@ -43,8 +41,7 @@ Al finalizar podrás confirmar, con navegación real vía `RouterTestingHarness`
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `app.routes.ts` · Estado previo: arrancas limpio en `~/labs/angular/m4` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx app.routes.ts`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 // src/app/app.routes.ts
@@ -121,7 +118,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `auth.guard.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m4` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```typescript
 export const authGuard: CanActivateFn = () => {
@@ -241,7 +238,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `app.routes.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m4` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 carga inicial de la app
@@ -383,8 +380,7 @@ export class Detalle {
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m4` · Ejecución: `npx tsx src/app/app.ts`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Objetivo observable
 Al finalizar podrás confirmar, navegando con `RouterTestingHarness` hacia una URL con un parámetro dinámico, que Angular llena automáticamente un `input()` del componente de destino con el valor real de ese parámetro — sin ninguna suscripción manual a `ActivatedRoute`.
@@ -431,7 +427,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno terminal en `~/labs/angular/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m4` · Ejecución: `cd borrador-demo`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npx @angular/cli@21 new borrador-demo --standalone --routing --style=css --skip-tests --skip-git --defaults
@@ -548,8 +544,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/angular/m4` · Ejecución: `ng serve`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 import { Injectable } from '@angular/core';
@@ -621,4 +616,4 @@ ng serve
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación con al menos 4 rutas, una protegida por guard y una cargada de forma perezosa* en `~/labs/angular/m4`. En el [Módulo 5: Formularios](/curso/angular/5) tomarás exactamente esta base para construir **Formularios reactivos y template-driven**.
+> **Hacia dónde vamos:** En el [Módulo 5: Formularios](/curso/angular/5) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Formularios reactivos y template-driven**.

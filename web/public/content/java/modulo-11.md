@@ -1,6 +1,6 @@
 # Módulo 11: Builds profesionales con Gradle Kotlin DSL y Maven
 
-> **De dónde venimos:** En el [Módulo 10: Fechas, dinero y Regex](/curso/java/10) dejaste funcionando *Módulo utilitario con cálculo de fecha de entrega en días hábiles, aritmética financiera BigDecimal y validador regex precompilado*. Ahora abres `~/labs/java/aurora-java/m11` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Builds profesionales con Gradle Kotlin DSL y Maven**.
+> **De dónde venimos:** En el [Módulo 10: Fechas, dinero y Regex](/curso/java/10) dejaste listo en `~/labs/java/tienda-aurora`: *Módulo utilitario con cálculo de fecha de entrega en días hábiles, aritmética financiera BigDecimal y validador regex precompilado*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Builds profesionales con Gradle Kotlin DSL y Maven**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- organizar paquetes bajo la convención estándar `src/main/java` y `src/test/java`;
-- escribir un `build.gradle.kts` mínimo con `toolchain` Java 21, `repositories` y `dependencies`;
-- entender qué resuelve un gestor de builds frente a ejecutar `javac -cp ...` a mano;
+Al terminar este tema sabrás:
+- organizar paquetes bajo la convención estándar `src/main/java` y `src/test/java`
+- escribir un `build.gradle.kts` mínimo con `toolchain` Java 21, `repositories` y `dependencies`
+- entender qué resuelve un gestor de builds frente a ejecutar `javac -cp ...` a mano
 
-> **Antes de seguir:** Hasta ahora compilamos un archivo a la vez con `javac`. En cuanto un proyecto tiene 20 clases, JUnit, Jackson y un driver SQL, necesitas un gestor de builds (`Gradle` o `Maven`) que descargue dependencias, compile, pruebe y empaquete con un solo comando.
+> **Antes de empezar:** Hasta ahora compilamos un archivo a la vez con `javac`. En cuanto un proyecto tiene 20 clases, JUnit, Jackson y un driver SQL, necesitas un gestor de builds (`Gradle` o `Maven`) que descargue dependencias, compile, pruebe y empaquete con un solo comando.
 
 > **Problema real:** Un equipo comparte JARs pegados en una carpeta `lib/` dentro de Git; cada desarrollador usa un JDK distinto y el proyecto compila en una máquina pero falla en CI.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m11` · Archivo `build.gradle.kts` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m11` con tu entorno verificado · Ejecución: `mkdir -p src/main/java/com/aurora src/test/java/com/aurora && echo 'rootProject.name = "aurora-java"' > settings.gradle.kts && gradle --version`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `build.gradle.kts` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `FechasEntrega.java`, `FinanzasBigDecimal.java`, `ValidadorRegex.java`) · Comando para probarlo: `mkdir -p src/main/java/com/aurora src/test/java/com/aurora && echo 'rootProject.name = "aurora-java"' > settings.gradle.kts && gradle --version`.
 
-En `~/labs/java/aurora-java/m11`, crea `settings.gradle.kts`, `build.gradle.kts` y `src/main/java/com/aurora/App.java`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora src/test/java/com/aurora
+```
+
+**Paso 2 — Escribe `build.gradle.kts`** dentro de `~/labs/java/tienda-aurora`:
 
 ```kotlin
 // build.gradle.kts
@@ -80,7 +86,7 @@ tasks.test {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m11`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 mkdir -p src/main/java/com/aurora src/test/java/com/aurora && echo 'rootProject.name = "aurora-java"' > settings.gradle.kts && gradle --version
@@ -114,12 +120,12 @@ Con este `build.gradle.kts` ya tienes Jackson disponible para JSON y JUnit 5 lis
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- usar `./gradlew` (Gradle Wrapper) para fijar la versión exacta de Gradle en todo el equipo y CI;
-- inspeccionar dependencias transitivas y resolver conflictos de versión con `./gradlew dependencies`;
-- comparar equivalencias directas entre `build.gradle.kts` y `pom.xml` de Maven;
+Al terminar este tema sabrás:
+- usar `./gradlew` (Gradle Wrapper) para fijar la versión exacta de Gradle en todo el equipo y CI
+- inspeccionar dependencias transitivas y resolver conflictos de versión con `./gradlew dependencies`
+- comparar equivalencias directas entre `build.gradle.kts` y `pom.xml` de Maven
 
-> **Antes de seguir:** Una librería que declaras (como `jackson-databind`) trae consigo otras librerías internas llamadas **dependencias transitivas** (`jackson-core`, `jackson-annotations`).
+> **Antes de empezar:** Una librería que declaras (como `jackson-databind`) trae consigo otras librerías internas llamadas **dependencias transitivas** (`jackson-core`, `jackson-annotations`).
 
 > **Problema real:** Un compañero ejecuta `gradle build` con Gradle 9 y otro con Gradle 7 instalado localmente; el script falla en la mitad del equipo.
 
@@ -149,9 +155,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m11` · Archivo `src/main/java/com/aurora/App.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m11` · Ejecución: `gradle run -q`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/App.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ValidadorRegex.java`, `build.gradle.kts`, `settings.gradle.kts`) · Comando para probarlo: `gradle run -q`.
 
-Crea `src/main/java/com/aurora/App.java` usando Jackson declarado en `build.gradle.kts` y ejecútalo con Gradle:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/App.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora;
@@ -169,7 +181,7 @@ public class App {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m11`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle run -q
@@ -203,12 +215,12 @@ Nota la línea `package com.aurora;` al inicio: coincide con la carpeta `src/mai
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- separar un proyecto grande en submódulos (`dominio`, `aplicacion`, `infraestructura`) mediante `include(...)`;
-- usar `implementation(project(":dominio"))` manteniendo flechas de dependencia en un solo sentido;
-- evitar ciclos (`A -> B -> A`) que rompen la compilación y el diseño;
+Al terminar este tema sabrás:
+- separar un proyecto grande en submódulos (`dominio`, `aplicacion`, `infraestructura`) mediante `include(...)`
+- usar `implementation(project(":dominio"))` manteniendo flechas de dependencia en un solo sentido
+- evitar ciclos (`A -> B -> A`) que rompen la compilación y el diseño
 
-> **Antes de seguir:** Cuando todo vive en un solo proyecto, cualquier clase de dominio termina importando accidentalmente clases de SQL o HTTP.
+> **Antes de empezar:** Cuando todo vive en un solo proyecto, cualquier clase de dominio termina importando accidentalmente clases de SQL o HTTP.
 
 > **Problema real:** Un equipo mete dominio, JDBC y consola en un solo paquete; al querer reutilizar las reglas de precios en otro servicio, arrastra el driver entero de base de datos.
 
@@ -237,9 +249,9 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m11` · Archivo `settings.gradle.kts` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m11` · Ejecución: `gradle projects -q`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `settings.gradle.kts` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `build.gradle.kts`, `settings.gradle.kts`, `src/main/java/com/aurora/App.java`) · Comando para probarlo: `gradle projects -q`.
 
-Estructura mínima de `settings.gradle.kts` para separar `:dominio` puro de `:app`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Estructura mínima de `settings.gradle.kts` para separar `:dominio` puro de `:app`:
 
 ```kotlin
 // settings.gradle.kts
@@ -252,7 +264,7 @@ include("dominio", "app")
 // }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m11`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle projects -q
@@ -282,4 +294,4 @@ En un proyecto multi-módulo con `:dominio` y `:infraestructura`, ¿cuál debe d
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Proyecto Gradle Kotlin DSL reproducible con Wrapper, estructura src/main y src/test y tarea de compilación verificada* en `~/labs/java/aurora-java/m11`. En el [Módulo 12: Testing con JUnit y Mockito](/curso/java/12) reutilizarás exactamente estos conceptos para construir **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas**.
+> **Hacia dónde vamos:** Ya tienes listo *Proyecto Gradle Kotlin DSL reproducible con Wrapper, estructura src/main y src/test y tarea de compilación verificada* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 12: Testing con JUnit y Mockito](/curso/java/12) continuaremos sobre estos mismos archivos para avanzar a **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas**.

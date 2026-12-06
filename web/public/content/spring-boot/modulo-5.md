@@ -1,6 +1,6 @@
 # Módulo 5: Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers
 
-> **De dónde venimos:** En el [Módulo 4: Spring Data JPA](/curso/spring-boot/4) dejaste funcionando *PedidoRepository con proyecciones DTO, Pageable y consulta sin N+1 verificada por SQL log*. Ahora abres `~/labs/spring-boot/aurora-api/m05` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers**.
+> **De dónde venimos:** En el [Módulo 4: Spring Data JPA](/curso/spring-boot/4) dejaste listo en `~/labs/spring-boot/aurora-api`: *PedidoRepository con proyecciones DTO, Pageable y consulta sin N+1 verificada por SQL log*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- levantar únicamente la capa web (`@WebMvcTest`) para probar rutas, JSON, `@Valid` y `@RestControllerAdvice` en menos de 1 segundo;
-- simular el servicio con `@MockitoBean` (Spring Boot 3.4+);
-- verificar códigos HTTP, cabeceras `Location` y campos JSON con `jsonPath`;
+Al terminar este tema sabrás:
+- levantar únicamente la capa web (`@WebMvcTest`) para probar rutas, JSON, `@Valid` y `@RestControllerAdvice` en menos de 1 segundo
+- simular el servicio con `@MockitoBean` (Spring Boot 3.4+)
+- verificar códigos HTTP, cabeceras `Location` y campos JSON con `jsonPath`
 
-> **Antes de seguir:** Levantar `@SpringBootTest` completo (BD, seguridad, mensajería) para comprobar que `POST /api/productos` devuelve `400` ante un precio negativo es lento e innecesario.
+> **Antes de empezar:** Levantar `@SpringBootTest` completo (BD, seguridad, mensajería) para comprobar que `POST /api/productos` devuelve `400` ante un precio negativo es lento e innecesario.
 
 > **Problema real:** Un equipo escribe 80 pruebas con `@SpringBootTest` que tardan 9 minutos en ejecutarse y termina desactivando los tests en local.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m05` · Archivo `src/test/java/com/aurora/api/web/ProductoControllerTest.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m05` con tu entorno verificado · Ejecución: `./gradlew test --tests com.aurora.api.web.ProductoControllerTest`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/web/ProductoControllerTest.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.web.ProductoControllerTest`.
 
-En `~/labs/spring-boot/aurora-api/m05`, crea `ProductoControllerTest.java` probando creación válida y rechazo por `@Valid`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/test/java/com/aurora/api/web
+```
+
+**Paso 2 — Escribe `src/test/java/com/aurora/api/web/ProductoControllerTest.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.web;
@@ -76,7 +82,7 @@ class ProductoControllerTest {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m05`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew test --tests com.aurora.api.web.ProductoControllerTest
@@ -110,12 +116,12 @@ Sin abrir ningún puerto ni BD, `MockMvc` verifica que `ProductoController` + `G
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- evitar falsos positivos de H2 probando migraciones Flyway y SQL real contra PostgreSQL en contenedor;
-- conectar `PostgreSQLContainer` automáticamente con `@ServiceConnection` (Spring Boot 3.1+);
-- comprobar restricciones `UNIQUE`, `CHECK` e índices exactamente como en producción;
+Al terminar este tema sabrás:
+- evitar falsos positivos de H2 probando migraciones Flyway y SQL real contra PostgreSQL en contenedor
+- conectar `PostgreSQLContainer` automáticamente con `@ServiceConnection` (Spring Boot 3.1+)
+- comprobar restricciones `UNIQUE`, `CHECK` e índices exactamente como en producción
 
-> **Antes de seguir:** H2 en memoria es cómodo pero tiene diferencias de dialecto SQL con PostgreSQL (por ejemplo `JSONB`, `ON CONFLICT` o tipos exactos). **Testcontainers** levanta un PostgreSQL real en Docker solo mientras corren las pruebas y lo destruye al terminar.
+> **Antes de empezar:** H2 en memoria es cómodo pero tiene diferencias de dialecto SQL con PostgreSQL (por ejemplo `JSONB`, `ON CONFLICT` o tipos exactos). **Testcontainers** levanta un PostgreSQL real en Docker solo mientras corren las pruebas y lo destruye al terminar.
 
 > **Problema real:** Un test con H2 pasa en verde, despliegas a producción y la migración `V2__indices.sql` falla en PostgreSQL por sintaxis incompatible.
 
@@ -145,9 +151,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m05` · Archivo `src/test/java/com/aurora/api/catalogo/ProductoPostgresIT.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m05` · Ejecución: `./gradlew test --tests com.aurora.api.catalogo.ProductoPostgresIT`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/catalogo/ProductoPostgresIT.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.catalogo.ProductoPostgresIT`.
 
-Crea `ProductoPostgresIT.java` verificando tus migraciones Flyway y `ProductoJdbcRepository` contra PostgreSQL 16 real:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/test/java/com/aurora/api/catalogo
+```
+
+**Paso 2 — Escribe `src/test/java/com/aurora/api/catalogo/ProductoPostgresIT.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.catalogo;
@@ -184,7 +196,7 @@ class ProductoPostgresIT {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m05`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew test --tests com.aurora.api.catalogo.ProductoPostgresIT
@@ -218,12 +230,12 @@ Testcontainers arranca `postgres:16-alpine`, Flyway ejecuta `V1__init.sql` (inse
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- elegir cuándo usar `@SpringBootTest(webEnvironment = RANDOM_PORT)` frente a slice tests;
-- invocar endpoints reales con `TestRestTemplate` o `RestClient` sobre el puerto aleatorio asignado;
-- mantener el contexto de pruebas reutilizable evitando ensuciarlo con `@DirtiesContext` innecesarios;
+Al terminar este tema sabrás:
+- elegir cuándo usar `@SpringBootTest(webEnvironment = RANDOM_PORT)` frente a slice tests
+- invocar endpoints reales con `TestRestTemplate` o `RestClient` sobre el puerto aleatorio asignado
+- mantener el contexto de pruebas reutilizable evitando ensuciarlo con `@DirtiesContext` innecesarios
 
-> **Antes de seguir:** Una vez probadas las reglas (unitarios), la capa HTTP (`@WebMvcTest`) y las consultas SQL (`@JdbcTest`/`@DataJpaTest`), basta un puñado de pruebas `@SpringBootTest` que verifiquen el cableado completo de extremo a extremo.
+> **Antes de empezar:** Una vez probadas las reglas (unitarios), la capa HTTP (`@WebMvcTest`) y las consultas SQL (`@JdbcTest`/`@DataJpaTest`), basta un puñado de pruebas `@SpringBootTest` que verifiquen el cableado completo de extremo a extremo.
 
 > **Problema real:** Un equipo abusa de `@DirtiesContext` en cada prueba, obligando a Spring a reiniciar toda la aplicación 50 veces y multiplicando por 10 el tiempo de CI.
 
@@ -252,9 +264,15 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m05` · Archivo `src/test/java/com/aurora/api/AuroraApiIT.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m05` · Ejecución: `./gradlew test --tests com.aurora.api.AuroraApiIT`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/AuroraApiIT.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.AuroraApiIT`.
 
-Crea `src/test/java/com/aurora/api/AuroraApiIT.java` verificando `/api/health` sobre Tomcat real en puerto aleatorio:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/test/java/com/aurora/api
+```
+
+**Paso 2 — Escribe `src/test/java/com/aurora/api/AuroraApiIT.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api;
@@ -280,7 +298,7 @@ class AuroraApiIT {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m05`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew test --tests com.aurora.api.AuroraApiIT
@@ -308,4 +326,4 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m05`:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Suite de pruebas por capas (@WebMvcTest, @DataJpaTest y Testcontainers PostgreSQL) ejecutándose en verde* en `~/labs/spring-boot/aurora-api/m05`. En el [Módulo 6: Spring Security I](/curso/spring-boot/6) reutilizarás exactamente estos conceptos para construir **Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF**.
+> **Hacia dónde vamos:** Ya tienes listo *Suite de pruebas por capas (@WebMvcTest, @DataJpaTest y Testcontainers PostgreSQL) ejecutándose en verde* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 6: Spring Security I](/curso/spring-boot/6) continuaremos sobre estos mismos archivos para avanzar a **Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF**.

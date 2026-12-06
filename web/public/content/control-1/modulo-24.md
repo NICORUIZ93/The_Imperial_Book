@@ -8,11 +8,7 @@ En el módulo 19 diseñaste adelantos y atrasos con el lugar de las raíces, a p
 - Diseñar un compensador de atraso y un atraso-adelanto con el mismo procedimiento.
 - Medir la robustez con el pico de sensibilidad \(M_s\) y elegir el tipo de compensador.
 
-**Prerrequisitos:** módulos 14 (error estacionario), 19 (compensadores), 20 (Bode) y 23 (Nyquist). **Lee en la bibliografía:** Ogata, cap. 7; Nise, cap. 11; Dorf y Bishop, cap. 10; Golnaraghi y Kuo, cap. 11.
-
-**Laboratorio.** Trabajas en `academia-labs/control-1` con `python-control` (verificado con `control 0.10.2`).
-
-> **De dónde venimos:** En el [Módulo 23: Nyquist](/curso/control-1/23) cerraste *Rango de K de tres lazos verificado con Nyquist, Routh y los polos del lazo cerrado*. Ahora abres `~/labs/control-1/m24` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Compensación en el dominio de la frecuencia**.
+> **De dónde venimos:** En el [Módulo 23: Nyquist](/curso/control-1/23) cerraste *Práctica verificable de Nyquist*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Compensación en el dominio de la frecuencia**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -55,7 +51,7 @@ En la planta \(G(s) = \dfrac{4}{s(s+2)}\), fijar \(K_v = 20\text{ s}^{-1}\) obli
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m24` · Archivo/entorno `adelanto.py` · Estado previo: arrancas limpio en `~/labs/control-1/m24` tras completar la preparación inicial del capítulo · Ejecución: `python3 adelanto.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # adelanto.py
@@ -159,7 +155,7 @@ Para \(G(s) = \dfrac{1}{s(s+1)(0.5s+1)}\) con \(K = 5\) (\(K_v = 5\)), el lazo s
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m24` · Archivo/entorno `atraso.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m24` · Ejecución: `python3 atraso.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # atraso.py
@@ -257,7 +253,7 @@ Un compensador atraso-adelanto tiene la estructura \(G_c(s) = K \left(\dfrac{T_1
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m24` · Archivo/entorno `atraso_adelanto.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m24` · Ejecución: `python3 atraso_adelanto.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # atraso_adelanto.py
@@ -334,4 +330,4 @@ Un lazo de control compensado tiene un pico de sensibilidad medido de \(M_s = 1.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tres compensadores diseñados por margen de fase y verificados con python-control* en `~/labs/control-1/m24`. En el [Módulo 25: Controlabilidad y polos](/curso/control-1/25) tomarás exactamente esta base para construir **Controlabilidad, observabilidad y ubicación de polos**.
+> **Hacia dónde vamos:** En el [Módulo 25: Controlabilidad y polos](/curso/control-1/25) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Controlabilidad, observabilidad y ubicación de polos**.

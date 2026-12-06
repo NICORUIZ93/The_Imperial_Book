@@ -1,43 +1,40 @@
-# Módulo 4: Genéricos, varianza y manejo funcional de errores
+# Módulo 4: Colecciones funcionales, lambdas y rendimiento con Sequence
 
-> **Tu punto de partida real:** Ya escribes código funcional limpio con `inline`, `Sequence` y `sealed`. Ahora dominas el sistema de tipos avanzado de Kotlin: restricciones genéricas con `where`, recuperación de tipos en runtime mediante `inline reified`, varianza segura (`out` / `in`) y errores explícitos sin sorpresas de `throw`.
-
-> **De dónde venimos:** En el [Módulo 3: Funcional y colecciones](/curso/kotlin/3) cerraste *Pipeline funcional de datos con Sequences y uso idiomático de funciones inline y scope functions*. Ahora abres `~/labs/kotlin/m4` dentro del proyecto **Núcleo de reglas en Kotlin** para dar el siguiente paso lógico: **Genéricos, varianza y manejo funcional de errores**.
+> **De dónde venimos:** En el [Módulo 3: Interfaces y sealed class](/curso/kotlin/3) dejaste listo en `~/labs/kotlin/aurora-kt`: *Jerarquía sellada EstadoPago y estrategias de descuento con interfaces en aurora-kt*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Colecciones funcionales, lambdas y rendimiento con Sequence**.
 
 ## Aprende construyendo
 
-### Tema 1: Genéricos con restricciones (`where`) y funciones `inline` con `reified` · Intermedio · 40 min
+### Tema 1: Lambdas, trailing lambda y transformaciones con filter y map · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir clases y funciones genéricas con cotas superiores (`<T : Comparable<T>>`) y múltiples restricciones con **`where`**;
-- explicar qué es el **borrado de tipos (type erasure)** en la JVM;
-- conservar el tipo genérico real en tiempo de ejecución usando **`inline fun <reified T>`** sin pedir `Class<T>` manualmente.
+Al terminar este tema sabrás:
+- encadenar `filter`, `sortedbydescending` y `map`: Transformación declarativa clara
+- usar nombres explícitos `{ prod -> ... }` en lambdas anidadas en lugar de `it`: Mantiene la legibilidad
+- preferir `sumof { ... }` para sumar campos numéricos sin desbordamiento: Soporta `Long` directamente
 
-> **Antes de seguir:** En la JVM, cuando compilas `List<String>` y `List<Int>`, ambos se ven simplemente como `List` en tiempo de ejecución (*type erasure*). Por eso una función genérica normal no puede preguntar `if (x is T)`.
+> **Antes de empezar:** En lugar de escribir bucles `for` con listas temporales para filtrar y transformar productos, Kotlin te permite encadenar pasos legibles como una oración.
 
-> **Problema real:** Necesitas una función auxiliar `filtrarTipo<EventoPago>(lista)` o `deserializar<Usuario>(json)`. En Java tradicional terminas pasando el parámetro feo `Usuario.class` (`filtrarTipo(lista, EventoPago.class)`) porque el tipo genérico desaparece en runtime.
+> **Problema real:** Bucles anidados de 25 líneas con variables acumuladoras difíciles de seguir.
 
-> **Modelo mental:** En una función normal, `<T>` es una etiqueta escrita con tinta invisible que se borra al compilar. Pero si marcas la función como **`inline`** y su tipo como **`reified T`**, el compilador sustituye el cuerpo en el punto de llamada **sustituyendo `T` por la clase concreta real** (`EventoPago`) antes de generar bytecode, haciendo que `x is T` y `T::class` funcionen de verdad sin pasar `Class<T>`.
+> **Modelo mental:** Cuando el último parámetro de una función es una lambda, la sacas fuera de los paréntesis (`productos.filter { it.precio > 2000 }`) y `it` refiere al elemento actual.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Normal["fun <T> esTipo(x: Any) -> Borrado de tipos (Error: Cannot check T)"]
-  Reified["inline fun <reified T> List<Any>.soloDeTipo()"] -->|"Al compilar en llamada soloDeTipo<String>()"| Inline["x is String (100% real en runtime)"]
+  List["listOf(productos)"] -->|"filter { it.stock > 0 }"| F["Activos"] -->|"map { it.sku }"| Out["Lista de SKUs"]
 ```
 
-1. **Cotas superiores (`:` y `where`):** `<T : Identificable>` limita `T` a tipos que implementen `Identificable`. Si necesitas exigir **dos** interfaces a la vez, usas `where T : Identificable, T : Comparable<T>`.
-2. **`reified` exige `inline`:** Solo puedes marcar `reified` en funciones `inline`, porque el truco funciona copiando el código al llamador donde `T` sí es conocido estáticamente.
-3. **Límite multiplataforma limpio:** Tanto `x is T` como `T::class` sobre tipos `reified` funcionan en Kotlin JVM, Native y JS sin depender de reflexión pesada de Java.
+1. **Encadenar `filter`, `sortedByDescending` y `map`:** Transformación declarativa clara.
+2. **Usar nombres explícitos `{ prod -> ... }` en lambdas anidadas en lugar de `it`:** Mantiene la legibilidad.
+3. **Preferir `sumOf { ... }` para sumar campos numéricos sin desbordamiento:** Soporta `Long` directamente.
 
 #### Glosario del tema
-- **Type erasure (borrado de tipos):** Comportamiento de la JVM donde los argumentos de tipo genérico (como `String` en `List<String>`) se verifican en compilación y luego se borran del bytecode genérico.
-- **`reified`:** Modificador de parámetro de tipo exclusivo de funciones `inline` que preserva el tipo concreto en tiempo de ejecución para comprobaciones `is T` o `T::class`.
+- **Trailing lambda:** Sintaxis de Kotlin que permite escribir la lambda fuera de los paréntesis cuando es el último argumento.
+- **`it`:** Nombre implícito del único parámetro de una lambda corta.
 
 </details>
 
@@ -46,90 +43,85 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m4` · Archivo/entorno terminal en `~/labs/kotlin/m4` · Estado previo: arrancas limpio en `~/labs/kotlin/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p /tmp/lab-kt-m4`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Colecciones.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `EstadosPedido.kt` · Comando para probarlo: `kotlinc Colecciones.kt -include-runtime -d colecciones.jar && java -jar colecciones.jar`.
 
-Implementa una utilidad genérica con restricción múltiple `where` y un filtro de eventos polimórficos usando `inline fun <reified T>` en Kotlin puro:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Colecciones.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-m4
-cat << 'EOF' > /tmp/lab-kt-m4/ReifiedDemo.kt
-interface ConId { val id: String }
-interface Priorizable { val peso: Int }
-
-data class Tarea(override val id: String, override val peso: Int) : ConId, Priorizable, Comparable<Tarea> {
-    override fun compareTo(other: Tarea): Int = peso.compareTo(other.peso)
-}
-
-fun <T> mayorDe(a: T, b: T): T where T : ConId, T : Comparable<T> =
-    if (a >= b) a else b
-
-inline fun <reified T> List<Any>.filtrarPorTipo(): List<T> =
-    filterIsInstance<T>()
+```kotlin
+data class ItemCat(val sku: String, val categoria: String, val precio: Long, val stock: Int)
 
 fun main() {
-    val t1 = Tarea("T-1", 2)
-    val t2 = Tarea("T-2", 9)
-    println("Mayor: ${mayorDe(t1, t2)}")
-
-    val mezcla: List<Any> = listOf("texto", 42, t1, 99, t2)
-    val soloTareas: List<Tarea> = mezcla.filtrarPorTipo()
-    val soloEnteros: List<Int> = mezcla.filtrarPorTipo()
-    println("Tareas: $soloTareas | Enteros: $soloEnteros")
+    val catalogo = listOf(
+        ItemCat("CAF-001", "Bebidas", 1490L, 40),
+        ItemCat("TEC-003", "Tecnologia", 8990L, 8),
+        ItemCat("MON-005", "Tecnologia", 29900L, 0)
+    )
+    val disponibles = catalogo.filter { it.stock > 0 }.map { it.sku }
+    val valorTotal = catalogo.sumOf { it.precio * it.stock }
+    println("Disponibles: $disponibles | Valor inventario: $valorTotal centavos")
 }
-EOF
-kotlinc /tmp/lab-kt-m4/ReifiedDemo.kt -include-runtime -d /tmp/lab-kt-m4/rei.jar
-java -jar /tmp/lab-kt-m4/rei.jar
-rm -rf /tmp/lab-kt-m4
 ```
 
-> **Salida esperada:** Imprime `Mayor: Tarea(id=T-2, peso=9)`, `Tareas: [Tarea(...), Tarea(...)]` y `Enteros: [42, 99]`. Observa cómo `filtrarPorTipo()` infiere `T` directamente desde el tipo esperado en la variable de destino sin ningún argumento `Class`.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Intentar marcar un parámetro de clase (`class Caja<reified T>`) con `reified`: no está permitido, porque una clase no se inyecta en línea como una función `inline`.
+```bash
+kotlinc Colecciones.kt -include-runtime -d colecciones.jar && java -jar colecciones.jar
+```
+
+En 2 líneas declarativas filtraste el catálogo disponible y calculaste el valor exacto del inventario.
+
+> **Salida esperada:**
+> ```text
+> Disponibles: [CAF-001, TEC-003] | Valor inventario: 131520 centavos
+> ```
+
+> **Trampa común:** Anidar 3 lambdas usando `it` dentro de `it`: se vuelve indescifrable; nombra cada parámetro explícitamente cuando anides.
 
 > **Si algo falla:**
-> - **`Cannot use 'T' as reified type parameter. Use a class instead`:** Intentaste llamar una función `reified` desde otra función genérica normal `<U>` donde `U` ya está borrado; la función externa también necesitaría `inline <reified U>` o recibir `KClass<U>`.
+> - **Nota:** `mapNotNull { ... }` combina `map` y descarte de `null` en un solo paso limpio.
 
 > **Dudas frecuentes:**
-> - *¿Qué restricción por defecto tiene `<T>` si no pones dos puntos?* Equivale a `<T : Any?>`, es decir, **acepta tipos anulables**. Si tu función no debe aceptar `null`, escribe explícitamente `<T : Any>`.
+> - *¿`filter` modifica la lista original?* No: devuelve una nueva lista inmutable dejando el original intacto.
 
 #### Ejercicio verificable 1
-¿Qué dos palabras clave necesitas en la firma de una función genérica en Kotlin para poder comprobar `if (elemento is T)` dentro de su cuerpo sin pasar un parámetro `Class<T>`?
+¿Qué operador estándar de colecciones de Kotlin suma los valores `Long` devueltos por una lambda sobre cada elemento?
 
-**Respuesta esperada:** inline y reified
+**Respuesta esperada:** sumOf
+
 </details>
 
-### Tema 2: Varianza en la práctica: covarianza (`out`), contravarianza (`in`) y star projection · Avanzado · 45 min
+### Tema 2: Agrupar e indexar en O(1) con groupBy, associateBy y partition · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué en Java/Kotlin `MutableList<Perro>` **no** es subtipo de `MutableList<Animal>` (invarianza);
-- diseñar tipos **covariantes (`out T`)** para productores de solo lectura y **contravariantes (`in T`)** para consumidores;
-- leer y utilizar proyecciones en el punto de uso (`out`, `in`, `*`) sin memorizar reglas abstractas confusas.
+Al terminar este tema sabrás:
+- indexar por sku con `associateby`: Búsquedas instantáneas en `O(1)`
+- agrupar totales por categoría con `groupby` + `mapvalues`: Equivalente funcional al `GROUP BY` de SQL
+- dividir disponibles vs agotados con `val (constock, agotados) = lista.partition { it.stock > 0 }`: Desestructuración limpia en 1 línea
 
-> **Antes de seguir:** La varianza existe para protegerte de corromper colecciones en tiempo de ejecución. Si `MutableList<Perro>` pudiera pasarse como `MutableList<Animal>`, alguien podría meter un `Gato` dentro de tu lista de `Perro`!
+> **Antes de empezar:** Buscar un producto en una `List` con `.find` recorre elemento por elemento (`O(n)`). Indexarlo con `associateBy { it.sku }` te da un `Map<String, Item>` con búsquedas en `O(1)`.
 
-> **Problema real:** Defines `interface Manejador<T> { fun manejar(evento: T) }` o `class Fuente<T>(val valor: T)`; luego intentas pasar `Fuente<Factura>` donde esperan `Fuente<Documento>` y el compilador te rechaza con *Type mismatch*, o dudas qué significa `<out T>` en la firma estándar `interface List<out E>`.
+> **Problema real:** Un reporte busca precios dentro de un bucle sobre 10 000 pedidos usando `.find` sobre 5 000 productos (50 millones de comparaciones).
 
-> **Modelo mental:** Recuerda una regla mnemotécnica de cuatro palabras de Joshua Bloch: **Producer `out`, Consumer `in`**. Si tu clase o interfaz **únicamente saca / produce** valores `T` (como `List<out T>`, solo métodos `get()` y nunca `add(T)`), entonces `Caja<Perro>` **sí es un subtipo seguro** de `Caja<Animal>` (**`out`**). Si por el contrario **únicamente recibe / consume** valores `T` (como `Comparable<in T>` o `Sink<in Evento>`, métodos `procesar(item: T)`), un comparador general de `Animal` sabe comparar `Perro` (**`in`**).
+> **Modelo mental:** `groupBy` arma cubetas (`Map<Categoria, List<Item>>`); `associateBy` crea un diccionario por clave única (`Map<Sku, Item>`); `partition` divide la lista en dos mitades `(cumplen, noCumplen)`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Out["Producer (out T): solo devuelve T (List<out T>)"] -->|"Perro es Animal -> Producer<Perro> es Producer<Animal>"| Cov["Covarianza segura"]
-  In["Consumer (in T): solo recibe T (Comparable<in T>)"] -->|"Animal abarca Perro -> Consumer<Animal> es Consumer<Perro>"| Contra["Contravarianza segura"]
+  L["List<Item>"] -->|"associateBy { it.sku }"| M["Map<String, Item> O(1)"]
+  L -->|"groupBy { it.categoria }"| G["Map<String, List<Item>>"]
 ```
 
-1. **Covarianza (`out`):** Permite asignar `Producer<Subtipo>` a `Producer<Supertipo>`, prohibiendo que `T` aparezca en posiciones de entrada (`in`, argumentos de métodos mutadores). Por eso `List<out E>` es covariante y `MutableList<E>` es invariante.
-2. **Contravarianza (`in`):** Invierte la flecha: si tienes un `Validador<Any>`, puedes pasarlo donde pidan un `Validador<String>`, porque quien sabe validar cualquier `Any` también sabe validar un `String`.
-3. **Star projection (`*`):** Cuando no te importa qué tipo genérico concreto lleva una caja (por ejemplo `imprimirTamano(lista: List<*>)`), `*` equivale seguro a `out Any?` en lectura.
+1. **Indexar por SKU con `associateBy`:** Búsquedas instantáneas en `O(1)`.
+2. **Agrupar totales por categoría con `groupBy` + `mapValues`:** Equivalente funcional al `GROUP BY` de SQL.
+3. **Dividir disponibles vs agotados con `val (conStock, agotados) = lista.partition { it.stock > 0 }`:** Desestructuración limpia en 1 línea.
 
 #### Glosario del tema
-- **Covarianza (`out T`):** Propiedad que preserva la relación de subtipo (`Subtipo` -> `Supertipo`) garantizando que `T` solo se produce (devuelve), nunca se consume en escritura.
-- **Contravarianza (`in T`):** Propiedad que invierte la relación de subtipo garantizando que `T` solo se consume como parámetro de entrada, ideal para comparadores, receptores o manejadores.
+- **`associateBy`:** Transforma una colección en un `Map` indexado por la clave devuelta por la lambda.
+- **`partition`:** Divide una lista en un `Pair<List<T>, List<T>>` según un predicado booleano.
 
 </details>
 
@@ -138,95 +130,84 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m4` · Archivo/entorno terminal en `~/labs/kotlin/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin/m4` · Ejecución: `mkdir -p /tmp/lab-kt-var`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Agrupaciones.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Colecciones.kt` · Comando para probarlo: `kotlinc Agrupaciones.kt -include-runtime -d agrupaciones.jar && java -jar agrupaciones.jar`.
 
-Implementa un `Productor<out T>` covariante y un `Consumidor<in T>` contravariante sobre una jerarquía `Documento` -> `Factura` y verifica cómo el compilador valida ambas asignaciones:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Agrupaciones.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-var
-cat << 'EOF' > /tmp/lab-kt-var/Varianza.kt
-open class Documento(val titulo: String)
-class Factura(titulo: String, val total: Double) : Documento(titulo)
-
-class CajaLectura<out T>(private val valor: T) {
-    fun obtener(): T = valor
-}
-
-interface Impresora<in T> {
-    fun imprimir(item: T)
-}
-
-fun mostrarTitulo(caja: CajaLectura<Documento>) {
-    println("Título: ${caja.obtener().titulo}")
-}
+```kotlin
+data class Articulo(val sku: String, val categoria: String, val stock: Int)
 
 fun main() {
-    val cajaFactura = CajaLectura(Factura("F-001", 99.5))
-    // Seguro gracias a 'out T': CajaLectura<Factura> sirve como CajaLectura<Documento>
-    mostrarTitulo(cajaFactura)
-
-    val impresoraGeneral = object : Impresora<Documento> {
-        override fun imprimir(item: Documento) = println("Imprimiendo doc: ${item.titulo}")
-    }
-    // Seguro gracias a 'in T': Impresora<Documento> sirve donde esperan Impresora<Factura>
-    val impresoraFacturas: Impresora<Factura> = impresoraGeneral
-    impresoraFacturas.imprimir(Factura("F-002", 150.0))
+    val lista = listOf(
+        Articulo("CAF-001", "Bebidas", 40),
+        Articulo("TEC-003", "Tecnologia", 8),
+        Articulo("MON-005", "Tecnologia", 0)
+    )
+    val porSku = lista.associateBy { it.sku }
+    val (activos, agotados) = lista.partition { it.stock > 0 }
+    println("Lookup O(1): ${porSku["TEC-003"]} | Activos=${activos.size} Agotados=${agotados.size}")
 }
-EOF
-kotlinc /tmp/lab-kt-var/Varianza.kt -include-runtime -d /tmp/lab-kt-var/var.jar
-java -jar /tmp/lab-kt-var/var.jar
-rm -rf /tmp/lab-kt-var
 ```
 
-> **Salida esperada:** Imprime `Título: F-001` y `Imprimiendo doc: F-002` compilando limpio sin ningún cast inseguro.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Intentar declarar `class Almacen<out T>(var actual: T)` con `var` mutable: un `var` genera tanto getter (posición `out`) como setter (posición `in`), por lo que el compilador prohíbe `out T` sobre propiedades `var` públicas para proteger la seguridad de tipos.
+```bash
+kotlinc Agrupaciones.kt -include-runtime -d agrupaciones.jar && java -jar agrupaciones.jar
+```
+
+Tanto `associateBy` como `partition` reemplazan docenas de líneas imperativas por intención cristalina.
+
+> **Salida esperada:**
+> ```text
+> Lookup O(1): Articulo(sku=TEC-003, categoria=Tecnologia, stock=8) | Activos=2 Agotados=1
+> ```
+
+> **Trampa común:** Usar `associateBy` cuando existen claves repetidas: la última fila sobrescribe silenciosamente a las anteriores (usa `groupBy` si hay duplicados).
 
 > **Si algo falla:**
-> - **`Type parameter T is declared as 'out' but occurs in 'in' position`:** Agregaste un método `fun guardar(x: T)` en una interfaz marcada `out T`; o quitas el `out` (dejándola invariante), o usas `@UnsafeVariance` solo en métodos de consulta seguros que no almacenan `x` (como `List.contains`).
+> - **Contar ocurrencias por categoría eficientemente:** `lista.groupingBy { it.categoria }.eachCount()` evita crear listas intermedias.
 
 > **Dudas frecuentes:**
-> - *¿Por qué `List<String>` acepta asignarse a `List<Any>` mientras `MutableList<String>` no acepta asignarse a `MutableList<Any>`?* Exactamente porque `List<out E>` es de solo lectura (covariante con `out`), mientras `MutableList<E>` permite `add()` (posición `in`) y debe ser invariante.
+> - *¿Qué hace `flatMap`?* Aplana listas dentro de listas (por ejemplo, todos los ítems de todos los pedidos en una sola lista).
 
 #### Ejercicio verificable 2
-Según la regla *Producer `out`, Consumer `in`*, si creas una interfaz `interface Despachador<T> { fun despachar(evento: T) }` que únicamente recibe eventos y nunca los retorna, ¿qué modificador de varianza debes poner en `T` para poder pasar un `Despachador<Any>` donde piden `Despachador<ErrorRed>`?
+¿Qué diferencia hay entre `groupBy { it.categoria }` y `associateBy { it.sku }`?
 
-**Respuesta esperada:** in|in T
+**Respuesta esperada:** groupBy devuelve Map<K, List<V>> conservando todos los elementos por clave, mientras associateBy devuelve Map<K, V> asumiendo claves únicas
+
 </details>
 
-### Tema 3: Errores tipados en dominio con `Result<T>` y `sealed errors` frente a `throw` · Intermedio · 35 min
+### Tema 3: Evaluación perezosa con asSequence() para colecciones grandes · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir entre **bugs / fallos irrecuperables** (donde `throw` / `require` tiene sentido) y **errores esperados de dominio** (saldo insuficiente, usuario no encontrado);
-- usar el tipo integrado **`Result<T>`** de Kotlin junto a `runCatching`, `map`, `recover` y `fold`;
-- modelar resultados ricos con errores tipados mediante **`sealed interface`** cuando el llamador debe distinguir causas exactas sin adivinar excepciones ocultas.
+Al terminar este tema sabrás:
+- usar `list` normal para colecciones pequeñas (<1 000 elementos): Más simple y rápido en listas chicas
+- usar `.assequence()` en colecciones grandes con múltiples transformaciones o `.first()` / `.take(n)`: Ahorra memoria y CPU
+- terminar la secuencia con una operación terminal (`tolist()`, `first()`, `count()`): Sin operación terminal, la secuencia no ejecuta nada
 
-> **Antes de seguir:** Kotlin no tiene *checked exceptions* como Java. Eso limpia mucho ruido, pero significa que si lanzas `throw SaldoInsuficienteException()` dentro de una función, **la firma `fun pagar(): Recibo` no advierte al llamador** que puede explotar si olvida un `try/catch`.
+> **Antes de empezar:** En listas normales, encadenar `.filter().map().take(5)` crea una lista intermedia nueva en memoria en CADA paso. Con `.asSequence()` cada elemento atraviesa toda la tubería uno por uno y se detiene al conseguir 5.
 
-> **Problema real:** Un servicio lanza diez excepciones distintas en silencio; el controlador olvida atrapar una excepción de negocio (`CuponExpiradoException`) y devuelve un error 500 interno al usuario en lugar de un 422 controlado.
+> **Problema real:** Procesar 500 000 registros con 4 pasos de `filter/map` duplica el uso de RAM y dispara pausas del recolector de basura.
 
-> **Modelo mental:** Reserva **`throw`** para fallos de contrato o infraestructura inesperada (argumento nulo imposible, disco desconectado). Para reglas previsibles del negocio ("no hay stock", "token vencido"), haz el error **visible en el tipo de retorno**: usa **`Result<T>`** cuando basta capturar un `Throwable` y componer con `.map` / `.getOrElse`, o crea un **`sealed interface Resultado<out T, out E>`** (patrón Either) para que `when` obligue al llamador a manejar cada error específico en compilación.
+> **Modelo mental:** `List` es procesar las 500 000 cajas en el paso 1 antes de pasar al paso 2; `Sequence` es una cinta transportadora que procesa elemento por elemento y para en cuanto `take(5)` o `first()` termina.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Call["transferir(monto)"] -->|"Fallo esperado de negocio"| Sealed["sealed Resultado -> OK(Recibo) | SinSaldo | CuentaBloqueada"]
-  Call -->|"Integración rápida con Throwable"| Res["Result<Recibo> (runCatching -> map / fold)"]
-  Sealed -->|"when exhaustivo"| Caller["Llamador obligado a manejar todo caso"]
+  Seq["lista.asSequence()"] -->|"1 elemento a la vez"| Ops["filter -> map -> take(2)"] --> List["toList() (sin listas intermedias)"]
 ```
 
-1. **`Result<T>` estándar:** `runCatching { ... }` envuelve una llamada que puede lanzar excepción en `Result<T>` (una *inline value class* sin costo extra en memoria en el caso exitoso) y permite encadenar `.map { ... }`, `.getOrElse { ... }` o `.fold(onSuccess, onFailure)`.
-2. **Cuidado con `CancellationException` en coroutines:** Si usas `runCatching` dentro de código `suspend`, recuerda re-lanzar `CancellationException` (lo veremos a fondo en el Módulo 6).
-3. **Errores tipados `sealed`:** Cuando `Throwable` es demasiado genérico, define `sealed interface PagoError { data object SinFondos : PagoError; data class LimiteExcedido(val max: Double) : PagoError }` para que tu dominio sea 100 % autodocumentado y verificable con `when`.
+1. **Usar `List` normal para colecciones pequeñas (<1 000 elementos):** Más simple y rápido en listas chicas.
+2. **Usar `.asSequence()` en colecciones grandes con múltiples transformaciones o `.first()` / `.take(n)`:** Ahorra memoria y CPU.
+3. **Terminar la secuencia con una operación terminal (`toList()`, `first()`, `count()`):** Sin operación terminal, la secuencia no ejecuta nada.
 
 #### Glosario del tema
-- **`Result<T>`:** Tipo envoltorio estándar de Kotlin (*value class*) que encapsula un resultado exitoso de tipo `T` o un fallo encapsulado como `Throwable`.
-- **Error de dominio tipado:** Modelado explícito de fallos esperados de negocio dentro del tipo de retorno (`sealed interface`) en lugar de lanzarlos como excepciones invisibles.
+- **`Sequence<T>`:** Colección evaluada perezosamente elemento por elemento (equivalente idiomático a `Stream` de Java).
+- **Operación terminal:** Operación final (`toList`, `sum`, `first`) que dispara la evaluación de una `Sequence`.
 
 </details>
 
@@ -235,77 +216,48 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m4` · Archivo/entorno `Validacion.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin/m4` · Ejecución: `mkdir -p /tmp/lab-kt-err`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Secuencias.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Agrupaciones.kt` · Comando para probarlo: `kotlinc Secuencias.kt -include-runtime -d secuencias.jar && java -jar secuencias.jar`.
 
-Compara el uso fluido de `runCatching` / `Result<T>` con un resultado de dominio tipado mediante `sealed interface` en consola:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Secuencias.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-err
-cat << 'EOF' > /tmp/lab-kt-err/Errores.kt
-fun parsearPuerto(texto: String): Result<Int> = runCatching {
-    val n = texto.trim().toInt()
-    require(n in 1..65535) { "Puerto fuera de rango: $n" }
-    n
-}
-
-sealed interface CompraResultado {
-    data class Exito(val ordenId: String) : CompraResultado
-    data class SinStock(val disponible: Int) : CompraResultado
-    object PagoRechazado : CompraResultado {
-        override fun toString() = "PagoRechazado"
-    }
-}
-
-fun ejecutarCompra(solicitado: Int, stock: Int, pagoOk: Boolean): CompraResultado {
-    if (solicitado > stock) return CompraResultado.SinStock(stock)
-    if (!pagoOk) return CompraResultado.PagoRechazado
-    return CompraResultado.Exito("ORD-77")
-}
-
+```kotlin
 fun main() {
-    val puerto = parsearPuerto("8080").getOrElse { 80 }
-    val invalido = parsearPuerto("99999").fold(
-        onSuccess = { "Puerto $it" },
-        onFailure = { "Error controlado: ${it.message}" }
-    )
-    println("Puerto válido: $puerto | Inválido: $invalido")
-
-    val res = ejecutarCompra(solicitado = 5, stock = 2, pagoOk = true)
-    println(when (res) {
-        is CompraResultado.Exito -> "Confirmada ${res.ordenId}"
-        is CompraResultado.SinStock -> "Solo quedan ${res.disponible} unidades"
-        CompraResultado.PagoRechazado -> "Reintenta con otro método"
-    })
+    val primerosPares = (1..1_000_000)
+        .asSequence()
+        .filter { it % 2 == 0 }
+        .map { it * 10 }
+        .take(3)
+        .toList()
+    println("Primeros 3 sin crear lista de 1 millon: $primerosPares")
 }
-EOF
-kotlinc /tmp/lab-kt-err/Errores.kt -include-runtime -d /tmp/lab-kt-err/err.jar
-java -jar /tmp/lab-kt-err/err.jar
-rm -rf /tmp/lab-kt-err
 ```
 
-> **Salida esperada:** Imprime `Puerto válido: 8080 | Inválido: Error controlado: Puerto fuera de rango: 99999` y `Solo quedan 2 unidades`, sin ninguna pila de excepción ni cierre inesperado del programa.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Usar `runCatching { ... }` indiscriminadamente alrededor de bloques enormes que mezclan errores de negocio con fallos críticos de programación (`OutOfMemoryError` o `CancellationException`): acota `runCatching` únicamente a la operación concreta que esperas que pueda fallar (como parsear texto o leer un archivo).
+```bash
+kotlinc Secuencias.kt -include-runtime -d secuencias.jar && java -jar secuencias.jar
+```
+
+Solo se evaluaron los primeros 6 números del millón gracias a la evaluación perezosa.
+
+> **Salida esperada:**
+> ```text
+> Primeros 3 sin crear lista de 1 millon: [20, 40, 60]
+> ```
+
+> **Trampa común:** Usar `asSequence()` en una lista de 5 elementos con un solo `.map`: añade sobrecarga innecesaria sin beneficio.
 
 > **Si algo falla:**
-> - **Intentas retornar `Result<T>` directamente en una versión muy vieja de Kotlin (< 1.5):** Desde Kotlin 1.5 en adelante `Result<T>` está permitido libremente como tipo de retorno en cualquier función.
+> - **Operaciones con estado (`sorted`):** `sorted()` en una secuencia sí necesita recolectar todos los elementos para ordenar, así que pon `filter` siempre ANTES de `sorted`.
 
 > **Dudas frecuentes:**
-> - *¿`Result<T>` crea un objeto extra en el heap cuando la función tiene éxito?* No en el caso exitoso habitual: `Result` es una `value class` que almacena el valor directo sin envoltorio extra salvo casos especiales con nulables o genéricos.
+> - *¿Las `Sequence` de Kotlin se pueden recorrer varias veces?* En general sí (a diferencia de Java `Stream` que se agota tras un uso), salvo secuencias ligadas a I/O.
 
 #### Ejercicio verificable 3
-¿Qué función estándar de Kotlin envuelve automáticamente un bloque de código que puede lanzar una excepción devolviendo un objeto `Result<T>` con el valor o el fallo capturado?
+¿Por qué `(1..1_000_000).asSequence().filter(...).take(3).toList()` es mucho más eficiente que hacerlo sin `asSequence()`?
 
-**Respuesta esperada:** runCatching
+**Respuesta esperada:** Porque evalúa perezosamente elemento por elemento y se detiene al hallar 3 sin crear listas intermedias de cientos de miles de elementos
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Construye una librería genérica de validación en consola (`Validacion.kt`):
-1. Crea `inline fun <reified T : Any> List<Any>.extraerSolo(): List<T>` para filtrar por tipo en runtime.
-2. Define una interfaz contravariante `interface Regla<in T> { fun validar(valor: T): Result<T> }`.
-3. Prueba combinar una regla de `String` usando `runCatching` y `.fold(...)` para imprimir éxito o fallo controlado sin excepciones no capturadas.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Librería genérica segura en tipos con varianza out/in, reified y manejo explícito de errores* en `~/labs/kotlin/m4`. En el [Módulo 5: Gradle y serialización](/curso/kotlin/5) tomarás exactamente esta base para construir **Gradle Kotlin DSL, CLI real y kotlinx.serialization**.
+> **Hacia dónde vamos:** Ya tienes listo *Pipeline funcional de analítica de catálogo sobre colecciones en aurora-kt* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 5: Extensiones y Scope Functions](/curso/kotlin/5) continuaremos sobre estos mismos archivos para avanzar a **Funciones de extensión, Scope Functions (let, apply, run, also) y delegados**.

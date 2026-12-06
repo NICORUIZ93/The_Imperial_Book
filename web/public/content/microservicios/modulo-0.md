@@ -1,6 +1,6 @@
-# Módulo 0: Ruta Spring · Del monolito a tu primer microservicio Spring
+# Módulo 0: Ruta Spring · Qué es un microservicio y tu primer servicio Spring desde cero
 
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Tienda Aurora Microservicios (aurora-ms)**. Abre tu terminal y crea tu carpeta limpia con `mkdir -p ~/labs/microservicios/aurora-ms/m00 && cd ~/labs/microservicios/aurora-ms/m00`; no asumimos conocimientos previos ni otros cursos externos.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/microservicios/aurora-ms` construyendo paso a paso **Tienda Aurora Microservicios (aurora-ms)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
@@ -10,16 +10,16 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir un monolito bien modularizado de un sistema de microservicios independientes;
-- identificar las tres señales reales que justifican dividir (equipos independientes, escalado asimétrico, despliegues desacoplados);
-- reconocer el costo operativo de la red (latencia, fallos parciales y consistencia eventual);
+Al terminar este tema sabrás:
+- distinguir un monolito bien modularizado de un sistema de microservicios independientes
+- identificar las tres señales reales que justifican dividir (equipos independientes, escalado asimétrico, despliegues desacoplados)
+- reconocer el costo operativo de la red (latencia, fallos parciales y consistencia eventual)
 
-> **Antes de seguir:** Un microservicio NO es simplemente una clase partida en otro repositorio: es un proceso desplegable de forma independiente con su **propia base de datos** y un contrato explícito.
+> **Antes de empezar:** Imagina una tienda pequeña donde una sola persona atiende, cobra y cocina. Cuando llegan 1 000 clientes, conviene dividir en cocina, caja y bodega independientes: eso mismo son los microservicios.
 
 > **Problema real:** Un equipo de 3 personas crea 12 microservicios desde el día uno sin automatización ni observabilidad y pasa el 70 % del tiempo depurando redes y despliegues en vez de entregar valor.
 
-> **Modelo mental:** Un monolito modular es un restaurante con cocina, caja y almacén bajo el mismo techo; microservicios son sucursales independientes conectadas por camiones de reparto: escalan distinto, pero cada viaje por carretera puede retrasarse o fallar.
+> **En palabras sencillas:** Un **microservicio** es un pequeño servidor independiente que se ocupa de UNA sola parte del negocio (por ejemplo, el catálogo de productos) con su propia carpeta y su propia base de datos.
 
 #### Cómo funciona
 
@@ -43,9 +43,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m00` · Archivo `catalogo-service/build.gradle.kts` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m00` con tu entorno verificado · Ejecución: `mkdir -p catalogo-service/src/main/java/com/aurora/catalogo catalogo-service/src/main/resources && echo 'rootProject.name = "catalogo-service"' > catalogo-service/settings.gradle.kts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `catalogo-service/build.gradle.kts` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/microservicios/aurora-ms` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `mkdir -p catalogo-service/src/main/java/com/aurora/catalogo catalogo-service/src/main/resources && echo 'rootProject.name = "catalogo-service"' > catalogo-service/settings.gradle.kts`.
 
-En `~/labs/microservicios/aurora-ms/m00`, crea el primer servicio independiente `catalogo-service` con su `build.gradle.kts`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p ~/labs/microservicios/aurora-ms/catalogo-service/src/main/java/com/aurora/catalogo ~/labs/microservicios/aurora-ms/catalogo-service/src/main/resources && cd ~/labs/microservicios/aurora-ms
+```
+
+**Paso 2 — Escribe `catalogo-service/build.gradle.kts`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```kotlin
 plugins {
@@ -66,7 +72,7 @@ dependencies {
 tasks.test { useJUnitPlatform() }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m00`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 mkdir -p catalogo-service/src/main/java/com/aurora/catalogo catalogo-service/src/main/resources && echo 'rootProject.name = "catalogo-service"' > catalogo-service/settings.gradle.kts
@@ -76,7 +82,7 @@ mkdir -p catalogo-service/src/main/java/com/aurora/catalogo catalogo-service/src
 
 > **Salida esperada:**
 > ```text
-> Estructura independiente catalogo-service creada en ~/labs/microservicios/aurora-ms/m00
+> Estructura independiente catalogo-service creada en ~/labs/microservicios/aurora-ms
 > ```
 
 > **Trampa común:** Crear una librería gigante `aurora-common-entities` compartida con entidades JPA entre todos los servicios: crea acoplamiento de despliegue (monolito distribuido).
@@ -100,16 +106,16 @@ mkdir -p catalogo-service/src/main/java/com/aurora/catalogo catalogo-service/src
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar `spring.application.name: catalogo-service` y `server.port: 8081`;
-- exponer un contrato HTTP claro `GET /api/v1/productos/{sku}`;
-- habilitar `/actuator/health` con probes liveness y readiness desde el primer día;
+Al terminar este tema sabrás:
+- configurar `spring.application.name: catalogo-service` y `server.port: 8081`
+- exponer un contrato HTTP claro `GET /api/v1/productos/{sku}`
+- habilitar `/actuator/health` con probes liveness y readiness desde el primer día
 
-> **Antes de seguir:** Cada microservicio debe anunciar su identidad (`spring.application.name`), su versión de API (`/api/v1/...`) y su estado de salud (`/actuator/health`).
+> **Antes de empezar:** Cada microservicio debe anunciar su identidad (`spring.application.name`), su versión de API (`/api/v1/...`) y su estado de salud (`/actuator/health`).
 
 > **Problema real:** Dos servicios arrancan ambos en el puerto por defecto `8080` sin nombre ni probes, chocando al levantar el segundo servicio.
 
-> **Modelo mental:** Cada microservicio es un local independiente con dirección propia (`:8081`), letrero de identificación (`catalogo-service`) y luz de abierto/cerrado (`/actuator/health`).
+> **En palabras sencillas:** Cada microservicio es un local independiente con dirección propia (`:8081`), letrero de identificación (`catalogo-service`) y luz de abierto/cerrado (`/actuator/health`).
 
 #### Cómo funciona
 
@@ -134,9 +140,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m00` · Archivo `catalogo-service/src/main/java/com/aurora/catalogo/CatalogoController.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m00` · Ejecución: `curl -s http://localhost:8081/api/v1/productos/CAF-001`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `catalogo-service/src/main/java/com/aurora/catalogo/CatalogoController.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/microservicios/aurora-ms` (ya tienes `catalogo-service/build.gradle.kts`, `catalogo-service/settings.gradle.kts`) · Comando para probarlo: `curl -s http://localhost:8081/api/v1/productos/CAF-001`.
 
-Crea `CatalogoController.java` dentro de `catalogo-service` exponiendo el catálogo inicial en `:8081`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p catalogo-service/src/main/java/com/aurora/catalogo
+```
+
+**Paso 2 — Escribe `catalogo-service/src/main/java/com/aurora/catalogo/CatalogoController.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.catalogo;
@@ -163,7 +175,7 @@ public class CatalogoController {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m00`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 curl -s http://localhost:8081/api/v1/productos/CAF-001
@@ -197,16 +209,16 @@ El servicio expone un contrato pequeño e inmutable (`ProductoView`), sin filtra
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- dibujar el mapa de contextos de `aurora-ms` (`catalogo`, `pedidos`, `pagos`, `gateway`);
-- definir qué datos posee cada servicio y qué referencias guarda por ID en vez de claves foráneas SQL cruzadas;
-- aplicar la regla de que las referencias entre servicios son por identificador (`sku`, `pedidoId`), nunca por `FOREIGN KEY` entre bases;
+Al terminar este tema sabrás:
+- dibujar el mapa de contextos de `aurora-ms` (`catalogo`, `pedidos`, `pagos`, `gateway`)
+- definir qué datos posee cada servicio y qué referencias guarda por ID en vez de claves foráneas SQL cruzadas
+- aplicar la regla de que las referencias entre servicios son por identificador (`sku`, `pedidoId`), nunca por `FOREIGN KEY` entre bases
 
-> **Antes de seguir:** Al separar `catalogo-service` y `pedidos-service`, desaparece la `FOREIGN KEY` de SQL entre ambos. `pedidos-service` guarda el `sku` y una copia del `precioCentavos` en el momento de la compra.
+> **Antes de empezar:** Al separar `catalogo-service` y `pedidos-service`, desaparece la `FOREIGN KEY` de SQL entre ambos. `pedidos-service` guarda el `sku` y una copia del `precioCentavos` en el momento de la compra.
 
 > **Problema real:** Un pedido guarda solo `producto_id` sin el precio histórico; cuando `catalogo-service` sube el precio del café al mes siguiente, todas las facturas pasadas cambian de total.
 
-> **Modelo mental:** Guardar una instantánea (*snapshot*) del `precioCentavos` en `pedidos-service` es como imprimir el recibo de compra en papel: si mañana sube el café en la vitrina (`catalogo-service`), tu recibo histórico sigue siendo exacto.
+> **En palabras sencillas:** Guardar una instantánea (*snapshot*) del `precioCentavos` en `pedidos-service` es como imprimir el recibo de compra en papel: si mañana sube el café en la vitrina (`catalogo-service`), tu recibo histórico sigue siendo exacto.
 
 #### Cómo funciona
 
@@ -232,9 +244,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m00` · Archivo `catalogo-service/src/main/resources/application.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m00` · Ejecución: `curl -s http://localhost:8081/actuator/health`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `catalogo-service/src/main/resources/application.yml` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/microservicios/aurora-ms` (ya tienes `catalogo-service/build.gradle.kts`, `catalogo-service/settings.gradle.kts`, `catalogo-service/src/main/java/com/aurora/catalogo/CatalogoController.java`) · Comando para probarlo: `curl -s http://localhost:8081/actuator/health`.
 
-Configura `catalogo-service/src/main/resources/application.yml` con nombre, puerto y probes activos:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p catalogo-service/src/main/resources
+```
+
+**Paso 2 — Escribe `catalogo-service/src/main/resources/application.yml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 server:
@@ -254,7 +272,7 @@ management:
         enabled: true
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m00`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 curl -s http://localhost:8081/actuator/health
@@ -282,4 +300,4 @@ Desde el primer microservicio ya cuentas con identidad, apagado ordenado y probe
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Primer microservicio autónomo catalogo-service (:8081) con límites de dominio claros y /actuator/health* en `~/labs/microservicios/aurora-ms/m00`. En el [Módulo 2: Spring · Web y datos propios](/curso/microservicios/2) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Contratos HTTP, DTOs y base de datos propia en pedidos-service**.
+> **Hacia dónde vamos:** Ya tienes listo *Primer microservicio autónomo catalogo-service (:8081) con límites de dominio claros y /actuator/health* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 2: Spring · Web y datos propios](/curso/microservicios/2) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Contratos HTTP, DTOs y base de datos propia en pedidos-service**.

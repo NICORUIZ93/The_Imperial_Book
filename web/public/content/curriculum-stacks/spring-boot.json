@@ -9,34 +9,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Qué es Spring Boot y generación del proyecto con Spring Initializr",
+     "title": "Qué es un servidor y una API (explicado simple) y creación de tu proyecto",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-que-es-spring-boot-y-generacion-del-proyecto-con-spring-initializr"
+      "fragment": "tema-1-que-es-un-servidor-y-una-api-explicado-simple-y-creacion-de-tu-proyecto"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu primer controlador REST: @RestController y GET /api/health",
+     "title": "Tu primera puerta abierta: responder un saludo en /api/hola",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-tu-primer-controlador-rest-restcontroller-y-get-api-health"
+      "fragment": "tema-2-tu-primera-puerta-abierta-responder-un-saludo-en-api-hola"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Anatomía del arranque y lectura clara de errores de Spring Boot",
+     "title": "Configurar tu servidor sin tocar código: application.yml y /actuator/health",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-anatomia-del-arranque-y-lectura-clara-de-errores-de-spring-boot"
+      "fragment": "tema-3-configurar-tu-servidor-sin-tocar-codigo-application-yml-y-actuator-health"
      },
      "sources": [],
      "courseSources": []

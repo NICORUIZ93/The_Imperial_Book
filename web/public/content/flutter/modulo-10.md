@@ -1,6 +1,6 @@
 # Módulo 10: Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración
 
-> **De dónde venimos:** En el [Módulo 9: Animaciones y rendimiento UI](/curso/flutter/9) dejaste funcionando *Transiciones fluidas en aurora_app sin fugas de Ticker ni caídas de frames (jank)*. Ahora abres `~/labs/flutter/aurora-app/m10` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración**.
+> **De dónde venimos:** En el [Módulo 9: Animaciones y rendimiento UI](/curso/flutter/9) dejaste listo en `~/labs/flutter/aurora-app`: *Transiciones fluidas en aurora_app sin fugas de Ticker ni caídas de frames (jank)*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir pruebas unitarias rápidas en `test/` usando `group`, `test` y `expect`;
-- simular repositorios HTTP con `mocktail` (`when(...)`, `verify(...)`) sin tocar la red real;
-- probar un `ProviderContainer` de Riverpod con `overrides` aislados por caso de prueba;
+Al terminar este tema sabrás:
+- escribir pruebas unitarias rápidas en `test/` usando `group`, `test` y `expect`
+- simular repositorios HTTP con `mocktail` (`when(...)`, `verify(...)`) sin tocar la red real
+- probar un `ProviderContainer` de Riverpod con `overrides` aislados por caso de prueba
 
-> **Antes de seguir:** Hasta el módulo anterior probabas `aurora-app` haciendo clic a mano en el emulador. A partir de 10 pantallas eso deja de escalar: las pruebas automatizadas verifican cada regla en milisegundos.
+> **Antes de empezar:** Hasta el módulo anterior probabas `aurora-app` haciendo clic a mano en el emulador. A partir de 10 pantallas eso deja de escalar: las pruebas automatizadas verifican cada regla en milisegundos.
 
 > **Problema real:** Un cambio pequeño en el cálculo de descuento del carrito rompe el total cuando el cupón supera el subtotal, y nadie lo nota hasta que un usuario paga de menos en producción.
 
@@ -45,9 +45,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m10` · Archivo `test/carrito_descuento_test.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m10` con tu entorno verificado · Ejecución: `flutter test test/carrito_descuento_test.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `test/carrito_descuento_test.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter test test/carrito_descuento_test.dart`.
 
-Crea `test/carrito_descuento_test.dart` en `~/labs/flutter/aurora-app/m10` probando reglas del carrito y un repositorio mockeado:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add dev:mocktail
+mkdir -p test
+```
+
+**Paso 2 — Escribe `test/carrito_descuento_test.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
@@ -83,7 +90,7 @@ void main() {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m10`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter test test/carrito_descuento_test.dart
@@ -117,12 +124,12 @@ flutter test test/carrito_descuento_test.dart
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- renderizar cualquier widget aislado en memoria con `tester.pumpWidget(const MaterialApp(home: ...))`;
-- simular toques y entrada de texto con `tester.tap(...)` y `tester.enterText(...)`;
-- distinguir cuándo usar `pump()` frente a `pumpAndSettle()`;
+Al terminar este tema sabrás:
+- renderizar cualquier widget aislado en memoria con `tester.pumpWidget(const MaterialApp(home: ...))`
+- simular toques y entrada de texto con `tester.tap(...)` y `tester.enterText(...)`
+- distinguir cuándo usar `pump()` frente a `pumpAndSettle()`
 
-> **Antes de seguir:** Las pruebas de widgets corren en menos de un segundo sin emulador ni dispositivo físico, porque Flutter dibuja el árbol en un motor de pruebas headless.
+> **Antes de empezar:** Las pruebas de widgets corren en menos de un segundo sin emulador ni dispositivo físico, porque Flutter dibuja el árbol en un motor de pruebas headless.
 
 > **Problema real:** Un botón de "Agregar al carrito" deja de responder tras refactorizar un `GestureDetector`, pero las pruebas unitarias pasan porque solo prueban lógica sin UI.
 
@@ -152,9 +159,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m10` · Archivo `test/tarjeta_producto_test.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m10` · Ejecución: `flutter test test/tarjeta_producto_test.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `test/tarjeta_producto_test.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter test test/tarjeta_producto_test.dart`.
 
-Crea `test/tarjeta_producto_test.dart` verificando el contador de unidades al pulsar el botón de agregar:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p test
+```
+
+**Paso 2 — Escribe `test/tarjeta_producto_test.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -203,7 +216,7 @@ void main() {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m10`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter test test/tarjeta_producto_test.dart
@@ -237,12 +250,12 @@ Tras `tester.tap(...)`, la UI todavía no se redibujó hasta ejecutar `await tes
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir una prueba de flujo completo en `integration_test/compra_flow_test.dart`;
-- medir cobertura real con `flutter test --coverage` y leer `coverage/lcov.info`;
-- decidir qué proporción de pruebas unitarias, de widgets y de integración mantener en CI;
+Al terminar este tema sabrás:
+- escribir una prueba de flujo completo en `integration_test/compra_flow_test.dart`
+- medir cobertura real con `flutter test --coverage` y leer `coverage/lcov.info`
+- decidir qué proporción de pruebas unitarias, de widgets y de integración mantener en CI
 
-> **Antes de seguir:** Las pruebas unitarias y de widgets validan piezas aisladas; las pruebas de integración arrancan la app real con `IntegrationTestWidgetsFlutterBinding` para comprobar navegación, almacenamiento y estado juntos.
+> **Antes de empezar:** Las pruebas unitarias y de widgets validan piezas aisladas; las pruebas de integración arrancan la app real con `IntegrationTestWidgetsFlutterBinding` para comprobar navegación, almacenamiento y estado juntos.
 
 > **Problema real:** Un equipo escribe 100 % pruebas end-to-end en emulador que tardan 25 minutos en CI y fallan por timeouts aleatorios, así que terminan desactivándolas.
 
@@ -271,9 +284,15 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m10` · Archivo `integration_test/compra_flow_test.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m10` · Ejecución: `flutter test --coverage`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `integration_test/compra_flow_test.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter test --coverage`.
 
-Estructura limpia de un flujo crítico de integración en `integration_test/compra_flow_test.dart`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p integration_test
+```
+
+**Paso 2 — Escribe `integration_test/compra_flow_test.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -313,7 +332,7 @@ void main() {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m10`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter test --coverage
@@ -341,4 +360,4 @@ flutter test --coverage
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Suite de pruebas unitarias, de widgets con Riverpod sobreescrito y flujo end-to-end para Tienda Aurora App* en `~/labs/flutter/aurora-app/m10`. En el [Módulo 11: Canales nativos y Pigeon](/curso/flutter/11) reutilizarás exactamente estos conceptos para construir **Integración nativa: MethodChannel, EventChannel y contratos tipados con Pigeon**.
+> **Hacia dónde vamos:** Ya tienes listo *Suite de pruebas unitarias, de widgets con Riverpod sobreescrito y flujo end-to-end para Tienda Aurora App* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 11: Canales nativos y Pigeon](/curso/flutter/11) continuaremos sobre estos mismos archivos para avanzar a **Integración nativa: MethodChannel, EventChannel y contratos tipados con Pigeon**.

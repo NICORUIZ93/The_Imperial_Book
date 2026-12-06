@@ -1,6 +1,6 @@
 # Módulo 29: Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)
 
-> **De dónde venimos:** En el [Módulo 28: Spring · Migración y anti-patrones](/curso/microservicios/28) dejaste funcionando *Plan de extracción incremental Strangler Fig desde monolito a catalogo-service con tráfico sombra y rollback*. Ahora abres `~/labs/microservicios/aurora-ms/m29` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)**.
+> **De dónde venimos:** En el [Módulo 28: Spring · Migración y anti-patrones](/curso/microservicios/28) dejaste listo en `~/labs/microservicios/aurora-ms`: *Plan de extracción incremental Strangler Fig desde monolito a catalogo-service con tráfico sombra y rollback*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- unir `gateway-service` (:8080), `catalogo-service` (:8081), `pedidos-service` (:8082) y `pagos-service` (:8083) en un solo `compose.yaml`;
-- verificar la independencia de bases de datos (`aurora_catalogo`, `aurora_pedidos`, `aurora_pagos`) y healthchecks de arranque;
-- comprobar el flujo de compra completo desde `:8080` hasta confirmación de pago;
+Al terminar este tema sabrás:
+- unir `gateway-service` (:8080), `catalogo-service` (:8081), `pedidos-service` (:8082) y `pagos-service` (:8083) en un solo `compose.yaml`
+- verificar la independencia de bases de datos (`aurora_catalogo`, `aurora_pedidos`, `aurora_pagos`) y healthchecks de arranque
+- comprobar el flujo de compra completo desde `:8080` hasta confirmación de pago
 
-> **Antes de seguir:** En este capstone conectas todos los bloques construidos desde el Módulo 0 hasta el Módulo 28 en un sistema distribuido reproducible en tu propia máquina.
+> **Antes de empezar:** En este capstone conectas todos los bloques construidos desde el Módulo 0 hasta el Módulo 28 en un sistema distribuido reproducible en tu propia máquina.
 
 > **Problema real:** Muchos estudiantes conocen teoría de microservicios pero nunca han visto una petición real cruzar Gateway -> Pedidos -> Catalogo -> Outbox -> Kafka -> Pagos con bases aisladas y pruebas de fallo.
 
@@ -46,9 +46,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m29` · Archivo `compose-aurora-ms.yaml` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m29` con tu entorno verificado · Ejecución: `docker compose -f compose-aurora-ms.yaml config`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `compose-aurora-ms.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `docker compose -f compose-aurora-ms.yaml config`.
 
-En `~/labs/microservicios/aurora-ms/m29`, declara la topología completa en `compose-aurora-ms.yaml`:
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y En `~/labs/microservicios/aurora-ms`, declara la topología completa en `compose-aurora-ms.yaml`:
 
 ```yaml
 services:
@@ -75,7 +75,7 @@ services:
       redis: { condition: service_healthy }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m29`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 docker compose -f compose-aurora-ms.yaml config
@@ -109,12 +109,12 @@ En `aurora-ms` en producción, ¿cuál de los 4 servicios debe exponerse al trá
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- detener deliberadamente `catalogo-service` (`docker compose stop catalogo-service`) mientras `aurora-ms` recibe peticiones;
-- observar la apertura del Circuit Breaker en `pedidos-service` sin caídas en cascada;
-- verificar que reenviar la misma `Idempotency-Key` y eventos duplicados en Kafka mantiene cero duplicados en `pagos-service`;
+Al terminar este tema sabrás:
+- detener deliberadamente `catalogo-service` (`docker compose stop catalogo-service`) mientras `aurora-ms` recibe peticiones
+- observar la apertura del Circuit Breaker en `pedidos-service` sin caídas en cascada
+- verificar que reenviar la misma `Idempotency-Key` y eventos duplicados en Kafka mantiene cero duplicados en `pagos-service`
 
-> **Antes de seguir:** La resiliencia que nunca se prueba con un fallo real solo existe en los diagramas.
+> **Antes de empezar:** La resiliencia que nunca se prueba con un fallo real solo existe en los diagramas.
 
 > **Problema real:** Un equipo configura Resilience4j y Outbox pero jamás ensaya apagar un contenedor; el día de un incidente real descubren que el timeout era demasiado largo y el fallback lanzaba `NullPointerException`.
 
@@ -144,9 +144,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m29` · Archivo `scripts/game-day-aurora.sh` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m29` · Ejecución: `bash -n scripts/game-day-aurora.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `scripts/game-day-aurora.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `bash -n scripts/game-day-aurora.sh`.
 
-Crea `scripts/game-day-aurora.sh` para ejecutar la verificación de flujo, idempotencia y resiliencia:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p scripts
+```
+
+**Paso 2 — Escribe `scripts/game-day-aurora.sh`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 #!/usr/bin/env bash
@@ -165,7 +171,7 @@ curl -sf -X POST http://localhost:8080/api/v1/pedidos \
   -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}' && echo ""
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m29`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 bash -n scripts/game-day-aurora.sh
@@ -199,12 +205,12 @@ El script valida el camino feliz y la idempotencia; tras confirmar que pasa, det
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- verificar la matriz completa de producción: seguridad Zero-Trust, trazas W3C, Outbox/Inbox, ArchUnit y manifiestos Kubernetes;
-- documentar la arquitectura C2, los ADRs y el reporte del Game Day en el repositorio final;
-- presentar decisiones técnicas reales (por qué Outbox, por qué REST vs gRPC, por qué Canary) con criterio de ingeniero senior;
+Al terminar este tema sabrás:
+- verificar la matriz completa de producción: seguridad Zero-Trust, trazas W3C, Outbox/Inbox, ArchUnit y manifiestos Kubernetes
+- documentar la arquitectura C2, los ADRs y el reporte del Game Day en el repositorio final
+- presentar decisiones técnicas reales (por qué Outbox, por qué REST vs gRPC, por qué Canary) con criterio de ingeniero senior
 
-> **Antes de seguir:** Al terminar estos 16 módulos de la Ruta Spring has construido cada capa desde tu primer microservicio `:8081` hasta una arquitectura distribuida observable, resiliente y desplegable en Kubernetes.
+> **Antes de empezar:** Al terminar estos 16 módulos de la Ruta Spring has construido cada capa desde tu primer microservicio `:8081` hasta una arquitectura distribuida observable, resiliente y desplegable en Kubernetes.
 
 > **Problema real:** Muchos portafolios muestran solo un CRUD sin pruebas de fallo, sin ADRs ni observabilidad, fallando en entrevistas técnicas de arquitectura backend.
 
@@ -234,9 +240,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m29` · Archivo `README.md` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m29` · Ejecución: `cat README.md`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat README.md`.
 
-Resumen ejecutivo recomendado para el `README.md` raíz de `~/labs/microservicios/aurora-ms`:
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y Resumen ejecutivo recomendado para el `README.md` raíz de `~/labs/microservicios/aurora-ms`:
 
 ```markdown
 # Tienda Aurora Microservicios (aurora-ms - Ruta Spring)
@@ -245,7 +251,7 @@ Resumen ejecutivo recomendado para el `README.md` raíz de `~/labs/microservicio
 - **Verificación:** `./gradlew clean check` + `docker compose -f compose-aurora-ms.yaml up -d` + `bash scripts/game-day-aurora.sh`.
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m29`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat README.md
@@ -273,4 +279,4 @@ Con este repositorio completo y verificable cierras la Ruta Spring de Microservi
 
 </details>
 
-> **Hacia dónde vamos:** ¡Curso completado de cero a experto! Con *Sistema distribuido aurora-ms levantado con docker compose up verificando flujo completo, fallback ante caída de catalogo y trazabilidad OpenTelemetry* terminas **Tienda Aurora Microservicios (aurora-ms)** en `~/labs/microservicios/aurora-ms`, listo para ejecutar, probar y presentar en entrevistas o proyectos reales.
+> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Microservicios (aurora-ms)** dentro de `~/labs/microservicios/aurora-ms` con *Sistema distribuido aurora-ms levantado con docker compose up verificando flujo completo, fallback ante caída de catalogo y trazabilidad OpenTelemetry* verificado y listo para portafolio o producción.

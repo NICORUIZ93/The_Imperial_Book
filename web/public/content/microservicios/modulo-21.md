@@ -1,6 +1,6 @@
 # Módulo 21: Ruta Spring · Consistencia distribuida: Transactional Outbox, CDC e idempotencia
 
-> **De dónde venimos:** En el [Módulo 18: Spring · API Gateway y BFF](/curso/microservicios/18) dejaste funcionando *Servicio gateway-service (:8080) enrutando /api/v1/productos y /api/v1/pedidos con rate limiting en Redis*. Ahora abres `~/labs/microservicios/aurora-ms/m21` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Consistencia distribuida: Transactional Outbox, CDC e idempotencia**.
+> **De dónde venimos:** En el [Módulo 18: Spring · API Gateway y BFF](/curso/microservicios/18) dejaste listo en `~/labs/microservicios/aurora-ms`: *Servicio gateway-service (:8080) enrutando /api/v1/productos y /api/v1/pedidos con rate limiting en Redis*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Consistencia distribuida: Transactional Outbox, CDC e idempotencia**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender por qué las transacciones distribuidas 2PC/XA bloquean recursos y destruyen disponibilidad en microservicios;
-- persistir `Pedido` y `OutboxEvent` dentro de una única transacción `@Transactional` en `pedidos-service`;
-- garantizar que ningún pedido confirmado se quede jamás sin evento emitido;
+Al terminar este tema sabrás:
+- entender por qué las transacciones distribuidas 2PC/XA bloquean recursos y destruyen disponibilidad en microservicios
+- persistir `Pedido` y `OutboxEvent` dentro de una única transacción `@Transactional` en `pedidos-service`
+- garantizar que ningún pedido confirmado se quede jamás sin evento emitido
 
-> **Antes de seguir:** En microservicios no existe un `@Transactional` mágico que cubra `pedidos-service` (PostgreSQL) y `pagos-service` (otro PostgreSQL) al mismo tiempo. La solución industrial es **consistencia eventual garantizada** empezando por Outbox.
+> **Antes de empezar:** En microservicios no existe un `@Transactional` mágico que cubra `pedidos-service` (PostgreSQL) y `pagos-service` (otro PostgreSQL) al mismo tiempo. La solución industrial es **consistencia eventual garantizada** empezando por Outbox.
 
 > **Problema real:** Alguien intenta usar 2PC/XA entre dos bases y Kafka; un corte de red deja las tablas bloqueadas hasta intervención manual del DBA.
 
@@ -46,9 +46,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m21` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/CrearPedidoOutboxService.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m21` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/CrearPedidoOutboxService.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/microservicios/aurora-ms/m21`, crea `CrearPedidoOutboxService.java` escribiendo pedido y outbox atómicamente:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/CrearPedidoOutboxService.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -78,7 +84,7 @@ public class CrearPedidoOutboxService {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m21`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -112,12 +118,12 @@ Ambos `INSERT` comparten la misma transacción SQL: si cualquiera falla, ninguno
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar el transformador oficial `EventRouter` de Debezium sobre la tabla `outbox_events`;
-- entender cómo `aggregate_id` pasa a ser automáticamente la clave de partición en Kafka;
-- proteger PostgreSQL con `max_slot_wal_keep_size` para evitar llenar el disco si Kafka cae horas;
+Al terminar este tema sabrás:
+- configurar el transformador oficial `EventRouter` de Debezium sobre la tabla `outbox_events`
+- entender cómo `aggregate_id` pasa a ser automáticamente la clave de partición en Kafka
+- proteger PostgreSQL con `max_slot_wal_keep_size` para evitar llenar el disco si Kafka cae horas
 
-> **Antes de seguir:** Debezium se conecta al canal de replicación lógica de PostgreSQL (WAL), lee cada fila insertada en `outbox_events` en milisegundos y la publica limpia en el tópico Kafka destino.
+> **Antes de empezar:** Debezium se conecta al canal de replicación lógica de PostgreSQL (WAL), lee cada fila insertada en `outbox_events` en milisegundos y la publica limpia en el tópico Kafka destino.
 
 > **Problema real:** Un conector Debezium queda pausado durante el fin de semana sin `max_slot_wal_keep_size`; PostgreSQL acumula 200 GB de WAL y tira la base de datos por disco lleno.
 
@@ -146,9 +152,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m21` · Archivo `infra/debezium-outbox-connector.json` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m21` · Ejecución: `cat infra/debezium-outbox-connector.json`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `infra/debezium-outbox-connector.json` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat infra/debezium-outbox-connector.json`.
 
-Configuración lista de conector Debezium para `outbox_events` en `aurora-ms`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p infra
+```
+
+**Paso 2 — Escribe `infra/debezium-outbox-connector.json`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```json
 {
@@ -169,7 +181,7 @@ Configuración lista de conector Debezium para `outbox_events` en `aurora-ms`:
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m21`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat infra/debezium-outbox-connector.json
@@ -203,12 +215,12 @@ El `EventRouter` extrae el `payload` JSON limpio y usa `aggregate_id` (`pedidoId
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender por qué `exactly-once` de Kafka solo aplica Kafka->Kafka y NO cubre efectos en PostgreSQL o bancos externos;
-- implementar la tabla `inbox_eventos_procesados(event_id PRIMARY KEY)` en `pagos-service`;
-- demostrar que procesar el mismo `eventId` dos veces produce exactamente 1 cobro;
+Al terminar este tema sabrás:
+- entender por qué `exactly-once` de Kafka solo aplica Kafka->Kafka y NO cubre efectos en PostgreSQL o bancos externos
+- implementar la tabla `inbox_eventos_procesados(event_id PRIMARY KEY)` en `pagos-service`
+- demostrar que procesar el mismo `eventId` dos veces produce exactamente 1 cobro
 
-> **Antes de seguir:** Aunque Kafka y Debezium eviten perder eventos, siempre pueden entregar un mismo evento dos veces (*at-least-once*). La idempotencia real SIEMPRE se garantiza en el consumidor.
+> **Antes de empezar:** Aunque Kafka y Debezium eviten perder eventos, siempre pueden entregar un mismo evento dos veces (*at-least-once*). La idempotencia real SIEMPRE se garantiza en el consumidor.
 
 > **Problema real:** Un equipo activa `isolation.level=read_committed` en Kafka creyendo tener `exactly-once` hacia su banco; un reintento tras un rebalanceo cobra dos veces la tarjeta.
 
@@ -239,9 +251,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m21` · Archivo `pagos-service/src/main/java/com/aurora/pagos/PagoIdempotenteService.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m21` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pagos-service/src/main/java/com/aurora/pagos/PagoIdempotenteService.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `PagoIdempotenteService.java` dentro de `pagos-service` aplicando el patrón Inbox:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pagos-service/src/main/java/com/aurora/pagos
+```
+
+**Paso 2 — Escribe `pagos-service/src/main/java/com/aurora/pagos/PagoIdempotenteService.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pagos;
@@ -269,7 +287,7 @@ public class PagoIdempotenteService {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m21`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -297,4 +315,4 @@ Si el mismo `eventId` llega 10 veces por reintentos o replay de Kafka, `nuevo ==
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Flujo completo Outbox en pedidos-service + conector Debezium + consumidor idempotente en pagos-service* en `~/labs/microservicios/aurora-ms/m21`. En el [Módulo 22: Spring · Sagas y contratos](/curso/microservicios/22) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Sagas, compensaciones y evolución de contratos**.
+> **Hacia dónde vamos:** Ya tienes listo *Flujo completo Outbox en pedidos-service + conector Debezium + consumidor idempotente en pagos-service* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 22: Spring · Sagas y contratos](/curso/microservicios/22) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Sagas, compensaciones y evolución de contratos**.

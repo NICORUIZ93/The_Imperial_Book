@@ -1,6 +1,6 @@
 # Módulo 13: Generación de código (build_runner, freezed, json_serializable) y arquitectura por features
 
-> **De dónde venimos:** En el [Módulo 12: Mapas, GPS y tiempo real](/curso/flutter/12) dejaste funcionando *Pantalla de seguimiento de pedidos con mapa, marcadores dinámicos y cliente WebSocket con backoff exponencial*. Ahora abres `~/labs/flutter/aurora-app/m13` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Generación de código (build_runner, freezed, json_serializable) y arquitectura por features**.
+> **De dónde venimos:** En el [Módulo 12: Mapas, GPS y tiempo real](/curso/flutter/12) dejaste listo en `~/labs/flutter/aurora-app`: *Pantalla de seguimiento de pedidos con mapa, marcadores dinámicos y cliente WebSocket con backoff exponencial*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Generación de código (build_runner, freezed, json_serializable) y arquitectura por features**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- generar igualdad por valor (`==`, `hashCode`), `copyWith` y `toString` sin escribir código repetitivo;
-- modelar estados de pantalla excluyentes (*union types* / `sealed class`) con `freezed`;
-- ejecutar `dart run build_runner build --delete-conflicting-outputs`;
+Al terminar este tema sabrás:
+- generar igualdad por valor (`==`, `hashCode`), `copyWith` y `toString` sin escribir código repetitivo
+- modelar estados de pantalla excluyentes (*union types* / `sealed class`) con `freezed`
+- ejecutar `dart run build_runner build --delete-conflicting-outputs`
 
-> **Antes de seguir:** En Riverpod el estado debe ser inmutable para que Flutter detecte cambios comparando instancias. Escribir `copyWith`, `==` y `hashCode` a mano en 30 modelos tarde o temprano introduce bugs por un campo olvidado.
+> **Antes de empezar:** En Riverpod el estado debe ser inmutable para que Flutter detecte cambios comparando instancias. Escribir `copyWith`, `==` y `hashCode` a mano en 30 modelos tarde o temprano introduce bugs por un campo olvidado.
 
 > **Problema real:** Un desarrollador añade el campo `enOferta` a `Producto`, pero olvida agregarlo en `operator ==`: Riverpod cree que el producto no cambió y la UI jamás actualiza la etiqueta de oferta.
 
@@ -44,9 +44,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m13` · Archivo `lib/features/catalogo/domain/producto_modelo.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m13` con tu entorno verificado · Ejecución: `dart run build_runner build --delete-conflicting-outputs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/catalogo/domain/producto_modelo.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `dart run build_runner build --delete-conflicting-outputs`.
 
-Crea `lib/features/catalogo/domain/producto_modelo.dart` en `~/labs/flutter/aurora-app/m13` combinando `freezed` y `json_serializable`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add freezed_annotation json_annotation dev:build_runner dev:freezed dev:json_serializable
+mkdir -p lib/features/catalogo/domain
+```
+
+**Paso 2 — Escribe `lib/features/catalogo/domain/producto_modelo.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -68,7 +75,7 @@ sealed class ProductoModelo with _$ProductoModelo {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m13`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
@@ -102,12 +109,12 @@ Añadir `@Default(false)` garantiza que si la API aún no envía `enOferta`, el 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- mapear nombres `snake_case` del backend (`precio_centavos`) a `camelCase` en Dart (`precioCentavos`) con `@JsonKey`;
-- validar valores desconocidos de `enum` con `@JsonEnum` y `unknownEnumValue`;
-- escribir un test unitario que verifique la ida y vuelta `fromJson`/`toJson`;
+Al terminar este tema sabrás:
+- mapear nombres `snake_case` del backend (`precio_centavos`) a `camelCase` en Dart (`precioCentavos`) con `@JsonKey`
+- validar valores desconocidos de `enum` con `@JsonEnum` y `unknownEnumValue`
+- escribir un test unitario que verifique la ida y vuelta `fromJson`/`toJson`
 
-> **Antes de seguir:** Las APIs REST suelen usar `snake_case` y añadir nuevos valores de `enum` (como un nuevo estado de envío `EN_ADUANA`) sin avisar al móvil. Tu parser debe tolerar eso sin crashear la app.
+> **Antes de empezar:** Las APIs REST suelen usar `snake_case` y añadir nuevos valores de `enum` (como un nuevo estado de envío `EN_ADUANA`) sin avisar al móvil. Tu parser debe tolerar eso sin crashear la app.
 
 > **Problema real:** El backend añade un nuevo estado `REPROGRAMADO` en los pedidos y todas las apps instaladas se cierran con `ArgumentError` al abrir "Mis pedidos".
 
@@ -136,9 +143,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m13` · Archivo `lib/features/pedidos/data/pedido_dto.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m13` · Ejecución: `dart run build_runner build --delete-conflicting-outputs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/pedidos/data/pedido_dto.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `dart run build_runner build --delete-conflicting-outputs`.
 
-Crea `lib/features/pedidos/data/pedido_dto.dart` protegido contra nuevos estados del backend:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/features/pedidos/data
+```
+
+**Paso 2 — Escribe `lib/features/pedidos/data/pedido_dto.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:json_annotation/json_annotation.dart';
@@ -168,7 +181,7 @@ class PedidoDto {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m13`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
@@ -202,12 +215,12 @@ dart run build_runner build --delete-conflicting-outputs
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- organizar `lib/` por funcionalidades (`features/catalogo`, `features/carrito`, `features/pedidos`) en lugar de carpetas gigantes por tipo de archivo;
-- respetar la regla de dependencias: `presentation -> application -> domain <- data`;
-- evitar importar widgets de Flutter o clientes Dio dentro de `domain/`;
+Al terminar este tema sabrás:
+- organizar `lib/` por funcionalidades (`features/catalogo`, `features/carrito`, `features/pedidos`) en lugar de carpetas gigantes por tipo de archivo
+- respetar la regla de dependencias: `presentation -> application -> domain <- data`
+- evitar importar widgets de Flutter o clientes Dio dentro de `domain/`
 
-> **Antes de seguir:** Al principio pones todas las pantallas en `screens/` y todos los modelos en `models/`. Cuando la app supera 30 archivos, arreglar un bug en "Carrito" te obliga a saltar por 7 carpetas distintas.
+> **Antes de empezar:** Al principio pones todas las pantallas en `screens/` y todos los modelos en `models/`. Cuando la app supera 30 archivos, arreglar un bug en "Carrito" te obliga a saltar por 7 carpetas distintas.
 
 > **Problema real:** Un equipo de 4 personas edita los mismos archivos gigantes en `lib/providers/` y sufre conflictos de Git todos los días.
 
@@ -237,9 +250,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m13` · Archivo `lib/features/catalogo/domain/catalogo_repository.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m13` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/catalogo/domain/catalogo_repository.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Ejemplo de puerto de dominio limpio en `lib/features/catalogo/domain/catalogo_repository.dart` (cero dependencias de Flutter o Dio):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/features/catalogo/domain
+```
+
+**Paso 2 — Escribe `lib/features/catalogo/domain/catalogo_repository.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'producto_modelo.dart';
@@ -250,7 +269,7 @@ abstract interface class CatalogoRepository {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m13`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -278,4 +297,4 @@ En la arquitectura feature-first, ¿por qué la capa `domain/` no debe importar 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Modelos inmutables con copyWith/igualdad/JSON generados y estructura feature-first para catálogo y carrito* en `~/labs/flutter/aurora-app/m13`. En el [Módulo 14: i18n y análisis estático](/curso/flutter/14) reutilizarás exactamente estos conceptos para construir **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml**.
+> **Hacia dónde vamos:** Ya tienes listo *Modelos inmutables con copyWith/igualdad/JSON generados y estructura feature-first para catálogo y carrito* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 14: i18n y análisis estático](/curso/flutter/14) continuaremos sobre estos mismos archivos para avanzar a **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml**.

@@ -1,10 +1,8 @@
 # Módulo 9: KMP Master: Native, Swift Export y publicación
 
-
-> **De dónde venimos:** En el [Módulo 8: Producción KMP](/curso/kotlin-multiplatform/8) cerraste *SDK compartido con superficie estable, cancelación/recursos probados, gates de API y schemas, artefactos versionados, telemetría simbolizada y estrategia de release compatible para Android/iOS*. Ahora abres `~/labs/kotlin-multiplatform/m9` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **KMP Master: Native, Swift Export y publicación**.
+> **De dónde venimos:** En el [Módulo 8: Producción KMP](/curso/kotlin-multiplatform/8) cerraste *Práctica verificable de Producción KMP*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **KMP Master: Native, Swift Export y publicación**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Kotlin/Native · Avanzado · 45 min
 
@@ -35,7 +33,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `build.gradle.kts` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m9` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :shared:assembleSharedReleaseXCFramework`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
@@ -94,7 +92,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `./gradlew :shared:iosSimulatorArm64Test`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```c
 package = com.academia.kmp.nativo
@@ -204,8 +202,7 @@ El proyecto integrador RutaFlow aplicaría la misma cautela si expusiera `SyncEn
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `iosApp/SwiftExportExperiment.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `./gradlew :shared:allTests`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 public suspend fun TaskClient.task(id: TaskId): TaskResult // Swift Export lo expone como una función async que puede lanzar: se llama con try await
@@ -270,8 +267,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `xcodebuild -create-xcframework \`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 kotlin {
@@ -347,8 +343,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `shared/build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `./gradlew publishAllPublicationsToMavenCentralRepository`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 publishing {
@@ -417,8 +412,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `./gradlew :shared:allTests`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```yaml
 name: CI
@@ -454,4 +448,4 @@ En el workflow de matriz anterior, ¿por qué se configura `fail-fast: false` ju
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *SDK publicado para Android/iOS con interop, compatibilidad y pipeline multi-target* en `~/labs/kotlin-multiplatform/m9`. En el [Módulo 10: Proyecto final](/curso/kotlin-multiplatform/10) tomarás exactamente esta base para construir **Proyecto integrador — app KMP completa**.
+> **Hacia dónde vamos:** En el [Módulo 10: Proyecto final](/curso/kotlin-multiplatform/10) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador — app KMP completa**.

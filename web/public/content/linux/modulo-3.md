@@ -1,44 +1,42 @@
-# Módulo 3: Procesos, señales, memoria y servicios `systemd`
+# Módulo 3: Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio
 
-> **Tu punto de partida real:** Ya manipulas archivos y flujos de texto. Ahora miras qué está corriendo vivo dentro del sistema operativo: aprendes a inspeccionar procesos con `ps` y `top`, detenerlos ordenadamente mediante señales (`SIGTERM` vs `SIGKILL`) y administrar demonios en segundo plano con `systemd` y `journalctl`.
-
-> **De dónde venimos:** En el [Módulo 2: Pipes, grep, sed y awk](/curso/linux/2) cerraste *Pipeline de análisis de logs en una línea capaz de filtrar, contar y reformatear salidas reales*. Ahora abres `~/labs/linux/m3` dentro del proyecto **Servidor propio endurecido** para dar el siguiente paso lógico: **Procesos, señales, memoria y servicios systemd**.
+> **De dónde venimos:** En el [Módulo 2: grep, sed y awk](/curso/linux/2) dejaste listo en `~/labs/linux/aurora-sys`: *Scripts de análisis de logs y totales de inventario usando grep, sed y awk*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio**.
 
 ## Aprende construyendo
 
-### Tema 1: Ciclo de vida de procesos, `PID`, `ps`, `top`/`htop` y trabajos (`&`, `fg`, `bg`) · Básico · 35 min
+### Tema 1: Entender rwx y el sistema octal (644, 600, 755) de una vez por todas · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- identificar cualquier proceso en ejecución por su **`PID`** y su proceso padre (**`PPID`**) usando `ps` y `pgrep`;
-- leer métricas básicas de CPU y memoria en tiempo real con `top` o `htop`;
-- lanzar tareas en segundo plano (`&`), pausar con `Ctrl+Z` y recuperarlas con `jobs`, `bg` y `fg`.
+Al terminar este tema sabrás:
+- crear un archivo de secreto de práctica con permiso estricto `600`: Solo tu usuario puede leerlo o editarlo
+- dar permiso de ejecución simbólico con `chmod u+x` a un script: Más legible y seguro que números a ciegas
+- inspeccionar permisos resultantes con `ls -l`: Comprueba `-rw-------` en el secreto
 
-> **Antes de seguir:** Cada comando que ejecutas crea al menos un **proceso** temporal en el kernel con un identificador único llamado **PID**. Si ejecutas `ls`, nace, imprime y muere en milisegundos; un servidor web queda vivo esperando conexiones.
+> **Antes de empezar:** Cada archivo en Linux tiene 3 bloques de permisos: **Propietario (u)**, **Grupo (g)** y **Otros (o)**, y cada bloque suma `r=4` (leer), `w=2` (escribir) y `x=1` (ejecutar).
 
-> **Problema real:** Lanzaste un script pesado en tu terminal y quedó bloqueada sin prompt; o notas que tu portátil está ardiendo y el ventilador al máximo, pero no sabes qué proceso invisible está devorando el 100 % de la CPU.
+> **Problema real:** Un administrador ejecuta `chmod 777` sobre una carpeta de producción permitiendo que cualquier proceso del sistema lea contraseñas o modifique binarios.
 
-> **Modelo mental:** Imagina la tabla de procesos del kernel como un tablero de vuelos en un aeropuerto. Cada vuelo tiene un código único (**`PID`**) y una aerolínea que lo despachó (**`PPID`**). **`ps aux`** saca una foto instantánea de todo el tablero; **`top`** refresca la pantalla en vivo cada pocos segundos; y en tu terminal local **`&` / `bg` / `fg`** manejan tus tareas propias entre primer plano y segundo plano.
+> **Modelo mental:** Solo memoriza 3 números para el 95 % de tu carrera: **`600`** (`rw-------`, secretos/llaves SSH solo para ti), **`644`** (`rw-r--r--`, archivos normales) y **`755`** (`rwxr-xr-x`, scripts y carpetas públicas).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Shell["Tu Shell (PPID)"] -->|"comando &"| BG["Trabajo en segundo plano (jobs)"]
-  BG -->|"fg %1"| FG["Vuelve a primer plano"]
-  FG -->|"Ctrl+Z"| Stop["Pausado (Stopped) -> bg %1 lo reanuda"]
+  P["r=4, w=2, x=1"] --> S600["600: rw------- (secretos)"]
+  P --> S644["644: rw-r--r-- (texto)"]
+  P --> S755["755: rwxr-xr-x (scripts)"]
 ```
 
-1. **Foto instantánea (`ps`):** `ps aux` muestra usuario, `PID`, `%CPU`, `%MEM`, estado (`R` corriendo, `S` durmiendo, `Z` zombi) y comando completo. `pgrep -af nombre` filtra directo sin pasar por `grep`.
-2. **Monitor en vivo (`top`):** Muestra arriba carga y memoria, y abajo los procesos ordenados por CPU (`Shift+P`) o por memoria (`Shift+M`); sales con `q`.
-3. **Control de jobs del shell:** Añadir `&` al final arranca la tarea sin bloquear el prompt; `Ctrl+Z` pausa un programa vivo para reanudarlo en segundo plano con `bg` o traerlo al frente con `fg`.
+1. **Crear un archivo de secreto de práctica con permiso estricto `600`:** Solo tu usuario puede leerlo o editarlo.
+2. **Dar permiso de ejecución simbólico con `chmod u+x` a un script:** Más legible y seguro que números a ciegas.
+3. **Inspeccionar permisos resultantes con `ls -l`:** Comprueba `-rw-------` en el secreto.
 
 #### Glosario del tema
-- **`PID` (Process ID):** Número entero único asignado por el kernel para identificar y controlar un proceso activo en el sistema.
-- **Proceso Zombi (`Z`):** Proceso que ya terminó de ejecutarse pero cuyo padre aún no ha recogido su código de salida; no consume CPU ni RAM significativa.
+- **`chmod`:** Cambia los permisos de lectura (`r`), escritura (`w`) y ejecución (`x`) de archivos o directorios.
+- **Permiso `x` en una carpeta:** En un directorio, `x` significa permiso para **entrar (`cd`)** y atravesarlo; sin `x` no puedes abrir archivos dentro.
 
 </details>
 
@@ -47,69 +45,77 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m3` · Archivo/entorno terminal en `~/labs/linux/m3` · Estado previo: arrancas limpio en `~/labs/linux/m3` tras completar la preparación inicial del capítulo · Ejecución: `sleep 60 &`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/08_permisos_seguros.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/` · Comando para probarlo: `bash scripts/08_permisos_seguros.sh`.
 
-Lanza un proceso durmiente en segundo plano, localiza su `PID` y su `PPID` con `ps`, compruébalo con `jobs` y termínalo limpiamente:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/08_permisos_seguros.sh`:
 
 ```bash
-sleep 60 &
-JOB_PID=$!
-jobs -l
-ps -p "$JOB_PID" -o pid,ppid,stat,comm
-kill "$JOB_PID"
-wait "$JOB_PID" 2>/dev/null || true
-jobs
+#!/usr/bin/env bash
+set -euo pipefail
+echo "TOKEN_DEMO=aurora_123" > datos/secreto.env
+chmod 600 datos/secreto.env
+ls -l datos/secreto.env
 ```
 
-> **Salida esperada:** `jobs -l` muestra `[1]+ <PID> Running sleep 60 &`. `ps -p` imprime el `PID`, el `PPID` (el PID de tu shell actual), el estado (`S`) y el nombre `sleep`. Tras `kill` y `wait`, `jobs` queda limpio.
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** Cerrar la terminal SSH con un proceso largo arrancado solo con `&`: al cerrarse tu shell envía `SIGHUP` y mata al proceso hijo. Para tareas que deban sobrevivir tras cerrar sesión, usa un servicio `systemd` o `nohup` / `tmux`.
+```bash
+bash scripts/08_permisos_seguros.sh
+```
+
+Confirmas `-rw-------`: ningún otro usuario del servidor puede leer `datos/secreto.env`.
+
+> **Salida esperada:**
+> ```text
+> -rw------- ... datos/secreto.env
+> ```
+
+> **Trampa común:** Usar `chmod 777` para arreglar un error de permisos: SSH incluso se niega a usar llaves privadas si no tienen `600`.
 
 > **Si algo falla:**
-> - **`ps aux | grep nginx` incluye en el resultado a la propia línea `grep nginx`:** Usa `pgrep -af nginx` en su lugar, que nunca se lista a sí mismo.
-> - **Pulsaste `Ctrl+Z` por error dentro de un editor o script y quedó colgado en memoria:** Escribe `fg` para volver a él o `jobs` para ver qué dejaste pausado.
+> - **`Permission denied` al correr `./mi_script.sh`:** Dale permiso de ejecución con `chmod u+x mi_script.sh`.
 
 > **Dudas frecuentes:**
-> - *¿Qué almacena `$!` en Bash?* Guarda automáticamente el `PID` del último proceso lanzado en segundo plano con `&`, muy útil dentro de scripts para esperarlo o detenerlo luego.
+> - *¿Qué hace `chmod -R`?* Aplica recursivamente; ten cuidado de no quitar `x` a las carpetas ni poner `x` a todos los archivos de texto (usa `chmod -R u+rwX,go-rwx`).
 
 #### Ejercicio verificable 1
-¿Qué variable automática de Bash contiene el `PID` del último comando lanzado en segundo plano mediante `&`?
+¿Qué permisos exactos otorga `chmod 600 archivo.env` y por qué es el estándar para llaves SSH y secretos?
 
-**Respuesta esperada:** $!
+**Respuesta esperada:** Lectura y escritura (rw-) únicamente para el propietario y cero permisos para grupo y otros
+
 </details>
 
-### Tema 2: Señales reales: `SIGTERM` frente a `SIGKILL` y gestión con `kill` · Intermedio · 30 min
+### Tema 2: Propietarios, grupos, sudo y principio de mínimo privilegio · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir señales elegantes (`SIGTERM`, `SIGINT`, `SIGHUP`) de la terminación abrupta (`SIGKILL`);
-- explicar por qué `kill -9` debe ser el **último recurso** y qué riesgos tiene en bases de datos o archivos abiertos;
-- enviar señales por `PID` (`kill`) o por nombre (`pkill`).
+Al terminar este tema sabrás:
+- consultar tu usuario y grupos con `id`: Muestra `uid`, `gid` y grupos secundarios
+- entender `chown usuario:grupo archivo`: Cambia el propietario y grupo de un recurso
+- conocer `umask` (permisos por defecto al crear archivos nuevos): `umask 027` impide que «otros» lean tus archivos nuevos
 
-> **Antes de seguir:** Pese a su nombre agresivo, el comando `kill` **no mata directamente**: simplemente envía una notificación numerada (**señal**) al proceso para pedirle que actúe.
+> **Antes de empezar:** Nunca trabajes permanentemente como `root` (`UID 0`): un error como `root` puede destruir el sistema operativo entero.
 
-> **Problema real:** Un operador ejecuta habitualmente `kill -9 <pid>` para apagar una base de datos o un servidor web en mantenimiento; el proceso no alcanza a vaciar sus buffers a disco ni cerrar conexiones activas, dejando archivos de bloqueo huérfanos o tablas corruptas al arrancar de nuevo.
+> **Problema real:** Un servicio web corre como `root`; una vulnerabilidad permite al atacante leer `/etc/shadow` y tomar el servidor.
 
-> **Modelo mental:** **`SIGTERM` (señal 15, la que envía `kill` por defecto)** es tocar el timbre y pedir educadamente *"por favor apágate en orden"*: el programa la captura, guarda archivos pendientes, cierra sockets y termina limpio. **`SIGKILL` (señal 9, `kill -9`)** es cortar el cable de la pared en el acto: el kernel destruye el proceso sin dejarle ejecutar ni una línea más de limpieza.
+> **Modelo mental:** Crea un usuario dedicado sin shell interactivo para cada servicio (`aurora-svc`), asigna propiedad con `chown` solo a su carpeta y usa `sudo` únicamente para comandos puntuales de administración.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Term["kill PID (SIGTERM / 15)"] -->|"Proceso captura la señal"| Clean["Cierra conexiones, guarda disco y sale limpio"]
-  Kill["kill -9 PID (SIGKILL / 9)"] -->|"Kernel interviene directo"| Force["Muerte instantánea sin limpieza (último recurso)"]
+  Root["UID 0 (solo tareas puntuales vía sudo)"] --- App["Usuario servicio (permisos solo en /srv/aurora)"]
 ```
 
-1. **Orden correcto de escalado:** Intenta primero `kill <PID>` (`SIGTERM` 15), espera unos segundos comprobando con `ps` y recurre a `kill -9 <PID>` (`SIGKILL` 9) solo si el proceso está totalmente colgado e ignora `SIGTERM`.
-2. **Otras señales cotidianas:** `SIGINT` (2) equivale a pulsar `Ctrl+C`; `SIGHUP` (1) se usa en demonios como NGINX para recargar su configuración sin cortar conexiones activas (`kill -HUP`).
-3. **Verificación previa:** Nunca ejecutes `pkill -9 patron` sin probar antes `pgrep -af patron` para confirmar qué procesos exactos coinciden con ese nombre.
+1. **Consultar tu usuario y grupos con `id`:** Muestra `uid`, `gid` y grupos secundarios.
+2. **Entender `chown usuario:grupo archivo`:** Cambia el propietario y grupo de un recurso.
+3. **Conocer `umask` (permisos por defecto al crear archivos nuevos):** `umask 027` impide que «otros» lean tus archivos nuevos.
 
 #### Glosario del tema
-- **`SIGTERM` (15):** Señal estándar y capturable que solicita a un proceso finalizar ordenadamente liberando recursos.
-- **`SIGKILL` (9):** Señal inapelable manejada directamente por el kernel que termina un proceso de inmediato sin permitirle limpieza previa.
+- **`UID 0` (`root`):** Superusuario con control absoluto sobre todo el sistema Linux.
+- **`umask`:** Máscara que resta permisos por defecto a los archivos y carpetas recién creados.
 
 </details>
 
@@ -118,70 +124,77 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m3` · Archivo/entorno terminal en `~/labs/linux/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/linux/m3` · Ejecución: `bash -c 'trap "echo Saliendo_limpio_por_SIGTERM; exit 0" TERM; while true; do sleep 1; done' &`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/09_identidad.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `bash scripts/09_identidad.sh`.
 
-Escribe un pequeño script Bash que capture `SIGTERM` con `trap` para mostrar cómo se despide ordenadamente antes de salir, y comprueba la diferencia frente a `SIGKILL`:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/09_identidad.sh`:
 
 ```bash
-bash -c 'trap "echo Saliendo_limpio_por_SIGTERM; exit 0" TERM; while true; do sleep 1; done' &
-TPID=$!
-sleep 1
-kill -TERM "$TPID"
-wait "$TPID"
-echo "Código de salida tras SIGTERM: $?"
+#!/usr/bin/env bash
+set -euo pipefail
+id
+umask
 ```
 
-> **Salida esperada:** Al enviar `kill -TERM`, el proceso imprime `Saliendo_limpio_por_SIGTERM` y termina con código `0`. Si hubieras enviado `kill -KILL`, nunca imprimiría ese mensaje y saldría abruptamente con código `137` (`128 + 9`).
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** En algunos procesos hijos o contenedores donde PID 1 es un shell sin `exec`, `SIGTERM` puede quedar ignorado por defecto y provocar esperas largas hasta que el orquestador envía `SIGKILL`.
+```bash
+bash scripts/09_identidad.sh
+```
+
+Inspeccionas tu identificador real de usuario (`uid`), grupos y máscara `umask` activa.
+
+> **Salida esperada:**
+> ```text
+> uid=... gid=... groups=...
+> 0022 (o 0027)
+> ```
+
+> **Trampa común:** Correr `sudo npm install` o `sudo ./app`: deja archivos propiedad de `root` en tu carpeta rompiendo tu propio usuario.
 
 > **Si algo falla:**
-> - **`kill: Operation not permitted`:** Estás intentando señalar un proceso que pertenece a otro usuario o a `root`; verifica el dueño con `ps -o user,pid,comm -p <PID>` y usa `sudo` solo si corresponde administrarlo.
-> - **El código de salida fue `137` en logs de CI/CD:** Siempre significa `128 + 9` = el proceso murió por `SIGKILL` (muchas veces disparado por falta de memoria OOM Killer).
+> - **Editar `/etc/sudoers` en servidores:** Usa SIEMPRE `sudo visudo` (valida sintaxis antes de guardar para no dejarte fuera del servidor).
 
 > **Dudas frecuentes:**
-> - *¿Cómo veo todas las señales soportadas en mi sistema?* Ejecuta `kill -l` para listar los nombres y números completos.
+> - *¿Qué es `SUID` (`chmod 4755`)?* Permite ejecutar un binario con los privilegios de su dueño (como `passwd`); en auditorías de seguridad siempre se vigilan binarios SUID innecesarios.
 
 #### Ejercicio verificable 2
-Si un proceso de producción quedó totalmente congelado y no respondió tras esperar después de enviarle `SIGTERM` (15), ¿qué señal y número se envían como último recurso para que el kernel lo termine de inmediato?
+¿Por qué debe usarse siempre `visudo` en lugar de editar `/etc/sudoers` directamente con un editor normal?
 
-**Respuesta esperada:** SIGKILL|9|kill -9
+**Respuesta esperada:** Porque visudo valida la sintaxis antes de guardar evitando dejarte sin acceso a sudo por un error de escritura
+
 </details>
 
-### Tema 3: Servicios y temporizadores con `systemd` (`systemctl`) y logs en `journalctl` · Intermedio · 45 min
+### Tema 3: Enlaces simbólicos (ln -s) y cómo se usan en despliegues Blue-Green · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- gestionar demonios del sistema usando `systemctl` (`status`, `start`, `stop`, `restart`, `enable`);
-- redactar un archivo de unidad `.service` claro con reinicio automático y límites básicos;
-- consultar, filtrar por servicio y seguir en tiempo real los logs del sistema mediante `journalctl`.
+Al terminar este tema sabrás:
+- crear carpetas `releases/v1` y `releases/v2` dentro de `aurora-sys`: Simula un despliegue real
+- apuntar `current` a `v1` y luego cambiarlo atómicamente a `v2` con `ln -sfn`: Sin cortes
+- verificar destino real con `readlink current`: Confirma exactamente qué versión está activa
 
-> **Antes de seguir:** En prácticamente todas las distribuciones Linux modernas (Ubuntu, Debian, RHEL, Arch), **`systemd` es el PID 1**: el primer proceso que arranca el kernel y el encargado de vigilar que tus servicios levanten en orden y vuelvan a arrancar si se caen.
+> **Antes de empezar:** ¿Cómo cambias de la versión `v1` a la versión `v2` de un sitio web en 1 milisegundo sin borrar archivos? Con un **enlace simbólico** (`symlink`).
 
-> **Problema real:** Arrancas tu aplicación manualmente dentro de una sesión SSH con `node server.js &`; cuando el servidor se reinicia por una actualización de seguridad o la app sufre una excepción fatal a las 3 AM, nadie la vuelve a levantar hasta la mañana siguiente.
+> **Problema real:** Copiar archivos nuevos encima de una carpeta en vivo deja peticiones sirviendo una mezcla rota de archivos viejos y nuevos.
 
-> **Modelo mental:** Una unidad `.service` en `/etc/systemd/system/mi-app.service` es la **ficha de trabajo oficial** del empleado: define qué usuario sin privilegios ejecuta el programa (`User=app`), desde qué carpeta (`WorkingDirectory=`), qué comando arranca (`ExecStart=`), qué hacer si falla (`Restart=on-failure`) y dónde enviar automáticamente toda su salida (`journalctl`). Además, un **`.timer`** de `systemd` reemplaza a `cron` con logs integrados y control de dependencias.
+> **Modelo mental:** Un enlace simbólico (`current -> releases/v2`) es un cartel indicador: girar el cartel hacia `v2` con `ln -sfn` es atómico y te permite volver a `v1` en un segundo.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Unit["/etc/systemd/system/api.service"] -->|"systemctl daemon-reload + enable --now"| Sys["systemd (PID 1)"]
-  Sys -->|"Ejecuta ExecStart con User=app"| Proc["Proceso api vivo"]
-  Proc -->|"stdout + stderr"| J["journalctl -u api -f"]
-  Proc -->|"Si falla (exit != 0) + Restart=on-failure"| Sys
+  Cur["current (symlink)"] -->|"ln -sfn"| V2["releases/v2"]
 ```
 
-1. **Ciclo de unidad:** `systemctl enable --now api.service` hace dos cosas a la vez: la habilita para arrancar en futuros reinicios del servidor y la inicia ya mismo.
-2. **Recarga obligatoria:** Cada vez que editas un `.service`, debes avisar a `systemd` con `sudo systemctl daemon-reload` antes de reiniciar el servicio.
-3. **Logs centralizados (`journalctl`):** `journalctl -u api -n 50 --no-pager` muestra las últimas 50 líneas de ese servicio; `-f` sigue en vivo y `-b -1` consulta el arranque previo tras un cuelgue.
+1. **Crear carpetas `releases/v1` y `releases/v2` dentro de `aurora-sys`:** Simula un despliegue real.
+2. **Apuntar `current` a `v1` y luego cambiarlo atómicamente a `v2` con `ln -sfn`:** Sin cortes.
+3. **Verificar destino real con `readlink current`:** Confirma exactamente qué versión está activa.
 
 #### Glosario del tema
-- **`systemd`:** Sistema de inicio (*init*) y gestor de servicios moderno de Linux que corre como `PID 1`.
-- **`journalctl`:** Herramienta para consultar y filtrar los registros binarios estructurados recopilados por el demonio `systemd-journald`.
+- **Enlace simbólico (`ln -s`):** Archivo ligero que apunta por nombre a otra ruta (como un acceso directo potente).
+- **Hard link (`ln`):** Segundo nombre apuntando al mismo inodo físico en el mismo disco.
 
 </details>
 
@@ -190,66 +203,47 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m3` · Archivo/entorno terminal en `~/labs/linux/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/linux/m3` · Ejecución: `[Unit]`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/10_symlink_deploy.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `bash scripts/10_symlink_deploy.sh`.
 
-Escribe una plantilla limpia de servicio `systemd` en `/tmp` y verifica su estructura y sintaxis (y en un host con `systemd` activo, cómo consultarla con `systemctl` y `journalctl`):
-
-```bash
-cat << 'EOF' > /tmp/mi-worker.service
-[Unit]
-Description=Worker de ejemplo en Linux
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-User=www-data
-WorkingDirectory=/opt/mi-worker
-ExecStart=/usr/bin/python3 -m http.server 8080
-Restart=on-failure
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-EOF
-cat /tmp/mi-worker.service
-command -v systemd-analyze >/dev/null 2>&1 && systemd-analyze verify /tmp/mi-worker.service || echo "Plantilla revisada (systemd-analyze no presente en este entorno)"
-rm -f /tmp/mi-worker.service
-```
-
-En un servidor Linux con `systemd` funcionando, los comandos diarios de operación son:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/10_symlink_deploy.sh`:
 
 ```bash
-# sudo systemctl daemon-reload
-# sudo systemctl enable --now mi-worker.service
-# systemctl status mi-worker.service
-# journalctl -u mi-worker.service -n 50 -f
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p releases/v1 releases/v2
+echo "v1.0" > releases/v1/version.txt
+echo "v2.0" > releases/v2/version.txt
+ln -sfn releases/v1 current
+ln -sfn releases/v2 current
+echo "Activo: $(cat current/version.txt) -> $(readlink current)"
 ```
 
-> **Salida esperada:** Muestra la estructura completa `[Unit]`, `[Service]` e `[Install]`, y si `systemd-analyze` está disponible en el host valida la unidad (avisando si falta el usuario o binario local en esa máquina de prueba).
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** Poner rutas relativas en `ExecStart=node app.js` dentro de un `.service`: `systemd` exige **rutas absolutas completas** en `ExecStart=` (por ejemplo `/usr/bin/node /opt/app/server.js`), de lo contrario rechaza arrancar la unidad.
+```bash
+bash scripts/10_symlink_deploy.sh
+```
+
+El cambio de `v1` a `v2` ocurre instantáneamente y `readlink current` muestra el destino exacto.
+
+> **Salida esperada:**
+> ```text
+> Activo: v2.0 -> releases/v2
+> ```
+
+> **Trampa común:** Olvidar `-n` en `ln -sfn` al actualizar un symlink a directorio: en vez de reemplazar `current`, crea un enlace dentro de `releases/v1/v2`.
 
 > **Si algo falla:**
-> - **Editaste el archivo `.service` pero `systemctl restart` sigue ejecutando el comando viejo:** Olvidaste ejecutar primero `sudo systemctl daemon-reload`.
-> - **Estás dentro de un contenedor Docker o macOS y `systemctl` dice `System has not been booted with systemd`:** Los contenedores estándar no corren `systemd` como PID 1 y macOS usa `launchd`; practica unidades reales en una VM Linux o WSL2 con systemd habilitado.
+> - **Borrar un symlink sin borrar el destino:** Usa `rm current` (SIN barra final `/`).
 
 > **Dudas frecuentes:**
-> - *¿Por qué `systemd` timers suelen preferirse sobre `cron` hoy en día?* Porque cada ejecución queda automáticamente registrada en `journalctl -u tarea`, soporta dependencias de red, evita solapamientos por defecto y hereda límites de memoria/CPU de cgroups.
+> - *¿Cómo funciona esto en Nginx o `/etc/systemd`?* Nginx activa sitios creando symlinks de `sites-available/` hacia `sites-enabled/`.
 
 #### Ejercicio verificable 3
-Después de modificar manualmente el contenido de `/etc/systemd/system/api.service`, ¿qué subcomando de `systemctl` debes ejecutar antes de reiniciar el servicio para que `systemd` lea los cambios del archivo?
+¿Para qué sirve la bandera `-n` junto a `-sf` en `ln -sfn releases/v2 current` al actualizar un enlace simbólico a una carpeta?
 
-**Respuesta esperada:** daemon-reload|systemctl daemon-reload
+**Respuesta esperada:** Para reemplazar el enlace simbólico existente en lugar de crear un enlace nuevo dentro de la carpeta destino anterior
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el control de procesos y servicios verificando:
-1. Lanza un proceso temporal con `sleep 30 &`, consulta su `PID` y `PPID` con `ps -o pid,ppid,stat,comm -p $!` y termínalo enviando `SIGTERM` (`kill`).
-2. Comprueba con `bash -c 'trap ... TERM'` que `SIGTERM` permite limpieza antes de salir mientras `SIGKILL` (`-9`) interrumpe al instante.
-3. Redacta en `/tmp` un archivo `.service` de ejemplo usando ruta absoluta en `ExecStart=` y `Restart=on-failure`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Unidad systemd configurada con reinicio automático y dominio del ciclo de procesos y señales* en `~/labs/linux/m3`. En el [Módulo 4: Bash profesional](/curso/linux/4) tomarás exactamente esta base para construir **Bash scripting robusto y automatización diaria**.
+> **Hacia dónde vamos:** Ya tienes listo *Permisos seguros 600/750 verificados sobre secretos y scripts en aurora-sys* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 4: Procesos y recursos](/curso/linux/4) continuaremos sobre estos mismos archivos para avanzar a **Procesos, señales, memoria y monitoreo en tiempo real**.

@@ -1,12 +1,10 @@
 # Módulo 3: Estado con StateFlow y Compose
 
-
-> **De dónde venimos:** En el [Módulo 2: Navegación](/curso/android/2) cerraste *App con al menos 4 pantallas, navegación con argumentos, un bottom navigation y gesto de retroceso predictivo coherente*. Ahora abres `~/labs/android/m3` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Estado con StateFlow y Compose**.
-
-## Aprende construyendo
-
 > **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`, `implementation(libs.androidx.lifecycle.viewmodel.compose)` (si no lo hiciste en el Módulo 1) e `implementation(libs.androidx.lifecycle.runtime.compose)`; esta última trae `collectAsStateWithLifecycle`, que el Tema 2 importa. Pulsa **Sync Now**.
 
+> **De dónde venimos:** En el [Módulo 2: Navegación](/curso/android/2) cerraste *Práctica verificable de Navegación*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Estado con StateFlow y Compose**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: StateFlow en el ViewModel · Intermedio · 40 min
 
@@ -48,7 +46,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m3` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareasViewModelConEstado.kt` · Estado previo: arrancas limpio en `~/labs/android/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── ViewModel ──────────────────────────────┐
@@ -65,7 +63,7 @@ Al finalizar este tema podrás:
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -182,7 +180,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m3` · Archivo/entorno `app/src/main/kotlin/com/academia/android/PantallaTareasUDF.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m3` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Usuario hace click ──▶ ViewModel.accion() ──▶ actualiza StateFlow ──▶ Compose recompone ─┐
@@ -192,7 +190,7 @@ Al finalizar este tema podrás:
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -275,7 +273,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m3` · Archivo/entorno `app/src/main/kotlin/com/academia/android/EventosTareasViewModel.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m3` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── StateFlow (estado persistente) ─────────────┐
@@ -294,7 +292,7 @@ Al finalizar este tema podrás:
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -402,7 +400,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m3` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m3` · Ejecución: `./gradlew assembleDebug`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.example.restauracion
@@ -460,4 +458,4 @@ El texto desaparece y el campo vuelve a quedar vacío (`""`). Al rotar el emulad
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla con UDF completo: eventos de usuario → ViewModel → StateFlow → UI* en `~/labs/android/m3`. En el [Módulo 4: Networking](/curso/android/4) tomarás exactamente esta base para construir **Networking con Retrofit/Ktor**.
+> **Hacia dónde vamos:** En el [Módulo 4: Networking](/curso/android/4) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Networking con Retrofit/Ktor**.

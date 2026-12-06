@@ -2,7 +2,7 @@
 
 > Para un polinomio de tercer orden o superior, hallar raíces a mano es impráctico. El criterio de Routh-Hurwitz determina cuántas raíces viven en el semiplano derecho sin factorizar el polinomio y permite calcular el rango exacto de ganancias \(K\) que mantienen el lazo estable.
 
-> **De dónde venimos:** En el [Módulo 14: Error estacionario](/curso/control-1/14) cerraste *Tabla de errores de tres sistemas*. Ahora abres `~/labs/control-1/m15` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Estabilidad y criterio de Routh-Hurwitz**.
+> **De dónde venimos:** En el [Módulo 14: Error estacionario](/curso/control-1/14) cerraste *Práctica verificable de Error estacionario*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Estabilidad y criterio de Routh-Hurwitz**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -50,8 +50,7 @@ Respuesta: No; basta un polo con parte real positiva (`+0.2`) en el semiplano de
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m15` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m15` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -120,8 +119,7 @@ Respuesta: **2 raíces** (un cambio de `+3` a `-2` y otro cambio de `-2` a `+5`)
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m15` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m15` · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -190,8 +188,7 @@ Respuesta: Presencia de raíces simétricas sobre el eje imaginario (\(\pm j\ome
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m15` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m15` · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -255,8 +252,7 @@ Respuesta: \(0 < K < 6\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m15` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m15` · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -291,4 +287,4 @@ De \(\frac{6 - K}{3} > 0\) resulta \(K < 6\), luego en \(K = 6\) la fila de \(s^
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Rango de estabilidad de un lazo con su frecuencia de oscilación* en `~/labs/control-1/m15`. En el [Módulo 16: Zona de diseño](/curso/control-1/16) tomarás exactamente esta base para construir **Plano s, estabilidad y zona de diseño**.
+> **Hacia dónde vamos:** En el [Módulo 16: Zona de diseño](/curso/control-1/16) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Plano s, estabilidad y zona de diseño**.

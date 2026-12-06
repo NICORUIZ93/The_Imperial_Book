@@ -1,10 +1,8 @@
 # Módulo 8: Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs
 
-
-> **De dónde venimos:** En el [Módulo 7: SQS](/curso/cloud/7) cerraste *Cola principal con una DLQ configurada que recibe mensajes tras 2 intentos fallidos*. Ahora abres `~/labs/cloud/m8` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs**.
+> **De dónde venimos:** En el [Módulo 7: SQS](/curso/cloud/7) cerraste *Práctica verificable de SQS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: El patrón fan-out con SNS · Intermedio · 45 min
 
@@ -51,7 +49,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m8` · Archivo/entorno terminal en `~/labs/cloud/m8` · Estado previo: arrancas limpio en `~/labs/cloud/m8` tras completar la preparación inicial del capítulo · Ejecución: `aws sns create-topic --name mis-alertas`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws sns create-topic --name mis-alertas
@@ -136,7 +134,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m8` · Archivo/entorno terminal en `~/labs/cloud/m8` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m8` · Ejecución: `aws events create-event-bus --name mi-bus`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws events create-event-bus --name mi-bus
@@ -210,8 +208,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m8` · Archivo/entorno terminal en `~/labs/cloud/m8` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m8` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws sns publish --topic-arn "$TOPIC_ARN" --message '{"shipmentId":"env-5002","estado":"entregado"}'
@@ -229,4 +226,4 @@ Después de publicar los eventos de `env-5002` y `env-5003` en `$TOPIC_ARN` sin 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Sistema de notificaciones que distribuye alertas por SNS a múltiples destinos* en `~/labs/cloud/m8`. En el [Módulo 9: CloudWatch](/curso/cloud/9) tomarás exactamente esta base para construir **Observabilidad con CloudWatch: logs, métricas y alarmas**.
+> **Hacia dónde vamos:** En el [Módulo 9: CloudWatch](/curso/cloud/9) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Observabilidad con CloudWatch: logs, métricas y alarmas**.

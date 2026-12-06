@@ -1,12 +1,10 @@
 # Módulo 11: Performance, Material 3 y accesibilidad
 
-
-> **De dónde venimos:** En el [Módulo 10: Testing](/curso/android/10) cerraste *Suite de tests: ViewModel con coroutines test + al menos un test de Compose UI*. Ahora abres `~/labs/android/m11` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Performance, Material 3 y accesibilidad**.
-
-## Aprende construyendo
-
 > **Antes de empezar este módulo.** El Tema 3 importa `androidx.compose.material.icons`; añade `implementation(libs.androidx.compose.material.icons.core)` (catálogo del Módulo 0, versión fijada por el BOM de Compose) dentro de `dependencies { }` y pulsa **Sync Now**.
 
+> **De dónde venimos:** En el [Módulo 10: Testing](/curso/android/10) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Performance, Material 3 y accesibilidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: Detectar y corregir recomposición innecesaria · Avanzado · 45 min
 
@@ -51,7 +49,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m11` · Archivo/entorno `app/src/main/kotlin/com/academia/android/Theme.kt` · Estado previo: arrancas limpio en `~/labs/android/m11` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Boton(onClick = { viewModel.accion() }) ──┐
@@ -66,7 +64,7 @@ Al finalizar este tema podrás:
 
 ```bash
 # Crea el MaterialTheme 3 de la app y los dos botones comparados
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -222,7 +220,7 @@ Al finalizar podrás explicar cómo un Baseline Profile acelera el arranque de l
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m11` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m11` · Ejecución: `kotlinc app/src/main/java/com/academia/android/MainActivity.kt -include-runtime -d app.jar && java -jar app.jar`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Elige el efecto exacto según la necesidad de ciclo de vida en Compose:
 
@@ -327,7 +325,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m11` · Archivo/entorno `app/src/main/kotlin/com/academia/android/IconoAccesible.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m11` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── AndroidView ─────────────────────────────┐
@@ -340,7 +338,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -380,4 +378,4 @@ Para mostrar un `WebView` clásico dentro de una pantalla de Jetpack Compose deb
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Auditoría de performance de una pantalla con el Layout Inspector y al menos una mejora aplicada* en `~/labs/android/m11`. En el [Módulo 12: Build profesional](/curso/android/12) tomarás exactamente esta base para construir **Build profesional — variantes, módulos, optimización y CI**.
+> **Hacia dónde vamos:** En el [Módulo 12: Build profesional](/curso/android/12) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Build profesional — variantes, módulos, optimización y CI**.

@@ -1,6 +1,6 @@
 # Módulo 2: Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457
 
-> **De dónde venimos:** En el [Módulo 1: IoC, beans y configuración](/curso/spring-boot/1) dejaste funcionando *Servicio de catálogo inyectado por constructor con estereotipos claros y perfiles dev/prod en application.yml*. Ahora abres `~/labs/spring-boot/aurora-api/m02` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457**.
+> **De dónde venimos:** En el [Módulo 1: IoC, beans y configuración](/curso/spring-boot/1) dejaste listo en `~/labs/spring-boot/aurora-api`: *Servicio de catálogo inyectado por constructor con estereotipos claros y perfiles dev/prod en application.yml*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457**.
 
 ## Aprende construyendo
 
@@ -10,16 +10,16 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- mapear operaciones HTTP semánticas (`GET`, `POST`, `DELETE`) con códigos de estado exactos (`200`, `201 Created`, `204`);
-- extraer parámetros de ruta (`@PathVariable`), consulta (`@RequestParam`) y cuerpo JSON (`@RequestBody`);
-- incluir cabecera `Location` al crear recursos nuevos con `ResponseEntity.created(uri)`;
+Al terminar este tema sabrás:
+- mapear operaciones HTTP semánticas (`GET`, `POST`, `DELETE`) con códigos de estado exactos (`200`, `201 Created`, `204`)
+- extraer parámetros de ruta (`@PathVariable`), consulta (`@RequestParam`) y cuerpo JSON (`@RequestBody`)
+- incluir cabecera `Location` al crear recursos nuevos con `ResponseEntity.created(uri)`
 
-> **Antes de seguir:** En una API REST el verbo HTTP indica la acción (`GET` lee, `POST` crea, `DELETE` elimina) y el código numérico comunica el resultado sin ambigüedades.
+> **Antes de empezar:** En una API REST el verbo HTTP indica la acción (`GET` lee, `POST` crea, `DELETE` elimina) y el código numérico comunica el resultado sin ambigüedades.
 
 > **Problema real:** Una API devuelve siempre `200 OK` incluso cuando falla una validación o crea un recurso, obligando a cada cliente móvil y web a adivinar leyendo cadenas de texto.
 
-> **Modelo mental:** Tu controlador es la frontera HTTP delgada: traduce HTTP a tipos Java limpios, delega la lógica a un `@Service` y responde con el código HTTP exacto (`201 Created` al crear, `404 Not Found` si no existe).
+> **En palabras sencillas:** Tu controlador es la frontera HTTP delgada: traduce HTTP a tipos Java limpios, delega la lógica a un `@Service` y responde con el código HTTP exacto (`201 Created` al crear, `404 Not Found` si no existe).
 
 #### Cómo funciona
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m02` · Archivo `src/main/java/com/aurora/api/web/ProductoController.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m02` con tu entorno verificado · Ejecución: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/ProductoController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}'`.
 
-En `~/labs/spring-boot/aurora-api/m02`, crea `ProductoController.java` con `GET` y `POST`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/web
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/web/ProductoController.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.web;
@@ -88,7 +94,7 @@ public class ProductoController {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m02`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}'
@@ -124,16 +130,16 @@ Al enviar el JSON válido, Spring devuelve `201 Created`, la cabecera `Location:
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- validar entradas automáticamente con `@NotBlank`, `@Positive`, `@Size` y `@Email`;
-- activar la validación colocando `@Valid` junto a `@RequestBody`;
-- separar DTOs de entrada (`CrearProductoReq`) de DTOs de salida (`ProductoRes`) para evitar *mass assignment*;
+Al terminar este tema sabrás:
+- validar entradas automáticamente con `@NotBlank`, `@Positive`, `@Size` y `@Email`
+- activar la validación colocando `@Valid` junto a `@RequestBody`
+- separar DTOs de entrada (`CrearProductoReq`) de DTOs de salida (`ProductoRes`) para evitar *mass assignment*
 
-> **Antes de seguir:** Con `spring-boot-starter-validation`, Spring valida tu `record` DTO antes siquiera de entrar al cuerpo del método del controlador.
+> **Antes de empezar:** Con `spring-boot-starter-validation`, Spring valida tu `record` DTO antes siquiera de entrar al cuerpo del método del controlador.
 
 > **Problema real:** Un cliente envía `{"sku":"", "precioCentavos":-500}` saltándose el formulario del navegador y corrompe tu base de datos.
 
-> **Modelo mental:** `@Valid` es el guardia de seguridad en la puerta del edificio: revisa cada campo contra sus anotaciones (`@NotBlank`, `@Positive`) y devuelve `400 Bad Request` antes de que ningún dato inválido toque tu servicio.
+> **En palabras sencillas:** `@Valid` es el guardia de seguridad en la puerta del edificio: revisa cada campo contra sus anotaciones (`@NotBlank`, `@Positive`) y devuelve `400 Bad Request` antes de que ningún dato inválido toque tu servicio.
 
 #### Cómo funciona
 
@@ -159,9 +165,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m02` · Archivo `src/main/java/com/aurora/api/web/ProductoController.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m02` · Ejecución: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"","nombre":"Café","precioCentavos":-10}'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/ProductoController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"","nombre":"Café","precioCentavos":-10}'`.
 
-Prueba que `@Valid` rechaza un precio negativo enviando esta petición contra tu controlador levantado:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/web
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/web/ProductoController.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 curl -i -X POST http://localhost:8080/api/productos \
@@ -169,7 +181,7 @@ curl -i -X POST http://localhost:8080/api/productos \
   -d '{"sku":"","nombre":"Café","precioCentavos":-10}'
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m02`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"","nombre":"Café","precioCentavos":-10}'
@@ -203,16 +215,16 @@ Spring intercepta la petición antes de entrar a `crear(...)` y responde `400 Ba
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- centralizar el manejo de excepciones HTTP en una sola clase `@RestControllerAdvice`;
-- devolver respuestas estructuradas estándar RFC 9457 con `ProblemDetail` (Spring 6 / Boot 3+);
-- no filtrar nunca stack traces internos hacia el cliente en producción;
+Al terminar este tema sabrás:
+- centralizar el manejo de excepciones HTTP en una sola clase `@RestControllerAdvice`
+- devolver respuestas estructuradas estándar RFC 9457 con `ProblemDetail` (Spring 6 / Boot 3+)
+- no filtrar nunca stack traces internos hacia el cliente en producción
 
-> **Antes de seguir:** Cada excepción lanzada desde tu dominio (`NoSuchElementException`, `MethodArgumentNotValidException`) debe traducirse consistentemente a un JSON predecible con `status`, `title`, `detail` y `errors`.
+> **Antes de empezar:** Cada excepción lanzada desde tu dominio (`NoSuchElementException`, `MethodArgumentNotValidException`) debe traducirse consistentemente a un JSON predecible con `status`, `title`, `detail` y `errors`.
 
 > **Problema real:** Un endpoint devuelve `{"error":"mal"}`, otro devuelve texto plano y otro filtra el stack trace de SQL al navegador.
 
-> **Modelo mental:** `@RestControllerAdvice` es la oficina central de atención al cliente: captura cualquier excepción que escape de los controladores y entrega una tarjeta estándar `ProblemDetail` con el código HTTP correcto y el detalle por campo.
+> **En palabras sencillas:** `@RestControllerAdvice` es la oficina central de atención al cliente: captura cualquier excepción que escape de los controladores y entrega una tarjeta estándar `ProblemDetail` con el código HTTP correcto y el detalle por campo.
 
 #### Cómo funciona
 
@@ -237,9 +249,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m02` · Archivo `src/main/java/com/aurora/api/web/GlobalExceptionHandler.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m02` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/GlobalExceptionHandler.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `src/main/java/com/aurora/api/web/GlobalExceptionHandler.java` devolviendo `ProblemDetail` con los errores por campo:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/web
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/web/GlobalExceptionHandler.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.web;
@@ -275,7 +293,7 @@ public class GlobalExceptionHandler {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m02`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -303,4 +321,4 @@ Si ahora repites el `curl` con `sku: ""` y `precioCentavos: -10`, recibirás un 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *API REST CRUD de productos (/api/productos) validada con @Valid y manejo global de errores ProblemDetail* en `~/labs/spring-boot/aurora-api/m02`. En el [Módulo 3: JDBC, Flyway y transacciones](/curso/spring-boot/3) reutilizarás exactamente estos conceptos para construir **Persistencia SQL con JdbcClient, Flyway y @Transactional**.
+> **Hacia dónde vamos:** Ya tienes listo *API REST CRUD de productos (/api/productos) validada con @Valid y manejo global de errores ProblemDetail* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 3: JDBC, Flyway y transacciones](/curso/spring-boot/3) continuaremos sobre estos mismos archivos para avanzar a **Persistencia SQL con JdbcClient, Flyway y @Transactional**.

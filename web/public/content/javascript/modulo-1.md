@@ -1,10 +1,8 @@
 # Módulo 1: Operadores, control de flujo y funciones
 
-
-> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/javascript/0) cerraste *Script ejecutado en navegador y en Node que produce el mismo resultado*. Ahora abres `~/labs/javascript/m1` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Operadores, control de flujo y funciones**.
+> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/javascript/0) cerraste *Práctica verificable de Fundamentos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Operadores, control de flujo y funciones**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Control de flujo — if, switch y loops · Básico · 30 min
 
@@ -47,8 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno `src/estados.js` · Estado previo: arrancas limpio en `~/labs/javascript/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-estados`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-estados
@@ -134,8 +131,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno `src/funciones.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir ejemplo-funciones`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-funciones
@@ -212,8 +208,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno terminal en `~/labs/javascript/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir ejemplo-parametros`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-parametros
@@ -296,8 +291,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno terminal en `~/labs/javascript/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir desestructuracion && cd desestructuracion`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir desestructuracion && cd desestructuracion
@@ -404,8 +398,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno `src/composicion.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir ejemplo-composicion`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-composicion
@@ -487,8 +480,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno terminal en `~/labs/javascript/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir ejemplo-legado`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-legado
@@ -528,4 +520,4 @@ node src/legado.cjs
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Biblioteca de funciones utilitarias (debounce, pipe, curry) sin dependencias externas* en `~/labs/javascript/m1`. En el [Módulo 2: Closures](/curso/javascript/2) tomarás exactamente esta base para construir **Scope, closures y el modelo de ejecución**.
+> **Hacia dónde vamos:** En el [Módulo 2: Closures](/curso/javascript/2) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Scope, closures y el modelo de ejecución**.

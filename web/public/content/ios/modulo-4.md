@@ -1,16 +1,5 @@
 # Módulo 4: Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6
 
-**Entorno comprobado para esta edición (2026-11-25):** Swift 6.4.3 en Linux x86_64 (Ubuntu 24.04, 2 núcleos), con
-Swift Testing 6.4.3 y ThreadSanitizer, para todo el lenguaje: `async`/`await`, tareas, grupos, cancelación, actores,
-`Sendable`, `@MainActor`, `@concurrent` y `AsyncStream`. Todo eso es Swift puro y se ejecutó en Linux, en
-`/home/estudiante/labs/ios/ios4` (tu `~/labs/ios/ios4`). La parte de Apple (una app SwiftUI que mide si la interfaz
-se congela, sus pruebas y sus pantallazos) se compiló y se ejecutó en una Mac con Xcode 27.2 (27B52), Swift 6.4.2 y el
-simulador del iPhone 17 con iOS 27.2. En la Mac hubo dos rondas: la primera encontró tres problemas reales (un paquete sin `platforms`, una carrera
-con `onTermination` y pruebas en paralelo sobre el actor principal), que se corrigieron y se cuentan en los Temas 4
-y 5. Límites honestos: los tiempos y las carreras de datos dependen de la máquina y
-cambian en cada ejecución; las salidas muestran los valores de esa ejecución, y el texto dice qué parte es estable y
-cuál no.
-
 Una app de reparto espera todo el tiempo: al servidor, al GPS, al disco. Si espera mal, la interfaz se congela o los
 datos se corrompen cuando dos cosas pasan a la vez. Swift resuelve esto en el lenguaje: `async`/`await` para esperar
 sin bloquear, tareas estructuradas para hacer varias cosas a la vez y cancelarlas juntas, actores para el estado
@@ -33,65 +22,9 @@ tiempo límite) → Tema 3 (actores, carreras de datos y reentrancia) → Tema 4
 concurrencia estricta de Swift 6, con la app en el simulador) → Tema 5 (`AsyncSequence` y `AsyncStream`) → Proyecto
 41.
 
-**Qué necesitas saber antes:** del Módulo 0, **`struct` frente a `class`** (Tema 2), **los closures que escapan y los
-ciclos de retención** (Tema 4) y **`nonisolated(unsafe)`**, que apareció en el Tema 5 sin explicarse; del Módulo 1,
-**`List`, `Section` y `NavigationStack`**; del Módulo 2, **`@State` y los modelos `@Observable`**, que se usan en la app
-del Tema 4.
-
-**Qué no se repite:** la red de verdad con `URLSession` es el Módulo 5: aquí el servicio simula la espera con
-`Task.sleep`, para que los tiempos sean claros y no dependan de internet. Combine, la otra forma de recibir valores en
-el tiempo, es el Módulo 7, que lo compara con el Tema 5 de este.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios4/nucleo && cd ~/labs/ios/ios4/nucleo
-$ swift package init --type library --name Nucleo
-```
-
-Usa el `Package.swift` del Módulo 0 (biblioteca `Nucleo`, ejecutable `Demos` y pruebas) con una línea más,
-`platforms: [.macOS(.v15)]`: sin ella el paquete no compila en la Mac (el Tema 4 muestra el error). Con
-`swift-tools-version: 6.0`, el paquete compila en **modo de lenguaje Swift 6**: la concurrencia estricta está
-activada, y es la que produce los errores de este módulo.
-
-```swift
-// swift-tools-version: 6.0
-import PackageDescription
-
-let package = Package(
-    name: "Nucleo",
-    platforms: [.macOS(.v15)],  // en la Mac: Duration pide macOS 13 y Mutex, macOS 15 (en Linux no cuenta)
-    targets: [
-        .target(name: "Nucleo"),
-        .executableTarget(name: "Demos", dependencies: ["Nucleo"]),
-        .testTarget(name: "NucleoTests", dependencies: ["Nucleo"]),
-    ]
-)
-```
-
-Para la app del Tema 4, en la Mac, se usa un proyecto de Xcode con iOS 18 como mínimo y `SWIFT_VERSION = 6.0`, con el
-código en `app/App` y las pruebas en `app/Pruebas`; el núcleo se copia dentro de la app antes de compilar (lo hace
-`mac.sh`).
-
-La estructura final:
-
-```text
-ios4/
-├── nucleo/
-│   ├── Sources/Nucleo/        Servicio, Estructurada, Bodega, Calculo, Posiciones
-│   ├── Sources/Demos/         main.swift y una demostración por tema
-│   └── Tests/NucleoTests/     12 pruebas (tiempos, grupos, actores, actor principal, flujos)
-├── ejemplos_que_fallan/       errores de concurrencia, a propósito (se compilan en Linux)
-├── ejemplos_que_fallan_mac/   un error de aislamiento con SwiftUI (se compila contra el SDK de iOS)
-├── app/                       la app SwiftUI: App/, Pruebas/, Concurrencia.xcodeproj
-└── mac.sh                     lo que se ejecuta en la Mac
-```
-
-
-> **De dónde venimos:** En el [Módulo 3: Navegación](/curso/ios/3) cerraste *App con navegación tipo stack, una tab bar y al menos un sheet modal*. Ahora abres `~/labs/ios/m4` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Concurrencia moderna: async/await**.
+> **De dónde venimos:** En el [Módulo 3: Navegación](/curso/ios/3) cerraste *Práctica verificable de Navegación*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-4`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Concurrencia moderna: async/await**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: `async`/`await` y `Task`: esperar sin bloquear · Intermedio · 40 min
 
@@ -398,7 +331,7 @@ func demoSerie() async {
 }
 ```
 
-Desde `~/labs/ios/ios4/nucleo`:
+Desde `~/labs/ios/aurora-ios/mod-4/nucleo`:
 
 ```text
 $ swift run -q Demos serie
@@ -486,8 +419,41 @@ arreglo, y las `async let` que no se esperaron se cancelan solas al salir de la 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `Servicio.swift` · Estado previo: arrancas limpio en `~/labs/ios/m4` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-4/nucleo && cd ~/labs/ios/aurora-ios/mod-4/nucleo
+$ swift package init --type library --name Nucleo
+```
+
+```swift
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "Nucleo",
+    platforms: [.macOS(.v15)],  // en la Mac: Duration pide macOS 13 y Mutex, macOS 15 (en Linux no cuenta)
+    targets: [
+        .target(name: "Nucleo"),
+        .executableTarget(name: "Demos", dependencies: ["Nucleo"]),
+        .testTarget(name: "NucleoTests", dependencies: ["Nucleo"]),
+    ]
+)
+```
+
+```text
+ios4/
+├── nucleo/
+│   ├── Sources/Nucleo/        Servicio, Estructurada, Bodega, Calculo, Posiciones
+│   ├── Sources/Demos/         main.swift y una demostración por tema
+│   └── Tests/NucleoTests/     12 pruebas (tiempos, grupos, actores, actor principal, flujos)
+├── ejemplos_que_fallan/       errores de concurrencia, a propósito (se compilan en Linux)
+├── ejemplos_que_fallan_mac/   un error de aislamiento con SwiftUI (se compila contra el SDK de iOS)
+├── app/                       la app SwiftUI: App/, Pruebas/, Concurrencia.xcodeproj
+└── mac.sh                     lo que se ejecuta en la Mac
+```
 
 #### Paso 1 · Crea el servicio
 Crea `Servicio.swift` con `Detalle`, `ErrorServicio`, `ServicioEnvios`, las dos funciones de consulta y `segundos`.
@@ -513,7 +479,7 @@ default: print("temas: serie estructurada cpu carrera moto congela posiciones")
 ```
 
 #### Paso 3 · Provoca los errores
-Desde `ios4/`, compila `swiftc -swift-version 6 -typecheck ejemplos_que_fallan/t1_sin_await.swift`. Arregla el
+Desde `mod-4/`, compila `swiftc -swift-version 6 -typecheck ejemplos_que_fallan/t1_sin_await.swift`. Arregla el
 primero con `await` y el segundo con una `Task`.
 
 #### Paso 4 · Rompe el paralelismo
@@ -988,8 +954,7 @@ inmediato y la función devuelve ya.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `Estructurada.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m4` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el grupo
 Crea `Estructurada.swift` con `detallesDeRuta`.
@@ -1354,10 +1319,10 @@ La misma demostración con ThreadSanitizer (se cuentan las líneas repetidas del
 
 ```text
 $ swift build -q --sanitize=thread --scratch-path .build-tsan && .build-tsan/debug/Demos carrera 2>&1 | grep -E '^(intento|SUMMARY)' | sort | uniq -c
-      1 SUMMARY: ThreadSanitizer: Swift access race /home/estudiante/labs/ios/ios4/nucleo/Sources/Nucleo/Bodega.swift in $s6Nucleo16contarEnParalelo6tareas5vecesSi8inseguro_Si6segurotSi_SitYaFyScGyytGzYaXEfU_yyYacfU_TY0_
-      1 SUMMARY: ThreadSanitizer: Swift access race /home/estudiante/labs/ios/ios4/nucleo/Sources/Nucleo/Bodega.swift in $s6Nucleo16contarEnParalelo6tareas5vecesSi8inseguro_Si6segurotSi_SitYaFyScGyytGzYaXEfU_yyYacfU_TY2_
-      1 SUMMARY: ThreadSanitizer: data race /home/estudiante/labs/ios/ios4/nucleo/Sources/Nucleo/Bodega.swift:24:36 in $s6Nucleo16contarEnParalelo6tareas5vecesSi8inseguro_Si6segurotSi_SitYaFyScGyytGzYaXEfU_yyYacfU_TY0_
-      2 SUMMARY: ThreadSanitizer: data race /home/estudiante/labs/ios/ios4/nucleo/Sources/Nucleo/Bodega.swift:24:36 in $s6Nucleo16contarEnParalelo6tareas5vecesSi8inseguro_Si6segurotSi_SitYaFyScGyytGzYaXEfU_yyYacfU_TY2_
+      1 SUMMARY: ThreadSanitizer: Swift access race ~/labs/ios/aurora-ios/mod-4/nucleo/Sources/Nucleo/Bodega.swift in $s6Nucleo16contarEnParalelo6tareas5vecesSi8inseguro_Si6segurotSi_SitYaFyScGyytGzYaXEfU_yyYacfU_TY0_
+      1 SUMMARY: ThreadSanitizer: Swift access race ~/labs/ios/aurora-ios/mod-4/nucleo/Sources/Nucleo/Bodega.swift in $s6Nucleo16contarEnParalelo6tareas5vecesSi8inseguro_Si6segurotSi_SitYaFyScGyytGzYaXEfU_yyYacfU_TY2_
+      1 SUMMARY: ThreadSanitizer: data race ~/labs/ios/aurora-ios/mod-4/nucleo/Sources/Nucleo/Bodega.swift:24:36 in $s6Nucleo16contarEnParalelo6tareas5vecesSi8inseguro_Si6segurotSi_SitYaFyScGyytGzYaXEfU_yyYacfU_TY0_
+      2 SUMMARY: ThreadSanitizer: data race ~/labs/ios/aurora-ios/mod-4/nucleo/Sources/Nucleo/Bodega.swift:24:36 in $s6Nucleo16contarEnParalelo6tareas5vecesSi8inseguro_Si6segurotSi_SitYaFyScGyytGzYaXEfU_yyYacfU_TY2_
       1 intento 1: inseguro 157553, actor 160000 (esperado 160000)
       1 intento 2: inseguro 159013, actor 160000 (esperado 160000)
       1 intento 3: inseguro 158291, actor 160000 (esperado 160000)
@@ -1429,7 +1394,7 @@ Por último, un detalle del aislamiento que aparece al usar el actor desde **otr
 
 ```text
 $ swift build 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -m1 -A5 'error: actor-isolated'
-/home/estudiante/labs/ios/ios4/nucleo/Sources/Demos/Demo3Actores.swift:18:102: error: actor-isolated property 'capacidad' cannot be accessed from outside of the actor
+~/labs/ios/aurora-ios/mod-4/nucleo/Sources/Demos/Demo3Actores.swift:18:102: error: actor-isolated property 'capacidad' cannot be accessed from outside of the actor
 16 |         if let (aceptadas, enLaMoto) = try? await asignarAlaVez(guias, en: moto, conError: conError) {
 17 |             let nombre = conError ? "asignarConError" : "asignar        "
 18 |             print("\(nombre): aceptadas \(aceptadas), en la moto \(enLaMoto.count) (capacidad \(moto.capacidad))")
@@ -1462,8 +1427,7 @@ comprobación y la reserva quedan juntas por fuerza; el actor permite el `await`
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `Package.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m4` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe los contadores
 Crea `Bodega.swift` con `ContadorInseguro`, `ContadorSeguro` y `contarEnParalelo`, y ejecuta
@@ -1477,7 +1441,7 @@ informe la línea de `Bodega.swift`.
 Agrega `Moto` y `asignarAlaVez`, y ejecuta `swift run -q Demos moto`.
 
 #### Paso 4 · Compila la clase compartida
-Desde `ios4/`, compila `t3_clase_compartida.swift` con `-swift-version 6` y con `-swift-version 5`, los dos con
+Desde `mod-4/`, compila `t3_clase_compartida.swift` con `-swift-version 6` y con `-swift-version 5`, los dos con
 `-emit-sil -o /dev/null`.
 
 #### Paso 5 · Quita `nonisolated`
@@ -1972,7 +1936,7 @@ macOS 13; `Mutex`, macOS 15. En Linux no hay versiones de sistema, por eso allí
 ```text
 $ (cd nucleo && swift test 2>&1 | grep -Ev 'started\.$|^Test Suite|Executed 0 tests|^\[|^Building|^Build complete|Compiling|Write')
 …
-~/labs/ios/ios4/nucleo/Sources/Nucleo/Calculo.swift:69:41: error: 'Duration' is only available in macOS 13.0 or newer
+~/labs/ios/aurora-ios/mod-4/nucleo/Sources/Nucleo/Calculo.swift:69:41: error: 'Duration' is only available in macOS 13.0 or newer
  61 | /// Late en el actor principal cada `intervalo`. Si el actor principal está ocupado, no late: eso es «congelarse».
  62 | @MainActor
  63 | public final class Latido {
@@ -2335,8 +2299,7 @@ el `await` de una función que corre en otro lado (`@concurrent`).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `t4_sendable.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m4` · Ejecución: `(cd nucleo && rm -rf .build .build-tsan)`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el cálculo y el latido
 Crea `Calculo.swift` y `Demo4Congela.swift`, y ejecuta `swift run -q Demos congela`.
@@ -2907,8 +2870,7 @@ asignó el closure, que no imprimió nada. La limpieza del productor se perderí
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `Posiciones.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/ios/m4` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe la fuente
 Crea `Posiciones.swift` con `Posicion`, `Bitacora` y `posicionesDeLaMoto`.
@@ -3006,4 +2968,4 @@ simulador; los pantallazos; y `concurrencia.md` con una tabla: cada tipo, su ais
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Función async que combina dos llamadas de red en paralelo con TaskGroup* en `~/labs/ios/m4`. En el [Módulo 5: Networking](/curso/ios/5) tomarás exactamente esta base para construir **Networking con URLSession**.
+> **Hacia dónde vamos:** En el [Módulo 5: Networking](/curso/ios/5) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Networking con URLSession**.

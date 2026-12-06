@@ -2,11 +2,9 @@
 
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria, verificado contra SQLite real (el motor que SQLDelight envuelve) para que cada afirmación sea comprobable, no solo descrita.
 
-
-> **De dónde venimos:** En el [Módulo 2: Ktor Client](/curso/kotlin-multiplatform/2) cerraste *Cliente HTTP compartido que consume una API real desde Android e iOS*. Ahora abres `~/labs/kotlin-multiplatform/m3` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Persistencia compartida con SQLDelight**.
+> **De dónde venimos:** En el [Módulo 2: Ktor Client](/curso/kotlin-multiplatform/2) cerraste *Práctica verificable de Ktor Client*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Persistencia compartida con SQLDelight**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Esquemas SQLDelight y queries tipadas · Avanzado · 30 min
 
@@ -56,12 +54,11 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/jvmTest/kotlin/com/academia/kmp/TareaQueriesTest.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
-mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/sqldelight/com/academia/kmp
+cd aurora-kmp
 ```
 
 ```sql
@@ -194,14 +191,13 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/Driver.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m3` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-mkdir -p academia-kmp/shared/src/androidMain/kotlin/com/academia/kmp
-mkdir -p academia-kmp/shared/src/iosMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+mkdir -p aurora-kmp/shared/src/androidMain/kotlin/com/academia/kmp
+mkdir -p aurora-kmp/shared/src/iosMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ```
 
 ```kotlin
@@ -316,7 +312,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/jvmTest/kotlin/com/academia/kmp/MigracionTest.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m3` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp/migrations`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── esquema v1: Tarea(id, titulo, completada) ──┐
@@ -330,8 +326,8 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp/migrations
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/sqldelight/com/academia/kmp/migrations
+cd aurora-kmp
 ```
 
 ```sql
@@ -436,7 +432,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/Transacciones.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m3` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── transacción { insertar tarea; incrementar contador } ──┐
@@ -446,8 +442,8 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/sqldelight/com/academia/kmp
+cd aurora-kmp
 ```
 
 ```sql
@@ -605,7 +601,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/AlmacenSecreto.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m3` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 No necesitas dependencias extra: en Android se usa el Android Keystore del sistema y en iOS el Keychain con `platform.Security`. (La librería `androidx.security:security-crypto` y su EncryptedSharedPreferences quedaron obsoletas en 2025; no la uses en código nuevo.) Trabajarás en `shared/src/{commonMain,androidMain,iosMain}`.
 
@@ -667,4 +663,4 @@ Avanzado. En iOS, ¿qué atributo de Keychain evita que un secreto guardado (com
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Capa de persistencia compartida con al menos una migración de esquema* en `~/labs/kotlin-multiplatform/m3`. En el [Módulo 4: Compose Multiplatform](/curso/kotlin-multiplatform/4) tomarás exactamente esta base para construir **Compose Multiplatform — UI compartida**.
+> **Hacia dónde vamos:** En el [Módulo 4: Compose Multiplatform](/curso/kotlin-multiplatform/4) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Compose Multiplatform — UI compartida**.

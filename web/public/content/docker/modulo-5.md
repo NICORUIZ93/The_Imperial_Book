@@ -1,42 +1,39 @@
-# Módulo 5: Optimización avanzada, Multi-Stage y BuildKit moderno
+# Módulo 5: Docker Compose básico: orquestar API + PostgreSQL con un solo comando
 
-> **Tu punto de partida real:** Ya orquestas contenedores y Compose. Ahora darás el salto de imágenes pesadas de 900 MB llenas de compiladores e historiales lentos hacia **imágenes de producción ultracompactas (< 30–100 MB)** con **builds multi-stage**, variantes `alpine`/`distroless`/`scratch` y las capacidades modernas de **BuildKit** (`--mount=type=cache` y `--mount=type=secret`).
-
-> **De dónde venimos:** En el [Módulo 4: Docker Compose y Floci](/curso/docker/4) cerraste *Pila compose.yaml multi-servicio con healthchecks reales, perfiles opcionales y Floci local validado*. Ahora abres `~/labs/docker/m5` dentro del proyecto **Pila contenerizada de Tienda Aurora** para dar el siguiente paso lógico: **Optimización avanzada, Multi-Stage y BuildKit moderno**.
+> **De dónde venimos:** En el [Módulo 4: Redes y DNS interno](/curso/docker/4) dejaste listo en `~/labs/docker/aurora-ops`: *Red privada aurora-net comunicando contenedores por nombre lógico sin exponer puertos internos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/docker/aurora-ops`** de **Tienda Aurora Ops (aurora-ops)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Docker Compose básico: orquestar API + PostgreSQL con un solo comando**.
 
 ## Aprende construyendo
 
-### Tema 1: Compilación Multi-Stage: separar herramientas de build del runtime final · Integración · 35 min
+### Tema 1: Tu primer compose.yaml: servicios, puertos, redes y volúmenes declarativos · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué una imagen de producción jamás debe contener compiladores (`gcc`, `javac`, `tsc`), devDependencies ni código fuente original si genera binarios;
-- dividir un `Dockerfile` en etapa **`builder`** (`AS builder`) y etapa limpia **`runner`**;
-- medir la reducción brutal de tamaño y superficie de ataque antes vs después con `docker images`.
+Al terminar este tema sabrás:
+- usar la sintaxis moderna `docker compose` (v2) y archivo `compose.yaml`: No requiere el campo obsoleto `version: "3.8"`
+- declarar `api` (construido desde `./app`) y `db` (`postgres:16-alpine`): Conectados automáticamente a la red del proyecto
+- validar sintaxis sin arrancar con `docker compose config`: Atrapa errores de YAML antes de levantar nada
 
-> **Antes de seguir:** Cada `FROM` dentro de un mismo `Dockerfile` inicia una etapa limpia distinta que puede copiar únicamente el artefacto compilado desde una etapa previa mediante `COPY --from=builder ...`.
+> **Antes de empezar:** Cuando tu proyecto tiene 3 contenedores, recordar 3 comandos `docker run` con 10 flags cada uno es inviable. `compose.yaml` lo convierte en código versionado.
 
-> **Problema real:** Compilas una aplicación Go, Rust, Java o TypeScript/Angular en una sola etapa: la imagen final pesa `1.1 GB`, incluye compilador C, Maven/npm entero, caché y miles de herramientas shell que ayudan a un atacante si logra ejecución remota.
+> **Problema real:** Un compañero nuevo tarda medio día en levantar el entorno local porque las instrucciones estaban dispersas en un chat.
 
-> **Modelo mental:** La **etapa `builder`** es el taller de carpintería lleno de sierras, virutas y planos; la **etapa final** es la caja embalada que envías al cliente con el mueble terminado y nada más. Con `COPY --from=builder`, tomas solo el binario o carpeta `dist/` dejando toda la maquinaria pesada atrás.
+> **Modelo mental:** `compose.yaml` es el plano de tu maqueta completa: `docker compose up -d` construye, conecta y arranca todo idéntico en cualquier computadora.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Stage1["Etapa 1: FROM node:22 AS builder (compila TS/Angular -> /app/dist)"] -->|"COPY --from=builder /app/dist ."| Stage2["Etapa 2: FROM nginx:alpine (solo estáticos, ~45 MB)"]
+  File["compose.yaml"] -->|"docker compose up -d"| Stack["aurora-api (:3000) + postgres (volumen pg_data)"]
 ```
 
-1. **Etapa con nombre (`FROM ... AS builder`):** Contienen SDKs completos y herramientas de build que desaparecen de la imagen final.
-2. **Transferencia selectiva (`COPY --from=builder`):** Traes estrictamente `dist/`, el binario Go/Rust compilado o el `.jar` empaquetado.
-3. **Imágenes `target` seleccionables:** Puedes detenerte en `--target dev` durante desarrollo o construir la etapa final mínima en CI/CD.
+1. **Usar la sintaxis moderna `docker compose` (v2) y archivo `compose.yaml`:** No requiere el campo obsoleto `version: "3.8"`.
+2. **Declarar `api` (construido desde `./app`) y `db` (`postgres:16-alpine`):** Conectados automáticamente a la red del proyecto.
+3. **Validar sintaxis sin arrancar con `docker compose config`:** Atrapa errores de YAML antes de levantar nada.
 
 #### Glosario del tema
-- **Multi-stage build:** Técnica de `Dockerfile` que usa múltiples declaraciones `FROM` para compilar artefactos en etapas ricas en herramientas y copiar solo el resultado mínimo a una imagen limpia.
-- **`COPY --from=<etapa>`:** Instrucción que copia archivos desde una etapa previa del `Dockerfile` (o desde otra imagen externa) a la etapa actual.
+- **Docker Compose:** Herramienta declarativa para definir y ejecutar aplicaciones multi-contenedor mediante un archivo YAML.
 
 </details>
 
@@ -45,88 +42,99 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m5` · Archivo/entorno `Dockerfile` · Estado previo: arrancas limpio en `~/labs/docker/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p lab-multistage && cd lab-multistage`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.multistage` · Comando para probarlo: `docker compose config --quiet && echo "compose.yaml valido"`.
 
-Construye un `Dockerfile` multi-stage real compilando un ejecutable mínimo y compáralo con el tamaño de la etapa compiladora:
+Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `compose.yaml`:
 
-```bash
-mkdir -p lab-multistage && cd lab-multistage
-cat <<'EOF' > hola.c
-#include <stdio.h>
-int main(void) { puts("Ejecutable limpio desde multi-stage!"); return 0; }
-EOF
-
-cat <<'EOF' > Dockerfile
-FROM alpine:3.20 AS builder
-RUN apk add --no-cache build-base
-WORKDIR /src
-COPY hola.c .
-RUN gcc -static -O2 hola.c -o /hola
-
-FROM scratch
-COPY --from=builder /hola /hola
-ENTRYPOINT ["/hola"]
-EOF
-
-docker build -t mi-app-tiny:1.0 .
-docker image ls mi-app-tiny:1.0
-docker run --rm mi-app-tiny:1.0
+```yaml
+services:
+  api:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.multistage
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgres://aurora:aurora@db:5432/aurora
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aurora
+      POSTGRES_PASSWORD: aurora
+      POSTGRES_DB: aurora
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aurora -d aurora"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  pg_data:
 ```
 
-> **Salida esperada:** `docker image ls` muestra `mi-app-tiny:1.0` ocupando **menos de 200 KB**, y `docker run` imprime `Ejecutable limpio desde multi-stage!`. (La imagen compiladora `alpine + build-base` superaba 150 MB!).
+Ejecuta en tu terminal dentro de `~/labs/docker/aurora-ops`:
 
-> **Trampa común:** Hacer `FROM node:22-alpine AS builder`, correr `npm ci` (incluyendo `devDependencies`), olvidar limpiar o copiar el `node_modules` entero hacia la etapa final cuando únicamente necesitabas el bundle estático de Angular/React/Vite o dependencias `--omit=dev`.
+```bash
+docker compose config --quiet && echo "compose.yaml valido"
+```
+
+`depends_on` con `condition: service_healthy` espera a que PostgreSQL responda realmente a `pg_isready`, no solo a que arranque el proceso.
+
+> **Salida esperada:**
+> ```text
+> compose.yaml valido
+> ```
+
+> **Trampa común:** Usar `depends_on: [db]` simple sin `healthcheck`: la API arranca 2 segundos antes de que Postgres acepte conexiones y falla al iniciar.
 
 > **Si algo falla:**
-> - **`exec /hola: no such file or directory` al usar `scratch` o `alpine` con binarios dinámicos:** Compilaste un binario C/Go enlazado dinámicamente contra `glibc` (de Debian/Ubuntu) pero intentas correrlo en `musl` (Alpine) o `scratch` (sin librerías). Compila estático (`-static` / `CGO_ENABLED=0`) o empata las librerías base.
+> - **`docker-compose` (con guion) no encontrado:** En Docker moderno se usa `docker compose` (con espacio).
 
 > **Dudas frecuentes:**
-> - *¿Para aplicaciones Node.js o Python interpretadas también sirve multi-stage?* Sí: compilas TypeScript, Sass o ruedas nativas en la etapa `builder` (donde sí hay `python3`, `make`, `g++`), y en la etapa final copias solo JS compilado + `node_modules` de producción (`--omit=dev`).
+> - *¿Cómo bajo todo sin borrar los datos de Postgres?* Con `docker compose down` (sin `-v`).
 
 #### Ejercicio verificable 1
-En un `Dockerfile` multi-stage cuya primera etapa se llama `FROM golang:1.23 AS compila`, ¿qué opción debes añadir a `COPY` en la segunda etapa para traer `/out/api` desde esa primera etapa?
+¿Por qué `depends_on` simple sin `condition: service_healthy` suele fallar al arrancar una API junto a PostgreSQL?
 
-**Respuesta esperada:** --from=compila
+**Respuesta esperada:** Porque solo espera a que el contenedor de Postgres inicie el proceso, no a que la base de datos esté lista para aceptar conexiones
+
 </details>
 
-### Tema 2: Elección de imagen base: `debian-slim` vs `alpine` vs `distroless` vs `scratch` · Integración · 30 min
+### Tema 2: Comandos diarios de Compose: up, logs -f, ps, exec y down · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- evaluar los compromisos técnicos reales entre imágenes completas, **`slim`**, **`alpine`**, **`distroless`** y **`scratch`**;
-- evitar fallos ocultos de DNS o librerías nativas Python/Node causadas por **`musl libc`** en `alpine`;
-- elegir `distroless` (Google) o `chiseled` (Canonical) para Java/Node/Go cuando buscas mínima superficie CVE sin perder depuración moderna.
+Al terminar este tema sabrás:
+- seguir logs en vivo con `docker compose logs -f --tail=50 api`: Filtra el ruido de otros contenedores
+- ejecutar consultas dentro de `db` con `docker compose exec db psql -u aurora`: Sin instalar `psql` en tu portátil
+- reconstruir solo `api` cuando cambia código: `docker compose up -d --build api`
 
-> **Antes de seguir:** No siempre "la más pequeña gana automáticamente": elegir una base sin sopesar compatibilidad binaria (`glibc` vs `musl`) o disponibilidad de certificados CA provoca bugs difíciles en producción.
+> **Antes de empezar:** Dominar los 5 subcomandos cotidianos de Compose te permite iterar, depurar y reiniciar cualquier servicio en segundos.
 
-> **Problema real:** Migras una API Python con `pandas`/`numpy` o una app Node con dependencias nativas C++ a `python:3.12-alpine`; el build tarda 18 minutos compilando todo desde código fuente C porque los paquetes precompilados (*wheels*) de Linux usan `glibc` (Debian), no `musl` (Alpine).
+> **Problema real:** Desarrolladores reinician todo el stack completo con `down && up` cuando solo cambiaron una línea en `api`.
 
-> **Modelo mental:** Cada base se ubica en una escala de compromiso entre **comodidad de depuración**, **compatibilidad `glibc`** y **seguridad mínima**:
-> - `scratch` (0 MB): solo para binarios estáticos puros (Go/Rust).
-> - `distroless`: contiene únicamente el runtime (Node/JVM/Python) y certificados TLS; **ni siquiera trae shell `sh`** ni `apt` (cero herramientas para atacantes).
-> - `debian-slim` (~75 MB): compatible al 100 % con binarios estándar `glibc` en Python/Node.
-> - `alpine` (~8 MB): excelente para NGINX, CLI o Go/Node puro sin extensiones C complejas.
+> **Modelo mental:** Puedes reconstruir y reiniciar solo un servicio con `docker compose up -d --build api` dejando PostgreSQL encendido sin interrupción.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Type{"¿Qué corres?"} -->|"Binario estático Go / Rust"| Scratch["FROM scratch o distroless/static"]
-  Type -->|"Java / Node puro máximo blindaje"| Distro["FROM gcr.io/distroless/nodejs22-debian12"]
-  Type -->|"Python data/ML o binarios nativos C"| Slim["FROM python:3.12-slim (glibc nativa)"]
-  Type -->|"NGINX / Go sencillo con shell útil"| Alpine["FROM nginx:alpine (musl ultraligero)"]
+  Up["compose up -d"] --> Logs["compose logs -f api"] --> Build1["compose up -d --build api"] --> Down["compose down"]
 ```
 
-1. **Superficie mínima en producción (`distroless`):** Sin `/bin/sh`, sin `curl`, sin `apt`: reduce de golpe decenas de CVEs del sistema operativo base.
-2. **`slim` para Python/C++ nativo:** En Python evita compilar ruedas `numpy`/`scipy`/`cryptography` durante minutos manteniendo ~50 MB comprimidos.
-3. **Certificados TLS en `scratch`:** Recuerda copiar `/etc/ssl/certs/ca-certificates.crt` desde el builder si un binario en `scratch` hará peticiones `HTTPS` salientes!
+1. **Seguir logs en vivo con `docker compose logs -f --tail=50 api`:** Filtra el ruido de otros contenedores.
+2. **Ejecutar consultas dentro de `db` con `docker compose exec db psql -U aurora`:** Sin instalar `psql` en tu portátil.
+3. **Reconstruir solo `api` cuando cambia código:** `docker compose up -d --build api`.
 
 #### Glosario del tema
-- **`glibc` vs `musl`:** Las dos bibliotecas estándar C principales de Linux; Debian/Ubuntu usan `glibc` (compatibilidad universal con binarios), Alpine usa `musl` (muy pequeña, a veces requiere compilar paquetes nativos desde fuente).
-- **Imagen Distroless:** Imagen mantenida por Google que empaqueta exclusivamente tu runtime de lenguaje y sus dependencias esenciales sin gestor de paquetes ni shell.
+- **`docker compose exec`:** Ejecuta un comando interactivo o puntual dentro de un servicio ya en ejecución del stack.
 
 </details>
 
@@ -135,65 +143,76 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m5` · Archivo/entorno terminal en `~/labs/docker/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/docker/m5` · Ejecución: `docker pull -q alpine:3.20`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `12_compose_comandos.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `compose.yaml` · Comando para probarlo: `bash 12_compose_comandos.sh`.
 
-Compara los pesos y ausencia de shell inspeccionando una imagen `slim` frente a `alpine` y verificando qué certificados incluye:
+Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `12_compose_comandos.sh`:
 
 ```bash
-docker pull -q alpine:3.20
-docker pull -q debian:bookworm-slim
-docker images --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}" | grep -E "REPOSITORY|alpine|bookworm-slim"
+#!/usr/bin/env bash
+set -euo pipefail
+docker compose config --services
 ```
 
-> **Salida esperada:** Muestra `alpine:3.20` alrededor de `7–8 MB` y `debian:bookworm-slim` alrededor de `75 MB` (frente a > 120–900 MB de imágenes completas).
+Ejecuta en tu terminal dentro de `~/labs/docker/aurora-ops`:
 
-> **Trampa común:** Elegir `scratch` o `distroless` para una app que hace peticiones HTTPS (`fetch`, `axios`, `http.Get`), olvidar incluir `ca-certificates` y descubrir en producción `x509: certificate signed by unknown authority` en todas las llamadas a APIs de pago. Copia `/etc/ssl/certs/ca-certificates.crt` desde la etapa `builder`.
+```bash
+bash 12_compose_comandos.sh
+```
+
+Lista los servicios declarados en tu `compose.yaml` (`api` y `db`).
+
+> **Salida esperada:**
+> ```text
+> api
+> db
+> ```
+
+> **Trampa común:** Ejecutar `docker compose down -v` por costumbre y perder todos los datos locales de tu base de datos.
 
 > **Si algo falla:**
-> - **En Alpine la compilación falla buscando `gcc` o cabeceras C al instalar paquete Python/Node:** Cambia a `-slim` (ej. `python:3.12-slim`) para ahorrar tiempo de build y obtener compatibilidad inmediata con ruedas binarias.
+> - **Los cambios en `server.mjs` no aparecen tras `docker compose up`:** Añade `--build` para reconstruir la imagen cuando cambiaste código.
 
 > **Dudas frecuentes:**
-> - *Si `distroless` no tiene `sh`, ¿cómo inspecciono si algo falla?* Con `docker run --network container:mi-app` (para red), `docker logs`, `docker cp` o usando temporalmente el tag `:debug` de distroless que incluye *busybox* únicamente para diagnóstico puntual.
+> - *¿Qué hace `docker compose watch`?* Sincroniza archivos o reconstruye automáticamente en segundo plano al guardar cambios en desarrollo.
 
 #### Ejercicio verificable 2
-Si una imagen Go montada `FROM scratch` falla al hacer peticiones HTTPS salientes con error de autoridad de certificado desconocida, ¿qué archivo crítico del sistema olvidaste copiar desde la etapa `builder`?
+¿Qué comando de Docker Compose reconstruye y reinicia únicamente el servicio `api` sin detener `db`?
 
-**Respuesta esperada:** /etc/ssl/certs/ca-certificates.crt|ca-certificates|certificados CA
+**Respuesta esperada:** docker compose up -d --build api
+
 </details>
 
-### Tema 3: BuildKit moderno: `--mount=type=cache` y `--mount=type=secret` · Avanzado · 35 min
+### Tema 3: Variables con .env y archivos override por entorno · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- acelerar instalaciones en recompilaciones donde cambió una sola dependencia montando caché persistente de BuildKit (`--mount=type=cache`);
-- consumir llaves SSH o tokens `.npmrc`/`.netrc` privados durante el build usando `--mount=type=secret` con **cero rastros en `docker history`**;
-- evitar las fugas clásicas de secretos mediante `ARG TOKEN` o `COPY .npmrc`.
+Al terminar este tema sabrás:
+- usar interpolación `${api_port:-3000}` en compose: Permite personalizar puertos desde `.env` con valor por defecto
+- inspeccionar el resultado final fusionado con `docker compose config`: Nunca adivines cómo quedó la mezcla de archivos
+- guardar `.env.example` versionado en git: Documenta todas las variables disponibles
 
-> **Antes de seguir:** Activar `ARG MI_TOKEN=...` en un `Dockerfile` no mantiene el valor secreto: `ARG` queda escrito en claro dentro de los metadatos de la imagen visible para cualquiera con `docker history --no-trunc`.
+> **Antes de empezar:** Puedes mantener un `compose.yaml` base limpio y superponer un `compose.override.yaml` para desarrollo local (por ejemplo activando puertos extra o recarga en vivo).
 
-> **Problema real:** Tienes un registro privado de paquetes; pasas `--build-arg NPM_TOKEN=...`, creas `~/.npmrc` en un `RUN` y luego añades `RUN rm -f ~/.npmrc` al final. Al publicar la imagen, cualquier auditor extrae la capa intermedia o lee `docker history` y obtiene tu token intacto.
+> **Problema real:** Alguien edita `compose.yaml` para abrir puertos de depuración y accidentalmente los sube al entorno de staging.
 
-> **Modelo mental:** **`--mount=type=secret`** funciona como prestarle una llave maestra al compilador detrás de una puerta mientras corre ese único comando `RUN`: el secreto vive montado temporalmente en memoria (`/run/secrets/...`), el instalador lo lee para autenticar la descarga y apenas termina ese `RUN`, la llave se retira **sin grabarse en ninguna capa ni metadato**. Y **`--mount=type=cache`** le da al `npm`/`pip`/`maven` una despensa persistente entre builds para no bajar mil paquetes de cero cuando añades 1 librería nueva.
+> **Modelo mental:** Compose fusiona automáticamente `compose.yaml` + `compose.override.yaml` en local, mientras en CI/producción pasas explícitamente `-f compose.yaml -f compose.prod.yaml`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  HostSec["Archivo secreto local (.npmrc)"] -->|"--mount=type=secret,id=npmrc"| Run["Paso RUN npm ci"]
-  Cache["Caché persistente BuildKit /root/.npm"] <-->|"--mount=type=cache"| Run
-  Run --> CleanLayer["Capa generada: 100 % limpia de secretos y sin archivos temporales"]
+  Base["compose.yaml (base)"] --> Merge["Fusión automática"]
+  Ovr["compose.prod.yaml (producción)"] --> Merge
 ```
 
-1. **Cabecera BuildKit (`# syntax=docker/dockerfile:1`):** Habilita la sintaxis avanzada de `--mount` de forma reproducible sin importar la versión exacta instalada en el host.
-2. **Cache mount (`--mount=type=cache,target=/root/.npm`):** A diferencia de la caché clásica todo-o-nada de capa, si añades 1 paquete nuevo a `package.json`, conserva los 200 paquetes anteriores ya descargados.
-3. **Secret mount (`--mount=type=secret,id=...,target=...`):** Jamás deja registro en disco dentro de la imagen ni en `docker history`.
+1. **Usar interpolación `${API_PORT:-3000}` en Compose:** Permite personalizar puertos desde `.env` con valor por defecto.
+2. **Inspeccionar el resultado final fusionado con `docker compose config`:** Nunca adivines cómo quedó la mezcla de archivos.
+3. **Guardar `.env.example` versionado en Git:** Documenta todas las variables disponibles.
 
 #### Glosario del tema
-- **BuildKit:** Motor moderno de construcción de imágenes Docker (por defecto desde Docker 23+) que permite builds en paralelo, montaje de caché persistente y secretos efímeros.
-- **`--mount=type=secret`:** Montaje efímero en memoria disponible solo durante el `RUN` donde se declara, garantizando cero filtración de credenciales en capas o metadatos.
+- **Override file:** Archivo Compose complementario que extiende o sobrescribe ajustes del archivo base según el entorno.
 
 </details>
 
@@ -202,51 +221,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m5` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/docker/m5` · Ejecución: `mkdir -p lab-buildkit && cd lab-buildkit`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.prod.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `compose.yaml` · Comando para probarlo: `docker compose -f compose.yaml -f compose.prod.yaml config --quiet && echo "Fusion prod valida"`.
 
-Prueba un secreto efímero con `--mount=type=secret` y confirma con `docker history` que el valor jamás quedó guardado en la imagen:
+Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `compose.prod.yaml`:
 
-```bash
-mkdir -p lab-buildkit && cd lab-buildkit
-echo "TOKEN_ULTRA_SECRETO_123" > token.txt
-
-cat <<'EOF' > Dockerfile
-# syntax=docker/dockerfile:1
-FROM alpine:3.20
-RUN --mount=type=secret,id=mi_token,target=/run/secrets/mi_token \
-    sh -c 'echo "Leído secreto de longitud: $(wc -c < /run/secrets/mi_token)" > /resultado.txt'
-CMD ["cat", "/resultado.txt"]
-EOF
-
-DOCKER_BUILDKIT=1 docker build --secret id=mi_token,src=token.txt -t test-secret:1.0 .
-docker run --rm test-secret:1.0
-docker history --no-trunc test-secret:1.0
-rm -f token.txt
+```yaml
+services:
+  api:
+    restart: unless-stopped
+    read_only: true
 ```
 
-> **Salida esperada:** El contenedor imprime `Leído secreto de longitud: 24`, pero ni `/run/secrets/mi_token` existe en el contenedor (`cat /run/secrets/mi_token` falla), ni `TOKEN_ULTRA_SECRETO_123` aparece jamás en `docker history --no-trunc`.
+Ejecuta en tu terminal dentro de `~/labs/docker/aurora-ops`:
 
-> **Trampa común:** En algunos `RUN` de BuildKit usar caché (`--mount=type=cache`) sobre paquetes APT con `--no-cache` apagado o sin `sharing=locked` cuando dos builds corren en paralelo en el mismo servidor CI. Para `apt` añade `sharing=locked` al cache mount evitando bloqueos simultáneos de `dpkg`.
+```bash
+docker compose -f compose.yaml -f compose.prod.yaml config --quiet && echo "Fusion prod valida"
+```
+
+Validaste la fusión de `compose.yaml` + `compose.prod.yaml` sin levantar contenedores todavía.
+
+> **Salida esperada:**
+> ```text
+> Fusion prod valida
+> ```
+
+> **Trampa común:** No poner políticas de reinicio (`restart: unless-stopped`) en servidores standalone: si el servidor se reinicia tras una actualización, los contenedores quedan apagados.
 
 > **Si algo falla:**
-> - **`invalid field in mount option` o error al usar `--secret`:** Confirma que BuildKit está activo (`DOCKER_BUILDKIT=1` o Docker 23+) e incluye `# syntax=docker/dockerfile:1` en la primera línea exacta del `Dockerfile`.
+> - **¿Por qué `read_only: true` en producción?** Impide que un atacante modifique binarios o escriba malware en el sistema de archivos del contenedor.
 
 > **Dudas frecuentes:**
-> - *¿Este secreto pasado con `--secret` sigue existiendo cuando hago `docker run`?* No! `--secret` sirve **únicamente durante el build** (ej. descargar paquetes privados). Los secretos que la app necesita al *ejecutarse* se inyectan luego en `docker run` / Compose / Kubernetes / Vault.
+> - *¿Y si la app necesita escribir en `/tmp` con `read_only: true`?* Añade `tmpfs: [/tmp]` al servicio.
 
 #### Ejercicio verificable 3
-Si necesitas descargar dependencias desde un repositorio privado dentro de un `Dockerfile` durante `docker build`, ¿qué opción de `--mount` protege la credencial para que jamás aparezca en `docker history` ni dentro de las capas de la imagen?
+¿Qué comando muestra el YAML final resultante tras fusionar `compose.yaml`, `compose.prod.yaml` y las variables `.env`?
 
-**Respuesta esperada:** --mount=type=secret|type=secret
+**Respuesta esperada:** docker compose -f compose.yaml -f compose.prod.yaml config
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Optimiza el `Dockerfile` de una API propia aplicando lo aprendido:
-1. Convierte el build a **multi-stage** (`builder` + etapa final `alpine`/`slim`/`distroless`) comparando tamaño antes y después con `docker images`.
-2. Añade `--mount=type=cache` sobre la caché del gestor de paquetes y mide la diferencia de tiempo al añadir una dependencia.
-3. Simula un archivo secreto en build con `--mount=type=secret` confirmando con `docker history --no-trunc` que no quedó rastro del valor.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Dockerfile multi-stage optimizado con BuildKit cache/secret mounts y análisis comparativo de peso* en `~/labs/docker/m5`. En el [Módulo 6: Seguridad y Trivy SBOM](/curso/docker/6) tomarás exactamente esta base para construir **Seguridad en contenedores: sin root, capabilities, solo lectura y CVEs**.
+> **Hacia dónde vamos:** Ya tienes listo *Archivo compose.yaml operativo levantando aurora-api y PostgreSQL en ~/labs/docker/aurora-ops* dentro de `~/labs/docker/aurora-ops`. En el [Módulo 6: Compose avanzado](/curso/docker/6) continuaremos sobre estos mismos archivos para avanzar a **Compose avanzado: healthchecks, profiles, secretos y desarrollo ágil**.

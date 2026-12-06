@@ -1,45 +1,42 @@
-# Módulo 5: Patrones de integración: Pub/Sub fan-out, Request-Reply y Claim Check
+# Módulo 5: Manejo de errores: Retries, Backoff exponencial con Jitter y Dead Letter Queues (DLQ)
 
-> **Tu punto de partida real:** Ya sabes manejar entregas, idempotencia y fallos. Ahora aplicas los tres patrones arquitectónicos más útiles de la mensajería empresarial: difundir un evento a múltiples consumidores (**Pub/Sub fan-out**), obtener respuestas asíncronas sobre colas (**Request-Reply**) y transportar archivos pesados sin saturar el broker (**Claim Check**).
-
-> **De dónde venimos:** En el [Módulo 4: Backoff, Jitter y DLQ](/curso/mensajeria/4) cerraste *Política completa de reintentos acotados, enrutamiento DLQ y script de redrive auditable*. Ahora abres `~/labs/mensajeria/m5` dentro del proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** para dar el siguiente paso lógico: **Patrones de integración: Pub/Sub fan-out, Request-Reply y Claim Check**.
+> **De dónde venimos:** En el [Módulo 4: Idempotencia real](/curso/mensajeria/4) dejaste listo en `~/labs/mensajeria/aurora-msg`: *Consumidor idempotente con tabla/registro de mensajes procesados en src/08_consumidor_idempotente.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/mensajeria/aurora-msg`** de **Tienda Aurora Mensajería (aurora-msg)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Manejo de errores: Retries, Backoff exponencial con Jitter y Dead Letter Queues (DLQ)**.
 
 ## Aprende construyendo
 
-### Tema 1: Fan-out desacoplado: publicar un hecho a múltiples consumidores independientes · Intermedio · 30 min
+### Tema 1: Errores transitorios vs permanentes y Backoff exponencial con Jitter · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- implementar el patrón **Pub/Sub Fan-Out** donde un único evento dispara múltiples reacciones sin modificar al productor;
-- comparar cómo se implementa Fan-Out en RabbitMQ (`fanout`/`topic` Exchange -> N colas) frente a Kafka (1 Topic -> N `group.id`);
-- aislar fallos de un suscriptor para que no frenen ni afecten a los demás suscriptores.
+Al terminar este tema sabrás:
+- calcular espera `base * 2^intento + randomjitter` con techo máximo (`cap`): Dispersa la carga y evita estampidas
+- definir `maxretries` acotado (ej. 3 a 5 intentos): Nada se reintenta infinitamente
+- probar la clasificación + dlq en `src/10_retry_dlq.mjs`: Simulación determinista ejecutable
 
-> **Antes de seguir:** El mayor poder de los eventos no es la velocidad, sino la extensibilidad: añadir un nuevo servicio consumidor sin tocar ni redesplegar al productor original.
+> **Antes de empezar:** Si una API externa de pagos se cae 10 segundos y tus 1 000 mensajes reintentan todos al mismo milisegundo cada 1 segundo, rematas al proveedor con una estampida (*Thundering Herd*).
 
-> **Problema real:** Cada vez que un cliente se registra, el backend llama secuencialmente a Email, CRM, Puntos de Fidelidad y Analítica. Cuando el CRM está lento, ni se envía el email de bienvenida ni se registran los puntos.
+> **Problema real:** Reintentar inmediatamente en un bucle `while` satura la CPU y empeora una caída temporal.
 
-> **Modelo mental:** **Fan-out** es publicar una noticia en el tablón oficial del campus: el servicio de Registro solo clava el anuncio `UsuarioRegistrado` una vez. El club de Email lee su copia, el club de Fidelidad lee la suya y el club de Analítica lee la suya; si el club de Analítica cierra por mantenimiento una tarde, los demás siguen funcionando con total normalidad.
+> **Modelo mental:** Separa **errores transitorios** (timeout, `503`, bloqueo BD -> reintentar con espera exponencial `1s, 2s, 4s, 8s` + **jitter aleatorio**) de **errores permanentes** (`400 Bad Request`, schema roto -> directo a **DLQ** sin perder tiempo).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Prod["Servicio Usuarios"] -->|"Publica 1 vez: UsuarioRegistrado"| Bus["Exchange Fanout / Topic Kafka"]
-  Bus -->|"Copia independiente"| S1["Cola / Group: Email"]
-  Bus -->|"Copia independiente"| S2["Cola / Group: Fidelidad"]
-  Bus -->|"Copia independiente"| S3["Cola / Group: Analítica"]
+  Err["Error en consumidor"] --> Tipo{"¿Transitorio?"}
+  Tipo -->|"Sí (<= max)"| Ret["Retry con Backoff + Jitter"]
+  Tipo -->|"No / Agotados"| DLQ["Dead Letter Queue (DLQ)"]
 ```
 
-1. **Autonomía total por suscriptor:** Cada suscriptor posee su propia cola en RabbitMQ o su propio `group.id` en Kafka, con su propio ritmo de consumo y su propia DLQ.
-2. **Carga útil autocontenida vs mínima (*fat vs thin event*):** Incluye los datos básicos estables del hecho (`userId`, `email`, `plan`, `occurredAt`) evitando obligar a todos los suscriptores a bombardear al productor con llamadas HTTP al mismo instante.
-3. **Cero conocimiento inverso:** El productor nunca valida si hay 0, 1 o 20 suscriptores conectados.
+1. **Calcular espera `base * 2^intento + randomJitter` con techo máximo (`cap`):** Dispersa la carga y evita estampidas.
+2. **Definir `maxRetries` acotado (ej. 3 a 5 intentos):** Nada se reintenta infinitamente.
+3. **Probar la clasificación + DLQ en `src/10_retry_dlq.mjs`:** Simulación determinista ejecutable.
 
 #### Glosario del tema
-- **Fan-Out (Pub/Sub):** Patrón en el que un mensaje publicado una sola vez es distribuido en paralelo a múltiples consumidores independientes, recibiendo cada uno su propia copia.
-- **Fat Event:** Evento que incluye los atributos principales del cambio ocurrido para evitar que cada consumidor deba consultar de vuelta al servicio emisor.
+- **Backoff exponencial con Jitter:** Estrategia que multiplica el tiempo de espera tras cada fallo y suma una variación aleatoria para evitar que miles de clientes reintenten al mismo instante.
+- **DLQ (Dead Letter Queue):** Cola separada donde se aparcan los mensajes que no pudieron procesarse tras agotar sus reintentos, para inspección y reprocesamiento posterior.
 
 </details>
 
@@ -48,84 +45,92 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m5` · Archivo/entorno terminal en `~/labs/mensajeria/m5` · Estado previo: arrancas limpio en `~/labs/mensajeria/m5` tras completar la preparación inicial del capítulo · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/10_retry_dlq.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/08_consumidor_idempotente.mjs` · Comando para probarlo: `node src/10_retry_dlq.mjs`.
 
-Implementa un bus Pub/Sub fan-out en Node.js donde `UsuarioRegistrado` entrega copias aisladas a tres colas independientes, demostrando que el fallo del consumidor CRM no bloquea ni afecta al envío de correo ni a fidelización:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/10_retry_dlq.mjs`:
 
-```bash
-node - << 'EOF'
-const suscriptores = {
-  email: (ev) => `Email bienvenida enviado a ${ev.email}`,
-  fidelidad: (ev) => `+100 puntos abonados a ${ev.userId}`,
-  crm: () => { throw new Error('CRM 503 no disponible'); },
-};
-
-function publicarFanOut(evento) {
-  const resultados = {};
-  for (const [nombre, handler] of Object.entries(suscriptores)) {
+```js
+const dlq = [];
+function calcularEsperaMs(intento, base = 100, cap = 5000) {
+  const exp = Math.min(cap, base * 2 ** intento);
+  return Math.round(exp * (0.8 + Math.random() * 0.4));
+}
+function procesarConRetry(msg, handler, maxIntentos = 3) {
+  for (let i = 0; i < maxIntentos; i++) {
     try {
-      resultados[nombre] = { ok: true, detalle: handler(evento) };
+      return handler(msg, i);
     } catch (e) {
-      resultados[nombre] = { ok: false, encoladoEnRetry: true, error: e.message };
+      if (e.permanente || i === maxIntentos - 1) {
+        dlq.push({ msg, error: e.message, intentos: i + 1 });
+        return 'ENVIADO_A_DLQ';
+      }
+      calcularEsperaMs(i);
     }
   }
-  return resultados;
 }
-
-console.log(publicarFanOut({ userId: 'U-77', email: 'ana@ejemplo.com' }));
-EOF
+const r1 = procesarConRetry({ id: 'M1' }, () => { const e = new Error('JSON invalido'); e.permanente = true; throw e; });
+const r2 = procesarConRetry({ id: 'M2' }, () => { throw new Error('503 timeout'); });
+console.log('M1:', r1, '| M2:', r2, '| DLQ:', dlq.map(x => `${x.msg.id}(${x.intentos}x)`));
 ```
 
-> **Salida esperada:** `email` y `fidelidad` completan con `ok: true` mientras únicamente `crm` marca `ok: false, encoladoEnRetry: true` sin interrumpir a los otros suscriptores.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Conectar dos microservicios distintos a la **misma cola** de RabbitMQ o al **mismo `group.id`** de Kafka creyendo que es Pub/Sub: en realidad estarán compitiendo entre sí y cada uno recibirá solo la mitad de los mensajes!
+```bash
+node src/10_retry_dlq.mjs
+```
+
+`M1` (error permanente) va directo a DLQ en 1 intento; `M2` (transitorio) agota los 3 intentos antes de caer en DLQ.
+
+> **Salida esperada:**
+> ```text
+> M1: ENVIADO_A_DLQ | M2: ENVIADO_A_DLQ | DLQ: [ 'M1(1x)', 'M2(3x)' ]
+> ```
+
+> **Trampa común:** Bloquear el hilo principal del consumidor haciendo `sleep(30_000)` dentro del worker: detiene el procesamiento de todos los mensajes sanos que venían detrás (*Head-of-Line Blocking*).
 
 > **Si algo falla:**
-> - **Un suscriptor nuevo se pierde mensajes históricos en RabbitMQ:** A diferencia de Kafka, RabbitMQ no retiene mensajes ya consumidos para suscriptores futuros. Si necesitas historial para futuros consumidores, usa Kafka o rehidrata desde base de datos.
+> - **Patrón Retry Topics / Delay Queues:** Publica el fallo en un tópico/cola de retraso (`pedidos.retry.30s`) y haz `ACK` inmediato en la cola principal para no bloquear a los demás.
 
 > **Dudas frecuentes:**
-> - *¿Cuándo usar thin events (solo ID) vs fat events (datos completos)?* Usa *thin events* si los datos cambian muy rápido o tienen privacidad estricta y solo ciertos servicios autorizados deben consultarlos; usa *fat events* para evitar tormentas de consultas de vuelta hacia el productor.
+> - *¿Cuántos niveles de retry topics suelen usarse en Kafka?* Normalmente 2 o 3 (ej. `retry-1m`, `retry-10m`, `dlt` — Dead Letter Topic).
 
 #### Ejercicio verificable 1
-¿Qué error clásico comete un equipo cuando conecta dos microservicios con propósitos distintos (ej. Facturación y Analítica) usando el mismo `group.id` en Kafka o la misma cola en RabbitMQ?
+¿Por qué se añade *Jitter* (aleatoriedad) al tiempo de espera del backoff exponencial en sistemas distribuidos?
 
-**Respuesta esperada:** Compiten por los mensajes y cada servicio recibe solo una parte en vez de recibir todos|compiten en vez de hacer fan-out
+**Respuesta esperada:** Para evitar que miles de consumidores o clientes reintenten exactamente al mismo milisegundo creando una estampida (Thundering Herd) que vuelva a tumbar el servicio
+
 </details>
 
-### Tema 2: Request-Reply asíncrono con `Correlation ID` y colas de respuesta temporales · Intermedio · 35 min
+### Tema 2: Operar la Dead Letter Queue: alertas, diagnóstico y reprocesamiento (Redrive) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- coordinar una petición de ida y vuelta sobre mensajería asíncrona usando **`correlationId`** y **`replyTo`**;
-- evitar crear una cola nueva por cada mensaje mediante una única cola de respuesta por cliente (*Direct Reply-to* o cola temporal por instancia);
-- aplicar timeouts explícitos para no colgar promesas esperando respuestas perdidas.
+Al terminar este tema sabrás:
+- alertar cuando la tasa de entrada a la dlq supere el umbral (idealmente `> 0` en pagos): Visibilidad inmediata
+- adjuntar motivo del fallo y stack resumido en headers del mensaje enviado a dlq: Diagnóstico en segundos sin rebuscar logs viejos
+- asegurar que el *redrive* funciona de forma segura gracias a la idempotencia: Puedes reinyectar sin miedo a duplicar efectos
 
-> **Antes de seguir:** Aunque la mensajería suele ser *fire-and-forget*, hay flujos (como validar riesgo crediticio en varios motores o lanzar cálculo en un worker aislado) donde el emisor sí necesita recibir un resultado concreto de vuelta por el broker.
+> **Antes de empezar:** Una DLQ sin alertas es un cementerio silencioso: los pedidos fallidos se acumulan meses sin que nadie se entere.
 
-> **Problema real:** Un servicio envía 500 solicitudes simultáneas a una cola de cálculo y espera respuestas en una cola compartida `respuestas`. Al llegar la respuesta, no sabe a cuál de las 500 peticiones originales corresponde, o crea 500 colas temporales en RabbitMQ saturando el clúster.
+> **Problema real:** Un bug en producción manda 400 pedidos a la DLQ; nadie tiene alerta sobre `dlq_messages > 0` y los clientes llaman reclamando días después.
 
-> **Modelo mental:** **Request-Reply** sobre colas es pedir una pizza por teléfono cuando hay 100 pedidos a la vez: en tu nota pones tu dirección de vuelta (**`replyTo`**) y un número de ticket único (**`correlationId`**). Tu servicio mantiene una única mesa receptora (`replyTo`), y cuando llega una caja con el ticket `#8831`, la entrega exactamente a la promesa que estaba esperando `#8831` (o cancela si vence el reloj).
+> **Modelo mental:** Una DLQ profesional tiene 3 elementos: **1) Alerta inmediata** si entran mensajes, **2) Cabeceras de diagnóstico** (`errorReason`, `originalTopic`, `failedAt`) y **3) Herramienta de Redrive** (reinyectar los mensajes a la cola original una vez desplegado el fix).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Req["Productor (genera corrId='abc', replyTo='resp.inst1')"] -->|"1. Publica solicitud"| QReq["Cola Solicitudes"]
-  QReq -->|"2. Procesa"| W["Worker"]
-  W -->|"3. Responde a replyTo conservando corrId='abc'"| QResp["Cola Respuestas (resp.inst1)"]
-  QResp -->|"4. Empareja Map.get('abc')"| Req
+  DLQ["DLQ (>0 -> Alerta!)"] --> Fix["1. Corregir bug en consumidor"] --> Redrive["2. Redrive seguro (idempotente)"] --> Main["Cola principal"]
 ```
 
-1. **Mapa de pendientes en el emisor:** El emisor genera `correlationId = randomUUID()`, registra un `Promise` con timeout en un `Map<correlationId, resolver>` y publica la solicitud incluyendo `replyTo` y `correlationId`.
-2. **Eco fiel en el worker:** El worker procesa el trabajo y publica la respuesta exactamente hacia la cola indicada en `replyTo` copiando sin alterar el `correlationId`.
-3. **Cola única por instancia:** En lugar de crear y destruir una cola por cada petición, cada instancia receptora usa una única cola exclusiva/autodelete (o *Direct Reply-to* en RabbitMQ) multiplexada por `correlationId`.
+1. **Alertar cuando la tasa de entrada a la DLQ supere el umbral (idealmente `> 0` en pagos):** Visibilidad inmediata.
+2. **Adjuntar motivo del fallo y stack resumido en headers del mensaje enviado a DLQ:** Diagnóstico en segundos sin rebuscar logs viejos.
+3. **Asegurar que el *redrive* funciona de forma segura gracias a la idempotencia:** Puedes reinyectar sin miedo a duplicar efectos.
 
 #### Glosario del tema
-- **`Correlation ID`:** Identificador único adjuntado a una petición para correlacionar de forma inequívoca su mensaje de respuesta posterior.
-- **`Reply-To`:** Metadato de cabecera que indica al consumidor hacia qué cola o topic debe enviar el mensaje de resultado.
+- **Redrive (Reprocesamiento):** Acción controlada de mover mensajes desde la Dead Letter Queue de vuelta a la cola principal tras haber corregido el fallo que impidió procesarlos.
 
 </details>
 
@@ -134,102 +139,81 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m5` · Archivo/entorno terminal en `~/labs/mensajeria/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/mensajeria/m5` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/11_dlq_redrive.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/10_retry_dlq.mjs` · Comando para probarlo: `node src/11_dlq_redrive.mjs`.
 
-Implementa un ciclo completo Request-Reply en Node.js con `correlationId`, `replyTo`, multiplexación en una sola cola de respuestas y limpieza automática por timeout:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/11_dlq_redrive.mjs`:
 
-```bash
-node - << 'EOF'
-const crypto = require('node:crypto');
-
-const colaReq = [];
-const colaResp = [];
-const pendientes = new Map();
-
-function enviarRequest(payload, timeoutMs = 200) {
-  const correlationId = crypto.randomUUID();
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      pendientes.delete(correlationId);
-      reject(new Error('Timeout esperando respuesta'));
-    }, timeoutMs);
-    pendientes.set(correlationId, (res) => { clearTimeout(timer); resolve(res); });
-    colaReq.push({ correlationId, replyTo: 'resp.api-1', payload });
-  });
-}
-
-// Worker procesa y responde conservando correlationId
-function ejecutarWorker() {
-  while (colaReq.length) {
-    const req = colaReq.shift();
-    colaResp.push({ to: req.replyTo, correlationId: req.correlationId, data: { aprobado: req.payload.monto <= 500 } });
-  }
-  while (colaResp.length) {
-    const resp = colaResp.shift();
-    const cb = pendientes.get(resp.correlationId);
-    if (cb) { pendientes.delete(resp.correlationId); cb(resp.data); }
+```js
+const dlq = [{ id: 'PED-9', intentos: 3, motivo: 'BD_CAIDA' }];
+const colaPrincipal = [];
+export function redriveDlq() {
+  while (dlq.length > 0) {
+    const item = dlq.shift();
+    colaPrincipal.push({ id: item.id, reinyectadoEn: new Date().toISOString() });
   }
 }
-
-(async () => {
-  const p1 = enviarRequest({ monto: 300 });
-  const p2 = enviarRequest({ monto: 900 });
-  ejecutarWorker();
-  console.log('Respuestas:', await Promise.all([p1, p2]));
-})();
-EOF
+redriveDlq();
+console.log('DLQ restante:', dlq.length, '| Cola principal:', colaPrincipal.map(x => x.id));
 ```
 
-> **Salida esperada:** Resuelve ambas promesas en paralelo correctamente (`[{ aprobado: true }, { aprobado: false }]`) sin mezclar respuestas y limpiando el mapa `pendientes`.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Crear y borrar una cola RabbitMQ dedicada por cada petición HTTP individual: en picos de 500 req/s provoca una sobrecarga enorme de metadatos Erlang en el broker y fugas si el cliente muere antes de borrarla.
+```bash
+node src/11_dlq_redrive.mjs
+```
+
+Tras corregir la causa raíz, el redrive devuelve el pedido a procesamiento limpio.
+
+> **Salida esperada:**
+> ```text
+> DLQ restante: 0 | Cola principal: [ 'PED-9' ]
+> ```
+
+> **Trampa común:** Hacer redrive de 50 000 mensajes de golpe a la cola principal sin limitar velocidad: puede provocar otro incidente.
 
 > **Si algo falla:**
-> - **Fuga de memoria en `pendientes` con el paso de las horas:** Asegúrate de que el `setTimeout` siempre elimine la entrada de `pendientes.delete(correlationId)` al vencer o al recibir respuesta.
+> - **Truco:** Prueba primero redrive con **1 solo mensaje** para verificar que el fix realmente lo procesa antes de reinyectar todo el lote.
 
 > **Dudas frecuentes:**
-> - *¿Conviene Request-Reply sobre Kafka?* Generalmente no es ideal para peticiones síncronas de usuario (< 200 ms) porque Kafka está optimizado para lotes y streaming; para ese caso suele ser más directo HTTP/gRPC o RabbitMQ RPC, reservando Kafka para flujos orientados a eventos.
+> - *¿Cómo funciona DLX en RabbitMQ?* Configuras `x-dead-letter-exchange` en la cola principal; cualquier mensaje rechazado (`NACK(requeue=false)`) o expirado por TTL cae automáticamente allí.
 
 #### Ejercicio verificable 2
-En el patrón Request-Reply sobre colas, ¿para qué dos propósitos exactos sirven las propiedades `replyTo` y `correlationId`?
+¿Por qué una Dead Letter Queue (DLQ) es inútil si no tiene alertas ni un mecanismo probado de *Redrive*?
 
-**Respuesta esperada:** replyTo indica la cola destino de la respuesta y correlationId identifica a qué solicitud pertenece
+**Respuesta esperada:** Porque los mensajes fallidos se acumularían en silencio sin que el equipo se entere ni pueda reprocesarlos de forma segura una vez corregido el error
+
 </details>
 
-### Tema 3: Patrón Claim Check para payloads pesados combinando almacenamiento de objetos y broker · Intermedio · 35 min
+### Tema 3: Circuit Breaker en consumidores: pausar la lectura cuando el destino está caído · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué enviar archivos binarios o JSON de varios megabytes rompe el rendimiento de Kafka y RabbitMQ;
-- aplicar el patrón **Claim Check** guardando el payload pesado en almacenamiento de objetos (S3/MinIO) y enviando solo la referencia por el broker;
-- gestionar el ciclo de vida, integridad (hash SHA-256) y expiración de los archivos referenciados.
+Al terminar este tema sabrás:
+- pausar el consumo (`consumer.pause()`) ante fallos sistémicos del destino: Mantiene los mensajes en el broker en lugar de volcarlos todos a la DLQ
+- sondear periódicamente (*half-open*) para reanudar automáticamente al volver el servicio: Auto-recuperación sin intervención manual
+- distinguir fallo de 1 mensaje (dlq) vs fallo total de la bd/api (pausar consumo): Criterio clave de resiliencia
 
-> **Antes de seguir:** Los brokers de mensajería están diseñados para mover mensajes pequeños de metadatos a altísima velocidad, no para actuar como servidor de archivos multimedia.
+> **Antes de empezar:** Si tu consumidor llama a una API de envíos externa que está 100 % caída durante 20 minutos, leer mensajes solo para mandarlos todos a DLQ genera trabajo manual innecesario.
 
-> **Problema real:** Un servicio empieza metiendo imágenes Base64 y facturas PDF de 12 MB dentro de eventos Kafka (`message.max.bytes` por defecto es 1 MB). El equipo sube el límite a 20 MB, pero los consumidores quedan lentos, las réplicas sufren *timeouts* de replicación y el disco de Kafka se llena en dos días.
+> **Problema real:** Una caída de 15 minutos de un proveedor externo vacía 5 000 pedidos válidos directo a la DLQ.
 
-> **Modelo mental:** **Claim Check** es la consigna de maletas del aeropuerto: no subes una maleta de 30 kilos por la cinta estrecha de documentos internos; dejas la maleta en la consigna (**S3 / Object Storage**), recibes un resguardo ligero de papel con el código de taquilla (**URI + hash SHA-256**) y envías únicamente ese resguardo de 200 bytes por la cola de mensajes. El trabajador que lo necesita va a la consigna y recoge la maleta.
+> **Modelo mental:** Con un **Circuit Breaker** en el consumidor, cuando el porcentaje de fallos hacia la dependencia externa supera el umbral (ej. 50 %), el consumidor **pausa temporalmente la lectura (`pause()`)** dejando los mensajes a salvo en la cola y reanuda automáticamente cuando la dependencia vuelve.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  P["Productor"] -->|"1. Sube PDF/Blob (15 MB) + SHA-256"| S3["Object Storage (S3 / Blob)"]
-  P -->|"2. Publica evento ligero (~300 bytes) con s3://bucket/key + sha256"| Broker["Kafka / RabbitMQ"]
-  Broker -->|"3. Consume referencia"| C["Consumidor"]
-  C -->|"4. Descarga objeto y verifica SHA-256"| S3
+  Q["Cola intacta"] -.->|"Consumidor PAUSADO (Circuito Abierto)"| CB["Espera recuperación API externa"] -->|"Recuperada"| Run["Reanuda lectura sin ensuciar DLQ"]
 ```
 
-1. **Subir primero, publicar después:** Sube primero el archivo a almacenamiento de objetos y solo cuando confirmes que existe y tienes su URI + checksum, publica el mensaje en la cola.
-2. **Verificación de integridad:** Incluye `sizeBytes` y `sha256` en el evento para que el consumidor verifique que descargó el objeto íntegro.
-3. **Política de expiración (Lifecycle):** Configura reglas de expiración automática (ej. borrar blobs temporales a los 7 días) o limpieza controlada tras procesar, evitando acumular archivos huérfanos si falla el envío.
+1. **Pausar el consumo (`consumer.pause()`) ante fallos sistémicos del destino:** Mantiene los mensajes en el broker en lugar de volcarlos todos a la DLQ.
+2. **Sondear periódicamente (*Half-Open*) para reanudar automáticamente al volver el servicio:** Auto-recuperación sin intervención manual.
+3. **Distinguir fallo de 1 mensaje (DLQ) vs fallo total de la BD/API (Pausar consumo):** Criterio clave de resiliencia.
 
 #### Glosario del tema
-- **Patrón Claim Check:** Patrón de mensajería que separa un payload grande del mensaje almacenándolo en un repositorio externo (S3/Blob) y enviando solo su puntero o clave de referencia por el broker.
-- **Object Storage:** Sistema de almacenamiento optimizado para archivos binarios grandes identificados por clave dentro de un bucket (ej. S3, MinIO, GCS, Azure Blob).
+- **Circuit Breaker en consumidores:** Mecanismo que pausa temporalmente la lectura de mensajes cuando una dependencia externa falla de forma generalizada, evitando contaminar la DLQ.
 
 </details>
 
@@ -238,66 +222,42 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m5` · Archivo/entorno terminal en `~/labs/mensajeria/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/mensajeria/m5` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/circuit-breaker-consumidor.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/11_dlq_redrive.mjs` · Comando para probarlo: `test -f docs/circuit-breaker-consumidor.md && echo "Guia Circuit Breaker lista"`.
 
-Implementa un flujo Claim Check local en Node.js usando un directorio temporal como Object Storage simulado, verificando tamaño y SHA-256 entre productor y consumidor:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/circuit-breaker-consumidor.md`:
 
-```bash
-node - << 'EOF'
-const crypto = require('node:crypto');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const bucketDir = '/tmp/claim-check-bucket';
-fs.mkdirSync(bucketDir, { recursive: true });
-
-function producirConClaimCheck(contenidoGrande) {
-  const key = `lote-${crypto.randomUUID()}.json`;
-  const buf = Buffer.from(contenidoGrande, 'utf8');
-  const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
-  fs.writeFileSync(path.join(bucketDir, key), buf);
-  return { eventType: 'LoteDisponible', claimUrl: `local://${key}`, bytes: buf.length, sha256 };
-}
-
-function consumirConClaimCheck(evento) {
-  const key = evento.claimUrl.replace('local://', '');
-  const buf = fs.readFileSync(path.join(bucketDir, key));
-  const check = crypto.createHash('sha256').update(buf).digest('hex');
-  if (check !== evento.sha256) throw new Error('Objeto corrupto');
-  fs.rmSync(bucketDir, { recursive: true, force: true });
-  return `Descargado y verificado (${buf.length} bytes)`;
-}
-
-const payloadPesado = JSON.stringify({ filas: Array.from({ length: 5000 }, (_, i) => i) });
-const evento = producirConClaimCheck(payloadPesado);
-console.log('Evento en broker (ligero):', JSON.stringify(evento).length, 'bytes vs payload:', payloadPesado.length, 'bytes');
-console.log('Consumidor:', consumirConClaimCheck(evento));
-EOF
+```markdown
+# Cuándo mandar a DLQ vs Pausar consumidor
+- **Falla 1 mensaje aislado (datos inválidos / bug puntual):** mandar a DLQ para no bloquear a los demás.
+- **Fallan todos los mensajes (BD caída / proveedor 503):** abrir Circuit Breaker y pausar lectura hasta recuperación.
 ```
 
-> **Salida esperada:** El mensaje enviado por el broker pesa ~`170 bytes` frente a ~`28.900 bytes` del payload real, y el consumidor verifica el `sha256` antes de procesar y limpiar.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Publicar el evento en la cola antes de terminar la subida al almacenamiento de objetos: el consumidor recibe la notificación al instante, intenta leer `s3://bucket/key` y falla con `404 NoSuchKey` por una carrera de milisegundos.
+```bash
+test -f docs/circuit-breaker-consumidor.md && echo "Guia Circuit Breaker lista"
+```
+
+Sabes exactamente cuándo aislar un mensaje y cuándo frenar la cinta transportadora entera.
+
+> **Salida esperada:**
+> ```text
+> Guia Circuit Breaker lista
+> ```
+
+> **Trampa común:** Confundir un fallo general de base de datos con mensajes corruptos y mandar toda la cola de producción a la DLQ.
 
 > **Si algo falla:**
-> - **Objetos huérfanos en S3 cuando falla la publicación al broker:** Configura una *Lifecycle Rule* en el bucket de entrada temporal para eliminar archivos no promovidos tras N días automáticamente.
+> - **Nota:** En Kafka, incluso pausado (`consumer.pause`), recuerda seguir llamando a `poll()` para enviar heartbeats y evitar expulsión del Consumer Group.
 
 > **Dudas frecuentes:**
-> - *¿A partir de qué tamaño conviene aplicar Claim Check?* Como regla práctica, si los mensajes habituales superan los `100–256 KB` (por ejemplo límite de `256 KB` en SQS o `1 MB` por defecto en Kafka), aplica Claim Check desde el diseño.
+> - *¿Qué métrica te avisa si un consumidor se quedó pausado?* `consumer_lag` creciendo + estado del circuit breaker en `OPEN`.
 
 #### Ejercicio verificable 3
-Si publicas el mensaje Claim Check al broker **antes** de confirmar que la subida del archivo a S3 terminó, ¿qué error sufrirá el consumidor?
+¿Por qué es mejor pausar un consumidor (Circuit Breaker) cuando la base de datos destino está caída, en lugar de enviar miles de mensajes sanos a la DLQ?
 
-**Respuesta esperada:** 404 NoSuchKey|objeto no encontrado por condición de carrera
+**Respuesta esperada:** Porque los mensajes no están corruptos; pausar los mantiene seguros y ordenados en la cola principal hasta que la base de datos vuelva, evitando un redrive masivo innecesario
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Evalúa tus flujos de integración verificando:
-1. Que en escenarios Fan-Out cada suscriptor posee su propia cola o `group.id` independiente.
-2. Que todo flujo Request-Reply sobre mensajería multiplexa respuestas por `correlationId` y aplica timeout explícito.
-3. Que ningún mensaje de broker supera el rango de cientos de kilobytes gracias al uso de **Claim Check** con verificación `sha256`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de tres patrones de integración (Fan-out, Request-Reply y Claim Check) ejecutables* en `~/labs/mensajeria/m5`. En el [Módulo 6: Schema Registry y Avro](/curso/mensajeria/6) tomarás exactamente esta base para construir **Contratos de eventos, Schema Registry y evolución compatible**.
+> **Hacia dónde vamos:** Ya tienes listo *Motor ejecutable de reintentos con backoff + jitter y enrutamiento a DLQ en src/10_retry_dlq.mjs* dentro de `~/labs/mensajeria/aurora-msg`. En el [Módulo 6: Contratos y Schemas](/curso/mensajeria/6) continuaremos sobre estos mismos archivos para avanzar a **Contratos de eventos, Schema Registry y evolución sin romper consumidores**.

@@ -1,124 +1,39 @@
-# Módulo 7: Transacciones, concurrencia, migraciones sin downtime y operación
+# Módulo 7: Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD
 
-> **Tu punto de partida real:** Ya diseñas esquemas sólidos, escribes SQL analítico e indexas consultas. En este último módulo cerrarás el recorrido profesional dominando transacciones ACID reales, niveles de aislamiento, bloqueos (`FOR UPDATE` / `SKIP LOCKED`), prevención de *deadlocks*, migraciones seguras en producción (`CONCURRENTLY`), `VACUUM` y copias de respaldo verificadas.
-
-> **De dónde venimos:** En el [Módulo 6: Índices y rendimiento](/curso/sql/6) cerraste *Diagnóstico antes/después con planes de ejecución optimizados e índice parcial activo*. Ahora abres `~/labs/sql/m7` dentro del proyecto **Base de datos de Tienda Aurora** para dar el siguiente paso lógico: **Transacciones, concurrencia, migraciones sin downtime y operación**.
+> **De dónde venimos:** En el [Módulo 6: Subconsultas y CTEs](/curso/sql/6) dejaste listo en `~/labs/sql/tienda-aurora`: *Reportes modulares con CTEs encadenadas y una CTE recursiva de categorías en aurora.db*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD**.
 
 ## Aprende construyendo
 
-### Tema 1: Propiedades ACID, niveles de aislamiento y anomalías concurrentes · Experto · 45 min
+### Tema 1: Qué es OVER (PARTITION BY): calcular agregados sin colapsar filas · Avanzado · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- garantizar operaciones atómicas todo-o-nada usando transacciones (`BEGIN`, `COMMIT`, `ROLLBACK`);
-- distinguir lecturas sucias (*Dirty Read*), no repetibles (*Non-Repeatable Read*) y lecturas fantasma (*Phantom Read*);
-- elegir entre **`READ COMMITTED`**, **`REPEATABLE READ`** y **`SERIALIZABLE`** en PostgreSQL según el riesgo financiero o de inventario.
+Al terminar este tema sabrás:
+- usar `avg(...) over (partition by categoria)`: Conserva cada fila individual y añade el contexto grupal
+- calcular el porcentaje que aporta cada producto al valor de su categoría: Analítica limpia en una sola pasada
+- ejecutar sobre `aurora.db`: Compara cada producto contra el promedio de su categoría
 
-> **Antes de seguir:** En `READ COMMITTED` (por defecto en PostgreSQL), dos `SELECT` idénticos dentro de la misma transacción pueden ver valores distintos si otra conexión confirmó un `COMMIT` justo entre ambos.
+> **Antes de empezar:** `GROUP BY` colapsa muchas filas en una sola. ¿Qué pasa si quieres ver CADA producto y, al lado en la misma fila, el precio promedio de su categoría? Para eso existen las **funciones de ventana**.
 
-> **Problema real:** Dos clientes compran simultáneamente el último monitor (`stock = 1`); ambos procesos leen `SELECT stock FROM productos WHERE id = 3` (ven `1`), ambos deciden que hay stock y descuentan `stock = stock - 1` o ponen `stock = 0`, vendiendo dos veces la última unidad real.
+> **Problema real:** Sin ventanas, tendrías que hacer una CTE agrupada y luego volver a hacer `JOIN` contra la misma tabla.
 
-> **Modelo mental:** Una transacción envuelve múltiples lecturas y escrituras en un sobre sellado (**ACID**: *Atomicity, Consistency, Isolation, Durability*). Para evitar carreras como doble venta sobre el mismo saldo o stock, no leas primero en un paso suelto y actualices aparte en otro: usa actualización atómica con condición (`UPDATE ... SET stock = stock - 1 WHERE id = 3 AND stock >= 1`) o bloqueo explícito pesimista.
-
-#### Cómo funciona
-
-```mermaid
-sequenceDiagram
-  Tx1->>DB: BEGIN; UPDATE productos SET stock=stock-1 WHERE id=3 AND stock>=1
-  Tx2->>DB: BEGIN; UPDATE productos SET stock=stock-1 WHERE id=3 AND stock>=1 (ESPERA bloqueo fila)
-  Tx1->>DB: COMMIT (stock pasa a 0, 1 fila afectada)
-  DB-->>Tx2: Desbloquea y re-evalúa WHERE stock>=1 -> 0 filas afectadas (evita sobreventa)
-```
-
-1. **Atomicidad:** O se debitan los 100 € de cuenta A y se abonan en cuenta B juntos, o falla todo al instante.
-2. **Aislamiento (`READ COMMITTED` vs `REPEATABLE READ`):** En `REPEATABLE READ` ves una fotografía congelada del instante en que empezó la transacción (ideal para reportes contables consistentes).
-3. **Actualización condicional atómica:** En `READ COMMITTED`, `UPDATE ... WHERE stock >= cantidad RETURNING stock` serializa el acceso en la propia fila afectada y evita sobreventas sin lógica pesada en app.
-
-#### Glosario del tema
-- **ACID:** Conjunto de cuatro garantías transaccionales: **Atomicidad** (todo o nada), **Consistencia** (invariantes intactos), **Aislamiento** (concurrencia segura) y **Durabilidad** (persiste en WAL aunque caiga la luz tras `COMMIT`).
-- **Condición de carrera (*Race condition*):** Fallo donde el resultado depende del orden exacto en que dos conexiones paralelas leen y escriben el mismo dato.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m7` · Archivo/entorno `consulta.sql` · Estado previo: arrancas limpio en `~/labs/sql/m7` tras completar la preparación inicial del capítulo · Ejecución: `sqlite3 ~/labs/sql/m7/aurora.db < consulta.sql`.
-
-Implementa descuento atómico anti-sobreventa comprobable y transferencia atómica en SQLite / PostgreSQL:
-
-```sql
-CREATE TABLE IF NOT EXISTS cuentas (
-  id INT PRIMARY KEY,
-  titular TEXT NOT NULL,
-  saldo_centavos INT NOT NULL CHECK (saldo_centavos >= 0)
-);
-
-INSERT OR IGNORE INTO cuentas VALUES (1, 'Origen', 50000), (2, 'Destino', 10000);
-
--- Transferencia atómica todo-o-nada verificando saldo suficiente en la misma sentencia
-BEGIN;
-UPDATE cuentas SET saldo_centavos = saldo_centavos - 15000 WHERE id = 1 AND saldo_centavos >= 15000;
-UPDATE cuentas SET saldo_centavos = saldo_centavos + 15000 WHERE id = 2;
-COMMIT;
-
-SELECT * FROM cuentas;
-```
-
-> **Salida esperada:** `1|Origen|35000` y `2|Destino|25000`. En aplicación real verificas que el primer `UPDATE` afectó `1` fila antes de abonar a `Destino` (si afectó `0`, ejecutas `ROLLBACK`).
-
-> **Trampa común:** Abrir transacciones largas y dejarlas abiertas esperando una llamada HTTP externa de pasarela de pago o input humano. Mientras la transacción siga abierta, retiene bloqueos sobre filas y frena la limpieza interna (`VACUUM`) de toda la base.
-
-> **Si algo falla:**
-> - **`database is locked` en SQLite con concurrencia:** Activa **`PRAGMA journal_mode = WAL;`** y `PRAGMA busy_timeout = 5000;` para permitir lectores paralelos sin bloquearse con escritores.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `SERIALIZABLE` en PostgreSQL?* Detecta conflictos de seriación y aborta una de las transacciones con error `40001 (serialization_failure)` para que la app la reintente limpia sin corromper invariantes complejos.
-
-#### Ejercicio verificable 1
-En una base de datos con `CHECK (saldo_centavos >= 0)` y condición `WHERE id = 1 AND saldo_centavos >= 15000`, ¿qué garantiza el motor si dos conexiones simultáneas intentan retirar `40000` de una cuenta con `50000`?
-
-**Respuesta esperada:** Solo una logra descontar y la otra falla o afecta 0 filas|evita saldo negativo
-</details>
-
-### Tema 2: Bloqueos (`FOR UPDATE`, `SKIP LOCKED`) y prevención de *Deadlocks* · Experto · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- bloquear filas selectivamente para lectura-escritura con `SELECT ... FOR UPDATE`;
-- construir colas de trabajos concurrentes sobre PostgreSQL sin contención usando **`SKIP LOCKED`**;
-- evitar **deadlocks** (abrazos mortales) ordenando siempre los bloqueos de recursos por su ID ascendente.
-
-> **Antes de seguir:** Un bloqueo de fila (*row lock*) en SQL bloquea escrituras o `FOR UPDATE` paralelos sobre esa misma fila, nunca lecturas `SELECT` normales (gracias a **MVCC**: los lectores no bloquean escritores ni los escritores bloquean lectores).
-
-> **Problema real:** Levantas 5 workers leyendo de una tabla `tareas_pendientes`; todos leen la misma tarea `id = 1`, la ejecutan 5 veces por duplicado o se bloquean esperando uno tras otro hasta morir por deadlock (`Tx1 bloqueó cuenta A y pide B; Tx2 bloqueó B y pide A`).
-
-> **Modelo mental:** **`FOR UPDATE SKIP LOCKED`** es una cola de supermercado inteligente: el cajero 1 toma la primera orden libre y la bloquea; cuando llega el cajero 2 medio milisegundo después, **no se queda parado esperando**, simplemente salta las filas bloqueadas y toma instantáneamente la siguiente tarea disponible (`id = 2`).
+> **Modelo mental:** Una ventana `OVER (PARTITION BY categoria)` mira a los vecinos de la misma categoría sin borrar ninguna fila individual.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Q["SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1"] --> W1["Worker 1 toma y bloquea tarea #1"]
-  Q --> W2["Worker 2 salta #1 bloqueada -> toma tarea #2 al instante"]
-  Order["Regla anti-deadlock: bloquear siempre min(id) antes que max(id)"] --> Safe["0 ciclos de espera"]
+  Row["Cada producto"] -->|"OVER (PARTITION BY categoria)"| Win["Ve promedio y ranking de su categoría"]
 ```
 
-1. **Bloqueo exclusivo (`FOR UPDATE`):** Ideal dentro de transacciones cortas cuando necesitas leer, validar en lógica y actualizar sin interferencias.
-2. **Cola sin bloqueos (`SKIP LOCKED`):** Convierte PostgreSQL en una cola confiable de baja latencia sin que los workers pisen trabajo ajeno ni esperen bloqueados.
-3. **Orden canónico anti-deadlock:** Si transfieres entre cuentas `5` y `12`, bloquea SIEMPRE primero `5` y luego `12` sin importar quién envía a quién.
+1. **Usar `AVG(...) OVER (PARTITION BY categoria)`:** Conserva cada fila individual y añade el contexto grupal.
+2. **Calcular el porcentaje que aporta cada producto al valor de su categoría:** Analítica limpia en una sola pasada.
+3. **Ejecutar sobre `aurora.db`:** Compara cada producto contra el promedio de su categoría.
 
 #### Glosario del tema
-- **MVCC (Multi-Version Concurrency Control):** Arquitectura de PostgreSQL donde cada escritor crea una nueva versión de la fila sin impedir que lectores concurrentes sigan leyendo la versión anterior consistente.
-- **Deadlock (abrazo mortal):** Espera circular donde Tx A bloquea fila 1 esperando fila 2 y Tx B bloquea fila 2 esperando fila 1; el motor detecta el ciclo tras ~1 s y aborta una de las dos.
+- **Función de ventana:** Función analítica que calcula un resultado sobre un conjunto de filas relacionadas (`OVER (...)`) sin colapsar el número de filas.
 
 </details>
 
@@ -127,133 +42,211 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m7` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/sql/m7` · Ejecución: `sqlite3 ~/labs/sql/m7/aurora.db < consulta.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `22_ventana_promedio.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 22_ventana_promedio.sql`.
 
-Observa el patrón exacto de PostgreSQL para tomar 1 tarea sin colisiones (`SKIP LOCKED`) y bloquear cuentas en orden ascendente anti-deadlock:
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `22_ventana_promedio.sql`:
 
 ```sql
--- Patrón de cola concurrente segura en PostgreSQL (1 sola sentencia atómica):
--- BEGIN;
--- WITH siguiente AS (
---   SELECT id
---   FROM outbox_pendientes
---   WHERE estado = 'pendiente'
---   ORDER BY id
---   FOR UPDATE SKIP LOCKED
---   LIMIT 1
--- )
--- UPDATE outbox_pendientes
--- SET estado = 'procesando'
--- FROM siguiente
--- WHERE outbox_pendientes.id = siguiente.id
--- RETURNING outbox_pendientes.*;
--- COMMIT;
-
--- Regla anti-deadlock aplicable en SQLite y PostgreSQL (procesar pares ordenados por id):
-SELECT MIN(12, 5) AS bloquear_primero, MAX(12, 5) AS bloquear_segundo;
+SELECT categoria, sku, nombre,
+       ROUND(precio_centavos / 100.0, 2) AS precio_usd,
+       ROUND(AVG(precio_centavos) OVER (PARTITION BY categoria) / 100.0, 2) AS prom_categoria_usd
+FROM productos
+ORDER BY categoria, precio_centavos DESC;
 ```
 
-> **Salida esperada:** Imprime `5 | 12`, asegurando que toda transacción entre el par `(5, 12)` adquiere bloqueos en el mismo orden estricto eliminando la posibilidad matemática de deadlock circular.
-
-> **Trampa común:** Iterar dos listas en orden arbitrario dentro de una transacción ejecutando múltiples `UPDATE`: una petición bloquea los IDs `[20, 5]` y otra concurrente bloquea `[5, 20]`, disparando `deadlock detected` bajo carga en producción.
-
-> **Si algo falla:**
-> - **Tu app nunca reintenta `deadlock detected (40P01)` o `serialization_failure (40001)`:** En producción debes envolver transacciones críticas en un pequeño reintento acotado (2–3 intentos con breve espera) por si el motor aborta una para romper una colisión.
-
-> **Dudas frecuentes:**
-> - *¿`SKIP LOCKED` funciona en SQLite?* SQLite usa bloqueo de escritor único en modo WAL (solo un escritor confirma cambios a la vez), así que un `BEGIN IMMEDIATE` seguido de `UPDATE ... WHERE id = (SELECT id ... LIMIT 1) RETURNING *` logra exclusividad equivalente.
-
-#### Ejercicio verificable 2
-En PostgreSQL, ¿qué modificador añadido después de `FOR UPDATE` hace que otros workers concurrentes ignoren las filas actualmente bloqueadas en vez de quedarse esperando?
-
-**Respuesta esperada:** SKIP LOCKED
-</details>
-
-### Tema 3: Migraciones cero-downtime, `VACUUM` y backups verificados · Experto · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- crear índices en producción sin congelar escrituras usando **`CREATE INDEX CONCURRENTLY`**;
-- aplicar el patrón **Expand-and-Contract** al renombrar columnas o cambiar restricciones sin tumbar la app durante el despliegue;
-- entender el rol de **`VACUUM`** en MVCC y verificar respaldos reales restaurándolos con `pg_dump` / `pg_restore`.
-
-> **Antes de seguir:** En producción una migración DDL (`ALTER TABLE`, `CREATE INDEX`) puede adquirir bloqueos exclusivos de tabla (`ACCESS EXCLUSIVE LOCK`) que dejan colgadas todas las peticiones de tus usuarios hasta terminar.
-
-> **Problema real:** Despliegas una migración con `CREATE INDEX idx_ordenes_email ON ordenes(email);` sobre una tabla con 30 millones de filas; durante 4 minutos PostgreSQL bloquea todas las inserciones y actualizaciones, llenando el pool de conexiones y tirando la aplicación.
-
-> **Modelo mental:** En producción las migraciones ocurren con el coche en marcha:
-> - Índices nuevos siempre con **`CREATE INDEX CONCURRENTLY`** (no bloquea escrituras).
-> - Renombrar o partir columnas sigue **Expand → Backfill → Switch app → Contract** en despliegues separados para que código viejo y nuevo convivan minutos sin romperse.
-> - Y un respaldo `pg_dump` solo existe cuando probaste restaurarlo en una base limpia con `pg_restore`.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  E["1. Expand: ADD COLUMN nullable + trigger/doble escritura"] --> B["2. Backfill por lotes + deploys de app"]
-  B --> C["3. Validar NOT NULL (NOT VALID -> VALIDATE CONSTRAINT)"]
-  C --> D["4. Contract: borrar columna antigua en release posterior"]
-```
-
-1. **`CREATE INDEX CONCURRENTLY`:** Construye el índice en dos pasadas sin bloquear lecturas ni escrituras (recuerda ejecutarlo **fuera** de un bloque `BEGIN/COMMIT`).
-2. **Validación sin bloqueo (`NOT VALID`):** Añadir `CHECK` o `FOREIGN KEY` como `NOT VALID` toma un instante; luego `ALTER TABLE ... VALIDATE CONSTRAINT` revisa filas históricas sin bloquear escrituras paralelas.
-3. **`VACUUM` / Autovacuum y respaldos:** En MVCC las filas borradas/actualizadas dejan tuplas muertas que `AUTOVACUUM` marca como reutilizables; respalda regularmente con `pg_dump -Fc` y ensaya `pg_restore` sobre entorno aislado.
-
-#### Glosario del tema
-- **Expand-and-Contract:** Estrategia de migración compatible hacia atrás donde primero se añade la nueva estructura sin eliminar la antigua, se migra la aplicación y solo al final se retira la columna legada.
-- **`CREATE INDEX CONCURRENTLY`:** Sintaxis de PostgreSQL para construir un índice sin bloquear operaciones `INSERT`, `UPDATE` o `DELETE` concurrentes.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m7` · Archivo/entorno terminal en `~/labs/sql/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/sql/m7` · Ejecución: `sqlite3 tienda.db ".backup 'tienda_respaldo.db'"`.
-
-Revisa la secuencia segura de comandos PostgreSQL para migración sin bloqueo y respaldo/restauración verificada en formato binario (`-Fc`):
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
 ```bash
-# 1. Crear índice en vivo en PostgreSQL (fuera de transacción explícita):
-# psql "$DATABASE_URL" -c "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ordenes_email ON ordenes (email);"
-
-# 2. Respaldo comprimido portable y restauración verificada en base de prueba:
-# pg_dump -Fc --no-owner --no-privileges -f backup_tienda.dump tienda
-# createdb tienda_restore_test
-# pg_restore -d tienda_restore_test --clean --if-exists backup_tienda.dump
-
-# En SQLite local, respaldo atómico seguro (incluso con escritores activos en WAL):
-sqlite3 tienda.db ".backup 'tienda_respaldo.db'"
-sqlite3 tienda_respaldo.db "PRAGMA integrity_check;"
+sqlite3 -header -column aurora.db < 22_ventana_promedio.sql
 ```
 
-> **Salida esperada:** `PRAGMA integrity_check;` imprime **`ok`** confirmando que la copia restaurable está íntegra sin corrupción física ni bloques truncados.
+Cada producto de `Tecnologia` muestra su propio precio junto al promedio real de `Tecnologia` (`141.13`).
 
-> **Trampa común:** Copiar archivos `.db` de SQLite con un simple `cp tienda.db copia.db` mientras hay escritores en modo WAL (dejando atrás `.db-wal`/`.db-shm` y corrompiendo la copia), o ejecutar migraciones `ALTER TABLE ADD COLUMN ... DEFAULT` / `CHECK` en PostgreSQL sin fijar `SET lock_timeout = '2s';`: si una consulta larga bloquea el `ALTER`, el propio `ALTER` queda esperando y bloquea detrás todo el tráfico nuevo de la aplicación.
+> **Salida esperada:**
+> ```text
+> 5 filas conservadas con el promedio de su categoría en cada fila
+> ```
+
+> **Trampa común:** Intentar filtrar una función de ventana directamente en `WHERE` (`WHERE ROW_NUMBER() OVER (...) = 1`): SQL exige envolverla primero en una CTE y filtrar fuera.
 
 > **Si algo falla:**
-> - **`CREATE INDEX CONCURRENTLY cannot run inside a transaction block`:** Tu herramienta de migración envuelve cada script en `BEGIN...COMMIT` automáticamente; desactiva la transacción para ese archivo (`-- no-transaction`) al correr `CONCURRENTLY`.
+> - **Recuerda el orden lógico:** Las funciones de ventana se evalúan en la etapa de `SELECT`, después de `WHERE` y `GROUP BY`.
 
 > **Dudas frecuentes:**
-> - *¿Con qué frecuencia hay que correr `VACUUM` a mano en PostgreSQL?* Normalmente **Autovacuum** lo hace solo; solo intervienes afinando umbrales (`autovacuum_vacuum_scale_factor`) en tablas enormes con millones de actualizaciones diarias para evitar *table bloat* y *transaction ID wraparound*.
+> - *¿Puedo dejar `OVER ()` vacío?* Sí: calcula el agregado sobre toda la tabla completa (útil para % del total global).
 
-#### Ejercicio verificable 3
-Si vas a crear un índice grande sobre una tabla con tráfico intenso en producción usando PostgreSQL, ¿qué palabra clave añadida a `CREATE INDEX` evita bloquear las escrituras `INSERT`/`UPDATE`/`DELETE` durante la construcción?
+#### Ejercicio verificable 1
+¿Qué diferencia principal existe entre `GROUP BY` y `OVER (PARTITION BY ...)`?
 
-**Respuesta esperada:** CONCURRENTLY
+**Respuesta esperada:** GROUP BY colapsa múltiples filas en una por grupo, mientras OVER (PARTITION BY ...) conserva cada fila individual añadiendo el cálculo de su grupo
+
 </details>
 
-## Construcción guiada del capítulo
+### Tema 2: Top-N por grupo con ROW_NUMBER, RANK y DENSE_RANK · Avanzado · 50 min
 
-### Comprueba lo construido
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-Cierra el libro completo de SQL de cero a experto ejecutando un simulacro completo sobre `tienda.db`:
-1. Activa `PRAGMA journal_mode = WAL;` y ejecuta una transferencia atómica con `BEGIN; ... COMMIT;`.
-2. Toma un respaldo limpio mediante `sqlite3 tienda.db ".backup 'tienda_respaldo.db'"`.
-3. Verifica la integridad física y lógica de la copia restaurada con `PRAGMA integrity_check;` y `PRAGMA foreign_key_check;`.
+#### Objetivos
+Al terminar este tema sabrás:
+- distinguir `row_number` (1,2,3), `rank` (1,1,3) y `dense_rank` (1,1,2): Elige según cómo quieras tratar empates
+- envolver en cte y filtrar `where pos <= 2`: Patrón universal Top-N por grupo
+- probar en `aurora.db`: Devuelve top 2 de Tecnología más los de Bebidas y Hogar
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Esquema concurrente libre de sobreventas, estrategia expand-and-contract y backup restaurable* cierras el proyecto integral **Base de datos de Tienda Aurora** en `~/labs/sql`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Antes de empezar:** Una de las preguntas clásicas en entrevistas y producción: «dame los 2 productos más caros de CADA categoría».
+
+> **Problema real:** Usar `LIMIT 2` solo devuelve los 2 más caros de toda la tienda, dejando fuera a Bebidas y Hogar.
+
+> **Modelo mental:** `ROW_NUMBER()` numera `1, 2, 3...` reiniciando en `1` dentro de cada categoría (`PARTITION BY categoria`); luego filtras `WHERE pos <= 2` fuera de la CTE.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Win["ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY precio DESC)"] --> Filter["WHERE pos <= 2"]
+```
+
+1. **Distinguir `ROW_NUMBER` (1,2,3), `RANK` (1,1,3) y `DENSE_RANK` (1,1,2):** Elige según cómo quieras tratar empates.
+2. **Envolver en CTE y filtrar `WHERE pos <= 2`:** Patrón universal Top-N por grupo.
+3. **Probar en `aurora.db`:** Devuelve top 2 de Tecnología más los de Bebidas y Hogar.
+
+#### Glosario del tema
+- **`ROW_NUMBER()` vs `DENSE_RANK()`:** `ROW_NUMBER` asigna posiciones únicas sin empates; `DENSE_RANK` da la misma posición a empates sin saltar el siguiente número.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `23_top_n_categoria.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 23_top_n_categoria.sql`.
+
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `23_top_n_categoria.sql`:
+
+```sql
+WITH ranking AS (
+  SELECT categoria, sku, nombre, precio_centavos,
+         ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY precio_centavos DESC, id ASC) AS pos
+  FROM productos
+)
+SELECT categoria, pos, sku, nombre, ROUND(precio_centavos / 100.0, 2) AS precio_usd
+FROM ranking
+WHERE pos <= 2
+ORDER BY categoria, pos;
+```
+
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
+
+```bash
+sqlite3 -header -column aurora.db < 23_top_n_categoria.sql
+```
+
+Obtienes los 2 productos más caros por categoría de forma exacta y sin subconsultas correlacionadas lentas.
+
+> **Salida esperada:**
+> ```text
+> Bebidas (1), Hogar (1), Tecnologia (pos 1 Monitor, pos 2 Teclado)
+> ```
+
+> **Trampa común:** Olvidar un criterio de desempate (`id ASC`) en `ORDER BY` de `ROW_NUMBER()`: dos productos con mismo precio pueden alternar posición.
+
+> **Si algo falla:**
+> - **En PostgreSQL / BigQuery / Snowflake:** Algunos motores modernos añaden `QUALIFY pos <= 2` como atajo de la CTE, pero la CTE funciona en 100 % de motores SQL.
+
+> **Dudas frecuentes:**
+> - *¿Cuándo usar `DENSE_RANK`?* Cuando dos productos empatados en primer lugar deben entrar ambos en el «top 2».
+
+#### Ejercicio verificable 2
+Si dos productos empatan en el primer lugar, ¿qué posiciones asignan `RANK()` frente a `DENSE_RANK()` al tercer producto?
+
+**Respuesta esperada:** RANK() asigna 3 (salta el 2) y DENSE_RANK() asigna 2 (sin saltos)
+
+</details>
+
+### Tema 3: Acumulados corrientes y comparaciones entre filas con LAG y LEAD · Avanzado · 50 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- usar `lag(creado_en)` particionado por `cliente_id`: Compara cada compra con la compra anterior del mismo cliente
+- calcular total acumulado con `sum(...) over (order by creado_en, id rows between unbounded preceding and current row)`: Control explícito del marco de ventana
+- ejecutar sobre `aurora.db`: Muestra el historial evolutivo de compras
+
+> **Antes de empezar:** Quieres ver las ventas acumuladas pedido tras pedido y cuántos días pasaron desde la compra anterior de cada cliente.
+
+> **Problema real:** Calcular variaciones respecto a la fila anterior con Self-Join es lento y frágil cuando hay huecos en los IDs.
+
+> **Modelo mental:** `LAG(columna)` mira la fila anterior dentro de la ventana y `LEAD(columna)` mira la siguiente; `SUM(...) OVER (ORDER BY ...)` calcula el acumulado corriendo.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  P1["Pedido 1 (2026-01-10)"] -->|"LAG(creado_en)"| P2["Pedido 2 (2026-02-14 · anterior: 2026-01-10)"]
+```
+
+1. **Usar `LAG(creado_en)` particionado por `cliente_id`:** Compara cada compra con la compra anterior del mismo cliente.
+2. **Calcular total acumulado con `SUM(...) OVER (ORDER BY creado_en, id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`:** Control explícito del marco de ventana.
+3. **Ejecutar sobre `aurora.db`:** Muestra el historial evolutivo de compras.
+
+#### Glosario del tema
+- **`LAG` / `LEAD`:** Funciones de ventana que acceden al valor de una fila anterior (`LAG`) o posterior (`LEAD`) sin hacer Self-Join.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `24_acumulado_y_lag.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 24_acumulado_y_lag.sql`.
+
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `24_acumulado_y_lag.sql`:
+
+```sql
+WITH totales AS (
+  SELECT p.id, p.cliente_id, p.creado_en,
+         SUM(i.cantidad * i.precio_unitario_centavos) AS total_centavos
+  FROM pedidos p
+  JOIN items_pedido i ON i.pedido_id = p.id
+  GROUP BY p.id, p.cliente_id, p.creado_en
+)
+SELECT id AS pedido_id, cliente_id, creado_en,
+       LAG(creado_en) OVER (PARTITION BY cliente_id ORDER BY creado_en, id) AS compra_anterior,
+       ROUND(SUM(total_centavos) OVER (ORDER BY creado_en, id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) / 100.0, 2) AS acumulado_usd
+FROM totales
+ORDER BY creado_en, id;
+```
+
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
+
+```bash
+sqlite3 -header -column aurora.db < 24_acumulado_y_lag.sql
+```
+
+El pedido 2 de Ana muestra automáticamente `compra_anterior = 2026-01-10` y el acumulado sube de `59.70` -> `149.60` -> `233.50`.
+
+> **Salida esperada:**
+> ```text
+> Pedido 1 (59.70) -> Pedido 2 (anterior 2026-01-10, acum 149.60) -> Pedido 3 (acum 233.50)
+> ```
+
+> **Trampa común:** Omitir `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` cuando hay fechas repetidas: el marco por defecto (`RANGE`) suma todas las filas empatadas juntas.
+
+> **Si algo falla:**
+> - **¿Puedo dar valor por defecto a `LAG`?** Sí: `LAG(creado_en, 1, "Primera compra") OVER (...)`.
+
+> **Dudas frecuentes:**
+> - *¿Cómo calculo media móvil de los últimos 3 pedidos?* `AVG(total) OVER (ORDER BY creado_en ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`.
+
+#### Ejercicio verificable 3
+¿Para qué sirve la función de ventana `LAG(creado_en) OVER (PARTITION BY cliente_id ORDER BY creado_en)`?
+
+**Respuesta esperada:** Para obtener la fecha de la compra inmediatamente anterior del mismo cliente sin hacer un Self-Join
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Consultas analíticas de top productos por categoría, venta acumulada y variación entre pedidos* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 8: Índices y EXPLAIN](/curso/sql/8) continuaremos sobre estos mismos archivos para avanzar a **Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN**.

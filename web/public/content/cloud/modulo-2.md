@@ -6,18 +6,9 @@ Crearás un laboratorio local multi-nube reproducible. Al terminar podrás insta
 
 Las fuentes principales son la [portada multi-nube](https://floci.io/), [Floci AWS](https://floci.io/aws/), [Floci Azure](https://floci.io/az/), [Floci GCP](https://floci.io/gcp/) y los [laboratorios 101](https://floci.io/labs/). También se consultan los repositorios mantenidos por `floci`, `floci-az`, `floci-gcp`, `floci-cli` y `floci-ui`. Esta lección no copia sus textos: reorganiza y explica sus capacidades en español con un recorrido educativo propio.
 
-
-## Antes de empezar
-
-- Docker debe responder a `docker version`.
-- Debes reconocer una terminal y una variable de entorno.
-- Crea una carpeta vacía `floci-oficial/` con `mkdir floci-oficial && cd floci-oficial` para guardar los comandos, archivos, resultados y errores que escribas durante el módulo.
-- Nunca uses credenciales de producción. Los valores locales `test` no conceden acceso a AWS.
-
-> **De dónde venimos:** En el [Módulo 1: Laboratorio Floci](/curso/cloud/1) cerraste *Laboratorio reproducible que crea, verifica y destruye S3, SQS y una prueba en contenedor contra Floci, con diagnóstico de errores*. Ahora abres `~/labs/cloud/m2` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Floci oficial completo: plataforma, servicios y laboratorios**.
+> **De dónde venimos:** En el [Módulo 1: Laboratorio Floci](/curso/cloud/1) cerraste *Práctica verificable de Laboratorio Floci*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Floci oficial completo: plataforma, servicios y laboratorios**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Instalación en macOS, Linux y Windows · Avanzado · 45 min
 
@@ -43,8 +34,7 @@ Al finalizar este tema podrás: instalar `floci` desde cero en macOS, Linux o Wi
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `install.md` · Estado previo: arrancas limpio en `~/labs/cloud/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir floci-install && cd floci-install`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Instalar `floci` en Windows fuera de WSL2 o ejecutar `floci doctor` cuando Docker Desktop está cerrado, obteniendo errores de conexión al daemon que parecen fallos de instalación de Floci.
 ```bash
@@ -107,8 +97,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno terminal en `~/labs/cloud/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir floci-model && cd floci-model`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar cargar `eval "$(floci env)"` en la terminal actual antes de invocar el plano de control o de datos, provocando que `aws sqs create-queue` intente autenticarse contra AWS real con credenciales falsas.
 
@@ -165,8 +154,7 @@ Al finalizar este tema podrás: configurar y verificar en una misma sesión de t
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `tema-3-tres-clis.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `eval "$(floci env)"` en una pestaña de terminal y luego abrir otra pestaña esperando que siga apuntando a Floci: las variables exportadas solo viven en el proceso de shell donde se ejecutó `eval`.
 ```bash
@@ -223,8 +211,7 @@ Al finalizar este tema podrás: administrar la persistencia de datos de Floci en
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `tema-4-persistencia.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m2` · Ejecución: `floci start --persist ./data`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Iniciar primero sin `--persist` creando recursos y luego reiniciar esperando encontrarlos en `./data`, o pasar rutas relativas distintas al volver a ejecutar `floci start --persist`, montando un directorio vacío diferente.
 ```bash
@@ -293,8 +280,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m2` · Ejecución: `floci start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Guardar archivos `.env` de laboratorio en la raíz sin incluirlos en `.gitignore` o combinar `AWS_PROFILE` de producción en la misma sesión donde se carga `floci env`, provocando ambigüedad en la resolución de credenciales del SDK.
 ```dotenv
@@ -355,8 +341,7 @@ Al finalizar este tema podrás: operar un servicio AWS adicional soportado por F
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `tema-6-servicio-nuevo.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m2` · Ejecución: `aws batch create-compute-environment --compute-environment-name demo-batch \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Asumir que crear un `compute-environment` en estado `ENABLED` basta para lanzar trabajos sin haber creado todavía una `job-queue` ni una `job-definition` asociadas.
 ```bash
@@ -405,8 +390,7 @@ Al finalizar este tema podrás: crear contenedores, subir archivos JSON y verifi
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `RF-101.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir azure-blob`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `az storage container create` sin pasar `--connection-string "$AZURE_STORAGE_CONNECTION_STRING"` o sin haber cargado `eval "$(floci az env)"`, lo que provoca que Azure CLI exija `az login` interactivo contra Entra ID real.
 ```bash
@@ -477,8 +461,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `evidencia.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/cloud/m2` · Ejecución: `export CLOUDSDK_CORE_PROJECT=floci-local CLOUDSDK_AUTH_ACCESS_TOKEN=floci`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Exportar únicamente `eval "$(floci gcp env)"` sin `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE` ni `CLOUDSDK_AUTH_ACCESS_TOKEN`, provocando que `gcloud storage buckets create` abra el navegador pidiendo login OAuth de Google o falle por falta de facturación en un proyecto real.
 ```bash
@@ -552,8 +535,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno terminal en `~/labs/cloud/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 8** dentro de `~/labs/cloud/m2` · Ejecución: `git clone https://github.com/floci-io/floci-ui`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Clonar `floci-ui` dentro del mismo directorio de trabajo de otro proyecto Git o levantar `docker compose up` antes de haber iniciado `floci start`, obteniendo una UI vacía incapaz de conectarse al puerto `4566`.
 
@@ -599,8 +581,7 @@ Al finalizar este tema podrás: ejecutar un laboratorio práctico completo estil
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `lab.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 9** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir floci-lab && cd floci-lab`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Envolver un script de prueba sin bloque de limpieza o probar una URL prefirmada con `--expires-in 30` después de más de 30 segundos de pausa en terminal, confundiendo una expiración normal (`403`) con un error de conectividad en Floci.
 ```bash
@@ -653,8 +634,7 @@ Al finalizar este tema podrás: construir una matriz técnica de límites para d
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `tema-11-matriz-de-limites.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 10** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir floci-limits && cd floci-limits`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Promover código a producción sin probar nunca políticas IAM restrictivas reales o límites de tamaño de payload/latencia en nube real, porque el emulador local suele ser más permisivo con credenciales `test` y latencias de `localhost`.
 ```bash
@@ -683,4 +663,4 @@ Amplía `tema-11-matriz-de-limites.sh` añadiendo dos filas propias de tu arquit
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Portafolio reproducible con los tres emuladores, cuatro laboratorios, prueba automatizada aislada, capturas de floci-ui y matriz de límites* en `~/labs/cloud/m2`. En el [Módulo 3: Secretos](/curso/cloud/3) tomarás exactamente esta base para construir **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**.
+> **Hacia dónde vamos:** En el [Módulo 3: Secretos](/curso/cloud/3) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**.

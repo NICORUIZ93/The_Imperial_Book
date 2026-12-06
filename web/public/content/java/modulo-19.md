@@ -1,6 +1,6 @@
 # Módulo 19: JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder
 
-> **De dónde venimos:** En el [Módulo 18: Sistema de módulos JPMS](/curso/java/18) dejaste funcionando *Módulo com.aurora.dominio con encapsulación fuerte verificada por javac --module-path*. Ahora abres `~/labs/java/aurora-java/m19` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder**.
+> **De dónde venimos:** En el [Módulo 18: Sistema de módulos JPMS](/curso/java/18) dejaste listo en `~/labs/java/tienda-aurora`: *Módulo com.aurora.dominio con encapsulación fuerte verificada por javac --module-path*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir qué vive en el **Stack** (marcos de llamada y variables locales por hilo) frente al **Heap** (objetos compartidos);
-- comprender la hipótesis generacional (la mayoría de objetos mueren jóvenes en Eden);
-- diferenciar `StackOverflowError` de `OutOfMemoryError: Java heap space`;
+Al terminar este tema sabrás:
+- distinguir qué vive en el **Stack** (marcos de llamada y variables locales por hilo) frente al **Heap** (objetos compartidos)
+- comprender la hipótesis generacional (la mayoría de objetos mueren jóvenes en Eden)
+- diferenciar `StackOverflowError` de `OutOfMemoryError: Java heap space`
 
-> **Antes de seguir:** Cada programa Java corre dentro de la JVM, que divide su memoria en regiones especializadas para asignar objetos rápido y reciclarlos sin pausar tu aplicación.
+> **Antes de empezar:** Cada programa Java corre dentro de la JVM, que divide su memoria en regiones especializadas para asignar objetos rápido y reciclarlos sin pausar tu aplicación.
 
 > **Problema real:** Un servicio muere con `OutOfMemoryError` y alguien sube `-Xmx` a ciegas sin saber si el problema era una caché sin límite en el Heap o una recursión infinita en el Stack.
 
@@ -45,9 +45,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m19` · Archivo `InspeccionMemoria.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m19` con tu entorno verificado · Ejecución: `javac InspeccionMemoria.java && java -Xms32m -Xmx64m InspeccionMemoria`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `InspeccionMemoria.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac InspeccionMemoria.java && java -Xms32m -Xmx64m InspeccionMemoria`.
 
-Crea `InspeccionMemoria.java` en `~/labs/java/aurora-java/m19` para inspeccionar el Heap configurado con `-Xmx64m`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `InspeccionMemoria.java` en `~/labs/java/tienda-aurora` para inspeccionar el Heap configurado con `-Xmx64m`:
 
 ```java
 public class InspeccionMemoria {
@@ -64,7 +64,7 @@ public class InspeccionMemoria {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m19`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac InspeccionMemoria.java && java -Xms32m -Xmx64m InspeccionMemoria
@@ -100,12 +100,12 @@ Pasar `-Xms32m -Xmx64m` fija el tamaño inicial y máximo del Heap, y `Runtime.g
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- elegir entre G1GC (defecto equilibrado) y Generational ZGC (pausas sub-milisegundo);
-- entender cómo el compilador JIT (*Just-In-Time*) calienta y optimiza el código más ejecutado;
-- observar pausas reales de GC con `-Xlog:gc*`;
+Al terminar este tema sabrás:
+- elegir entre G1GC (defecto equilibrado) y Generational ZGC (pausas sub-milisegundo)
+- entender cómo el compilador JIT (*Just-In-Time*) calienta y optimiza el código más ejecutado
+- observar pausas reales de GC con `-Xlog:gc*`
 
-> **Antes de seguir:** Al arrancar, la JVM interpreta el bytecode rápidamente; en cuanto detecta un método llamado miles de veces (*hotspot*), el compilador **JIT** (C1/C2) lo compila a código máquina nativo optimizado.
+> **Antes de empezar:** Al arrancar, la JVM interpreta el bytecode rápidamente; en cuanto detecta un método llamado miles de veces (*hotspot*), el compilador **JIT** (C1/C2) lo compila a código máquina nativo optimizado.
 
 > **Problema real:** Un microservicio de pagos en tiempo real sufre picos de latencia de 250 ms cada dos minutos por pausas de recolección y nadie sabe si medir GC o cambiar de recolector.
 
@@ -134,9 +134,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m19` · Archivo `CargaGc.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m19` · Ejecución: `javac CargaGc.java && java -Xmx64m -Xlog:gc CargaGc`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CargaGc.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac CargaGc.java && java -Xmx64m -Xlog:gc CargaGc`.
 
-Crea `CargaGc.java` y observa las pausas de G1GC con `-Xlog:gc`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `CargaGc.java` y observa las pausas de G1GC con `-Xlog:gc`:
 
 ```java
 import java.util.ArrayList;
@@ -155,7 +155,7 @@ public class CargaGc {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m19`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac CargaGc.java && java -Xmx64m -Xlog:gc CargaGc
@@ -190,12 +190,12 @@ Cada iteración asigna ~3.2 MB temporales y los libera al terminar el bloque. `-
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- grabar un perfil de CPU, asignaciones y bloqueos con `-XX:StartFlightRecording`;
-- inspeccionar eventos reales desde la terminal usando `jfr summary` y `jfr print`;
-- medir con evidencia real en vez de adivinar dónde está el cuello de botella;
+Al terminar este tema sabrás:
+- grabar un perfil de CPU, asignaciones y bloqueos con `-XX:StartFlightRecording`
+- inspeccionar eventos reales desde la terminal usando `jfr summary` y `jfr print`
+- medir con evidencia real en vez de adivinar dónde está el cuello de botella
 
-> **Antes de seguir:** Optimizar a ciegas suele hacer el código más complejo sin acelerar nada. **JFR** viene integrado en el JDK con un sobrecosto típico menor al 1 %, apto incluso para producción.
+> **Antes de empezar:** Optimizar a ciegas suele hacer el código más complejo sin acelerar nada. **JFR** viene integrado en el JDK con un sobrecosto típico menor al 1 %, apto incluso para producción.
 
 > **Problema real:** Un proceso de facturación tarda 8 segundos y el equipo discute si es el SQL, el JSON o un regex, sin ninguna medición objetiva.
 
@@ -224,16 +224,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m19` · Archivo `CargaGc.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m19` · Ejecución: `java -Xmx64m -XX:StartFlightRecording=filename=perfil.jfr,dumponexit=true CargaGc && jfr summary perfil.jfr | head -n 15`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CargaGc.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `java -Xmx64m -XX:StartFlightRecording=filename=perfil.jfr,dumponexit=true CargaGc && jfr summary perfil.jfr | head -n 15`.
 
-Reutiliza `CargaGc` del Tema 2 dentro de `~/labs/java/aurora-java/m19` grabando un perfil JFR real e inspeccionándolo con `jfr summary`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Reutiliza `CargaGc` del Tema 2 dentro de `~/labs/java/tienda-aurora` grabando un perfil JFR real e inspeccionándolo con `jfr summary`:
 
 ```bash
 java -Xmx64m -XX:StartFlightRecording=filename=perfil.jfr,dumponexit=true CargaGc
 jfr summary perfil.jfr | head -n 20
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m19`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 java -Xmx64m -XX:StartFlightRecording=filename=perfil.jfr,dumponexit=true CargaGc && jfr summary perfil.jfr | head -n 15
@@ -264,4 +264,4 @@ El primer comando ejecuta `CargaGc` escribiendo `perfil.jfr` al finalizar; `jfr 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Grabación JFR analizada con jfr summary y reporte de memoria/asignaciones de un proceso Java real* en `~/labs/java/aurora-java/m19`. En el [Módulo 20: JMM y benchmarking JMH](/curso/java/20) reutilizarás exactamente estos conceptos para construir **Java Memory Model (JMM), sincronización y benchmarking con JMH**.
+> **Hacia dónde vamos:** Ya tienes listo *Grabación JFR analizada con jfr summary y reporte de memoria/asignaciones de un proceso Java real* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 20: JMM y benchmarking JMH](/curso/java/20) continuaremos sobre estos mismos archivos para avanzar a **Java Memory Model (JMM), sincronización y benchmarking con JMH**.

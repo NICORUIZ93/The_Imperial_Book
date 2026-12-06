@@ -1,11 +1,5 @@
 # Módulo 3: Fundamentos de web, redes y accesibilidad
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 (con `java` y `jwebserver`), curl 8.5.0 y Node.js 22.23.5 en Linux x86_64.
-Todas las salidas de este módulo se obtuvieron ejecutando el código mostrado ese día. En las capturas de `curl` se
-omite la barra de progreso, que no aparece cuando la salida va a la terminal. Las fechas de las cabeceras `Date`
-cambiarán en tu equipo. Los comandos para Windows y macOS se contrastaron solo con la documentación: **no se
-ejecutaron en esos sistemas**.
-
 **Al terminar este módulo podrás:**
 - trazar el camino desde una URL hasta una respuesta HTTP: nombre, IP, puerto y petición;
 - inspeccionar peticiones y respuestas reales con `curl` y leer su código de estado;
@@ -20,11 +14,9 @@ Tema 4 (CSS y accesibilidad) → Proyecto 3 → Tema 5 (proyecto integrador).
 variables, condiciones, bucles, métodos y mapas (Módulo 1). Comprueba `java --version`, `jwebserver --version` y
 `curl --version` antes de empezar. `jwebserver` viene con el JDK: si `java` funciona, ya lo tienes.
 
-
-> **De dónde venimos:** En el [Módulo 2: Datos y algoritmos](/curso/foundations/2) cerraste *Gestor de inventario con estructuras justificadas, búsquedas comparadas, persistencia en CSV y análisis reproducible*. Ahora abres `~/labs/foundations/m3` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Fundamentos de web, redes y accesibilidad**.
+> **De dónde venimos:** En el [Módulo 2: Datos y algoritmos](/curso/foundations/2) cerraste *Práctica verificable de Datos y algoritmos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Fundamentos de web, redes y accesibilidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: De una URL al servidor: red, DNS, IP y puertos · Básico · 50 min
 
@@ -300,8 +292,7 @@ compañero no hay ningún servidor escuchando en el puerto 8000.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `index.html` · Estado previo: arrancas limpio en `~/labs/foundations/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-url-servidor`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea la carpeta y entra en ella:
@@ -700,8 +691,7 @@ Respuesta: el 404 es un mensaje HTTP completo: línea de estado, cabeceras y cue
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `contrato.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m3` · Ejecución: `javac contrato.md && java contrato.md`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el contrato
 En un archivo `contrato.md`, anota en una tabla: método, ruta, cuerpo de entrada y códigos posibles para listar,
@@ -1145,8 +1135,7 @@ Respuesta: su padre es un `label`. La casilla está escrita **dentro** del `labe
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `Html.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m3` · Ejecución: `abre el archivo en tu navegador o ejecuta npx serve .`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la página
 En una carpeta `formulario`, guarda `index.html` y `validacion.js` del tema. En la carpeta de arriba, guarda `Html.java`, `ArbolDom.java` y `RevisarLabels.java`.
@@ -1503,8 +1492,7 @@ orden, así que la segunda pierde aunque esté después.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `Especificidad.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m3` · Ejecución: `javac Especificidad.java && java Especificidad`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la carpeta `sitio`
 Guarda `index.html` y `estilos.css` del Problema resuelto 4.2.
@@ -1899,8 +1887,7 @@ teclado, escucharla con un lector de pantalla y medir el contraste de cada color
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `index.html` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m3` · Ejecución: `mkdir seguimiento-html`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Parte de una carpeta vacía
 Crea `seguimiento-html` y guarda dentro el `index.html` del Problema resuelto 5.1. No necesitas JavaScript ni un framework.
@@ -1949,4 +1936,4 @@ y salidas es lo que se adjunta en un ticket o en una revisión de código para d
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Sitio responsive y accesible servido localmente, con informe de red, auditoría de teclado y evidencia HTTP* en `~/labs/foundations/m3`. En el [Módulo 4: Algoritmos clásicos](/curso/foundations/4) tomarás exactamente esta base para construir **Algoritmos clásicos**.
+> **Hacia dónde vamos:** En el [Módulo 4: Algoritmos clásicos](/curso/foundations/4) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Algoritmos clásicos**.

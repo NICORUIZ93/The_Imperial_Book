@@ -1,6 +1,6 @@
 # Módulo 18: Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas
 
-> **De dónde venimos:** En el [Módulo 17: Monetización responsable](/curso/flutter/17) dejaste funcionando *Contenedor de banner con altura reservada, conmutador sin anuncios para Aurora Club y flujo de consentimiento*. Ahora abres `~/labs/flutter/aurora-app/m18` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas**.
+> **De dónde venimos:** En el [Módulo 17: Monetización responsable](/curso/flutter/17) dejaste listo en `~/labs/flutter/aurora-app`: *Contenedor de banner con altura reservada, conmutador sin anuncios para Aurora Club y flujo de consentimiento*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- inyectar `API_URL`, `ENTORNO` y banderas en compilación con `String.fromEnvironment`;
-- separar `env/dev.json`, `env/staging.json` y `env/prod.json` con `--dart-define-from-file`;
-- distinguir configuración pública del cliente frente a secretos que jamás deben vivir en la app móvil;
+Al terminar este tema sabrás:
+- inyectar `API_URL`, `ENTORNO` y banderas en compilación con `String.fromEnvironment`
+- separar `env/dev.json`, `env/staging.json` y `env/prod.json` con `--dart-define-from-file`
+- distinguir configuración pública del cliente frente a secretos que jamás deben vivir en la app móvil
 
-> **Antes de seguir:** Una app compilada (.apk/.ipa) puede ser descomprimida en segundos por cualquiera. Nunca incrustes llaves privadas de servidor ni contraseñas de base de datos en Flutter.
+> **Antes de empezar:** Una app compilada (.apk/.ipa) puede ser descomprimida en segundos por cualquiera. Nunca incrustes llaves privadas de servidor ni contraseñas de base de datos en Flutter.
 
 > **Problema real:** Un desarrollador cambia a mano la URL del backend a `staging` para probar y por accidente publica esa versión en Google Play apuntando a pruebas.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m18` · Archivo `lib/core/app_config.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m18` con tu entorno verificado · Ejecución: `flutter run --dart-define-from-file=env/dev.json`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/core/app_config.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter run --dart-define-from-file=env/dev.json`.
 
-Crea `lib/core/app_config.dart` en `~/labs/flutter/aurora-app/m18` leyendo la configuración inyectada en compilación:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/core
+```
+
+**Paso 2 — Escribe `lib/core/app_config.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 class AppConfig {
@@ -71,7 +77,7 @@ class AppConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m18`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter run --dart-define-from-file=env/dev.json
@@ -105,12 +111,12 @@ Si no se pasa archivo en local, los `defaultValue` permiten trabajar inmediatame
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- capturar errores síncronos de Flutter (`FlutterError.onError`) y asíncronos de la plataforma (`PlatformDispatcher.instance.onError`);
-- ofuscar el código Dart en release con `--obfuscate --split-debug-info=build/symbols`;
-- guardar los archivos de símbolos para desofuscar stack traces reales en Sentry o Crashlytics;
+Al terminar este tema sabrás:
+- capturar errores síncronos de Flutter (`FlutterError.onError`) y asíncronos de la plataforma (`PlatformDispatcher.instance.onError`)
+- ofuscar el código Dart en release con `--obfuscate --split-debug-info=build/symbols`
+- guardar los archivos de símbolos para desofuscar stack traces reales en Sentry o Crashlytics
 
-> **Antes de seguir:** En producción no tienes consola conectada al teléfono del cliente. Si un modelo concreto de Android falla al abrir el carrito, necesitas enterarte en segundos con el stack trace legible.
+> **Antes de empezar:** En producción no tienes consola conectada al teléfono del cliente. Si un modelo concreto de Android falla al abrir el carrito, necesitas enterarte en segundos con el stack trace legible.
 
 > **Problema real:** Un equipo activa `--obfuscate` pero borra la carpeta de símbolos tras publicar: cuando llegan reportes de crashes, el stack trace muestra solo direcciones hexadecimales imposibles de leer.
 
@@ -141,9 +147,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m18` · Archivo `lib/core/observabilidad_errores.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m18` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/core/observabilidad_errores.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/core/observabilidad_errores.dart` centralizando la captura global de fallos antes de `runApp`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/core
+```
+
+**Paso 2 — Escribe `lib/core/observabilidad_errores.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'dart:ui';
@@ -167,7 +179,7 @@ void configurarCapturaGlobalDeErrores(ReportadorError reportar) {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m18`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -201,12 +213,12 @@ Al inyectar `ReportadorError`, en desarrollo imprimes en consola/DevTools y en p
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- generar un Android App Bundle (`.aab`) firmado con keystore fuera del repositorio;
-- entender el versionado `version: 1.2.0+14` (nombre visible + código entero creciente);
-- validar tamaño del binario con `--analyze-size` y preparar los requisitos de Google Play y App Store;
+Al terminar este tema sabrás:
+- generar un Android App Bundle (`.aab`) firmado con keystore fuera del repositorio
+- entender el versionado `version: 1.2.0+14` (nombre visible + código entero creciente)
+- validar tamaño del binario con `--analyze-size` y preparar los requisitos de Google Play y App Store
 
-> **Antes de seguir:** Google Play ya no acepta `.apk` para apps nuevas: exige `.aab` (Android App Bundle) firmado, y Apple exige un archivo `.ipa` firmado con certificados y perfiles de aprovisionamiento válidos.
+> **Antes de empezar:** Google Play ya no acepta `.apk` para apps nuevas: exige `.aab` (Android App Bundle) firmado, y Apple exige un archivo `.ipa` firmado con certificados y perfiles de aprovisionamiento válidos.
 
 > **Problema real:** Un equipo sube el archivo `upload-keystore.jks` y `key.properties` a un repositorio Git, exponiendo la llave de firma de su app.
 
@@ -237,9 +249,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m18` · Archivo `scripts/release_android.sh` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m18` · Ejecución: `bash -n scripts/release_android.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `scripts/release_android.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `bash -n scripts/release_android.sh`.
 
-Guarda el comando estándar de build release en `scripts/release_android.sh` (verificando análisis y pruebas antes de compilar):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p scripts
+```
+
+**Paso 2 — Escribe `scripts/release_android.sh`** dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 #!/usr/bin/env bash
@@ -254,7 +272,7 @@ flutter build appbundle \
   --dart-define-from-file=env/prod.json
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m18`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 bash -n scripts/release_android.sh
@@ -282,4 +300,4 @@ En `version: 1.4.2+18` dentro de `pubspec.yaml`, ¿qué significa el número `18
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Configuración de entornos JSON, reporte global de errores y comando de build release ofuscado listo para tiendas* en `~/labs/flutter/aurora-app/m18`. En el [Módulo 19: Proyecto final](/curso/flutter/19) reutilizarás exactamente estos conceptos para construir **Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release**.
+> **Hacia dónde vamos:** Ya tienes listo *Configuración de entornos JSON, reporte global de errores y comando de build release ofuscado listo para tiendas* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 19: Proyecto final](/curso/flutter/19) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release**.

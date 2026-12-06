@@ -1,6 +1,6 @@
 # Módulo 16: Cliente HTTP moderno (HttpClient) y criptografía con JCA
 
-> **De dónde venimos:** En el [Módulo 15: Patrones de diseño](/curso/java/15) dejaste funcionando *Constructor fluido de cotizaciones (Builder), estrategias funcionales (Strategy) y decoradores de auditoría (Decorator)*. Ahora abres `~/labs/java/aurora-java/m16` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Cliente HTTP moderno (HttpClient) y criptografía con JCA**.
+> **De dónde venimos:** En el [Módulo 15: Patrones de diseño](/curso/java/15) dejaste listo en `~/labs/java/tienda-aurora`: *Constructor fluido de cotizaciones (Builder), estrategias funcionales (Strategy) y decoradores de auditoría (Decorator)*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Cliente HTTP moderno (HttpClient) y criptografía con JCA**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- construir un `HttpClient` reutilizable con `connectTimeout` explícito;
-- configurar `timeout` por petición en `HttpRequest` y comprobar el código HTTP antes de parsear;
-- evitar crear un `HttpClient` nuevo por cada llamada (desperdicio de conexiones y sockets);
+Al terminar este tema sabrás:
+- construir un `HttpClient` reutilizable con `connectTimeout` explícito
+- configurar `timeout` por petición en `HttpRequest` y comprobar el código HTTP antes de parsear
+- evitar crear un `HttpClient` nuevo por cada llamada (desperdicio de conexiones y sockets)
 
-> **Antes de seguir:** Desde Java 11, el JDK trae `java.net.http.HttpClient` con soporte nativo para HTTP/2, TLS moderno y llamadas síncronas o asíncronas (`sendAsync`).
+> **Antes de empezar:** Desde Java 11, el JDK trae `java.net.http.HttpClient` con soporte nativo para HTTP/2, TLS moderno y llamadas síncronas o asíncronas (`sendAsync`).
 
 > **Problema real:** Un cliente HTTP sin `connectTimeout` ni `timeout` de lectura llama a un proveedor caído y bloquea todos los hilos del servidor durante minutos.
 
@@ -45,9 +45,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m16` · Archivo `ClienteHttpSeguro.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m16` con tu entorno verificado · Ejecución: `javac ClienteHttpSeguro.java && java ClienteHttpSeguro`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ClienteHttpSeguro.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac ClienteHttpSeguro.java && java ClienteHttpSeguro`.
 
-Crea `ClienteHttpSeguro.java` en `~/labs/java/aurora-java/m16` levantando un micro-servidor local `HttpServer` del propio JDK para probar `HttpClient` sin depender de internet:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ClienteHttpSeguro.java` en `~/labs/java/tienda-aurora` levantando un micro-servidor local `HttpServer` del propio JDK para probar `HttpClient` sin depender de internet:
 
 ```java
 import com.sun.net.httpserver.HttpServer;
@@ -79,7 +79,7 @@ public class ClienteHttpSeguro {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m16`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ClienteHttpSeguro.java && java ClienteHttpSeguro
@@ -113,12 +113,12 @@ Usar puerto `0` hace que el SO elija un puerto libre en `127.0.0.1`, así el eje
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diferenciar un hash (`SHA-256`) de un código autenticado con clave (`HmacSHA256`);
-- firmar y verificar payloads de webhooks con `javax.crypto.Mac`;
-- comparar firmas siempre en tiempo constante con `MessageDigest.isEqual` para evitar ataques de temporización;
+Al terminar este tema sabrás:
+- diferenciar un hash (`SHA-256`) de un código autenticado con clave (`HmacSHA256`)
+- firmar y verificar payloads de webhooks con `javax.crypto.Mac`
+- comparar firmas siempre en tiempo constante con `MessageDigest.isEqual` para evitar ataques de temporización
 
-> **Antes de seguir:** Un hash `SHA-256` detecta corrupción accidental, pero cualquiera puede recalcularlo si modifica el mensaje. Un **HMAC** mezcla el mensaje con una clave secreta compartida.
+> **Antes de empezar:** Un hash `SHA-256` detecta corrupción accidental, pero cualquiera puede recalcularlo si modifica el mensaje. Un **HMAC** mezcla el mensaje con una clave secreta compartida.
 
 > **Problema real:** Un webhook de pagos valida la firma usando `firmaRecibida.equals(firmaEsperada)`: un atacante puede medir microsegundos de diferencia para inferir bytes válidos (*timing attack*).
 
@@ -148,9 +148,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m16` · Archivo `FirmaHmac.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m16` · Ejecución: `javac FirmaHmac.java && java FirmaHmac`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `FirmaHmac.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac FirmaHmac.java && java FirmaHmac`.
 
-Crea `FirmaHmac.java` para firmar un webhook de pago y verificarlo en tiempo constante:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `FirmaHmac.java` para firmar un webhook de pago y verificarlo en tiempo constante:
 
 ```java
 import java.nio.charset.StandardCharsets;
@@ -178,7 +178,7 @@ public class FirmaHmac {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m16`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac FirmaHmac.java && java FirmaHmac
@@ -213,12 +213,12 @@ javac FirmaHmac.java && java FirmaHmac
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- cifrar y descifrar datos sensibles con `AES/GCM/NoPadding` (confidencialidad + integridad);
-- generar un IV/nonce único de 12 bytes por cada cifrado usando `SecureRandom`;
-- entender por qué `AES/ECB` o reutilizar el mismo IV en GCM destruye la seguridad;
+Al terminar este tema sabrás:
+- cifrar y descifrar datos sensibles con `AES/GCM/NoPadding` (confidencialidad + integridad)
+- generar un IV/nonce único de 12 bytes por cada cifrado usando `SecureRandom`
+- entender por qué `AES/ECB` o reutilizar el mismo IV en GCM destruye la seguridad
 
-> **Antes de seguir:** Cifrar sin autenticación (como AES-ECB o CBC sin MAC) permite que un atacante manipule bits sin que tu app se entere. **AES-GCM** cifra y añade una etiqueta de autenticación de 128 bits al mismo tiempo.
+> **Antes de empezar:** Cifrar sin autenticación (como AES-ECB o CBC sin MAC) permite que un atacante manipule bits sin que tu app se entere. **AES-GCM** cifra y añade una etiqueta de autenticación de 128 bits al mismo tiempo.
 
 > **Problema real:** Un equipo cifra tokens con un IV fijo `"123456789012"` compartido para todos los registros; reutilizar clave + IV en GCM permite recuperar el flujo cifrado y falsificar mensajes.
 
@@ -248,9 +248,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m16` · Archivo `CifradoAesGcm.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m16` · Ejecución: `javac CifradoAesGcm.java && java CifradoAesGcm`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CifradoAesGcm.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac CifradoAesGcm.java && java CifradoAesGcm`.
 
-Crea `CifradoAesGcm.java` cifrando y descifrando un dato sensible con AES-256-GCM:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `CifradoAesGcm.java` cifrando y descifrando un dato sensible con AES-256-GCM:
 
 ```java
 import java.nio.charset.StandardCharsets;
@@ -281,7 +281,7 @@ public class CifradoAesGcm {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m16`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac CifradoAesGcm.java && java CifradoAesGcm
@@ -310,4 +310,4 @@ Si alteras cualquier byte de `cifrado` antes de `dec.doFinal(cifrado)`, la JVM l
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Cliente HTTP con timeouts explícitos y utilidad criptográfica HMAC-SHA256 + AES-256-GCM verificada* en `~/labs/java/aurora-java/m16`. En el [Módulo 17: APIs y compatibilidad](/curso/java/17) reutilizarás exactamente estos conceptos para construir **Diseño de APIs públicas, compatibilidad binaria y evolución**.
+> **Hacia dónde vamos:** Ya tienes listo *Cliente HTTP con timeouts explícitos y utilidad criptográfica HMAC-SHA256 + AES-256-GCM verificada* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 17: APIs y compatibilidad](/curso/java/17) continuaremos sobre estos mismos archivos para avanzar a **Diseño de APIs públicas, compatibilidad binaria y evolución**.

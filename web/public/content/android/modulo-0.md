@@ -1,13 +1,16 @@
 # Módulo 0: Ciclo de vida: Activities y ViewModel
 
-> **Antes de seguir — Prepara tu primer proyecto Android desde cero:** Abre **Android Studio**, elige **File → New → New Project → Empty Activity** (Jetpack Compose + Kotlin) con nombre `academia-android` y paquete `com.academia.android`. Si ya lo creaste, verifica que sincroniza limpio antes de avanzar.
+> **En palabras sencillas (desde cero absoluto):** En Android, cada pantalla que ves en el teléfono vive dentro de una **Activity**, que funciona como la **hoja visible de un cuaderno**: si giras el teléfono, Android cambia la hoja por una nueva adaptada a la nueva forma. Por eso guardamos los datos importantes en un **ViewModel** (una caja segura fuera de la hoja) para que nada se pierda al rotar.
 
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Aplicación del repartidor Android**. Crea tu espacio de trabajo con `mkdir -p ~/labs/android/m0 && cd ~/labs/android/m0` (herramientas base: Android Architecture Components); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+## Antes de comenzar (sin requisitos ocultos)
+
+- Instala **Android Studio** (incluye JDK y Android SDK) y crea un emulador o conecta un teléfono Android.
+- Abre **Android Studio → File → New → New Project → Empty Activity** (Jetpack Compose + Kotlin), nómbralo **`aurora-android`**, paquete `com.academia.android`, y guárdalo en `~/labs/android/aurora-android`.
+- En `app/build.gradle.kts`, dentro de `dependencies { }`, agrega `implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")` y pulsa **Sync Now** antes de compilar en la Capa 2 del Tema 1.
+
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Aplicación del repartidor Android (aurora-android)** dentro de una única carpeta viva: `~/labs/android/aurora-android`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
-
-> **Dependencia ViewModel:** En `app/build.gradle.kts`, dentro de `dependencies { }`, añade `implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")` (o tu catálogo `libs.androidx.lifecycle.viewmodel.compose`) y pulsa **Sync Now** para disponer de `ViewModel`, `viewModelScope` y `SavedStateHandle`.
-
 
 ### Tema 1: Ciclo de vida de una Activity · Básico · 45 min
 
@@ -62,12 +65,20 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m0` · Archivo/entorno `AndroidManifest.xml` · Estado previo: arrancas limpio en `~/labs/android/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
+#### Paso 0 — Sitúate en tu proyecto Android vivo (creado en Android Studio)
+
+```bash
+cd ~/labs/android/aurora-android
+test -f settings.gradle.kts && echo "Proyecto Android listo en $(pwd)"
+```
+
+> **Nota importante:** Si todavía no creaste `aurora-android`, hazlo ahora en Android Studio (**New Project → Empty Activity**, Compose + Kotlin, paquete `com.academia.android`, ruta `~/labs/android/aurora-android`) y añade `implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")` en `app/build.gradle.kts`.
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 # la plantilla del Módulo 0 ya creó MainActivity en java/; la reemplazas en el mismo archivo
 # (si la crearas también en kotlin/, habría dos clases MainActivity y no compilaría)
@@ -167,7 +178,7 @@ Cuando ocurre una rotación, Android conserva el `ViewModelStore` asociado a la 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m0` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareasViewModel.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m0` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Rotación ────────────────────────────────────────────┐
@@ -181,7 +192,7 @@ Cuando ocurre una rotación, Android conserva el `ViewModelStore` asociado a la 
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -269,7 +280,7 @@ Cada escritura en `savedStateHandle["filtro"] = value` registra el valor en un m
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m0` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareasConFiltroViewModel.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m0` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── ViewModel normal ───────────────────────────────┐
@@ -283,7 +294,7 @@ Cada escritura en `savedStateHandle["filtro"] = value` registra el valor en un m
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -330,4 +341,4 @@ Una propiedad normal en el `ViewModel` solo vive en memoria dentro del `ViewMode
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla que sobrevive a rotación de pantalla sin perder estado, usando ViewModel* en `~/labs/android/m0`. En el [Módulo 1: Jetpack Compose](/curso/android/1) tomarás exactamente esta base para construir **Jetpack Compose: UI declarativa**.
+> **Hacia dónde vamos:** En el [Módulo 1: Jetpack Compose](/curso/android/1) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Jetpack Compose: UI declarativa**.

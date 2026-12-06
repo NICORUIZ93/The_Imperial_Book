@@ -1,43 +1,41 @@
-# Módulo 4: Bash scripting robusto y automatización diaria
+# Módulo 4: Procesos, señales, memoria y monitoreo en tiempo real
 
-> **Tu punto de partida real:** Ya ejecutas pipelines y manejas servicios. Ahora escribes scripts Bash listos para producción que no siguen corriendo a ciegas cuando falla un paso intermedio, manejan espacios en nombres de archivo sin romperse, limpian archivos temporales pase lo que pase y evitan ejecuciones simultáneas duplicadas.
-
-> **De dónde venimos:** En el [Módulo 3: Procesos y systemd](/curso/linux/3) cerraste *Unidad systemd configurada con reinicio automático y dominio del ciclo de procesos y señales*. Ahora abres `~/labs/linux/m4` dentro del proyecto **Servidor propio endurecido** para dar el siguiente paso lógico: **Bash scripting robusto y automatización diaria**.
+> **De dónde venimos:** En el [Módulo 3: Usuarios y permisos](/curso/linux/3) dejaste listo en `~/labs/linux/aurora-sys`: *Permisos seguros 600/750 verificados sobre secretos y scripts en aurora-sys*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Procesos, señales, memoria y monitoreo en tiempo real**.
 
 ## Aprende construyendo
 
-### Tema 1: Variables, expansión segura con comillas y códigos de salida · Intermedio · 35 min
+### Tema 1: Procesos, PID, PPID y señales (SIGTERM vs SIGKILL) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- declarar y expandir variables en Bash evitando el clásico error de espacios alrededor del `=`;
-- proteger todas tus expansiones de rutas y argumentos usando comillas dobles (`"$VAR"`);
-- verificar e interpretar códigos de salida (`$?`) y condicionales modernos `[[ ... ]]`.
+Al terminar este tema sabrás:
+- ver tus procesos con `ps -ef` o `ps aux`: Muestra usuario, PID, %CPU, %MEM y comando
+- buscar pids por nombre con `pgrep -fl`: Más limpio que `ps aux | grep`
+- lanzar un proceso breve en segundo plano (`sleep 5 &`), ver su pid `$!` y enviarlo a cierre limpio: Práctica segura y verificable
 
-> **Antes de seguir:** En Bash, el espacio en blanco separa argumentos. Un espacio accidental al asignar `nombre = "ana"` o olvidar comillas en `rm $ARCHIVO` cuando `ARCHIVO="mi foto.txt"` rompe silenciosamente tus scripts.
+> **Antes de empezar:** Cada programa en ejecución es un proceso con un número único (**PID**) y un padre (**PPID**). Cuando algo se traba, debes saber detenerlo con educación antes de usar fuerza bruta.
 
-> **Problema real:** Tu script de respaldo funciona perfecto en pruebas con `archivo1.txt`, pero el lunes falla con un archivo llamado `Reporte Final.pdf`: `cp $SRC /backups/` interpreta dos archivos inexistentes (`Reporte` y `Final.pdf`), o peor aún, `rm $RUTA` con una variable vacía falla silenciosamente o borra lo equivocado.
+> **Problema real:** Un operador siempre usa `kill -9` (`SIGKILL`) por costumbre, corrompiendo archivos abiertos y cortando transacciones.
 
-> **Modelo mental:** Las comillas simples **`'...'`** congelan todo literalmente (no expanden variables ni `$HOME`); las comillas dobles **`"..."`** permiten expandir variables (`"$RUTA"`) manteniendo todo su contenido protegido como **un único argumento indivisible**. Y después de cada comando, el kernel devuelve un entero de **`0` a `255`** guardado en **`$?`**: **`0` significa éxito** y cualquier valor distinto de cero indica error.
+> **Modelo mental:** `kill <PID>` envía **`SIGTERM` (15)** («por favor guarda tus cosas y cierra limpio»); `kill -9 <PID>` envía **`SIGKILL` (9)** (desenchufar el cable de la pared, solo último recurso si el proceso está congelado).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Var["RUTA='mi informe.txt'"] -->|"Sin comillas: cp $RUTA"| Split["Shell parte en 2 args: 'mi' y 'informe.txt' (Falla)"]
-  Var -->|"Con comillas: cp \"$RUTA\""| Safe["Shell entrega 1 arg intacto: 'mi informe.txt' (OK)"]
+  Soft["kill PID (SIGTERM 15)"] -->|"Cierra limpio"| End["Salida ordenada"]
+  Hard["kill -9 PID (SIGKILL 9)"] -->|"Último recurso"| Crash["Muerte inmediata"]
 ```
 
-1. **Asignación sin espacios:** Siempre `VARIABLE="valor"` pegado al signo igual `=`. Si dejas espacio (`VAR = 1`), Bash intenta ejecutar un programa llamado `VAR`.
-2. **Exit codes (`$?`):** Todo comando devuelve `0` si tuvo éxito o `1..255` si falló; `cmd1 && cmd2` solo ejecuta `cmd2` si `cmd1` devolvió `0`.
-3. **Condicional `[[ ... ]]`:** En Bash moderno prefiere `[[ -f "$ruta" ]]` sobre `[ -f $ruta ]`: no sufre separación de palabras ni errores por variables vacías.
+1. **Ver tus procesos con `ps -ef` o `ps aux`:** Muestra usuario, PID, %CPU, %MEM y comando.
+2. **Buscar PIDs por nombre con `pgrep -fl`:** Más limpio que `ps aux | grep`.
+3. **Lanzar un proceso breve en segundo plano (`sleep 5 &`), ver su PID `$!` y enviarlo a cierre limpio:** Práctica segura y verificable.
 
 #### Glosario del tema
-- **Word splitting (separación por palabras):** Comportamiento por defecto de POSIX shell donde el resultado de una variable sin comillas se trocea en múltiples argumentos por cada espacio o salto de línea.
-- **Código de salida (`exit code`):** Entero entre `0` y `255` que todo proceso devuelve al padre al terminar (`0` = éxito; distinto de `0` = error).
+- **`SIGTERM` (15) vs `SIGKILL` (9):** `SIGTERM` puede ser capturada por el programa para cerrar limpio; `SIGKILL` termina el proceso desde el kernel inmediatamente.
+- **`$!`:** Variable especial de Bash que guarda el PID del último proceso lanzado en segundo plano.
 
 </details>
 
@@ -46,77 +44,84 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m4` · Archivo/entorno terminal en `~/labs/linux/m4` · Estado previo: arrancas limpio en `~/labs/linux/m4` tras completar la preparación inicial del capítulo · Ejecución: `ARCHIVO="/tmp/mi reporte final.txt"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/11_proceso_senal.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `bash scripts/11_proceso_senal.sh`.
 
-Escribe y ejecuta un script en `/tmp` que demuestre asignación correcta, manejo de nombres con espacios usando `"$VAR"`, condicional `[[ ... ]]` y captura limpia de código de salida:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/11_proceso_senal.sh`:
 
 ```bash
-cat << 'EOF' > /tmp/safe_vars.sh
 #!/usr/bin/env bash
-ARCHIVO="/tmp/mi reporte final.txt"
-printf "contenido ok\n" > "$ARCHIVO"
-
-if [[ -f "$ARCHIVO" ]]; then
-  echo "Encontrado de forma segura: $ARCHIVO"
-fi
-
-ls /tmp/no_existe_demo 2>/dev/null || echo "Fallo controlado con código: $?"
-rm -f "$ARCHIVO"
-EOF
-chmod +x /tmp/safe_vars.sh && /tmp/safe_vars.sh
-rm -f /tmp/safe_vars.sh
+set -euo pipefail
+sleep 30 &
+PID=$!
+ps -p "$PID" -o pid,comm
+kill -TERM "$PID"
+wait "$PID" 2>/dev/null || true
+echo "Proceso $PID detenido limpiamente con SIGTERM"
 ```
 
-> **Salida esperada:** Imprime `Encontrado de forma segura: /tmp/mi reporte final.txt` y luego `Fallo controlado con código: ...` (distinto de `0`), borrando el archivo con espacios sin dividirlo.
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** Guardar una lista de archivos en un string separado por espacios (`FILES="a.txt b.txt"`) e iterar con `for f in $FILES`: se rompe si cualquier nombre tiene espacios. Usa siempre **arrays reales de Bash** (`FILES=("a.txt" "mi b.txt")`) e itera con `for f in "${FILES[@]}"`.
+```bash
+bash scripts/11_proceso_senal.sh
+```
+
+Creaste un proceso real, leíste su PID exacto, lo detuviste con `SIGTERM` y esperaste su cierre.
+
+> **Salida esperada:**
+> ```text
+> PID  COMM
+> ...  sleep
+> Proceso ... detenido limpiamente con SIGTERM
+> ```
+
+> **Trampa común:** Usar `kill -9` sobre una base de datos como PostgreSQL: obliga a recuperación de crash al reiniciar.
 
 > **Si algo falla:**
-> - **`ARCHIVO: command not found`:** Pusiste un espacio antes o después del `=` al declarar `ARCHIVO = "valor"`.
-> - **Tu script comienza con `#!/bin/sh` pero usaste `[[ ... ]]` o arrays:** En Debian/Ubuntu `/bin/sh` es `dash` (más estricto y sin `[[`). Usa explícitamente `#!/usr/bin/env bash` si utilizas características de Bash.
+> - **¿Qué es `SIGHUP` (1)?** Muchos servicios (como Nginx) recargan su configuración sin caerse al recibir `kill -HUP <PID>`.
 
 > **Dudas frecuentes:**
-> - *¿Qué herramienta revisa automáticamente mis scripts Bash para cazar comillas faltantes y bugs clásicos?* **`shellcheck`**: pásalo siempre sobre cada script (`shellcheck mi_script.sh`) antes de darlo por terminado.
+> - *¿Cómo mantengo corriendo un comando aunque cierre mi sesión SSH?* Con `tmux` o gestionándolo como servicio `systemd`.
 
 #### Ejercicio verificable 1
-En Bash, ¿qué código de salida numérico indica que un comando finalizó con éxito?
+¿Por qué debes intentar `kill -TERM <PID>` antes de recurrir a `kill -9 <PID>`?
 
-**Respuesta esperada:** 0
+**Respuesta esperada:** Porque SIGTERM permite que la aplicación cierre conexiones y guarde estado limpiamente, mientras SIGKILL la mata al instante
+
 </details>
 
-### Tema 2: Modo estricto (`set -euo pipefail`), funciones y argumentos `getopts` · Intermedio · 40 min
+### Tema 2: Diagnóstico rápido de CPU, memoria RAM y espacio en disco (df, du, uptime) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- activar el encabezado estricto **`set -euo pipefail`** explicando qué protege cada una de sus tres banderas;
-- encapsular lógica reutilizable en funciones limpias usando variables `local`;
-- analizar flags cortos de línea de comandos (`-f`, `-v`, `-h`) de forma estándar con `getopts`.
+Al terminar este tema sabrás:
+- revisar carga del sistema con `uptime`: Si load average > número de núcleos sostenidamente, hay cola de CPU o I/O
+- medir uso de disco legible (`df -h .`) y tamaño de tus carpetas (`du -sh *`): Diagnóstico instantáneo
+- recordar revisar inodos (`df -i`) ante errores misteriosos de «sin espacio»: Conocimiento clásico de sysadmin senior
 
-> **Antes de seguir:** Por defecto Bash es demasiado permisivo: si un comando falla a mitad del script o usas una variable no definida (`$DEST_DIR` mal escrito), Bash **ignora el error y sigue ejecutando las líneas siguientes**, provocando desastres en cascada.
+> **Antes de empezar:** Cuando un servidor va lento, en 15 segundos puedes responder las 4 preguntas vitales: ¿falta CPU?, ¿falta RAM?, ¿se llenó el disco? o ¿se acabaron los inodos?
 
-> **Problema real:** Un script de despliegue ejecuta `cd "$BUILD_DIR"` (que no existe por un typo), falla ese `cd`, pero el script sigue corriendo en `/` o en `$HOME` ejecutando `rm -rf ./*` o subiendo archivos equivocados a producción.
+> **Problema real:** Un servidor falla con `No space left on device` pero `df -h` muestra 40 % libre: se agotaron los **inodos** (`df -i`) por millones de archivos diminutos.
 
-> **Modelo mental:** **`set -euo pipefail`** instala tres fusibles automáticos en tu script. **`-e` (`errexit`)** detiene el script de golpe apenas falle un comando; **`-u` (`nounset`)** aborta si intentas leer una variable no declarada o mal escrita; y **`-o pipefail`** evita que un error oculto al principio de una tubería (`dump_db | gzip`) quede maquillado por el `0` del último comando (`gzip`).
+> **Modelo mental:** `uptime` muestra la carga media (*load average*), `df -h` el espacio libre por disco, `df -i` los inodos y `du -sh *` qué carpeta exacta está comiéndose el espacio.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Strict["set -euo pipefail"] --> E["-e: aborta si comando != 0"]
-  Strict --> U["-u: aborta si variable no definida"]
-  Strict --> P["-o pipefail: falla si falla cualquier tramo del pipe"]
+  Slow["Servidor lento"] --> C["uptime / top (CPU y carga)"]
+  Slow --> D["df -h + df -i (disco e inodos)"]
+  Slow --> S["du -sh * (carpeta culpable)"]
 ```
 
-1. **Encabezado obligatorio:** Coloca `set -euo pipefail` justo debajo del shebang `#!/usr/bin/env bash` en todo script de automatización o CI.
-2. **Excepciones controladas con `-e`:** Si un comando puede fallar legítimamente (como `grep` sin coincidencias), manéjalo explícitamente con `if grep ...; then` o `comando || true`.
-3. **Funciones con `local` y `getopts`:** Declara variables internas de función con `local nombre="$1"` para no pisar variables globales, y usa `while getopts "d:vh" opt; do` para aceptar banderas limpias.
+1. **Revisar carga del sistema con `uptime`:** Si load average > número de núcleos sostenidamente, hay cola de CPU o I/O.
+2. **Medir uso de disco legible (`df -h .`) y tamaño de tus carpetas (`du -sh *`):** Diagnóstico instantáneo.
+3. **Recordar revisar inodos (`df -i`) ante errores misteriosos de «sin espacio»:** Conocimiento clásico de sysadmin senior.
 
 #### Glosario del tema
-- **`set -euo pipefail`:** Combinación de opciones de Bash que activa salida inmediata ante fallos (`-e`), error en variables no definidas (`-u`) y propagación de fallos dentro de pipelines (`-o pipefail`).
-- **`getopts`:** Utilidad nativa de Bash/POSIX para parsear opciones cortas (`-v`, `-f archivo`) en scripts de terminal de forma ordenada.
+- **Load Average:** Promedio de procesos ejecutándose o esperando CPU/I/O en los últimos 1, 5 y 15 minutos.
+- **Inodo:** Estructura que almacena los metadatos de cada archivo; si un disco llega al 100 % de inodos no puede crear más archivos aunque sobren GB.
 
 </details>
 
@@ -125,101 +130,77 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m4` · Archivo/entorno terminal en `~/labs/linux/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/linux/m4` · Ejecución: `set -euo pipefail`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/12_diagnostico_recursos.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/`, `logs/`, `scripts/` · Comando para probarlo: `bash scripts/12_diagnostico_recursos.sh`.
 
-Crea un script con modo estricto, función con `local` y soporte de flags mediante `getopts`, y comprueba cómo falla limpio ante un error dentro de un pipe:
+Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/12_diagnostico_recursos.sh`:
 
 ```bash
-cat << 'EOF' > /tmp/deploy_sim.sh
 #!/usr/bin/env bash
 set -euo pipefail
-
-uso() {
-  echo "Uso: $0 -e <entorno> [-v]"
-}
-
-ENTORNO=""
-VERBOSE=0
-
-while getopts "e:vh" opt; do
-  case "$opt" in
-    e) ENTORNO="$OPTARG" ;;
-    v) VERBOSE=1 ;;
-    h) uso; exit 0 ;;
-    *) uso; exit 1 ;;
-  esac
-done
-
-if [[ -z "$ENTORNO" ]]; then
-  uso >&2
-  exit 1
-fi
-
-log() {
-  local msg="$1"
-  [[ "$VERBOSE" -eq 1 ]] && echo "[DEBUG] $msg" || true
-}
-
-log "Validando entorno $ENTORNO"
-echo "Despliegue preparado para: $ENTORNO"
-EOF
-chmod +x /tmp/deploy_sim.sh
-/tmp/deploy_sim.sh -e staging -v
-bash -c 'set -euo pipefail; false | cat' || echo "Pipefail detectó fallo de false en el pipe"
-rm -f /tmp/deploy_sim.sh
+uptime
+df -h . | tail -n 1
+du -sh datos logs scripts
 ```
 
-> **Salida esperada:** `/tmp/deploy_sim.sh -e staging -v` imprime `[DEBUG] Validando entorno staging` y `Despliegue preparado para: staging`. La prueba de `false | cat` falla inmediatamente gracias a `pipefail` imprimiendo el mensaje de confirmación.
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** Usar `[[ "$VERBOSE" -eq 1 ]] && echo "..."` como última instrucción cuando `VERBOSE=0` bajo `set -e`: si la condición izquierda es falsa y no hay `|| true` o un `if`, esa expresión devuelve `1` y puede abortar un bloque o función bajo `set -e`! Prefiere `if [[ ... ]]; then ... fi`.
+```bash
+bash scripts/12_diagnostico_recursos.sh
+```
+
+Tienes un mini panel de diagnóstico de servidor portable entre Linux y macOS.
+
+> **Salida esperada:**
+> ```text
+> load averages + línea de disco libre + tamaño de datos, logs y scripts
+> ```
+
+> **Trampa común:** Asustarte al ver poca memoria «free» en Linux: Linux usa RAM libre como **caché de disco** (*buff/cache*) y la libera al instante; mira siempre la columna **`available`** en `free -h`.
 
 > **Si algo falla:**
-> - **Necesitas pasar un valor por defecto cuando una variable de entorno es opcional bajo `set -u`:** Usa expansión segura `${MI_VAR:-valor_por_defecto}` para que no aborte por variable no definida.
-> - **Una función devuelve error esperado y quieres capturarlo:** Ejecuta `if ! mi_funcion; then ... fi`.
+> - **Encontrar las 10 carpetas más pesadas:** `du -xh --max-depth=1 /var | sort -hr | head -n 10`.
 
 > **Dudas frecuentes:**
-> - *¿Por qué `grep -q` dentro de un pipe con `pipefail` a veces da fallo `141` (`SIGPIPE`)?* Si `head -n 1` cierra la lectura pronto mientras `cat archivo_grande | head -n 1` sigue escribiendo, el escritor recibe `SIGPIPE` (`141`) y `pipefail` lo detecta; evita `cat` innecesario y pasa el archivo directo cuando puedas.
+> - *¿Qué herramienta interactiva moderna supera a `top`?* `htop` o `btop`.
 
 #### Ejercicio verificable 2
-¿Qué opción específica dentro de `set -euo pipefail` garantiza que una tubería como `cmd_roto | cat` devuelva error en lugar de `0` si falla `cmd_roto`?
+En el comando `free -h` de Linux, ¿qué columna indica realmente cuánta RAM está disponible para nuevas aplicaciones sin hacer swap?
 
-**Respuesta esperada:** pipefail|-o pipefail
+**Respuesta esperada:** available (ya que la memoria en buff/cache es recuperable al instante por el kernel)
+
 </details>
 
-### Tema 3: Scripts idempotentes con `trap EXIT`, `mktemp` y bloqueos `flock` · Intermedio · 45 min
+### Tema 3: Sesiones persistentes con tmux y lectura de /proc · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- crear archivos y carpetas temporales sin colisiones ni riesgos de seguridad usando `mktemp`;
-- garantizar que la limpieza temporal se ejecute **siempre** (éxito, error o `Ctrl+C`) mediante `trap ... EXIT`;
-- evitar ejecuciones concurrentes destructivas de tareas cron/scripts usando bloqueos con `flock`.
+Al terminar este tema sabrás:
+- conocer los 4 atajos esenciales de `tmux`: `tmux new -s ops`, `Ctrl+b d` (desconectar sin cerrar), `tmux ls`, `tmux attach -t ops`
+- conocer el sistema de archivos virtual `/proc` en linux: `/proc/cpuinfo`, `/proc/meminfo` y `/proc/<PID>/fd` exponen el estado vivo del kernel
+- documentar la chuleta operativa en `docs/chuleta-procesos.md`: Referencia rápida para emergencias
 
-> **Antes de seguir:** Usar nombres fijos como `/tmp/mi_temp.txt` es inseguro y provoca choques cuando dos ejecuciones corren a la vez. `mktemp` + `trap EXIT` es el patrón profesional estándar.
+> **Antes de empezar:** Si pierdes tu conexión Wi-Fi mientras corres una migración por SSH, tu terminal se cierra y mata el comando. `tmux` mantiene tus terminales vivas dentro del servidor.
 
-> **Problema real:** Programas un script de backup cada 5 minutos; un día el backup tarda 7 minutos porque crecieron los datos, arranca una segunda copia encima de la primera, corrompen el archivo destino compartiendo `/tmp/backup.tmp` y al fallar dejan cientos de megabytes temporales huérfanos llenando `/tmp`.
+> **Problema real:** Una migración de 20 minutos se corta al minuto 18 porque se desconectó el Wi-Fi del portátil.
 
-> **Modelo mental:** **`mktemp -d`** crea una habitación temporal con llave y nombre aleatorio único solo para esta ejecución. **`trap cleanup EXIT`** instala un resorte en la puerta: no importa si el script sale feliz por la puerta delantera (`exit 0`), tropieza por un fallo (`set -e`) o alguien pulsa `Ctrl+C`, al salir siempre se dispara `cleanup` y borra la habitación temporal. Por su parte, **`flock -n`** cuelga un letrero de *"Ocupado"* sobre un descriptor de archivo administrado por el kernel: si el proceso muere aunque sea con `SIGKILL`, el kernel libera el candado automáticamente al cerrar el descriptor.
+> **Modelo mental:** `tmux` es una pantalla remota que sigue encendida dentro del servidor aunque apagues tu portátil: te reconectas por SSH, escribes `tmux attach` y sigues exactamente donde estabas.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Lock["flock -n 9 /tmp/job.lock"] -->|"Libre"| Temp["WORK=$(mktemp -d) + trap cleanup EXIT"]
-  Lock -->|"Ya hay instancia corriendo"| Exit["Sale rápido sin corromper datos"]
-  Temp --> Work["Trabajo idempotente"]
-  Work -->|"Éxito o error"| Clean["trap EXIT borra $WORK siempre"]
+  SSH["Tu portátil (se cae Wi-Fi)"] -.->|"tmux attach"| Tmux["Sesión tmux viva en servidor"]
 ```
 
-1. **Limpieza infalible (`trap`):** Declara la función `cleanup` y regístrala justo después de `mktemp -d` con `trap cleanup EXIT`.
-2. **Idempotencia real:** Diseña tus scripts para que ejecutarlos 1 vez o 5 veces seguidas produzca exactamente el mismo estado final sano (`mkdir -p`, `ln -sfn`, verificar antes de añadir líneas duplicadas a un archivo).
-3. **Bloqueo kernel (`flock`):** A diferencia de crear a mano un archivo `.pid` (que queda atascado para siempre si el proceso muere con `SIGKILL`), `flock` bloquea un *file descriptor* del kernel que se libera automáticamente al morir el proceso.
+1. **Conocer los 4 atajos esenciales de `tmux`:** `tmux new -s ops`, `Ctrl+b d` (desconectar sin cerrar), `tmux ls`, `tmux attach -t ops`.
+2. **Conocer el sistema de archivos virtual `/proc` en Linux:** `/proc/cpuinfo`, `/proc/meminfo` y `/proc/<PID>/fd` exponen el estado vivo del kernel.
+3. **Documentar la chuleta operativa en `docs/chuleta-procesos.md`:** Referencia rápida para emergencias.
 
 #### Glosario del tema
-- **`trap ... EXIT`:** Mecanismo de Bash que registra un comando o función para ejecutarse automáticamente al finalizar el script por cualquier motivo.
-- **Idempotencia:** Propiedad de una operación o script que puede ejecutarse múltiples veces produciendo siempre el mismo resultado final sin duplicar efectos ni fallar si ya estaba aplicado.
+- **`tmux`:** Multiplexor de terminal que mantiene sesiones persistentes en el servidor y permite paneles divididos.
+- **`/proc`:** Sistema de archivos virtual en RAM donde el kernel de Linux expone información en vivo de procesos y hardware.
 
 </details>
 
@@ -228,69 +209,50 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m4` · Archivo/entorno terminal en `~/labs/linux/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/linux/m4` · Ejecución: `set -euo pipefail`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/chuleta-procesos.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `test -f docs/chuleta-procesos.md && echo "Chuleta de procesos lista"`.
 
-Implementa un script completo con `set -euo pipefail`, `mktemp -d`, `trap cleanup EXIT` y verifica que limpia su carpeta temporal incluso cuando falla a propósito a mitad de ejecución:
-
-```bash
-cat << 'EOF' > /tmp/worker_seguro.sh
-#!/usr/bin/env bash
-set -euo pipefail
-
-WORK_DIR="$(mktemp -d)"
-cleanup() {
-  rm -rf "$WORK_DIR"
-  echo "Limpieza ejecutada sobre $WORK_DIR"
-}
-trap cleanup EXIT
-
-echo "Trabajando en: $WORK_DIR"
-printf "dato temporal\n" > "$WORK_DIR/cache.txt"
-
-if [[ "${1:-}" == "--fallar" ]]; then
-  echo "Simulando fallo intermedio..." >&2
-  false
-fi
-echo "Finalizó sin errores"
-EOF
-chmod +x /tmp/worker_seguro.sh
-/tmp/worker_seguro.sh
-/tmp/worker_seguro.sh --fallar || echo "Confirmado: falló pero limpió igual"
-rm -f /tmp/worker_seguro.sh
-```
-
-Y el patrón estándar en Linux para bloquear ejecuciones concurrentes en cron con `flock`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-# En Linux (util-linux trae flock):
-# exec 9>/var/lock/mi_tarea.lock
-# flock -n 9 || { echo "Ya hay otra instancia corriendo"; exit 0; }
+mkdir -p docs
 ```
 
-> **Salida esperada:** Tanto en la ejecución normal como en `--fallar`, aparece el mensaje `Limpieza ejecutada sobre /tmp/tmp.XXXXXX`, demostrando que `trap cleanup EXIT` corrió incluso tras el fallo provocado por `false`.
+**Paso 2 — Escribe `docs/chuleta-procesos.md`** dentro de `~/labs/linux/aurora-sys`:
 
-> **Trampa común:** Registrar `trap "rm -rf $WORK_DIR" EXIT` con comillas dobles antes de definir o cambiar `$WORK_DIR`, o dejar `$WORK_DIR` sin proteger si puede estar vacía; define siempre `WORK_DIR="$(mktemp -d)"` primero y usa una función `cleanup()` con `[[ -n "${WORK_DIR:-}" ]] && rm -rf "$WORK_DIR"`.
+```markdown
+# Chuleta de Procesos y tmux
+- `tmux new -s migracion` -> crear sesión persistente
+- `Ctrl+b` luego `d` -> desconectar dejando vivo el proceso
+- `tmux attach -t migracion` -> volver a conectarse
+- `lsof -i :8080` o `ss -tulpn` -> ver qué proceso ocupa el puerto 8080
+```
+
+Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
+
+```bash
+test -f docs/chuleta-procesos.md && echo "Chuleta de procesos lista"
+```
+
+Dominar `tmux` y diagnóstico de puertos te salva literalmente en tareas críticas sobre servidores remotos.
+
+> **Salida esperada:**
+> ```text
+> Chuleta de procesos lista
+> ```
+
+> **Trampa común:** Lanzar migraciones largas directamente en una sesión SSH normal sin `tmux` ni `nohup`.
 
 > **Si algo falla:**
-> - **En macOS `flock` no viene preinstalado:** `flock` es nativo de `util-linux` en servidores Linux (Ubuntu/Debian/Alpine). En macOS para pruebas locales puedes instalarlo con `brew install flock` o probarlo dentro de Docker Linux.
-> - **Tu script sobrescribió un `trap` anterior:** En Bash solo hay un manejador activo por señal (`EXIT`); agrupa todas las limpiezas en una única función `cleanup()`.
+> - **Nota:** En Linux moderno usa `ss -tulpn` (sucesor rápido de `netstat`).
 
 > **Dudas frecuentes:**
-> - *¿Qué ocurre si un script muere por `SIGKILL` (`kill -9`) mientras sostenía un bloqueo `flock`?* El kernel cierra inmediatamente todos sus descriptores de archivo abiertos, liberando el bloqueo `flock` al instante sin dejar candados huérfanos.
+> - *¿Cómo cuento cuántos archivos abiertos tiene un proceso?* `ls /proc/<PID>/fd | wc -l` o `lsof -p <PID> | wc -l`.
 
 #### Ejercicio verificable 3
-¿Qué pseudo-señal de `trap` en Bash garantiza que una función de limpieza se ejecute tanto si el script termina con éxito (`exit 0`) como si aborta por un error bajo `set -e`?
+¿Para qué sirve ejecutar una migración larga dentro de una sesión `tmux` cuando te conectas por SSH a un servidor?
 
-**Respuesta esperada:** EXIT
+**Respuesta esperada:** Para que el proceso continúe ejecutándose en el servidor incluso si se corta tu conexión SSH y puedas reconectarte después con tmux attach
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Construye un script Bash de nivel profesional en `/tmp/audit_dir.sh`:
-1. Comienza con `#!/usr/bin/env bash` y `set -euo pipefail`.
-2. Acepta un argumento `-d <directorio>` mediante `getopts` (y valida que exista con `[[ -d "$DIR" ]]`).
-3. Crea un archivo temporal con `mktemp`, registra `trap cleanup EXIT` para borrarlo al terminar y lista los 5 archivos más grandes del directorio objetivo usando comillas seguras en toda variable.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script Bash idempotente tolerante a fallos con limpieza garantizada, argumentos claros y lock anti-solapamiento* en `~/labs/linux/m4`. En el [Módulo 5: Discos y LVM](/curso/linux/5) tomarás exactamente esta base para construir **Discos, sistemas de archivos, inodos y LVM**.
+> **Hacia dónde vamos:** Ya tienes listo *Script de diagnóstico de salud de servidor 11_salud_sistema.sh verificando disco y procesos* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 5: Paquetes y almacenamiento](/curso/linux/5) continuaremos sobre estos mismos archivos para avanzar a **Gestión de paquetes, discos, montaje y archivos comprimidos (tar)**.

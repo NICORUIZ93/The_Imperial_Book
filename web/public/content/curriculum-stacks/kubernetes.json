@@ -9,34 +9,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Plano de control, nodos Worker y bucle de reconciliación",
+     "title": "Qué es Kubernetes explicado simple (el director de orquesta de tus contenedores)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-plano-de-control-nodos-worker-y-bucle-de-reconciliacion"
+      "fragment": "tema-1-que-es-kubernetes-explicado-simple-el-director-de-orquesta-de-tus-contenedores"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu primer clúster local y exploración básica con `kubectl`",
+     "title": "Tu primer Pod: la unidad mínima de ejecución en Kubernetes",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-tu-primer-cluster-local-y-exploracion-basica-con-kubectl"
+      "fragment": "tema-2-tu-primer-pod-la-unidad-minima-de-ejecucion-en-kubernetes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Anatomía de un Pod declarativo en YAML, `logs` y `exec`",
+     "title": "Ciclo de vida de un Pod y diagnóstico con describe y logs",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-anatomia-de-un-pod-declarativo-en-yaml-logs-y-exec"
+      "fragment": "tema-3-ciclo-de-vida-de-un-pod-y-diagnostico-con-describe-y-logs"
      },
      "sources": [],
      "courseSources": []
@@ -50,34 +50,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Por qué un Pod desnudo no basta: `ReplicaSet` y `Deployment`",
+     "title": "Cómo un Deployment garantiza réplicas vivas y auto-reparación",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-por-que-un-pod-desnudo-no-basta-replicaset-y-deployment"
+      "fragment": "tema-1-como-un-deployment-garantiza-replicas-vivas-y-auto-reparacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`RollingUpdate`, `maxSurge`, `maxUnavailable` y rollback instantáneo",
+     "title": "Rollout status y rollback instantáneo ante una versión defectuosa",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-rollingupdate-maxsurge-maxunavailable-y-rollback-instantaneo"
+      "fragment": "tema-2-rollout-status-y-rollback-instantaneo-ante-una-version-defectuosa"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Probes de `startup`, `readiness` y `liveness` para tráfico seguro",
+     "title": "Escalado manual y gestión declarativa de múltiples manifiestos",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-probes-de-startup-readiness-y-liveness-para-trafico-seguro"
+      "fragment": "tema-3-escalado-manual-y-gestion-declarativa-de-multiples-manifiestos"
      },
      "sources": [],
      "courseSources": []
@@ -91,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Services `ClusterIP`, `NodePort`, `LoadBalancer` y resolución CoreDNS",
+     "title": "Por qué los Pods necesitan un Service: IP virtual fija y balanceo automático",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-services-clusterip-nodeport-loadbalancer-y-resolucion-coredns"
+      "fragment": "tema-1-por-que-los-pods-necesitan-un-service-ip-virtual-fija-y-balanceo-automatico"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Enrutamiento HTTP/TLS por rutas y dominios con `Ingress`",
+     "title": "ClusterIP vs NodePort vs LoadBalancer vs Headless Service",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-enrutamiento-http-tls-por-rutas-y-dominios-con-ingress"
+      "fragment": "tema-2-clusterip-vs-nodeport-vs-loadbalancer-vs-headless-service"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Depuración de conectividad con `port-forward` y `endpoints`",
+     "title": "Resolución DNS entre namespaces y port-forward para depuración local",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-depuracion-de-conectividad-con-port-forward-y-endpoints"
+      "fragment": "tema-3-resolucion-dns-entre-namespaces-y-port-forward-para-depuracion-local"
      },
      "sources": [],
      "courseSources": []
@@ -132,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Namespaces y separación de configuración con `ConfigMap` y `Secret`",
+     "title": "ConfigMaps: inyectar parámetros y archivos de configuración en Pods",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-namespaces-y-separacion-de-configuracion-con-configmap-y-secret"
+      "fragment": "tema-1-configmaps-inyectar-parametros-y-archivos-de-configuracion-en-pods"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`PersistentVolume`, `PVC` y aprovisionamiento con `StorageClass`",
+     "title": "Secrets en Kubernetes: por qué base64 NO es cifrado y gestión segura",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-persistentvolume-pvc-y-aprovisionamiento-con-storageclass"
+      "fragment": "tema-2-secrets-en-kubernetes-por-que-base64-no-es-cifrado-y-gestion-segura"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cargas con estado y tareas: StatefulSets, DaemonSets, Jobs y CronJobs",
+     "title": "Inyección segura en el Deployment y prevención de fugas",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-cargas-con-estado-y-tareas-statefulsets-daemonsets-jobs-y-cronjobs"
+      "fragment": "tema-3-inyeccion-segura-en-el-deployment-y-prevencion-de-fugas"
      },
      "sources": [],
      "courseSources": []
@@ -173,34 +173,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Requests, limits y clases QoS (Guaranteed, Burstable, BestEffort)",
+     "title": "startupProbe, readinessProbe y livenessProbe: qué hace exactamente cada una",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-requests-limits-y-clases-qos-guaranteed-burstable-besteffort"
+      "fragment": "tema-1-startupprobe-readinessprobe-y-livenessprobe-que-hace-exactamente-cada-una"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "NodeSelector, afinidad, taints y tolerations en el scheduler",
+     "title": "Requests, Limits y clases QoS (Guaranteed, Burstable, BestEffort)",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-nodeselector-afinidad-taints-y-tolerations-en-el-scheduler"
+      "fragment": "tema-2-requests-limits-y-clases-qos-guaranteed-burstable-besteffort"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Alta disponibilidad real con `PodDisruptionBudget` y `topologySpread`",
+     "title": "Apagado sin cortes (Zero-Downtime): preStop hook y terminationGracePeriodSeconds",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-alta-disponibilidad-real-con-poddisruptionbudget-y-topologyspread"
+      "fragment": "tema-3-apagado-sin-cortes-zero-downtime-prestop-hook-y-terminationgraceperiodseconds"
      },
      "sources": [],
      "courseSources": []
@@ -214,34 +214,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Identidad y mínimo privilegio con `ServiceAccount`, `Role` y `RoleBinding`",
+     "title": "StorageClass, PV y PersistentVolumeClaim (PVC): pedir disco declarativamente",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-identidad-y-minimo-privilegio-con-serviceaccount-role-y-rolebinding"
+      "fragment": "tema-1-storageclass-pv-y-persistentvolumeclaim-pvc-pedir-disco-declarativamente"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Microsegmentación Zero Trust con `NetworkPolicy` Default Deny",
+     "title": "StatefulSet + Headless Service: identidad estable y disco exclusivo por réplica",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-microsegmentacion-zero-trust-con-networkpolicy-default-deny"
+      "fragment": "tema-2-statefulset-headless-service-identidad-estable-y-disco-exclusivo-por-replica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pod Security Standards, `non-root` y gestión externa de secretos",
+     "title": "Snapshots de volúmenes y backups reales en Kubernetes",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-pod-security-standards-non-root-y-gestion-externa-de-secretos"
+      "fragment": "tema-3-snapshots-de-volumenes-y-backups-reales-en-kubernetes"
      },
      "sources": [],
      "courseSources": []
@@ -255,34 +255,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Helm charts desde cero: `Chart.yaml`, `templates` y `values.yaml`",
+     "title": "Ingress: enrutamiento HTTP/HTTPS por dominio y ruta hacia Services ClusterIP",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-helm-charts-desde-cero-chart-yaml-templates-y-values-yaml"
+      "fragment": "tema-1-ingress-enrutamiento-http-https-por-dominio-y-ruta-hacia-services-clusterip"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dependencias, hooks, `helm diff` y rollback de releases",
+     "title": "Gateway API: el estándar moderno para Canary, división de tráfico y roles",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-dependencias-hooks-helm-diff-y-rollback-de-releases"
+      "fragment": "tema-2-gateway-api-el-estandar-moderno-para-canary-division-de-trafico-y-roles"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Kustomize sin plantillas: `base`, `overlays` y `kustomization.yaml`",
+     "title": "Certificados automáticos con cert-manager y renovación sin interrupciones",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-kustomize-sin-plantillas-base-overlays-y-kustomization-yaml"
+      "fragment": "tema-3-certificados-automaticos-con-cert-manager-y-renovacion-sin-interrupciones"
      },
      "sources": [],
      "courseSources": []
@@ -296,34 +296,198 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "`HorizontalPodAutoscaler` (HPA) y métricas de CPU/custom",
+     "title": "ServiceAccounts dedicados y RBAC (Role + RoleBinding) de mínimo privilegio",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-horizontalpodautoscaler-hpa-y-metricas-de-cpu-custom"
+      "fragment": "tema-1-serviceaccounts-dedicados-y-rbac-role-rolebinding-de-minimo-privilegio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Observabilidad del clúster y troubleshooting de `Pending`, `CrashLoopBackOff` y `OOMKilled`",
+     "title": "Pod Security Standards (perfil Restricted) y securityContext endurecido",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-observabilidad-del-cluster-y-troubleshooting-de-pending-crashloopbackoff-y-oomkilled"
+      "fragment": "tema-2-pod-security-standards-perfil-restricted-y-securitycontext-endurecido"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "GitOps Pull-based con Argo CD reconciliando Helm y Kustomize",
+     "title": "Políticas de admisión y seguridad de la cadena de suministro de imágenes",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-gitops-pull-based-con-argo-cd-reconciliando-helm-y-kustomize"
+      "fragment": "tema-3-politicas-de-admision-y-seguridad-de-la-cadena-de-suministro-de-imagenes"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "HorizontalPodAutoscaler (HPA): escalar automáticamente con carga real",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-horizontalpodautoscaler-hpa-escalar-automaticamente-con-carga-real"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "PodDisruptionBudget (PDB): sobrevivir mantenimientos de nodos sin caídas",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-poddisruptionbudget-pdb-sobrevivir-mantenimientos-de-nodos-sin-caidas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Reparto entre zonas de disponibilidad con topologySpreadConstraints",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-reparto-entre-zonas-de-disponibilidad-con-topologyspreadconstraints"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Kustomize (integrado en kubectl): base común + overlays dev y prod sin plantillas",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-kustomize-integrado-en-kubectl-base-comun-overlays-dev-y-prod-sin-plantillas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Helm 3: Charts, values.yaml y gestión de releases de terceros",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-helm-3-charts-values-yaml-y-gestion-de-releases-de-terceros"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Validación estática de manifiestos en CI (kubeconform y kustomize build)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-validacion-estatica-de-manifiestos-en-ci-kubeconform-y-kustomize-build"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "NetworkPolicies: firewall por defecto cerrado entre Pods",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-networkpolicies-firewall-por-defecto-cerrado-entre-pods"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "GitOps con Argo CD: Git como única fuente de verdad del clúster",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-gitops-con-argo-cd-git-como-unica-fuente-de-verdad-del-cluster"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Observabilidad del clúster: kube-state-metrics, logs y alertas clave",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-observabilidad-del-cluster-kube-state-metrics-logs-y-alertas-clave"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Integración de todos los manifiestos en el overlay maestro de producción",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-integracion-de-todos-los-manifiestos-en-el-overlay-maestro-de-produccion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Checklist de preparación para producción (Production Readiness Review)",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-checklist-de-preparacion-para-produccion-production-readiness-review"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Simulacro de operación: diagnóstico rápido en un clúster real",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 3,
+      "fragment": "tema-3-simulacro-de-operacion-diagnostico-rapido-en-un-cluster-real"
      },
      "sources": [],
      "courseSources": []

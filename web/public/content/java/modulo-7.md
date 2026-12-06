@@ -1,6 +1,6 @@
 # Módulo 7: Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads
 
-> **De dónde venimos:** En el [Módulo 6: Archivos NIO.2 y JSON](/curso/java/6) dejaste funcionando *Exportador/importador de catálogo en disco con UTF-8 explícito, lectura en streaming y serialización JSON limpia*. Ahora abres `~/labs/java/aurora-java/m07` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads**.
+> **De dónde venimos:** En el [Módulo 6: Archivos NIO.2 y JSON](/curso/java/6) dejaste listo en `~/labs/java/tienda-aurora`: *Exportador/importador de catálogo en disco con UTF-8 explícito, lectura en streaming y serialización JSON limpia*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reemplazar `new Thread(...)` manual por pools gestionados con `ExecutorService`;
-- recibir resultados tipados mediante `Callable<T>` y `Future<T>`;
-- cerrar siempre el ejecutor con `try-with-resources` (Java 19+) para evitar que la JVM quede colgada;
+Al terminar este tema sabrás:
+- reemplazar `new Thread(...)` manual por pools gestionados con `ExecutorService`
+- recibir resultados tipados mediante `Callable<T>` y `Future<T>`
+- cerrar siempre el ejecutor con `try-with-resources` (Java 19+) para evitar que la JVM quede colgada
 
-> **Antes de seguir:** Cada hilo clásico del sistema operativo consume memoria (~1 MB de pila) y tiempo de creación; lanzar un `new Thread` por cada pedido tumba el servidor bajo carga.
+> **Antes de empezar:** Cada hilo clásico del sistema operativo consume memoria (~1 MB de pila) y tiempo de creación; lanzar un `new Thread` por cada pedido tumba el servidor bajo carga.
 
 > **Problema real:** Un servicio crea un `ExecutorService`, termina `main` sin llamar a `shutdown()`, y el proceso Java jamás se cierra porque los hilos del pool siguen esperando tareas indefinidamente.
 
@@ -46,9 +46,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m07` · Archivo `DemoExecutor.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m07` con tu entorno verificado · Ejecución: `javac DemoExecutor.java && java DemoExecutor`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoExecutor.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ExportadorCatalogo.java`, `LectorStreaming.java`, `SerializadorJson.java`) · Comando para probarlo: `javac DemoExecutor.java && java DemoExecutor`.
 
-Crea `DemoExecutor.java` en `~/labs/java/aurora-java/m07` para consultar inventario y costo de envío en paralelo:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoExecutor.java` en `~/labs/java/tienda-aurora` para consultar inventario y costo de envío en paralelo:
 
 ```java
 import java.util.concurrent.*;
@@ -72,7 +72,7 @@ public class DemoExecutor {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m07`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoExecutor.java && java DemoExecutor
@@ -107,12 +107,12 @@ Ambas tareas duermen `100 ms` en paralelo (tardan ~100 ms en total, no 200 ms). 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- combinar dos operaciones asíncronas independientes con `thenCombine`;
-- manejar fallos de forma declarativa con `exceptionally` y `orTimeout`;
-- evitar bloquear hilos innecesariamente mientras compones resultados;
+Al terminar este tema sabrás:
+- combinar dos operaciones asíncronas independientes con `thenCombine`
+- manejar fallos de forma declarativa con `exceptionally` y `orTimeout`
+- evitar bloquear hilos innecesariamente mientras compones resultados
 
-> **Antes de seguir:** `Future.get()` bloquea el hilo esperando cada resultado; `CompletableFuture` te permite encadenar qué hacer cuando los resultados lleguen y definir respaldos si algo falla.
+> **Antes de empezar:** `Future.get()` bloquea el hilo esperando cada resultado; `CompletableFuture` te permite encadenar qué hacer cuando los resultados lleguen y definir respaldos si algo falla.
 
 > **Problema real:** Consultas precio y descuento en paralelo; si el servicio de descuentos tarda demasiado, toda la página del carrito falla en vez de continuar con descuento `0`.
 
@@ -142,9 +142,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m07` · Archivo `DemoCompletableFuture.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m07` · Ejecución: `javac DemoCompletableFuture.java && java DemoCompletableFuture`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoCompletableFuture.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `LectorStreaming.java`, `SerializadorJson.java`, `DemoExecutor.java`) · Comando para probarlo: `javac DemoCompletableFuture.java && java DemoCompletableFuture`.
 
-Crea `DemoCompletableFuture.java` para combinar precio y un servicio de descuentos que falla con respaldo seguro:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoCompletableFuture.java` para combinar precio y un servicio de descuentos que falla con respaldo seguro:
 
 ```java
 import java.util.concurrent.*;
@@ -165,7 +165,7 @@ public class DemoCompletableFuture {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m07`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoCompletableFuture.java && java DemoCompletableFuture
@@ -199,12 +199,12 @@ Cuando `descuento` lanza `IllegalStateException`, `.exceptionally(ex -> 0L)` abs
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- lanzar miles de tareas concurrentes de E/S con `Executors.newVirtualThreadPerTaskExecutor()`;
-- entender la diferencia entre hilos de plataforma (SO) e hilos virtuales montados por la JVM;
-- saber cuándo Virtual Threads brillan (E/S bloqueante) y cuándo no aceleran (cálculo intensivo de CPU);
+Al terminar este tema sabrás:
+- lanzar miles de tareas concurrentes de E/S con `Executors.newVirtualThreadPerTaskExecutor()`
+- entender la diferencia entre hilos de plataforma (SO) e hilos virtuales montados por la JVM
+- saber cuándo Virtual Threads brillan (E/S bloqueante) y cuándo no aceleran (cálculo intensivo de CPU)
 
-> **Antes de seguir:** Hasta Java 20 cada hilo Java equivalía 1-a-1 a un hilo caro del sistema operativo. Desde Java 21, los **Virtual Threads** son hilos ultraligeros gestionados por la JVM.
+> **Antes de empezar:** Hasta Java 20 cada hilo Java equivalía 1-a-1 a un hilo caro del sistema operativo. Desde Java 21, los **Virtual Threads** son hilos ultraligeros gestionados por la JVM.
 
 > **Problema real:** Un servidor recibe 5,000 peticiones HTTP que esperan a la base de datos; con 200 hilos de plataforma, 4,800 usuarios quedan haciendo cola aunque la CPU esté al 5 %.
 
@@ -233,9 +233,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m07` · Archivo `DemoVirtualThreads.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m07` · Ejecución: `javac DemoVirtualThreads.java && java DemoVirtualThreads`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoVirtualThreads.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `SerializadorJson.java`, `DemoExecutor.java`, `DemoCompletableFuture.java`) · Comando para probarlo: `javac DemoVirtualThreads.java && java DemoVirtualThreads`.
 
-Crea `DemoVirtualThreads.java` para ejecutar 500 tareas concurrentes simulando espera de red en menos de medio segundo:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoVirtualThreads.java` para ejecutar 500 tareas concurrentes simulando espera de red en menos de medio segundo:
 
 ```java
 import java.util.concurrent.*;
@@ -261,7 +261,7 @@ public class DemoVirtualThreads {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m07`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoVirtualThreads.java && java DemoVirtualThreads
@@ -289,4 +289,4 @@ javac DemoVirtualThreads.java && java DemoVirtualThreads
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Cotizador paralelo que consulta stock y tarifa simultáneamente con CompletableFuture y Virtual Threads cerrados limpiamente* en `~/labs/java/aurora-java/m07`. En el [Módulo 8: Sealed y pattern matching](/curso/java/8) reutilizarás exactamente estos conceptos para construir **Modelado moderno de dominio: sealed, pattern matching y enum**.
+> **Hacia dónde vamos:** Ya tienes listo *Cotizador paralelo que consulta stock y tarifa simultáneamente con CompletableFuture y Virtual Threads cerrados limpiamente* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 8: Sealed y pattern matching](/curso/java/8) continuaremos sobre estos mismos archivos para avanzar a **Modelado moderno de dominio: sealed, pattern matching y enum**.

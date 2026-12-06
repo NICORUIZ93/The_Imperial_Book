@@ -1,16 +1,5 @@
 # Módulo 12: iOS en producción: seguridad, sincronización y operación
 
-**Entorno comprobado para esta edición (2026-11-25):** lo que es Swift puro (el contrato del almacén de secretos,
-la política de fijación, la cola de envíos con reintentos y su servidor de desarrollo) se compiló y se probó con
-Swift 6.4.3 en Linux x86_64, en `/home/estudiante/labs/ios/ios13` (tu `~/labs/ios/ios13`): 10 pruebas, un servidor
-HTTP real en `127.0.0.1:8246` y `8247`, y un servidor HTTPS con OpenSSL en `8245`. Lo que solo existe en las
-plataformas de Apple (el llavero, `URLSessionDelegate` con `SecTrust` y CryptoKit, App Transport Security,
-`os.Logger` y MetricKit) se ejecuta en una Mac con Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17 con
-iOS 27.2, con el script `mac.sh` del laboratorio; la fijación se prueba contra `https://www.apple.com`, así que esa
-prueba necesita internet. Límites honestos: MetricKit no entrega informes en el simulador (solo se comprueba que el
-receptor se registra y compila, y se explica con la documentación de Apple), y el llavero del simulador no tiene
-Secure Enclave ni código de desbloqueo.
-
 El Módulo 12 dejó una app que funciona. Este módulo la prepara para la calle: el token de sesión no puede quedar en
 un archivo, la app solo debe hablar con su servidor, el equipo necesita enterarse de qué pasa en teléfonos ajenos
 sin leer datos personales, y una entrega marcada en un sótano sin señal no se puede perder ni enviarse dos veces.
@@ -24,42 +13,9 @@ sin leer datos personales, y una entrega marcada en un sótano sin señal no se 
 **Esquema del módulo:** Tema 1 (secretos en el llavero) → Tema 2 (seguridad en tránsito: ATS y fijación) → Tema 3
 (operación: registro y diagnósticos) → Tema 4 (sincronización con reintentos) → Proyecto 50.
 
-**Qué necesitas saber antes:** del Módulo 12, **la app por capas y su servidor de desarrollo**; del Módulo 11, **el
-manifiesto de privacidad y `Info.plist`**; del Módulo 5, **`URLSession` y `URLError`**; del Módulo 4, **actores,
-`Sendable` y `Task.sleep`**; del Módulo 9, **Swift Testing y las pruebas alojadas en la app**.
-
-**Qué no se repite:** el servidor HTTP mínimo (Módulo 12, Tema 2), las capas y la copia local (Módulo 12), el
-manifiesto de privacidad (Módulo 11). Tampoco se tratan aquí los permisos de cámara y ubicación, Face ID, las
-notificaciones push ni Core Location: cada uno tiene su propia API y no cambia lo que se aprende en este módulo.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios13 && cd ~/labs/ios/ios13
-$ mkdir -p nucleo/Sources/Produccion/{Seguridad,Sincronizacion} nucleo/Sources/{ServidorLocal,servidor-entregas,demo-sync,probar-tls}
-$ mkdir -p nucleo/Tests/ProduccionTests
-$ cp ../ios12/nucleo/Sources/ServidorLocal/ServidorHTTP.swift nucleo/Sources/ServidorLocal/
-```
-
-En la Mac, el laboratorio trae el proyecto de Xcode `Despacho` (identificador `com.academia.despacho`) en `app/`.
-A diferencia del Módulo 12, este proyecto se firma «para ejecutar localmente» (`CODE_SIGN_IDENTITY = "-"`), sin
-cuenta de desarrollador: el llavero del simulador necesita una app firmada, aunque sea así.
-
-```text
-ios13/
-├── nucleo/Sources/Produccion/Seguridad/       AlmacenSecretos, Sesion, PoliticaFijacion
-├── nucleo/Sources/Produccion/Sincronizacion/  EnvioPendiente, ColaSalida, Reintentos, Sincronizador, TransporteHTTP
-├── nucleo/Sources/ServidorLocal/              ServidorHTTP (del Módulo 12) y ServidorEntregas
-├── app/App/                                   AlmacenLlavero, DelegadoFijacion, Registro, ReceptorMetricKit, UI/
-├── app/Pruebas/                               llavero, red, registro, MetricKit y capturas
-├── tls_local.sh · demo_sync.sh · mac.sh
-```
-
-
-> **De dónde venimos:** En el [Módulo 11: Publicación](/curso/ios/11) cerraste *Build subido a TestFlight listo para pruebas internas*. Ahora abres `~/labs/ios/m12` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **iOS en producción — seguridad, sincronización y operación**.
+> **De dónde venimos:** En el [Módulo 11: Publicación](/curso/ios/11) cerraste *Práctica verificable de Publicación*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-12`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **iOS en producción — seguridad, sincronización y operación**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Secretos en el llavero (Keychain) · Intermedio · 40 min
 
@@ -563,8 +519,16 @@ primer desbloqueo desde que se encendió el teléfono.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m12` · Archivo/entorno `Secretos.swift` · Estado previo: arrancas limpio en `~/labs/ios/m12` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-13 && cd ~/labs/ios/aurora-ios/mod-13
+$ mkdir -p nucleo/Sources/Produccion/{Seguridad,Sincronizacion} nucleo/Sources/{ServidorLocal,servidor-entregas,demo-sync,probar-tls}
+$ mkdir -p nucleo/Tests/ProduccionTests
+$ cp ../ios12/nucleo/Sources/ServidorLocal/ServidorHTTP.swift nucleo/Sources/ServidorLocal/
+```
 
 #### Paso 1 · El contrato
 Crea `Secretos.swift` y `SeguridadTests.swift` y ejecuta `swift test --filter laSesion`.
@@ -833,7 +797,7 @@ kill $SERVIDOR
 ```
 
 ```text
-$ cd ~/labs/ios/ios13 && ./tls_local.sh
+$ cd ~/labs/ios/aurora-ios/mod-13 && ./tls_local.sh
 == 1. curl, confiando en las CA del sistema
 curl: (60) SSL certificate problem: self-signed certificate
 More details here: https://curl.se/docs/sslcerts.html
@@ -1089,8 +1053,7 @@ lista, así que la tarea termina en `URLError.cancelled` (−999).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m12` · Archivo/entorno `tls_local.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m12` · Ejecución: `cd "$(dirname "$0")" && mkdir -p certs && cd certs`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El servidor con certificado propio
 Crea `tls_local.sh` y `probar-tls`, y ejecuta el script. Guarda la huella que imprime.
@@ -1618,8 +1581,7 @@ aunque el sistema lo llame desde otro hilo.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m12` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m12` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Los registradores
 Crea `Registro.swift` y reemplaza en tu app cada `print` por un `Logger` con categoría y nivel.
@@ -2350,7 +2312,7 @@ cat servidor.log && rm servidor.log
 ```
 
 ```text
-$ cd ~/labs/ios/ios13 && ./demo_sync.sh
+$ cd ~/labs/ios/aurora-ios/mod-13 && ./demo_sync.sh
 [app  0.01 s] en cola: EN-4471, EN-4472, EN-4473
 [app  0.01 s] EN-4471 intento 1 → 503: reintento en 0.30 s
 [app  0.31 s] EN-4471 intento 2 → 429: reintento en 1.00 s
@@ -2517,8 +2479,7 @@ Respuesta: el retroceso es 1·2² = 4 s, y con azar 0 se espera la mitad fija: 2
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m12` · Archivo/entorno `ServidorTests.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m12` · Ejecución: `cd "$(dirname "$0")/nucleo" && swift build -q || exit 1`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Cola y política
 Crea `EnvioPendiente.swift` y `Reintentos.swift`, y las pruebas de `SincronizacionTests.swift` que no usan el
@@ -2568,7 +2529,6 @@ comparten entre funciones (entregas, fotos, firmas) y se vigilan con el registro
 
 </details>
 
-
 ### Proyecto 50: La app de reparto, lista para la calle
 
 <details open>
@@ -2610,4 +2570,4 @@ equipo con los envíos fallidos.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Dossier de preparación para producción con amenaza, sincronización, telemetría y plan de release* en `~/labs/ios/m12`. En el [Módulo 13: SwiftUI Master](/curso/ios/13) tomarás exactamente esta base para construir **SwiftUI Master: pruebas, animación e interoperabilidad**.
+> **Hacia dónde vamos:** En el [Módulo 13: SwiftUI Master](/curso/ios/13) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **SwiftUI Master: pruebas, animación e interoperabilidad**.

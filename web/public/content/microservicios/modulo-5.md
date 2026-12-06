@@ -1,260 +1,249 @@
-# Módulo 5 · Configuración portable y Service Discovery en Node.js
+# Módulo 5: Ruta Node · Configuración validada por entorno, secretos y discovery
 
-Un microservicio Node.js preparado para producción cambia de entorno (desarrollo, staging, producción) sin editar una sola línea de código fuente: puertos, URLs de bases de datos, timeouts y secretos se inyectan y validan estrictamente en arranque, mientras las ubicaciones dinámicas de servicios se resuelven mediante Service Discovery o DNS de plataforma sin IPs hardcodeadas.
-
-## Objetivos del módulo
-
-- Organizar proyectos Node.js por responsabilidades limpias (`api`, `app`, `domain`, `infra`, `config`) sin convertirse en carpetas vacías ni espagueti en `index.js`.
-- Cargar y validar variables de entorno al inicio (esquema Zod + `dotenv` local, separando secretos en producción).
-- Resolver direcciones efímeras mediante **Service Discovery** (Consul / Kubernetes DNS) respetando health checks y TTL.
-- Aplicar configuración centralizada con esquema validado y rollouts seguros evitando caídas por typos en caliente.
-
-> **De dónde venimos:** En el [Módulo 4: Node · Persistencia Node](/curso/microservicios/4) cerraste *Módulo de persistencia con trade-offs y notas de consistencia*. Ahora abres `~/labs/microservicios/m5` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Config y service discovery en Node**.
+> **De dónde venimos:** En el [Módulo 4: Node · Persistencia Node](/curso/microservicios/4) dejaste listo en `~/labs/microservicios/aurora-ms`: *Esquema SQL propio de node-pedidos y repositorio con pool limitado y transacciones atómicas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · Configuración validada por entorno, secretos y discovery**.
 
 ## Aprende construyendo
 
-### Tema 1: Estructura de proyecto escalable en Node.js · Intermedio · 90 min
+### Tema 1: Configuración fail-fast al arrancar (nunca fallar media hora después) · Intermedio · 45 min
 
-> **Problema real:** Todo empieza en `index.js` con 150 líneas; al año el archivo supera 3.000 líneas mezclando rutas Express, consultas SQL, lógica fiscal y lectura suelta de `process.env`.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** Organiza cada microservicio en cinco capas claras (`api -> app -> domain <- infra` + `config`), de modo que las reglas de negocio en `domain` jamás dependan de Express, Fastify ni de los drivers concretos de base de datos.
+#### Objetivos
+Al terminar este tema sabrás:
+- centralizar toda lectura de `process.env` en `config.mjs`: Ningún otro archivo debe leer `process.env` disperso
+- congelar el objeto con `object.freeze(...)`: Impide mutaciones accidentales en ejecución
+- proveer `.env.example` sin valores secretos reales: Documenta exactamente qué necesita el servicio para correr
 
-```mermaid
-flowchart TD
-  A[src/] --> B[api/: HTTP y validacion]
-  A --> C[app/: Casos de uso]
-  A --> D[domain/: Reglas puras]
-  A --> E[infra/: DB, HTTP, Brokers]
-  A --> F[config/: Env validado]
-```
+> **Antes de empezar:** Si falta `DATABASE_URL` o `CATALOGO_URL`, tu servicio debe fallar al segundo 0 al arrancar con un mensaje claro, no cuando llegue el primer cliente real.
 
-<details>
-<summary>Capa 1: Versión esencial — Responsabilidades por carpeta</summary>
+> **Problema real:** Un despliegue pasa el arranque y 2 horas después falla en el primer checkout porque `JWT_SECRET` era `undefined`.
 
+> **Modelo mental:** Validar la configuración al arrancar es revisar el combustible y las llantas antes de salir a carretera.
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m5` · Archivo/entorno `index.js` · Estado previo: arrancas limpio en `~/labs/microservicios/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p nm4-structure/src/{api,app,domain,infra,config}`.
-
-```bash
-mkdir -p nm4-structure/src/{api,app,domain,infra,config}
-find nm4-structure/src -maxdepth 2 -type d | sort
-```
-
-- `api/`: controladores HTTP, middlewares y esquemas Zod/DTO de frontera.
-- `app/`: orquestación de casos de uso, transacciones y puertos.
-- `domain/`: entidades, políticas e invariantes testables sin red ni BD.
-- `infra/`: implementaciones concretas de PostgreSQL/Prisma, Redis, Kafka y clientes externos.
-- `config/`: lectura y validación estricta de variables de entorno al arrancar.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Cuándo agrupar por feature/módulo</summary>
-
-Si un servicio alberga varios subdominios claros (p. ej. un monolito modular en Node), estructura primero por **módulo de negocio** (`modules/orders/{api,domain,infra}`) y solo al final separa infraestructura compartida; evita obligar a navegar 15 carpetas globales separadas para tocar una sola regla de pedido.
-
-</details>
-
-> **Trampa común:** Importar `process.env.DATABASE_URL` o `express.Request` directamente dentro de funciones en `domain/`: vuelve imposibles los tests unitarios puros y esconde dependencias implícitas.
-
-#### Glosario del tema
-
-- **Separación de capas**: organización del código que obliga a depender desde detalles técnicos (`api`/`infra`) hacia el núcleo estable (`domain`).
-- **Configuración fail-fast**: lectura y validación central de todas las variables requeridas en `config/` antes de abrir el puerto HTTP.
-
-#### Ejercicio verificable
-
-Si necesitas cambiar el driver de caché de memoria local a Redis, ¿qué única carpeta interna debería modificarse si aplicaste capas limpias?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Exclusivamente `infra/` (y el registro/inyección en arranque junto con `config/` si añade URL Redis). Los archivos dentro de `domain/` y `app/` dependen de una interfaz/puerto de caché y no cambian ni una línea.
-
-</details>
-
----
-
-### Tema 2: Variables de entorno con `dotenv` y validación en arranque · Básico · 60 min
-
-> **Problema real:** Un microservicio arranca "sano" en producción sin `PAYMENT_WEBHOOK_SECRET`; pasa el health check y tres horas después explota silenciosamente al recibir el primer cobro real, o peor: alguien sube por accidente el `.env` con claves AWS a GitHub.
-
-> **Modelo mental:** Los archivos `.env` + `dotenv` son solo una comodidad de **desarrollo local** ignorada en `.gitignore`. En producción las variables vienen del sistema operativo/orquestador y se validan con **Zod** en la línea 1 del arranque (o falla rápido antes de escuchar tráfico).
-
-<details>
-<summary>Capa 1: Versión esencial — Carga local `.env` y validación fail-fast</summary>
-
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m5` · Archivo/entorno `config.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m5` · Ejecución: `node config.mjs`.
-
-```js
-// config.mjs (ejemplo con Zod)
-import { z } from 'zod';
-
-const EnvSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  DATABASE_URL: z.string().url(),
-});
-
-export function loadConfig(rawEnv = process.env) {
-  return EnvSchema.parse(rawEnv); // Lanza ZodError en el segundo 0 si falta algo
-}
-```
-
-Recuerda: añade `.env` al `.gitignore`, mantén un **`.env.example`** sin secretos reales documentando qué claves espera el servicio, y en Node 20.6+/24 incluso dispones del flag nativo `node --env-file=.env app.mjs`.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Gestión de secretos en producción</summary>
-
-Nunca empaquetes archivos `.env` dentro de imágenes Docker ni pongas claves privadas en variables visibles en logs de despliegue sin máscara. En nube usa secret managers reales (AWS Secrets Manager, GCP Secret Manager, Vault, Kubernetes Secrets cifrados en reposo / External Secrets Operator).
-
-</details>
-
-> **Trampa común:** Leer `const secret = process.env.JWT_SECRET || 'dev-secret'` como fallback: si olvidas definir `JWT_SECRET` en producción, el servicio arranca firmando tokens JWT con el texto público `'dev-secret'`.
-
-#### Glosario del tema
-
-- **`--env-file` / `dotenv`**: carga de pares clave/valor desde archivo local hacia `process.env` para desarrollo.
-- **`.env.example`**: plantilla versionada sin valores sensibles que sirve de contrato documental del entorno necesario.
-
-#### Ejercicio verificable
-
-¿Por qué `const port = process.env.PORT || 'dev'` o un fallback inseguro de secreto `process.env.API_KEY ?? 'test'` es peligroso en producción?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Enmascara configuraciones faltantes en el despliegue: en vez de detener inmediatamente el contenedor durante el rollout permitiendo que Kubernetes aborte el despliegue roto, deja corriendo un servicio vulnerable o defectuoso aceptando tráfico real.
-
-</details>
-
----
-
-### Tema 3: Service Discovery con Consul / DNS dinámico · Intermedio · 90 min
-
-> **Problema real:** Configuraste `BILLING_URL=http://10.0.0.2:3000` al arrancar; durante un pico el autoescalador crea nuevas instancias en `.4` y `.5` y destruye la `.2`, dejando a `orders` enviando tráfico al vacío.
-
-> **Modelo mental:** Service Discovery (Consul, etcd o Kubernetes DNS) mantiene actualizado un directorio vivo de instancias sanas tras health checks activos. Los clientes consultan periódicamente con TTL breve o resolución DNS sin retener IPs obsoletas.
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  B[Billing Instance] -->|Register + Health| C[Consul / Registry]
-  O[Orders Service] -->|Lookup billing| C
-  O -->|HTTP / gRPC| B
+  Env["process.env"] --> Val["cargarConfig() al arrancar"]
+  Val -->|"Falta variable"| Exit["Fallo inmediato con mensaje claro"]
+  Val -->|"Todo OK"| Start["Arranca servidor"]
 ```
 
-<details>
-<summary>Capa 1: Versión esencial — Simulación de lookup y selección balanceada</summary>
-
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m5` · Archivo/entorno `lookup.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m5` · Ejecución: `node lookup.mjs`.
-
-```js
-// lookup.mjs
-const catalog = {
-  billing: ['http://10.0.0.2:3000', 'http://10.0.0.3:3000'],
-};
-
-function pickRoundRobin(name, counter) {
-  const instances = catalog[name] ?? [];
-  if (instances.length === 0) throw new Error(`No healthy instances for ${name}`);
-  return instances[counter % instances.length];
-}
-
-console.log(pickRoundRobin('billing', 0));
-console.log(pickRoundRobin('billing', 1));
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Consul DNS vs Kubernetes Services</summary>
-
-- En infraestructura basada en VMs o Nomad, **Consul** aporta registro dinámico + KV + health checks HTTP/TCP cada pocos segundos.
-- En **Kubernetes**, `http://billing-service:3000` ya integra descubrimiento L4/DNS mediante Endpoints actualizados automáticamente por las sondas `readinessProbe`, evitando tener que añadir SDKs de Consul dentro de cada microservicio Node.
-
-</details>
-
-> **Trampa común:** Cachear indefinidamente la IP resuelta de un servicio al arrancar el servidor (`dns.lookup` único guardado en variable global).
+1. **Centralizar toda lectura de `process.env` en `config.mjs`:** Ningún otro archivo debe leer `process.env` disperso.
+2. **Congelar el objeto con `Object.freeze(...)`:** Impide mutaciones accidentales en ejecución.
+3. **Proveer `.env.example` sin valores secretos reales:** Documenta exactamente qué necesita el servicio para correr.
 
 #### Glosario del tema
-
-- **Registro con Health Check**: comprobación periódica (`/health`) tras la cual el registro retira automáticamente nodos colgados del tráfico entrante.
-- **Endpoints (Kubernetes)**: lista dinámica de IPs activas y listas asociada a un `Service` lógico.
-
-#### Ejercicio verificable
-
-¿Por qué un health check pasivo ("el proceso responde TCP") es insuficiente frente a un `readiness` HTTP real antes de recibir tráfico en discovery?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Un proceso Node puede estar vivo aceptando conexiones TCP mientras aún no conecta a su pool PostgreSQL o está en drenado de apagado (`SIGTERM`). Solo un `readiness` real confirma capacidad de atender peticiones sanas.
+- **Fail-fast:** Práctica de fallar inmediatamente al arrancar cuando falta una configuración obligatoria.
 
 </details>
 
----
-
-### Tema 4: Configuración centralizada sin fallos por hot-reload · Intermedio · 90 min
-
-> **Problema real:** Cambias dinámicamente un timeout en caliente en el Config Server sin validar el esquema; un typo (`"timeoutMs": "500O"` con letra O) tumba al instante las 20 réplicas vivas en producción simultáneamente.
-
-> **Modelo mental:** La configuración centralizada aporta un único historial auditable y versionado (Consul KV, AWS AppConfig, ConfigMaps), pero los cambios deben **validarse contra esquema (Zod) antes de aplicarse** y desplegarse progresivamente (Canary), nunca mutar en vivo a ciegas en toda la flota a la vez.
-
 <details>
-<summary>Capa 1: Versión esencial — Lectura y validación defensiva en runtime</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m5` · Archivo/entorno `central-config.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m5` · Ejecución: `node central-config.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-pedidos/config.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/config.mjs`.
+
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `node-pedidos/config.mjs`:
 
 ```js
-// central-config.mjs
-function applyRemoteConfig(current, incoming) {
-  if (typeof incoming.timeoutMs !== 'number' || incoming.timeoutMs <= 0) {
-    throw new Error('Invalid config rejected; keeping last known good');
+export function cargarConfig(env = process.env) {
+  const faltantes = ['DATABASE_URL', 'CATALOGO_URL'].filter((k) => !env[k]);
+  if (faltantes.length) {
+    throw new Error('Variables de entorno obligatorias faltantes: ' + faltantes.join(', '));
   }
-  return { ...current, ...incoming };
+  return Object.freeze({
+    port: Number(env.PORT ?? 3002),
+    databaseUrl: env.DATABASE_URL,
+    catalogoUrl: env.CATALOGO_URL,
+  });
 }
-
-let activeCfg = { timeoutMs: 5000, featureNewCheckout: false };
-console.log(applyRemoteConfig(activeCfg, { timeoutMs: 2500 }));
 ```
 
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+node --check node-pedidos/config.mjs
+```
+
+Al inyectar `env = process.env` como parámetro puedes probar `cargarConfig({})` en tests unitarios sin ensuciar el entorno global.
+
+> **Salida esperada:**
+> ```text
+> Sintaxis válida en config.mjs
+> ```
+
+> **Trampa común:** Subir el archivo `.env` real con contraseñas al repositorio Git.
+
+> **Si algo falla:**
+> - **Variable leída como string `"false"`:** Recuerda que en `process.env` todo valor es `string`; convierte explícitamente `env.DEBUG === "true"`.
+
+> **Dudas frecuentes:**
+> - *¿Node 22 necesita el paquete `dotenv`?* Node 20.6+/22 soporta `node --env-file=.env server.mjs` de forma nativa.
+
+#### Ejercicio verificable 1
+¿Qué ventaja tiene validar todas las variables de entorno en `config.mjs` al arrancar el microservicio?
+
+**Respuesta esperada:** Detectar configuraciones faltantes de inmediato (fail-fast) antes de recibir tráfico real de usuarios
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Config inmutable vs Feature Flags</summary>
+### Tema 2: Service Discovery sin IPs fijas: DNS de Docker/Kubernetes vs Consul · Intermedio · 45 min
 
-Distingue dos cosas diferentes:
-1. **Parámetros estructurales** (conexiones BD, URLs, límites de pool): trata el cambio como configuración **inmutable** acompañada de rollout normal de pods en Kubernetes.
-2. **Interruptores rápidos de producto (Feature Flags / Percentajes)**: usa plataformas específicas (OpenFeature, Unleash, LaunchDarkly, AppConfig) con rollback instantáneo y separación de blast radius sin reiniciar procesos.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al terminar este tema sabrás:
+- usar nombres lógicos en `catalogo_url`: Local: `http://localhost:3001`; Docker/K8s: `http://node-catalogo:3001`
+- evitar dns cacheado eterno si usas pools http antiguos: Respeta TTLs cortos en entornos elásticos
+- conocer cuándo usar consul: Solo si operas fuera de Kubernetes en VMs heterogéneas
 
-> **Trampa común:** Permitir recarga en vivo sin fallback *Last Known Good* ni validación de tipos sobre cambios remotos en producción.
+> **Antes de empezar:** Las direcciones IP de los contenedores cambian en cada despliegue. `node-pedidos` debe hablar con `http://node-catalogo:3001` por nombre lógico.
+
+> **Problema real:** Un servicio apunta a `http://172.18.0.5:3001` y se rompe en cuanto Docker recrea el contenedor con otra IP.
+
+> **Modelo mental:** Service Discovery es la agenda telefónica automática: llamas por nombre («node-catalogo») y la red resuelve la IP actual.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  NP["node-pedidos"] -->|"http://node-catalogo:3001"| DNS["DNS interno Docker / K8s"]
+  DNS --> NC["node-catalogo (IP dinámica)"]
+```
+
+1. **Usar nombres lógicos en `CATALOGO_URL`:** Local: `http://localhost:3001`; Docker/K8s: `http://node-catalogo:3001`.
+2. **Evitar DNS cacheado eterno si usas pools HTTP antiguos:** Respeta TTLs cortos en entornos elásticos.
+3. **Conocer cuándo usar Consul:** Solo si operas fuera de Kubernetes en VMs heterogéneas.
 
 #### Glosario del tema
-
-- **Configuration Drift**: divergencia progresiva entre entornos o réplicas cuando la configuración se edita manualmente por servidor en lugar de venir de fuente única versionada.
-- **Feature Flag**: conmutador runtime auditado para activar, segmentar o apagar capacidades de negocio sin nuevo despliegue de código.
-
-#### Ejercicio verificable
-
-Si gestionas 20 réplicas en Kubernetes, ¿por qué conviene separar configuración estructural (ConfigMaps inmutables con rolling update) de feature flags de negocio en runtime?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque cambiar URLs o tamaños de pool requiere validar arranque limpio (`readiness`) por etapas en rolling update, mientras que apagar una funcionalidad defectuosa al 1% de usuarios necesita efecto inmediato (< 1 s) vía Feature Flag sin esperar reinicios de contenedores.
+- **Service Discovery:** Mecanismo para localizar dinámicamente instancias activas de un servicio por nombre lógico.
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-La portabilidad y estabilidad de un microservicio Node.js nacen antes de recibir el primer request: separación limpia de capas, variables `.env` estrictas solo en desarrollo y validadas con Zod al arrancar en cualquier entorno, discovery conectado a salud real y cambios de configuración centralizada validados con rollback garantizado.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-pedidos/.env.example` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-pedidos/config.mjs` · Comando para probarlo: `test -f node-pedidos/.env.example && echo "Plantilla .env.example lista"`.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Servicio Node configurable por entorno y descubrible* en `~/labs/microservicios/m5`. En el [Módulo 6: Spring · Testing Java](/curso/microservicios/6) tomarás exactamente esta base para construir **Ruta Spring · Testing de microservicios Java**.
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `node-pedidos/.env.example`:
+
+```dotenv
+PORT=3002
+DATABASE_URL=postgres://aurora:aurora@localhost:5432/node_pedidos
+CATALOGO_URL=http://localhost:3001
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+test -f node-pedidos/.env.example && echo "Plantilla .env.example lista"
+```
+
+Cualquier desarrollador nuevo sabe en 5 segundos qué variables necesita `node-pedidos` sin adivinar.
+
+> **Salida esperada:**
+> ```text
+> Plantilla .env.example lista
+> ```
+
+> **Trampa común:** Hardcodear `http://localhost:3001` dentro del código: al meterlo en Docker, `localhost` apunta al propio contenedor y falla.
+
+> **Si algo falla:**
+> - **`ECONNREFUSED 127.0.0.1:3001` dentro de Docker:** Cambia `localhost` por el nombre del servicio definido en `compose.yaml` (`node-catalogo`).
+
+> **Dudas frecuentes:**
+> - *¿Puedo conectar `node-pedidos` con el `catalogo-service` de Spring?* ¡Sí! Al hablar HTTP/JSON estándar, basta apuntar `CATALOGO_URL=http://localhost:8081`.
+
+#### Ejercicio verificable 2
+¿Por qué `http://localhost:3001` falla cuando `node-pedidos` intenta llamar a `node-catalogo` desde dentro de un contenedor Docker?
+
+**Respuesta esperada:** Porque dentro de un contenedor localhost apunta al propio contenedor y no al contenedor vecino
+
+</details>
+
+### Tema 3: Gestión segura de secretos en producción (Vault, Secrets Manager y rotación) · Intermedio · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- mantener `.env` en `.gitignore` siempre: Solo `.env.example` entra al repositorio
+- nunca imprimir `config` completo en logs: Enmascara contraseñas y tokens antes de loguear
+- diseñar rotación sin cortes: Acepta temporalmente la clave anterior y la nueva (JWKS) durante la ventana de rotación
+
+> **Antes de empezar:** Las contraseñas de BD y llaves JWT nunca viven en el código ni en imágenes Docker.
+
+> **Problema real:** Alguien filtra un token de base de datos en un commit antiguo de Git y compromete el entorno.
+
+> **Modelo mental:** Los secretos son llaves maestras que se entregan al contenedor solo al arrancar desde una bóveda segura (Vault / AWS Secrets Manager / Kubernetes Secrets cifrados) y se rotan periódicamente.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Vault["Secret Manager / Vault"] -->|"Inyecta al arranque"| Pod["Contenedor node-pedidos"]
+```
+
+1. **Mantener `.env` en `.gitignore` siempre:** Solo `.env.example` entra al repositorio.
+2. **Nunca imprimir `config` completo en logs:** Enmascara contraseñas y tokens antes de loguear.
+3. **Diseñar rotación sin cortes:** Acepta temporalmente la clave anterior y la nueva (JWKS) durante la ventana de rotación.
+
+#### Glosario del tema
+- **Rotación de secretos:** Renovación periódica de credenciales sin tiempo de inactividad.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-pedidos/log-seguro.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-pedidos/config.mjs` · Comando para probarlo: `node --check node-pedidos/log-seguro.mjs`.
+
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `node-pedidos/log-seguro.mjs`:
+
+```js
+export function ocultarSecretos(obj) {
+  const sensibles = new Set(['password', 'token', 'databaseUrl', 'secret', 'authorization']);
+  return Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [k, sensibles.has(k) ? '***' : v])
+  );
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+node --check node-pedidos/log-seguro.mjs
+```
+
+Pasar cualquier objeto de diagnóstico por `ocultarSecretos` impide fugas accidentales de credenciales en logs.
+
+> **Salida esperada:**
+> ```text
+> Sintaxis válida en log-seguro.mjs
+> ```
+
+> **Trampa común:** Loguear `console.log(process.env)` para depurar en producción: expone todas las llaves en tu agregador de logs.
+
+> **Si algo falla:**
+> - **Si filtraste un secreto en Git:** Rótalo inmediatamente en el proveedor; borrar el commit no basta porque pudo copiarse.
+
+> **Dudas frecuentes:**
+> - *¿Se pueden montar secretos como archivos?* Sí, muchos orquestadores montan `/run/secrets/db_pass` para evitar exponerlos en variables de entorno.
+
+#### Ejercicio verificable 3
+¿Qué es lo primero que debes hacer si una contraseña real se sube accidentalmente a un repositorio Git?
+
+**Respuesta esperada:** Rotar y revocar inmediatamente esa credencial en el servicio correspondiente
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Módulo de configuración fail-fast validada al arranque para node-pedidos* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 7: Node · Testing Node](/curso/microservicios/7) continuaremos sobre estos mismos archivos para avanzar a **Ruta Node · Testing en Node.js: pruebas unitarias, HTTP y contratos**.

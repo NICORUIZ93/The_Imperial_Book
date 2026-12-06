@@ -1,47 +1,40 @@
-# Módulo 6: Continuous Profiling, Chaos Engineering y Game Days
+# Módulo 6: SLIs, SLOs, Error Budgets y alertas accionables sin fatiga
 
-> **Tu punto de partida real:** Ya correlacionas métricas, logs y trazas (`MELT`). Sin embargo, cuando una traza muestra que el span interno `"procesar_calculo"` tardó 1.8 segundos de pura CPU dentro de un único servicio, las trazas no te dicen qué línea o función exacta dentro del código consumió esa CPU o asignó gigabytes de memoria. Aquí incorporas la cuarta dimensión (**Continuous Profiling con Flamegraphs / Pyroscope**), aprendes **Chaos Engineering** controlado para probar hipótesis bajo fallos reales, y diriges **Game Days** con postmortems *blameless*.
-
-> **De dónde venimos:** En el [Módulo 5: Tail Sampling y MELT](/curso/observabilidad/5) cerraste *Pipeline MELT unificado con Tail Sampling selectivo, Exemplars activos y logs con trace_id*. Ahora abres `~/labs/observabilidad/m6` dentro del proyecto **Operar Tienda Aurora con SLO** para dar el siguiente paso lógico: **Continuous Profiling, Chaos Engineering y Game Days**.
+> **De dónde venimos:** En el [Módulo 5: OpenTelemetry y Collector](/curso/observabilidad/5) dejaste listo en `~/labs/observabilidad/aurora-obs`: *Configuración de producción otel/collector-config.yaml con memory_limiter, batch y redacción*. Seguimos trabajando dentro de **la misma carpeta `~/labs/observabilidad/aurora-obs`** de **Plataforma Tienda Aurora Obs (aurora-obs)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga**.
 
 ## Aprende construyendo
 
-### Tema 1: Perfiles continuos (CPU/memoria) y Flamegraphs con Pyroscope · Avanzado · 35 min
+### Tema 1: Definir SLIs centrados en el usuario y SLOs realistas (nunca 100 %) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar qué aporta **Continuous Profiling** (pila de llamadas por función en producción con sobrecarga `< 1–2 %`) frente al profiling puntual local;
-- leer e interpretar correctamente un **Flamegraph** distinguiendo el significado del **eje X**, el **eje Y**, el ancho total (*Total Time*) y el borde superior plano (*Self Time*);
-- localizar fugas o cuellos de botella reales integrando **Grafana Pyroscope** junto a trazas (**Span Profiles**).
+Al terminar este tema sabrás:
+- elegir 2–3 recorridos críticos (catálogo, checkout, pagos): No crees 50 SLOs inmanejables
+- acordar la política de error budget con producto: Si se agota el presupuesto, se pausan features y se prioriza estabilidad
+- distinguir slo (meta interna exigente) de sla (contrato legal con margen extra): Nunca iguales SLA y SLO
 
-> **Antes de seguir:** Crear un perfil de rendimiento solo cuando el servidor ya está en `OOMKilled` o en tu portátil vacío suele llegar demasiado tarde; el **Continuous Profiling** muestrea continuamente la pila de ejecución en producción de forma segura y ultraligera.
+> **Antes de empezar:** El 100 % de disponibilidad es el objetivo equivocado: cuesta infinito y paraliza cualquier mejora o actualización.
 
-> **Problema real:** Un microservicio de reportes consume el 95 % de la CPU de 8 réplicas en producción y las trazas únicamente muestran un único span largo `POST /reportes (2.4s)` sin ninguna llamada externa lenta a base de datos. En tu portátil con 10 registros responde en 8 ms y no logras reproducirlo.
+> **Problema real:** Un servicio tiene 100 % de uptime en el ping del servidor pero el checkout lleva 40 minutos devolviendo 500.
 
-> **Modelo mental:** Un **Flamegraph** es un mapa de **quién estaba en la CPU (o asignando RAM)** durante un intervalo, donde mucha gente confunde el significado de los ejes:
-> - **Eje Y (vertical, de abajo hacia arriba):** Es la **profundidad de la pila de llamadas (*stack trace*)**: abajo está `main()`, encima `handleRequest()`, encima `parseJSON()`, hasta llegar arriba a la función hoja ejecutándose.
-> - **Eje X (horizontal, ordenado alfabéticamente — NO es tiempo cronológico!):** El **ancho** de cada rectángulo representa qué **porcentaje total de muestras (CPU o memoria)** pasó el programa dentro de esa función y sus hijas.
-> - Para encontrar al verdadero culpable, busca **mesetas anchas en la parte superior** (*Self Time* alto): una función ancha que no tiene nada más ancho encima es la que está quemando CPU ella misma (como un `regex` catastrófico o una copia de buffer innecesaria).
+> **Modelo mental:** Un **SLI** mide eventos buenos / eventos totales desde la vista del cliente; el **SLO** fija el objetivo (ej. 99,9 % en 30 días) y el **Error Budget** (0,1 % = ~43 min/mes) marca el margen sano para innovar.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  App["App en Producción (Agente eBPF o SDK Pyroscope, < 2% overhead)"] -->|"Envía perfiles cada 10s"| Pyro["Grafana Pyroscope"]
-  Pyro -->|"Dibuja Flamegraph CPU / Alloc Bytes"| Graf["Grafana Explore (Flamegraph)"]
-  Tempo["Traza lenta en Tempo"] -.->|"Span Profile link"| Pyro
+  SLI["SLI: % peticiones exitosas < 300ms"] --> SLO["SLO: 99.9% / 30 días"] --> EB["Error Budget: 43 min/mes"]
 ```
 
-1. **Bajo impacto (`eBPF` o sampling periódico):** Muestrea cientos de veces por segundo qué funciones están en la pila en vez de instrumentar cada llamada (que sería lentísimo), manteniendo el overhead por debajo del `1–2 %`.
-2. **Diff Flamegraph (Comparar versiones):** En Pyroscope comparas el Flamegraph de ayer (`v1.4`) contra el de hoy (`v1.5`) superpuestos en rojo/verde para ver de golpe qué función nueva pasó de `2 %` a `35 %` de CPU tras el último deploy.
-3. **Span Profiles (`MELT + P`):** Al unir OpenTelemetry con Pyroscope, cada span lento en Tempo muestra directamente su mini-flamegraph de exactamente esos milisegundos.
+1. **Elegir 2–3 recorridos críticos (Catálogo, Checkout, Pagos):** No crees 50 SLOs inmanejables.
+2. **Acordar la política de Error Budget con producto:** Si se agota el presupuesto, se pausan features y se prioriza estabilidad.
+3. **Distinguir SLO (meta interna exigente) de SLA (contrato legal con margen extra):** Nunca iguales SLA y SLO.
 
 #### Glosario del tema
-- **Continuous Profiling:** Recolección continua y de bajo impacto de perfiles de CPU, asignaciones de memoria, goroutines o bloqueos en entornos de producción reales.
-- **Flamegraph:** Visualización jerárquica de pilas de llamadas donde el eje vertical indica profundidad del stack y el ancho horizontal de cada barra representa la proporción de tiempo de CPU o memoria consumida (nunca orden temporal).
+- **SLI:** Indicador cuantitativo real de calidad percibida por el usuario (ej. proporción de peticiones no-5xx).
+- **Error Budget:** Margen aceptable de fallo (`1 - SLO`) durante una ventana móvil (ej. 30 días).
 
 </details>
 
@@ -50,107 +43,76 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m6` · Archivo/entorno terminal en `~/labs/observabilidad/m6` · Estado previo: arrancas limpio en `~/labs/observabilidad/m6` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/obs-lab-m6/profiling && cd ~/obs-lab-m6/profiling`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/slo-aurora.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `docs/` · Comando para probarlo: `test -f docs/slo-aurora.md && echo "SLO formal documentado"`.
 
-Genera un formato estándar de perfil colapsado (*folded stacks*, el formato universal de Brendan Gregg que ingieren Flamegraphs y Pyroscope) y analízalo calculando *Total Time* frente a *Self Time* en terminal:
+Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/slo-aurora.md`:
 
-```bash
-mkdir -p ~/obs-lab-m6/profiling && cd ~/obs-lab-m6/profiling
-cat <<'EOF' > cpu-folded.txt
-main;router;handlerPagos;validarRegexCatastrofica 720
-main;router;handlerPagos;serializarJson 140
-main;router;handlerPagos;dbQuery;esperarSocket 40
-main;router;handlerSalud 10
-EOF
-
-cat <<'EOF' > analizar-flame.mjs
-import fs from 'node:fs';
-
-const lines = fs.readFileSync('cpu-folded.txt', 'utf8').trim().split('\n');
-let totalSamples = 0;
-const selfTime = {};
-const totalTime = {};
-
-for (const line of lines) {
-  const [stackStr, countStr] = line.split(' ');
-  const count = Number(countStr);
-  const frames = stackStr.split(';');
-  totalSamples += count;
-
-  // La función hoja (última del stack) consume directamente la CPU (Self Time)
-  const leaf = frames[frames.length - 1];
-  selfTime[leaf] = (selfTime[leaf] || 0) + count;
-
-  // Todas las funciones en la pila acumulan Total Time
-  for (const fn of new Set(frames)) {
-    totalTime[fn] = (totalTime[fn] || 0) + count;
-  }
-}
-
-console.log(`Total de muestras CPU: ${totalSamples}`);
-console.log('Top funciones por SELF TIME (culpables directos en la cima del Flamegraph):');
-Object.entries(selfTime)
-  .sort((a, b) => b[1] - a[1])
-  .forEach(([fn, c]) => console.log(`  ${fn}: ${((c / totalSamples) * 100).toFixed(1)}% (${c} muestras)`));
-EOF
-
-node analizar-flame.mjs
+```markdown
+# Definición formal de SLO — Tienda Aurora
+- **Disponibilidad:** 99.9 % de peticiones no-5xx en `/api/pedidos` (ventana móvil 30d · Error Budget: 43.2 min).
+- **Latencia:** 95 % de peticiones completadas en < 300 ms.
+- **Política:** si el presupuesto restante < 10 %, priorizar estabilidad y deuda técnica.
 ```
 
-> **Salida esperada:** Identifica de inmediato que `handlerPagos` tiene alto *Total Time* (`98.9 %`), pero la verdadera culpable con meseta ancha arriba (*Self Time*) es **`validarRegexCatastrofica` (`79.1 %`)**, no la base de datos (`4.4 %`).
+Ejecuta en tu terminal dentro de `~/labs/observabilidad/aurora-obs`:
 
-> **Trampa común:** Leer un Flamegraph de izquierda a derecha pensando que la barra de la izquierda ocurrió a las 12:00 y la de la derecha a las 12:05: el **eje X no es tiempo**, los bloques en cada nivel suelen ordenarse alfabéticamente para poder agrupar y sumar pilas iguales; solo importa su **anchura relativa**.
+```bash
+test -f docs/slo-aurora.md && echo "SLO formal documentado"
+```
+
+Con un SLO acordado se terminan las discusiones subjetivas entre velocidad de producto y estabilidad.
+
+> **Salida esperada:**
+> ```text
+> SLO formal documentado
+> ```
+
+> **Trampa común:** Fijar un SLO de 99,999 % («cinco nueves», solo 5 minutos al año) para una tienda estándar sin presupuesto ni arquitectura multi-región activa-activa.
 
 > **Si algo falla:**
-> - **El Flamegraph en producción muestra únicamente direcciones hexadecimales `[0x7ff9a210]` en lugar de nombres de funciones (Go/Rust/C++):** Compilaste el binario eliminando todas las tablas de símbolos (`strip`) sin conservar símbolos de depuración o sin subir los símbolos al servidor de profiling.
+> - **Nota:** Cada «nueve» extra suele multiplicar por 3x–10x la complejidad y el coste de infraestructura.
 
 > **Dudas frecuentes:**
-> - *¿Qué tipos de perfil existen además de CPU?* **Memory Allocations / Heap** (para descubrir quién crea millones de objetos temporales presionando al Garbage Collector), **Mutex/Lock contention** y **Goroutines / Threads**.
+> - *¿Un mantenimiento programado consume Error Budget?* Sí: al usuario le da igual si el corte fue planeado o accidental; por eso diseñamos despliegues sin cortes.
 
 #### Ejercicio verificable 1
-Al analizar un Flamegraph de CPU, ¿qué representa la **anchura horizontal** de una barra y cómo distingues la función que realmente consume CPU propia frente a una función intermedia que solo llama a otras?
+¿Por qué el SLO interno siempre debe ser más estricto que el SLA legal firmado con los clientes?
 
-**Respuesta esperada:** La anchura representa el porcentaje de muestras (CPU/recursos) en esa función y sus hijas; la culpable directa tiene una meseta ancha libre en su borde superior (alto Self Time) sin hijas anchas encima
+**Respuesta esperada:** Para disponer de un margen de alerta temprana y acción correctiva antes de incumplir el contrato legal y pagar penalizaciones
+
 </details>
 
-### Tema 2: Chaos Engineering controlado: hipótesis, estado estable y blast radius · Avanzado · 35 min
+### Tema 2: Alertas por síntomas (Burn Rate) frente a alertas por causas (CPU) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar el método científico detrás de **Chaos Engineering** (no es "romper cosas al azar", sino validar una hipótesis sobre cómo resiste el sistema);
-- definir **estado estable (*steady state*)**, **radio de impacto acotado (*blast radius*)** y **condición de aborto inmediata** antes de inyectar un fallo;
-- diseñar experimentos seguros en local/staging o producción controlada (latencia de red, caída de una réplica, fallo de dependencia no crítica).
+Al terminar este tema sabrás:
+- escribir `prom/alertas-slo.yaml` con `for: 5m`, severidad clara y `runbook_url`: Toda alerta crítica debe tener acción clara
+- usar ventana corta + ventana larga para que la alerta se resuelva rápido al mitigar: Evita alertas pegadas durante horas
+- revisar mensualmente las alertas disparadas y podar las ruidosas: Higiene continua de guardia
 
-> **Antes de seguir:** Que tus diagramas de arquitectura tengan flechas de "alta disponibilidad", "circuit breaker" y "timeout 2s" en un PDF no significa que funcionen el día que falle un nodo de Redis real a las 4 de la mañana.
+> **Antes de empezar:** Un pico de CPU del 90 % durante 2 minutos NO merece despertar a nadie a las 3 AM si la latencia y los errores siguen sanos.
 
-> **Problema real:** Un equipo configura un timeout de 500 ms y un respaldo en caché para su servicio de recomendaciones pensando que si cae Redis la página de producto seguirá cargando. Seis meses después, Redis sufre una degradación silenciosa (paquetes colgados): descubren que el cliente Redis no tenía timeout de conexión configurado y toda la tienda online queda caída por una recomendación secundaria.
+> **Problema real:** Un equipo de guardia sufre fatiga de alertas y tarda 1 hora en notar una caída real escondida entre 80 alertas falsas.
 
-> **Modelo mental:** **Chaos Engineering** es una **vacuna controlada en laboratorio o clínica supervisada**, nunca incendiar el edificio sin extintores:
-> 1. **Define el Estado Estable:** Mide primero que el sistema está sano (`p95 < 200ms` y `error_rate < 0.5%`).
-> 2. **Formula una Hipótesis:** *"Si matamos 1 de las 3 réplicas de `inventario`, o inyectamos `2s` de latencia hacia `recomendaciones`, la tienda sigue sirviendo el `100 %` de compras con `p95 < 300ms`"*.
-> 3. **Acota el Blast Radius + Botón de Pánico:** Aplica el fallo solo en `staging` (o sobre el `1 %` de tráfico / 1 único Pod etiquetado) con un script de aborto automático si las métricas reales caen fuera de umbral.
+> **Modelo mental:** Alerta por **síntoma de usuario** con **Burn Rate** en dos ventanas (corta 5m + larga 1h): si quemas el 2 % del presupuesto mensual en 1 hora -> página urgente con Runbook; si lo quemas lento -> ticket para el día siguiente.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  SS["1. Mide Estado Estable (p95, error_rate)"] --> Hyp["2. Hipótesis de resiliencia"]
-  Hyp --> Inj["3. Inyecta fallo acotado (blast radius mínimo)"]
-  Inj --> Check{"¿Estado estable intacto?"}
-  Check -->|"Sí"| Valid["Resiliencia demostrada"]
-  Check -->|"No -> Abort inmediato!"| Fix["Debilidad encontrada a tiempo -> Corregir timeout/fallback"]
+  BR{"Burn Rate 1h Y 5m alto?"} -->|"Sí (urgente)"| Page["Pager + Runbook exacto"]
+  BR -->|"No"| Quiet["Cero interrupciones nocturnas"]
 ```
 
-1. **No empieces inyectando caos en producción a ciegas:** Si todavía sabes que caer un Pod tumba el servicio porque no tienes réplicas ni probes, corrige primero lo obvio antes de hacer un experimento.
-2. **Herramientas reales en Kubernetes:** Proyectos como **Chaos Mesh** o **LitmusChaos** inyectan pérdida de paquetes, latencia HTTP, estrés de CPU o borrado de un único Pod mediante manifiestos declarativos `PodChaos` / `NetworkChaos` con duración máxima (`duration: "2m"`).
-3. **Duración fija + Abort automático:** Todo experimento debe incluir una expiración automática dura (`TTL`) para revertirse solo incluso si se pierde conectividad con el operador.
+1. **Escribir `prom/alertas-slo.yaml` con `for: 5m`, severidad clara y `runbook_url`:** Toda alerta crítica debe tener acción clara.
+2. **Usar ventana corta + ventana larga para que la alerta se resuelva rápido al mitigar:** Evita alertas pegadas durante horas.
+3. **Revisar mensualmente las alertas disparadas y podar las ruidosas:** Higiene continua de guardia.
 
 #### Glosario del tema
-- **Chaos Engineering:** Disciplina empírica de experimentar sobre un sistema distribuido inyectando fallos controlados para verificar su resiliencia y descubrir debilidades ocultas antes de que ocurran incidentes reales.
-- **Blast Radius en Caos:** Alcance máximo estricto (porcentaje de usuarios, un único Pod o Namespace aislado) que puede verse afectado durante un experimento controlado de fallos.
+- **Multi-Window Burn Rate:** Técnica de alerta SRE que evalúa la velocidad de consumo del Error Budget simultáneamente en una ventana larga y una corta para máxima precisión.
 
 </details>
 
@@ -159,102 +121,84 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m6` · Archivo/entorno `guardia-experimento.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/observabilidad/m6` · Ejecución: `mkdir -p ~/obs-lab-m6/chaos && cd ~/obs-lab-m6/chaos`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/alertas-slo.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `prom/prometheus.yml` · Comando para probarlo: `test -f prom/alertas-slo.yaml && echo "Alertas Multi-Window Burn Rate listas"`.
 
-Escribe la especificación estructurada de un experimento de Caos controlado (estilo `PodChaos` de Chaos Mesh + verificación automática de condición de aborto) demostrando acotamiento estricto de `blast radius` y duración expirante:
+Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/alertas-slo.yaml`:
 
-```bash
-mkdir -p ~/obs-lab-m6/chaos && cd ~/obs-lab-m6/chaos
-cat <<'EOF' > experimento-pod-kill.yaml
-# Manifiesto declarativo estilo Chaos Mesh con blast radius acotado (1 solo Pod) y duración fija
-apiVersion: chaos-mesh.org/v1alpha1
-kind: PodChaos
-metadata:
-  name: probar-autoreparacion-inventario
-  namespace: staging-chaos
-spec:
-  action: pod-kill
-  mode: one # Blast radius estricto: exactamente 1 Pod aleatorio coincidente
-  selector:
-    namespaces:
-      - staging-chaos
-    labelSelectors:
-      app: inventario-api
-  duration: "60s"
-EOF
-
-cat <<'EOF' > guardia-experimento.mjs
-// Simula verificación de estado estable durante un experimento de caos con aborto automático
-const estadoEstable = { maxErrorRate: 0.01, maxP95Ms: 300 };
-const telemetriaEnVivo = [
-  { t: '00s (baseline)', errorRate: 0.002, p95: 110 },
-  { t: '15s (post pod-kill)', errorRate: 0.004, p95: 190 },
-  { t: '30s (recuperado)', errorRate: 0.002, p95: 115 },
-];
-
-for (const m of telemetriaEnVivo) {
-  const viola = m.errorRate > estadoEstable.maxErrorRate || m.p95 > estadoEstable.maxP95Ms;
-  console.log(`[${m.t}] error=${(m.errorRate*100).toFixed(2)}% p95=${m.p95}ms -> ${viola ? 'ABORTAR EXPERIMENTO' : 'ESTABLE'}`);
-  if (viola) process.exit(1);
-}
-console.log('Hipotesis VALIDADA: la caida de 1 Pod no violo el estado estable.');
-EOF
-
-node guardia-experimento.mjs
+```yaml
+groups:
+  - name: aurora-slo
+    rules:
+      - alert: AuroraBurnRateCritico
+        expr: |
+          (sum(rate(aurora_http_requests_total{status=~"5.."}[1h])) / clamp_min(sum(rate(aurora_http_requests_total[1h])), 1e-9) > 0.0144)
+          and
+          (sum(rate(aurora_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(aurora_http_requests_total[5m])), 1e-9) > 0.0144)
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "Quemado acelerado del Error Budget (>14.4x) en aurora-obs"
+          runbook_url: "https://docs.aurora.local/runbooks/burn-rate"
 ```
 
-> **Salida esperada:** `mode: one` limita el fallo exactamente a 1 único Pod dentro de `staging-chaos`, y `guardia-experimento.mjs` verifica el estado estable durante toda la ventana confirmando la hipótesis de resiliencia.
+Ejecuta en tu terminal dentro de `~/labs/observabilidad/aurora-obs`:
 
-> **Trampa común:** Configurar `mode: all` en un experimento `PodChaos` en lugar de `mode: one` o `fixed-percent`: matas simultáneamente el 100 % de las réplicas de tu servicio convirtiendo un ensayo controlado en una caída total auto-infligida.
+```bash
+test -f prom/alertas-slo.yaml && echo "Alertas Multi-Window Burn Rate listas"
+```
+
+Esta fórmula (14.4× sobre un SLO 99.9 % = 1.44 % de errores) es literalmente la recomendada en el Google SRE Workbook.
+
+> **Salida esperada:**
+> ```text
+> Alertas Multi-Window Burn Rate listas
+> ```
+
+> **Trampa común:** Enviar todas las alertas al mismo canal de Slack donde nadie mira: separa páginas urgentes (PagerDuty/Opsgenie) de tickets informativos.
 
 > **Si algo falla:**
-> - **Al inyectar latencia de red en un experimento, se pierde también el tráfico de métricas o salud del propio clúster:** Excluye siempre las interfaces/puertos del plano de control y `metrics` (`--exclude-port 9090`) o aplica la regla únicamente sobre la ruta hacia la dependencia objetivo.
+> - **Prueba de fuego:** Si una alerta se disparó 5 veces este mes y nadie hizo nada, bórrala o arréglala.
 
 > **Dudas frecuentes:**
-> - *¿Qué pasa si el experimento SÍ rompe el estado estable?* ¡Éxito del experimento! Acabas de descubrir un fallo grave de configuración (por ejemplo un `PDB` faltante o una `readinessProbe` lenta) a las 11 de la mañana con todo el equipo mirando, en vez de descubrirlo a las 3 AM del domingo.
+> - *¿Qué es una alerta de «ausencia de señal» (`absent`)?* Verifica que el propio Prometheus/Alertmanager sigue vivo (*Dead Man's Switch*).
 
 #### Ejercicio verificable 2
-Antes de ejecutar cualquier experimento de Chaos Engineering, ¿qué tres elementos debes dejar definidos y automatizados por escrito?
+¿Por qué las alertas de *Multi-Window Burn Rate* combinan una condición sobre 1 hora (`[1h]`) con otra sobre 5 minutos (`[5m]`)?
 
-**Respuesta esperada:** El estado estable (métricas base), la hipótesis verificable y el blast radius acotado junto a la condición de aborto automático
+**Respuesta esperada:** Para detectar incidentes reales con rapidez y asegurar que la alerta se apague en minutos apenas se mitiga el fallo en vez de quedarse sonando una hora más
+
 </details>
 
-### Tema 3: Game Days y redacción de Postmortems blameless con acciones reales · Avanzado · 30 min
+### Tema 3: Alertmanager: agrupación, inhibición y silencios programados · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- organizar un **Game Day** (simulacro programado en equipo donde se ejecuta un incidente realista siguiendo runbooks y tableros);
-- redactar un **Postmortem *blameless* (sin culpas)** que investiga fallos de diseño y procesos en lugar de señalar personas;
-- convertir hallazgos de incidentes en **acciones correctivas concretas, priorizadas y verificables** evitando promesas vagas como *"tener más cuidado"*.
+Al terminar este tema sabrás:
+- agrupar por `servicio` y `severity` con `group_wait: 30s`: Consolida tormentas de alertas
+- enrutar `severity: page` a guardia y `severity: ticket` a tablero: Separa urgente de importante
+- configurar *dead man's switch* (`watchdog`) hacia un monitor externo: Te avisa si el propio sistema de alertas se cayó
 
-> **Antes de seguir:** Las mejores herramientas de monitoreo fallan el día de la crisis si el equipo humano nunca ha practicado qué tablero abrir, quién coordina la comunicación y cómo se redacta un aprendizaje sin cacería de brujas.
+> **Antes de empezar:** Cuando cae un nodo con 12 Pods, no quieres recibir 12 llamadas separadas al teléfono a las 3 AM: quieres 1 sola notificación agrupada.
 
-> **Problema real:** Un desarrollador ejecuta un cambio que tira producción 40 minutos. En la reunión posterior la gerencia pregunta *"¿quién fue y por qué no revisó mejor?"* y cierran el informe diciendo *"el ingeniero X olvidó comprobar la variable; se le recuerda tener más atención"*. Meses después un ingeniero nuevo comete exactamente el mismo error porque nunca nadie añadió una regla automática ni una validación en CI que lo impidiera.
+> **Problema real:** Una caída de base de datos dispara 35 alertas simultáneas inundando el teléfono del ingeniero de guardia.
 
-> **Modelo mental:**
-> - Un **Game Day** es un **simulacro de incendio avisado** en horario de oficina: todo el equipo sabe el día (por ejemplo jueves 10:00–11:30), se inyecta un fallo realista sorpresa para los participantes (o conocido), se mide cuánto tardan en detectar la alerta, diagnosticar usando MELT+P y mitigar, descubriendo runbooks desactualizados o permisos rotos sin estrés nocturno.
-> - Un **Postmortem *blameless*** parte de una premisa psicológica clave: **las personas actúan de buena fe con la información que tenían en ese momento; si un humano pudo tumbar producción con un clic, el fallo está en el sistema que permitió ese clic sin barreras**.
+> **Modelo mental:** **Alertmanager** agrupa alertas relacionadas (`group_by: [alertname, servicio]`), silencia alertas hijas cuando ya disparó la causa padre (*inhibition*) y permite *silences* temporales durante mantenimientos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  GD["Game Day / Incidente real"] --> TL["1. Línea temporal exacta (UTC): detección -> diagnóstico -> mitigación"]
-  TL --> Impact["2. Impacto cuantificado (usuarios, duración, Error Budget)"]
-  Impact --> FiveWhys["3. Causas sistémicas (sin señalar culpables)"]
-  FiveWhys --> Actions["4. Acciones reales con responsable y fecha (CI gate / alarma / timeout)"]
+  Raw["12 alertas simultáneas"] --> AM["Alertmanager (group_by + inhibit)"] --> One["1 notificación clara con Runbook"]
 ```
 
-1. **Estructura fija de Postmortem útil:** Resumen ejecutivo, Impacto medible, Línea temporal exacta en UTC (cuándo empezó el fallo, cuándo saltó la alerta, cuándo se mitigó), Qué funcionó bien, Qué falló, y **Tabla de Acciones** (`P0/P1`, dueño, ticket real).
-2. **Prohibido "tener más cuidado":** Si una acción correctiva dice *"prestar más atención al revisar PRs"*, es una acción inútil; sustitúyela por *"añadir regla OPA en CI bloqueando cambios sin etiqueta X antes del viernes"*.
-3. **Cierre del ciclo con el equipo:** Comparte el documento brevemente en una sesión semanal para que otros equipos aprendan y adopten los mismos controles preventivos en sus servicios.
+1. **Agrupar por `servicio` y `severity` con `group_wait: 30s`:** Consolida tormentas de alertas.
+2. **Enrutar `severity: page` a guardia y `severity: ticket` a tablero:** Separa urgente de importante.
+3. **Configurar *Dead Man's Switch* (`Watchdog`) hacia un monitor externo:** Te avisa si el propio sistema de alertas se cayó.
 
 #### Glosario del tema
-- **Game Day:** Simulacro planificado de fallo o incidente en un entorno controlado para entrenar la respuesta operativa del equipo, validar alertas, probar runbooks y medir el MTTR real.
-- **Postmortem *blameless*:** Análisis retrospectivo tras un incidente o Game Day enfocado exclusivamente en mejorar barreras técnicas, procesos y observabilidad, evitando culpabilizar a individuos.
+- **Inhibición de alertas:** Regla de Alertmanager que suprime alertas secundarias menos severas mientras una alerta crítica padre está activa.
 
 </details>
 
@@ -263,60 +207,51 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m6` · Archivo/entorno terminal en `~/labs/observabilidad/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/observabilidad/m6` · Ejecución: `cd ~/obs-lab-m6/chaos`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/alertmanager.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `prom/alertas-slo.yaml` · Comando para probarlo: `test -f prom/alertmanager.yaml && echo "Alertmanager configurado"`.
 
-Redacta una plantilla verificable de Postmortem *blameless* tras un Game Day completo (con tiempos reales de detección y mitigación en UTC y acciones sistémicas concretas con dueño):
+Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/alertmanager.yaml`:
 
-```bash
-cd ~/obs-lab-m6/chaos
-cat <<'EOF' > postmortem-gameday-01.md
-# Postmortem Blameless — Game Day #01: Degradación caché Redis
-
-- **Fecha:** 2026-10-15 | **Duración impacto:** 11 min (10:14–10:25 UTC) | **Severidad:** SEV-2 (simulado)
-- **Resumen:** Al inyectar pérdida de paquetes del 100 % hacia Redis en `staging`, la API de catálogo agotó el pool de hilos en 90 segundos porque el cliente Redis carecía de timeout explícito, elevando `p99` a 6.2 s.
-
-## Línea temporal (UTC)
-- `10:12` — Inicio experimento Chaos (`NetworkChaos` aislando Redis).
-- `10:14` — Alerta Burn Rate dispara en Grafana/Alertmanager -> Equipo inicia diagnóstico.
-- `10:17` — Traza Tempo + Flamegraph muestran hilos bloqueados esperando socket Redis sin timeout.
-- `10:23` — Se detiene experimento y se activa fallback en memoria local.
-- `10:25` — Estado estable restaurado (`p95 = 95 ms`, `0 %` errores).
-
-## Análisis sistémico (sin culpas)
-- El cliente Redis usaba el timeout infinito por defecto de la librería.
-- No existía prueba automatizada en CI simulando caída de Redis con `fallback`.
-
-## Acciones correctivas concretas
-1. **[P0]** Configurar `connectTimeout: 250ms` y `commandTimeout: 300ms` más *circuit breaker* hacia catálogo en caché local (Responsable: Equipo API, Ticket: `PLAT-412`).
-2. **[P1]** Añadir test de integración en CI verificando respuesta `200 OK` cuando Redis está caído (Responsable: QA/Platform, Ticket: `PLAT-413`).
-EOF
-
-grep -nE "^#|^##|^\- \*\*|\*\*\[P[01]\]\*\*" postmortem-gameday-01.md
+```yaml
+route:
+  group_by: [servicio, alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  receiver: equipo-ticket
+  routes:
+    - matchers: ['severity="page"']
+      receiver: guardia-urgente
+receivers:
+  - name: equipo-ticket
+  - name: guardia-urgente
 ```
 
-> **Salida esperada:** Muestra una plantilla completa y profesional con tiempos UTC medibles (`detección en 2m`, `mitigación en 11m`), impacto cuantificado y acciones técnicas verificables con prioridad y ticket en lugar de reproches personales.
+Ejecuta en tu terminal dentro de `~/labs/observabilidad/aurora-obs`:
 
-> **Trampa común:** Dejar las acciones `P0/P1` del postmortem anotadas solo en un documento olvidado en Confluence o Wiki donde nadie vuelve a abrirlo: cada acción del postmortem debe quedar enlazada a un ticket real en el tablero del sprint siguiente hasta completarse.
+```bash
+test -f prom/alertmanager.yaml && echo "Alertmanager configurado"
+```
+
+Separas al instante las páginas urgentes de los tickets rutinarios y agrupas tormentas en una sola alerta.
+
+> **Salida esperada:**
+> ```text
+> Alertmanager configurado
+> ```
+
+> **Trampa común:** No configurar un monitor externo para el propio Alertmanager: si cae tu clúster entero, nadie te avisa.
 
 > **Si algo falla:**
-> - **Al lanzar un Game Day descubres que la alerta llegó 12 minutos tarde o a un canal que nadie mira:** Eso es justamente una de las victorias más valiosas de un Game Day; corrige el enrutamiento en Alertmanager y reduce ventanas de evaluación si es necesario.
+> - **Nota:** `repeat_interval: 4h` evita recibir el mismo aviso cada 5 minutos mientras ya estás trabajando en resolverlo.
 
 > **Dudas frecuentes:**
-> - *¿Cuánto tiempo máximo tras un incidente real debería redactarse el postmortem?* Conviene redactar el borrador dentro de las primeras **24–48 horas** mientras la línea temporal, gráficos y recuerdos del equipo están frescos.
+> - *¿Qué es un `silence`?* Supresión temporal con fecha de expiración y autor documentado durante un mantenimiento.
 
 #### Ejercicio verificable 3
-Si tras un incidente en producción el borrador de postmortem propone como acción correctiva *"pedir a los desarrolladores que revisen con más cuidado antes de desplegar los viernes"*, ¿por qué viola el principio de postmortem *blameless* y mejora sistémica?
+¿Qué problema operativo resuelve `group_by` + `group_wait` en Alertmanager durante una caída de red o de un nodo?
 
-**Respuesta esperada:** Porque culpa al factor humano en lugar de corregir el sistema añadiendo barreras técnicas automatizadas (gates en CI, pruebas o bloqueos de despliegue)
+**Respuesta esperada:** Consolida decenas de alertas simultáneas relacionadas en una única notificación clara en lugar de inundar al ingeniero de guardia
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el módulo consolidando las prácticas SRE avanzadas:
-1. Analizaste pilas colapsadas (`node analizar-flame.mjs`) diferenciando *Total Time* frente a *Self Time* en Flamegraphs.
-2. Estructuraste un experimento de caos acotado (`mode: one`, `duration: 60s`) validado por estado estable y condición de aborto automático.
-3. Redactaste un postmortem *blameless* con línea temporal UTC e ítems de acción técnicos verificables.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diseño de experimento Game Day con condiciones de aborto, análisis Flamegraph y postmortem blameless* en `~/labs/observabilidad/m6`. En el [Módulo 7: SLO, Alertas y Runbooks](/curso/observabilidad/7) tomarás exactamente esta base para construir **SLO/SLI, error budgets, alertas sin fatiga, runbooks y diagnóstico unificado**.
+> **Hacia dónde vamos:** Ya tienes listo *Definición formal de SLO y reglas de alerta prom/alertas-slo.yaml en aurora-obs* dentro de `~/labs/observabilidad/aurora-obs`. En el [Módulo 7: BD, Colas y Frontend RUM](/curso/observabilidad/7) continuaremos sobre estos mismos archivos para avanzar a **Observabilidad de bases de datos, colas y experiencia real del usuario (RUM)**.

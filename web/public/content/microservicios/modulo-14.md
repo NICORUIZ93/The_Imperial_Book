@@ -1,6 +1,6 @@
 # Módulo 14: Ruta Spring · Seguridad en microservicios: JWT, JWKS, BOLA y mTLS
 
-> **De dónde venimos:** En el [Módulo 12: Spring · Resiliencia](/curso/microservicios/12) dejaste funcionando *Llamada pedidos -> catalogo protegida con Circuit Breaker, Bulkhead, Timeout Budget y fallback controlado*. Ahora abres `~/labs/microservicios/aurora-ms/m14` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Seguridad en microservicios: JWT, JWKS, BOLA y mTLS**.
+> **De dónde venimos:** En el [Módulo 12: Spring · Resiliencia](/curso/microservicios/12) dejaste listo en `~/labs/microservicios/aurora-ms`: *Llamada pedidos -> catalogo protegida con Circuit Breaker, Bulkhead, Timeout Budget y fallback controlado*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Seguridad en microservicios: JWT, JWKS, BOLA y mTLS**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender por qué confiar únicamente en el API Gateway («perímetro duro, interior blando») es peligroso;
-- configurar cada microservicio como `OAuth2 Resource Server` validando JWT contra `jwk-set-uri`;
-- mantener `deny-by-default` dejando únicamente `/actuator/health/**` accesible para probes internas;
+Al terminar este tema sabrás:
+- entender por qué confiar únicamente en el API Gateway («perímetro duro, interior blando») es peligroso
+- configurar cada microservicio como `OAuth2 Resource Server` validando JWT contra `jwk-set-uri`
+- mantener `deny-by-default` dejando únicamente `/actuator/health/**` accesible para probes internas
 
-> **Antes de seguir:** Si un atacante compromete un contenedor secundario en la misma red interna y `pedidos-service` no valida JWT, puede emitir pedidos o leer cualquier dato sin restricciones.
+> **Antes de empezar:** Si un atacante compromete un contenedor secundario en la misma red interna y `pedidos-service` no valida JWT, puede emitir pedidos o leer cualquier dato sin restricciones.
 
 > **Problema real:** El equipo valida JWT únicamente en `gateway-service` y deja `pedidos-service` completamente abierto en red interna; un fallo SSRF expone toda la API interna.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m14` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PedidosSecurityConfig.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m14` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PedidosSecurityConfig.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/microservicios/aurora-ms/m14`, configura `PedidosSecurityConfig.java` como Resource Server Zero-Trust:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PedidosSecurityConfig.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -79,7 +85,7 @@ public class PedidosSecurityConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m14`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -113,12 +119,12 @@ Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m14`:
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- extraer `jwt.getSubject()` como dueño real al crear y consultar pedidos en `pedidos-service`;
-- propagar el token hacia servicios vecinos mediante un `ClientHttpRequestInterceptor` en `RestClient`;
-- evitar fugas de datos entre clientes (*multi-tenant* / BOLA) con pruebas automatizadas;
+Al terminar este tema sabrás:
+- extraer `jwt.getSubject()` como dueño real al crear y consultar pedidos en `pedidos-service`
+- propagar el token hacia servicios vecinos mediante un `ClientHttpRequestInterceptor` en `RestClient`
+- evitar fugas de datos entre clientes (*multi-tenant* / BOLA) con pruebas automatizadas
 
-> **Antes de seguir:** Cada pedido creado en `pedidos-service` debe registrar `clienteId = jwt.getSubject()` tomado del token verificado, nunca del JSON enviado por el usuario.
+> **Antes de empezar:** Cada pedido creado en `pedidos-service` debe registrar `clienteId = jwt.getSubject()` tomado del token verificado, nunca del JSON enviado por el usuario.
 
 > **Problema real:** Un usuario envía `GET /api/v1/pedidos/{otroUuid}` y el servicio devuelve el pedido porque solo validó que el JWT era válido sin comprobar que `pedido.clienteId.equals(jwt.getSubject())`.
 
@@ -147,9 +153,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m14` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/TokenRelayInterceptor.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m14` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/TokenRelayInterceptor.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `TokenRelayInterceptor.java` propagando el Bearer JWT hacia servicios internos confiables:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/TokenRelayInterceptor.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -174,7 +186,7 @@ public class TokenRelayInterceptor implements ClientHttpRequestInterceptor {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m14`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -208,12 +220,12 @@ Este interceptor adjunta el mismo JWT verificado solo en el `RestClient` dirigid
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir TLS normal (solo el cliente verifica al servidor) de **mTLS** (ambos servicios presentan certificados X.509);
-- configurar `SslBundles` de Spring Boot 3.1+ para rotación limpia de certificados sin reiniciar;
-- entender cómo un Service Mesh (Istio/Linkerd) automatiza mTLS en Kubernetes;
+Al terminar este tema sabrás:
+- distinguir TLS normal (solo el cliente verifica al servidor) de **mTLS** (ambos servicios presentan certificados X.509)
+- configurar `SslBundles` de Spring Boot 3.1+ para rotación limpia de certificados sin reiniciar
+- entender cómo un Service Mesh (Istio/Linkerd) automatiza mTLS en Kubernetes
 
-> **Antes de seguir:** Un JWT identifica al *usuario humano*; **mTLS** identifica criptográficamente al *servicio* que llama (`pedidos-service` demostrando a `pagos-service` que realmente es `pedidos-service`) y cifra todo el tráfico interno.
+> **Antes de empezar:** Un JWT identifica al *usuario humano*; **mTLS** identifica criptográficamente al *servicio* que llama (`pedidos-service` demostrando a `pagos-service` que realmente es `pedidos-service`) y cifra todo el tráfico interno.
 
 > **Problema real:** Un pod comprometido dentro del clúster intercepta tráfico HTTP plano entre `pedidos-service` y `pagos-service` leyendo datos sensibles.
 
@@ -241,9 +253,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m14` · Archivo `pagos-service/src/main/resources/application-mtls.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m14` · Ejecución: `cat pagos-service/src/main/resources/application-mtls.yml`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pagos-service/src/main/resources/application-mtls.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat pagos-service/src/main/resources/application-mtls.yml`.
 
-Ejemplo declarativo de `SslBundles` con mTLS y recarga automática en `pagos-service`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pagos-service/src/main/resources
+```
+
+**Paso 2 — Escribe `pagos-service/src/main/resources/application-mtls.yml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 spring:
@@ -264,7 +282,7 @@ server:
     client-auth: need
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m14`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat pagos-service/src/main/resources/application-mtls.yml
@@ -292,4 +310,4 @@ Con `reload-on-update: true`, cuando `cert-manager` rota los archivos PEM en dis
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Resource Server JWT configurado en pedidos-service propagando Bearer token y validando propiedad del pedido* en `~/labs/microservicios/aurora-ms/m14`. En el [Módulo 16: Spring · Observabilidad](/curso/microservicios/16) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Observabilidad distribuida: métricas, trazas y logs**.
+> **Hacia dónde vamos:** Ya tienes listo *Resource Server JWT configurado en pedidos-service propagando Bearer token y validando propiedad del pedido* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 16: Spring · Observabilidad](/curso/microservicios/16) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Observabilidad distribuida: métricas, trazas y logs**.

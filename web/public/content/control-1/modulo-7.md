@@ -9,7 +9,7 @@ Con impedancias en Laplace, un circuito se resuelve como si solo tuviera resiste
 - Hallar \(G(s)\) de un op-amp inversor y de etapas en cascada.
 - Reconocer qué acción de control (P, I, D, PI, PD) implementa cada circuito.
 
-> **De dónde venimos:** En el [Módulo 6: Bloques y Mason](/curso/control-1/6) cerraste *Dos diagramas resueltos por dos métodos con el mismo resultado*. Ahora abres `~/labs/control-1/m7` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Circuitos y amplificadores operacionales**.
+> **De dónde venimos:** En el [Módulo 6: Bloques y Mason](/curso/control-1/6) cerraste *Práctica verificable de Bloques y Mason*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Circuitos y amplificadores operacionales**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -58,7 +58,7 @@ Z_{\text{serie}}(s) = Z_1(s) + Z_2(s), \qquad Z_{\text{paralelo}}(s) = \frac{Z_1
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m7` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m7` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -144,7 +144,7 @@ Este circuito es un sistema de primer orden con ganancia estática \(K = 1\), co
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m7` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m7` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -238,7 +238,7 @@ Además, como la impedancia de salida del op-amp es idealmente nula, dos etapas 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m7` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m7` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -331,7 +331,7 @@ Un **regulador serie** usa esa misma ecuación con tres piezas:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m7` · Archivo/entorno `regulador.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m7` · Ejecución: `python3 regulador.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 **Ejemplo resuelto:** Entrada \(V_i = 36\) V. El zener de 6,2 V, polarizado con 1 kΩ, fija la entrada (+). El divisor de salida es de 30 kΩ (arriba) y 10 kΩ (abajo). ¿Cuánto vale \(V_o\)? Opciones: 12,4 V · 18,6 V · 24,8 V · 30,0 V.
 
@@ -385,4 +385,4 @@ V_o = 5{,}1 \times 4 = 20{,}4\ \text{V}
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Función de transferencia del circuito del Parcial 1 resuelta* en `~/labs/control-1/m7`. En el [Módulo 8: Sistemas físicos](/curso/control-1/8) tomarás exactamente esta base para construir **Modelado de sistemas físicos**.
+> **Hacia dónde vamos:** En el [Módulo 8: Sistemas físicos](/curso/control-1/8) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Modelado de sistemas físicos**.

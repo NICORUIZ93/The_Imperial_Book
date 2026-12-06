@@ -1,6 +1,6 @@
 # Módulo 2: Widgets y Layout responsive: restricciones, Row/Column y ListView
 
-> **De dónde venimos:** En el [Módulo 1: POO, async y primera pantalla](/curso/flutter/1) dejaste funcionando *Proyecto aurora_app creado con flutter create mostrando el catálogo inicial en MaterialApp y Scaffold*. Ahora abres `~/labs/flutter/aurora-app/m02` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Widgets y Layout responsive: restricciones, Row/Column y ListView**.
+> **De dónde venimos:** En el [Módulo 1: POO, async y primera pantalla](/curso/flutter/1) dejaste listo en `~/labs/flutter/aurora-app`: *Proyecto aurora_app creado con flutter create mostrando el catálogo inicial en MaterialApp y Scaffold*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Widgets y Layout responsive: restricciones, Row/Column y ListView**.
 
 ## Aprende construyendo
 
@@ -10,16 +10,16 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué un `Container(width: 100)` a veces ignora su tamaño (cuando su padre le impone restricciones estrictas);
-- evitar el famoso error `A RenderFlex overflowed by XX pixels` usando `Expanded` y `Flexible` dentro de `Row`/`Column`;
-- diagnosticar tamaños reales en el inspector de Flutter;
+Al terminar este tema sabrás:
+- explicar por qué un `Container(width: 100)` a veces ignora su tamaño (cuando su padre le impone restricciones estrictas)
+- evitar el famoso error `A RenderFlex overflowed by XX pixels` usando `Expanded` y `Flexible` dentro de `Row`/`Column`
+- diagnosticar tamaños reales en el inspector de Flutter
 
-> **Antes de seguir:** En Flutter un widget **no decide su tamaño solo**: recibe restricciones mínimas y máximas (`BoxConstraints`) de su padre, elige un tamaño dentro de esos límites y el padre decide su posición.
+> **Antes de empezar:** En Flutter un widget **no decide su tamaño solo**: recibe restricciones mínimas y máximas (`BoxConstraints`) de su padre, elige un tamaño dentro de esos límites y el padre decide su posición.
 
 > **Problema real:** Colocas un texto largo dentro de un `Row` junto a un precio; en teléfonos pequeños aparece la franja amarilla y negra `BOTTOM/RIGHT OVERFLOWED BY 42 PIXELS`.
 
-> **Modelo mental:** La regla en una frase: **«Las restricciones bajan, los tamaños suben, el padre posiciona»**. En un `Row`, envolver el texto largo en `Expanded` le dice «toma exactamente el espacio restante y salta de línea si hace falta».
+> **En palabras sencillas:** La regla en una frase: **«Las restricciones bajan, los tamaños suben, el padre posiciona»**. En un `Row`, envolver el texto largo en `Expanded` le dice «toma exactamente el espacio restante y salta de línea si hace falta».
 
 #### Cómo funciona
 
@@ -45,9 +45,15 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m02` · Archivo `aurora_app/lib/widgets/tarjeta_producto.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m02` con tu entorno verificado · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/tarjeta_producto.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/widgets/tarjeta_producto.dart` maquetando una tarjeta limpia a prueba de overflows:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/widgets
+```
+
+**Paso 2 — Escribe `aurora_app/lib/widgets/tarjeta_producto.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -89,7 +95,7 @@ class TarjetaProducto extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m02`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -124,16 +130,16 @@ Combinar `Expanded` + `maxLines: 1` + `TextOverflow.ellipsis` garantiza que incl
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- construir listas largas con `ListView.builder` creando únicamente los elementos visibles en pantalla;
-- evitar `Column` dentro de `SingleChildScrollView` para catálogos de cientos de productos;
-- añadir separadores o cabeceras limpias sin afectar los 60 fps;
+Al terminar este tema sabrás:
+- construir listas largas con `ListView.builder` creando únicamente los elementos visibles en pantalla
+- evitar `Column` dentro de `SingleChildScrollView` para catálogos de cientos de productos
+- añadir separadores o cabeceras limpias sin afectar los 60 fps
 
-> **Antes de seguir:** `ListView(children: [...])` instancia TODOS los widgets de la lista de golpe; si tienes 1,000 productos, congela el arranque. **`ListView.builder`** construye solo los ~10 ítems visibles.
+> **Antes de empezar:** `ListView(children: [...])` instancia TODOS los widgets de la lista de golpe; si tienes 1,000 productos, congela el arranque. **`ListView.builder`** construye solo los ~10 ítems visibles.
 
 > **Problema real:** El catálogo crece a 500 productos construidos dentro de un `SingleChildScrollView -> Column` y la app empieza a dar tirones al abrir la pantalla.
 
-> **Modelo mental:** `ListView.builder` es una ventana deslizante: aunque el catálogo tenga 10,000 artículos, Flutter solo mantiene en memoria los 10 que caben en tu pantalla y recicla el resto conforme haces scroll.
+> **En palabras sencillas:** `ListView.builder` es una ventana deslizante: aunque el catálogo tenga 10,000 artículos, Flutter solo mantiene en memoria los 10 que caben en tu pantalla y recicla el resto conforme haces scroll.
 
 #### Cómo funciona
 
@@ -158,9 +164,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m02` · Archivo `aurora_app/lib/pages/catalogo_lista_page.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m02` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/pages/catalogo_lista_page.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/pages/catalogo_lista_page.dart` usando `ListView.builder` con `TarjetaProducto`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/pages
+```
+
+**Paso 2 — Escribe `aurora_app/lib/pages/catalogo_lista_page.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -191,7 +203,7 @@ class CatalogoListaPage extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m02`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -226,16 +238,16 @@ Usamos un *Record* de Dart 3 (`final (sku, nombre, precio) = _items[index];`) pa
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- elegir entre `LayoutBuilder` (ancho disponible del componente) y `MediaQuery` (tamaño total de ventana);
-- cambiar automáticamente de 1 columna en teléfono a cuadrícula de 2–3 columnas en tablet o escritorio;
-- reutilizar los mismos widgets de negocio sin duplicar pantallas;
+Al terminar este tema sabrás:
+- elegir entre `LayoutBuilder` (ancho disponible del componente) y `MediaQuery` (tamaño total de ventana)
+- cambiar automáticamente de 1 columna en teléfono a cuadrícula de 2–3 columnas en tablet o escritorio
+- reutilizar los mismos widgets de negocio sin duplicar pantallas
 
-> **Antes de seguir:** Flutter corre en teléfonos, tablets, web y escritorio. Usar `LayoutBuilder` te permite adaptar cada sección al espacio exacto que recibe de su padre.
+> **Antes de empezar:** Flutter corre en teléfonos, tablets, web y escritorio. Usar `LayoutBuilder` te permite adaptar cada sección al espacio exacto que recibe de su padre.
 
 > **Problema real:** En tablet y web las tarjetas de producto se estiran a 1,200 píxeles de ancho quedando desproporcionadas y vacías.
 
-> **Modelo mental:** `LayoutBuilder` mide la caja exacta donde vive tu widget (`constraints.maxWidth`): si mide `< 600 px` dibuja lista vertical (`ListView`); si mide `>= 600 px` dibuja cuadrícula (`GridView`).
+> **En palabras sencillas:** `LayoutBuilder` mide la caja exacta donde vive tu widget (`constraints.maxWidth`): si mide `< 600 px` dibuja lista vertical (`ListView`); si mide `>= 600 px` dibuja cuadrícula (`GridView`).
 
 #### Cómo funciona
 
@@ -260,9 +272,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m02` · Archivo `aurora_app/lib/widgets/catalogo_responsive.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m02` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/catalogo_responsive.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/widgets/catalogo_responsive.dart` alternando entre 1 columna y 2 columnas según el ancho disponible:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/widgets
+```
+
+**Paso 2 — Escribe `aurora_app/lib/widgets/catalogo_responsive.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -295,7 +313,7 @@ class CatalogoResponsive extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m02`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -324,4 +342,4 @@ El mismo `itemBuilder` alimenta tanto `ListView.builder` en móvil (`< 600 px`) 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pantalla de catálogo responsive en aurora_app sin overflows con tarjetas adaptativas en móvil y tablet* en `~/labs/flutter/aurora-app/m02`. En el [Módulo 3: Estado local y formularios](/curso/flutter/3) reutilizarás exactamente estos conceptos para construir **Estado local e interacción: StatefulWidget, setState y formularios**.
+> **Hacia dónde vamos:** Ya tienes listo *Pantalla de catálogo responsive en aurora_app sin overflows con tarjetas adaptativas en móvil y tablet* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 3: Estado local y formularios](/curso/flutter/3) continuaremos sobre estos mismos archivos para avanzar a **Estado local e interacción: StatefulWidget, setState y formularios**.

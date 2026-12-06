@@ -1,13 +1,12 @@
 # Módulo 9: Compose profesional — layouts, formularios, listas y efectos
 
-> **De dónde venimos:** En el [Módulo 8: Android como plataforma](/curso/android/8) cerraste *Detalle de entrega integrado con mapas, mensajería, eventos de batería, seguimiento en primer plano y envío de comprobantes, con README de permisos*. Ahora abres `~/labs/android/m9` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Compose profesional — layouts, formularios, listas y efectos**.
-
-## Aprende construyendo
-
 Este módulo convierte el conocimiento inicial de Compose en una interfaz mantenible.
 Trabajarás sobre RutaFlow y separarás estado, presentación, interacción y efectos. Cada
 tema deja una prueba observable; una captura bonita no sustituye comportamiento correcto.
 
+> **De dónde venimos:** En el [Módulo 8: Android como plataforma](/curso/android/8) cerraste *Práctica verificable de Android como plataforma*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Compose profesional — layouts, formularios, listas y efectos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: Constraints, Modifier y componentes con slots · Avanzado · 45 min
 
@@ -64,8 +63,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m9` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: arrancas limpio en `~/labs/android/m9` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :app:test`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 @Composable
@@ -86,7 +84,7 @@ fun EntregaCard(
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:test
 ./gradlew :app:assembleDebug
 ```
@@ -170,8 +168,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m9` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m9` · Ejecución: `./gradlew :app:test`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 @Composable
@@ -192,7 +189,7 @@ fun ListaEntregas(entregas: List<Entrega>, onAbrir: (String) -> Unit) {
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:test
 ./gradlew :app:assembleRelease
 ```
@@ -270,8 +267,7 @@ stateDiagram-v2
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m9` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m9` · Ejecución: `./gradlew :app:test`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 data class Formulario(val direccion: String = "", val tocado: Boolean = false) {
@@ -292,7 +288,7 @@ fun CampoDireccion(form: Formulario, onCambio: (String) -> Unit, onSiguiente: ()
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:test
 ./gradlew :app:connectedDebugAndroidTest
 ```
@@ -382,8 +378,7 @@ fake antes de conectar ubicación real. **Prerrequisitos:** coroutines, lifecycl
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m9` · Archivo/entorno `ui/mapa/SeguimientoEffect.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m9` · Ejecución: `./gradlew :app:testDebugUnitTest :app:assembleDebug`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Crea el archivo `app/src/main/kotlin/com/academia/ui/mapa/SeguimientoEffect.kt` conectando una fuente imperativa mediante `DisposableEffect` y `rememberUpdatedState`, y verifícalo con un fake en memoria:
 
@@ -415,7 +410,7 @@ fun SeguimientoEffect(
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
@@ -498,8 +493,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m9` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/android/m9` · Ejecución: `./gradlew :app:test`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 @Composable
@@ -522,7 +516,7 @@ fun ProgresoRuta(progreso: Float, onCambio: (Float) -> Unit) {
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:test
 ./gradlew :app:connectedDebugAndroidTest
 ```
@@ -543,4 +537,4 @@ Gracias a `val valor = progreso.coerceIn(0f, 1f)`, el valor `1.4f` se acota a `1
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Interfaz RutaFlow reutilizable, estable ante recreación y reordenamiento, accesible y medida en release* en `~/labs/android/m9`. En el [Módulo 10: Testing](/curso/android/10) tomarás exactamente esta base para construir **Testing en Android**.
+> **Hacia dónde vamos:** En el [Módulo 10: Testing](/curso/android/10) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing en Android**.

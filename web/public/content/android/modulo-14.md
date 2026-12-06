@@ -2,11 +2,9 @@
 
 Una pantalla Compose que "se ve bien" en el emulador puede seguir rota para quien usa TalkBack, o para un cambio futuro que nadie prueba automáticamente. Este módulo cierra el track cubriendo tres disciplinas que no aparecen en el resultado visual: verificar UI con pruebas reales, exponer la interfaz a servicios de accesibilidad, y animar transiciones con una especificación medible en vez de "una animación que se ve fluida".
 
-
-> **De dónde venimos:** En el [Módulo 13: Android profesional](/curso/android/13) cerraste *RutaFlow con permisos mínimos, datos paginados/offline, push reconciliado, interfaz adaptativa y autenticación resistente a replay*. Ahora abres `~/labs/android/m14` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Compose Master — pruebas, accesibilidad y animación**.
+> **De dónde venimos:** En el [Módulo 13: Android profesional](/curso/android/13) cerraste *Práctica verificable de Android profesional*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Compose Master — pruebas, accesibilidad y animación**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: ComposeTestRule ejecuta tu UI sin emulador visible · Avanzado · 45 min
 
@@ -63,8 +61,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/ContadorTest.kt` · Estado previo: arrancas limpio en `~/labs/android/m14` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p app/src/androidTest/kotlin/com/academia/android
@@ -196,11 +193,10 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/FormularioDobleTest.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m14` · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/androidTest/kotlin/com/academia/android
 ```
 
@@ -321,8 +317,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m14` · Ejecución: `kotlinc app/src/main/java/com/academia/android/MainActivity.kt -include-runtime -d app.jar && java -jar app.jar`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Objetivo observable
 Al finalizar podrás explicar cómo Compose fusiona (`mergeDescendants`) la semántica de un grupo de nodos hijos, y cuándo `clearAndSetSemantics` debe reemplazar esa fusión con una descripción manual coherente.
@@ -404,7 +399,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/main/kotlin/com/academia/android/AuditoriaAccesibilidad.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m14` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── árbol semántico completo ──┐
@@ -415,7 +410,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -534,11 +529,10 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/main/kotlin/com/academia/android/AnimacionTareaCompletada.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/android/m14` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -673,11 +667,10 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `SimulacionSpring.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/android/m14` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -782,4 +775,4 @@ Debes usar amortiguamiento crítico: `Spring.DampingRatioNoBouncy` (`1.0f`). Es 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Feature Compose probada con árbol semántico y animaciones accesibles* en `~/labs/android/m14`. En el [Módulo 15: Producción Android](/curso/android/15) tomarás exactamente esta base para construir **Android en producción — seguridad, sincronización y calidad**.
+> **Hacia dónde vamos:** En el [Módulo 15: Producción Android](/curso/android/15) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Android en producción — seguridad, sincronización y calidad**.

@@ -2,7 +2,7 @@
 
 > Los sistemas reales tienen lazos dentro de lazos, puntos de suma encadenados y múltiples perturbaciones. Aquí aprendes a simplificar bloques sin alterar su matemática y a resolver cualquier grafo de una sola pasada con la fórmula de ganancia de Mason.
 
-> **De dónde venimos:** En el [Módulo 5: Sistemas de control](/curso/control-1/5) cerraste *Diagrama de bloques completo de un sistema propio*. Ahora abres `~/labs/control-1/m6` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Reducción de diagramas de bloques y regla de Mason**.
+> **De dónde venimos:** En el [Módulo 5: Sistemas de control](/curso/control-1/5) cerraste *Práctica verificable de Sistemas de control*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Reducción de diagramas de bloques y regla de Mason**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -60,8 +60,7 @@ Respuesta: \(T = \frac{G_1 G_2}{1 + G_2 H + G_1 G_2}\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m6` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m6` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -127,8 +126,7 @@ Respuesta: Un nodo representa una señal (variable), y una flecha dirigida repre
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m6` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m6` · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -194,8 +192,7 @@ Respuesta: Que los lazos \(L_1\) y \(L_2\) no compartan ningún nodo en común.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m6` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m6` · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -263,8 +260,7 @@ Respuesta: \(\lim_{s\to 0} s \cdot \frac{1}{s(s+10)} = 0.1\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m6` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m6` · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -299,4 +295,4 @@ Por el principio de superposición, fijas \(R(s) = 0\) (conservando el signo del
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Dos diagramas resueltos por dos métodos con el mismo resultado* en `~/labs/control-1/m6`. En el [Módulo 7: Circuitos y op-amps](/curso/control-1/7) tomarás exactamente esta base para construir **Circuitos y amplificadores operacionales**.
+> **Hacia dónde vamos:** En el [Módulo 7: Circuitos y op-amps](/curso/control-1/7) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Circuitos y amplificadores operacionales**.

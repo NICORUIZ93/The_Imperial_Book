@@ -1,10 +1,8 @@
 # Módulo 9: Observabilidad con CloudWatch: logs, métricas y alarmas
 
-
-> **De dónde venimos:** En el [Módulo 8: SNS / EventBridge](/curso/cloud/8) cerraste *Sistema de notificaciones que distribuye alertas por SNS a múltiples destinos*. Ahora abres `~/labs/cloud/m9` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Observabilidad con CloudWatch: logs, métricas y alarmas**.
+> **De dónde venimos:** En el [Módulo 8: SNS / EventBridge](/curso/cloud/8) cerraste *Práctica verificable de SNS / EventBridge*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Observabilidad con CloudWatch: logs, métricas y alarmas**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Log groups, log streams y correlation ID · Intermedio · 45 min
 
@@ -50,7 +48,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m9` · Archivo/entorno `CorrelationId.java` · Estado previo: arrancas limpio en `~/labs/cloud/m9` tras completar la preparación inicial del capítulo · Ejecución: `aws logs create-log-group --log-group-name /mi-app/backend`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws logs create-log-group --log-group-name /mi-app/backend
@@ -162,7 +160,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m9` · Archivo/entorno terminal en `~/labs/cloud/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m9` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws logs put-metric-filter --log-group-name /mi-app/backend --filter-name ContarErrores --filter-pattern "ERROR" --metric-transformations metricName=Errores,metricNamespace=MiApp,metricValue=1
@@ -234,8 +232,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m9` · Archivo/entorno terminal en `~/labs/cloud/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m9` · Ejecución: `mkdir ejemplo-incidente && cd ejemplo-incidente`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-incidente && cd ejemplo-incidente
@@ -258,4 +255,4 @@ Al ejecutar las dos consultas `filter-log-events` sobre `/rutaflow/confirmar-ent
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Dashboard de CloudWatch con logs, métricas de errores y alarma configurada* en `~/labs/cloud/m9`. En el [Módulo 10: Lambda](/curso/cloud/10) tomarás exactamente esta base para construir **Serverless con Lambda**.
+> **Hacia dónde vamos:** En el [Módulo 10: Lambda](/curso/cloud/10) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Serverless con Lambda**.

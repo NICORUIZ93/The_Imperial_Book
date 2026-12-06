@@ -1,6 +1,6 @@
 # Módulo 16: Compras dentro de la app (in_app_purchase), suscripciones y verificación en servidor
 
-> **De dónde venimos:** En el [Módulo 15: Isolates y Dart FFI](/curso/flutter/15) dejaste funcionando *Parser JSON masivo en segundo plano con Isolate.run y ejemplo tipado de enlace nativo con dart:ffi*. Ahora abres `~/labs/flutter/aurora-app/m16` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Compras dentro de la app (in_app_purchase), suscripciones y verificación en servidor**.
+> **De dónde venimos:** En el [Módulo 15: Isolates y Dart FFI](/curso/flutter/15) dejaste listo en `~/labs/flutter/aurora-app`: *Parser JSON masivo en segundo plano con Isolate.run y ejemplo tipado de enlace nativo con dart:ffi*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Compras dentro de la app (in_app_purchase), suscripciones y verificación en servidor**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir productos consumibles, no consumibles y suscripciones auto-renovables;
-- suscribirse a `InAppPurchase.instance.purchaseStream` apenas arranca la app;
-- manejar todos los `PurchaseStatus` (`pending`, `purchased`, `restored`, `error`, `canceled`);
+Al terminar este tema sabrás:
+- distinguir productos consumibles, no consumibles y suscripciones auto-renovables
+- suscribirse a `InAppPurchase.instance.purchaseStream` apenas arranca la app
+- manejar todos los `PurchaseStatus` (`pending`, `purchased`, `restored`, `error`, `canceled`)
 
-> **Antes de seguir:** Si vendes bienes físicos (como café o tazas), usas pasarelas externas (Stripe/MercadoPago). Si vendes contenido digital o membresías dentro de la app (como envío gratis ilimitado o cursos digitales), Apple y Google exigen usar sus sistemas nativos mediante `in_app_purchase`.
+> **Antes de empezar:** Si vendes bienes físicos (como café o tazas), usas pasarelas externas (Stripe/MercadoPago). Si vendes contenido digital o membresías dentro de la app (como envío gratis ilimitado o cursos digitales), Apple y Google exigen usar sus sistemas nativos mediante `in_app_purchase`.
 
 > **Problema real:** Una app se suscribe a `purchaseStream` solo al abrir la pantalla de precios: si el usuario cierra la app mientras el pago estaba pendiente, al reabrir nunca se entrega la suscripción y Google Play reembolsa el dinero a los 3 días.
 
@@ -46,9 +46,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m16` · Archivo `lib/features/membresia/data/servicio_compras.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m16` con tu entorno verificado · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/membresia/data/servicio_compras.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/features/membresia/data/servicio_compras.dart` en `~/labs/flutter/aurora-app/m16` gestionando el ciclo de vida del `purchaseStream`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add in_app_purchase
+mkdir -p lib/features/membresia/data
+```
+
+**Paso 2 — Escribe `lib/features/membresia/data/servicio_compras.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'dart:async';
@@ -93,7 +100,7 @@ class ServicioCompras {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m16`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -127,12 +134,12 @@ El servicio recibe `verificarEnServidor` inyectado, comprueba `pendingCompletePu
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- enviar `verificationData.serverVerificationData` y `productID` a tu backend `aurora-api`;
-- entender por qué las renovaciones, cancelaciones y reembolsos se confirman vía notificaciones server-to-server;
-- modelar el estado de derechos (*entitlement*) devuelto por tu servidor;
+Al terminar este tema sabrás:
+- enviar `verificationData.serverVerificationData` y `productID` a tu backend `aurora-api`
+- entender por qué las renovaciones, cancelaciones y reembolsos se confirman vía notificaciones server-to-server
+- modelar el estado de derechos (*entitlement*) devuelto por tu servidor
 
-> **Antes de seguir:** El teléfono solo sabe lo que pasó en el momento de la compra. Las renovaciones mensuales, fallos de tarjeta o reembolsos ocurren aunque el usuario no abra la app en semanas.
+> **Antes de empezar:** El teléfono solo sabe lo que pasó en el momento de la compra. Las renovaciones mensuales, fallos de tarjeta o reembolsos ocurren aunque el usuario no abra la app en semanas.
 
 > **Problema real:** Un usuario cancela su suscripción desde los ajustes de Apple, pero sigue teniendo acceso premium infinito porque la app nunca revalida su derecho contra el backend.
 
@@ -162,9 +169,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m16` · Archivo `lib/features/membresia/domain/derecho_membresia.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m16` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/membresia/domain/derecho_membresia.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/features/membresia/domain/derecho_membresia.dart` representando la respuesta verificada del backend:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/features/membresia/domain
+```
+
+**Paso 2 — Escribe `lib/features/membresia/domain/derecho_membresia.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 class DerechoMembresia {
@@ -183,7 +196,7 @@ class DerechoMembresia {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m16`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -217,12 +230,12 @@ Pasar `ahoraUtc` como parámetro a `estaVigenteEn` hace la lógica 100 % determi
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- mostrar precio exacto localizado, periodo de renovación y botón de restauración de forma clara;
-- separar la presentación del paywall de la lógica de `ServicioCompras`;
-- evitar los motivos más comunes de rechazo en App Review y Google Play;
+Al terminar este tema sabrás:
+- mostrar precio exacto localizado, periodo de renovación y botón de restauración de forma clara
+- separar la presentación del paywall de la lógica de `ServicioCompras`
+- evitar los motivos más comunes de rechazo en App Review y Google Play
 
-> **Antes de seguir:** Muchas apps técnicamente impecables son rechazadas en revisión porque el botón de compra no muestra el precio real de la tienda, oculta la renovación automática o carece de enlaces a Términos y Privacidad.
+> **Antes de empezar:** Muchas apps técnicamente impecables son rechazadas en revisión porque el botón de compra no muestra el precio real de la tienda, oculta la renovación automática o carece de enlaces a Términos y Privacidad.
 
 > **Problema real:** La primera subida de Tienda Aurora a App Store es rechazada bajo Guideline 3.1.2 por no explicar el precio y la política de cancelación antes del botón de pago.
 
@@ -252,9 +265,15 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m16` · Archivo `lib/features/membresia/presentation/paywall_card.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m16` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/membresia/presentation/paywall_card.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/features/membresia/presentation/paywall_card.dart` mostrando precio localizado, condiciones y restauración:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/features/membresia/presentation
+```
+
+**Paso 2 — Escribe `lib/features/membresia/presentation/paywall_card.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -301,7 +320,7 @@ class PaywallCard extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m16`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -329,4 +348,4 @@ Mientras `cargando` es `true`, ambos botones quedan deshabilitados (`null`) para
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Servicio de compras y suscripciones con listener desde el arranque, restauración y validación server-side* en `~/labs/flutter/aurora-app/m16`. En el [Módulo 17: Monetización responsable](/curso/flutter/17) reutilizarás exactamente estos conceptos para construir **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento**.
+> **Hacia dónde vamos:** Ya tienes listo *Servicio de compras y suscripciones con listener desde el arranque, restauración y validación server-side* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 17: Monetización responsable](/curso/flutter/17) continuaremos sobre estos mismos archivos para avanzar a **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento**.

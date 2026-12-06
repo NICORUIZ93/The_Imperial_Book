@@ -1,6 +1,6 @@
 # Módulo 10: Serverless con Lambda
 
-> **De dónde venimos:** En el [Módulo 9: CloudWatch](/curso/cloud/9) cerraste *Dashboard de CloudWatch con logs, métricas de errores y alarma configurada*. Ahora abres `~/labs/cloud/m10` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Serverless con Lambda**.
+> **De dónde venimos:** En el [Módulo 9: CloudWatch](/curso/cloud/9) cerraste *Práctica verificable de CloudWatch*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Serverless con Lambda**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -51,7 +51,7 @@ Escenario: RutaFlow considera cambiar confirmar-entrega de Node.js a Go para red
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m10` · Archivo/entorno `index.js` · Estado previo: arrancas limpio en `~/labs/cloud/m10` tras completar la preparación inicial del capítulo · Ejecución: `zip funcion-vacio.zip`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```error-output
 {
@@ -138,7 +138,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m10` · Archivo/entorno `index.test.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m10` · Ejecución: `npm init -y`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm init -y
@@ -288,7 +288,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m10` · Archivo/entorno `index.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m10` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Tu código (handler + dependencias)
@@ -404,7 +404,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m10` · Archivo/entorno `index.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m10` · Ejecución: `zip funcion.zip index.js`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 exports.handler = async (event) => {
@@ -539,7 +539,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m10` · Archivo/entorno terminal en `~/labs/cloud/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m10` · Ejecución: `aws lambda publish-version --function-name confirmar-entrega`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws lambda publish-version --function-name confirmar-entrega
@@ -612,7 +612,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m10` · Archivo/entorno terminal en `~/labs/cloud/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m10` · Ejecución: `aws sqs create-queue --queue-name DeliveryCommands-DLQ`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws sqs create-queue --queue-name DeliveryCommands-DLQ
@@ -698,8 +698,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m10` · Archivo/entorno `inventario.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/cloud/m10` · Ejecución: `AVISO_DIAS=180     # avisar con seis meses de anticipación`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```json
 {
@@ -829,4 +828,4 @@ Lambda: obtener-envios-en-ruta
 
 Consultar por GSI mantiene la latencia predecible independientemente del volumen histórico acumulado en estados terminados.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Función Lambda desplegada, invocada y actualizada al menos una vez con un cambio de código real* en `~/labs/cloud/m10`. En el [Módulo 11: API Gateway](/curso/cloud/11) tomarás exactamente esta base para construir **APIs con API Gateway**.
+> **Hacia dónde vamos:** En el [Módulo 11: API Gateway](/curso/cloud/11) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **APIs con API Gateway**.

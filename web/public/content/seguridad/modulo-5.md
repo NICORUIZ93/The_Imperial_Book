@@ -1,44 +1,40 @@
-# Módulo 5: Control de acceso en APIs: RBAC/ABAC, prevención de BOLA/IDOR, Mass Assignment y SSRF
+# Módulo 5: Seguridad Web: XSS, CSP, CSRF, CORS y cabeceras HTTP defensivas
 
-> **Tu punto de partida real:** Ya sabes autenticar usuarios y validar sus tokens. Ahora resuelves los fallos número uno en APIs reales según OWASP API Security: evitar que un usuario autenticado lea o modifique datos de otra persona (**BOLA/IDOR**), inyecte campos privilegiados (**Mass Assignment**) o use tu servidor como puente hacia la red interna (**SSRF**).
-
-> **De dónde venimos:** En el [Módulo 4: OAuth 2.1, PKCE y JWT](/curso/seguridad/4) cerraste *Cliente PKCE S256 y validador estricto de JWT con pruebas de rechazo de tokens manipulados*. Ahora abres `~/labs/seguridad/m5` dentro del proyecto **Auditoría de seguridad de una API web** para dar el siguiente paso lógico: **Control de acceso en APIs: RBAC/ABAC, prevención de BOLA/IDOR, Mass Assignment y SSRF**.
+> **De dónde venimos:** En el [Módulo 4: Inyecciones y SSRF](/curso/seguridad/4) dejaste listo en `~/labs/seguridad/aurora-sec`: *Defensas reales contra Path Traversal y SSRF verificadas en src/10_defensas_inyeccion.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Seguridad Web: XSS, CSP, CSRF, CORS y cabeceras HTTP defensivas**.
 
 ## Aprende construyendo
 
-### Tema 1: Autorización granular (RBAC y ABAC) y erradicación de BOLA/IDOR en consultas · Intermedio · 35 min
+### Tema 1: XSS (Cross-Site Scripting) y cómo Content-Security-Policy (CSP) detiene scripts inyectados · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diferenciar autorización por rol (**RBAC**) de autorización por atributos y pertenencia (**ABAC**);
-- explicar por qué **BOLA / IDOR** (*Broken Object Level Authorization*) es el fallo #1 de OWASP API Security;
-- blindar consultas SQL y handlers vinculando `id` del recurso con `owner_id` / `tenant_id` del token autenticado.
+Al terminar este tema sabrás:
+- usar siempre renderizado seguro del framework y `dompurify` si realmente necesitas html enriquecido: Jamás confíes en regex manual para limpiar HTML
+- desplegar una csp estricta empezando en modo `content-security-policy-report-only`: Detecta qué scripts legítimos necesita tu web antes de bloquear
+- escribir una función de escape html segura en `src/12_seguridad_web.mjs`: Verificación directa
 
-> **Antes de seguir:** Saber quién llama a tu API (autenticación) es solo la mitad del camino; verificar si ese usuario es dueño del registro concreto que pide es la otra mitad.
+> **Antes de empezar:** Si muestras un comentario de usuario sin escapar HTML (`innerHTML = comentario`), alguien escribe `<img src=x onerror=steal()>` y ejecuta JavaScript en el navegador de todos tus clientes.
 
-> **Problema real:** Un usuario inicia sesión correctamente (`rol: "cliente"`) y solicita `GET /api/facturas/1042`. Cambia el `1042` por `1043` en la URL y la API le devuelve la factura confidencial de otro cliente porque el middleware solo comprobó que traía un JWT válido y rol `"cliente"`.
+> **Problema real:** Un atacante inyecta un script en la reseña de un producto y captura sesiones y tarjetas de compradores.
 
-> **Modelo mental:** **RBAC** es el pase de empleado en la puerta del edificio (dice «es repartidor» o «es gerente»); **ABAC / propiedad de objeto** es la llave del casillero número 14: aunque seas empleado autorizado para entrar al edificio, no puedes abrir el casillero 15 si la consulta a la base de datos no exige `WHERE id = ? AND owner_id = ?`.
+> **Modelo mental:** Dos capas: 1) **Escape contextual automático** (Angular, React, `textContent`, nunca `innerHTML` ni `dangerouslySetInnerHTML` con datos sin sanitizar con DOMPurify), y 2) una cabecera **`Content-Security-Policy` (CSP)** que prohíbe scripts inline no autorizados.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Req["GET /facturas/1043 (Token: user=u1, tenant=t1)"] --> AuthN["1. Autenticación OK (u1)"]
-  AuthN --> Query["2. SELECT * FROM facturas WHERE id = 1043 AND tenant_id = 't1' AND user_id = 'u1'"]
-  Query -->|"0 filas"| Resp["404 / 403 (Aislamiento garantizado)"]
+  In["<script>...</script>"] --> Esc["1. Escape automático (textContent / framework)"] --> CSP["2. CSP script-src 'self' (cinturón de seguridad)"]
 ```
 
-1. **Identidad desde el servidor, nunca del payload:** Extrae `user_id` y `tenant_id` exclusivamente de la sesión verificada o JWT validado, jamás de un campo `body.userId` o `?tenant=`.
-2. **Filtro en la propia consulta:** Incluye `AND owner_id = ?` (o `AND tenant_id = ?`) directamente en el `SELECT`, `UPDATE` y `DELETE` para eliminar ventanas de error.
-3. **UUIDs no sustituyen autorización:** Usar UUIDv4 dificulta adivinar IDs, pero si el ID se filtra en un log, URL o correo, la vulnerabilidad BOLA sigue ahí si falta comprobar propiedad.
+1. **Usar siempre renderizado seguro del framework y `DOMPurify` si realmente necesitas HTML enriquecido:** Jamás confíes en regex manual para limpiar HTML.
+2. **Desplegar una CSP estricta empezando en modo `Content-Security-Policy-Report-Only`:** Detecta qué scripts legítimos necesita tu web antes de bloquear.
+3. **Escribir una función de escape HTML segura en `src/12_seguridad_web.mjs`:** Verificación directa.
 
 #### Glosario del tema
-- **BOLA / IDOR:** Vulnerabilidad donde una API expone o modifica un objeto mediante su identificador sin comprobar que el usuario autenticado tiene permiso sobre esa instancia específica.
-- **RBAC / ABAC:** Modelos de control de acceso basados en roles asignados (*Role-Based*) o en atributos dinámicos del usuario, recurso y contexto (*Attribute-Based*).
+- **XSS (Cross-Site Scripting):** Inyección de código JavaScript malicioso que se ejecuta en el navegador de otros usuarios bajo el origen de tu sitio.
+- **CSP:** Cabecera HTTP que restringe estrictamente desde qué orígenes o nonces puede el navegador cargar y ejecutar scripts, estilos e imágenes.
 
 </details>
 
@@ -47,85 +43,76 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m5` · Archivo/entorno terminal en `~/labs/seguridad/m5` · Estado previo: arrancas limpio en `~/labs/seguridad/m5` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/12_seguridad_web.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/12_seguridad_web.mjs`.
 
-Comprueba en Python + SQLite cómo falla una consulta vulnerable a BOLA frente a una consulta multi-tenant acotada por propiedad y cómo escribir un test cruzado automático:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/12_seguridad_web.mjs`:
 
-```bash
-python3 - << 'EOF'
-import sqlite3
-
-db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE facturas (id INTEGER, tenant_id TEXT, user_id TEXT, total REAL)")
-db.executemany("INSERT INTO facturas VALUES (?, ?, ?, ?)", [
-    (101, "acme", "ana", 250.0),
-    (102, "globex", "luis", 9900.0),
-])
-
-def leer_factura_vulnerable(factura_id):
-    return db.execute("SELECT * FROM facturas WHERE id = ?", (factura_id,)).fetchone()
-
-def leer_factura_segura(factura_id, session_tenant, session_user):
-    return db.execute(
-        "SELECT * FROM facturas WHERE id = ? AND tenant_id = ? AND user_id = ?",
-        (factura_id, session_tenant, session_user),
-    ).fetchone()
-
-print("Ana pide factura 102 (vulnerable):", leer_factura_vulnerable(102))
-print("Ana pide factura 102 (seguro):    ", leer_factura_segura(102, "acme", "ana"))
-assert leer_factura_segura(102, "acme", "ana") is None
-EOF
+```js
+export function escaparHtml(texto) {
+  return String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+console.log(escaparHtml('<script>alert("xss")</script>'));
 ```
 
-> **Salida esperada:** La consulta vulnerable filtra la factura `(102, 'globex', 'luis', 9900.0)` hacia Ana; la consulta segura devuelve `None` y pasa la aserción cross-tenant.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Devolver `403 Forbidden` cuando el recurso es de otro usuario y `404 Not Found` cuando no existe: permite a un atacante enumerar qué IDs existen en tu base de datos. Devuelve `404` consistente para recursos ajenos privados.
+```bash
+node src/12_seguridad_web.mjs
+```
+
+Cada carácter peligroso queda neutralizado a su entidad HTML inofensiva.
+
+> **Salida esperada:**
+> ```text
+> &lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;
+> ```
+
+> **Trampa común:** Poner `script-src 'unsafe-inline'` en tu CSP: desactiva la principal protección contra XSS.
 
 > **Si algo falla:**
-> - **Un rol administrativo necesita ver registros de soporte dentro de su organización:** Modela explícitamente la regla ABAC: `WHERE id = ? AND tenant_id = ? AND (user_id = ? OR ? = 'ADMIN')`, manteniendo siempre el límite de `tenant_id`.
+> - **También cuidado con `href`:** Valida que cualquier enlace de usuario empiece por `https://` o `/` para bloquear `javascript:alert(1)`.
 
 > **Dudas frecuentes:**
-> - *¿Cambiar IDs numéricos `1, 2, 3` por UUIDs resuelve BOLA?* No; los UUIDs reducen la enumeración trivial, pero no son un control de autorización. Toda consulta debe validar pertenencia.
+> - *¿Cómo evito XSS en Angular/React?* Ambos escapan texto por defecto en `{{ x }}` / `{x}`; el riesgo aparece al usar `bypassSecurityTrustHtml` o `dangerouslySetInnerHTML`.
 
 #### Ejercicio verificable 1
-¿Por qué sustituir IDs incrementales (`101, 102`) por UUIDv4 no corrige por sí solo una vulnerabilidad BOLA/IDOR?
+¿Qué ventaja tiene desplegar primero `Content-Security-Policy-Report-Only` antes de activar `Content-Security-Policy` en producción?
 
-**Respuesta esperada:** Porque si el UUID se filtra o conoce, la API sigue sin comprobar la propiedad/permiso del usuario sobre ese objeto
+**Respuesta esperada:** Permite detectar y corregir scripts o recursos legítimos que serían bloqueados sin romper la aplicación a los usuarios reales
+
 </details>
 
-### Tema 2: Protección contra Mass Assignment y validación estricta de esquemas de entrada · Intermedio · 30 min
+### Tema 2: CSRF (Cross-Site Request Forgery), SameSite y tokens anti-CSRF · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- detectar cuándo pasar `req.body` directo a un ORM permite modificar campos internos como `role`, `isAdmin` o `saldo`;
-- aplicar **DTOs explícitos** o listas permitidas de campos editables (*allow-listing*);
-- rechazar tipos inesperados y propiedades desconocidas mediante validación estricta de esquemas.
+Al terminar este tema sabrás:
+- mantener métodos `get` estrictamente idempotentes y de solo lectura: Nunca borres ni compres en un `GET`
+- configurar `samesite=lax` (o `strict`) en tus cookies de sesión: Bloquea envío automático de cookies en `POST` cross-site
+- validar cabecera `origin` / token csrf en mutaciones basadas en cookies: Defensa completa
 
-> **Antes de seguir:** Nunca confíes en que el formulario del frontend solo envía `nombre` y `email`; cualquier cliente HTTP puede añadir `"role": "admin"` al mismo JSON.
+> **Antes de empezar:** Cuando un navegador guarda cookies de sesión, las adjunta automáticamente a peticiones hacia tu dominio —incluso si el clic ocurrió en una página maliciosa externa.
 
-> **Problema real:** Un endpoint `PATCH /perfil` hace `await User.update(req.body, { where: { id: userId } })`. Un atacante envía `{"nombre": "Alex", "role": "admin", "plan": "enterprise"}` y el ORM actualiza todas las columnas automáticamente.
+> **Problema real:** Un usuario logueado en Tienda Aurora visita un blog malicioso que envía silenciosamente un formulario `POST` para cambiar su dirección de entrega.
 
-> **Modelo mental:** Pasar el JSON completo del cliente hacia tu base de datos es como darle un bolígrafo y tu carpeta de contratos abierta en blanco: aunque solo le pediste que rellenara su dirección, nada le impide escribir «sueldo = 100.000» en el margen. Usar un **DTO de entrada estricto** equivale a copiar únicamente los dos campos permitidos en una hoja nueva controlada por ti.
+> **Modelo mental:** Combina cookies `SameSite=Lax` (o `Strict`), nunca hagas cambios de estado con `GET`, exige `Content-Type: application/json` en APIs y usa tokens CSRF sincronizados en formularios clásicos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Body["JSON entrante: {nombre, email, role:'admin'}"] --> Schema{"Validador estricto (allow-list)"}
-  Schema -->|"Modo estricto: rechaza claves extra"| Err["400 Bad Request"]
-  Schema -->|"Solo extrae {nombre, email}"| DTO["DTO limpio hacia persistencia"]
+  Evil["Sitio externo malicioso"] -->|"POST oculto"| Safe{"SameSite=Lax + Token CSRF + Origin check"}
+  Safe -->|"Rechazado"| Block["403 Forbidden"]
 ```
 
-1. **Proyección explícita (*allow-listing*):** Extrae manualmente cada propiedad permitida (`const { nombre, telefono } = parsed`) en vez de propagar objetos completos (`{ ...req.body }`).
-2. **Validación de tipo y rango:** Verifica que `cantidad` sea un entero positivo acotado, que `email` sea string válido y rechaza objetos anidados sorpresa (como operadores NoSQL `{"$gt": ""}`).
-3. **Separar modelos de entrada y dominio:** Nunca reutilices directamente tu entidad de base de datos como objeto de entrada HTTP.
+1. **Mantener métodos `GET` estrictamente idempotentes y de solo lectura:** Nunca borres ni compres en un `GET`.
+2. **Configurar `SameSite=Lax` (o `Strict`) en tus cookies de sesión:** Bloquea envío automático de cookies en `POST` cross-site.
+3. **Validar cabecera `Origin` / token CSRF en mutaciones basadas en cookies:** Defensa completa.
 
 #### Glosario del tema
-- **Mass Assignment (Asignación Masiva):** Vulnerabilidad en la que un cliente vincula parámetros HTTP arbitrarios hacia propiedades internas de modelos o tablas que no debería modificar.
-- **Allow-listing de campos:** Práctica de definir explícitamente qué atributos exactos acepta una operación, ignorando o rechazando cualquier propiedad adicional.
+- **CSRF:** Ataque que engaña al navegador autenticado de la víctima para enviar una petición no deseada a un sitio donde tiene sesión abierta.
 
 </details>
 
@@ -134,86 +121,74 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m5` · Archivo/entorno terminal en `~/labs/seguridad/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/seguridad/m5` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/csrf-cors.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/12_seguridad_web.mjs` · Comando para probarlo: `test -f docs/csrf-cors.md && echo "Guia CSRF y CORS lista"`.
 
-Implementa un validador estricto de perfil en Node.js que rechace propiedades no autorizadas y valide tipos antes de actualizar un usuario:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/csrf-cors.md`:
 
-```bash
-node - << 'EOF'
-function validarActualizacionPerfil(payload) {
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-    throw new Error('JSON invalido');
-  }
-  const permitidos = new Set(['nombre', 'bio']);
-  for (const key of Object.keys(payload)) {
-    if (!permitidos.has(key)) throw new Error('Campo no permitido: ' + key);
-  }
-  if (typeof payload.nombre !== 'string' || payload.nombre.length < 2 || payload.nombre.length > 60) {
-    throw new Error('Nombre invalido');
-  }
-  return { nombre: payload.nombre.trim(), bio: typeof payload.bio === 'string' ? payload.bio.slice(0, 200) : '' };
-}
-
-console.log('DTO valido:', validarActualizacionPerfil({ nombre: 'Lucia', bio: 'Backend dev' }));
-try {
-  validarActualizacionPerfil({ nombre: 'Lucia', role: 'admin' });
-} catch (e) {
-  console.log('Ataque Mass Assignment bloqueado:', e.message);
-}
-EOF
+```markdown
+# Defensa contra CSRF y configuración CORS segura
+- **CSRF:** `SameSite=Lax/Strict`, nunca mutar estado en `GET`, validar token CSRF / `Origin`.
+- **CORS:** lista blanca exacta de orígenes (`https://tienda.aurora.com`); jamás `*` ni reflejar cualquier `Origin` con `Allow-Credentials: true`.
 ```
 
-> **Salida esperada:** Imprime el objeto limpio `{ nombre: 'Lucia', bio: 'Backend dev' }` y bloquea el segundo intento mostrando `Ataque Mass Assignment bloqueado: Campo no permitido: role`.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Intentar defenderse con una lista negra (`delete req.body.role; delete req.body.isAdmin;`). Siempre olvidarás un campo nuevo añadido meses después (`credits`, `verified`, `tenantId`). Usa lista blanca estricta.
+```bash
+test -f docs/csrf-cors.md && echo "Guia CSRF y CORS lista"
+```
+
+Entender la diferencia entre CSRF (abuso de cookies) y CORS (política de lectura cross-origin) evita errores clásicos de configuración.
+
+> **Salida esperada:**
+> ```text
+> Guia CSRF y CORS lista
+> ```
+
+> **Trampa común:** Creer que CORS reemplaza a la autenticación del backend o que `Access-Control-Allow-Origin: *` funciona junto con `Access-Control-Allow-Credentials: true`.
 
 > **Si algo falla:**
-> - **El frontend envía campos informativos extra como `id` o `createdAt` al hacer `PUT`:** O bien exige que el frontend envíe un DTO limpio en `PATCH`, o bien ignora esos campos explícitamente al proyectar solo `{ nombre, bio }` sin guardar el resto.
+> - **Nota:** Si tu API usa solo `Authorization: Bearer <jwt>` (sin cookies) no es vulnerable a CSRF clásico, pero SÍ debes proteger el token contra XSS.
 
 > **Dudas frecuentes:**
-> - *¿Esto aplica también a consultas NoSQL como MongoDB?* Sí, incluso más: si pasas `req.body.email` sin verificar `typeof === 'string'`, un atacante puede enviar `{"$ne": null}` y eludir filtros de búsqueda o autenticación.
+> - *¿Qué hace `X-Frame-Options: DENY` o `frame-ancestors 'none'` en CSP?* Bloquea **Clickjacking** (incrustar tu sitio invisible en un `<iframe>` malicioso).
 
 #### Ejercicio verificable 2
-¿Por qué una lista negra (`delete payload.isAdmin`) es una mala estrategia frente a Mass Assignment comparada con una lista blanca explícita de campos permitidos?
+¿Por qué una petición que modifica datos (como cambiar contraseña o borrar un pedido) jamás debe exponerse como `GET`?
 
-**Respuesta esperada:** Porque cualquier campo sensible nuevo en el modelo queda expuesto por defecto si olvidas añadirlo a la lista negra
+**Respuesta esperada:** Porque GET puede ser disparado sin intención por enlaces, imágenes, prefetches y no está protegido por SameSite=Lax frente a navegación cross-site
+
 </details>
 
-### Tema 3: Prevención de SSRF hacia redes privadas y metadatos cloud (`169.254.169.254`) · Intermedio · 35 min
+### Tema 3: Cabeceras HTTP defensivas completas y límites de petición · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar cómo un ataque **SSRF** (*Server-Side Request Forgery*) convierte tu servidor en un proxy hacia tu red interna;
-- identificar rangos peligrosos (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.169.254` y `::1`);
-- construir un filtro seguro que resuelva DNS, bloquee IPs privadas y desactive redirecciones automáticas.
+Al terminar este tema sabrás:
+- añadir las cabeceras estándar con helmet (express), spring security headers o nginx: Consistente en toda la aplicación
+- limitar tamaño de body json y timeouts de lectura: Mitiga ataques DoS lentos (Slowloris / payloads gigantes)
+- verificar tus cabeceras en staging con `curl -i`: Auditoría en 2 segundos
 
-> **Antes de seguir:** Tu servidor suele vivir dentro de una red privada privilegiada donde tiene acceso a Redis, bases de datos internas o al servicio de metadatos cloud que entrega credenciales temporales.
+> **Antes de empezar:** Un puñado de cabeceras estándar en tu proxy o backend cierra Clickjacking, MIME sniffing y fugas de referrer sin afectar funcionalidad.
 
-> **Problema real:** Tu app ofrece una función «Importar avatar desde URL» o «Enviar webhook a URL del cliente». Un atacante introduce `http://169.254.169.254/latest/meta-data/` o `http://127.0.0.1:6379/` y tu propio backend lee secretos internos o hace peticiones dentro de la red privada.
+> **Problema real:** Un servidor responde sin cabeceras defensivas, exponiendo versiones de software y permitiendo ser embebido en iframes externos.
 
-> **Modelo mental:** En un **SSRF**, el atacante no puede entrar al edificio privado, así que le pide al recepcionista (tu backend): «por favor, ve a la oficina `169.254.169.254`, sácale una foto al papel que está en la mesa y tráemela». Comprobar solo que la URL dice `https://miweb.com` no basta si `miweb.com` responde con una redirección `302` hacia `127.0.0.1` o si su registro DNS apunta a `10.0.0.5`.
+> **Modelo mental:** Aplica en todas las respuestas: `Strict-Transport-Security`, `Content-Security-Policy` (con `frame-ancestors`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y quita `X-Powered-By`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  URL["URL del usuario"] --> Scheme{"1. ¿Solo https/http y sin credenciales?"}
-  Scheme -->|"Sí"| DNS["2. Resolver DNS a IP real"]
-  DNS --> IPCheck{"3. ¿Es IP pública (no privada/loopback/link-local)?"}
-  IPCheck -->|"No"| Deny["Bloquear petición"]
-  IPCheck -->|"Sí"| Fetch["4. Fetch directo a IP validada + redirect: manual"]
+  Resp["Respuesta HTTP"] --> H["HSTS + CSP + nosniff + Referrer-Policy + límite body 100kb"]
 ```
 
-1. **Validar esquema y puerto:** Permite únicamente `https:` (o `http:` si es imprescindible) en puertos estándar `443`/`80`; rechaza `file://`, `gopher://` o credenciales embebidas.
-2. **Resolver DNS antes de conectar y validar la IP:** Comprueba que todas las IPs resueltas (IPv4 e IPv6) sean públicamente enrutables, rechazando loopback (`127.x`, `::1`), privadas (`10.x`, `172.16-31.x`, `192.168.x`, `fc00::/7`) y link-local (`169.254.x`, `fe80::/10`).
-3. **Desactivar redirecciones automáticas y usar la IP validada:** Con `redirect: 'manual'` evitas que un servidor externo devuelva `302 Location: http://169.254.169.254/...`; además, conectar usando la IP ya verificada (conservando el `Host` y SNI) previene ataques de *DNS Rebinding*.
+1. **Añadir las cabeceras estándar con Helmet (Express), Spring Security Headers o Nginx:** Consistente en toda la aplicación.
+2. **Limitar tamaño de body JSON y timeouts de lectura:** Mitiga ataques DoS lentos (Slowloris / payloads gigantes).
+3. **Verificar tus cabeceras en staging con `curl -I`:** Auditoría en 2 segundos.
 
 #### Glosario del tema
-- **SSRF (Server-Side Request Forgery):** Vulnerabilidad en la que un atacante induce a la aplicación del servidor a realizar peticiones HTTP hacia destinos internos o externos elegidos por él.
-- **DNS Rebinding:** Técnica en la que un dominio malicioso resuelve primero a una IP pública al validarse y milisegundos después cambia su respuesta DNS a `127.0.0.1` al ejecutarse la conexión.
+- **MIME Sniffing:** Comportamiento del navegador de adivinar el tipo de un archivo ignorando `Content-Type`; se bloquea con `X-Content-Type-Options: nosniff`.
 
 </details>
 
@@ -222,62 +197,47 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m5` · Archivo/entorno terminal en `~/labs/seguridad/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/seguridad/m5` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/13_cabeceras_http.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/12_seguridad_web.mjs` · Comando para probarlo: `node src/13_cabeceras_http.mjs`.
 
-Implementa en Python con el módulo estándar `ipaddress` y `socket` un validador real de URLs salientes que detecta esquemas inválidos, IPs privadas y metadatos link-local:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/13_cabeceras_http.mjs`:
 
-```bash
-python3 - << 'EOF'
-import ipaddress, socket
-from urllib.parse import urlparse
-
-def es_url_segura(raw_url):
-    u = urlparse(raw_url)
-    if u.scheme not in ("http", "https") or not u.hostname:
-        return False, "Esquema o host invalido"
-    try:
-        infos = socket.getaddrinfo(u.hostname, None)
-    except socket.gaierror:
-        return False, "DNS no resuelve"
-    for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved:
-            return False, f"IP interna bloqueada: {ip}"
-    return True, "Destino publico permitido"
-
-for prueba in [
-    "http://169.254.169.254/latest/meta-data/",
-    "http://127.0.0.1:6379/",
-    "http://0x7f000001/",
-    "file:///etc/passwd",
-]:
-    print(prueba, "->", es_url_segura(prueba))
-EOF
+```js
+export const CABECERAS_SEGURIDAD = Object.freeze({
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'",
+});
+console.log(Object.keys(CABECERAS_SEGURIDAD));
 ```
 
-> **Salida esperada:** Todas las pruebas peligrosas (incluida la IP hexadecimal `0x7f000001` que `getaddrinfo` normaliza a `127.0.0.1` y `file:///etc/passwd`) son rechazadas explícitamente.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Filtrar únicamente strings como `"localhost"` o `"127.0.0.1"`: existen decenas de representaciones equivalentes (`0.0.0.0`, `127.1`, `[::1]`, decimal `2130706433` o hexadecimal `0x7f000001`). Siempre parsea la IP resuelta con `ipaddress` / librería de red.
+```bash
+node src/13_cabeceras_http.mjs
+```
+
+Tienes el diccionario exacto de cabeceras defensivas listo para aplicar en Node, Nginx o Spring.
+
+> **Salida esperada:**
+> ```text
+> [ 'Strict-Transport-Security', 'X-Content-Type-Options', ... ]
+> ```
+
+> **Trampa común:** Dejar `Server: Apache/2.4.49` o `X-Powered-By: Express` anunciando versiones exactas a escáneres automáticos.
 
 > **Si algo falla:**
-> - **Un webhook legítimo necesita apuntar a otro servicio interno tuyo:** No debilites el filtro general; separa las URLs internas configuradas por administradores en una lista blanca explícita distinta de las URLs suministradas por usuarios finales.
+> - **Herramienta de comprobación:** Mozilla Observatory o `securityheaders.com` califican tus cabeceras públicas de la F a la A+.
 
 > **Dudas frecuentes:**
-> - *¿Cómo evito que un `302` burle mi validación?* Configura tu cliente HTTP sin seguimiento automático de redirecciones (`allow_redirects=False` en Python / `redirect: 'manual'` en `fetch`) o re-valida el nuevo `Location` antes de cada salto.
+> - *¿`frame-ancestors` en CSP reemplaza a `X-Frame-Options`?* Sí en navegadores modernos, pero dejar ambos mantiene compatibilidad total.
 
 #### Ejercicio verificable 3
-¿Qué riesgo específico mantiene una respuesta HTTP `302 Found` si tu servidor valida la URL inicial contra IPs privadas pero deja activado el seguimiento automático de redirecciones?
+¿Qué evita la cabecera HTTP `X-Content-Type-Options: nosniff`?
 
-**Respuesta esperada:** Que el servidor externo redirija hacia una IP interna como 127.0.0.1 o 169.254.169.254 burlando la validación inicial
+**Respuesta esperada:** Impide que el navegador adivine el tipo MIME de un archivo y ejecute accidentalmente como JavaScript un archivo subido como texto o imagen
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Audita los endpoints de tu API confirmando estos tres controles:
-1. Que todas las consultas a recursos privados incluyen el filtro de propietario/inquilino (`tenant_id`/`user_id`) extraído del token autenticado.
-2. Que tus endpoints `POST`/`PATCH` proyectan explícitamente un DTO con lista blanca de campos permitidos.
-3. Que cualquier llamada HTTP saliente disparada por datos del usuario resuelve IP, bloquea rangos no públicos y desactiva redirecciones automáticas.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Capa de autorización multi-tenant, DTO de entrada estricto y filtro anti-SSRF validado* en `~/labs/seguridad/m5`. En el [Módulo 6: KMS, mTLS y secretos](/curso/seguridad/6) tomarás exactamente esta base para construir **Criptografía aplicada, KMS/Envelope Encryption, mTLS y gestión de secretos**.
+> **Hacia dónde vamos:** Ya tienes listo *Escape XSS, políticas CSP y módulo de cabeceras de seguridad en src/12_seguridad_web.mjs* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 6: APIs, Secretos y Supply Chain](/curso/seguridad/6) continuaremos sobre estos mismos archivos para avanzar a **Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)**.

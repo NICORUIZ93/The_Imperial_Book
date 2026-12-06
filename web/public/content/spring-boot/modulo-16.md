@@ -1,6 +1,6 @@
 # Módulo 16: Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos
 
-> **De dónde venimos:** En el [Módulo 15: Spring GraphQL](/curso/spring-boot/15) dejaste funcionando *Esquema schema.graphqls de Tienda Aurora con @QueryMapping, @BatchMapping sin N+1 y GraphQlTester*. Ahora abres `~/labs/spring-boot/aurora-api/m16` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**.
+> **De dónde venimos:** En el [Módulo 15: Spring GraphQL](/curso/spring-boot/15) dejaste listo en `~/labs/spring-boot/aurora-api`: *Esquema schema.graphqls de Tienda Aurora con @QueryMapping, @BatchMapping sin N+1 y GraphQlTester*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender por qué comprobar solo «está autenticado» permite a un usuario leer pedidos ajenos (OWASP API1: BOLA);
-- validar propiedad real del recurso (`pedido.duenoId == jwt.subject`) mediante `@PreAuthorize` o consulta filtrada por dueño;
-- escribir pruebas de seguridad automatizadas verificando que otro usuario recibe `403 Forbidden`;
+Al terminar este tema sabrás:
+- entender por qué comprobar solo «está autenticado» permite a un usuario leer pedidos ajenos (OWASP API1: BOLA)
+- validar propiedad real del recurso (`pedido.duenoId == jwt.subject`) mediante `@PreAuthorize` o consulta filtrada por dueño
+- escribir pruebas de seguridad automatizadas verificando que otro usuario recibe `403 Forbidden`
 
-> **Antes de seguir:** Autenticarte demuestra *quién eres*; **autorización por recurso** demuestra si *ese pedido concreto te pertenece* (o si tienes rol `ADMIN`).
+> **Antes de empezar:** Autenticarte demuestra *quién eres*; **autorización por recurso** demuestra si *ese pedido concreto te pertenece* (o si tienes rol `ADMIN`).
 
 > **Problema real:** Ana está autenticada y llama a `GET /api/pedidos/PED-999` (que pertenece a Luis); el servidor solo comprobó que su JWT era válido y le entrega la dirección y compras de Luis.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m16` · Archivo `src/main/java/com/aurora/api/security/PedidoAutorizacionService.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m16` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/security/PedidoAutorizacionService.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m16`, crea `PedidoAutorizacionService.java` aplicando `@PreAuthorize`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/security
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/security/PedidoAutorizacionService.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.security;
@@ -66,7 +72,7 @@ public class PedidoAutorizacionService {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m16`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -100,12 +106,12 @@ Antes de ejecutar el método, Spring Security evalúa la expresión SpEL `#dueno
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir autenticación (**OIDC** -> `ID Token`) de autorización (**OAuth 2.1** -> `Access Token`);
-- entender por qué SPAs y apps móviles usan **Authorization Code + PKCE (S256)** y nunca el viejo *Implicit Flow*;
-- validar claims `aud` (audiencia) además de `iss` y `exp` en tu Resource Server;
+Al terminar este tema sabrás:
+- distinguir autenticación (**OIDC** -> `ID Token`) de autorización (**OAuth 2.1** -> `Access Token`)
+- entender por qué SPAs y apps móviles usan **Authorization Code + PKCE (S256)** y nunca el viejo *Implicit Flow*
+- validar claims `aud` (audiencia) además de `iss` y `exp` en tu Resource Server
 
-> **Antes de seguir:** Tu API Spring Boot no debería inventar su propio protocolo de login si formas parte de un ecosistema con identidad centralizada (Keycloak, Auth0, Cognito, Entra ID).
+> **Antes de empezar:** Tu API Spring Boot no debería inventar su propio protocolo de login si formas parte de un ecosistema con identidad centralizada (Keycloak, Auth0, Cognito, Entra ID).
 
 > **Problema real:** Una API acepta cualquier JWT firmado por el proveedor de identidad sin validar `aud` (audiencia), permitiendo usar un token emitido para otra aplicación interna.
 
@@ -135,9 +141,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m16` · Archivo `src/main/java/com/aurora/api/security/ValidadorAudienciaJwt.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m16` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/security/ValidadorAudienciaJwt.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `ValidadorAudienciaJwt.java` asegurando que solo tokens emitidos para `aurora-api` sean aceptados:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/security
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/security/ValidadorAudienciaJwt.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.security;
@@ -161,7 +173,7 @@ public class ValidadorAudienciaJwt implements OAuth2TokenValidator<Jwt> {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m16`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -195,12 +207,12 @@ Combinando este validador con `JwtValidators.createDefaultWithIssuer(issuer)` me
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- mantener cero contraseñas, claves JWT ni tokens en `application.yml` o historial Git;
-- añadir cabeceras de seguridad HTTP (`X-Content-Type-Options`, `Strict-Transport-Security`, `Cache-Control`);
-- automatizar la detección de secretos filtrados en CI antes de cada merge;
+Al terminar este tema sabrás:
+- mantener cero contraseñas, claves JWT ni tokens en `application.yml` o historial Git
+- añadir cabeceras de seguridad HTTP (`X-Content-Type-Options`, `Strict-Transport-Security`, `Cache-Control`)
+- automatizar la detección de secretos filtrados en CI antes de cada merge
 
-> **Antes de seguir:** Una credencial committeada una sola vez en Git queda en el historial para siempre aunque la borres en el siguiente commit: hay que rotarla de inmediato.
+> **Antes de empezar:** Una credencial committeada una sola vez en Git queda en el historial para siempre aunque la borres en el siguiente commit: hay que rotarla de inmediato.
 
 > **Problema real:** Un desarrollador sube una API key de pagos en `application-dev.yml` a un repositorio y en minutos bots automatizados la extraen y generan cargos.
 
@@ -229,9 +241,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m16` · Archivo `src/main/resources/application-prod.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m16` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/resources/application-prod.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Plantilla segura de `application-prod.yml` sin ningún secreto literal:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/resources
+```
+
+**Paso 2 — Escribe `src/main/resources/application-prod.yml`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```yaml
 spring:
@@ -251,7 +269,7 @@ server:
     include-message: never
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m16`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -279,4 +297,4 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m16`:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Autorización por propiedad de recurso con @EnableMethodSecurity y pruebas de bloqueo BOLA (403)* en `~/labs/spring-boot/aurora-api/m16`. En el [Módulo 17: Modulith y despliegue](/curso/spring-boot/17) reutilizarás exactamente estos conceptos para construir **Arquitectura Hexagonal, Spring Modulith y despliegue de producción**.
+> **Hacia dónde vamos:** Ya tienes listo *Autorización por propiedad de recurso con @EnableMethodSecurity y pruebas de bloqueo BOLA (403)* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 17: Modulith y despliegue](/curso/spring-boot/17) continuaremos sobre estos mismos archivos para avanzar a **Arquitectura Hexagonal, Spring Modulith y despliegue de producción**.

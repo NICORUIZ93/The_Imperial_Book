@@ -1,10 +1,8 @@
 # Módulo 10: Proyecto integrador — app KMP completa
 
-
-> **De dónde venimos:** En el [Módulo 9: KMP Master](/curso/kotlin-multiplatform/9) cerraste *SDK publicado para Android/iOS con interop, compatibilidad y pipeline multi-target*. Ahora abres `~/labs/kotlin-multiplatform/m10` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Proyecto integrador — app KMP completa**.
+> **De dónde venimos:** En el [Módulo 9: KMP Master](/curso/kotlin-multiplatform/9) cerraste *Práctica verificable de KMP Master*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Proyecto integrador — app KMP completa**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Arquitectura del proyecto integrador · Avanzado · 45 min
 
@@ -48,7 +46,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m10` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m10` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 shared/src/
@@ -125,7 +123,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m10` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m10` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 class TareaRepositoryImpl(
@@ -211,7 +209,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m10` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m10` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Compartido (redundancia pura si se duplicara): lógica de negocio, networking, persistencia
@@ -236,4 +234,4 @@ Según la auditoría del proyecto integrador, ¿qué tres capas representan redu
 
 </details>
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *App con lógica de negocio, networking y persistencia compartidos, funcionando en Android e iOS* cierras el proyecto integral **Núcleo móvil compartido** en `~/labs/kotlin-multiplatform`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** dentro de `~/labs/kotlin-multiplatform/aurora-kmp`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

@@ -1,12 +1,5 @@
 # Módulo 4: Algoritmos clásicos
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, solo con la biblioteca
-estándar de Java (`PriorityQueue`, `ArrayDeque`, `Random`, `System.nanoTime`). Todas las salidas se obtuvieron
-ejecutando el código mostrado. Los **conteos** de comparaciones, distancias y rutas son exactos y deben coincidir
-con los tuyos. Los **tiempos** en milisegundos cambian de una máquina a otra y, en Java, también entre la primera
-medición y las siguientes, porque el compilador JIT optimiza mientras el programa corre (Módulo 6, Tema 4); lo que
-se mantiene son los conteos.
-
 ## Apertura del módulo
 
 #### Objetivos del módulo
@@ -25,22 +18,7 @@ Al terminar este módulo podrás:
 5. Problemas intratables: P, NP y heurísticas.
 6. Proyecto 12: planificador de entregas de RutaFlow.
 
-#### Qué necesitas saber antes
-Este módulo construye sobre el Módulo 2 y **no redefine** sus términos; los enlaza:
-- **estructura de datos**, arreglo, `List`, `Map`, `Set` y record (Módulo 2, Tema 1);
-- **pila**, **cola** y `ArrayDeque` (Módulo 2, Tema 2);
-- **búsqueda lineal** y **búsqueda binaria** (Módulo 2, Tema 3);
-- **complejidad temporal y espacial**, **peor caso**, **notación O grande**, **logaritmo**, **ordenamiento**,
-  **recursión** y **caso base**; además, el ordenamiento por inserción y el de mezcla (Módulo 2, Tema 4,
-  Problema resuelto 4.4);
-- **árbol**, **nodo** y **raíz** (Módulo 2, Tema 5);
-- **grafo**, **vértice**, **arista**, **lista de adyacencia**, **BFS**, **DFS** y **camino más corto** (Módulo 2, Tema 7);
-- **memoización**, **programación dinámica** y **algoritmo voraz** (Módulo 2, Tema 8);
-- métodos, lambdas y streams (Módulos 1 y 2).
-
-Todos los programas se guardan en una carpeta `~/labs/algoritmos` y se ejecutan con `java Archivo.java`.
-
-> **De dónde venimos:** En el [Módulo 3: Web y redes](/curso/foundations/3) cerraste *Sitio responsive y accesible servido localmente, con informe de red, auditoría de teclado y evidencia HTTP*. Ahora abres `~/labs/foundations/m4` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Algoritmos clásicos**.
+> **De dónde venimos:** En el [Módulo 3: Web y redes](/curso/foundations/3) cerraste *Práctica verificable de Web y redes*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Algoritmos clásicos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
 
 ## Aprende construyendo
 
@@ -534,8 +512,7 @@ comparaciones suman `n(n-1)/2`. Se evita eligiendo el pivote al azar o con la me
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `QuickTraza.java` · Estado previo: arrancas limpio en `~/labs/foundations/m4` tras completar la preparación inicial del capítulo · Ejecución: `javac QuickTraza.java && java QuickTraza`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/algoritmos` y entra con `cd ~/labs/algoritmos`. Todos los archivos del módulo van ahí.
@@ -911,8 +888,7 @@ incluye la mejor elección local) y subestructura óptima. Se demuestra para cad
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `Codiciosos.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m4` · Ejecución: `javac Codiciosos.java && java Codiciosos`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Refuta la regla
 En `~/labs/algoritmos` escribe `Codiciosos.java`, ejecútalo y busca a mano otro monto que falle con fichas de 4, 3 y 1.
@@ -1405,8 +1381,7 @@ ningún desvío posterior puede bajarla, y un peso negativo sí la baja.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `ColaPrioridad.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m4` · Ejecución: `javac ColaPrioridad.java && java ColaPrioridad`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Observa el montículo
 En `~/labs/algoritmos` escribe `ColaPrioridad.java`. Antes de ejecutar, dibuja la pirámide después de cada `push`.
@@ -1695,8 +1670,7 @@ Respuesta: `[0, 1, 2, 3]`. Cada prefijo de largo `i + 1` tiene como borde más l
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `Cadenas.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m4` · Ejecución: `javac Cadenas.java && java Cadenas`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Construye la tabla a mano
 En papel, llena la tabla del Paso 2 para `"ABAAB"`. Después compárala con `tablaFallos("ABAAB")`.
@@ -2163,8 +2137,7 @@ Si alguien lo resolviera en tiempo polinomial, resolvería así todos los de NP.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `Heuristica.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m4` · Ejecución: `javac Heuristica.java && java Heuristica`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Traza la heurística a mano
 Con la matriz de `Heuristica.java`, llena en papel la tabla del Paso 3. Luego escribe el archivo y compara.
@@ -2422,4 +2395,4 @@ README explica con números por qué la ruta exacta deja de usarse a partir de c
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Planificador de entregas con orden de carga estable, tiempos mínimos por Dijkstra, ruta heurística medida contra la exacta y README con complejidad y límites* en `~/labs/foundations/m4`. En el [Módulo 5: Calidad y colaboración](/curso/foundations/5) tomarás exactamente esta base para construir **Testing, depuración, Git y CI**.
+> **Hacia dónde vamos:** En el [Módulo 5: Calidad y colaboración](/curso/foundations/5) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing, depuración, Git y CI**.

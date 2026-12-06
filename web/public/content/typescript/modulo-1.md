@@ -1,43 +1,42 @@
-# Módulo 1: Uniones, literales, narrowing e interfaces
+# Módulo 1: Uniones discriminadas, tipos literales y Narrowing seguro
 
-> **Tu punto de partida real:** Ya compilas código con `tsc` en modo estricto. Ahora aprendes el corazón diario de TypeScript: describir objetos claros con `interface` y `type`, acotar valores válidos con uniones literales y `satisfies`, y estrechar tipos (*narrowing*) sin hacer trampas con `as`.
-
-> **De dónde venimos:** En el [Módulo 0: Intro, tsc y strict](/curso/typescript/0) cerraste *Proyecto TypeScript inicial configurado con strict: true, noImplicitAny y ejecución limpia en Node*. Ahora abres `~/labs/typescript/m1` dentro del proyecto **Migración a TypeScript** para dar el siguiente paso lógico: **Uniones, literales, narrowing e interfaces**.
+> **De dónde venimos:** En el [Módulo 0: Primeros pasos TypeScript](/curso/typescript/0) dejaste listo en `~/labs/typescript/aurora-ts`: *Proyecto vivo ~/labs/typescript/aurora-ts inicializado con tsconfig estricto y primer script tipado*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Uniones discriminadas, tipos literales y Narrowing seguro**.
 
 ## Aprende construyendo
 
-### Tema 1: Interfaces frente a `type` aliases, propiedades opcionales y `readonly` · Básico · 35 min
+### Tema 1: Tipos literales y Uniones discriminadas (Discriminated Unions) · Básico · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- modelar la forma exacta de objetos usando **`interface`** y **`type`** comprendiendo qué comparte y qué distingue a ambos;
-- proteger propiedades contra mutaciones accidentales con **`readonly`** y distinguir campos opcionales (`?`);
-- entender el **tipado estructural (*duck typing*)** de TypeScript.
+Al terminar este tema sabrás:
+- modelar `estadopago` con propiedad discriminante `tipo`: Solo `aprobado` tiene `referencia` y solo `rechazado` tiene `motivo`
+- asegurar exhaustividad usando `const _: never = estado` en `default`: Si mañana agregas `"reembolsado"`, TypeScript te avisa dónde olvidaste manejarlo
+- comprobar con `npx tsc --noemit`: Seguridad matemática en compilación
 
-> **Antes de seguir:** TypeScript usa **tipado estructural**, no nominal como Java: si una función espera `{ nombre: string }` y le pasas un objeto que tiene `nombre` (aunque venga de otra clase o literal sin decir `implements`), TypeScript lo acepta porque cumple la **estructura**.
+> **Antes de empezar:** En lugar de usar `estado: string` (donde cualquiera puede escribir `"pagdoo"` por error), restringes los valores exactos y asocias datos propios a cada estado.
 
-> **Problema real:** Tienes una entidad `GuiaEnvio` y una función `crearGuia(datos)` recibe directamente el mismo objeto completo con `estado` y `creadaEn`, permitiendo que quien llama invente un `estado` falso o mute accidentalmente el `id` de una entidad ya creada.
+> **Problema real:** Un objeto `Pago` tiene `referencia?: string` y `motivoError?: string` y el código termina lleno de `if (pago.referencia)` inseguros.
 
-> **Modelo mental:** Tanto **`interface`** como **`type`** sirven para describir contratos de objetos, y se borran por completo al compilar a JavaScript. Como regla práctica: usa **`interface`** para describir **formas de objetos y contratos extensibles** (`interface Usuario extends EntidadBase`), y usa **`type`** siempre que necesites **uniones (`A | B`), intersecciones, tuplas o tipos utilitarios/condicionales**. Añade **`readonly`** a identificadores o campos que nadie debe sobrescribir tras crear el objeto.
+> **En palabras sencillas:** Una **unión discriminada** usa una propiedad etiqueta común (`tipo: "pendiente" | "aprobado" | "rechazado"`): en cada `case` de `switch`, TypeScript sabe exactamente qué campos existen.
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  Cmd["interface CrearPedido { readonly clienteId: string; nota?: string }"] -->|"Procesado por dominio"| Entity["interface Pedido extends CrearPedido { readonly id: string; estado: Estado }"]
-  Entity -->|"readonly bloquea mutación"| Safe["pedido.id = 'otro' -> Error de compilación"]
+flowchart TD
+  U["type EstadoPago"] --> A["{ tipo: 'pendiente' }"]
+  U --> B["{ tipo: 'aprobado'; referencia: string }"]
+  U --> C["{ tipo: 'rechazado'; motivo: string }"]
 ```
 
-1. **Separar entrada de entidad:** Define un contrato específico para crear (`CrearUsuario`) distinto de la entidad persistida (`Usuario`) para que quien invoca no falsifique `id` ni `creadaEn`.
-2. **Propiedades opcionales (`?`) vs `| undefined`:** `nota?: string` significa que la propiedad puede omitirse por completo del objeto (y su lectura es `string | undefined`).
-3. **Inmutabilidad estática (`readonly`):** `readonly id: string` y `readonly string[]` (`ReadonlyArray<string>`) impiden en compilación reasignar propiedades o hacer `.push()` sobre listas de solo lectura.
+1. **Modelar `EstadoPago` con propiedad discriminante `tipo`:** Solo `aprobado` tiene `referencia` y solo `rechazado` tiene `motivo`.
+2. **Asegurar exhaustividad usando `const _: never = estado` en `default`:** Si mañana agregas `"reembolsado"`, TypeScript te avisa dónde olvidaste manejarlo.
+3. **Comprobar con `npx tsc --noEmit`:** Seguridad matemática en compilación.
 
 #### Glosario del tema
-- **Tipado estructural:** Sistema donde la compatibilidad entre tipos se determina por sus miembros y propiedades reales, no por el nombre explícito de la clase o interfaz declarada.
-- **`readonly`:** Modificador de TypeScript que marca una propiedad o arreglo como no modificable en tiempo de compilación después de su creación.
+- **Unión discriminada:** Unión de objetos que comparten una propiedad literal común para permitir narrowing automático en `switch`/`if`.
+- **Tipo `never`:** Representa un valor que nunca puede ocurrir; usado en `default:` garantiza cobertura exhaustiva de todos los casos.
 
 </details>
 
@@ -46,240 +45,229 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m1` · Archivo/entorno `src/index.ts` · Estado previo: arrancas limpio en `~/labs/typescript/m1` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx src/index.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/04_uniones.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/04_uniones.ts`.
 
-Modela la entrada de creación frente a la entidad resultante usando `interface`, herencia con `extends`, campos opcionales y `readonly`:
-
-```ts
-interface CrearProducto {
-  readonly sku: string;
-  nombre: string;
-  descripcion?: string;
-}
-
-interface Producto extends CrearProducto {
-  readonly id: string;
-  readonly tags: readonly string[];
-}
-
-function registrarProducto(entrada: CrearProducto): Producto {
-  return {
-    ...entrada,
-    id: `PROD-${entrada.sku}`,
-    tags: ["catalogo"],
-  };
-}
-
-const prod = registrarProducto({ sku: "KB-01", nombre: "Teclado Mecánico" });
-console.log(prod.id, prod.descripcion ?? "Sin descripción");
-// prod.id = "OTRO";       // Error: Cannot assign to 'id' because it is a read-only property
-// prod.tags.push("x");    // Error: Property 'push' does not exist on type 'readonly string[]'
-```
-
-> **Salida esperada:** Imprime `PROD-KB-01 Sin descripción`, mientras las líneas comentadas ilustran exactamente qué mutaciones bloquea el compilador gracias a `readonly`.
-
-> **Trampa común:** Pensar que `readonly` en TypeScript congela el objeto en JavaScript en ejecución (`Object.freeze`): `readonly` es una protección **estática de compilación** (cero costo en runtime). Si recibes objetos externos mutables o necesitas congelamiento real en runtime, combínalo con `Object.freeze`.
-
-> **Si algo falla:**
-> - **Error `Type 'string | undefined' is not assignable to type 'string' with exactOptionalPropertyTypes`:** Si activaste `exactOptionalPropertyTypes`, pasar `{ descripcion: undefined }` explícito falla; omite la propiedad o declara `descripcion?: string | undefined`.
-> - **Conflicto por *declaration merging* accidental con `interface`:** Si declaras dos `interface Config` en el mismo ámbito, TypeScript las fusiona; con `type Config = ...` te avisa de identificador duplicado.
-
-> **Dudas frecuentes:**
-> - *¿Puedo extender una `interface` desde un `type` o viceversa?* Un `type` puede usar intersección (`type B = A & { extra: number }`) sobre interfaces o tipos; una `interface` puede hacer `extends` de otra `interface` o de un `type` objeto estático conocido.
-
-#### Ejercicio verificable 1
-¿Qué modificador colocas delante de una propiedad dentro de una `interface` (por ejemplo `id: string`) para que TypeScript impida modificar su valor después de construir el objeto?
-
-**Respuesta esperada:** readonly
-</details>
-
-### Tema 2: Union types, tipos literales y `satisfies` para validar sin perder precisión · Básico · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- restringir valores permitidos a un conjunto exacto mediante **tipos literales** y **union types (`|`)**;
-- preservar tipos literales exactos en objetos constantes con **`as const`**;
-- validar un objeto contra un contrato **sin perder su inferencia específica** utilizando el operador **`satisfies`**.
-
-> **Antes de seguir:** En JavaScript escribes `estado = "ENTREGADA "` con un espacio al final o `"CANCELDA"` mal escrito y nadie te avisa hasta que falla un filtro en producción. Un **literal union type** elimina esos errores de tipeo en el acto.
-
-> **Problema real:** Defines un mapa de rutas `const rutas: Record<string, string> = { inicio: "/", perfil: "/me" }`. Al anotar `: Record<string, string>`, TypeScript olvida qué claves exactas existen y autocompleta `rutas.loquesea` como válido! Pero si quitas la anotación, pierdes validación temprana si escribes mal un valor del diccionario.
-
-> **Modelo mental:** Un **tipo literal** es un valor exacto convertido en tipo (`"pendiente"` solo acepta ese string exacto, no cualquier `string`). Al unir varios con **`|`** (`type Estado = "pendiente" | "enviado" | "entregado"`), creas un conjunto cerrado autocompletado por el IDE. Y el operador **`satisfies`** (TypeScript 4.9+) te da lo mejor de ambos mundos: **verifica** que tu objeto cumple la forma del contrato, pero **conserva los tipos literales y claves exactas** que escribiste en el objeto!
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Lit["type Metodo = 'GET' | 'POST'"] -->|"Union literal"| Safe["Rechaza 'DELET' en editor"]
-  Obj["const rutas = { home: '/', api: '/v1' } as const satisfies Record<string, string>"] --> Check["Valida que todos los valores son string"]
-  Obj --> Keep["Conserva claves exactas 'home' | 'api' y valores '/' | '/v1'"]
-```
-
-1. **Uniones literales (`|`):** Funcionan con strings (`"dev" | "prod"`), números (`200 | 201 | 204`) o booleanos, integrándose directo en el autocompletado sin generar objetos extra en JS como los `enum` numéricos antiguos.
-2. **`as const`:** Convierte todas las propiedades de un objeto o array en `readonly` con sus valores literales exactos en lugar de ensancharlos a `string` o `number`.
-3. **`satisfies`:** Valida contra un tipo padre (`satisfies Config`) sin borrar la precisión concreta de las propiedades inferidas.
-
-#### Glosario del tema
-- **Literal union type:** Unión de valores literales exactos (`"CREADA" | "EN_RUTA" | "ENTREGADA"`) que actúa como alternativa ligera y libre de código en runtime frente a `enum`.
-- **Operador `satisfies`:** Operador de TypeScript que comprueba que una expresión es compatible con un tipo sin ensanchar ni perder el tipo específico inferido de esa expresión.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m1` · Archivo/entorno `src/index.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/typescript/m1` · Ejecución: `npx tsx src/index.ts`.
-
-Compara qué ocurre con un diccionario de colores anotado directamente frente al uso profesional de `satisfies` junto a uniones literales:
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/04_uniones.ts`:
 
 ```ts
-type NivelLog = "info" | "warn" | "error";
+export type EstadoPago =
+  | { tipo: 'pendiente' }
+  | { tipo: 'aprobado'; referencia: string }
+  | { tipo: 'rechazado'; motivo: string };
 
-type ColorHex = `#${string}` | [number, number, number];
-
-const paleta = {
-  info: "#3178c6",
-  warn: [233, 180, 0],
-  error: "#e11d48",
-} satisfies Record<NivelLog, ColorHex>;
-
-// Gracias a 'satisfies', TS sabe exactamente que paleta.info es string y paleta.warn es tupla/array:
-console.log(paleta.info.toUpperCase());
-console.log(paleta.warn.map((n) => n * 2));
-```
-
-> **Salida esperada:** `paleta.info` mantiene su tipo exacto `string` (permitiendo `.toUpperCase()` sin narrowing) y `paleta.warn` mantiene tipo numérico de array (permitiendo `.map`), mientras que si olvidaras la clave `error` o escribieras `"azul"` sin `#`, `satisfies` marcaría error al instante!
-
-> **Trampa común:** Usar `enum` tradicional de TypeScript por costumbre cuando solo necesitas un conjunto de strings: los `enum` generan objetos IIFE extra en JavaScript compilado y permiten números inesperados en enums numéricos; prefiere `type MiEstado = "A" | "B"` o `const ESTADOS = { A: "A", B: "B" } as const`.
-
-> **Si algo falla:**
-> - **El compilador ensancha `"GET"` a `string` al pasarlo dentro de un objeto:** Añade `as const` al objeto o propiedad (`{ metodo: "GET" as const }`) para preservar el tipo literal.
-
-> **Dudas frecuentes:**
-> - *¿Puedo combinar `as const` y `satisfies` juntos?* Sí: `const cfg = { ... } as const satisfies Contrato` hace ambas cosas: congela todo como `readonly` literal y además comprueba que cumple `Contrato`.
-
-#### Ejercicio verificable 2
-Si quieres verificar que un objeto de configuración cumple con `Record<string, string | number>` sin perder el autocompletado exacto de sus claves ni el tipo concreto de cada valor, ¿qué operador usas al final de la declaración en lugar de `: Record<...>`?
-
-**Respuesta esperada:** satisfies
-</details>
-
-### Tema 3: Narrowing seguro con `typeof`, `in`, `instanceof` y type predicates (`is`) · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- estrechar uniones (`string | number`, `Error | Respuesta`) usando guardas nativas de JavaScript (`typeof`, `in`, `instanceof`, `Array.isArray`);
-- escribir **type predicates** personalizados (`x is Usuario`) para validar estructuras en tiempo de ejecución;
-- erradicar los peligrosos casts manuales `valor as MiTipo` de tus codebases.
-
-> **Antes de seguir:** Usar **`as MiTipo`** (*type assertion*) le dice al compilador *"cállate y confía en mí"*. Si mientes, TypeScript no lo sabe y el programa revienta en producción. El **narrowing** demuestra con código real de JavaScript qué tipo tiene la variable en cada rama.
-
-> **Problema real:** Recibes un JSON parseado (`unknown`) desde una API o manejas un parámetro `dato: string | number | Date`. Un programador impaciente escribe `(dato as Date).toISOString()` y cuando llega un `string`, el servidor explota con `TypeError: dato.toISOString is not a function`.
-
-> **Modelo mental:** Imagina una unión `string | number` como un pasillo con dos puertas posibles. El **narrowing** (*estrechamiento*) es el análisis de flujo de control que realiza TypeScript al leer tus `if`: cuando pasas la aduana `if (typeof x === "string")`, dentro de ese bloque `tsc` descarta `number` y sabe con certeza matemática que `x` es `string`. Cuando necesites validar objetos complejos (como una respuesta JSON de red), creas un guardia propio cuya firma dice **`function esUsuario(v: unknown): v is Usuario`** — si devuelve `true`, TypeScript estrecha `v` a `Usuario` automáticamente!
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  In["val: unknown o A | B"] -->|"typeof val === 'string'"| Str["Estrechado a string"]
-  In -->|"'codigoError' in val"| Err["Estrechado a ErrorApi"]
-  In -->|"esUsuario(val) (val is Usuario)"| Usr["Estrechado a Usuario en runtime y compilación"]
-```
-
-1. **Guardas nativas JS:** `typeof` para primitivos (`"string"`, `"number"`, `"boolean"`), `instanceof` para clases reales (`Date`, `Error`), `Array.isArray()` para arreglos y el operador **`"prop" in obj`** para distinguir dos formas de objeto sin propiedad discriminadora común.
-2. **Type predicates (`param is Tipo`):** Funciones booleanas que inspeccionan propiedades reales en runtime y enseñan al compilador el tipo resultante cuando retornan `true`.
-3. **Recuerda `typeof null === "object"`:** En JavaScript `typeof null` devuelve `"object"`, así que en tus *type guards* para objetos comprueba siempre `typeof v === "object" && v !== null`.
-
-#### Glosario del tema
-- **Narrowing (estrechamiento de tipos):** Proceso por el cual el compilador reduce una unión amplia (o `unknown`) a un tipo más específico basándose en comprobaciones de tiempo de ejecución (`if`, `switch`, `typeof`, `in`).
-- **Type predicate (`x is Tipo`):** Tipo de retorno booleano especial de una función guardia que informa a TypeScript que, si la función devuelve `true`, el argumento `x` posee el tipo `Tipo`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m1` · Archivo/entorno `envios.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/typescript/m1` · Ejecución: `npx tsx envios.ts`.
-
-Implementa narrowing combinado (`typeof`, `in`, `instanceof`) y un *type guard* real `esRespuestaApi` que valide JSON recibido como `unknown` sin ningún `as`:
-
-```ts
-interface RespuestaOk {
-  ok: true;
-  datos: string[];
-}
-
-interface RespuestaError {
-  ok: false;
-  mensajeError: string;
-}
-
-function esRespuestaOk(valor: unknown): valor is RespuestaOk {
-  if (typeof valor !== "object" || valor === null) return false;
-  const registro = valor as Record<string, unknown>;
-  return (
-    registro.ok === true &&
-    Array.isArray(registro.datos) &&
-    registro.datos.every((item) => typeof item === "string")
-  );
-}
-
-function formatearEntrada(x: string | number | Date): string {
-  if (typeof x === "string") return x.toUpperCase();
-  if (typeof x === "number") return x.toFixed(2);
-  return x.toISOString(); // Aquí TS ya sabe que x es Date!
-}
-
-function procesar(res: RespuestaOk | RespuestaError) {
-  if ("datos" in res) {
-    console.log("Items:", res.datos.join(", "));
-  } else {
-    console.log("Fallo:", res.mensajeError);
+export function describirPago(estado: EstadoPago): string {
+  switch (estado.tipo) {
+    case 'pendiente': return 'Pago en proceso...';
+    case 'aprobado': return `Aprobado ref=${estado.referencia}`;
+    case 'rechazado': return `Rechazado: ${estado.motivo}`;
+    default: {
+      const exhaustivo: never = estado;
+      return exhaustivo;
+    }
   }
 }
 
-const crudo: unknown = JSON.parse('{"ok":true,"datos":["uno","dos"]}');
-if (esRespuestaOk(crudo)) {
-  procesar(crudo);
-}
-console.log(formatearEntrada(42.5));
+console.log(describirPago({ tipo: 'aprobado', referencia: 'AUR-55' }));
 ```
 
-> **Salida esperada:** `esRespuestaOk(crudo)` valida realmente que `ok === true` y que `datos` sea un arreglo de strings en ejecución, estrechando `crudo` a `RespuestaOk` para imprimir `Items: uno, dos` y `42.50`.
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
 
-> **Trampa común:** Escribir un *type predicate* perezoso que siempre devuelve `true` o solo comprueba `valor !== null`: TypeScript confía ciegamente en tu función `v is Tipo`, así que si tu validación booleana interna es superficial, dejarás pasar datos rotos al resto del programa.
+```bash
+npx tsc --noEmit && node src/04_uniones.ts
+```
+
+Dentro de `case "aprobado":`, `estado.referencia` es `string` garantizado y `estado.motivo` ni siquiera existe.
+
+> **Salida esperada:**
+> ```text
+> Aprobado ref=AUR-55
+> ```
+
+> **Trampa común:** Usar `as EstadoPago` para forzar un objeto incompleto: los casts `as` mienten al compilador.
 
 > **Si algo falla:**
-> - **El narrowing sobre una propiedad dentro de un callback (`lista.forEach(...)`) se perdió:** Si la variable era `let` o una propiedad de objeto mutable, TypeScript no garantiza que no cambie dentro de un callback asíncrono; guárdala primero en una constante local `const campo = obj.campo;` antes del `if`.
+> - **Nota:** Evita `enum` numéricos clásicos de TypeScript salvo interoperabilidad; las uniones de literales (`"pendiente" | "aprobado"`) producen cero código JS extra y son más seguras.
 
 > **Dudas frecuentes:**
-> - *¿Por qué en TypeScript 5.5 ya no siempre hace falta escribir `x is string` en `.filter(x => typeof x === "string")`?* Desde TypeScript 5.5, el compilador **infiere automáticamente type predicates** en funciones pequeñas simples como `.filter((x) => x !== undefined)`!
+> - *¿Dónde se usa muchísimo este patrón?* En reducers de React, respuestas de API (`Ok | Err`) y eventos de dominio.
 
-#### Ejercicio verificable 3
-¿Qué sintaxis especial colocas como tipo de retorno en la firma de una función guardia `function esNumero(v: unknown): ...` para que TypeScript estreche `v` a `number` dentro del `if (esNumero(v))`?
+#### Ejercicio verificable 1
+¿Para qué sirve asignar `const _: never = estado` en la rama `default:` de un `switch` sobre una unión discriminada?
 
-**Respuesta esperada:** v is number
+**Respuesta esperada:** Para que el compilador marque un error si alguien añade un nuevo caso a la unión y olvida manejarlo en el switch
+
 </details>
 
-## Construcción guiada del capítulo
+### Tema 2: Narrowing con typeof, in, Array.isArray y Type Predicates (x is T) · Intermedio · 40 min
 
-### Comprueba lo construido
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-Consolida interfaces, literales y narrowing en un archivo `envios.ts`:
-1. Declara `type EstadoEnvio = "PENDIENTE" | "EN_RUTA" | "ENTREGADO"` y una `interface Envio` con `readonly id: string` y `nota?: string`.
-2. Define un diccionario de etiquetas por estado validado con `satisfies Record<EstadoEnvio, string>`.
-3. Implementa una función `esEnvioValido(v: unknown): v is Envio` que verifique tipos reales en runtime y compila todo con `tsc --noEmit` en modo `strict`.
+#### Objetivos
+Al terminar este tema sabrás:
+- escribir un type guard `esproducto(x: unknown): x is producto`: Comprueba `typeof`, `!== null` y cada campo real
+- usar `typeof`, `instanceof`, `in` y `array.isarray` para estrechar tipos: Narrowing nativo sin casts
+- importar `producto` desde `./03_modelos.ts`: Continuidad directa sobre tus archivos previos
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Módulo de contratos de usuario y pedidos tipado con interfaces readonly, literales, satisfies y narrowing seguro* en `~/labs/typescript/m1`. En el [Módulo 2: Genéricos y utilitarios](/curso/typescript/2) tomarás exactamente esta base para construir **Funciones tipadas, genéricos esenciales y tipos utilitarios**.
+> **Antes de empezar:** Cuando recibes un `unknown` (por ejemplo al parsear un JSON), debes demostrarle a TypeScript qué tipo real trae mediante comprobaciones en tiempo de ejecución (*Narrowing*).
+
+> **Problema real:** Hacer `JSON.parse(texto) as Producto` sin validar nada: si llega un campo faltante, el bug explota 5 archivos más abajo.
+
+> **En palabras sencillas:** Un **Type Predicate** (`function esProducto(x: unknown): x is Producto`) encapsula la comprobación real de campos y enseña a TypeScript que dentro del `if (esProducto(dato))` ya es un `Producto` legítimo.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Unk["unknown (JSON crudo)"] -->|"if (esProducto(x))"| Prod["Producto verificado en runtime y compile-time"]
+```
+
+1. **Escribir un Type Guard `esProducto(x: unknown): x is Producto`:** Comprueba `typeof`, `!== null` y cada campo real.
+2. **Usar `typeof`, `instanceof`, `in` y `Array.isArray` para estrechar tipos:** Narrowing nativo sin casts.
+3. **Importar `Producto` desde `./03_modelos.ts`:** Continuidad directa sobre tus archivos previos.
+
+#### Glosario del tema
+- **Narrowing:** Proceso por el cual TypeScript reduce un tipo amplio (`unknown` o `string | number`) a un tipo más específico dentro de un bloque `if`.
+- **Type Predicate (`x is T`):** Firma de retorno booleana que informa al compilador que si la función retorna `true`, `x` tiene tipo `T`.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/05_type_guards.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/05_type_guards.ts`.
+
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/05_type_guards.ts`:
+
+```ts
+import type { Producto } from './03_modelos.ts';
+
+export function esProducto(dato: unknown): dato is Producto {
+  if (typeof dato !== 'object' || dato === null) return false;
+  const obj = dato as Record<string, unknown>;
+  return typeof obj.sku === 'string' && typeof obj.nombre === 'string' && typeof obj.precioCentavos === 'number';
+}
+
+const crudo: unknown = JSON.parse('{"sku":"TAZ-002","nombre":"Taza","precioCentavos":2990}');
+if (esProducto(crudo)) {
+  console.log('Producto valido:', crudo.sku, crudo.precioCentavos);
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
+
+```bash
+npx tsc --noEmit && node src/05_type_guards.ts
+```
+
+Observa `import type { Producto }`: se borra por completo en JavaScript y deja explícito que solo importas el tipo.
+
+> **Salida esperada:**
+> ```text
+> Producto valido: TAZ-002 2990
+> ```
+
+> **Trampa común:** Escribir un Type Guard que devuelve `true` sin comprobar todos los campos obligatorios: engaña a TypeScript.
+
+> **Si algo falla:**
+> - **En proyectos reales con muchos esquemas:** Usa `Zod` (Módulo 8) para generar validación runtime + tipo TypeScript desde una sola definición.
+
+> **Dudas frecuentes:**
+> - *¿Qué hace `as const`?* Congela un objeto o arreglo convirtiendo todos sus valores en tipos literales `readonly` exactos.
+
+#### Ejercicio verificable 2
+¿Qué ventaja tiene usar `import type { Producto }` al importar interfaces o tipos?
+
+**Respuesta esperada:** Garantiza que la importación desaparece por completo en runtime evitando dependencias circulares o cargas innecesarias
+
+</details>
+
+### Tema 3: Tuplas, as const y el operador moderno satisfies · Intermedio · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- usar `satisfies` para configuraciones y tablas de búsqueda: Mejor validación sin perder precisión
+- usar tuplas etiquetadas `type rangoprecio = readonly [min: number, max: number]`: Posiciones claras y legibles
+- derivar tipos desde constantes con `keyof typeof`: Una sola fuente de verdad
+
+> **Antes de empezar:** Antes de TypeScript 4.9 tenías un dilema: si anotabas `: Record<string, string>` perdías el autocompletado de claves exactas; si no anotabas, no validabas la forma. **`satisfies`** te da ambos.
+
+> **Problema real:** Anotar `const rutas: Record<string, string> = { home: "/" }` te hace perder el autocompletado `rutas.home` y no avisa si escribes `rutas.hmoe`.
+
+> **En palabras sencillas:** `const monedas = { USD: "$", EUR: "€" } as const satisfies Record<string, string>` valida que todos los valores sean `string` Y conserva las claves literales exactas `"USD" | "EUR"`.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Obj["{ USD: '$', EUR: '€' }"] -->|"satisfies Record<string, string>"| Best["Valida forma + conserva claves exactas"]
+```
+
+1. **Usar `satisfies` para configuraciones y tablas de búsqueda:** Mejor validación sin perder precisión.
+2. **Usar tuplas etiquetadas `type RangoPrecio = readonly [min: number, max: number]`:** Posiciones claras y legibles.
+3. **Derivar tipos desde constantes con `keyof typeof`:** Una sola fuente de verdad.
+
+#### Glosario del tema
+- **`satisfies`:** Operador de TypeScript 4.9+ que comprueba que una expresión cumple un tipo sin ensanchar ni perder su tipo inferido más específico.
+- **`as const`:** Aserción que convierte valores en literales inmutables (`readonly`).
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/06_satisfies.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/06_satisfies.ts`.
+
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/06_satisfies.ts`:
+
+```ts
+const SIMBOLOS_MONEDA = {
+  USD: '$',
+  EUR: 'EUR ',
+} as const satisfies Record<string, string>;
+
+export type Moneda = keyof typeof SIMBOLOS_MONEDA;
+
+export function etiquetar(centavos: number, moneda: Moneda): string {
+  return `${SIMBOLOS_MONEDA[moneda]}${(centavos / 100).toFixed(2)}`;
+}
+
+console.log(etiquetar(1490, 'USD'));
+```
+
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
+
+```bash
+npx tsc --noEmit && node src/06_satisfies.ts
+```
+
+Si añades `MXN: "$"` al objeto `SIMBOLOS_MONEDA`, el tipo `Moneda` se actualiza automáticamente a `"USD" | "EUR" | "MXN"`.
+
+> **Salida esperada:**
+> ```text
+> $14.90
+> ```
+
+> **Trampa común:** Duplicar a mano la lista de monedas en un `type Moneda = "USD" | "EUR"` aparte del objeto de símbolos.
+
+> **Si algo falla:**
+> - **Nota:** `keyof typeof OBJ` es el patrón oro para derivar uniones seguras desde cualquier tabla constante.
+
+> **Dudas frecuentes:**
+> - *¿`satisfies` existe en runtime?* No: igual que todos los tipos, desaparece en JavaScript.
+
+#### Ejercicio verificable 3
+¿Qué problema resuelve el operador `satisfies` frente a una anotación explícita `const mapa: Record<string, string> = ...`?
+
+**Respuesta esperada:** Valida que los valores cumplan el contrato sin perder las claves literales exactas inferidas del objeto
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Máquina de estados tipada de pagos y type guards en src/04_uniones.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 2: Clases e interfaces](/curso/typescript/2) continuaremos sobre estos mismos archivos para avanzar a **Clases, modificadores de acceso y contratos de arquitectura**.

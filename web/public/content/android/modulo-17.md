@@ -1,10 +1,8 @@
 # Módulo 17: Proyecto integrador: app Android completa
 
-
-> **De dónde venimos:** En el [Módulo 16: Publicación](/curso/android/16) cerraste *App Bundle firmado, listo para subir a un track de pruebas internas en Play Console*. Ahora abres `~/labs/android/m17` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Proyecto integrador: app Android completa**.
+> **De dónde venimos:** En el [Módulo 16: Publicación](/curso/android/16) cerraste *Práctica verificable de Publicación*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Proyecto integrador: app Android completa**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Arquitectura MVVM completa con UDF · Avanzado · 45 min
 
@@ -73,7 +71,7 @@ Este proyecto integra cada módulo anterior: la UI declarativa con state hoistin
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m17` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareasViewModelIntegrado.kt` · Estado previo: arrancas limpio en `~/labs/android/m17` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── UI (Compose, Módulo 2) ──────────────────┐
@@ -92,7 +90,7 @@ Este proyecto integra cada módulo anterior: la UI declarativa con state hoistin
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -177,7 +175,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m17` · Archivo/entorno `app/src/main/kotlin/com/academia/android/ViewModelBienInyectado.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m17` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Auditoría: "grep -r 'Retrofit(' o 'Room.databaseBuilder' " ─┐
@@ -188,7 +186,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -280,7 +278,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m17` · Archivo/entorno `AppDatabase.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m17` · Ejecución: `base=app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── App Android profesional = ───────────────────────┐
@@ -295,7 +293,7 @@ Al finalizar este tema podrás:
 Comprueba desde la terminal que el proyecto tiene las cinco piezas. Cada línea busca el archivo que la demuestra:
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 base=app/src/main/kotlin/com/academia/android
 for pieza in "ui_compose:$base/TarjetaTarea.kt" \
              "udf_stateflow:$base/TareasViewModelIntegrado.kt" \
@@ -396,8 +394,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m17` · Archivo/entorno `strings.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m17` · Ejecución: `./gradlew :app:testDebugUnitTest --tests "*PuedeTomarEnvioUseCaseTest"`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.domain
@@ -473,4 +470,4 @@ La capacidad libre es `100 - 80 = 20`. Para `20` kilos, `20 <= 20` es verdadero 
 
 </details>
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *App Android con Compose, datos reales, persistencia offline y tests* cierras el proyecto integral **Aplicación del repartidor Android** en `~/labs/android`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **Aplicación del repartidor Android (aurora-android)** dentro de `~/labs/android/aurora-android`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

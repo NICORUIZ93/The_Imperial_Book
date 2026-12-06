@@ -1,6 +1,6 @@
 # Módulo 30: FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS
 
-> **De dónde venimos:** En el [Módulo 29: Azure y GCP](/curso/cloud/29) cerraste *El mismo archivo subido y recuperado en Blob Storage (Azure) y Cloud Storage (GCP), documentado en una tabla comparativa*. Ahora abres `~/labs/cloud/m30` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS**.
+> **De dónde venimos:** En el [Módulo 29: Azure y GCP](/curso/cloud/29) cerraste *Práctica verificable de Azure y GCP*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -63,8 +63,7 @@ En el comando, `--time-period` es la bandera que acota el rango de fechas a anal
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-1-cost-explorer.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m30` tras completar la preparación inicial del capítulo · Ejecución: `aws s3 mb s3://demo-costo-antes 2>/dev/null`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Tratar la fecha `End` de `--time-period` como inclusiva cuando en AWS Cost Explorer es exclusiva (`Start=2026-01-01,End=2026-02-01` consulta únicamente enero), o usar las cifras sintetizadas locales como si representaran una factura real de AWS con impuestos y transferencia de datos.
 ```bash
@@ -122,8 +121,7 @@ Al finalizar este tema podrás: consultar el catálogo de tarifas de referencia 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-2-pricing.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m30` · Ejecución: `aws pricing describe-services --service-code AmazonEC2`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Invocar la API de AWS Pricing en regiones como `eu-west-1` o `sa-east-1` en AWS real (el endpoint del catálogo solo vive en `us-east-1` y `ap-south-1`, aunque consultes tarifas de cualquier `regionCode`), o pasar filtros con nombres de campo incorrectos como `region` en lugar de `regionCode`.
 ```bash
@@ -218,8 +216,7 @@ aws s3 ls s3://demo-facturacion/focus/ --recursive
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-3-bcm-export.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m30` · Ejecución: `aws s3 mb s3://demo-facturacion`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Especificar `"Format":"CSV"` cuando Floci únicamente soporta emisión `"PARQUET"` (provocando `ValidationException`), asumir que `DataQuery.QueryStatement` aplica filtros personalizados en Floci cuando solo se persiste para compatibilidad, o apuntar `S3Bucket` a un bucket que aún no existe.
 ```bash
@@ -310,8 +307,7 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=dem
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-4-tagging.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m30` · Ejecución: `aws resourcegroupstaggingapi tag-resources \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Dar por hecho que `tag-resources` valida la existencia real del recurso en el servicio destino (acepta ARNs arbitrarios o mal escritos sin error), o usar variantes inconsistentes como `Proyecto` frente a `proyecto` o `env` frente a `Environment`, rompiendo los filtros y la atribución de costos.
 ```bash
@@ -408,8 +404,7 @@ AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-5-sts.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m30` · Ejecución: `aws sts get-caller-identity`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Creer que `sts get-caller-identity` valida permisos IAM de lectura/escritura sobre S3 o DynamoDB (solo valida que las credenciales son reconocidas), o exportar `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` tras un `assume-role` olvidando `AWS_SESSION_TOKEN`, lo que invalida la firma temporal.
 ```bash
@@ -456,4 +451,4 @@ aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 \
   --group-by Type=TAG,Key=Proyecto
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Un desglose de costo real de tus recursos, una exportación FOCUS en Parquet, y recursos de dos servicios distintos descubiertos con una sola consulta por etiqueta* en `~/labs/cloud/m30`. En el [Módulo 31: Resiliencia cloud](/curso/cloud/31) tomarás exactamente esta base para construir **Arquitectura cloud resiliente: redes, landing zones y recuperación**.
+> **Hacia dónde vamos:** En el [Módulo 31: Resiliencia cloud](/curso/cloud/31) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Arquitectura cloud resiliente: redes, landing zones y recuperación**.

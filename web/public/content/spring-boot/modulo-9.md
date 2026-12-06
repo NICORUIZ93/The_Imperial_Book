@@ -1,6 +1,6 @@
 # Módulo 9: Clientes HTTP (RestClient), timeouts, reintentos y caché Redis
 
-> **De dónde venimos:** En el [Módulo 8: AOP, eventos y tareas](/curso/spring-boot/8) dejaste funcionando *Aspecto @Around de latencia, evento PedidoCreado publicado tras commit y tarea @Scheduled sin solapamientos*. Ahora abres `~/labs/spring-boot/aurora-api/m09` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis**.
+> **De dónde venimos:** En el [Módulo 8: AOP, eventos y tareas](/curso/spring-boot/8) dejaste listo en `~/labs/spring-boot/aurora-api`: *Aspecto @Around de latencia, evento PedidoCreado publicado tras commit y tarea @Scheduled sin solapamientos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar un bean `RestClient` reutilizable usando `RestClient.Builder` con `connectTimeout` y `readTimeout`;
-- mapear respuestas JSON externas directamente a `record`s tipados;
-- traducir códigos `4xx`/`5xx` remotos con `.onStatus(...)` en lugar de filtrar excepciones crudas;
+Al terminar este tema sabrás:
+- configurar un bean `RestClient` reutilizable usando `RestClient.Builder` con `connectTimeout` y `readTimeout`
+- mapear respuestas JSON externas directamente a `record`s tipados
+- traducir códigos `4xx`/`5xx` remotos con `.onStatus(...)` en lugar de filtrar excepciones crudas
 
-> **Antes de seguir:** `RestClient` (Spring Framework 6.1 / Boot 3.2+) reemplaza al veterano `RestTemplate` con una API fluida moderna y sin la complejidad reactiva de `WebClient` cuando trabajas sobre Spring MVC.
+> **Antes de empezar:** `RestClient` (Spring Framework 6.1 / Boot 3.2+) reemplaza al veterano `RestTemplate` con una API fluida moderna y sin la complejidad reactiva de `WebClient` cuando trabajas sobre Spring MVC.
 
 > **Problema real:** Una llamada externa a un servicio de tasas de cambio sin `readTimeout` se queda colgada 5 minutos cuando el proveedor sufre congestión, tumbando tu API entera.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m09` · Archivo `src/main/java/com/aurora/api/integracion/TarifaHttpClient.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m09` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/integracion/TarifaHttpClient.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m09`, crea `TarifaHttpClient.java` usando `RestClient` con timeouts:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/integracion
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/integracion/TarifaHttpClient.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.integracion;
@@ -83,7 +89,7 @@ public class TarifaHttpClient {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m09`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -117,12 +123,12 @@ Inyectar `RestClient.Builder` en lugar de llamar a `RestClient.create()` conserv
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- activar caché declarativa con `@EnableCaching`, `@Cacheable` y `@CacheEvict`;
-- configurar TTL explícito en Redis para evitar datos obsoletos infinitos y fugas de memoria;
-- elegir claves de caché limpias y serialización JSON legible en lugar de serialización Java binaria;
+Al terminar este tema sabrás:
+- activar caché declarativa con `@EnableCaching`, `@Cacheable` y `@CacheEvict`
+- configurar TTL explícito en Redis para evitar datos obsoletos infinitos y fugas de memoria
+- elegir claves de caché limpias y serialización JSON legible en lugar de serialización Java binaria
 
-> **Antes de seguir:** Consultar el catálogo de precios 10,000 veces por minuto golpea innecesariamente a PostgreSQL cuando los precios cambian solo unas pocas veces al día.
+> **Antes de empezar:** Consultar el catálogo de precios 10,000 veces por minuto golpea innecesariamente a PostgreSQL cuando los precios cambian solo unas pocas veces al día.
 
 > **Problema real:** Un equipo cachea productos sin TTL y olvida `@CacheEvict` al actualizar el precio; durante horas los clientes siguen viendo precios viejos.
 
@@ -152,9 +158,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m09` · Archivo `src/main/java/com/aurora/api/catalogo/PrecioCacheadoService.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m09` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/catalogo/PrecioCacheadoService.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `PrecioCacheadoService.java` aplicando `@Cacheable` en lectura y `@CacheEvict` en escritura:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/catalogo
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/catalogo/PrecioCacheadoService.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.catalogo;
@@ -181,7 +193,7 @@ public class PrecioCacheadoService {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m09`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -215,12 +227,12 @@ La primera llamada `obtener("CAF-001")` consulta SQL y guarda en caché; las sig
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir operaciones seguras para reintentar (`GET`, `PUT`, `POST` con `Idempotency-Key`) de las peligrosas (un cobro sin clave idempotente);
-- aplicar espera exponencial con jitter (*exponential backoff*) para no saturar un proveedor que se está recuperando;
-- limitar reintentos únicamente a fallos transitorios (`503`, timeouts) y nunca a `400`/`404`;
+Al terminar este tema sabrás:
+- distinguir operaciones seguras para reintentar (`GET`, `PUT`, `POST` con `Idempotency-Key`) de las peligrosas (un cobro sin clave idempotente)
+- aplicar espera exponencial con jitter (*exponential backoff*) para no saturar un proveedor que se está recuperando
+- limitar reintentos únicamente a fallos transitorios (`503`, timeouts) y nunca a `400`/`404`
 
-> **Antes de seguir:** Una caída breve de red de 200 ms puede resolverse con un reintento automático, pero reintentar sin criterio puede duplicar cobros o provocar una tormenta de tráfico (*retry storm*).
+> **Antes de empezar:** Una caída breve de red de 200 ms puede resolverse con un reintento automático, pero reintentar sin criterio puede duplicar cobros o provocar una tormenta de tráfico (*retry storm*).
 
 > **Problema real:** Un `POST /cobrar` sufre timeout justo después de aprobarse en el banco; el cliente reintenta 3 veces sin `Idempotency-Key` y cobra 4 veces al cliente.
 
@@ -251,9 +263,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m09` · Archivo `src/main/java/com/aurora/api/integracion/ReintentoSeguro.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m09` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/integracion/ReintentoSeguro.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `ReintentoSeguro.java` implementando un ayudante compacto de reintentos con backoff exponencial acotado:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/integracion
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/integracion/ReintentoSeguro.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.integracion;
@@ -284,7 +302,7 @@ public final class ReintentoSeguro {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m09`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -312,4 +330,4 @@ Cada fallo multiplica la espera (`1x`, `2x`, `4x`) sumando `20–80 ms` de jitte
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Cliente RestClient con timeouts HTTP explícitos y capa de caché con TTL en Redis para el catálogo* en `~/labs/spring-boot/aurora-api/m09`. En el [Módulo 10: Concurrencia y Virtual Threads](/curso/spring-boot/10) reutilizarás exactamente estos conceptos para construir **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**.
+> **Hacia dónde vamos:** Ya tienes listo *Cliente RestClient con timeouts HTTP explícitos y capa de caché con TTL en Redis para el catálogo* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 10: Concurrencia y Virtual Threads](/curso/spring-boot/10) continuaremos sobre estos mismos archivos para avanzar a **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**.

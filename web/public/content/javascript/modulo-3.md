@@ -1,10 +1,8 @@
 # Módulo 3: Objetos, prototipos y clases
 
-
-> **De dónde venimos:** En el [Módulo 2: Closures](/curso/javascript/2) cerraste *Implementación de un contador privado y un módulo con estado usando closures*. Ahora abres `~/labs/javascript/m3` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Objetos, prototipos y clases**.
+> **De dónde venimos:** En el [Módulo 2: Closures](/curso/javascript/2) cerraste *Práctica verificable de Closures*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Objetos, prototipos y clases**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Prototype chain y Object.create · Intermedio · 40 min
 
@@ -46,8 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `src/prototipos.js` · Estado previo: arrancas limpio en `~/labs/javascript/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-prototipos`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-prototipos
@@ -134,8 +131,7 @@ classDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `src/clases.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m3` · Ejecución: `mkdir ejemplo-clases`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-clases
@@ -219,8 +215,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `src/propiedades.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m3` · Ejecución: `mkdir ejemplo-propiedades`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-propiedades
@@ -306,7 +301,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `src/encapsulacion.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m3` · Ejecución: `mkdir ejemplo-encapsulacion`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 const configuracion = Object.freeze({ reintentos: 3, limites: { porMinuto: 60 } });
@@ -406,8 +401,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `iterables.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m3` · Ejecución: `mkdir iterables && cd iterables`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir iterables && cd iterables
@@ -484,4 +478,4 @@ En `iterables.js`, ¿por qué `Symbol('a') === Symbol('a')` imprime `false` mien
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Jerarquía de clases con herencia y encapsulación real (campos privados)* en `~/labs/javascript/m3`. En el [Módulo 4: Arrays funcionales](/curso/javascript/4) tomarás exactamente esta base para construir **Arrays y estructuras de datos funcionales**.
+> **Hacia dónde vamos:** En el [Módulo 4: Arrays funcionales](/curso/javascript/4) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Arrays y estructuras de datos funcionales**.

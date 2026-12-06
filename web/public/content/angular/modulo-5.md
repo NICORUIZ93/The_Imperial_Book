@@ -1,6 +1,6 @@
 # Módulo 5: Formularios reactivos y template-driven
 
-> **De dónde venimos:** En el [Módulo 4: Routing](/curso/angular/4) cerraste *Aplicación con al menos 4 rutas, una protegida por guard y una cargada de forma perezosa*. Ahora abres `~/labs/angular/m5` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Formularios reactivos y template-driven**.
+> **De dónde venimos:** En el [Módulo 4: Routing](/curso/angular/4) cerraste *Práctica verificable de Routing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Formularios reactivos y template-driven**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
 
 ## Aprende construyendo
 
@@ -34,7 +34,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `delivery-form.model.spec.ts` · Estado previo: arrancas limpio en `~/labs/angular/m5` tras completar la preparación inicial del capítulo · Ejecución: `npx -y @angular/cli@22 new demo-forms --standalone --skip-git --defaults`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 FormGroup { nombre, email }
@@ -186,7 +186,7 @@ new FormControl('', { asyncValidators: [emailDisponibleValidator(servicio)] });
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `email-disponible.validator.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m5` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 setValue('ocupado@x.com')
@@ -316,7 +316,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `telefonos-form.model.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m5` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 FormArray inicial: [ tel0 ]
@@ -432,7 +432,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `busqueda-template.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m5` · Ejecución: `mkdir -p src/app`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌────────────────┐   usuario escribe   ┌───────────────────┐
@@ -535,7 +535,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m5` · Ejecución: `npx ng test --watch=false`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 import { Component, signal } from '@angular/core';
@@ -725,4 +725,4 @@ En `FormularioEntrega`, ¿qué sucede con `registrada()` y con `formulario.guia(
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Formulario multi-paso con validación reactiva y mensajes de error claros* en `~/labs/angular/m5`. En el [Módulo 6: RxJS](/curso/angular/6) tomarás exactamente esta base para construir **RxJS esencial para Angular**.
+> **Hacia dónde vamos:** En el [Módulo 6: RxJS](/curso/angular/6) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **RxJS esencial para Angular**.

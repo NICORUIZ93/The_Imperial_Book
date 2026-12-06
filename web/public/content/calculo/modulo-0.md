@@ -1,44 +1,40 @@
-# Módulo 0: Funciones, tasas de cambio e intuición gráfica desde cero
+# Módulo 0: Qué es una función desde cero: entradas, salidas, tablas y gráficas
 
-> **Tu punto de partida real:** Empiezas el cálculo desde cero absoluto, conectando el álgebra básica de colegio con el código Python. Antes de hablar de límites o derivadas, consolidamos qué es una **función**, cómo leer el cambio promedio sobre una gráfica y cómo usar **SymPy + NumPy** como verificadores infalibles de cada ejercicio manual.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Laboratorio interactivo de cálculo y optimización**. Crea tu espacio de trabajo con `mkdir -p ~/labs/calculo/m0 && cd ~/labs/calculo/m0` (herramientas base: Python 3, SymPy, NumPy); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/calculo/aurora-calc` construyendo paso a paso **Cálculo Aplicado (aurora-calc)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Qué es una función, dominio, rango y lectura visual de gráficas en el plano · Básico · 30 min
+### Tema 1: Qué es una función f(x) explicado como a un niño (la máquina de transformar números) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- definir una **función** como una regla determinista que asigna a cada entrada válida una única salida;
-- identificar el **dominio** (entradas válidas) y el **rango o imagen** (salidas posibles) evitando divisiones por cero o raíces pares negativas;
-- interpretar crecimiento, decrecimiento y cortes en una gráfica cartesiana.
+Al terminar este tema sabrás:
+- crear tu carpeta viva `~/labs/calculo/aurora-calc`: Un solo laboratorio evolutivo donde verificarás cada concepto de Cálculo con código ejecutable
+- escribir tu primera función matemática en `src/01_funciones.mjs`: Verás la tabla de valores `(x, f(x))` al instante
+- ejecutar `node src/01_funciones.mjs`: Comprobarás que el cálculo y la programación hablan exactamente el mismo idioma
 
-> **Antes de seguir:** En cálculo trabajamos casi siempre con funciones reales: metes un número real \(x\) y obtienes un único número real \(y = f(x)\).
+> **Antes de empezar:** Mucha gente le teme a $f(x)$ solo por las letras, pero una función es simplemente una **máquina con una regla fija**: metes un número `x` por arriba y siempre sale un único resultado por abajo.
 
-> **Problema real:** Programas una fórmula de costo por usuario \(C(u) = \frac{1000}{u - 5}\) y tu servicio cae con `ZeroDivisionError` cuando entran exactamente \(u = 5\) usuarios porque nadie revisó el dominio de la función antes de desplegar.
+> **Problema real:** Memorizar fórmulas sin entender qué entra y qué sale hace que el cálculo parezca magia incomprensible.
 
-> **Modelo mental:** Una **función** es una máquina expendedora determinista: pulsas un código de entrada \(x\) y la máquina entrega exactamente **un** producto \(f(x)\) (nunca dos resultados distintos para la misma tecla). El **dominio** es el conjunto de teclas permitidas que no atascan la máquina (por ejemplo, en \(g(x) = \sqrt{x}\), solo aceptamos \(x \ge 0\)), y el **rango** es la lista de productos reales que la máquina puede llegar a entregar.
+> **En palabras sencillas:** Imagina una máquina de jugo: si metes `x` naranjas y la regla es «cada naranja da 2 vasos», entonces $f(x) = 2x$. Metes `3` -> salen `6`; metes `5` -> salen `10`. Nunca metes `3` y un día sale `6` y otro día sale `99`: esa consistencia es lo que define una función.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  In["Entrada x en Dominio"] -->|"Regla f(x)"| Proc["Evaluación única y determinista"]
-  Proc --> Out["Salida y = f(x) en Rango"]
-  Bad["x fuera de dominio (ej. 1/0)"] -.->|"Exclusión"| Rest["No pertenece al dominio"]
+  In["Entrada x = 3"] --> Maq["Máquina f(x) = 2x + 1"] --> Out["Salida única y = 7"]
 ```
 
-1. **Unicidad de salida:** Cada \(x\) del dominio produce un solo \(f(x)\). Gráficamente, cualquier línea vertical corta a la curva como máximo una vez.
-2. **Restricciones naturales de dominio:** En fracciones reales exige denominador distinto de cero; en raíces cuadradas exige radicando mayor o igual a cero; en logaritmos reales exige argumento estrictamente positivo (\(x > 0\)).
-3. **Notación de función:** Escribir \(f(3) = 9\) significa sustituir cada aparición de \(x\) por `3` en la expresión de \(f(x)\).
+1. **Crear tu carpeta viva `~/labs/calculo/aurora-calc`:** Un solo laboratorio evolutivo donde verificarás cada concepto de Cálculo con código ejecutable.
+2. **Escribir tu primera función matemática en `src/01_funciones.mjs`:** Verás la tabla de valores `(x, f(x))` al instante.
+3. **Ejecutar `node src/01_funciones.mjs`:** Comprobarás que el cálculo y la programación hablan exactamente el mismo idioma.
 
 #### Glosario del tema
-- **Función (\(f\)):** Regla de correspondencia que asigna a cada elemento \(x\) de un conjunto de entrada (dominio) exactamente un elemento \(y = f(x)\) de salida.
-- **Dominio y Rango:** El dominio es el conjunto de valores válidos de entrada \(x\); el rango es el conjunto de todos los valores de salida \(f(x)\) efectivamente alcanzados.
+- **Función $f(x)$:** Regla que asigna a cada valor de entrada $x$ (en el dominio) exactamente un único valor de salida $y = f(x)$.
+- **Dominio y Rango:** Dominio es el conjunto de entradas permitidas (ej. no dividir entre 0); Rango es el conjunto de salidas posibles.
 
 </details>
 
@@ -47,78 +43,85 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m0` · Archivo/entorno terminal en `~/labs/calculo/m0` · Estado previo: arrancas limpio en `~/labs/calculo/m0` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/01_funciones.mjs` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/calculo/aurora-calc` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `node src/01_funciones.mjs`.
 
-Verifica en Python con SymPy el dominio continuo real de expresiones algebraicas comunes y evalúa valores concretos sin errores de redondeo:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-python3 - << 'EOF'
-import sympy as sp
-from sympy.calculus.util import continuous_domain
-
-x = sp.Symbol('x', real=True)
-f = 1 / (x - 5)
-g = sp.sqrt(x - 2)
-
-print("Dominio de 1/(x-5):", continuous_domain(f, x, sp.S.Reals))
-print("Dominio de sqrt(x-2):", continuous_domain(g, x, sp.S.Reals))
-print("g(11) exacto:", g.subs(x, 11))
-EOF
+mkdir -p ~/labs/calculo/aurora-calc/src ~/labs/calculo/aurora-calc/docs ~/labs/calculo/aurora-calc/scripts && cd ~/labs/calculo/aurora-calc && echo '{"name":"aurora-calc","type":"module"}' > package.json
 ```
 
-> **Salida esperada:** Muestra `Union(Interval.open(-oo, 5), Interval.open(5, oo))` (todos los reales salvo \(x = 5\)), `Interval(2, oo)` (\(x \ge 2\)) y `g(11) exacto: 3`.
+**Paso 2 — Escribe `src/01_funciones.mjs`** dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Asumir que \(\sqrt{x^2} = x\) para todo \(x\) real; en realidad \(\sqrt{(-3)^2} = \sqrt{9} = +3\), por lo que \(\sqrt{x^2} = |x|\).
+```js
+export const f = (x) => 2 * x + 1;
+for (const x of [0, 1, 2, 3, 4]) {
+  console.log(`x=${x} -> f(x)=${f(x)}`);
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
+
+```bash
+node src/01_funciones.mjs
+```
+
+Cada vez que `x` aumenta en `1`, la salida `f(x)` sube exactamente `2` (esa es la pendiente!).
+
+> **Salida esperada:**
+> ```text
+> x=0 -> f(x)=1
+> x=1 -> f(x)=3
+> x=2 -> f(x)=5
+> x=3 -> f(x)=7
+> x=4 -> f(x)=9
+> ```
+
+> **Trampa común:** Confundir $f(x)$ con una multiplicación «`f` por `x`»: $f(x)$ se lee «`f` evaluada en `x`».
 
 > **Si algo falla:**
-> - **`ModuleNotFoundError: No module named 'sympy'`:** Crea un entorno virtual (`python3 -m venv .venv && source .venv/bin/activate`) e instala las librerías del curso con `pip install sympy numpy`.
+> - **Truco visual:** En una gráfica, si una línea vertical corta la curva en 2 puntos distintos, NO es una función (una entrada tendría dos salidas).
 
 > **Dudas frecuentes:**
-> - *¿Por qué \(f(x) = x^2\) sí es función aunque \(f(-2) = 4\) y \(f(2) = 4\)?* Porque la regla prohíbe que una misma entrada \(x\) tenga dos salidas distintas, pero dos entradas diferentes sí pueden compartir la misma salida.
+> - *¿Por qué programar ayuda tanto a aprender Cálculo?* Porque puedes probar números reales, comprobar límites y verificar derivadas e integrales al instante sin adivinar.
 
 #### Ejercicio verificable 1
-¿Cuál es el dominio real de la función \(h(x) = \frac{1}{\sqrt{x - 4}}\)?
+¿Qué condición fundamental debe cumplir una regla matemática para ser considerada una función $f(x)$?
 
-**Respuesta esperada:** x > 4|(4, infinito)|Intervalo abierto (4, oo)
+**Respuesta esperada:** Que a cada valor válido de entrada x le corresponda exactamente un único valor de salida f(x)
+
 </details>
 
-### Tema 2: Pendiente como tasa de cambio promedio en funciones lineales y no lineales · Básico · 30 min
+### Tema 2: Dominio, restricciones reales (división por cero y raíces) y composición de funciones · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- calcular la **pendiente** de una recta entre dos puntos \((x_1, y_1)\) y \((x_2, y_2)\);
-- interpretar la **tasa de cambio promedio** en curvas reales (velocidad media, crecimiento de usuarios, tasa de error);
-- explicar cómo se comporta la tasa promedio al encoger el intervalo \(\Delta x\).
+Al terminar este tema sabrás:
+- detectar divisiones por cero y raíces negativas antes de evaluar: Pensamiento analítico y programación segura a la vez
+- componer dos funciones `g(f(x))` y comprobar que el orden sí importa (`g(f(x)) != f(g(x))`): Preparación clave para la Regla de la Cadena (Módulo 4)
+- ejecutar `src/02_dominio_composicion.mjs`: Comprobación numérica inmediata
 
-> **Antes de seguir:** Todo el cálculo diferencial nace de una sola fórmula de álgebra escolar: dividir cuánto cambió la altura \(\Delta y\) entre cuánto avanzó la base \(\Delta x\).
+> **Antes de empezar:** No toda máquina acepta cualquier ingrediente: no puedes dividir una pizza entre 0 personas ni sacar raíz cuadrada real de un número negativo.
 
-> **Problema real:** Un servidor pasa de atender `100` peticiones en el minuto `0` a `460` peticiones en el minuto `3`. El equipo dice que el tráfico «sube a 120 req/min», pero entre el minuto `2` y el `3` en realidad saltó de `220` a `460`: la tasa promedio global esconde aceleraciones bruscas.
+> **Problema real:** Un modelo o script explota con `Infinity` o `NaN` porque nadie revisó el dominio permitido de la fórmula.
 
-> **Modelo mental:** La **tasa de cambio promedio** es la velocidad media de un viaje en coche: si recorres `120 km` en `2 horas`, tu velocidad media fue `60 km/h`, aunque en autopista fueras a `100 km/h` y en un atasco a `10 km/h`. Matemáticamente equivale a trazar una recta (**recta secante**) uniendo el punto inicial y el punto final sobre la gráfica:
-
-\[
-m_{\text{prom}} = \frac{\Delta y}{\Delta x} = \frac{f(b) - f(a)}{b - a}
-\]
+> **En palabras sencillas:** El **Dominio** te dice qué `x` son legales: para $1/(x-2)$ se prohíbe $x = 2$; para $\sqrt{x}$ exigimos $x \ge 0$. Y **componer funciones** $g(f(x))$ es encadenar dos máquinas: la salida de la primera entra en la segunda.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  P1["Punto A: (a, f(a))"] --> Sec["Recta Secante entre A y B"]
-  P2["Punto B: (b, f(b))"] --> Sec
-  Sec --> Slope["Pendiente m = (f(b) - f(a)) / (b - a)"]
+  X["x = 4"] --> F["f(x) = x + 1 -> 5"] --> G["g(u) = u² -> 25"]
 ```
 
-1. **En una recta \(f(x) = mx + n\):** La razón \(\frac{\Delta y}{\Delta x}\) es idéntica igual a \(m\) sin importar qué par de puntos escojas.
-2. **En una curva (ej. \(f(x) = x^2\)):** La tasa promedio depende del intervalo \([a, b]\) elegido; cuanto más crece \(x\), más empinada se vuelve la secante.
-3. **Puente hacia la derivada:** Si fijamos \(a\) y acercamos \(b = a + h\) haciendo \(h\) cada vez más pequeño, la recta secante comienza a girar hasta volverse tangente en \(a\).
+1. **Detectar divisiones por cero y raíces negativas antes de evaluar:** Pensamiento analítico y programación segura a la vez.
+2. **Componer dos funciones `g(f(x))` y comprobar que el orden SÍ importa (`g(f(x)) != f(g(x))`):** Preparación clave para la Regla de la Cadena (Módulo 4).
+3. **Ejecutar `src/02_dominio_composicion.mjs`:** Comprobación numérica inmediata.
 
 #### Glosario del tema
-- **Tasa de cambio promedio:** Cociente entre la variación neta de salida \(\Delta y = f(b) - f(a)\) y la variación de entrada \(\Delta x = b - a\) sobre un intervalo \([a, b]\).
-- **Recta secante:** Línea recta que corta a una curva en dos puntos distintos \((a, f(a))\) y \((b, f(b))\), cuya pendiente representa la tasa de cambio promedio en ese tramo.
+- **Composición $(g \circ f)(x)$:** Aplicar primero $f$ a $x$ y luego aplicar $g$ al resultado: $g(f(x))$.
 
 </details>
 
@@ -127,71 +130,78 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m0` · Archivo/entorno terminal en `~/labs/calculo/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/calculo/m0` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/02_dominio_composicion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/01_funciones.mjs` · Comando para probarlo: `node src/02_dominio_composicion.mjs`.
 
-Calcula en Python la tasa de cambio promedio de \(f(x) = x^2\) desde \(x = 2\) en intervalos decrecientes \(h \in \{1, 0.1, 0.01, 0.001\}\) y observa hacia qué número exacto converge:
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/02_dominio_composicion.mjs`:
 
-```bash
-python3 - << 'EOF'
-def f(x):
-    return x ** 2
-
-a = 2.0
-for h in [1.0, 0.1, 0.01, 0.001]:
-    tasa = (f(a + h) - f(a)) / h
-    print(f"Intervalo [2, {2+h:.3f}] (h={h:5}): tasa promedio = {tasa:.4f}")
-EOF
+```js
+const f = (x) => x + 1;
+const g = (u) => u * u;
+const seguroInverso = (x) => {
+  if (x === 2) return 'FUERA_DE_DOMINIO';
+  return 1 / (x - 2);
+};
+console.log('g(f(4)):', g(f(4)), '| f(g(4)):', f(g(4)), '| inv(2):', seguroInverso(2));
 ```
 
-> **Salida esperada:** Imprime tasas `5.0000`, `4.1000`, `4.0100` y `4.0010`, acercándose visiblemente al valor instantáneo `4` en \(x = 2\).
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Invertir el cociente calculando \(\frac{\Delta x}{\Delta y}\) en lugar de \(\frac{\Delta y}{\Delta x}\), o restar en órdenes cruzados \(\frac{f(b) - f(a)}{a - b}\) obteniendo el signo cambiado.
+```bash
+node src/02_dominio_composicion.mjs
+```
+
+Ves claramente que `g(f(4)) = 25` mientras `f(g(4)) = 17` (el orden importa) y que `x = 2` está fuera del dominio de `1/(x-2)`.
+
+> **Salida esperada:**
+> ```text
+> g(f(4)): 25 | f(g(4)): 17 | inv(2): FUERA_DE_DOMINIO
+> ```
+
+> **Trampa común:** Asumir que $g(f(x))$ siempre da lo mismo que $f(g(x))$: casi nunca son iguales.
 
 > **Si algo falla:**
-> - **División por cero cuando \(h = 0\):** Nunca evalúes directamente \(h = 0\) en el cociente \(\frac{f(a+h)-f(a)}{h}\); la tasa instantánea se obtiene tomando el **límite** cuando \(h \to 0\) (Módulo 1 y 2).
+> - **Conexión con programación:** En JavaScript/Kotlin/Java encadenar `.map(f).map(g)` es literalmente composición de funciones.
 
 > **Dudas frecuentes:**
-> - *¿Una tasa promedio negativa significa que la función vale menos que cero?* No; significa que el valor de \(f(x)\) **disminuyó** entre \(a\) y \(b\) (por ejemplo bajó de `100` a `80`), aunque siga siendo positivo.
+> - *¿Qué es una función inversa $f^{-1}(x)$?* La máquina al revés: si $f(x) = 2x + 1$ convierte `3 -> 7`, entonces $f^{-1}(y) = (y - 1)/2$ convierte `7 -> 3`.
 
 #### Ejercicio verificable 2
-Para la función \(f(x) = 3x^2\), ¿cuál es la tasa de cambio promedio en el intervalo \([1, 3]\)?
+Para la función $h(x) = \frac{1}{x - 5}$, ¿qué valor de $x$ queda excluido de su dominio real?
 
-**Respuesta esperada:** 12
+**Respuesta esperada:** x = 5, porque anula el denominador provocando una división por cero
+
 </details>
 
-### Tema 3: Entorno de verificación matemática en Python con SymPy y NumPy · Básico · 25 min
+### Tema 3: Pendiente y tasa de cambio promedio: el puente directo hacia el Cálculo · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir el **cálculo simbólico exacto** (**SymPy**) del **cálculo numérico en coma flotante** (**NumPy**);
-- evitar errores de precisión flotante al comprobar identidades algebraicas;
-- aplicar el método de estudio del curso: **resolver primero en papel y verificar inmediatamente con Python**.
+Al terminar este tema sabrás:
+- calcular tasas de cambio promedio en rectas (constante) y curvas (cambia en cada tramo): Entenderás por qué en curvas necesitamos el límite
+- probar la tasa de cambio de $f(t) = t^2$ en intervalos cada vez más pequeños: Primer guiño intuitivo a la derivada
+- ejecutar `src/03_tasa_cambio.mjs`: Verás la convergencia en vivo
 
-> **Antes de seguir:** Python sirve en este curso como un tutor disponible 24 horas: no reemplaza tu lápiz y papel (siempre resuelves a mano primero), pero valida cada paso para que nunca arrastres un error de signo.
+> **Antes de empezar:** Imagina un viaje en auto: si recorriste `120 km` en `2 horas`, tu velocidad promedio fue `60 km/h`. Acabas de calcular una **tasa de cambio promedio**.
 
-> **Problema real:** Evalúas una fórmula en coma flotante y comparas `0.1 + 0.2 == 0.3` obteniendo `False`, o aproximas una derivada restando con `h = 1e-16` y obtienes `0.0` por cancelación numérica (*floating-point underflow*).
+> **Problema real:** Creer que el Cálculo es algo desconectado de la vida cotidiana cuando nace precisamente de medir velocidades y pendientes.
 
-> **Modelo mental:** **SymPy** trabaja con símbolos exactos en papel: sabe que \(\sqrt{2} \cdot \sqrt{2} = 2\) y que la derivada de \(x^3\) es `3*x**2` sin perder un decimal. **NumPy** trabaja con arreglos rápidos de números en coma flotante (`float64`): ideal para evaluar millones de puntos, graficar curvas y ejecutar algoritmos iterativos como *Gradient Descent*.
+> **En palabras sencillas:** La tasa de cambio promedio entre dos puntos $a$ y $b$ es simplemente «cuánto subió `y` dividido entre cuánto avanzó `x`»: $\frac{f(b) - f(a)}{b - a}$.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Papel["1. Resuelves en papel"] -->|"Expresión algebraica"| Sym["2. SymPy (exacto: Symbol, diff, limit)"]
-  Papel -->|"Evaluación masiva / vectores"| Num["3. NumPy (rápido: float64, arrays)"]
-  Sym --> Check["4. Comparar equivalencia con sp.simplify(a - b) == 0"]
+  P1["Punto A: (t=0h, d=0km)"] -->|"Pendiente = Δd / Δt = 60 km/h"| P2["Punto B: (t=2h, d=120km)"]
 ```
 
-1. **Declaración de símbolos:** En SymPy toda incógnita matemática se declara con `x = sp.Symbol('x')` (o `sp.symbols('x y')`); sin ello Python intenta usar variables comunes no definidas.
-2. **Verificar equivalencia algebraica:** Si tu resultado en papel es `(x + 1)**2` y SymPy imprime `x**2 + 2*x + 1`, comprueba `sp.simplify(tu_expr - sympy_expr) == 0`.
-3. **Pasar de símbolo a vector rápido:** `sp.lambdify(x, expr, 'numpy')` convierte automáticamente una fórmula simbólica de SymPy en una función vectorizada de NumPy.
+1. **Calcular tasas de cambio promedio en rectas (constante) y curvas (cambia en cada tramo):** Entenderás por qué en curvas necesitamos el límite.
+2. **Probar la tasa de cambio de $f(t) = t^2$ en intervalos cada vez más pequeños:** Primer guiño intuitivo a la derivada.
+3. **Ejecutar `src/03_tasa_cambio.mjs`:** Verás la convergencia en vivo.
 
 #### Glosario del tema
-- **Cálculo simbólico (SymPy):** Manipulación exacta de expresiones matemáticas conservando símbolos, fracciones y radicales sin redondear a decimales.
-- **Cálculo numérico (NumPy):** Evaluación aproximada pero ultrarrápida de operaciones matemáticas sobre vectores y matrices de números en coma flotante (`float64`).
+- **Tasa de cambio promedio:** Cociente $\frac{f(b)-f(a)}{b-a}$ que mide cuánto cambia en promedio la salida por cada unidad de avance en la entrada.
 
 </details>
 
@@ -200,51 +210,46 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m0` · Archivo/entorno terminal en `~/labs/calculo/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/calculo/m0` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/03_tasa_cambio.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/02_dominio_composicion.mjs` · Comando para probarlo: `node src/03_tasa_cambio.mjs`.
 
-Comprueba tu entorno Python ejecutando SymPy y NumPy juntos: simplifica una expresión exacta, comprueba equivalencia y evalúala vectorialmente con `lambdify`:
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/03_tasa_cambio.mjs`:
 
-```bash
-python3 - << 'EOF'
-import numpy as np
-import sympy as sp
-
-x = sp.Symbol('x')
-mi_respuesta = (x + 2)**2 - 4
-respuesta_expandida = x**2 + 4*x
-
-print("SymPy version:", sp.__version__, "| NumPy version:", np.__version__)
-print("¿Son algebraicamente equivalentes?:", sp.simplify(mi_respuesta - respuesta_expandida) == 0)
-
-f_num = sp.lambdify(x, respuesta_expandida, 'numpy')
-xs = np.array([0.0, 1.0, 2.0, 3.0])
-print("Evaluación vectorizada en NumPy:", f_num(xs))
-EOF
+```js
+const distancia = (t) => t * t;
+const tasaPromedio = (f, a, b) => (f(b) - f(a)) / (b - a);
+console.log('De t=2 a t=3:', tasaPromedio(distancia, 2, 3));
+console.log('De t=2 a t=2.01:', tasaPromedio(distancia, 2, 2.01).toFixed(4));
+console.log('De t=2 a t=2.0001:', tasaPromedio(distancia, 2, 2.0001).toFixed(4));
 ```
 
-> **Salida esperada:** Imprime versiones instaladas de SymPy y NumPy, `¿Son algebraicamente equivalentes?: True` y `Evaluación vectorizada en NumPy: [ 0.  5. 12. 21.]`.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Escribir `2x` en Python olvidando el operador `*` (`2*x`), o escribir `x^2` (en Python `^` es XOR binario, **potencia siempre es `x**2`**).
+```bash
+node src/03_tasa_cambio.mjs
+```
+
+Observa la magia: al achicar el intervalo alrededor de `t = 2`, la tasa promedio se pega cada vez más a exactamente `4`!
+
+> **Salida esperada:**
+> ```text
+> De t=2 a t=3: 5
+> De t=2 a t=2.01: 4.0100
+> De t=2 a t=2.0001: 4.0001
+> ```
+
+> **Trampa común:** Intentar evaluar directamente con `b = a` (`0 / 0`): eso da indeterminado; el truco del cálculo es acercarse tanto como queramos SIN igualar a cero.
 
 > **Si algo falla:**
-> - **`TypeError: unsupported operand type(s) for ^` o resultados raros con `^`:** Reemplaza cualquier `^` de notación matemática por `**` en tu código Python.
+> - **¡Acabas de descubrir el corazón de la derivada!** En el Módulo 2 formalizamos ese acercamiento con Límites.
 
 > **Dudas frecuentes:**
-> - *¿Puedo usar expresiones de ángulo en grados dentro de SymPy/NumPy?* En cálculo toda función trigonométrica (`sp.sin`, `np.sin`) asume **radianes** (`sp.pi` equivale a \(180^\circ\)).
+> - *¿Por qué es distinta la velocidad promedio de la velocidad instantánea?* Si promedias `60 km/h` en un viaje, en semáforos ibas a `0 km/h` y en autopista a `100 km/h`; la velocidad instantánea es lo que marca el velocímetro en ese preciso segundo.
 
 #### Ejercicio verificable 3
-En Python + SymPy, ¿qué expresión comprueba de forma exacta si `expr_a` y `expr_b` son algebraicamente iguales aunque estén escritas de distinta forma?
+En el ejemplo $f(t) = t^2$, al calcular la tasa de cambio promedio entre $t = 2$ y $t = 2 + h$ haciendo $h$ cada vez más pequeño, ¿hacia qué valor exacto se acerca?
 
-**Respuesta esperada:** sp.simplify(expr_a - expr_b) == 0|simplify(a - b) == 0
+**Respuesta esperada:** Hacia 4 (que es precisamente la derivada 2t evaluada en t = 2)
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el módulo inicial comprobando estos tres puntos en papel y Python:
-1. Halla el dominio real de \(f(x) = \frac{\sqrt{x+3}}{x-1}\) en papel y confírmalo con `continuous_domain` en SymPy.
-2. Calcula la tasa de cambio promedio de \(g(x) = x^2 + 1\) en \([1, 4]\) y verifica en Python qué ocurre cuando el ancho \(h\) decrece desde `1` hasta `0.001`.
-3. Comprueba que tienes `sympy` y `numpy` funcionando en tu entorno virtual listos para el Módulo 1.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script verificador de funciones, tasas promedio y entorno Python + SymPy/NumPy listo* en `~/labs/calculo/m0`. En el [Módulo 1: Límites y continuidad](/curso/calculo/1) tomarás exactamente esta base para construir **Límites, formas indeterminadas y continuidad**.
+> **Hacia dónde vamos:** Ya tienes listo *Carpeta viva ~/labs/calculo/aurora-calc con evaluador verificable de funciones* dentro de `~/labs/calculo/aurora-calc`. En el [Módulo 1: Funciones Esenciales](/curso/calculo/1) continuaremos sobre estos mismos archivos para avanzar a **Familia de funciones esenciales: lineales, cuadráticas, exponenciales y logaritmos**.

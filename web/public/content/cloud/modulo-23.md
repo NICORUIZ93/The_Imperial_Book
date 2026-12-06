@@ -1,10 +1,8 @@
 # Módulo 23: Analítica de datos con Athena y Glue
 
-
-> **De dónde venimos:** En el [Módulo 22: AppSync y SES](/curso/cloud/22) cerraste *Una API GraphQL con un resolver local funcionando, y tres correos de prueba capturados en el buzón local de SES vía las direcciones del simulador*. Ahora abres `~/labs/cloud/m23` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Analítica de datos con Athena y Glue**.
+> **De dónde venimos:** En el [Módulo 22: AppSync y SES](/curso/cloud/22) cerraste *Práctica verificable de AppSync y SES*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Analítica de datos con Athena y Glue**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Data lake y Glue Catalog · Avanzado · 45 min
 
@@ -41,8 +39,7 @@ flowchart BT
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m23` · Archivo/entorno terminal en `~/labs/cloud/m23` · Estado previo: arrancas limpio en `~/labs/cloud/m23` tras completar la preparación inicial del capítulo · Ejecución: `aws glue create-database --database-input '{"Name":"tienda"}'`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Apuntar el campo `Location` de una tabla Glue a un archivo individual (`s3://bucket/datos/archivo.json`) en vez de a un **prefijo/carpeta** (`s3://rutaflow-ubicaciones-historico/`): Athena/Hive espera un directorio S3 y falla o lee cero filas si apuntas a un objeto único. También es un error habitual olvidar configurar el `SerDe` correcto (por ejemplo `org.openx.data.jsonserde.JsonSerDe` para líneas JSON) o poner la carpeta `resultados/` de salida de Athena dentro del mismo prefijo escaneado por la tabla, provocando que Athena lea sus propios CSV de resultados como si fueran datos nuevos.
 
@@ -108,8 +105,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m23` · Archivo/entorno terminal en `~/labs/cloud/m23` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m23` · Ejecución: `aws glue start-crawler --name crawler-pedidos`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `aws glue get-table` o una consulta `SELECT` en Athena inmediatamente después de `aws glue start-crawler` sin esperar a que el estado regrese a `READY`: fallará con `EntityNotFoundException` o leerá el esquema antiguo. Además, en AWS real los Glue Crawlers se facturan por DPU-hora (mínimo de 10 minutos por ejecución si no vigilas su frecuencia): ejecutar un crawler cada minuto sobre millones de archivos pequeños dispara la factura innecesariamente frente a particionar o añadir particiones con `ALTER TABLE ADD PARTITION`.
 
@@ -187,8 +183,7 @@ Si tus consultas casi siempre filtran por una misma columna (como la fecha), par
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m23` · Archivo/entorno terminal en `~/labs/cloud/m23` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m23` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Guardar los archivos en S3 bajo carpetas particionadas (`anio=2026/mes=10/dia=05/`), pero olvidar registrar las nuevas particiones en el Glue Catalog (mediante `MSCK REPAIR TABLE`, `ALTER TABLE ADD PARTITION` o Partition Projection): Athena devolverá **cero filas** aunque los archivos estén físicamente en S3. También es un error frecuente particionar con demasiada granularidad (por `conductorId` o por segundo), creando millones de archivos minúsculos de pocos KB donde la latencia de listar y abrir archivos en S3 destruye la ganancia del *pruning*.
 
@@ -209,4 +204,4 @@ Ejecuta dos consultas sobre tus datos históricos y compara `DataScannedInBytes`
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Query SQL que analiza 100k registros en S3 y devuelve el top 10 de clientes en menos de 1 segundo* en `~/labs/cloud/m23`. En el [Módulo 24: Neptune y OpenSearch](/curso/cloud/24) tomarás exactamente esta base para construir **Bases de datos de grafos y búsqueda — Neptune y OpenSearch**.
+> **Hacia dónde vamos:** En el [Módulo 24: Neptune y OpenSearch](/curso/cloud/24) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Bases de datos de grafos y búsqueda — Neptune y OpenSearch**.

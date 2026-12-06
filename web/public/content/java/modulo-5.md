@@ -1,6 +1,6 @@
 # Módulo 5: Stream API y Optional para datos reales
 
-> **De dónde venimos:** En el [Módulo 4: Genéricos y Java funcional](/curso/java/4) dejaste funcionando *Contenedor genérico Resultado<T> y pipeline de reglas funcionales reutilizable para validar y transformar pedidos*. Ahora abres `~/labs/java/aurora-java/m05` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Stream API y Optional para datos reales**.
+> **De dónde venimos:** En el [Módulo 4: Genéricos y Java funcional](/curso/java/4) dejaste listo en `~/labs/java/tienda-aurora`: *Contenedor genérico Resultado<T> y pipeline de reglas funcionales reutilizable para validar y transformar pedidos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Stream API y Optional para datos reales**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- encadenar operaciones intermedias perezosas (`filter`, `map`, `sorted`) y una operación terminal (`toList`, `sum`);
-- entender que un `Stream` no modifica la colección original y solo se puede consumir una vez;
-- elegir entre bucle `for` y `Stream` según claridad y legibilidad;
+Al terminar este tema sabrás:
+- encadenar operaciones intermedias perezosas (`filter`, `map`, `sorted`) y una operación terminal (`toList`, `sum`)
+- entender que un `Stream` no modifica la colección original y solo se puede consumir una vez
+- elegir entre bucle `for` y `Stream` según claridad y legibilidad
 
-> **Antes de seguir:** Un **Stream** no almacena datos: es una cinta transportadora que toma elementos de una colección, los transforma paso a paso y solo empieza a trabajar cuando invocas una operación terminal.
+> **Antes de empezar:** Un **Stream** no almacena datos: es una cinta transportadora que toma elementos de una colección, los transforma paso a paso y solo empieza a trabajar cuando invocas una operación terminal.
 
 > **Problema real:** Un código imperativo usa tres listas temporales y cuatro bucles `for` anidados solo para filtrar pedidos pagados, ordenarlos y extraer sus SKUs.
 
@@ -46,9 +46,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m05` · Archivo `PipelineVentas.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m05` con tu entorno verificado · Ejecución: `javac PipelineVentas.java && java PipelineVentas`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `PipelineVentas.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoGenericos.java`, `CuatroFormasFuncionales.java`, `ComposicionReglas.java`) · Comando para probarlo: `javac PipelineVentas.java && java PipelineVentas`.
 
-Crea `PipelineVentas.java` en `~/labs/java/aurora-java/m05` para transformar y resumir ventas con Streams:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `PipelineVentas.java` en `~/labs/java/tienda-aurora` para transformar y resumir ventas con Streams:
 
 ```java
 import java.util.List;
@@ -82,7 +82,7 @@ public class PipelineVentas {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m05`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac PipelineVentas.java && java PipelineVentas
@@ -117,12 +117,12 @@ javac PipelineVentas.java && java PipelineVentas
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- agrupar colecciones por clave con `Collectors.groupingBy`;
-- combinar `groupingBy` con colectores derivados (`summingLong`, `counting`);
-- evitar colisiones de claves con `Collectors.toMap` usando función de mezcla;
+Al terminar este tema sabrás:
+- agrupar colecciones por clave con `Collectors.groupingBy`
+- combinar `groupingBy` con colectores derivados (`summingLong`, `counting`)
+- evitar colisiones de claves con `Collectors.toMap` usando función de mezcla
 
-> **Antes de seguir:** `Collectors` es la caja de herramientas de `java.util.stream` que permite resumir un Stream en un `Map`, estadísticas o cadenas unidas.
+> **Antes de empezar:** `Collectors` es la caja de herramientas de `java.util.stream` que permite resumir un Stream en un `Map`, estadísticas o cadenas unidas.
 
 > **Problema real:** Calcular el total vendido por cada categoría a mano obliga a escribir `if (!mapa.containsKey(cat))` y mutar acumuladores propensos a errores.
 
@@ -152,9 +152,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m05` · Archivo `ReportesCollectors.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m05` · Ejecución: `javac ReportesCollectors.java && java ReportesCollectors`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ReportesCollectors.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `CuatroFormasFuncionales.java`, `ComposicionReglas.java`, `PipelineVentas.java`) · Comando para probarlo: `javac ReportesCollectors.java && java ReportesCollectors`.
 
-Crea `ReportesCollectors.java` para agrupar ventas por categoría en un reporte claro:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ReportesCollectors.java` para agrupar ventas por categoría en un reporte claro:
 
 ```java
 import java.util.*;
@@ -184,7 +184,7 @@ public class ReportesCollectors {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m05`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ReportesCollectors.java && java ReportesCollectors
@@ -220,12 +220,12 @@ Pasar `TreeMap::new` como fábrica de mapa ordena automáticamente las categorí
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- devolver `Optional<T>` cuando una búsqueda puede legítimamente no encontrar resultado;
-- transformar y dar valores por defecto con `map`, `orElse` y `orElseGet`;
-- evitar los antipatrones `Optional.get()` sin chequeo y `Optional` como campo o parámetro;
+Al terminar este tema sabrás:
+- devolver `Optional<T>` cuando una búsqueda puede legítimamente no encontrar resultado
+- transformar y dar valores por defecto con `map`, `orElse` y `orElseGet`
+- evitar los antipatrones `Optional.get()` sin chequeo y `Optional` como campo o parámetro
 
-> **Antes de seguir:** `Optional<T>` es una caja que contiene **0 o 1 elemento** y obliga en compilación a pensar qué hacer cuando el dato no existe.
+> **Antes de empezar:** `Optional<T>` es una caja que contiene **0 o 1 elemento** y obliga en compilación a pensar qué hacer cuando el dato no existe.
 
 > **Problema real:** Un método `buscarPorSku` devuelve `null`; quien lo llama olvida escribir `if (p != null)` y el programa falla con `NullPointerException` en producción.
 
@@ -255,9 +255,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m05` · Archivo `DemoOptional.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m05` · Ejecución: `javac DemoOptional.java && java DemoOptional`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoOptional.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ComposicionReglas.java`, `PipelineVentas.java`, `ReportesCollectors.java`) · Comando para probarlo: `javac DemoOptional.java && java DemoOptional`.
 
-Crea `DemoOptional.java` para buscar cupones sin usar `null` ni `Optional.get()`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoOptional.java` para buscar cupones sin usar `null` ni `Optional.get()`:
 
 ```java
 import java.util.*;
@@ -285,7 +285,7 @@ public class DemoOptional {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m05`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoOptional.java && java DemoOptional
@@ -314,4 +314,4 @@ Nunca tocamos `null` ni invocamos `.get()`. Si el cupón existe se calcula el po
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Analizador de ventas con filter/map/groupingBy y consultas seguras con Optional sin nulos ocultos* en `~/labs/java/aurora-java/m05`. En el [Módulo 6: Archivos NIO.2 y JSON](/curso/java/6) reutilizarás exactamente estos conceptos para construir **Archivos con NIO.2 (Path, Files) y serialización JSON**.
+> **Hacia dónde vamos:** Ya tienes listo *Analizador de ventas con filter/map/groupingBy y consultas seguras con Optional sin nulos ocultos* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 6: Archivos NIO.2 y JSON](/curso/java/6) continuaremos sobre estos mismos archivos para avanzar a **Archivos con NIO.2 (Path, Files) y serialización JSON**.

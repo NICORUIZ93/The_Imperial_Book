@@ -1,12 +1,10 @@
 # Módulo 3: Formularios y eventos
 
+**Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 2: Hooks](/curso/react/2) cerraste *Componente con un efecto de suscripción externa correctamente limpiado al desmontar*. Ahora abres `~/labs/react/m3` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Formularios y eventos**.
+> **De dónde venimos:** En el [Módulo 2: Hooks](/curso/react/2) cerraste *Práctica verificable de Hooks*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Formularios y eventos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
 
 ## Aprende construyendo
-
-**Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
-
 
 ### Tema 1: Eventos sintéticos · Básico · 35 min
 
@@ -58,8 +56,7 @@ graph LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m3` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m3` tras completar la preparación inicial del capítulo · Ejecución: `npm run dev`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useState } from 'react';
@@ -152,8 +149,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m3` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m3` · Ejecución: `npm install react-hook-form`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const { register, handleSubmit, formState: { errors } } = useForm();
@@ -237,7 +233,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m3` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m3` · Ejecución: `npm install react-hook-form zod@4 @hookform/resolvers`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const schema = z.object({ email: z.email(), edad: z.number().min(18) });
@@ -376,8 +372,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m3` · Archivo/entorno `Notas.jsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m3` · Ejecución: `cd academia-react`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useActionState, useOptimistic, useState } from 'react';
@@ -441,4 +436,4 @@ En `Notas.jsx`, cuando el usuario envía «error de prueba», el bloque `catch (
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Formulario multi-paso con validación y persistencia de datos entre pasos* en `~/labs/react/m3`. En el [Módulo 4: Context](/curso/react/4) tomarás exactamente esta base para construir **Context API y composición**.
+> **Hacia dónde vamos:** En el [Módulo 4: Context](/curso/react/4) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Context API y composición**.

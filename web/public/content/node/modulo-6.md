@@ -1,12 +1,10 @@
 # Módulo 6: Autenticación y autorización
 
-> **De dónde venimos:** En el [Módulo 5: Bases de datos](/curso/node/5) cerraste *API con persistencia real en PostgreSQL usando Prisma y migraciones versionadas*. Ahora abres `~/labs/node/m6` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Autenticación y autorización**.
+Los ejemplos son laboratorios locales. Las claves de firma y de sesión se leen de variables de entorno, sin valores de respaldo en el código; fuera del laboratorio, usa un mecanismo de gestión de secretos del entorno. No imprimas contraseñas, hashes, tokens ni cookies en logs reales.
+
+> **De dónde venimos:** En el [Módulo 5: Bases de datos](/curso/node/5) cerraste *Práctica verificable de Bases de datos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Autenticación y autorización**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
 
 ## Aprende construyendo
-
-Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escribe manualmente todos los archivos indicados: no copies código del repositorio de la academia ni reutilices archivos de otro tema. `npm init -y` crea el `package.json` de cada proyecto y las dependencias se instalan dentro de esa carpeta.
-
-Los ejemplos son laboratorios locales. Las claves de firma y de sesión se leen de variables de entorno, sin valores de respaldo en el código; fuera del laboratorio, usa un mecanismo de gestión de secretos del entorno. No imprimas contraseñas, hashes, tokens ni cookies en logs reales.
 
 ### Tema 1: Hashing de contraseñas · Avanzado · 45 min
 
@@ -53,7 +51,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m6` · Archivo/entorno `src/server.mjs` · Estado previo: arrancas limpio en `~/labs/node/m6` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-password-hash`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import bcrypt from "bcrypt";
@@ -176,7 +174,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m6` · Archivo/entorno `src/tokens.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m6` · Ejecución: `mkdir ejemplo-jwt`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-jwt
@@ -288,7 +286,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m6` · Archivo/entorno `src/server.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m6` · Ejecución: `mkdir ejemplo-auth-middleware`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 app.delete("/tareas/:id", exigirToken, exigirRol("admin"), borrarTarea);
@@ -466,7 +464,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m6` · Archivo/entorno `src/pkce.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m6` · Ejecución: `mkdir ejemplo-oauth-pkce`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```text
 Usuario → [Login con Google] → Google (autentica, pide autorización)
@@ -586,8 +584,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m6` · Archivo/entorno terminal en `~/labs/node/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m6` · Ejecución: `mkdir ejemplo-sesion-csrf`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-sesion-csrf
@@ -813,8 +810,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m6` · Archivo/entorno `src/server.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m6` · Ejecución: `mkdir ejemplo-login-flow`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-login-flow
@@ -943,4 +939,4 @@ for i in 1 2 3 4 5 6; do
 done
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *API protegida con JWT, refresh tokens y rutas con control de roles* en `~/labs/node/m6`. En el [Módulo 7: Testing](/curso/node/7) tomarás exactamente esta base para construir **Testing e integración continua**.
+> **Hacia dónde vamos:** En el [Módulo 7: Testing](/curso/node/7) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing e integración continua**.

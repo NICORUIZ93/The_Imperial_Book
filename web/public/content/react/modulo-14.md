@@ -1,12 +1,10 @@
 # Módulo 14: Proyecto integrador — SPA con datos reales
 
-
-> **De dónde venimos:** En el [Módulo 13: Next.js en producción](/curso/react/13) cerraste *Proyecto Next.js con página pública regenerada, panel privado, imágenes y fuentes medidas, diálogo accesible y dos locales con plurales y RTL*. Ahora abres `~/labs/react/m14` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Proyecto integrador — SPA con datos reales**.
-
-## Aprende construyendo
-
 **Servidor del módulo:** el integrador es un proyecto TypeScript nuevo, `rutaflow-react`, creado en el Tema 1 con la plantilla `react-ts` (React 19, Vite 8, TypeScript 7) y Vitest configurado como en el Módulo 0. `npm run dev` lo sirve en `http://localhost:5173`, `npm test` ejecuta la prueba del flujo crítico y `npm run build` revisa los tipos con `tsc -b` antes de empaquetar. Si el puerto cambia, usa el que imprima la terminal. Todo el integrador usa un único dominio: envíos. Aplica lo que aprendiste en el Módulo 11.
 
+> **De dónde venimos:** En el [Módulo 13: Next.js en producción](/curso/react/13) cerraste *Práctica verificable de Next.js en producción*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Proyecto integrador — SPA con datos reales**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
+
+## Aprende construyendo
 
 ### Tema 1: Estructura del proyecto integrador · Avanzado · 45 min
 
@@ -74,8 +72,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m14` · Archivo/entorno `store/uiStore.ts` · Estado previo: arrancas limpio en `~/labs/react/m14` tras completar la preparación inicial del capítulo · Ejecución: `npm create vite@latest rutaflow-react -- --template react-ts`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 src/
@@ -183,7 +180,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m14` · Archivo/entorno `router.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m14` · Ejecución: `npm run dev`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 RutaProtegida (useAuth) → protege las rutas de envíos con layout compartido
@@ -275,8 +272,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m14` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m14` · Ejecución: `npx tsx src/App.tsx`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 import { useQuery } from '@tanstack/react-query'
@@ -307,4 +303,4 @@ Si el servidor responde con HTTP 200 pero devuelve `[{ "id": "RF-4471" }]` (sin 
 
 </details>
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *SPA en React + TypeScript (archivos .ts/.tsx) que compila con tsc -b, con rutas protegidas, datos validados con zod y tests del flujo crítico* cierras el proyecto integral **Portal de clientes** en `~/labs/react`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **Portal de clientes Tienda Aurora (aurora-react)** dentro de `~/labs/react/aurora-react`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

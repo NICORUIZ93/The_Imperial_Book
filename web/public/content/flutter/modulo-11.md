@@ -1,6 +1,6 @@
 # Módulo 11: Integración nativa: MethodChannel, EventChannel y contratos tipados con Pigeon
 
-> **De dónde venimos:** En el [Módulo 10: Testing en Flutter](/curso/flutter/10) dejaste funcionando *Suite de pruebas unitarias, de widgets con Riverpod sobreescrito y flujo end-to-end para Tienda Aurora App*. Ahora abres `~/labs/flutter/aurora-app/m11` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Integración nativa: MethodChannel, EventChannel y contratos tipados con Pigeon**.
+> **De dónde venimos:** En el [Módulo 10: Testing en Flutter](/curso/flutter/10) dejaste listo en `~/labs/flutter/aurora-app`: *Suite de pruebas unitarias, de widgets con Riverpod sobreescrito y flujo end-to-end para Tienda Aurora App*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Integración nativa: MethodChannel, EventChannel y contratos tipados con Pigeon**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender cómo Flutter envía mensajes binarios asíncronos entre el hilo de Dart y el hilo principal nativo;
-- invocar un método Kotlin/Swift con `MethodChannel.invokeMethod`;
-- capturar `PlatformException` y `MissingPluginException` sin colgar la app;
+Al terminar este tema sabrás:
+- entender cómo Flutter envía mensajes binarios asíncronos entre el hilo de Dart y el hilo principal nativo
+- invocar un método Kotlin/Swift con `MethodChannel.invokeMethod`
+- capturar `PlatformException` y `MissingPluginException` sin colgar la app
 
-> **Antes de seguir:** El 95 % de las veces usarás un paquete de `pub.dev`. Pero si tu empresa necesita hablar con un lector NFC propietario, una impresora térmica Bluetooth o una API nueva de iOS/Android, usarás Platform Channels.
+> **Antes de empezar:** El 95 % de las veces usarás un paquete de `pub.dev`. Pero si tu empresa necesita hablar con un lector NFC propietario, una impresora térmica Bluetooth o una API nueva de iOS/Android, usarás Platform Channels.
 
 > **Problema real:** Una app de punto de venta de Tienda Aurora necesita leer el nivel de batería del lector portátil, y cuando el canal nativo no responde o lanza error la pantalla se queda congelada.
 
@@ -44,9 +44,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m11` · Archivo `lib/nativo/dispositivo_channel.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m11` con tu entorno verificado · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/nativo/dispositivo_channel.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/nativo/dispositivo_channel.dart` en `~/labs/flutter/aurora-app/m11` envolviendo el canal detrás de una clase testeable:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add dev:pigeon
+mkdir -p lib/nativo
+```
+
+**Paso 2 — Escribe `lib/nativo/dispositivo_channel.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/services.dart';
@@ -70,7 +77,7 @@ class DispositivoChannel {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m11`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -104,12 +111,12 @@ Al inyectar `MethodChannel? canal` en el constructor, puedes sustituir el canal 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- exponer sensores o eventos nativos continuos (ej. conectividad o escáner de códigos) como un `Stream<T>` en Dart;
-- entender los callbacks `onListen` y `onCancel` en el lado nativo para evitar fugas de memoria;
-- cancelar la `StreamSubscription` al destruir el widget o provider;
+Al terminar este tema sabrás:
+- exponer sensores o eventos nativos continuos (ej. conectividad o escáner de códigos) como un `Stream<T>` en Dart
+- entender los callbacks `onListen` y `onCancel` en el lado nativo para evitar fugas de memoria
+- cancelar la `StreamSubscription` al destruir el widget o provider
 
-> **Antes de seguir:** `MethodChannel` sirve para una pregunta y una respuesta. Cuando el sistema operativo emite eventos continuamente (un escáner de barras leyendo etiquetas o cambios de conectividad), necesitas `EventChannel`.
+> **Antes de empezar:** `MethodChannel` sirve para una pregunta y una respuesta. Cuando el sistema operativo emite eventos continuamente (un escáner de barras leyendo etiquetas o cambios de conectividad), necesitas `EventChannel`.
 
 > **Problema real:** Un equipo consulta el estado de conectividad cada segundo con un `Timer.periodic` sobre `MethodChannel`, drenando la batería del teléfono.
 
@@ -138,9 +145,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m11` · Archivo `lib/nativo/escaner_channel.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m11` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/nativo/escaner_channel.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/nativo/escaner_channel.dart` exponiendo lecturas de códigos de barras como un `Stream<String>` limpio:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/nativo
+```
+
+**Paso 2 — Escribe `lib/nativo/escaner_channel.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/services.dart';
@@ -161,7 +174,7 @@ class EscanerChannel {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m11`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -195,12 +208,12 @@ Filtrar con `.where(...)` antes de `.cast<String>()` protege a la app frente a v
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- eliminar cadenas mágicas (`"nivelBateria"`) y casts manuales generando código Dart, Kotlin y Swift desde un único contrato;
-- definir una interfaz `@HostApi()` de Pigeon con DTOs tipados;
-- regenerar el puente con `dart run pigeon` cada vez que cambia el contrato;
+Al terminar este tema sabrás:
+- eliminar cadenas mágicas (`"nivelBateria"`) y casts manuales generando código Dart, Kotlin y Swift desde un único contrato
+- definir una interfaz `@HostApi()` de Pigeon con DTOs tipados
+- regenerar el puente con `dart run pigeon` cada vez que cambia el contrato
 
-> **Antes de seguir:** Con `MethodChannel` puro, cambiar el nombre de un parámetro en Kotlin pero olvidarlo en Dart solo se descubre al ejecutar la app. **Pigeon** (oficial del equipo Flutter) genera el código tipado en ambos lados.
+> **Antes de empezar:** Con `MethodChannel` puro, cambiar el nombre de un parámetro en Kotlin pero olvidarlo en Dart solo se descubre al ejecutar la app. **Pigeon** (oficial del equipo Flutter) genera el código tipado en ambos lados.
 
 > **Problema real:** En un proyecto con 15 llamadas nativas, cada cambio en un `Map<String, dynamic>` rompe Android o iOS silenciosamente hasta que alguien prueba en un teléfono físico.
 
@@ -230,9 +243,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m11` · Archivo `pigeons/dispositivo_api.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m11` · Ejecución: `dart run pigeon --input pigeons/dispositivo_api.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `pigeons/dispositivo_api.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `dart run pigeon --input pigeons/dispositivo_api.dart`.
 
-Define el contrato tipado en `pigeons/dispositivo_api.dart` (ejecutable con `dart run pigeon`):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pigeons
+```
+
+**Paso 2 — Escribe `pigeons/dispositivo_api.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:pigeon/pigeon.dart';
@@ -256,7 +275,7 @@ abstract class DispositivoHostApi {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m11`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 dart run pigeon --input pigeons/dispositivo_api.dart
@@ -284,4 +303,4 @@ Si mañana añades un campo `String? modelo` a `EstadoHardware`, al regenerar Pi
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Puente nativo tipado para consultar estado de batería/hardware y flujo de eventos en Tienda Aurora App* en `~/labs/flutter/aurora-app/m11`. En el [Módulo 12: Mapas, GPS y tiempo real](/curso/flutter/12) reutilizarás exactamente estos conceptos para construir **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets**.
+> **Hacia dónde vamos:** Ya tienes listo *Puente nativo tipado para consultar estado de batería/hardware y flujo de eventos en Tienda Aurora App* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 12: Mapas, GPS y tiempo real](/curso/flutter/12) continuaremos sobre estos mismos archivos para avanzar a **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets**.

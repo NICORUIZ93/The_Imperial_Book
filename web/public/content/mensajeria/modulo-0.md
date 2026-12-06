@@ -1,45 +1,42 @@
-# Módulo 0: Síncrono vs Asíncrono: tu primera cola desde cero
+# Módulo 0: Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento
 
-> **Tu punto de partida real:** Empiezas desde cero absoluto en mensajería distribuida. Aquí entiendes por qué encadenar llamadas HTTP síncronas hace frágil a un sistema, construyes tu primera cola FIFO funcional desde cero y aprendes a distinguir cuándo enviar un **comando** y cuándo publicar un **evento**.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)**. Crea tu espacio de trabajo con `mkdir -p ~/labs/mensajeria/m0 && cd ~/labs/mensajeria/m0` (herramientas base: HTTP, Colas FIFO, Node.js, Python); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/mensajeria/aurora-msg` construyendo paso a paso **Tienda Aurora Mensajería (aurora-msg)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Acoplamiento temporal en HTTP síncrono frente a colas asíncronas · Básico · 30 min
+### Tema 1: Llamada directa (síncrona) vs buzón de mensajes (asíncrono) explicado como a un niño · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar qué es el **acoplamiento temporal** en una petición HTTP síncrona;
-- calcular cómo los picos de tráfico y la lentitud de terceros tumban hilos del servidor;
-- justificar cuándo responder `202 Accepted` usando una cola mejora la disponibilidad.
+Al terminar este tema sabrás:
+- crear tu carpeta viva `~/labs/mensajeria/aurora-msg`: Un solo proyecto evolutivo de M00 hasta el proyecto final Master
+- escribir una cola fifo mínima en `src/01_cola_basica.mjs`: Verás exactamente cómo un productor encola y un consumidor procesa
+- ejecutar con `node src/01_cola_basica.mjs`: Sin instalar nada extra todavía: entiendes el concepto puro primero
 
-> **Antes de seguir:** En una llamada HTTP tradicional (`POST /comprar`), el cliente abre una conexión y espera con el reloj corriendo hasta que todos los pasos internos terminen.
+> **Antes de empezar:** Imagina pedir una pizza por teléfono: si te quedas pegado a la línea 30 minutos esperando mientras la hornean, no puedes hacer nada más y si se corta la llamada pierdes el pedido.
 
-> **Problema real:** Un usuario pulsa «Finalizar compra». Tu API guarda el pedido en `50 ms`, cobra la tarjeta en `400 ms`, pero luego intenta generar una factura PDF (`3 s`) y enviar un correo por un proveedor lento (`5 s`). Si el proveedor de correo cae, ¡el usuario ve un error `504 Timeout` aunque ya le cobraste!
+> **Problema real:** Cuando un usuario pulsa «Pagar» y el servidor espera en vivo a generar la factura PDF, enviar correo y avisar a logística, la pantalla se congela 12 segundos y si el correo falla, ¡se cae la compra!
 
-> **Modelo mental:** Llamar síncronamente a cuatro servicios es como hacer una llamada telefónica donde no puedes colgar hasta que el taller repare tu coche, lo lave y te envíe la factura. Usar una **cola asíncrona** es dejar una nota en el buzón del taller (`202 Accepted` en `60 ms`): el cliente sigue su día libremente y un trabajador especializado procesa cada nota en segundo plano a su propio ritmo.
+> **En palabras sencillas:** Con **mensajería asíncrona**, el mesero anota tu pedido en un papelito y lo deja en el riel de la cocina (**cola**). A ti te confirma en 50 ms («¡Pedido recibido!») y la cocina (**consumidor**) procesa los papelitos a su ritmo, uno tras otro, sin perder ninguno.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  C["Cliente HTTP"] -->|"POST /pedidos"| API["API rápida (guarda pedido + encola)"]
-  API -->|"202 Accepted (60 ms)"| C
-  API -->|"Encola trabajo"| Q["Cola FIFO (Buffer)"]
-  Q -->|"Consume a su ritmo"| W["Worker (PDF + Correo)"]
+  Prod["Productor (API Pedidos)"] -->|"1. Deja mensaje (50 ms)"| Cola["Cola / Broker (Buzón duradero)"]
+  Cola -->|"2. Procesa a su ritmo"| Cons["Consumidor (Correo + Factura)"]
 ```
 
-1. **Desacoplamiento temporal:** Productor y consumidor no necesitan estar disponibles exactamente en el mismo milisegundo; si el worker se reinicia, los mensajes esperan a salvo en la cola.
-2. **Suavizado de picos (*Load Leveling*):** Si llegan 1.000 pedidos en un segundo, la API los acepta rápido en la cola y los workers los procesan de forma constante a 50 por segundo sin fundir la base de datos.
-3. **Aislamiento de fallos:** Un fallo en el envío de correo ya no hace fallar el guardado del pedido.
+1. **Crear tu carpeta viva `~/labs/mensajeria/aurora-msg`:** Un solo proyecto evolutivo de M00 hasta el proyecto final Master.
+2. **Escribir una cola FIFO mínima en `src/01_cola_basica.mjs`:** Verás exactamente cómo un productor encola y un consumidor procesa.
+3. **Ejecutar con `node src/01_cola_basica.mjs`:** Sin instalar nada extra todavía: entiendes el concepto puro primero.
 
 #### Glosario del tema
-- **Acoplamiento temporal:** Dependencia directa en tiempo real donde el emisor queda bloqueado esperando que el receptor esté vivo y responda en el mismo instante.
-- **Load Leveling:** Uso de una cola como amortiguador entre productores rápidos con ráfagas y consumidores con capacidad limitada.
+- **Productor (Producer):** Aplicación o servicio que crea y envía un mensaje hacia una cola o tópico sin esperar a que termine el trabajo pesado.
+- **Consumidor (Consumer):** Trabajador que lee mensajes de la cola y ejecuta la tarea real (enviar correo, cobrar, despachar).
+- **Cola (Queue):** Lista ordenada de mensajes esperando ser procesados, normalmente primero en entrar, primero en salir (FIFO).
 
 </details>
 
@@ -48,87 +45,97 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m0` · Archivo/entorno terminal en `~/labs/mensajeria/m0` · Estado previo: arrancas limpio en `~/labs/mensajeria/m0` tras completar la preparación inicial del capítulo · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/01_cola_basica.mjs` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/mensajeria/aurora-msg` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `node src/01_cola_basica.mjs`.
 
-Ejecuta una simulación comparativa en Node.js midiendo la latencia de respuesta percibida por 5 usuarios concurrentes en modo síncrono frente a modo asíncrono con cola:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-node - << 'EOF'
-const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function flujoSincrono(id) {
-  const t0 = Date.now();
-  await esperar(20);  // Guardar pedido
-  await esperar(120); // Generar PDF + enviar email
-  return { id, status: 200, ms: Date.now() - t0 };
-}
-
-const cola = [];
-async function flujoAsincrono(id) {
-  const t0 = Date.now();
-  await esperar(20); // Guardar pedido
-  cola.push({ pedidoId: id });
-  return { id, status: 202, ms: Date.now() - t0 };
-}
-
-(async () => {
-  const sync = await Promise.all([1, 2, 3].map(flujoSincrono));
-  const asyncRes = await Promise.all([1, 2, 3].map(flujoAsincrono));
-  console.log('Síncrono:', sync);
-  console.log('Asíncrono:', asyncRes, '| En cola:', cola.length);
-})();
-EOF
+mkdir -p ~/labs/mensajeria/aurora-msg/src ~/labs/mensajeria/aurora-msg/docs ~/labs/mensajeria/aurora-msg/scripts && cd ~/labs/mensajeria/aurora-msg && echo '{"name":"aurora-msg","type":"module"}' > package.json
 ```
 
-> **Salida esperada:** Las peticiones síncronas tardan ~`140 ms` (y crecerían a varios segundos ante fallos externos), mientras que las asíncronas responden `202` en ~`20 ms` dejando los 3 trabajos listos en la cola.
+**Paso 2 — Escribe `src/01_cola_basica.mjs`** dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Volver asíncrono algo que el usuario sí necesita como respuesta inmediata para continuar (por ejemplo, validar si una contraseña o saldo inicial es válido antes de confirmar). Usa asincronía para trabajo secundario o lento, y `202 Accepted` con estado consultable cuando sea un proceso largo.
+```js
+const cola = [];
+
+function publicar(mensaje) {
+  cola.push(mensaje);
+  console.log('[Productor] Encolado:', mensaje.id);
+}
+
+function procesarSiguiente() {
+  const msg = cola.shift();
+  if (!msg) return;
+  console.log('[Consumidor] Enviando correo del pedido:', msg.id);
+}
+
+publicar({ id: 'PED-1', email: 'ana@aurora.com' });
+publicar({ id: 'PED-2', email: 'luis@aurora.com' });
+while (cola.length > 0) procesarSiguiente();
+```
+
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
+
+```bash
+node src/01_cola_basica.mjs
+```
+
+El productor encola los dos pedidos en milisegundos y el consumidor los vacía en orden FIFO.
+
+> **Salida esperada:**
+> ```text
+> [Productor] Encolado: PED-1
+> [Productor] Encolado: PED-2
+> [Consumidor] Enviando correo del pedido: PED-1
+> [Consumidor] Enviando correo del pedido: PED-2
+> ```
+
+> **Trampa común:** Usar mensajería asíncrona para algo que el usuario necesita ver instantáneamente en la misma pantalla (como «¿esta contraseña es correcta?»).
 
 > **Si algo falla:**
-> - **El frontend espera un resultado final justo tras `202 Accepted`:** Devuelve un `jobId` junto a una URL de estado (`GET /pedidos/123`) o notifica al terminar vía WebSocket/Server-Sent Events.
+> - **Regla simple:** Si necesitas respuesta inmediata para continuar -> HTTP síncrono. Si es trabajo en segundo plano, pico de tráfico o notificación a varios sistemas -> Mensajería.
 
 > **Dudas frecuentes:**
-> - *¿Asíncrono significa que nunca falla?* No; significa que cuando el trabajo en segundo plano falla, el sistema puede reintentarlo automáticamente sin obligar al usuario a volver a hacer clic.
+> - *¿Una cola en un array de JavaScript sirve para producción?* No: si el proceso se reinicia, el array se borra. Para eso existen brokers duraderos como RabbitMQ o Kafka (Módulo 2).
 
 #### Ejercicio verificable 1
-¿Qué código de estado HTTP resulta más adecuado cuando una API acepta una tarea pesada y la encola para procesarla en segundo plano?
+¿Cuál es la ventaja principal de poner una cola entre la API de Pedidos y el servicio de envío de correos?
 
-**Respuesta esperada:** 202|202 Accepted
+**Respuesta esperada:** La API responde rápido al cliente y sigue funcionando aunque el servicio de correos sea lento o esté temporalmente caído
+
 </details>
 
-### Tema 2: Productor, cola y consumidor: tu primer flujo en memoria y con cola persistente · Básico · 35 min
+### Tema 2: Anatomía de un mensaje: cabecera (headers), clave y carga útil (payload) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- identificar los tres roles mínimos de cualquier sistema de colas (**Productor**, **Broker/Cola** y **Consumidor**);
-- explicar qué ocurre si usas una cola en RAM frente a una cola persistente en disco cuando se corta la luz;
-- implementar un ciclo completo FIFO (*First-In, First-Out*) con registro persistente en archivo.
+Al terminar este tema sabrás:
+- incluir siempre un `messageid` único en cada mensaje: Es la base para evitar procesar dos veces el mismo pago (idempotencia)
+- versionar explícitamente el tipo de evento (`pedido.creado.v1`): Permite evolucionar campos sin romper consumidores antiguos
+- probar la fábrica de mensajes en `src/02_sobre_mensaje.mjs`: Verás el sobre JSON completo
 
-> **Antes de seguir:** Un `Array` en memoria dentro de tu servidor Node/Python parece una cola, pero desaparece en cero segundos si el proceso se reinicia.
+> **Antes de empezar:** Un buen mensaje no es solo un texto suelto como `"ped-1"`; se parece a un sobre postal con remitente, fecha, número de seguimiento y contenido bien estructurado.
 
-> **Problema real:** Un equipo guarda las tareas pendientes de facturación en una lista global en memoria (`jobs = []`). Al desplegar una nueva versión de la aplicación, el contenedor se reinicia y se pierden 400 facturas que nunca volvieron a procesarse.
+> **Problema real:** Un servicio publica `{"id": 5}` sin fecha, sin versión ni `correlationId`; 3 meses después nadie sabe qué servicio lo envió ni qué formato tiene.
 
-> **Modelo mental:** Una cola en memoria es anotar pedidos en una pizarra con tiza dentro de una tienda que se borra al cerrar la persiana; una **cola persistente** (RabbitMQ, Kafka, SQS o incluso un archivo WAL en disco) anota cada pedido en un cuaderno de papel antes de responder al cliente, de modo que al volver a abrir la tienda todos los trabajos pendientes siguen ahí en orden.
+> **En palabras sencillas:** Todo mensaje profesional tiene **envelope (sobre)**: `messageId` único (UUID), `type` (`pedido.creado.v1`), `occurredAt` (ISO-8601), `correlationId` (para seguir la traza), `partitionKey` y `payload` con los datos del negocio.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  P["Productor"] -->|"1. enqueue(mensaje)"| B["Cola persistente (FIFO en disco)"]
-  B -->|"2. dequeue() entrega orden"| C1["Consumidor 1"]
-  B -->|"Compiten por mensajes"| C2["Consumidor 2"]
+  Sobre["Sobre (Metadata): messageId + type + occurredAt + correlationId"] --- Body["Payload: { pedidoId, total }"]
 ```
 
-1. **Productor (*Producer*):** Serializa un mensaje autocontenido (por ejemplo JSON con `id`, `tipo`, `payload`) y lo deposita en la cola sin saber qué worker lo tomará.
-2. **Cola (*Queue*):** Almacena mensajes en orden FIFO y los conserva hasta confirmar que un consumidor terminó su trabajo.
-3. **Consumidor (*Consumer / Worker*):** Extrae un mensaje, ejecuta la lógica y notifica al broker para borrarlo o avanzar el puntero.
+1. **Incluir siempre un `messageId` único en cada mensaje:** Es la base para evitar procesar dos veces el mismo pago (idempotencia).
+2. **Versionar explícitamente el tipo de evento (`pedido.creado.v1`):** Permite evolucionar campos sin romper consumidores antiguos.
+3. **Probar la fábrica de mensajes en `src/02_sobre_mensaje.mjs`:** Verás el sobre JSON completo.
 
 #### Glosario del tema
-- **Productor:** Proceso que crea y envía mensajes hacia una cola o tópico sin acoplarse a quién los ejecutará.
-- **FIFO (First-In, First-Out):** Política de cola donde el primer mensaje en entrar es el primero en entregarse al consumidor disponible.
+- **Payload:** Cuerpo con los datos reales de negocio del mensaje (por ejemplo `pedidoId`, `clienteId`, `total`).
+- **Correlation ID:** Identificador que viaja en la cabecera del mensaje para conectar logs entre el servicio productor y todos los consumidores.
 
 </details>
 
@@ -137,84 +144,86 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m0` · Archivo/entorno terminal en `~/labs/mensajeria/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/mensajeria/m0` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/02_sobre_mensaje.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/01_cola_basica.mjs` · Comando para probarlo: `node src/02_sobre_mensaje.mjs`.
 
-Construye en Python una cola FIFO mínima persistente en disco (`/tmp/cola-lab.jsonl`) donde el productor escribe mensajes y el consumidor los lee y vacía en orden, sobreviviendo a reinicios entre comandos:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/02_sobre_mensaje.mjs`:
 
-```bash
-python3 - << 'EOF'
-import json, pathlib
+```js
+import crypto from 'node:crypto';
 
-cola_path = pathlib.Path("/tmp/cola-lab.jsonl")
-cola_path.write_text("", encoding="utf-8")
+export function crearMensaje(type, key, payload, correlationId = crypto.randomUUID()) {
+  return {
+    messageId: crypto.randomUUID(),
+    type,
+    key,
+    occurredAt: new Date().toISOString(),
+    correlationId,
+    payload,
+  };
+}
 
-def producir(evento):
-    with cola_path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(evento) + "\n")
-
-def consumir_todo():
-    lineas = cola_path.read_text(encoding="utf-8").splitlines()
-    for i, linea in enumerate(lineas, 1):
-        msg = json.loads(linea)
-        print(f"Procesando #{i}: {msg['tipo']} -> {msg['pedidoId']}")
-    cola_path.unlink(missing_ok=True)
-
-producir({"tipo": "ENVIAR_EMAIL", "pedidoId": "ORD-101"})
-producir({"tipo": "GENERAR_PDF", "pedidoId": "ORD-102"})
-consumir_todo()
-EOF
+console.log(JSON.stringify(crearMensaje('pedido.creado.v1', 'PED-10', { pedidoId: 'PED-10', total: 49.9 })));
 ```
 
-> **Salida esperada:** Imprime en orden exacto `Procesando #1: ENVIAR_EMAIL -> ORD-101` y `Procesando #2: GENERAR_PDF -> ORD-102` y limpia el archivo temporal.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Borrar el mensaje de la cola **antes** de procesarlo (como ocurriría si lees el archivo entero y lo borras antes del bucle): si el consumidor falla en el elemento #2, el elemento #2 y los siguientes se pierden para siempre.
+```bash
+node src/02_sobre_mensaje.mjs
+```
+
+Cada mensaje nace autodescriptivo, trazable y con identificador único listo para deduplicación.
+
+> **Salida esperada:**
+> ```text
+> {"messageId":"...","type":"pedido.creado.v1","key":"PED-10",...}
+> ```
+
+> **Trampa común:** Meter una imagen de 15 MB o un PDF completo dentro de un mensaje del broker: bloquea la red y satura la RAM del broker.
 
 > **Si algo falla:**
-> - **Dos consumidores leen el mismo archivo al mismo tiempo y duplican trabajo:** Un archivo plano sin bloqueos no coordina concurrencia entre procesos; por eso en producción usamos brokers dedicados como **RabbitMQ**, **Kafka** o **SQS** que bloquean/reparten entregas atómicamente.
+> - **Patrón Claim Check:** Guarda el archivo grande en S3/GCS y envía en el mensaje únicamente la referencia (`s3://bucket/factura-10.pdf`).
 
 > **Dudas frecuentes:**
-> - *¿Cuánto peso debe llevar cada mensaje en la cola?* Mantenlo ligero (unos pocos kilobytes con IDs y datos clave). Si hay archivos grandes, usa el patrón *Claim Check* (Módulo 5).
+> - *¿Qué diferencia hay entre un Comando y un Evento?* Un **Comando** es una orden en imperativo para un destinatario (`procesar.pago`); un **Evento** es un hecho del pasado anunciado a quien le interese (`pago.aprobado`).
 
 #### Ejercicio verificable 2
-¿Por qué una lista en memoria RAM dentro del proceso web no sirve como cola confiable en producción?
+¿Por qué no debes enviar archivos pesados (como PDFs o videos de varios megabytes) directamente dentro del payload de un broker de mensajería?
 
-**Respuesta esperada:** Porque si el proceso se reinicia o cae se pierden todos los mensajes pendientes|se pierden los mensajes en RAM al reiniciar
+**Respuesta esperada:** Porque saturan el ancho de banda y la memoria del broker; en su lugar se usa el patrón Claim Check guardando el archivo en object storage y enviando solo su referencia
+
 </details>
 
-### Tema 3: Comandos frente a eventos de dominio: quién decide qué ocurre · Básico · 30 min
+### Tema 3: Picos de tráfico (Load Leveling) y contrapresión (Backpressure) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diferenciar un **Comando** (orden imperativa dirigida a un responsable) de un **Evento** (hecho inmutable que ya ocurrió);
-- nombrar mensajes correctamente (`ProcesarPago` vs `PagoAprobado`);
-- elegir cuándo conviene publicar un evento para desacoplar múltiples servicios frente a enviar un comando directo.
+Al terminar este tema sabrás:
+- configurar límite de concurrencia (`prefetch` / `maxinflight`) en cada consumidor: Evita que un consumidor trague 10 000 mensajes y explote por falta de RAM
+- simular absorción de pico con `src/03_amortiguador.mjs`: Verás el procesamiento por lotes controlados
+- monitorear siempre la profundidad de cola (*queue depth* / *consumer lag*): Si crece sin parar, escalas más consumidores
 
-> **Antes de seguir:** Confundir comandos y eventos es el error de diseño más caro en arquitecturas orientadas a mensajes porque acopla al emisor con reglas que no le pertenecen.
+> **Antes de empezar:** El día de Black Friday entran 5 000 pedidos por segundo, pero tu base de datos de facturación solo aguanta 200 por segundo.
 
-> **Problema real:** El servicio de Pedidos publica un mensaje llamado `CrearFacturaYRestarStock`. Meses después, el equipo de Logística necesita reaccionar cuando se vende algo, y el servicio de Pedidos tiene que modificar su propio código para empezar a mandar otro comando más.
+> **Problema real:** Sin una cola en medio, las 5 000 peticiones golpean juntas a la base de datos y la tumban por completo.
 
-> **Modelo mental:** Un **Comando** es dar una orden directa a una persona: «*Juan, envía el correo al cliente 42*» (imperativo, va a un destinatario concreto y puede ser rechazado). Un **Evento** es anunciar un hecho por megafonía: «*El pedido 42 ha sido pagado*» (en pasado, quien necesite actuar —Facturación, Email, Analítica— escucha el anuncio sin que el anunciante sepa quién está oyendo).
+> **En palabras sencillas:** La cola actúa como un **embalse de agua** (*Load Leveling*): absorbe la ola gigante en segundos y deja pasar un chorro constante de 200 mensajes/s hacia los consumidores (*prefetch / concurrency limit*).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Cmd["Comando: CobrarPedido (imperativo)"] -->|"Va a 1 receptor"| Pagos["Servicio de Pagos"]
-  Pagos -->|"Si tiene éxito, emite"| Evt["Evento: PedidoPagado (pasado, hecho)"]
-  Evt -->|"Múltiples suscriptores"| Fact["Facturación"]
-  Evt --> Mail["Notificaciones"]
+  Pico["5000 req/s (Black Friday)"] --> Emb["Cola (Amortigua pico)"] -->|"200 msg/s estables"| Worker["Consumidores protegidos"]
 ```
 
-1. **Comandos (imperativos):** Se nombran en infinitivo/imperativo (`EnviarCorreo`, `ReservarStock`), tienen un único consumidor dueño de esa acción y pueden fallar por validación.
-2. **Eventos (hechos en pasado):** Se nombran en participio pasado (`PedidoCreado`, `UsuarioRegistrado`), representan algo ya consumado e inmutable y admiten cero o muchos suscriptores independientes.
-3. **Regla de oro:** El productor de un **evento** no ordena qué deben hacer los demás; solo informa qué pasó junto a un `eventId` único y `occurredAt`.
+1. **Configurar límite de concurrencia (`prefetch` / `maxInFlight`) en cada consumidor:** Evita que un consumidor trague 10 000 mensajes y explote por falta de RAM.
+2. **Simular absorción de pico con `src/03_amortiguador.mjs`:** Verás el procesamiento por lotes controlados.
+3. **Monitorear siempre la profundidad de cola (*queue depth* / *consumer lag*):** Si crece sin parar, escalas más consumidores.
 
 #### Glosario del tema
-- **Comando:** Mensaje que solicita ejecutar una acción específica en un destinatario concreto y puede ser aceptado o rechazado.
-- **Evento de dominio:** Registro inmutable de un hecho de negocio que ya sucedió en el pasado y se anuncia a cualquier consumidor interesado.
+- **Load Leveling:** Patrón donde una cola absorbe picos bruscos de entrada para que los consumidores procesen a una velocidad segura y constante.
+- **Backpressure (Contrapresión):** Mecanismo por el cual un consumidor limita cuántos mensajes acepta a la vez para no desbordarse.
 
 </details>
 
@@ -223,50 +232,49 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m0` · Archivo/entorno terminal en `~/labs/mensajeria/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/mensajeria/m0` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/03_amortiguador.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/02_sobre_mensaje.mjs` · Comando para probarlo: `node src/03_amortiguador.mjs`.
 
-Escribe y ejecuta un pequeño enrutador en Node.js que distinga la estructura de un Comando frente a un Evento de dominio con metadatos obligatorios:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/03_amortiguador.mjs`:
 
-```bash
-node - << 'EOF'
-const crypto = require('node:crypto');
-
-function crearComando(nombre, destino, payload) {
-  return { kind: 'COMMAND', id: crypto.randomUUID(), name: nombre, target: destino, payload };
+```js
+const cola = Array.from({ length: 10 }, (_, i) => `PED-${i + 1}`);
+const PREFETCH = 3;
+let lote = 1;
+while (cola.length > 0) {
+  const bloque = cola.splice(0, PREFETCH);
+  console.log(`Lote ${lote++} (max ${PREFETCH}):`, bloque.join(', '));
 }
-
-function crearEvento(nombre, agregadoId, payload) {
-  return { kind: 'EVENT', eventId: crypto.randomUUID(), type: nombre, occurredAt: new Date().toISOString(), aggregateId: agregadoId, payload };
-}
-
-console.log('Comando:', crearComando('CobrarPedido', 'pagos-queue', { pedidoId: 'P-9', monto: 49 }));
-console.log('Evento: ', crearEvento('PedidoPagado', 'P-9', { monto: 49, moneda: 'USD' }));
-EOF
 ```
 
-> **Salida esperada:** Imprime ambos objetos JSON mostrando que el comando especifica `target` y verbo imperativo (`CobrarPedido`), mientras el evento lleva `eventId`, `occurredAt` y verbo en pasado (`PedidoPagado`).
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Llamar `PedidoCreado` a un mensaje, pero usarlo en realidad como orden imperativa esperando que el receptor «valide y rechace» la creación. Un evento anuncia algo que ya quedó guardado en el emisor.
+```bash
+node src/03_amortiguador.mjs
+```
+
+Aunque llegaron 10 pedidos de golpe, el consumidor toma como máximo 3 a la vez manteniendo la memoria bajo control.
+
+> **Salida esperada:**
+> ```text
+> Lote 1 (max 3): PED-1, PED-2, PED-3
+> Lote 2 (max 3): PED-4, PED-5, PED-6
+> Lote 3 (max 3): PED-7, PED-8, PED-9
+> Lote 4 (max 3): PED-10
+> ```
+
+> **Trampa común:** Dejar `prefetch = ilimitado` (el defecto de algunos clientes AMQP): un consumidor recibe miles de mensajes en RAM, muere por OOM y retrasa a los demás.
 
 > **Si algo falla:**
-> - **Dudas sobre si un mensaje es comando o evento:** Pregunta: «si nadie escucha este mensaje hoy, ¿la acción original ya ocurrió?». Si la respuesta es sí, es un **evento**; si el trabajo queda sin hacerse, es un **comando**.
+> - **Nota:** Empieza con `prefetch` moderado (ej. 10–50) y mide latencia y uso de CPU antes de subirlo.
 
 > **Dudas frecuentes:**
-> - *¿Un consumidor de eventos nunca valida nada?* Valida el formato del mensaje y sus propias reglas locales, pero no puede «deshacer en el pasado» el hecho anunciado; si algo falla en su lado, reintenta, alerta o dispara una acción compensatoria.
+> - *¿Qué es el Consumer Lag?* Cuántos mensajes hay pendientes en la cola/partición que el consumidor aún no ha alcanzado a procesar.
 
 #### Ejercicio verificable 3
-Dado el par de nombres `EnviarFactura` y `FacturaEnviada`, ¿cuál corresponde a un Comando y cuál a un Evento de dominio?
+¿Qué problema previene configurar un límite `prefetch` (o `maxInFlight`) en los consumidores de una cola?
 
-**Respuesta esperada:** EnviarFactura es un comando y FacturaEnviada es un evento
+**Respuesta esperada:** Evita que un solo consumidor absorba demasiados mensajes en memoria a la vez, preveniendo caídas por falta de RAM y repartiendo el trabajo de forma justa
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra tu arranque en mensajería verificando estos tres criterios:
-1. Identifica un proceso lento en tu API actual (envío de correo, PDF, webhook externo) que debería desacoplarse mediante respuesta `202 Accepted` y cola.
-2. Verifica que todo mensaje en cola incluya un identificador único (`id` / `eventId`) y formato serializable explícito.
-3. Nombra tus comandos en imperativo (`GenerarReporte`) y tus eventos en pasado (`ReporteGenerado`).
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Prototipo productor-cola-consumidor funcionando con separación clara entre comandos y eventos* en `~/labs/mensajeria/m0`. En el [Módulo 1: RabbitMQ y AMQP](/curso/mensajeria/1) tomarás exactamente esta base para construir **Fundamentos de RabbitMQ: Exchanges, Bindings, colas y ACK manual**.
+> **Hacia dónde vamos:** Ya tienes listo *Carpeta viva ~/labs/mensajeria/aurora-msg con simulador de cola FIFO ejecutable* dentro de `~/labs/mensajeria/aurora-msg`. En el [Módulo 1: Colas vs Pub/Sub](/curso/mensajeria/1) continuaremos sobre estos mismos archivos para avanzar a **Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers**.

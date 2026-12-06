@@ -1,47 +1,40 @@
-# Módulo 0: Qué es CI/CD y tu primer pipeline automatizado
+# Módulo 0: Qué es CI/CD explicado simple y tu primer proyecto verificable
 
-> **Tu punto de partida real:** Empiezas desde cero absoluto sin asumir experiencia previa automatizando entregas. Si alguna vez has subido código a Git y luego alguien tuvo que compilarlo o probarlo a mano en su portátil antes de subirlo al servidor, aquí aprendes por qué ese proceso falla, qué significa realmente **CI/CD** y cómo crear tu primer pipeline automatizado que bloquea errores en Pull Requests.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Pipeline de la API**. Crea tu espacio de trabajo con `mkdir -p ~/labs/cicd/m0 && cd ~/labs/cicd/m0` (herramientas base: GitHub Actions, YAML); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/cicd/aurora-ci` construyendo paso a paso **Pipeline Tienda Aurora (aurora-ci)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Integración continua, entrega continua y despliegue continuo · Básico · 25 min
+### Tema 1: Qué es CI/CD (la línea de ensamblaje automática de tu software) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir exactamente qué significa **Integración Continua (CI)** frente a **Entrega Continua (*Continuous Delivery*)** y **Despliegue Continuo (*Continuous Deployment*)**;
-- explicar por qué integrar cambios pequeños a diario evita los temidos "viernes de conflictos de merge";
-- identificar qué tareas debe automatizar un pipeline desde el primer commit.
+Al terminar este tema sabrás:
+- entender la diferencia entre entrega continua (aprobación humana antes de prod) y despliegue continuo (100 % automático): Elige según tu industria y madurez de pruebas
+- crear la carpeta viva `~/labs/cicd/aurora-ci` con `package.json`: Todo el curso automatizará este mismo proyecto real
+- escribir tu primera función real `app/precio.mjs`: Cero archivos fantasma: cada workflow probará este archivo
 
-> **Antes de seguir:** "En mi ordenador los tests pasan" no garantiza que el proyecto funcione para el resto del equipo: puede que olvidaras subir un archivo nuevo o que tengas una variable local distinta.
+> **Antes de empezar:** Imagina una panadería que no prueba el horno ni revisa los ingredientes hasta entregar el pastel al cliente. En software, probar todo solo al final produce caos.
 
-> **Problema real:** Tres desarrolladores trabajan durante tres semanas en ramas separadas sin probar sus cambios juntos ni correr una suite común. El día antes del lanzamiento intentan juntar todo en `main`: pasan 12 horas resolviendo conflictos, nadie sabe qué commit rompió el login y el lanzamiento se pospone.
+> **Problema real:** Un equipo integra código solo los viernes y pasa el fin de semana arreglando errores que pudieron detectarse el lunes en 30 segundos.
 
-> **Modelo mental:** Imagina una **fábrica moderna de automóviles**:
-> - **Integración Continua (CI)** es la línea de inspección automática cada vez que alguien coloca una pieza nueva (cada commit o Pull Request): pasa por formato, compilación y pruebas en una máquina limpia idéntica para todos.
-> - **Entrega Continua (*Continuous Delivery*)** deja el coche empaquetado, probado y listo en la puerta de salida tras pasar cada test, esperando únicamente un botón de aprobación humana para salir a producción.
-> - **Despliegue Continuo (*Continuous Deployment*)** elimina el botón manual: si el coche supera el 100 % de las pruebas automatizadas, sale directo hacia los usuarios en producción minutos después del merge.
+> **En palabras sencillas:** **CI** (Integración Continua) es un inspector automático que revisa y prueba cada cambio apenas lo guardas en Git; **CD** (Entrega/Despliegue Continuo) empaqueta y publica ese cambio de forma segura sin pasos manuales repetitivos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Commit["Push / Pull Request"] --> CI["CI: Lint + Build + Tests automáticos"]
-  CI -->|"Entrega Continua (CD manual gate)"| Gate["Aprobación humana -> Deploy Prod"]
-  CI -->|"Despliegue Continuo (CD 100% auto)"| Prod["Producción automática"]
+  Git["1. Guardas cambio en Git"] --> CI["2. CI revisa y prueba solo"] --> CD["3. CD empaqueta y despliega"]
 ```
 
-1. **Feedback en minutos:** La regla de oro de CI es enterarte en 2–5 minutos si rompiste algo, mientras todavía recuerdas qué línea cambiaste.
-2. **Máquina limpia (*clean room*):** El pipeline arranca siempre en un runner recién creado; si olvidaste declarar una librería en `package.json` o `requirements.txt`, falla al instante en CI aunque en tu portátil funcionara.
-3. **Del Delivery al Deployment:** Empieza por CI + Entrega Continua (botón de promoción) y evoluciona a Despliegue Continuo cuando tu cobertura de pruebas y monitoreo automático respalden la confianza.
+1. **Entender la diferencia entre Entrega Continua (aprobación humana antes de prod) y Despliegue Continuo (100 % automático):** Elige según tu industria y madurez de pruebas.
+2. **Crear la carpeta viva `~/labs/cicd/aurora-ci` con `package.json`:** Todo el curso automatizará este mismo proyecto real.
+3. **Escribir tu primera función real `app/precio.mjs`:** Cero archivos fantasma: cada workflow probará este archivo.
 
 #### Glosario del tema
-- **Integración Continua (CI):** Práctica de fusionar cambios de código frecuentemente en el repositorio central, disparando compilaciones y pruebas automáticas en cada cambio.
-- **Entrega Continua vs Despliegue Continuo:** En *Delivery*, cada cambio pasa pruebas y queda listo para desplegarse con un clic humano; en *Deployment*, todo cambio que supera el pipeline pasa a producción automáticamente sin intervención manual.
+- **CI:** Ejecución automática de validaciones y pruebas en cada push o Pull Request.
+- **CD:** Automatización del empaquetado, staging y liberación a producción.
 
 </details>
 
@@ -50,76 +43,85 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m0` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/cicd/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/cicd-lab-m0 && cd ~/cicd-lab-m0`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `app/precio.mjs` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/cicd/aurora-ci` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `node --check app/precio.mjs`.
 
-Comprueba localmente cómo funciona la base matemática de todo paso CI: un script de verificación devuelve código de salida `0` si pasa y distinto de `0` si falla para detener el avance:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-mkdir -p ~/cicd-lab-m0 && cd ~/cicd-lab-m0
-cat <<'EOF' > app.py
-def suma(a: int, b: int) -> int:
-    return a + b
-
-if __name__ == "__main__":
-    assert suma(2, 3) == 5, "Error en suma"
-    print("Tests OK")
-EOF
-
-python3 app.py && echo "CI Exit Code: $?"
+mkdir -p ~/labs/cicd/aurora-ci/app ~/labs/cicd/aurora-ci/.github/workflows ~/labs/cicd/aurora-ci/scripts ~/labs/cicd/aurora-ci/docs && cd ~/labs/cicd/aurora-ci && echo '{"name":"aurora-ci","type":"module","scripts":{"test":"node --test app/*.test.mjs","lint":"node --check app/precio.mjs"}}' > package.json
 ```
 
-> **Salida esperada:** Imprime `Tests OK` y `CI Exit Code: 0`, demostrando el contrato universal por el cual cualquier servidor de CI sabe si un paso tuvo éxito (`0`) o debe abortar (`!= 0`).
+**Paso 2 — Escribe `app/precio.mjs`** dentro de `~/labs/cicd/aurora-ci`:
 
-> **Trampa común:** Envolver comandos de prueba dentro de un script Bash que termina con `echo "Terminado"` sin `set -e` ni verificación previa: el último comando (`echo`) devuelve `0` aunque los tests hayan fallado, haciendo que el pipeline aparezca en verde engañoso.
+```js
+export function calcularTotal(precioCentavos, cantidad, descuentoPct = 0) {
+  if (precioCentavos < 0 || cantidad < 1 || descuentoPct < 0 || descuentoPct > 50) {
+    throw new Error('Parametros invalidos');
+  }
+  const bruto = precioCentavos * cantidad;
+  return bruto - Math.floor((bruto * descuentoPct) / 100);
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/cicd/aurora-ci`:
+
+```bash
+node --check app/precio.mjs
+```
+
+Esta función pura de Tienda Aurora será el corazón que tus pipelines probarán, auditarán y empaquetarán.
+
+> **Salida esperada:**
+> ```text
+> Sin errores de sintaxis
+> ```
+
+> **Trampa común:** Crear workflows YAML sobre un repositorio sin pruebas ni scripts reales.
 
 > **Si algo falla:**
-> - **`python3: command not found`:** Puedes probar exactamente el mismo principio con `node -e "if (2+3 !== 5) process.exit(1); console.log('Tests OK')"` o `sh -c "test 2 -eq 2"`.
+> - **`node: command not found`:** Instala Node.js 22 LTS desde nodejs.org.
 
 > **Dudas frecuentes:**
-> - *¿Necesito pruebas end-to-end lentas para empezar con CI?* No; empieza por un linter rápido + pruebas unitarias rápidas en cada PR y añade pruebas más pesadas por etapas.
+> - *¿Esto aplica también a Java, Python o Flutter?* Sí: solo cambias `node --test` por `./gradlew test`, `pytest` o `flutter test`.
 
 #### Ejercicio verificable 1
-En cualquier plataforma de CI/CD, ¿qué código de salida numérico debe devolver un comando o script para indicar que una verificación tuvo éxito y el pipeline puede continuar?
+¿Qué diferencia clave existe entre Entrega Continua y Despliegue Continuo?
 
-**Respuesta esperada:** 0
+**Respuesta esperada:** Entrega Continua requiere aprobación humana antes de pasar a producción; Despliegue Continuo libera automáticamente tras pasar todas las pruebas
+
 </details>
 
-### Tema 2: Anatomía de un workflow YAML: `triggers`, `jobs`, `runners` y `steps` · Básico · 30 min
+### Tema 2: Escribir tu primera prueba automática en app/precio.test.mjs · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- leer sin miedo cualquier archivo `.github/workflows/*.yml` identificando **`on`**, **`jobs`**, **`runs-on`** y **`steps`**;
-- explicar la diferencia entre un **`job`** (máquina aislada que corre en paralelo salvo `needs:`) y un **`step`** (paso secuencial en la misma máquina);
-- usar **`uses`** (acciones preconstruidas) frente a **`run`** (comandos shell propios).
+Al terminar este tema sabrás:
+- probar un cálculo válido y un caso de error esperado (`assert.throws`): Cubre camino feliz y bordes
+- ejecutar con `npm test` (el mismo comando que usará github actions): Paridad total entre local y CI
+- comprobar que un error devuelve código de salida distinto de `0`: Así sabe el runner de CI que debe detener el pipeline
 
-> **Antes de seguir:** Aunque cada herramienta tiene su dialecto (GitHub Actions, GitLab CI, CircleCI), casi todas comparten la misma estructura jerárquica escrita en **YAML**.
+> **Antes de empezar:** Un pipeline de CI solo es tan confiable como las pruebas que ejecuta. Empezamos con 2 pruebas claras usando `node:test`.
 
-> **Problema real:** Un principiante escribe dos `jobs` separados en un workflow: en el `job1` descarga el código y compila `dist/`, y en el `job2` intenta correr `node dist/index.js` esperando encontrar los archivos ahí. El `job2` falla con `File not found` porque no entendió que cada `job` arranca en una máquina virtual limpia distinta.
+> **Problema real:** Tener un CI que siempre sale verde porque en realidad no ejecuta ninguna aserción real.
 
-> **Modelo mental:**
-> - **`on:` (Trigger)** es el timbre que despierta el pipeline (`push` a una rama, apertura de `pull_request`, o reloj `schedule`).
-> - **`jobs:`** son **salas de trabajo separadas** que por defecto arrancan **al mismo tiempo en paralelo** sobre máquinas distintas (`runs-on: ubuntu-latest`, el **runner**); no comparten disco ni memoria entre sí salvo que transfieras artefactos o los encadenes con `needs:`.
-> - **`steps:`** son los pasos numerados **uno detrás de otro** dentro de la misma sala, compartiendo la misma carpeta de trabajo y variables de entorno.
+> **En palabras sencillas:** Una prueba automática es un robot incansable que comprueba cada fórmula en 20 milisegundos cada vez que alguien toca el código.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Trigger["on: pull_request / push"] --> J1["Job 1: lint (Runner ubuntu-latest)"]
-  Trigger --> J2["Job 2: test (Runner ubuntu-latest paralelo)"]
-  J1 -->|"needs: [lint, test]"| J3["Job 3: package (espera a ambos)"]
+  Code["app/precio.mjs"] --> Test["app/precio.test.mjs"] --> Exit["Exit 0 = CI Verde | Exit 1 = CI Rojo"]
 ```
 
-1. **Paralelismo gratis:** `lint` y `test` en jobs separados corren simultáneamente, reduciendo el tiempo total al del job más lento.
-2. **Orden explícito (`needs`):** Cuando un job de empaquetado o despliegue depende de que las pruebas pasen primero, declaras `needs: [lint, test]`.
-3. **Acción vs Shell:** `uses: actions/checkout@...` descarga código empaquetado de terceros; `run:` ejecuta comandos Bash/PowerShell directamente sobre el runner.
+1. **Probar un cálculo válido y un caso de error esperado (`assert.throws`):** Cubre camino feliz y bordes.
+2. **Ejecutar con `npm test` (el mismo comando que usará GitHub Actions):** Paridad total entre local y CI.
+3. **Comprobar que un error devuelve código de salida distinto de `0`:** Así sabe el runner de CI que debe detener el pipeline.
 
 #### Glosario del tema
-- **Runner:** Máquina virtual o contenedor efímero donde se ejecutan los `steps` de un `job` y que se destruye al finalizar.
-- **`needs:`:** Palabra clave en YAML de CI que establece dependencias ordenadas entre `jobs`, impidiendo que un job arranque hasta que sus requisitos terminen en verde.
+- **Código de salida:** `0` indica éxito al runner CI; cualquier valor distinto de `0` marca el paso como fallido.
+- **Paridad local-CI:** Correr exactamente los mismos scripts en tu portátil y en el servidor CI.
 
 </details>
 
@@ -128,191 +130,145 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m0` · Archivo/entorno `.github/workflows/ci.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cicd/m0` · Ejecución: `mkdir -p ~/cicd-lab-m0/repo-ci/.github/workflows && cd ~/cicd-lab-m0/repo-ci`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `app/precio.test.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `app/precio.mjs`, `package.json` · Comando para probarlo: `npm test`.
 
-Crea la estructura estándar `.github/workflows/ci.yml` con dos jobs en paralelo (`calidad` y `pruebas`) y un tercer job (`resumen`) que espera a ambos con `needs:`:
+Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `app/precio.test.mjs`:
 
-```bash
-mkdir -p ~/cicd-lab-m0/repo-ci/.github/workflows && cd ~/cicd-lab-m0/repo-ci
-cat <<'EOF' > .github/workflows/ci.yml
-name: CI Basico
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
-permissions:
-  contents: read
-
-jobs:
-  calidad:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Verificar sintaxis basica
-        run: echo "Lint correcto"
-
-  pruebas:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Ejecutar suite unitaria
-        run: echo "Tests unitarios OK"
-
-  empaquetar:
-    needs: [calidad, pruebas]
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Solo corro si calidad y pruebas pasaron en verde"
-EOF
-
-grep -nE "^(name|on|jobs):|runs-on:|needs:" .github/workflows/ci.yml
-```
-
-> **Salida esperada:** `grep` muestra la jerarquía completa limpia con `calidad` y `pruebas` corriendo en paralelo y `empaquetar` bloqueado detrás de `needs: [calidad, pruebas]`. Además fijamos `permissions: contents: read` por mínimo privilegio desde el primer día.
-
-> **Trampa común:** Olvidar el paso `actions/checkout` dentro de un nuevo `job` y correr `npm test` o `python3 app.py` en una carpeta completamente vacía. Cada `job` empieza con el disco vacío; si necesita el repositorio, debe hacer `checkout` primero.
-
-> **Si algo falla:**
-> - **Error de sintaxis YAML en GitHub Actions (`mapping values are not allowed in this context`):** Revisa que uses siempre espacios (2 por nivel, nunca tabuladores) y que los dos puntos `:` lleven un espacio detrás.
-
-> **Dudas frecuentes:**
-> - *¿Puedo probar workflows de GitHub Actions en mi propio portátil antes de hacer `git push`?* Sí, existen herramientas locales como `act` (que corre los steps dentro de contenedores Docker) o simplemente correr exactamente los mismos comandos `run:` en tu terminal.
-
-#### Ejercicio verificable 2
-Si declaras un workflow con dos `jobs` (`lint` y `build`) sin añadir `needs:` en ninguno de ellos, ¿en qué orden se ejecutan al dispararse el pipeline?
-
-**Respuesta esperada:** En paralelo al mismo tiempo en runners distintos
-</details>
-
-### Tema 3: Tu primer pipeline con lint, pruebas y bloqueo de Pull Requests · Básico · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- escribir un pipeline CI real para una aplicación Node.js o Python con pasos de instalación limpia (`npm ci`), linter y pruebas;
-- configurar reglas de **protección de rama (*Branch Protection Rules*)** exigiendo *Status Checks* en verde antes de hacer merge;
-- verificar que un fallo intencional bloquea la integración de código roto.
-
-> **Antes de seguir:** Un pipeline que corre pruebas pero deja que cualquiera pulse igualmente el botón verde de *Merge pull request* en rojo es solo decorativo; el valor real llega cuando GitHub/GitLab **impide técnicamente el merge** hasta que CI pase.
-
-> **Problema real:** Configuras GitHub Actions para correr tests en los PRs, pero un viernes con prisa alguien ve una cruz roja en los checks, la ignora y pulsa *Merge* de todas formas. El código roto entra en `main` y bloquea a los otros diez desarrolladores del equipo.
-
-> **Modelo mental:** El pipeline CI y la **Protección de Rama** forman una cerradura de dos llaves:
-> 1. **El pipeline** emite el veredicto (`check` verde o rojo) ejecutando instalación determinista (`npm ci` en lugar de `npm install`, o `pip install -r`) + linter + tests.
-> 2. **Branch Protection (`Require status checks to pass before merging`)** en la configuración de `main` convierte ese veredicto en ley: mientras el check esté rojo o pendiente, el botón de merge permanece bloqueado.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Dev["Abre Pull Request hacia main"] --> Run["CI corre npm ci + lint + test"]
-  Run -->|"Código salida != 0"| Red["Check Rojo -> Botón Merge BLOQUEADO"]
-  Run -->|"Código salida 0"| Green["Check Verde -> Merge habilitado"]
-```
-
-1. **Instalación reproducible (`npm ci`):** Usa `npm ci` (o `pip install --require-hashes` / `poetry install --no-interaction`) en CI porque respeta el lockfile exacto y falla si `package.json` y `package-lock.json` están desincronizados.
-2. **Falla rápido (*Fail Fast*):** Pon las comprobaciones más veloces (formato y linter, 5 segundos) antes de compilar o correr pruebas pesadas.
-3. **Protección de rama sin excepciones:** Exige al menos 1 revisión aprobada + status checks obligatorios + rama actualizada (`Require branches to be up to date before merging`) en `main`.
-
-#### Glosario del tema
-- **Status Check obligatorio:** Comprobación configurada en las reglas de protección de rama (`main`) que debe finalizar con estado exitoso antes de permitir el merge de un Pull Request.
-- **`npm ci` (*Clean Install*):** Comando de Node.js pensado para CI que borra `node_modules` previo e instala estrictamente las versiones selladas en `package-lock.json`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m0` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cicd/m0` · Ejecución: `mkdir -p ~/cicd-lab-m0/pr-gate/.github/workflows && cd ~/cicd-lab-m0/pr-gate`.
-
-Crea un proyecto Node.js mínimo con un test real y su workflow `.github/workflows/pr-gate.yml`, comprueba localmente la secuencia exacta de CI y verifica cómo un test roto devuelve salida `1`:
-
-```bash
-mkdir -p ~/cicd-lab-m0/pr-gate/.github/workflows && cd ~/cicd-lab-m0/pr-gate
-cat <<'EOF' > package.json
-{
-  "name": "demo-ci-gate",
-  "version": "1.0.0",
-  "scripts": {
-    "lint": "node --check index.js",
-    "test": "node --test"
-  }
-}
-EOF
-
-cat <<'EOF' > index.js
-export function calcularIva(monto) {
-  if (monto < 0) throw new Error('Monto negativo');
-  return Math.round(monto * 0.21 * 100) / 100;
-}
-EOF
-
-cat <<'EOF' > index.test.js
+```js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calcularIva } from './index.js';
+import { calcularTotal } from './precio.mjs';
 
-test('calcula 21% de IVA correctamente', () => {
-  assert.equal(calcularIva(100), 21);
+test('aplica descuento del 10%', () => {
+  assert.equal(calcularTotal(1500, 2, 10), 2700);
 });
-EOF
 
-cat <<'EOF' > .github/workflows/pr-gate.yml
-name: PR Quality Gate
+test('rechaza descuento mayor al 50%', () => {
+  assert.throws(() => calcularTotal(1500, 1, 80));
+});
+```
+
+Ejecuta en tu terminal dentro de `~/labs/cicd/aurora-ci`:
+
+```bash
+npm test
+```
+
+Con `npm test` verificas al instante ambas reglas de negocio desde tu terminal.
+
+> **Salida esperada:**
+> ```text
+> tests 2 | pass 2 | fail 0
+> ```
+
+> **Trampa común:** Escribir pruebas que dependen de internet o de archivos en tu escritorio personal.
+
+> **Si algo falla:**
+> - **Error `ERR_MODULE_NOT_FOUND`:** Asegúrate de ejecutar `npm test` desde `~/labs/cicd/aurora-ci`.
+
+> **Dudas frecuentes:**
+> - *¿Por qué usar `npm test` en vez del comando largo en el YAML?* Porque si mañana migras a Vitest, solo editas `package.json` sin romper 5 workflows.
+
+#### Ejercicio verificable 2
+¿Cómo sabe un servidor de CI (GitHub Actions, GitLab CI) si un paso falló o pasó?
+
+**Respuesta esperada:** Por el código de salida del proceso: 0 significa éxito y distinto de 0 significa fallo
+
+</details>
+
+### Tema 3: Tu primer workflow .github/workflows/ci.yml paso a paso · Básico · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- declarar `permissions: contents: read` desde el día 1: Principio de mínimo privilegio
+- fijar `timeout-minutes: 10`: Impide jobs colgados quemando cuota
+- usar `concurrency` con `cancel-in-progress: true` en prs: Cancela ejecuciones obsoletas al instante
+
+> **Antes de empezar:** Ahora automatizamos `npm run lint` y `npm test` cada vez que alguien abre un Pull Request o hace push a `main`.
+
+> **Problema real:** Un compañero olvida ejecutar `npm test` en su máquina y sube un bug a `main`.
+
+> **En palabras sencillas:** El archivo `.github/workflows/ci.yml` le dice a GitHub: «cada vez que llegue un PR (`on:`), enciende una máquina Linux limpia (`runs-on: ubuntu-latest`), baja el código y ejecuta `npm test`».
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  PR["on: [push, pull_request]"] --> VM["ubuntu-latest"] --> Run["checkout -> setup-node -> npm test"]
+```
+
+1. **Declarar `permissions: contents: read` desde el día 1:** Principio de mínimo privilegio.
+2. **Fijar `timeout-minutes: 10`:** Impide jobs colgados quemando cuota.
+3. **Usar `concurrency` con `cancel-in-progress: true` en PRs:** Cancela ejecuciones obsoletas al instante.
+
+#### Glosario del tema
+- **Workflow YAML:** Definición declarativa de eventos, jobs y pasos en `.github/workflows/`.
+- **Runner:** Máquina virtual efímera que nace limpia para cada job y se destruye al terminar.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/ci.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs`, `.github/workflows/` · Comando para probarlo: `test -f .github/workflows/ci.yml && npm run lint && npm test`.
+
+Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `.github/workflows/ci.yml`:
+
+```yaml
+name: Aurora CI
 on:
-  pull_request:
-    branches: [main]
   push:
     branches: [main]
-
+  pull_request:
 permissions:
   contents: read
-
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  verify:
+  verificar:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: 22
       - run: npm run lint
       - run: npm test
-EOF
-
-node --check index.js && node --test
 ```
 
-> **Salida esperada:** `node --test` ejecuta `index.test.js` e imprime `pass 1, fail 0`. Si cambias temporalmente `assert.equal(calcularIva(100), 99)`, el proceso termina con código `1`, exactamente lo que bloquea el PR en GitHub cuando activas *Require status checks to pass* sobre `verify`.
+Ejecuta en tu terminal dentro de `~/labs/cicd/aurora-ci`:
 
-> **Trampa común:** Usar `npm install` dentro de CI: `npm install` puede actualizar dependencias menores silenciosamente e incluso modificar `package-lock.json` en caliente ocultando discrepancias; en CI usa `npm ci` siempre que tengas `package-lock.json`.
+```bash
+test -f .github/workflows/ci.yml && npm run lint && npm test
+```
+
+Ya tienes un workflow real, limpio, rápido y seguro que ejecuta los mismos scripts que corres en local.
+
+> **Salida esperada:**
+> ```text
+> tests 2 | pass 2 | fail 0
+> ```
+
+> **Trampa común:** Dejar el timeout por defecto (6 horas) y permisos `write-all` en un workflow de pruebas.
 
 > **Si algo falla:**
-> - **El status check aparece como opcional o nunca bloquea el PR:** Entra en *Settings -> Branches -> Branch protection rules* (o *Rulesets*) de tu repositorio y añade el nombre exacto del job (`verify`) a la lista de checks requeridos.
+> - **Nota:** Si tienes dependencias en `package-lock.json`, añade `cache: npm` en `setup-node` y `run: npm ci`.
 
 > **Dudas frecuentes:**
-> - *¿Qué ocurre si un archivo de prueba no tiene extensión `.test.js`?* El runner nativo `node --test` descubre por defecto `*.test.js` o archivos dentro de `test/`; con Jest/Vitest sigue las mismas convenciones de patrón.
+> - *¿Puedo probar el workflow localmente?* Sí, usando la herramienta `act` con Docker.
 
 #### Ejercicio verificable 3
-En un proyecto Node.js con `package-lock.json`, ¿qué comando de instalación debes preferir en CI en lugar de `npm install` para garantizar versiones idénticas y fallar si el lockfile está desfasado?
+¿Qué ventaja tiene activar `concurrency.cancel-in-progress: true` en un workflow disparado por `pull_request`?
 
-**Respuesta esperada:** npm ci
+**Respuesta esperada:** Cancela ejecuciones previas obsoletas del mismo PR apenas subes un commit nuevo, ahorrando tiempo y cuota
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra este primer módulo validando las bases de CI/CD:
-1. Comprueba con `node --check` y `node --test` (o `python3`) que tus scripts devuelven `0` al pasar y `!= 0` al fallar.
-2. Verifica la estructura de `.github/workflows/pr-gate.yml` con `permissions: contents: read`, `needs:` y jobs separados.
-3. Documenta en el README de tu proyecto qué check obligatorio debe activarse en la protección de `main`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Workflow CI inicial en GitHub Actions con lint, tests y protección obligatoria de rama* en `~/labs/cicd/m0`. En el [Módulo 1: Caché y artefactos](/curso/cicd/1) tomarás exactamente esta base para construir **Pipelines rápidos: caché, matrices y artefactos de build**.
+> **Hacia dónde vamos:** Ya tienes listo *Carpeta viva ~/labs/cicd/aurora-ci con app/precio.mjs y pruebas verdes locales* dentro de `~/labs/cicd/aurora-ci`. En el [Módulo 1: Triggers, Matrices y Caché](/curso/cicd/1) continuaremos sobre estos mismos archivos para avanzar a **Triggers, filtros por ruta, matrices de ejecución y caché rápida**.

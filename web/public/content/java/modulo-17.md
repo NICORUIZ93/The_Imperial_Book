@@ -1,6 +1,6 @@
 # Módulo 17: Diseño de APIs públicas, compatibilidad binaria y evolución
 
-> **De dónde venimos:** En el [Módulo 16: HTTP y seguridad JCA](/curso/java/16) dejaste funcionando *Cliente HTTP con timeouts explícitos y utilidad criptográfica HMAC-SHA256 + AES-256-GCM verificada*. Ahora abres `~/labs/java/aurora-java/m17` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Diseño de APIs públicas, compatibilidad binaria y evolución**.
+> **De dónde venimos:** En el [Módulo 16: HTTP y seguridad JCA](/curso/java/16) dejaste listo en `~/labs/java/tienda-aurora`: *Cliente HTTP con timeouts explícitos y utilidad criptográfica HMAC-SHA256 + AES-256-GCM verificada*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Diseño de APIs públicas, compatibilidad binaria y evolución**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- mantener clases auxiliares con visibilidad de paquete (sin `public`) por defecto;
-- separar API pública estable de clases internas (`internal`);
-- evitar exponer tipos de librerías de terceros en firmas públicas de tus métodos;
+Al terminar este tema sabrás:
+- mantener clases auxiliares con visibilidad de paquete (sin `public`) por defecto
+- separar API pública estable de clases internas (`internal`)
+- evitar exponer tipos de librerías de terceros en firmas públicas de tus métodos
 
-> **Antes de seguir:** Cada clase o método `public` que publicas en una biblioteca es una promesa a largo plazo: si lo cambias después, rompes a todos los proyectos que dependen de ti.
+> **Antes de empezar:** Cada clase o método `public` que publicas en una biblioteca es una promesa a largo plazo: si lo cambias después, rompes a todos los proyectos que dependen de ti.
 
 > **Problema real:** Un método público devuelve `ArrayList<Producto>` en lugar de `List<Producto>`; meses después cambias a una lista inmutable y rompes la compilación de cinco microservicios.
 
@@ -43,9 +43,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m17` · Archivo `ContratoApi.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m17` con tu entorno verificado · Ejecución: `javac ContratoApi.java && java ContratoApi`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ContratoApi.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac ContratoApi.java && java ContratoApi`.
 
-Crea `ContratoApi.java` en `~/labs/java/aurora-java/m17` separando interfaz pública estable de una implementación oculta:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ContratoApi.java` en `~/labs/java/tienda-aurora` separando interfaz pública estable de una implementación oculta:
 
 ```java
 import java.util.*;
@@ -75,7 +75,7 @@ public class ContratoApi {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m17`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ContratoApi.java && java ContratoApi
@@ -109,12 +109,12 @@ El cliente solo conoce `CatalogoApi` y el método fábrica estático `CatalogoAp
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender qué cambios rompen binarios ya compilados (`NoSuchMethodError`, `IncompatibleClassChangeError`);
-- distinguir un cambio compatible en código fuente pero incompatible en bytecode (como cambiar el tipo de retorno de un método);
-- aplicar Versionado Semántico (*SemVer*: MAJOR.MINOR.PATCH) con criterio real;
+Al terminar este tema sabrás:
+- entender qué cambios rompen binarios ya compilados (`NoSuchMethodError`, `IncompatibleClassChangeError`)
+- distinguir un cambio compatible en código fuente pero incompatible en bytecode (como cambiar el tipo de retorno de un método)
+- aplicar Versionado Semántico (*SemVer*: MAJOR.MINOR.PATCH) con criterio real
 
-> **Antes de seguir:** En ecosistemas con decenas de JARs, un consumidor puede actualizar tu librería en runtime sin recompilarse. Si cambiaste una firma binaria, el servidor falla con `NoSuchMethodError` al arrancar.
+> **Antes de empezar:** En ecosistemas con decenas de JARs, un consumidor puede actualizar tu librería en runtime sin recompilarse. Si cambiaste una firma binaria, el servidor falla con `NoSuchMethodError` al arrancar.
 
 > **Problema real:** Cambias `int calcular()` a `long calcular()` pensando «es más grande y compatible»; el código que recompila pasa, pero los JARs ya compilados fallan en producción con `NoSuchMethodError: ()I`.
 
@@ -143,9 +143,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m17` · Archivo `EvolucionBinaria.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m17` · Ejecución: `javac EvolucionBinaria.java && java EvolucionBinaria`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `EvolucionBinaria.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac EvolucionBinaria.java && java EvolucionBinaria`.
 
-Crea `EvolucionBinaria.java` mostrando cómo añadir un método nuevo sin romper el método v1 existente:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `EvolucionBinaria.java` mostrando cómo añadir un método nuevo sin romper el método v1 existente:
 
 ```java
 public class EvolucionBinaria {
@@ -167,7 +167,7 @@ public class EvolucionBinaria {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m17`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac EvolucionBinaria.java && java EvolucionBinaria
@@ -202,12 +202,12 @@ El cliente viejo sigue llamando `precioEnCentavos` sin `NoSuchMethodError`, mien
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- añadir nuevas capacidades a una interfaz existente usando `default` sin romper implementaciones externas;
-- anotar reemplazos con `@Deprecated(since = "...", forRemoval = true)` y Javadoc `@deprecated`;
-- guiar migraciones limpias con avisos del compilador en lugar de eliminaciones bruscas;
+Al terminar este tema sabrás:
+- añadir nuevas capacidades a una interfaz existente usando `default` sin romper implementaciones externas
+- anotar reemplazos con `@Deprecated(since = "...", forRemoval = true)` y Javadoc `@deprecated`
+- guiar migraciones limpias con avisos del compilador en lugar de eliminaciones bruscas
 
-> **Antes de seguir:** Si agregas un método abstracto nuevo a una interfaz pública que 10 equipos implementan, todos dejan de compilar de golpe.
+> **Antes de empezar:** Si agregas un método abstracto nuevo a una interfaz pública que 10 equipos implementan, todos dejan de compilar de golpe.
 
 > **Problema real:** Tu interfaz `Notificador` necesita soportar notificaciones con prioridad; agregar el método abstracto rompe las 8 implementaciones personalizadas de clientes.
 
@@ -236,9 +236,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m17` · Archivo `EvolucionInterfaz.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m17` · Ejecución: `javac EvolucionInterfaz.java && java EvolucionInterfaz`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `EvolucionInterfaz.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac EvolucionInterfaz.java && java EvolucionInterfaz`.
 
-Crea `EvolucionInterfaz.java` evolucionando una interfaz con un `default method` y `@Deprecated`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `EvolucionInterfaz.java` evolucionando una interfaz con un `default method` y `@Deprecated`:
 
 ```java
 interface Notificador {
@@ -263,7 +263,7 @@ public class EvolucionInterfaz {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m17`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac EvolucionInterfaz.java && java EvolucionInterfaz
@@ -292,4 +292,4 @@ La lambda `consola` solo implementa `enviar(String)`, y aun así hereda automát
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Contrato público versionado con default methods y política de deprecación sin ruptura binaria* en `~/labs/java/aurora-java/m17`. En el [Módulo 18: Sistema de módulos JPMS](/curso/java/18) reutilizarás exactamente estos conceptos para construir **Sistema de módulos de Java (JPMS y module-info.java)**.
+> **Hacia dónde vamos:** Ya tienes listo *Contrato público versionado con default methods y política de deprecación sin ruptura binaria* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 18: Sistema de módulos JPMS](/curso/java/18) continuaremos sobre estos mismos archivos para avanzar a **Sistema de módulos de Java (JPMS y module-info.java)**.

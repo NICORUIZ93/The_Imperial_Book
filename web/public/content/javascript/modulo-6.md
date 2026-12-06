@@ -1,10 +1,8 @@
 # Módulo 6: Asincronía I — Event Loop y Promesas
 
-
-> **De dónde venimos:** En el [Módulo 5: DOM y eventos](/curso/javascript/5) cerraste *Componente de UI interactivo (lista filtrable) sin frameworks, solo DOM API*. Ahora abres `~/labs/javascript/m6` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Asincronía I — Event Loop y Promesas**.
+> **De dónde venimos:** En el [Módulo 5: DOM y eventos](/curso/javascript/5) cerraste *Práctica verificable de DOM y eventos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Asincronía I — Event Loop y Promesas**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: El Event Loop · Intermedio · 35 min
 
@@ -46,8 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno `src/index.js` · Estado previo: arrancas limpio en `~/labs/javascript/m6` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-event-loop`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```anatomy
 event-loop-dispatcher
@@ -155,7 +152,7 @@ stateDiagram-v2
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno `src/promesa.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m6` · Ejecución: `mkdir ejemplo-promesa`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 function buscarGuiaSincronaOAsincrona(codigo) {
@@ -246,8 +243,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno terminal en `~/labs/javascript/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m6` · Ejecución: `mkdir ejemplo-combinadores`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-combinadores
@@ -327,8 +323,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno `src/ast.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m6` · Ejecución: `mkdir ejemplo-ast`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-ast
@@ -409,8 +404,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno terminal en `~/labs/javascript/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m6` · Ejecución: `mkdir ejemplo-memoria-js`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-memoria-js
@@ -450,4 +444,4 @@ Al ejecutar `node src/memoria.js`, ¿qué imprimen las dos líneas de `console.l
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diagrama y demo ejecutable que predice el orden exacto de ejecución de un script asíncrono* en `~/labs/javascript/m6`. En el [Módulo 7: Async/await](/curso/javascript/7) tomarás exactamente esta base para construir **Asincronía II — async/await y fetch**.
+> **Hacia dónde vamos:** En el [Módulo 7: Async/await](/curso/javascript/7) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Asincronía II — async/await y fetch**.

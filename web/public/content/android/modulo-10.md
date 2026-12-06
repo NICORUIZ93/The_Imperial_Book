@@ -1,22 +1,14 @@
 # Módulo 10: Testing en Android
 
-
-> **De dónde venimos:** En el [Módulo 9: Compose profesional](/curso/android/9) cerraste *Interfaz RutaFlow reutilizable, estable ante recreación y reordenamiento, accesible y medida en release*. Ahora abres `~/labs/android/m10` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Testing en Android**.
-
-## Aprende construyendo
-
 > **Antes de empezar este módulo.** Las pruebas tienen su propia carpeta y su propio tipo de dependencia: `app/src/test` (pruebas locales en la JVM, `testImplementation`, se ejecutan con `./gradlew :app:testDebugUnitTest`) y `app/src/androidTest` (pruebas instrumentadas en el emulador, `androidTestImplementation`, se ejecutan con `./gradlew :app:connectedDebugAndroidTest`). Nada de lo que está en `app/src/main` se ejecuta como prueba: allí `org.junit` ni siquiera está en el classpath. Comprueba que `app/build.gradle.kts` tiene, dentro de `dependencies { }`:
 >
-> ```kotlin
-> testImplementation(libs.junit)                         // ya lo trae la plantilla
-> testImplementation(libs.kotlinx.coroutines.test)       // catálogo del Módulo 0 (o la línea del Módulo 0, Tema 6)
-> androidTestImplementation(platform(libs.androidx.compose.bom))   // ya lo trae la plantilla
-> androidTestImplementation(libs.androidx.ui.test.junit4)          // ya lo trae la plantilla
-> debugImplementation(libs.androidx.ui.test.manifest)              // ya lo trae la plantilla
-> ```
+> 
 >
 > Los nombres de las líneas «de la plantilla» pueden variar ligeramente según tu versión de Android Studio; si falta alguna, añádela con el nombre que aparezca en tu `gradle/libs.versions.toml`.
 
+> **De dónde venimos:** En el [Módulo 9: Compose profesional](/curso/android/9) cerraste *Práctica verificable de Compose profesional*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Testing en Android**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: Testing de ViewModels con fakes y runTest · Avanzado · 45 min
 
@@ -58,7 +50,18 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m10` · Archivo/entorno `app/src/test/kotlin/com/academia/android/TareasViewModelTest.kt` · Estado previo: arrancas limpio en `~/labs/android/m10` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/test/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+
+#### Preparación del módulo en tu carpeta viva
+
+```kotlin
+> testImplementation(libs.junit)                         // ya lo trae la plantilla
+> testImplementation(libs.kotlinx.coroutines.test)       // catálogo del Módulo 0 (o la línea del Módulo 0, Tema 6)
+> androidTestImplementation(platform(libs.androidx.compose.bom))   // ya lo trae la plantilla
+> androidTestImplementation(libs.androidx.ui.test.junit4)          // ya lo trae la plantilla
+> debugImplementation(libs.androidx.ui.test.manifest)              // ya lo trae la plantilla
+>
+```
 
 ```
 ┌── Test contra API real ────────────────────┐
@@ -72,7 +75,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/test/kotlin/com/academia/android
 ```
 
@@ -186,7 +189,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m10` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/TarjetaTareaUiTest.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m10` · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Test de ViewModel ──────────────────────┐
@@ -200,7 +203,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/androidTest/kotlin/com/academia/android
 ```
 
@@ -308,7 +311,7 @@ Prefiere un fake por defecto: es código Kotlin reutilizable con comportamiento 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m10` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/FlujoCrearTareaTest.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m10` · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Test de ViewModel ──────────────────────────┐  verifica la lógica de estado aislada
@@ -321,7 +324,7 @@ Prefiere un fake por defecto: es código Kotlin reutilizable con comportamiento 
 
 ```bash
 # Este test instrumentado lanza la Activity real y navega la app completa con finders de Compose
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/androidTest/kotlin/com/academia/android
 ```
 
@@ -372,4 +375,4 @@ Para **(A)** conviene un **fake** (`TareaRepositoryFake`) porque ofrece comporta
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de tests: ViewModel con coroutines test + al menos un test de Compose UI* en `~/labs/android/m10`. En el [Módulo 11: Performance y UX](/curso/android/11) tomarás exactamente esta base para construir **Performance, Material 3 y accesibilidad**.
+> **Hacia dónde vamos:** En el [Módulo 11: Performance y UX](/curso/android/11) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Performance, Material 3 y accesibilidad**.

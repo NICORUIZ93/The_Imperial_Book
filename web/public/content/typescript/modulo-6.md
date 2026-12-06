@@ -1,44 +1,40 @@
-# Módulo 6: Validación en runtime con Zod, contratos HTTP y pruebas de tipos
+# Módulo 6: Configuración estricta (tsconfig.json) y validación en runtime en fronteras
 
-> **Tu punto de partida real:** Ya dominas las transformaciones avanzadas en tiempo de compilación. Ahora cierras la brecha más peligrosa en aplicaciones reales: **validar datos desconocidos en runtime con Zod** usando una única fuente de verdad (`z.infer`), blindar contratos HTTP e idempotencia, y probar automáticamente tus propios tipos en CI con **Vitest `expectTypeOf`**.
-
-> **De dónde venimos:** En el [Módulo 5: Tipos mapeados e infer](/curso/typescript/5) cerraste *Suite de transformadores de tipos con Mapped Types, Template Literals e inferencia condicional*. Ahora abres `~/labs/typescript/m6` dentro del proyecto **Migración a TypeScript** para dar el siguiente paso lógico: **Validación en runtime con Zod, contratos HTTP y pruebas de tipos**.
+> **De dónde venimos:** En el [Módulo 5: Tipos avanzados](/curso/typescript/5) dejaste listo en `~/labs/typescript/aurora-ts`: *Tipos de eventos de dominio y extractores con infer en src/16_tipos_avanzados.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Configuración estricta (tsconfig.json) y validación en runtime en fronteras**.
 
 ## Aprende construyendo
 
-### Tema 1: Tipos estáticos adentro, datos desconocidos afuera: schemas Zod y `z.infer` · Intermedio · 40 min
+### Tema 1: Las banderas de oro de tsconfig.json para proyectos profesionales · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué la frontera de red/archivos (`fetch`, `req.body`, `localStorage`, `.env`) exige **validación en runtime** además de TypeScript;
-- declarar esquemas **Zod** (`z.object`, `z.string().email()`, `z.discriminatedUnion`) y derivar el tipo TypeScript con **`z.infer<typeof Schema>`**;
-- usar **`safeParse`** para integrar validaciones limpias con manejo funcional de errores sin lanzar excepciones inesperadas.
+Al terminar este tema sabrás:
+- conocer qué incluye `strict: true` (`noimplicitany`, `strictnullchecks`, `useunknownincatchvariables`): Base no negociable
+- añadir `nouncheckedindexedaccess` en proyectos nuevos: Elimina accesos a índices indefinidos
+- activar `verbatimmodulesyntax` para mantener imports de tipos explícitos (`import type`): Alineado con Node ESM y Vite
 
-> **Antes de seguir:** Nunca mantengas dos definiciones paralelas a mano: una `interface CrearUsuario` en TypeScript y aparte un validador manual de campos. Tarde o temprano divergen. Con **Zod**, el **schema es la única fuente de verdad** para runtime **y** para compilación.
+> **Antes de empezar:** `strict: true` es solo el comienzo. Añadir `noUncheckedIndexedAccess` y `exactOptionalPropertyTypes` atrapa bugs sutiles que escapan al modo por defecto.
 
-> **Problema real:** Defines `interface Webhook { monto: number; evento: "pago" }` y escribes `const body = (await req.json()) as Webhook`. Un cliente envía `{ "monto": "cien" }` o falta `"evento"`; el código compila feliz, entra a tu dominio y explota más adelante intentando hacer `body.monto.toFixed(2)` o guardando `"NaN"` en tu base de datos!
+> **Problema real:** Un código lee `productos[0].nombre` sobre una lista vacía sin ningún aviso y lanza `TypeError: Cannot read properties of undefined`.
 
-> **Modelo mental:** Imagina tu aplicación como una fortaleza con aduana en la muralla exterior. Afuera (HTTP, archivos, variables de entorno) todo entra tipado como **`unknown`**. En la puerta instalas un **escáner Zod (`Schema.safeParse(entrada)`)**: si el paquete cumple todas las reglas en tiempo de ejecución, entra a la fortaleza ya transformado en un tipo estático exacto **`z.infer<typeof Schema>`**. Adentro de tu dominio ya no necesitas dudar ni repetir validaciones porque todo pasó la aduana!
+> **Modelo mental:** `noUncheckedIndexedAccess: true` le enseña a TypeScript la verdad de JavaScript: acceder a `arr[i]` o `mapa[clave]` puede devolver `undefined`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Ext["Frontera HTTP / JSON (unknown)"] -->|"Schema.safeParse(raw)"| Check{"¿Válido en runtime?"}
-  Check -->|"success: false"| Err["error.issues (400 Bad Request detallado)"]
-  Check -->|"success: true"| Dom["data: z.infer<typeof Schema> (seguro adentro)"]
+  Cfg["strict + noUncheckedIndexedAccess + verbatimModuleSyntax"] --> Safe["Máxima protección en compilación"]
 ```
 
-1. **Única fuente de verdad (`z.infer`):** `const UsuarioSchema = z.object({ id: z.string().uuid(), edad: z.number().int().min(18) }); type Usuario = z.infer<typeof UsuarioSchema>;` genera automáticamente el tipo exacto.
-2. **`safeParse` vs `parse`:** `.parse(raw)` lanza `ZodError` si falla; **`.safeParse(raw)`** devuelve una unión discriminada `{ success: true; data } | { success: false; error }` que encaja perfecto con programación segura sin `try/catch`.
-3. **Uniones discriminadas y Branded en Zod:** Zod soporta nativamente `z.discriminatedUnion("tipo", [...])` (validación rápida O(1)) y `.brand<"ClienteId">()` para fabricar branded types validados directamente desde la frontera!
+1. **Conocer qué incluye `strict: true` (`noImplicitAny`, `strictNullChecks`, `useUnknownInCatchVariables`):** Base no negociable.
+2. **Añadir `noUncheckedIndexedAccess` en proyectos nuevos:** Elimina accesos a índices indefinidos.
+3. **Activar `verbatimModuleSyntax` para mantener imports de tipos explícitos (`import type`):** Alineado con Node ESM y Vite.
 
 #### Glosario del tema
-- **Zod:** Biblioteca de validación de esquemas TypeScript-first que valida datos desconocidos en tiempo de ejecución y deduce automáticamente sus tipos estáticos.
-- **`z.infer<typeof Schema>`:** Utilidad de tipo de Zod que extrae el tipo TypeScript resultante que produce un esquema validado.
+- **`noUncheckedIndexedAccess`:** Opción de `tsconfig` que añade `| undefined` al resultado de leer un arreglo o diccionario por índice.
+- **`verbatimModuleSyntax`:** Obliga a marcar explícitamente con `import type` todo lo que solo existe en tiempo de compilación.
 
 </details>
 
@@ -47,268 +43,228 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m6` · Archivo/entorno `src/index.ts` · Estado previo: arrancas limpio en `~/labs/typescript/m6` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx src/index.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `docs/tsconfig-guia.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json` · Comando para probarlo: `test -f docs/tsconfig-guia.md && npx tsc --noEmit && echo "tsconfig verificado"`.
 
-Escribe una validación completa de frontera usando Zod (`z.object`, `z.discriminatedUnion`, `safeParse` y `z.infer` — compatible con proyectos que instalen `npm install zod`):
-
-```ts
-import { z } from "zod";
-
-const EventoPagoSchema = z.discriminatedUnion("tipo", [
-  z.object({
-    tipo: z.literal("aprobado"),
-    ordenId: z.string().min(3),
-    centavos: z.number().int().positive(),
-  }),
-  z.object({
-    tipo: z.literal("rechazado"),
-    ordenId: z.string().min(3),
-    motivo: z.string().min(1),
-  }),
-]);
-
-// Tipo derivado automáticamente: nunca duplicado a mano
-type EventoPago = z.infer<typeof EventoPagoSchema>;
-
-function procesarWebhook(payloadDesconocido: unknown): string {
-  const resultado = EventoPagoSchema.safeParse(payloadDesconocido);
-  if (!resultado.success) {
-    return `Payload inválido: ${resultado.error.issues[0]?.message ?? "error de esquema"}`;
-  }
-  const evento: EventoPago = resultado.data;
-  return evento.tipo === "aprobado"
-    ? `Pago aprobado ${evento.ordenId}: ${evento.centavos}c`
-    : `Pago rechazado ${evento.ordenId}: ${evento.motivo}`;
-}
-
-console.log(procesarWebhook({ tipo: "aprobado", ordenId: "ORD-9", centavos: 5000 }));
-console.log(procesarWebhook({ tipo: "aprobado", ordenId: "ORD-9", centavos: -10 }));
-```
-
-> **Salida esperada:** La primera llamada valida en runtime y devuelve `Pago aprobado ORD-9: 5000c`; la segunda detecta en runtime que `-10` viola `.positive()` devolviendo `Payload inválido: ...` antes de tocar la lógica interna.
-
-> **Trampa común:** Usar `.passthrough()` o `.catchall(z.any())` sin necesidad, o escribir una `interface` aparte a mano junto al esquema Zod: usa el comportamiento estricto por defecto (que ignora claves desconocidas limpiamente o `.strict()` cuando quieras rechazar campos extra) y deriva siempre el tipo con `z.infer`.
-
-> **Si algo falla:**
-> - **`z.infer<EventoSchema>` da error `refers to a value, but is being used as a type`:** Al igual que `ReturnType`, debes poner **`typeof`**: `z.infer<typeof EventoSchema>`.
-> - **Un string numérico `"42"` de query params HTTP falla en `z.number()`:** Usa `z.coerce.number()` para coercionar limpiamente strings provenientes de query strings o variables de entorno (`process.env`).
-
-> **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre `z.input<typeof S>` y `z.output<typeof S>` (`z.infer`)?* Si tu schema usa `.default(...)` o `.transform(...)`, `z.input` representa lo que puede entrar antes de transformar (opcional) y `z.infer` (`z.output`) representa el objeto garantizado que sale ya validado y completado.
-
-#### Ejercicio verificable 1
-¿Qué utilidad de tipo de Zod utilizas para derivar automáticamente el tipo TypeScript desde un esquema llamado `UsuarioSchema` sin duplicar una `interface` aparte?
-
-**Respuesta esperada:** z.infer<typeof UsuarioSchema>|z.infer
-</details>
-
-### Tema 2: Contratos HTTP tipados de extremo a extremo e idempotencia segura · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- entender qué es un **contrato HTTP ejecutable** (request + response + errores validados compartidos entre cliente y servidor);
-- distinguir cambios **compatibles hacia atrás** de cambios que **rompen consumidores** aunque el JSON siga siendo válido;
-- diseñar endpoints seguros frente a reintentos y entregas duplicadas mediante **claves de idempotencia** tipadas.
-
-> **Antes de seguir:** En redes reales las peticiones se reintentan: un cliente móvil pierde señal justo al recibir el `200 OK` y vuelve a enviar el `POST /pagos`; o un broker de webhooks entrega dos veces el mismo evento. Si tu endpoint no es idempotente, cobras dos veces al mismo usuario!
-
-> **Problema real:** El equipo backend cambia el significado del campo `"monto"` (de pesos a centavos) o elimina un estado `"en_revision"` creyendo que no rompió el esquema JSON básico, rompiendo silenciosamente al cliente; además, un reintento de red duplica un cargo porque el endpoint `POST` no comprobó una clave única de idempotencia.
-
-> **Modelo mental:** Un contrato HTTP profesional no es solo un documento PDF o comentarios: es **código compartido ejecutable** (schemas Zod o especificaciones OpenAPI generadas desde un único contrato) que valida tanto el cuerpo de entrada como la salida saliente. Y para garantizar **efectos exactamente una vez**, no confíes en que la red nunca reintente: exige una **`Idempotency-Key`** única por operación de negocio y guarda el resultado asociado a esa clave en la misma transacción; si llega repetida, devuelves el mismo resultado guardado sin ejecutar el efecto dos veces!
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Req["POST /cobros + Idempotency-Key + Body"] --> Val["1. Validar Body con Contrato Zod"]
-  Val -->|"Clave nueva"| Exec["2. Ejecutar efecto + guardar resultado con Key"]
-  Val -->|"Clave repetida (mismo hash)"| Replay["2. Devolver resultado previo sin duplicar cobro"]
-  Val -->|"Clave repetida con distinto Body"| Conflict["409 Conflict (protección anti-colisión)"]
-```
-
-1. **Contrato compartido (`Request` / `Response` / `Error`):** Define en un paquete o módulo común tanto el schema de petición, el de respuesta exitosa (`200/201`) como los códigos de error de negocio (`400`, `409`, `422`).
-2. **Idempotencia como efecto, no como promesa:** Guardar la `Idempotency-Key` junto a un hash del payload dentro de una transacción atómica garantiza que dos peticiones paralelas idénticas nunca produzcan doble cobro ni doble orden.
-3. **Evolución segura de contratos:** Agregar campos opcionales o nuevos valores en respuesta que el cliente ignore suele ser compatible; volver obligatorio un campo antes opcional o cambiar unidades (`segundos` -> `ms`) rompe semánticamente al consumidor aunque tenga el mismo tipo `number`.
-
-#### Glosario del tema
-- **Idempotencia:** Propiedad de una operación que puede invocarse una o múltiples veces con la misma clave produciendo exactamente el mismo efecto en estado y la misma respuesta al cliente.
-- **Contrato ejecutado (Contract-first):** Definición única de esquemas de petición y respuesta utilizada tanto para validación en tiempo de ejecución como para inferencia de tipos cliente/servidor.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m6` · Archivo/entorno `src/index.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/typescript/m6` · Ejecución: `npx tsx src/index.ts`.
-
-Implementa un contrato tipado compartido junto a un manejador simulado de endpoint `POST` idempotente que rechaza colisiones de payload distinto y re-emite respuestas previas ante reintentos:
-
-```ts
-import { z } from "zod";
-
-const CrearOrdenContrato = {
-  headers: z.object({ idempotencyKey: z.string().min(8) }),
-  body: z.object({ clienteId: z.string(), totalCentavos: z.number().int().positive() }),
-  response: z.object({ ordenId: z.string(), totalCentavos: z.number(), duplicado: z.boolean() }),
-};
-
-type CrearOrdenBody = z.infer<typeof CrearOrdenContrato.body>;
-type CrearOrdenRes = z.infer<typeof CrearOrdenContrato.response>;
-
-const registroIdempotencia = new Map<string, { firma: string; res: CrearOrdenRes }>();
-
-async function postCrearOrden(rawHeaders: unknown, rawBody: unknown): Promise<{ status: number; data: unknown }> {
-  const h = CrearOrdenContrato.headers.safeParse(rawHeaders);
-  const b = CrearOrdenContrato.body.safeParse(rawBody);
-  if (!h.success || !b.success) return { status: 400, data: { error: "Contrato inválido" } };
-
-  const key = h.data.idempotencyKey;
-  const firma = JSON.stringify(b.data);
-  const previo = registroIdempotencia.get(key);
-
-  if (previo) {
-    if (previo.firma !== firma) return { status: 409, data: { error: "Idempotency-Key usada con distinto payload" } };
-    return { status: 200, data: { ...previo.res, duplicado: true } };
-  }
-
-  const creada: CrearOrdenRes = { ordenId: `ORD-${registroIdempotencia.size + 1}`, totalCentavos: b.data.totalCentavos, duplicado: false };
-  registroIdempotencia.set(key, { firma, res: creada });
-  return { status: 201, data: creada };
-}
-
-async function probar() {
-  const hdrs = { idempotencyKey: "req-abc-12345" };
-  const payload: CrearOrdenBody = { clienteId: "cli_1", totalCentavos: 2500 };
-  console.log("1er intento:", await postCrearOrden(hdrs, payload));
-  console.log("Reintento idéntico:", await postCrearOrden(hdrs, payload));
-  console.log("Misma key, otro monto:", await postCrearOrden(hdrs, { clienteId: "cli_1", totalCentavos: 9999 }));
-}
-probar();
-```
-
-> **Salida esperada:** El primer intento devuelve `status: 201` con `ORD-1` y `duplicado: false`; el reintento devuelve `status: 200` con la misma `ORD-1` (`duplicado: true`) sin crear una segunda orden; y reutilizar la misma clave con otro monto devuelve `409 Conflict`.
-
-> **Trampa común:** Cachear únicamente el `idempotencyKey` sin comprobar que el cuerpo de la petición coincida (`firma`), permitiendo que un bug del cliente reuse una clave vieja para ejecutar un pago distinto y reciba silenciosamente la respuesta antigua!
-
-> **Si algo falla:**
-> - **En producción con múltiples instancias detrás de balanceador:** Nunca guardes `registroIdempotencia` en un `Map` en memoria RAM del proceso; persístelo en PostgreSQL (clave única en BD dentro de la misma transacción) o Redis con TTL atómico.
-
-> **Dudas frecuentes:**
-> - *¿Qué cabecera HTTP es estándar en APIs como Stripe para idempotencia?* `Idempotency-Key: <uuid-v4>` generada por el cliente antes del primer intento y conservada intacta en sus reintentos.
-
-#### Ejercicio verificable 2
-Si un cliente reenvía exactamente la misma petición `POST /pagos` con la misma `Idempotency-Key` debido a un corte de red, pero un segundo bug envía la **misma** `Idempotency-Key` con un **monto distinto**, ¿qué código de estado HTTP corresponde devolver en el segundo caso para proteger la integridad?
-
-**Respuesta esperada:** 409|409 Conflict|422
-</details>
-
-### Tema 3: Pruebas automatizadas de tipos en CI con Vitest `expectTypeOf` (`*.test-d.ts`) · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- probar **tipos complejos** (genéricos, tipos condicionales, overloads, branding) igual que pruebas lógica con unit tests;
-- configurar archivos **`*.test-d.ts`** en Vitest usando **`expectTypeOf`**;
-- evitar regresiones silenciosas cuando refactorizas utilidades de tipos en librerías compartidas.
-
-> **Antes de seguir:** Cuando escribes tipos avanzados (`Getters<T>`, `DeepReadonly<T>`, `Result<T, E>`), un pequeño cambio en un `extends` puede romper silenciosamente la inferencia convirtiendo un tipo preciso en `any` o `unknown` sin que tus tests de runtime se den cuenta!
-
-> **Problema real:** Cambias una línea dentro de tu utility type `ExtraerRuta<T>` y todas tus pruebas unitarias de runtime en Vitest siguen en verde (porque JavaScript en ejecución no ve los tipos), pero los consumidores externos de tu librería pierden el autocompletado o reciben `any`!
-
-> **Modelo mental:** **`expectTypeOf`** (incluido en Vitest) es `expect(...)` **pero ejecutado por el compilador TypeScript**. En archivos terminados en **`.test-d.ts`**, Vitest invoca al verificador de tipos (`--typecheck`) y falla el pipeline de CI si `toEqualTypeOf<Esperado>()` detecta que un tipo inferido se ensanchó a `any`, perdió `readonly` o dejó de rechazar un argumento prohibido (`@ts-expect-error`).
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Suite["archivo.test-d.ts"] -->|"vitest typecheck / vitest --typecheck"| TSC["Compilador tsc verifica aserciones"]
-  TSC -->|"expectTypeOf(fn).returns.toEqualTypeOf<T>()"| Pass["Verde en CI si coincide exactamente"]
-  TSC -->|"Si inferencia cayó a any o cambió"| Fail["CI rojo antes de publicar"]
-```
-
-1. **Aserción exacta (`toEqualTypeOf` vs `toMatchTypeOf`):** Prefiere **`toEqualTypeOf`** siempre que quieras igualdad estructural estricta (incluso distingue `any` de tipos concretos); usa `toMatchTypeOf` solo cuando verifiques compatibilidad parcial.
-2. **Probar rechazos intencionales (`@ts-expect-error`):** Para verificar que un `branded type` o una restricción *realmente bloquea* una llamada inválida, coloca `// @ts-expect-error` encima de la línea prohibida; si esa línea llegara a compilar sin error, `tsc` falla el test!
-3. **Ejecución rápida en CI:** `npx vitest typecheck` revisa todos los archivos `*.test-d.ts` junto al resto de tu suite de pruebas.
-
-#### Glosario del tema
-- **`*.test-d.ts`:** Convención de archivos de prueba exclusivos para aserciones estáticas de tipos ejecutados por Vitest `--typecheck` (o `tsd`).
-- **`expectTypeOf`:** API fluida de Vitest (basada en `expect-type`) para afirmar igualdad, parámetros, retornos y restricciones sobre tipos en tiempo de compilación.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m6` · Archivo/entorno `.test-d.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/typescript/m6` · Ejecución: `npx tsx .test-d.ts`.
-
-Escribe una suite `contratos.test-d.ts` demostrando aserciones estrictas con `expectTypeOf` y verificaciones negativas con `@ts-expect-error`:
-
-```ts
-// contratos.test-d.ts
-import { describe, expectTypeOf, it } from "vitest";
-
-type Desenvolver<T> = T extends Promise<infer U> ? U : T;
-declare const userSym: unique symbol;
-type UserId = string & { readonly [userSym]: true };
-
-function saludar(id: UserId): Promise<string> {
-  return Promise.resolve(`Hola ${id}`);
-}
-
-describe("Contratos de tipos", () => {
-  it("desenvuelve promesas correctamente", () => {
-    expectTypeOf<Desenvolver<Promise<number>>>().toEqualTypeOf<number>();
-    expectTypeOf<Desenvolver<string>>().toEqualTypeOf<string>();
-  });
-
-  it("exige UserId branded y retorna Promise<string>", () => {
-    expectTypeOf(saludar).parameter(0).toEqualTypeOf<UserId>();
-    expectTypeOf(saludar).returns.toEqualTypeOf<Promise<string>>();
-
-    // @ts-expect-error No debe aceptar un string plano sin validar
-    saludar("texto-sin-brand");
-  });
-});
-```
-
-Ejecución en un proyecto configurado con Vitest (`vitest` + `typescript`):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-# npx vitest typecheck
+mkdir -p docs
 ```
 
-> **Salida esperada:** `vitest typecheck` pasa en verde validando tanto que `Desenvolver<Promise<number>>` equivale exactamente a `number` (no `any`), como que `saludar("texto-sin-brand")` falla exactamente donde indica `// @ts-expect-error`.
+**Paso 2 — Escribe `docs/tsconfig-guia.md`** dentro de `~/labs/typescript/aurora-ts`:
 
-> **Trampa común:** Usar `// @ts-ignore` en lugar de `// @ts-expect-error` al probar casos inválidos, o olvidar habilitar `--typecheck` en el script de `package.json`: con `@ts-ignore`, si el tipo se rompe y deja de dar error, la prueba sigue pasando silenciosamente; **`@ts-expect-error` sí falla si no ocurre el error esperado**.
+```markdown
+# Banderas estrictas recomendadas en tsconfig.json
+- `"strict": true` (obligatorio en todo proyecto)
+- `"noUncheckedIndexedAccess": true` (protege `arr[i]` y `dict[k]`)
+- `"verbatimModuleSyntax": true` (impone `import type` limpio)
+- `"skipLibCheck": true` (acelera compilación evitando revisar `.d.ts` externos)
+```
+
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
+
+```bash
+test -f docs/tsconfig-guia.md && npx tsc --noEmit && echo "tsconfig verificado"
+```
+
+Estas 4 opciones te dan la combinación exacta de rigor y velocidad usada por equipos TypeScript modernos.
+
+> **Salida esperada:**
+> ```text
+> tsconfig verificado
+> ```
+
+> **Trampa común:** Desactivar `strictNullChecks` «temporalmente» al iniciar un proyecto: luego arreglar cientos de errores `null` cuesta semanas.
 
 > **Si algo falla:**
-> - **Vitest corre `*.test-d.ts` como tests normales y dice `No test suite found` o falla por falta de `--typecheck`:** Ejecuta `vitest typecheck` (o configura `test: { typecheck: { enabled: true } }` en `vitest.config.ts`).
+> - **Migración gradual en proyectos legados:** Puedes activar `strict: true` en archivos nuevos o usar herramientas como `ts-migrate` módulo por módulo.
 
 > **Dudas frecuentes:**
-> - *¿`expectTypeOf(x).toEqualTypeOf<any>()` pasa si `x` es `string`?* ¡No! A diferencia de `extends`, `toEqualTypeOf` detecta `any` de forma estricta evitando falsos positivos cuando una inferencia falla a `any`.
+> - *¿Qué hace `noEmit: true`?* Ideal cuando Vite/esbuild/SWC compilan tu código y solo usas `tsc` como verificador de tipos en CI.
 
-#### Ejercicio verificable 3
-Cuando quieres verificar en un archivo `.test-d.ts` que una llamada prohibida **realmente produce un error de compilación** (y que la prueba falle si llegara a compilar), ¿qué directiva comentada de TypeScript colocas justo encima de esa línea?
+#### Ejercicio verificable 1
+¿Qué bug muy frecuente atrapa activar `"noUncheckedIndexedAccess": true` en `tsconfig.json`?
 
-**Respuesta esperada:** @ts-expect-error|// @ts-expect-error
+**Respuesta esperada:** Acceder a propiedades sobre elementos de un arreglo o diccionario (`arr[0].nombre`) que en realidad pueden ser undefined
+
 </details>
 
-## Construcción guiada del capítulo
+### Tema 2: Frontera de confianza: tipos en compilación NO validan JSON en runtime · Intermedio · 45 min
 
-### Comprueba lo construido
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-Cierra la capa de contratos y pruebas tipadas:
-1. Define un `CrearPagoSchema` con Zod (`monto` entero positivo, `moneda` literal `"USD" | "EUR"`) y deriva `type CrearPago = z.infer<typeof CrearPagoSchema>`.
-2. Implementa una validación `safeParse` sobre entrada `unknown` junto a una tabla de idempotencia que rechace colisiones de payload distinto con `409`.
-3. Redacta un archivo `pagos.test-d.ts` con `expectTypeOf` comprobando los tipos inferidos desde Zod y al menos un `// @ts-expect-error`.
+#### Objetivos
+Al terminar este tema sabrás:
+- tratar toda respuesta de `fetch()`, `json.parse()` y `process.env` como `unknown`: Cero `as` ciegos en fronteras
+- devolver un tipo `resultadovalidacion<t>` discriminado (`ok: true` | `ok: false`): Fácil de consumir en APIs y formularios
+- probar con entrada válida e inválida en `src/19_validacion_frontera.ts`: Comprobación real
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Frontera HTTP validada con Zod + z.infer acompañada de suite automatizada de pruebas de tipos* en `~/labs/typescript/m6`. En el [Módulo 7: Monorepos y librería](/curso/typescript/7) tomarás exactamente esta base para construir **Monorepos, tipos recursivos/condicionales, Zod en runtime y librería publicada**.
+> **Antes de empezar:** Recuerda siempre esta verdad: **los tipos de TypeScript se borran al ejecutar**. Si un cliente envía `{"cantidad": "cinco"}` a tu servidor, TypeScript no estará ahí para detenerlo a menos que valides en runtime.
+
+> **Problema real:** Una API hace `const body = (await req.json()) as CrearPedido` confiando en `as`, y guarda `NaN` en PostgreSQL.
+
+> **Modelo mental:** Valida en la puerta de entrada (con una función validadora o librerías como **Zod** / **Valibot**): conviertes `unknown` en un DTO verificado, y dentro de tu aplicación ya disfrutas de 100 % confianza en los tipos.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Ext["JSON externo (unknown)"] --> Val["Validador runtime (esquema / Zod)"]
+  Val -->|"Inválido"| Err["Error estructurado 400"]
+  Val -->|"Válido"| Dom["Dominio TypeScript 100% seguro"]
+```
+
+1. **Tratar toda respuesta de `fetch()`, `JSON.parse()` y `process.env` como `unknown`:** Cero `as` ciegos en fronteras.
+2. **Devolver un tipo `ResultadoValidacion<T>` discriminado (`ok: true` | `ok: false`):** Fácil de consumir en APIs y formularios.
+3. **Probar con entrada válida e inválida en `src/19_validacion_frontera.ts`:** Comprobación real.
+
+#### Glosario del tema
+- **Validación en frontera:** Verificación en tiempo de ejecución de datos provenientes de red, archivos o usuario antes de ingresar al dominio tipado.
+- **Schema-first (Zod/Valibot):** Definir un esquema runtime y derivar el tipo TypeScript con `z.infer<typeof Esquema>` evitando duplicación.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/19_validacion_frontera.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/19_validacion_frontera.ts`.
+
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/19_validacion_frontera.ts`:
+
+```ts
+export interface CrearPedidoInput {
+  readonly sku: string;
+  readonly cantidad: number;
+}
+
+export type Resultado<T> =
+  | { readonly ok: true; readonly dato: T }
+  | { readonly ok: false; readonly errores: readonly string[] };
+
+export function validarPedido(raw: unknown): Resultado<CrearPedidoInput> {
+  if (typeof raw !== 'object' || raw === null) return { ok: false, errores: ['Debe ser objeto JSON'] };
+  const obj = raw as Record<string, unknown>;
+  const errores: string[] = [];
+  if (typeof obj.sku !== 'string' || !/^[A-Z]{3}-\d{3}$/.test(obj.sku)) errores.push('sku invalido');
+  if (typeof obj.cantidad !== 'number' || !Number.isInteger(obj.cantidad) || obj.cantidad < 1) {
+    errores.push('cantidad debe ser entero >= 1');
+  }
+  return errores.length ? { ok: false, errores } : { ok: true, dato: { sku: obj.sku as string, cantidad: obj.cantidad as number } };
+}
+
+console.log(validarPedido({ sku: 'CAF-001', cantidad: 2 }));
+console.log(validarPedido({ sku: 'mal', cantidad: -1 }));
+```
+
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
+
+```bash
+npx tsc --noEmit && node src/19_validacion_frontera.ts
+```
+
+La puerta de entrada rechaza cualquier payload corrupto antes de tocar tu dominio y entrega `CrearPedidoInput` garantizado.
+
+> **Salida esperada:**
+> ```text
+> { ok: true, dato: { sku: 'CAF-001', cantidad: 2 } }
+> { ok: false, errores: [ 'sku invalido', 'cantidad debe ser entero >= 1' ] }
+> ```
+
+> **Trampa común:** Usar `(await response.json()) as Producto[]` pensando que TypeScript valida la respuesta del servidor en ejecución.
+
+> **Si algo falla:**
+> - **En proyectos con Zod:** `const PedidoSchema = z.object({ sku: z.string(), cantidad: z.number().int().positive() }); type Pedido = z.infer<typeof PedidoSchema>;`.
+
+> **Dudas frecuentes:**
+> - *¿Debo validar de nuevo entre dos funciones internas de mi propio código?* No: valida una sola vez en las fronteras externas (HTTP, BD, env, archivos).
+
+#### Ejercicio verificable 2
+¿Por qué `(await req.json()) as CrearPedidoInput` NO protege tu API contra datos malformados en tiempo de ejecución?
+
+**Respuesta esperada:** Porque las aserciones de tipo (as) se eliminan al compilar a JavaScript y no ejecutan ninguna comprobación real en runtime
+
+</details>
+
+### Tema 3: Archivos de declaración (.d.ts) y tipado de librerías externas · Intermedio · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- instalar `@types/<paquete>` en `devdependencies` cuando una librería js no trae tipos incluidos: Ejemplo: `@types/node`
+- activar `"declaration": true` al construir librerías internas compartidas: Genera `.d.ts` exactos automáticamente
+- evitar declarar `declare module "*"` globalmente: Oculta errores reales de importación convirtiendo todo en `any`
+
+> **Antes de empezar:** Cuando consumes una librería escrita en JavaScript puro, TypeScript lee sus tipos desde archivos `.d.ts` (propios o del repositorio `@types/...`).
+
+> **Problema real:** Al importar un módulo JS antiguo aparece `Could not find a declaration file for module ...`.
+
+> **Modelo mental:** Un archivo `.d.ts` es solo la portada con las firmas de tipos (sin implementación ejecutable); generas los tuyos automáticamente al publicar librerías con `"declaration": true`.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  TS["Tu librería .ts"] -->|"tsc --declaration"| Out["dist/index.js + dist/index.d.ts"]
+```
+
+1. **Instalar `@types/<paquete>` en `devDependencies` cuando una librería JS no trae tipos incluidos:** Ejemplo: `@types/node`.
+2. **Activar `"declaration": true` al construir librerías internas compartidas:** Genera `.d.ts` exactos automáticamente.
+3. **Evitar declarar `declare module "*"` globalmente:** Oculta errores reales de importación convirtiendo todo en `any`.
+
+#### Glosario del tema
+- **Archivo `.d.ts`:** Archivo de declaración de tipos sin código ejecutable usado por TypeScript para describir módulos JavaScript.
+- **DefinitelyTyped (`@types/*`):** Repositorio comunitario oficial de definiciones de tipos para paquetes JavaScript.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/env.d.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && echo "Declaracion .d.ts verificada"`.
+
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/env.d.ts`:
+
+```ts
+// Ejemplo de declaracion de tipos de entorno para tu proyecto:
+export interface ConfigEntornoAurora {
+  readonly PORT: string;
+  readonly API_URL: string;
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
+
+```bash
+npx tsc --noEmit && echo "Declaracion .d.ts verificada"
+```
+
+Entiendes exactamente cómo viajan los tipos entre librerías npm y cómo emitir `.d.ts` propios.
+
+> **Salida esperada:**
+> ```text
+> Declaracion .d.ts verificada
+> ```
+
+> **Trampa común:** Editar manualmente archivos `.d.ts` generados dentro de `dist/`: se sobrescriben en la siguiente compilación.
+
+> **Si algo falla:**
+> - **Nota:** Si publicas un paquete TS en npm, declara `"types": "./dist/index.d.ts"` (o `"exports": { ".": { "types": ... } }`) en `package.json`.
+
+> **Dudas frecuentes:**
+> - *¿`@types/node` va en `dependencies` o `devDependencies`?* En apps normalmente `devDependencies`; en librerías cuyos tipos públicos exponen tipos de Node, en `dependencies`.
+
+#### Ejercicio verificable 3
+¿Qué contiene un archivo `.d.ts` y qué opción de `tsconfig.json` lo genera automáticamente al compilar una librería?
+
+**Respuesta esperada:** Contiene únicamente declaraciones de tipos sin implementación JavaScript, y se genera con "declaration": true
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Configuración strict hardening y validador de frontera de entrada en src/19_validacion_frontera.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 7: Asincronía tipada](/curso/typescript/7) continuaremos sobre estos mismos archivos para avanzar a **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw**.

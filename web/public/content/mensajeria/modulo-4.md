@@ -1,47 +1,40 @@
-# Módulo 4: Reintentos, Exponential Backoff con Jitter y Dead Letter Queues (DLQ)
+# Módulo 4: Garantías de entrega e Idempotencia: sobrevivir a mensajes duplicados
 
-> **Tu punto de partida real:** Ya garantizas idempotencia y controlas el flujo normal. Ahora resuelves qué ocurre cuando un mensaje **falla**: aprenderás a distinguir fallos temporales de mensajes corruptos (*poison pills*), reintentar con **Exponential Backoff + Jitter** sin provocar avalanchas y aislar fallos permanentes en una **Dead Letter Queue (DLQ)** con redrive seguro.
-
-> **De dónde venimos:** En el [Módulo 3: Idempotencia y backpressure](/curso/mensajeria/3) cerraste *Consumidor idempotente probado contra entregas duplicadas y configuración de backpressure acotado*. Ahora abres `~/labs/mensajeria/m4` dentro del proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** para dar el siguiente paso lógico: **Reintentos, Exponential Backoff con Jitter y Dead Letter Queues (DLQ)**.
+> **De dónde venimos:** En el [Módulo 3: Apache Kafka esencial](/curso/mensajeria/3) dejaste listo en `~/labs/mensajeria/aurora-msg`: *Simulador ejecutable de particionado determinista y offsets de Kafka en src/07_kafka_particiones.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/mensajeria/aurora-msg`** de **Tienda Aurora Mensajería (aurora-msg)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Garantías de entrega e Idempotencia: sobrevivir a mensajes duplicados**.
 
 ## Aprende construyendo
 
-### Tema 1: Fallos transitorios vs permanentes (`poison pills`) en el procesamiento de mensajes · Intermedio · 35 min
+### Tema 1: At-most-once vs At-least-once vs Exactly-once (la verdad sin mitos) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- clasificar excepciones de un consumidor en **transitorias** (*timeout*, `503`, *deadlock*) y **permanentes** (JSON inválido, esquema corrupto, regla de negocio imposible);
-- evitar bucles infinitos de reencolado inmediato (*hot loop*) que queman CPU y bloquean toda la cola;
-- limitar el número máximo de reintentos (`retryCount`) antes de apartar un mensaje.
+Al terminar este tema sabrás:
+- asumir siempre que cualquier mensaje puede llegar 2 o más veces: Regla universal de sistemas distribuidos
+- diseñar operaciones naturalmente idempotentes (`set estado = "pagado"`) o usar una tabla de mensajes procesados (`inbox`): Dos estrategias complementarias
+- implementar deduplicación por `messageid` en `src/08_consumidor_idempotente.mjs`: Verás el segundo envío ignorado limpiamente
 
-> **Antes de seguir:** No todos los errores se arreglan reintentando: si un mensaje trae `monto: -50` o JSON roto, puedes reintentarlo diez millones de veces y seguirá fallando exactamente igual.
+> **Antes de empezar:** En redes reales, un consumidor puede cobrar un pedido, guardar en BD y perder la conexión justo antes de enviar `ACK` al broker. El broker reenviará el mismo mensaje.
 
-> **Problema real:** Un usuario envía un carácter corrupto que rompe el parser del consumidor. El consumidor responde `basic_nack(requeue=true)` sin contador de reintentos. El mensaje vuelve al principio de la cola y se ejecuta 2.000 veces por segundo consumiendo el 100 % de CPU mientras los mensajes sanos detrás quedan atascados.
+> **Problema real:** Un cliente recibe un doble cobro porque el consumidor de pagos no estaba preparado para recibir el mismo mensaje dos veces.
 
-> **Modelo mental:** Un **fallo transitorio** es encontrar una puerta temporalmente cerrada porque el encargado fue al baño: tiene sentido esperar un minuto y volver a tocar. Una **poison pill (píldora venenosa)** es un sobre dirigido a un código postal inexistente: volver a meterlo al buzón de salida solo atasca la oficina postal para todos los demás vecinos; hay que apartarlo de inmediato a una bandeja de incidencias.
+> **Modelo mental:** Existen 3 garantías: **At-most-once** (puede perder mensajes, nunca duplica), **At-least-once** (nunca pierde, **puede duplicar**) y **Exactly-once** efectivo (que en la práctica se logra combinando **At-least-once + Consumidor Idempotente**).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Msg["Mensaje entrante"] --> Try["Procesar mensaje"]
-  Try -->|"Éxito"| Ack["ACK limpio"]
-  Try -->|"Error permanente (400 / JSON roto)"| DLQ["Enviar directo a DLQ (sin reintentar)"]
-  Try -->|"Error transitorio (503 / Timeout)"| Cnt{"¿intentos < max?"}
-  Cnt -->|"Sí"| Retry["Cola de espera / Backoff"]
-  Cnt -->|"No"| DLQ
+  ALO["Entrega At-least-once (Broker)"] --> Idemp["+ Consumidor Idempotente (BD)"] --> Eff["= Procesamiento Efectivo Exactamente Una Vez"]
 ```
 
-1. **Clasificación explícita:** Captura errores de parseo o validación como **no recuperables** y envíalos directo a DLQ sin gastar reintentos inútiles.
-2. **Contador persistente:** Lleva la cuenta de reintentos en cabeceras (`x-retry-count` o metadatos del broker), nunca en una variable local en RAM que se pierde si el worker reinicia.
-3. **Respeto al presupuesto de tiempo:** Nunca bloquees el bucle principal de Kafka haciendo `sleep(30s)` dentro del consumidor si eso supera `max.poll.interval.ms`.
+1. **Asumir SIEMPRE que cualquier mensaje puede llegar 2 o más veces:** Regla universal de sistemas distribuidos.
+2. **Diseñar operaciones naturalmente idempotentes (`SET estado = "PAGADO"`) o usar una tabla de mensajes procesados (`inbox`):** Dos estrategias complementarias.
+3. **Implementar deduplicación por `messageId` en `src/08_consumidor_idempotente.mjs`:** Verás el segundo envío ignorado limpiamente.
 
 #### Glosario del tema
-- **Poison Pill:** Mensaje malformado o lógicamente inválido que provoca el fallo determinista de cualquier consumidor que intenta procesarlo.
-- **Requeue Loop:** Bucle infinito destructivo en el que un mensaje fallido es reencolado y reentregado instantáneamente sin espera ni límite de intentos.
+- **At-least-once:** Garantía de entrega donde ningún mensaje se pierde, pero ante fallos de red o reinicios un mismo mensaje puede entregarse más de una vez.
+- **Idempotencia:** Propiedad de una operación por la cual aplicarla 1 vez o 5 veces con la misma clave produce exactamente el mismo estado final sin efectos duplicados.
 
 </details>
 
@@ -50,80 +43,88 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m4` · Archivo/entorno terminal en `~/labs/mensajeria/m4` · Estado previo: arrancas limpio en `~/labs/mensajeria/m4` tras completar la preparación inicial del capítulo · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/08_consumidor_idempotente.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/02_sobre_mensaje.mjs` · Comando para probarlo: `node src/08_consumidor_idempotente.mjs`.
 
-Implementa en Node.js un clasificador de errores con enrutamiento hacia ACK, cola de reintento (con tope `maxRetries = 3`) o DLQ directa ante poison pills:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/08_consumidor_idempotente.mjs`:
 
-```bash
-node - << 'EOF'
-class PermanentError extends Error {}
-class TransientError extends Error {}
+```js
+const procesados = new Set();
+const saldos = { ana: 100 };
 
-function enrutarFallo(msg, err, maxRetries = 3) {
-  if (err instanceof PermanentError) {
-    return { destino: 'DLQ', razon: 'Poison pill: ' + err.message };
+export function procesarCargo(msg) {
+  if (procesados.has(msg.messageId)) {
+    return { aplicado: false, motivo: 'DUPLICADO_IGNORADO', saldo: saldos[msg.cliente] };
   }
-  const intentoActual = (msg.headers.retryCount || 0) + 1;
-  if (intentoActual > maxRetries) {
-    return { destino: 'DLQ', razon: `Agotados ${maxRetries} reintentos: ${err.message}` };
-  }
-  return { destino: 'RETRY', nextRetryCount: intentoActual };
+  saldos[msg.cliente] -= msg.monto;
+  procesados.add(msg.messageId);
+  return { aplicado: true, saldo: saldos[msg.cliente] };
 }
 
-console.log('JSON roto:', enrutarFallo({ headers: {} }, new PermanentError('JSON invalido')));
-console.log('DB timeout #1:', enrutarFallo({ headers: {} }, new TransientError('503')));
-console.log('DB timeout #4:', enrutarFallo({ headers: { retryCount: 3 } }, new TransientError('503')));
-EOF
+const evento = { messageId: 'msg-900', cliente: 'ana', monto: 30 };
+console.log('1er intento:', procesarCargo(evento));
+console.log('2do intento (duplicado):', procesarCargo(evento));
 ```
 
-> **Salida esperada:** Envía el JSON roto directo a `DLQ`, el primer timeout a `RETRY` (`nextRetryCount: 1`) y el cuarto timeout a `DLQ` tras agotar `3` reintentos.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Envolver todo el consumidor en `catch (err) { nack(requeue=true) }` tratando por igual un `SyntaxError` del JSON que un `ECONNREFUSED` temporal de PostgreSQL.
+```bash
+node src/08_consumidor_idempotente.mjs
+```
+
+El primer intento descuenta 30 (saldo 70); el duplicado detecta `msg-900` y deja el saldo intacto en 70.
+
+> **Salida esperada:**
+> ```text
+> 1er intento: { aplicado: true, saldo: 70 }
+> 2do intento (duplicado): { aplicado: false, motivo: 'DUPLICADO_IGNORADO', saldo: 70 }
+> ```
+
+> **Trampa común:** Guardar `procesados` solo en un `Set` de memoria RAM en producción: al reiniciar el contenedor, el `Set` se vacía y el duplicado se cobra dos veces.
 
 > **Si algo falla:**
-> - **Un consumidor Kafka se expulsa del grupo durante los reintentos:** En lugar de dormir `60 s` en memoria dentro del handler de Kafka, publica el mensaje fallido a un *retry topic* (`pagos.retry.1m`) y confirma el offset original inmediatamente.
+> - **En producción (Inbox Pattern):** Guarda `message_id PRIMARY KEY` en la **misma transacción SQL** que actualiza `saldos` (`BEGIN; INSERT INTO inbox(message_id)...; UPDATE cuentas...; COMMIT;`).
 
 > **Dudas frecuentes:**
-> - *¿Si muevo un mensaje fallido a un retry topic, no pierdo el orden estricto de esa clave?* Sí; en sistemas estrictamente ordenados (ej. eventos de saldo bancario), o pausas la partición afectada (`pause()`) hasta recuperar el destino o aplicas versionado/secuencia en el agregado.
+> - *¿Qué hace Kafka Transactions (EOS)?* Garantiza exactamente-una-vez solo **dentro de Kafka** (consume-transform-produce de tópico a tópico); cuando escribes en una BD externa (PostgreSQL, Stripe), sigues necesitando idempotencia.
 
 #### Ejercicio verificable 1
-¿Qué debes hacer cuando un consumidor detecta un error determinista de formato (como un JSON sintácticamente corrupto) en un mensaje?
+¿Cómo logras un efecto «exactamente una vez» al consumir un mensaje y actualizar una base de datos SQL externa?
 
-**Respuesta esperada:** Enviarlo directo a la Dead Letter Queue (DLQ) sin reintentar|DLQ directa
+**Respuesta esperada:** Combinando entrega at-least-once del broker con una tabla de deduplicación (Inbox con message_id UNIQUE) actualizada dentro de la misma transacción SQL que el cambio de negocio
+
 </details>
 
-### Tema 2: Reintentos con Exponential Backoff y Jitter para evitar tormentas de tráfico · Intermedio · 30 min
+### Tema 2: Patrón Inbox y manejo de eventos fuera de orden (versionado optimista) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- calcular esperas crecientes mediante **Exponential Backoff** (`base * 2^attempt`);
-- añadir aleatoriedad (**Full Jitter**) para dispersar miles de reintentos sincronizados;
-- evitar el efecto **Thundering Herd** cuando una base de datos o API externa acaba de recuperarse.
+Al terminar este tema sabrás:
+- añadir `version` o `updatedat` monotónico a eventos de estado: Protege contra regresiones de estado
+- combinar `inbox(message_id)` + comprobación `version > actual`: Resiste duplicados Y reordenamientos
+- probar la guarda de versión en `src/09_orden_versiones.mjs`: Verificación ejecutable directa
 
-> **Antes de seguir:** Si 5.000 mensajes fallan a la vez a las `12:00:00` porque el servicio de envíos cayó 10 segundos y todos esperan exactamente `5 segundos`, a las `12:00:05` volverán a golpear todos juntos exactamente en el mismo milisegundo y volverán a tumbarlo.
+> **Antes de empezar:** A veces dos eventos sobre la misma entidad llegan en orden invertido si provienen de distintas fuentes o reintentos.
 
-> **Problema real:** Tras un microcorte de red de 30 segundos, todos los workers aplican un backoff determinista (`2s`, `4s`, `8s`, `16s`). Cuando la base de datos vuelve a arrancar, recibe oleadas sincronizadas masivas que prolongan la caída durante 40 minutos adicionales.
+> **Problema real:** Un evento atrasado `pedido.pendiente (v1)` sobrescribe a `pedido.pagado (v2)` regresando el pedido hacia atrás.
 
-> **Modelo mental:** Imagina que se dispara la alarma de incendios en un estadio y todos salen por la misma puerta: si el altavoz dice «todos vuelvan a intentar entrar exactamente en 10 segundos», volverán a atascar la puerta a la vez (**Thundering Herd**). Añadir **Jitter** es decirle a cada persona «espera un tiempo aleatorio entre 0 y 10 segundos»; la multitud fluye repartida y el servicio se recupera suavemente.
+> **Modelo mental:** Incluye un número de secuencia o versión (`version: 2`) en el evento y actualiza tu tabla solo si la nueva versión es estrictamente mayor: `UPDATE pedidos SET estado=$1, version=$2 WHERE id=$3 AND version < $2`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Fail["5.000 fallos simultáneos"] --> NoJitter["Backoff fijo: todos a t=8s -> Nuevo colapso"]
-  Fail --> FullJitter["Full Jitter: random(0, min(cap, base * 2^attempt)) -> Carga distribuida"]
+  E2["Evento v2 (pagado)"] --> BD["BD guarda version=2"]
+  E1["Evento atrasado v1 (pendiente)"] --> Chk{"¿1 > 2?"} -->|"No"| Ign["Descartado sin corromper estado"]
 ```
 
-1. **Crecimiento exponencial acotado (`cap`):** Duplica la ventana en cada intento (`1s -> 2s -> 4s -> 8s...`), pero aplica siempre un techo máximo (`cap`, por ejemplo `60s`) para no esperar horas.
-2. **Full Jitter:** En cada intento `i`, calcula `techo = min(cap, base * 2^i)` y elige un valor uniforme aleatorio en `[0, techo]`.
-3. **Implementación sin bloquear:** En RabbitMQ implementa colas de retardo por niveles usando **TTL por cola + Dead Letter Exchange** (`retry.5s`, `retry.30s`) o el plugin `rabbitmq_delayed_message_exchange`; en Kafka usa *retry topics* por escalón.
+1. **Añadir `version` o `updatedAt` monotónico a eventos de estado:** Protege contra regresiones de estado.
+2. **Combinar `inbox(message_id)` + comprobación `version > actual`:** Resiste duplicados Y reordenamientos.
+3. **Probar la guarda de versión en `src/09_orden_versiones.mjs`:** Verificación ejecutable directa.
 
 #### Glosario del tema
-- **Exponential Backoff:** Estrategia de reintento que multiplica exponencialmente el tiempo de espera tras cada fallo consecutivo para dar respiro al sistema degradado.
-- **Jitter (Full Jitter):** Variación aleatoria añadida a los tiempos de espera para desincronizar clientes y prevenir tormentas de reintentos (*Thundering Herd*).
+- **Inbox Pattern:** Patrón que persiste los `messageId` recibidos en una tabla transaccional de la propia BD del consumidor para garantizar procesamiento idempotente.
 
 </details>
 
@@ -132,75 +133,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m4` · Archivo/entorno terminal en `~/labs/mensajeria/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/mensajeria/m4` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/09_orden_versiones.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/08_consumidor_idempotente.mjs` · Comando para probarlo: `node src/09_orden_versiones.mjs`.
 
-Implementa en Python la función estándar de **Exponential Backoff con Full Jitter** y observa cómo 5 workers simultáneos en el intento #3 quedan repartidos en instantes distintos:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/09_orden_versiones.mjs`:
 
-```bash
-python3 - << 'EOF'
-import random
-
-random.seed(42)
-
-def backoff_full_jitter(attempt, base_ms=500, cap_ms=30000):
-    techo = min(cap_ms, base_ms * (2 ** attempt))
-    return round(random.uniform(0, techo))
-
-for attempt in range(1, 5):
-    esperas = [backoff_full_jitter(attempt) for _ in range(5)]
-    print(f"Intento {attempt} (esperas ms entre 5 workers):", esperas)
-EOF
+```js
+const estado = { id: 'PED-1', status: 'NUEVO', version: 0 };
+function aplicarEvento(ev) {
+  if (ev.version <= estado.version) return 'IGNORADO_OBSOLETO';
+  estado.status = ev.status;
+  estado.version = ev.version;
+  return 'APLICADO';
+}
+console.log('v2:', aplicarEvento({ version: 2, status: 'PAGADO' }), estado);
+console.log('v1 atrasado:', aplicarEvento({ version: 1, status: 'PENDIENTE' }), estado);
 ```
 
-> **Salida esperada:** Cada intento muestra valores dispersos (por ejemplo `[197, 945, 736, 223, 868]` en el intento 1, creciendo hasta rangos mayores en el intento 4), eliminando los picos sincronizados.
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** Usar en RabbitMQ una sola cola de espera con TTL distinto por mensaje (`expiration` variable por mensaje): RabbitMQ solo inspecciona la expiración de la **cabeza de la cola**, por lo que un mensaje de `60s` bloquea detrás a un mensaje de `5s` (*head-of-line blocking*). Crea colas separadas con TTL fijo (`retry-5s`, `retry-30s`).
+```bash
+node src/09_orden_versiones.mjs
+```
+
+Aunque el evento `v1` llegó tarde, no logra degradar el estado `PAGADO (v2)`.
+
+> **Salida esperada:**
+> ```text
+> v2: APLICADO { id: 'PED-1', status: 'PAGADO', version: 2 }
+> v1 atrasado: IGNORADO_OBSOLETO { id: 'PED-1', status: 'PAGADO', version: 2 }
+> ```
+
+> **Trampa común:** Sobrescribir el registro ciegamente con cada mensaje recibido sin comprobar su versión o transición válida de máquina de estados.
 
 > **Si algo falla:**
-> - **Los mensajes en cola de espera TTL nunca regresan a la cola principal:** Comprueba que la cola `retry-5s` tiene configurados `x-dead-letter-exchange` y `x-dead-letter-routing-key` apuntando de vuelta al Exchange de trabajo principal.
+> - **Nota:** Además valida transiciones válidas (ej. un pedido `ENTREGADO` nunca puede volver a `PENDIENTE`).
 
 > **Dudas frecuentes:**
-> - *¿Full Jitter es mejor que añadir solo +-10 % de ruido?* Sí; simulaciones reales de arquitectura muestran que *Full Jitter* (`random(0, ceiling)`) reduce drásticamente el total de trabajo desperdiciado frente a *Equal Jitter* bajo alta contención.
+> - *¿Debo guardar los registros de la tabla `inbox` para siempre?* No: basta con una política de limpieza (TTL de 7 a 30 días, mayor que la retención del broker/reintentos).
 
 #### Ejercicio verificable 2
-¿Por qué en RabbitMQ debes evitar mezclar mensajes con TTL de `5s` y `60s` dentro de una única cola de espera para reintentos?
+¿Cómo proteges a un consumidor frente a un evento atrasado (versión 1) que llega después de haber procesado la versión 2 de la misma entidad?
 
-**Respuesta esperada:** Porque RabbitMQ solo expira mensajes en la cabeza de la cola causando bloqueo head-of-line
+**Respuesta esperada:** Guardando la versión actual de la entidad en BD y aplicando actualizaciones solo cuando la versión del evento sea estrictamente mayor que la almacenada
+
 </details>
 
-### Tema 3: Dead Letter Exchanges (DLX/DLQ) en RabbitMQ/Kafka y redrive seguro tras corregir bugs · Intermedio · 35 min
+### Tema 3: Consistencia eventual explicada con claridad a negocio y frontend · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar una **Dead Letter Queue (DLQ)** con contexto completo del fallo (excepción, timestamp, topic/cola origen);
-- distinguir la semántica de DLQ en RabbitMQ (`x-dead-letter-exchange`) frente a Kafka (publicar a un topic `.dlq`);
-- ejecutar un **redrive seguro** (reinyectar mensajes corregidos) filtrando mensajes caducados o duplicados.
+Al terminar este tema sabrás:
+- responder `202 accepted` cuando un flujo continúa de forma asíncrona: Contrato HTTP honesto con el cliente
+- diseñar estados explícitos de negocio (`recibido -> pagando -> confirmado`): El usuario siempre ve progreso real
+- documentar la guía ux de consistencia eventual en `docs/consistencia-eventual.md`: Alinea producto, frontend y backend
 
-> **Antes de seguir:** Una DLQ sin alertas ni proceso de inspección es simplemente una alfombra debajo de la cual barres mensajes perdidos en silencio.
+> **Antes de empezar:** En un sistema asíncrono, durante 150 milisegundos después de crear un pedido, el historial del cliente puede todavía no mostrar la factura generada.
 
-> **Problema real:** Un bug de formato envía 1.200 eventos a `pedidos.dlq` durante la madrugada. El equipo corrige el código al día siguiente, pero al no guardar la causa del error ni filtrar mensajes expirados de hace 48 horas, reinyectan todo a ciegas y cobran pedidos que ya habían sido cancelados por el cliente.
+> **Problema real:** El frontend recarga de inmediato `/facturas/PED-1` tras el `POST /pedidos`, recibe `404` y muestra una pantalla roja de error.
 
-> **Modelo mental:** La **DLQ** es la sala de cuarentena de un hospital: allí llegan los casos que no pudieron curarse automáticamente, **etiquetados con su diagnóstico completo** (qué falló, cuántas veces y cuándo entró). Cuando el médico arregla el problema, no suelta a todos los pacientes sin mirar: revisa las etiquetas, descarta los que ya caducaron y reincorpora (**redrive**) únicamente los válidos de forma controlada.
+> **Modelo mental:** **Consistencia eventual** significa que todos los servicios convergen al mismo estado en milisegundos/segundos. El frontend debe acompañarla devolviendo `202 Accepted`, mostrando estado «Procesando factura...» y actualizando por polling/WebSocket/SSE.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Work["Cola / Topic Principal"] -->|"Agota reintentos / Poison pill"| DLQ["DLQ con cabeceras de error (x-error, failedAt)"]
-  DLQ -->|"1. Alerta + diagnóstico"| Fix["2. Desplegar fix en consumidor"]
-  Fix -->|"3. Redrive filtrado + límite de tasa"| Work
+  UI["Frontend"] -->|"POST /pedidos"| API["202 Accepted (id=PED-1, estado=PROCESANDO)"]
+  API -.->|"Async 200ms"| Worker["Factura lista"]
+  UI -->|"SSE / Polling"| Ready["Muestra botón Descargar PDF"]
 ```
 
-1. **Enriquecer antes de aparcar:** Añade cabeceras claras (`x-original-topic`, `x-error-class`, `x-error-message`, `x-failed-at`, `x-retry-count`) para diagnosticar sin bucear en logs viejos.
-2. **Monitoreo de profundidad:** Todo mensaje nuevo en una DLQ de negocio debe disparar alerta o métrica visible (`dlq_messages_total`).
-3. **Redrive controlado:** Antes de reenviar mensajes desde la DLQ hacia el flujo principal, filtra mensajes expirados por ventana de negocio, aplica *rate limit* para no inundar producción y confía en la idempotencia del consumidor.
+1. **Responder `202 Accepted` cuando un flujo continúa de forma asíncrona:** Contrato HTTP honesto con el cliente.
+2. **Diseñar estados explícitos de negocio (`RECIBIDO -> PAGANDO -> CONFIRMADO`):** El usuario siempre ve progreso real.
+3. **Documentar la guía UX de consistencia eventual en `docs/consistencia-eventual.md`:** Alinea producto, frontend y backend.
 
 #### Glosario del tema
-- **Dead Letter Queue (DLQ):** Cola o topic secundario dedicado a almacenar mensajes que no pudieron procesarse tras agotar reintentos o por fallo permanente.
-- **Redrive:** Operación controlada mediante la cual se inspeccionan, filtran y reenvían mensajes desde una DLQ hacia la cola principal tras resolver la causa raíz.
+- **Consistencia eventual:** Modelo en el que los cambios en un sistema distribuido se propagan de forma asíncrona y todas las réplicas/servicios convergen al estado final tras un breve lapso.
 
 </details>
 
@@ -209,60 +218,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m4` · Archivo/entorno terminal en `~/labs/mensajeria/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/mensajeria/m4` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/consistencia-eventual.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `docs/` · Comando para probarlo: `test -f docs/consistencia-eventual.md && echo "Guia consistencia eventual lista"`.
 
-Implementa un script de redrive seguro en Node.js que lee mensajes de una DLQ simulada, filtra los expirados (> 24h) o aún corruptos y reinyecta los recuperables con trazabilidad:
+Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/consistencia-eventual.md`:
 
-```bash
-node - << 'EOF'
-const dlq = [
-  { id: 'M-1', failedAt: Date.now() - 2 * 3600_000, error: 'DB_TIMEOUT', payload: { pedidoId: 'P-10' } },
-  { id: 'M-2', failedAt: Date.now() - 48 * 3600_000, error: 'DB_TIMEOUT', payload: { pedidoId: 'P-01' } },
-  { id: 'M-3', failedAt: Date.now() - 1 * 3600_000, error: 'INVALID_JSON', payload: null },
-];
-
-const ahora = Date.now();
-const maxEdadMs = 24 * 3600_000;
-const reinyectados = [];
-const archivados = [];
-
-for (const msg of dlq) {
-  const expirado = (ahora - msg.failedAt) > maxEdadMs;
-  if (!expirado && msg.payload && msg.error !== 'INVALID_JSON') {
-    reinyectados.push({ ...msg, redrivenAt: ahora });
-  } else {
-    archivados.push({ id: msg.id, motivo: expirado ? 'EXPIRADO' : 'PAYLOAD_INVALIDO' });
-  }
-}
-
-console.log('Reinyectados al flujo:', reinyectados.map((m) => m.id));
-console.log('Descartados / auditados:', archivados);
-EOF
+```markdown
+# Guía de Consistencia Eventual — Tienda Aurora
+1. Retornar `202 Accepted` con identificador de seguimiento y estado inicial.
+2. Mostrar estados intermedios amigables en UI («Confirmando pago...»).
+3. Notificar finalización con SSE, WebSockets o polling con backoff.
 ```
 
-> **Salida esperada:** Reinyecta únicamente `['M-1']` y archiva `M-2` (`EXPIRADO`) y `M-3` (`PAYLOAD_INVALIDO`).
+Ejecuta en tu terminal dentro de `~/labs/mensajeria/aurora-msg`:
 
-> **Trampa común:** En RabbitMQ, si dejas que el mismo `x-dead-letter-exchange` apunte de regreso a la cola original sin modificar la `routing_key` ni contar intentos, creas un bucle infinito entre cola principal y DLX.
+```bash
+test -f docs/consistencia-eventual.md && echo "Guia consistencia eventual lista"
+```
+
+Evitas el 90 % de frustraciones de usuarios en aplicaciones orientadas a eventos.
+
+> **Salida esperada:**
+> ```text
+> Guia consistencia eventual lista
+> ```
+
+> **Trampa común:** Asumir que porque publicaste un evento en la línea 10, en la línea 11 la base de datos del otro microservicio ya se actualizó.
 
 > **Si algo falla:**
-> - **Un mensaje en DLQ tenía errores en solo una parte de su esquema:** Puedes aplicar una función de transformación/saneamiento aprobada durante el redrive antes de reencolar, registrando en auditoría que fue reparado.
+> - **Cuándo NO usar consistencia eventual:** Para reservar el último asiento de un avión o comprobar saldo disponible inmediato dentro del mismo servicio propietario (ahí usas consistencia fuerte ACID local).
 
 > **Dudas frecuentes:**
-> - *¿Kafka crea DLQs automáticamente?* No; a diferencia de RabbitMQ (`x-dead-letter-exchange`), en Kafka el propio código del consumidor (o frameworks como Kafka Connect / Spring Kafka) debe producir explícitamente el mensaje fallido hacia un topic `<topic>.dlq` antes de avanzar el offset principal.
+> - *¿Qué es Read-Your-Own-Writes?* Mostrar al usuario el dato que acaba de crear desde la respuesta o caché local mientras las vistas secundarias terminan de sincronizarse.
 
 #### Ejercicio verificable 3
-¿Qué tres metadatos mínimos conviene adjuntar como cabeceras cuando envías un mensaje fallido hacia una Dead Letter Queue?
+¿Qué código de estado HTTP representa correctamente que una API aceptó una petición para procesarla de forma asíncrona en segundo plano?
 
-**Respuesta esperada:** Causa/mensaje de error, origen (cola o topic) y fecha/número de intentos
+**Respuesta esperada:** 202 Accepted
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Audita tu manejo de errores en mensajería comprobando:
-1. Que separas errores permanentes (directo a DLQ) de fallos transitorios (reintento limitado).
-2. Que tus reintentos aplican **Exponential Backoff + Full Jitter** sin bloquear el hilo de heartbeat/polling del broker.
-3. Que cuentas con alertas sobre la DLQ y una estrategia de **redrive** que filtra mensajes expirados antes de reinyectar.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Política completa de reintentos acotados, enrutamiento DLQ y script de redrive auditable* en `~/labs/mensajeria/m4`. En el [Módulo 5: Patrones de integración](/curso/mensajeria/5) tomarás exactamente esta base para construir **Patrones de integración: Pub/Sub fan-out, Request-Reply y Claim Check**.
+> **Hacia dónde vamos:** Ya tienes listo *Consumidor idempotente con tabla/registro de mensajes procesados en src/08_consumidor_idempotente.mjs* dentro de `~/labs/mensajeria/aurora-msg`. En el [Módulo 5: Retries y DLQ](/curso/mensajeria/5) continuaremos sobre estos mismos archivos para avanzar a **Manejo de errores: Retries, Backoff exponencial con Jitter y Dead Letter Queues (DLQ)**.

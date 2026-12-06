@@ -1,14 +1,5 @@
 # Módulo 1: SwiftUI: vistas y diseño declarativo
 
-**Entorno comprobado para esta edición (2026-11-25):** dos máquinas. En Linux, Swift 6.4.3 compiló y ejecutó todo lo
-que es Swift puro: el núcleo de la app (modelo, textos y el cálculo de columnas) con sus pruebas de Swift Testing y un
-«SwiftUI de juguete» que muestra qué tipo arma un `body`. En una Mac con macOS 27.2, Xcode 27.2 (27B52) y Swift 6.4.2
-se compiló la app de iOS (`Maqueta`), se ejecutaron sus pruebas en el simulador del iPhone 17 con iOS 27.2 y se tomaron
-todos los pantallazos: los de componentes, desde pruebas alojadas en la app, y los de pantalla completa, con la app
-real abierta en el simulador. Los errores de compilación se provocaron a propósito y se capturaron con el compilador
-del SDK del simulador. Límites honestos: SwiftUI no existe en Linux (lo verás en el Tema 1), y el lienzo de vistas
-previas de Xcode no se puede fotografiar desde la terminal; en su lugar, las mismas vistas se capturan desde pruebas.
-
 SwiftUI describe la interfaz como un valor: dices **qué** se ve para unos datos y el sistema decide **cómo** dibujarlo.
 Este módulo enseña a componer pantallas con vistas pequeñas, a leer el orden de los modificadores, a repartir el
 espacio con pilas, `Spacer`, `frame` y `padding`, y a mostrar listas y cuadrículas largas sin gastar de más. Todo se
@@ -24,33 +15,9 @@ comprueba con pantallazos y medidas tomadas en el simulador, incluidos errores d
 Tema 3 (pilas, `Spacer`, `frame` y `padding`) → Tema 4 (`ScrollView`, pilas perezosas, `LazyVGrid` y vistas previas)
 → Proyecto 38.
 
-**Qué necesitas saber antes:** del Módulo 0, **`struct` frente a `class`** (Tema 2), **protocolos y `enum` con
-valores asociados** (Tema 3) y **closures y genéricos** (Tema 4). Un `body` es un valor de un tipo genérico armado con
-closures, así que esas tres piezas aparecen desde el primer ejemplo.
-
-**Qué no se repite:** el estado (`@State`, `@Binding`, `@Observable`) es el Módulo 2, y la navegación
-(`NavigationStack`, hojas, pestañas) es el Módulo 3. Aquí las vistas solo reciben datos y los dibujan; el
-`NavigationStack` de la pantalla final está solo para tener título.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios1 && cd ~/labs/ios/ios1
-$ mkdir nucleo && cd nucleo && swift package init --type library --name Nucleo
-```
-
-El laboratorio tiene tres partes: `nucleo/`, un paquete de Swift sin SwiftUI que se prueba en cualquier sistema
-(también en Linux); `app/`, el proyecto de Xcode `Maqueta` (plantilla *App*, interfaz SwiftUI, iOS 18 como mínimo,
-pruebas con Swift Testing), con el código de la app en `App/` y las pruebas en `Pruebas/`; y `errores/`, archivos que
-no compilan a propósito. En Xcode 16 o posterior las carpetas del proyecto están sincronizadas: lo que copies a
-`App/` entra a la app sin tocar el proyecto. Copia `nucleo/Sources/Nucleo` a `app/App/Nucleo` (es lo que hace
-`mac.sh` antes de compilar) y `Captura.swift` a `app/Pruebas/`.
-
-
-> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/ios/0) cerraste *Modelo de dominio usando structs, enums con valores asociados y sin force-unwrap*. Ahora abres `~/labs/ios/m1` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **SwiftUI: vistas y layout declarativo**.
+> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/ios/0) cerraste *Práctica verificable de Fundamentos*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-1`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **SwiftUI: vistas y layout declarativo**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: El protocolo View y la composición · Básico · 45 min
 
@@ -618,7 +585,6 @@ El primero dice exactamente lo que pasa: `branches have mismatching types 'Image
 el `if` es una expresión de Swift y sus dos ramas deben tener el mismo tipo. El segundo, `type '()' cannot conform to
 'View'`: `print` devuelve `()` (nada), y el constructor intenta tratar ese «nada» como una vista más del cuerpo.
 
-
 Y lo que pasa si intentas compilar una vista en Linux:
 
 ```text
@@ -659,8 +625,14 @@ queda `Optional<Image>` dentro del `TupleView`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m1` · Archivo/entorno `errores/t1-ramas.swift` · Estado previo: arrancas limpio en `~/labs/ios/m1` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-1 && cd ~/labs/ios/aurora-ios/mod-1
+$ mkdir nucleo && cd nucleo && swift package init --type library --name Nucleo
+```
 
 #### Paso 1 · Crea el núcleo
 Crea `Envio.swift` en `nucleo/Sources/Nucleo` y ejecuta `swift test` en `nucleo/` (el archivo de pruebas está en el
@@ -1045,8 +1017,7 @@ pones un fondo entre ellos, como en C, sí se distinguen.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m1` · Archivo/entorno `errores/t2-resizable.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m1` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea el medidor
 Crea `Medidor.swift`. `medir(_:)` es un modificador propio: una extensión de `View` que aplica `onGeometryChange`.
@@ -1493,8 +1464,7 @@ largo la fila se vería desigual con las demás, pero nada se saldría de la pan
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m1` · Archivo/entorno `T3Stacks.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m1` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Maqueta la fila
 Crea `T3Stacks.swift`. Abre las vistas previas «Paradas» y «Paradas con texto AX3».
@@ -2226,8 +2196,7 @@ pruebas del núcleo).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m1` · Archivo/entorno `Montaje.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m1` · Ejecución: `PASOS="${PASOS:-pruebas}"`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el núcleo del tablero
 Crea `Cuadricula.swift`, `Metrica.swift` y `Formato.swift` y sus pruebas; ejecuta `swift test` en `nucleo/`.
@@ -2274,7 +2243,6 @@ Los equipos revisan los diseños en iPhone pequeño, iPhone grande e iPad, y gua
 muestra en el mismo archivo de la vista para que cualquier persona pueda revisarlas sin ejecutar la app.
 
 </details>
-
 
 ### Proyecto 38: la pantalla «Ruta de hoy», maquetada y comprobada
 
@@ -2374,4 +2342,4 @@ antes, la del después y una línea con la causa.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla SwiftUI compuesta a partir de al menos 3 vistas reutilizables propias* en `~/labs/ios/m1`. En el [Módulo 2: Estado](/curso/ios/2) tomarás exactamente esta base para construir **Estado y data flow**.
+> **Hacia dónde vamos:** En el [Módulo 2: Estado](/curso/ios/2) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Estado y data flow**.

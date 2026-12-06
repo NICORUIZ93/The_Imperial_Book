@@ -1,44 +1,39 @@
-# Módulo 3: CSRF, CORS, cabeceras de seguridad y Content Security Policy
+# Módulo 3: Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)
 
-> **Tu punto de partida real:** Ya cerraste las inyecciones directas en base de datos, shell y DOM. Ahora abordas la frontera propia del navegador: evitar que un sitio externo abuse de tus cookies (CSRF), abrir CORS sin regalar acceso privado y blindar la respuesta HTTP con cabeceras modernas.
-
-> **De dónde venimos:** En el [Módulo 2: Inyecciones y XSS](/curso/seguridad/2) cerraste *Suite comparativa de código vulnerable vs remediado para SQLi, Command Injection y XSS*. Ahora abres `~/labs/seguridad/m3` dentro del proyecto **Auditoría de seguridad de una API web** para dar el siguiente paso lógico: **CSRF, CORS, cabeceras de seguridad y Content Security Policy**.
+> **De dónde venimos:** En el [Módulo 2: Contraseñas y Sesiones](/curso/seguridad/2) dejaste listo en `~/labs/seguridad/aurora-sec`: *Módulo verificable src/06_passwords.mjs usando crypto.scrypt con sal aleatoria y tiempo constante*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)**.
 
 ## Aprende construyendo
 
-### Tema 1: Cross-Site Request Forgery (CSRF): tokens anti-CSRF y defensa con `SameSite` · Intermedio · 35 min
+### Tema 1: JWT bien hecho: expiración corta, refresh token rotation y trampas fatales · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar cómo un sitio externo puede disparar acciones en tu API aprovechando que el navegador adjunta cookies automáticamente;
-- combinar `SameSite=Lax` con **tokens anti-CSRF** (*Synchronizer Token* o *Double Submit*);
-- distinguir cuándo un endpoint con `Authorization: Bearer` no sufre CSRF y cuándo sí hay riesgo.
+Al terminar este tema sabrás:
+- fijar la lista blanca de algoritmos (`rs256` / `es256`) en la verificación: Bloquea confusión de algoritmo (`alg: none` o `HS256` con clave pública)
+- mantener access tokens cortos (5–15 min) y rotar refresh tokens en cada uso: Si roban un Refresh Token y se reutiliza, revocas toda la familia de tokens
+- nunca incluir pii ni secretos en el payload del jwt: Cualquiera puede decodificar el Base64
 
-> **Antes de seguir:** Si tu sesión viaja en una cookie, el navegador la envía de manera automática sin preguntarte cuando cualquier página web hace un envío de formulario hacia tu dominio.
+> **Antes de empezar:** Un JWT no está cifrado (su payload es Base64 legible por cualquiera); solo está **firmado** para garantizar integridad.
 
-> **Problema real:** Tienes sesión iniciada en tu banco (`banco.local`). Visitas un blog malicioso que esconde un formulario `<form action="https://banco.local/transferir" method="POST">` y lo envía con JavaScript: tu navegador adjunta tu cookie `__Host-sid` y ejecuta la transferencia.
+> **Problema real:** Un equipo guarda la dirección o permisos confidenciales dentro del payload JWT, usa expiración de 30 días y acepta `alg: "none"`.
 
-> **Modelo mental:** Tu navegador es un mensajero muy obediente: lleva tu credencial (la cookie) en cada sobre dirigido a `banco.local`, aunque quien haya redactado la carta sea un desconocido en otra pestaña. Un **token anti-CSRF** es un código secreto dentro del formulario original de `banco.local` que el desconocido no puede leer ni adivinar desde su sitio.
+> **Modelo mental:** Usa **Access Tokens** cortos (5–15 min), **Refresh Tokens** rotados con detección de reutilización, valida SIEMPRE `alg` permitido + `exp` + `iss` + `aud`, y nunca pongas secretos dentro del payload.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Evil["Sitio externo (evil.local)"] -->|"POST /transferir (sin leer token)"| Nav["Navegador adjunta Cookie si no hay SameSite"]
-  Nav --> Srv["Servidor verifica Cookie + X-CSRF-Token"]
-  Srv -->|"Token faltante o distinto"| Deny["403 Forbidden (Ataque bloqueado)"]
+  JWT["JWT: Header.Payload.Signature"] --> Ver["Verificar firma + alg explícito + exp + iss + aud"]
 ```
 
-1. **Primera barrera (`SameSite=Lax`):** El navegador bloquea el envío automático de la cookie en peticiones `POST` o `fetch` originadas en dominios distintos.
-2. **Segunda barrera (Token anti-CSRF):** Para operaciones mutadoras (`POST`, `PUT`, `DELETE`), el servidor exige un secreto criptográfico ligado a la sesión en una cabecera personalizada (`X-CSRF-Token`) o campo oculto.
-3. **Endpoints que mutan estado:** Nunca uses `GET` para borrar datos o confirmar acciones, ya que `SameSite=Lax` sí permite cookies en navegaciones `GET` y una etiqueta `<img>` puede disparar un `GET`.
+1. **Fijar la lista blanca de algoritmos (`RS256` / `ES256`) en la verificación:** Bloquea confusión de algoritmo (`alg: none` o `HS256` con clave pública).
+2. **Mantener Access Tokens cortos (5–15 min) y rotar Refresh Tokens en cada uso:** Si roban un Refresh Token y se reutiliza, revocas toda la familia de tokens.
+3. **Nunca incluir PII ni secretos en el payload del JWT:** Cualquiera puede decodificar el Base64.
 
 #### Glosario del tema
-- **CSRF (Cross-Site Request Forgery):** Ataque que obliga al navegador autenticado de una víctima a enviar peticiones no deseadas hacia una aplicación donde mantiene sesión abierta.
-- **Token anti-CSRF:** Valor aleatorio impredecible verificado por el servidor en cada operación mutadora para comprobar que la orden nació dentro de la propia aplicación.
+- **Refresh Token Rotation:** Emisión de un refresh token nuevo e invalidación del anterior en cada renovación, permitiendo detectar robos si el viejo se vuelve a usar.
 
 </details>
 
@@ -47,87 +42,77 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m3` · Archivo/entorno terminal en `~/labs/seguridad/m3` · Estado previo: arrancas limpio en `~/labs/seguridad/m3` tras completar la preparación inicial del capítulo · Ejecución: `node -e "`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/jwt-seguro.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `docs/login-seguro.md` · Comando para probarlo: `test -f docs/jwt-seguro.md && echo "Guia JWT seguro lista"`.
 
-Levanta un servidor Node.js de prueba que exija un token anti-CSRF válido en `POST /transferir` y comprueba con `curl` el rechazo `403` sin token frente al `200` con token:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/jwt-seguro.md`:
 
-```bash
-node -e "
-const http = require('node:http');
-const crypto = require('node:crypto');
-const csrfEsperado = crypto.randomBytes(16).toString('hex');
-
-const srv = http.createServer((req, res) => {
-  if (req.method === 'POST' && req.url === '/transferir') {
-    const token = req.headers['x-csrf-token'];
-    if (token !== csrfEsperado) {
-      res.writeHead(403); return res.end('CSRF invalido');
-    }
-    res.writeHead(200); return res.end('Transferencia autorizada');
-  }
-  res.end('ok');
-});
-
-srv.listen(0, '127.0.0.1', async () => {
-  const base = 'http://127.0.0.1:' + srv.address().port;
-  const r1 = await fetch(base + '/transferir', { method: 'POST' });
-  const r2 = await fetch(base + '/transferir', { method: 'POST', headers: { 'x-csrf-token': csrfEsperado } });
-  console.log('Sin token:', r1.status, await r1.text());
-  console.log('Con token:', r2.status, await r2.text());
-  srv.close();
-});
-"
+```markdown
+# Reglas de oro para JWT
+1. El payload es Base64 legible: nunca guardes contraseñas ni datos sensibles.
+2. Verificar siempre firma, `algorithms` explícito, `exp`, `iss` y `aud`.
+3. Access token corto (5–15 min) + Refresh Token con rotación y revocación.
 ```
 
-> **Salida esperada:** Imprime `Sin token: 403 CSRF invalido` y `Con token: 200 Transferencia autorizada`.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Desactivar la protección CSRF en toda la API pensando que basta con pedir `Content-Type: application/json`, mientras el servidor sigue aceptando `text/plain` o formularios simples sin preflight CORS.
+```bash
+test -f docs/jwt-seguro.md && echo "Guia JWT seguro lista"
+```
+
+Evitas los 4 errores que causan el 95 % de fallos con JWT.
+
+> **Salida esperada:**
+> ```text
+> Guia JWT seguro lista
+> ```
+
+> **Trampa común:** Permitir revocar un usuario despedido pero tener Access Tokens válidos durante 7 días sin lista de revocación ni tokens cortos.
 
 > **Si algo falla:**
-> - **El token anti-CSRF falla en pestañas paralelas:** Si regeneras el token en cada petición individual en vez de vincularlo a la sesión, la segunda pestaña abierta queda desincronizada.
+> - **Nota:** Si tu app es un monolito web tradicional sin múltiples consumidores, las cookies de sesión respaldadas en Redis suelen ser más simples y revocables al instante que JWT.
 
 > **Dudas frecuentes:**
-> - *¿Una API que solo acepta `Authorization: Bearer <token>` sin cookies necesita tokens anti-CSRF?* No, porque el navegador nunca envía cabeceras `Authorization` automáticamente en peticiones de terceros; sin embargo, requiere proteger el token contra XSS.
+> - *¿Qué es JWKS?* Un endpoint público (`/.well-known/jwks.json`) que publica las claves públicas actuales para validar JWTs rotando llaves sin cortes.
 
 #### Ejercicio verificable 1
-¿Por qué nunca debes ejecutar cambios de estado (como cerrar cuenta o confirmar pagos) mediante una petición HTTP `GET`?
+¿Por qué nunca debes guardar información confidencial (como número de tarjeta o contraseña) dentro del payload de un JWT estándar?
 
-**Respuesta esperada:** Porque SameSite=Lax permite cookies en GET|GET puede dispararse desde enlaces o imágenes externas
+**Respuesta esperada:** Porque el payload solo está codificado en Base64Url y cualquiera que tenga el token puede leerlo sin conocer la clave de firma
+
 </details>
 
-### Tema 2: Política del mismo origen (SOP) y CORS bien configurado sin comodines peligrosos · Intermedio · 35 min
+### Tema 2: OAuth 2.0 + OIDC + PKCE: el estándar seguro para Web y Apps Móviles · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- definir qué constituye un **mismo origen** (*esquema + host + puerto*);
-- explicar por qué **CORS** relaja una protección del navegador y nunca es un firewall del servidor;
-- configurar una **lista blanca estricta de orígenes** evitando el reflejo ciego del `Origin` entrante.
+Al terminar este tema sabrás:
+- usar siempre **authorization code flow + pkce** en spas, apps móviles y apps de escritorio: El flujo *Implicit* está oficialmente deprecado en OAuth 2.1
+- verificar el parámetro `state` (anti-csrf) y `nonce` (oidc): Protege la redirección del callback
+- validar estrictamente `redirect_uri` exacto en el servidor de identidad: Evita robo de códigos por Open Redirect
 
-> **Antes de seguir:** Si `app.miweb.com:443` llama a `api.miweb.com:443`, son orígenes distintos aunque pertenezcan a la misma empresa.
+> **Antes de empezar:** OAuth 2.0 es para **autorización** delegada («esta app puede leer tu calendario»); **OpenID Connect (OIDC)** añade encima la capa de **autenticación** («quién es el usuario» mediante el `id_token`).
 
-> **Problema real:** Un desarrollador ve un error de CORS en consola y copia de internet un middleware que responde `Access-Control-Allow-Origin: req.headers.origin` junto a `Access-Control-Allow-Credentials: true`. Ahora cualquier página maliciosa en internet puede hacer `fetch` autenticado con las cookies del usuario y leer toda la respuesta privada.
+> **Problema real:** Una app móvil o SPA usa el antiguo *Implicit Flow* (`response_type=token`) dejando el access token expuesto en la URL del historial del navegador.
 
-> **Modelo mental:** La **Política del Mismo Origen (SOP)** es una valla que impide por defecto que un vecino lea tus cartas a través de la ventana. **CORS** es un permiso firmado en tu respuesta HTTP diciendo al navegador: «deja que **únicamente** `https://app.miweb.com` lea esta respuesta». Si copias dinámicamente el nombre de cualquiera que toque la puerta, la valla desaparece.
+> **Modelo mental:** **Authorization Code + PKCE** genera un secreto temporal (`code_verifier`) y envía su hash (`code_challenge`) al iniciar login: incluso si alguien intercepta el código en la redirección, no puede canjearlo sin el `code_verifier` original.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Req["Navegador envía Origin: https://app.ejemplo.com"] --> Check{"¿Origin está en lista blanca exacta?"}
-  Check -->|"Sí"| Allow["Responde Allow-Origin exacto + Vary: Origin"]
-  Check -->|"No"| Block["Omite cabeceras CORS -> Navegador bloquea lectura"]
+  App["App genera verifier -> challenge"] -->|"Auth Code + challenge"| IdP["Proveedor OIDC"] -->|"code"| App
+  App -->|"code + verifier"| Tok["Tokens seguros"]
 ```
 
-1. **Definición de origen:** Dos URLs comparten origen solo si coinciden exactamente en protocolo (`https`), dominio (`api.ejemplo.com`) y puerto (`443`).
-2. **Preflight `OPTIONS`:** Peticiones con métodos como `PUT`/`DELETE` o cabeceras personalizadas disparan primero una consulta `OPTIONS` preguntando al servidor qué orígenes y cabeceras permite.
-3. **Regla de oro:** Usa una lista blanca exacta de orígenes permitidos, incluye siempre `Vary: Origin` para no envenenar cachés y jamás devuelvas `*` junto a `Allow-Credentials: true`.
+1. **Usar siempre **Authorization Code Flow + PKCE** en SPAs, apps móviles y apps de escritorio:** El flujo *Implicit* está oficialmente deprecado en OAuth 2.1.
+2. **Verificar el parámetro `state` (anti-CSRF) y `nonce` (OIDC):** Protege la redirección del callback.
+3. **Validar estrictamente `redirect_uri` exacto en el servidor de identidad:** Evita robo de códigos por Open Redirect.
 
 #### Glosario del tema
-- **Same-Origin Policy (SOP):** Regla de seguridad del navegador que impide a scripts de un origen leer respuestas de otro origen sin autorización explícita.
-- **CORS (Cross-Origin Resource Sharing):** Conjunto de cabeceras HTTP mediante las cuales un servidor indica al navegador qué orígenes externos pueden leer sus respuestas.
+- **PKCE (Proof Key for Code Exchange):** Extensión obligatoria de OAuth 2.0/2.1 que protege el intercambio del código de autorización contra intercepción mediante `code_verifier` y `code_challenge`.
+- **OIDC:** Capa de identidad sobre OAuth 2.0 que provee un `id_token` JWT estandarizado para autenticar usuarios.
 
 </details>
 
@@ -136,86 +121,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m3` · Archivo/entorno terminal en `~/labs/seguridad/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/seguridad/m3` · Ejecución: `node -e "`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/08_pkce.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs` · Comando para probarlo: `node src/08_pkce.mjs`.
 
-Implementa un middleware CORS estricto por lista blanca exacta y verifica con `fetch` cómo responde ante un origen autorizado frente a uno malicioso:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/08_pkce.mjs`:
 
-```bash
-node -e "
-const http = require('node:http');
-const PERMITIDOS = new Set(['https://app.midominio.com']);
+```js
+import crypto from 'node:crypto';
 
-const srv = http.createServer((req, res) => {
-  const origin = req.headers.origin;
-  res.setHeader('Vary', 'Origin');
-  if (origin && PERMITIDOS.has(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
-  }
-  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-  res.end('datos');
-});
+export function crearParPkce() {
+  const verifier = crypto.randomBytes(32).toString('base64url');
+  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+  return { verifier, challenge, method: 'S256' };
+}
 
-srv.listen(0, '127.0.0.1', async () => {
-  const url = 'http://127.0.0.1:' + srv.address().port;
-  const ok = await fetch(url, { headers: { Origin: 'https://app.midominio.com' } });
-  const malo = await fetch(url, { headers: { Origin: 'https://app.midominio.com.evil.com' } });
-  console.log('Origen válido Allow-Origin:', ok.headers.get('access-control-allow-origin'));
-  console.log('Origen trampa Allow-Origin:', malo.headers.get('access-control-allow-origin'));
-  srv.close();
-});
-"
+console.log(crearParPkce());
 ```
 
-> **Salida esperada:** Imprime `Origen válido Allow-Origin: https://app.midominio.com` y `Origen trampa Allow-Origin: null`.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Validar el origen usando `.endsWith('midominio.com')` o `.includes('midominio.com')`: un atacante registra `midominio.com.evil.com` o `fakemidominio.com` y pasa el filtro sin esfuerzo.
+```bash
+node src/08_pkce.mjs
+```
+
+Implementaste en 4 líneas la criptografía exacta de PKCE (`S256`) exigida por OAuth 2.1.
+
+> **Salida esperada:**
+> ```text
+> { verifier: '...', challenge: '...', method: 'S256' }
+> ```
+
+> **Trampa común:** Incrustar un `client_secret` dentro de una app Flutter/React/Angular: los clientes públicos no pueden guardar secretos; para eso existe PKCE (o el patrón BFF).
 
 > **Si algo falla:**
-> - **Bloqueo CORS aunque el `Origin` está permitido:** Comprueba que respondes `204` o `200` a las peticiones `OPTIONS` con `Access-Control-Allow-Methods` y `Access-Control-Allow-Headers` incluyendo las cabeceras que envía tu frontend (ej. `Content-Type`, `Authorization`).
+> - **OAuth 2.1:** Recomienda PKCE para TODOS los clientes, incluso servidores confidenciales.
 
 > **Dudas frecuentes:**
-> - *¿CORS impide que alguien llame a mi endpoint desde `curl` o Python?* No. CORS lo hace cumplir únicamente el navegador del usuario; para bloquear clientes no autorizados en la API necesitas autenticación y autorización en servidor.
+> - *¿Qué es BFF en SPAs?* Un pequeño backend que custodia los tokens OAuth2 en sesión `HttpOnly` para que el navegador nunca vea tokens en JS.
 
 #### Ejercicio verificable 2
-¿Por qué la cabecera `Access-Control-Allow-Origin` debe evaluarse contra un `Set` o coincidencia exacta de origen y nunca con `.includes('midominio.com')`?
+¿Qué problema resuelve el par `code_verifier` / `code_challenge` de PKCE en OAuth 2.0/2.1?
 
-**Respuesta esperada:** Porque un atacante puede registrar un dominio que contenga esa subcadena como midominio.com.evil.com
+**Respuesta esperada:** Impide que un atacante que intercepte el código de autorización en la redirección pueda canjearlo por tokens sin poseer el verifier original
+
 </details>
 
-### Tema 3: Cabeceras defensivas en producción: HSTS, `X-Content-Type-Options` y CSP con nonce · Intermedio · 35 min
+### Tema 3: Autorización (RBAC / ABAC) y erradicar BOLA/IDOR (OWASP API #1) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar cabeceras esenciales de defensa en profundidad (**HSTS**, **`X-Content-Type-Options: nosniff`**, **`Referrer-Policy`**);
-- construir una **Content Security Policy (CSP)** restrictiva que bloquee scripts inyectados;
-- sustituir `'unsafe-inline'` por un **nonce criptográfico por petición**.
+Al terminar este tema sabrás:
+- comprobar propiedad del objeto en cada lectura, edición y borrado: Bloquea BOLA (#1 OWASP API Security)
+- también comprobar permisos a nivel de función (*bfla*) en endpoints `/admin/*`: Ninguna ruta administrativa queda abierta solo porque está oculta en el menú
+- probar la política en `src/09_bola_rbac.mjs`: Verificación ejecutable directa
 
-> **Antes de seguir:** Las cabeceras HTTP defensivas son cinturones de seguridad: no sustituyen arreglar un fallo XSS, pero si ocurre un olvido en el código, la CSP evita que el script inyectado llegue a ejecutarse.
+> **Antes de empezar:** Autenticación responde «¿quién eres?»; Autorización responde «¿tienes permiso sobre ESTE recurso exacto?».
 
-> **Problema real:** Un atacante logra colar `<script>robar()</script>` en una plantilla vieja o sube un archivo `.txt` que contiene HTML pensando que el navegador lo adivinará como página web. Sin cabeceras defensivas, el navegador ejecuta el script sin oponer resistencia.
+> **Problema real:** Un usuario autenticado cambia `/api/facturas/104` a `/api/facturas/105` y descarga la factura de otro cliente (**BOLA / IDOR**).
 
-> **Modelo mental:** La **Content Security Policy (CSP)** es la lista de invitados en la puerta del navegador: incluso si alguien desliza un `<script>` dentro del HTML, el navegador revisa la lista de CSP y dice: «no vienes del dominio oficial ni traes el pase secreto (`nonce`) de esta petición, así que no entras».
+> **Modelo mental:** Verifica autorización en **cada operación** del servidor combinando rol (**RBAC**) y propiedad/atributos (**ABAC**: `recurso.duenoId === usuario.sub`) —idealmente directo en la cláusula `WHERE` SQL.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Srv["Servidor genera nonce aleatorio por respuesta"] --> Header["Header: Content-Security-Policy: script-src 'self' 'nonce-XYZ'"]
-  Srv --> Html["HTML: <script nonce='XYZ'>...</script>"]
-  Iny["Script inyectado sin nonce"] -->|"Bloqueado por navegador"| Block["Ejecución detenida + reporte CSP"]
+  Req["GET /pedidos/105 (user=ana)"] --> Pol{"¿es dueño O ADMIN?"}
+  Pol -->|"Sí"| Ok["200 OK"]
+  Pol -->|"No"| F403["403 Forbidden"]
 ```
 
-1. **`Strict-Transport-Security` (HSTS):** Indica al navegador recordar durante meses (`max-age=31536000`) que ese dominio solo puede visitarse por HTTPS, frenando ataques de degradación en Wi-Fi públicas.
-2. **`X-Content-Type-Options: nosniff`:** Prohíbe que el navegador adivine el tipo MIME de un archivo (evita que un `.jpg` con HTML dentro se ejecute como documento).
-3. **`Content-Security-Policy` con nonce:** En lugar de habilitar `'unsafe-inline'`, genera un `nonce` distinto por respuesta HTTP; solo las etiquetas `<script nonce="...">` autorizadas pueden ejecutarse.
+1. **Comprobar propiedad del objeto en cada lectura, edición y borrado:** Bloquea BOLA (#1 OWASP API Security).
+2. **También comprobar permisos a nivel de función (*BFLA*) en endpoints `/admin/*`:** Ninguna ruta administrativa queda abierta solo porque está oculta en el menú.
+3. **Probar la política en `src/09_bola_rbac.mjs`:** Verificación ejecutable directa.
 
 #### Glosario del tema
-- **HSTS (HTTP Strict Transport Security):** Cabecera que fuerza al navegador a transformar automáticamente cualquier enlace `http://` futuro al dominio en `https://`.
-- **CSP (Content Security Policy):** Política declarativa enviada en cabecera HTTP para restringir desde dónde puede cargar scripts, estilos, imágenes o conexiones una página.
+- **BOLA / IDOR:** Vulnerabilidad crítica que permite a un usuario acceder o modificar objetos de otro usuario manipulando el identificador en la petición.
+- **BFLA:** Broken Function Level Authorization: permitir a usuarios normales invocar endpoints administrativos o privilegiados.
 
 </details>
 
@@ -224,57 +206,46 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m3` · Archivo/entorno terminal en `~/labs/seguridad/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/seguridad/m3` · Ejecución: `node -e "`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/09_bola_rbac.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/02_fail_closed.mjs` · Comando para probarlo: `node src/09_bola_rbac.mjs`.
 
-Genera en Node.js las cabeceras defensivas completas con un nonce criptográfico único por petición y compruébalas en consola:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/09_bola_rbac.mjs`:
 
-```bash
-node -e "
-const http = require('node:http');
-const crypto = require('node:crypto');
-
-const srv = http.createServer((req, res) => {
-  const nonce = crypto.randomBytes(16).toString('base64');
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Content-Security-Policy', \"default-src 'self'; script-src 'self' 'nonce-\" + nonce + \"'; object-src 'none'; base-uri 'self'\");
-  res.end('<script nonce=\"' + nonce + '\">console.log(\"legitimo\")</script>');
-});
-
-srv.listen(0, '127.0.0.1', async () => {
-  const r = await fetch('http://127.0.0.1:' + srv.address().port);
-  console.log('CSP:', r.headers.get('content-security-policy'));
-  console.log('HSTS:', r.headers.get('strict-transport-security'));
-  console.log('NoSniff:', r.headers.get('x-content-type-options'));
-  srv.close();
-});
-"
+```js
+export function puedeVerPedido(usuario, pedido) {
+  if (!usuario?.sub || !pedido?.clienteId) return false;
+  return usuario.roles?.includes('ADMIN') || usuario.sub === pedido.clienteId;
+}
+console.log('Ajeno:', puedeVerPedido({ sub: 'ana', roles: ['CLIENTE'] }, { clienteId: 'luis' }));
+console.log('Propio:', puedeVerPedido({ sub: 'ana', roles: ['CLIENTE'] }, { clienteId: 'ana' }));
 ```
 
-> **Salida esperada:** Imprime las tres cabeceras configuradas, incluyendo un `nonce-...` único distinto en cada respuesta.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Poner `'unsafe-inline'` en `script-src` para «quitar errores de consola rápido» o reutilizar el mismo `nonce` fijo para todas las peticiones (si el `nonce` es estático, el atacante lo lee y lo copia en su payload).
+```bash
+node src/09_bola_rbac.mjs
+```
+
+Política centralizada, clara y fácil de cubrir con pruebas unitarias de seguridad.
+
+> **Salida esperada:**
+> ```text
+> Ajeno: false
+> Propio: true
+> ```
+
+> **Trampa común:** Confiar en ocultar el botón «Eliminar» en React/Flutter sin comprobar el rol en el servidor.
 
 > **Si algo falla:**
-> - **Una CSP nueva rompe widgets legítimos al activarse de golpe:** Empieza desplegando `Content-Security-Policy-Report-Only` durante unos días para recoger qué recursos reales se bloquearían antes de pasar a modo estricto.
+> - **Nota:** Escribe siempre una prueba negativa en CI por cada endpoint protegido verificando que un usuario ajeno recibe `403` (o `404`).
 
 > **Dudas frecuentes:**
-> - *¿Para qué sirve `base-uri 'self'` y `object-src 'none'` en la CSP?* `object-src 'none'` desactiva plugins obsoletos como Flash/objetos embebidos, y `base-uri 'self'` evita que un atacante inyecte `<base href="https://evil.com/">` secuestrando scripts relativos.
+> - *¿Cuándo usar ABAC?* Cuando el permiso depende de atributos dinámicos (ej. horario, país, estado del pedido o pertenencia a una organización multi-tenant).
 
 #### Ejercicio verificable 3
-¿Qué cabecera impide que un navegador intente «adivinar» el tipo de contenido MIME de un archivo estático subido por un usuario?
+¿Qué diferencia hay entre BOLA (IDOR) y BFLA según el OWASP API Top 10?
 
-**Respuesta esperada:** X-Content-Type-Options: nosniff|nosniff
+**Respuesta esperada:** BOLA permite acceder a objetos de otro usuario cambiando el ID, mientras BFLA permite ejecutar funciones o endpoints privilegiados (como /admin) sin tener el rol requerido
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Audita las respuestas HTTP de tu aplicación o proxy inverso confirmando:
-1. Que las acciones que cambian datos usan métodos `POST`/`PUT`/`DELETE` y exigen protección anti-CSRF si dependen de cookies.
-2. Que CORS utiliza coincidencia exacta de origen en lista blanca junto a `Vary: Origin`.
-3. Que tus respuestas HTML envían `X-Content-Type-Options: nosniff`, `Strict-Transport-Security` y una `Content-Security-Policy` sin `'unsafe-inline'` en `script-src`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Middleware de cabeceras defensivas, lista blanca CORS y prueba negativa de protección CSRF* en `~/labs/seguridad/m3`. En el [Módulo 4: OAuth 2.1, PKCE y JWT](/curso/seguridad/4) tomarás exactamente esta base para construir **Identidad moderna: OAuth 2.1, OpenID Connect, PKCE y JWT estricto**.
+> **Hacia dónde vamos:** Ya tienes listo *Validador estricto de acceso BOLA/RBAC y guía OAuth2+PKCE en aurora-sec* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 4: Inyecciones y SSRF](/curso/seguridad/4) continuaremos sobre estos mismos archivos para avanzar a **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta**.

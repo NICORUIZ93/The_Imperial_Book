@@ -1,6 +1,6 @@
 # Módulo 14: Balanceo de carga, CDN y DNS — ELB, CloudFront, Route53 y ACM
 
-> **De dónde venimos:** En el [Módulo 13: EC2 y Auto Scaling](/curso/cloud/13) cerraste *Una instancia EC2 real con acceso SSH funcional verificado vía IMDS, y un Auto Scaling Group que mantiene su capacidad deseada automáticamente*. Ahora abres `~/labs/cloud/m14` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Balanceo de carga, CDN y DNS — ELB, CloudFront, Route53 y ACM**.
+> **De dónde venimos:** En el [Módulo 13: EC2 y Auto Scaling](/curso/cloud/13) cerraste *Práctica verificable de EC2 y Auto Scaling*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Balanceo de carga, CDN y DNS — ELB, CloudFront, Route53 y ACM**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -76,7 +76,7 @@ aws elbv2 create-rule --listener-arn "$LISTENER_ARN" --priority 10 \
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m14` · Archivo/entorno `src/labs/modulo-22/tema-1-alb.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m14` tras completar la preparación inicial del capítulo · Ejecución: `--query 'LoadBalancers[0].LoadBalancerArn' --output text)`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-22/tema-1-alb.sh — ejecutar con: bash tema-1-alb.sh
@@ -141,7 +141,7 @@ Prerrequisitos: Tema 1 de este módulo.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m14` · Archivo/entorno `src/labs/modulo-22/tema-2-acm.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m14` · Ejecución: `--query 'CertificateArn' --output text)`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-22/tema-2-acm.sh — ejecutar con: bash tema-2-acm.sh
@@ -242,7 +242,7 @@ aws cloudfront create-invalidation --distribution-id "$DIST_ID" \
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m14` · Archivo/entorno `src/labs/modulo-22/tema-3-cloudfront.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m14` · Ejecución: `DIST_ID=$(aws cloudfront create-distribution --distribution-config \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-22/tema-3-cloudfront.sh — ejecutar con: bash tema-3-cloudfront.sh
@@ -338,7 +338,7 @@ aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID"
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m14` · Archivo/entorno `src/labs/modulo-22/tema-4-route53.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m14` · Ejecución: `--query 'HostedZone.Id' --output text)`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-22/tema-4-route53.sh — ejecutar con: bash tema-4-route53.sh
@@ -445,7 +445,7 @@ aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" --query "Resou
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m14` · Archivo/entorno `src/labs/modulo-22/tema-5-cadena-completa.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m14` · Ejecución: `aws acm describe-certificate --certificate-arn "$CERT_ARN" --query 'Certificate.Status'`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-22/tema-5-cadena-completa.sh — ejecutar con: bash tema-5-cadena-completa.sh
@@ -528,8 +528,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m14` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m14` · Ejecución: `cd infra`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```hcl
 resource "aws_wafv2_web_acl" "api" {
@@ -634,4 +633,4 @@ aws acm request-certificate --domain-name api.rutaflow.local --validation-method
 aws route53 list-hosted-zones --query 'HostedZones[].{Nombre:Name,Id:Id}'
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Un ALB con grupo objetivo y regla por ruta, más un certificado ACM, una distribución CloudFront y una zona Route53 apuntando a ella* en `~/labs/cloud/m14`. En el [Módulo 15: ElastiCache](/curso/cloud/15) tomarás exactamente esta base para construir **Caché en memoria con ElastiCache**.
+> **Hacia dónde vamos:** En el [Módulo 15: ElastiCache](/curso/cloud/15) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Caché en memoria con ElastiCache**.

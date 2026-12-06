@@ -1,6 +1,6 @@
 # Módulo 18: Ruta Spring · API Gateway, patrón BFF y rate limiting de borde
 
-> **De dónde venimos:** En el [Módulo 16: Spring · Observabilidad](/curso/microservicios/16) dejaste funcionando *Propagación automática de traceId/spanId entre gateway, pedidos y catalogo con logs JSON y métricas RED*. Ahora abres `~/labs/microservicios/aurora-ms/m18` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · API Gateway, patrón BFF y rate limiting de borde**.
+> **De dónde venimos:** En el [Módulo 16: Spring · Observabilidad](/curso/microservicios/16) dejaste listo en `~/labs/microservicios/aurora-ms`: *Propagación automática de traceId/spanId entre gateway, pedidos y catalogo con logs JSON y métricas RED*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · API Gateway, patrón BFF y rate limiting de borde**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- exponer un único punto de entrada (`:8080`) que enruta hacia `catalogo-service` (:8081) y `pedidos-service` (:8082);
-- aplicar filtros transversales de borde (cabeceras de trazabilidad, CORS único, reescritura de rutas);
-- evitar el antipatrón de meter lógica de negocio compleja dentro del API Gateway;
+Al terminar este tema sabrás:
+- exponer un único punto de entrada (`:8080`) que enruta hacia `catalogo-service` (:8081) y `pedidos-service` (:8082)
+- aplicar filtros transversales de borde (cabeceras de trazabilidad, CORS único, reescritura de rutas)
+- evitar el antipatrón de meter lógica de negocio compleja dentro del API Gateway
 
-> **Antes de seguir:** Sin un API Gateway, el frontend web y la app móvil tendrían que conocer 10 URLs distintas, gestionar CORS en 10 sitios y coordinar tokens por separado.
+> **Antes de empezar:** Sin un API Gateway, el frontend web y la app móvil tendrían que conocer 10 URLs distintas, gestionar CORS en 10 sitios y coordinar tokens por separado.
 
 > **Problema real:** Cambias la ubicación interna de `catalogo-service` y tienes que publicar una actualización forzada de las apps Android e iOS porque llamaban directo a su puerto.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m18` · Archivo `gateway-service/src/main/resources/application.yml` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m18` con tu entorno verificado · Ejecución: `curl -s http://localhost:8080/api/v1/productos/CAF-001`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `gateway-service/src/main/resources/application.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `curl -s http://localhost:8080/api/v1/productos/CAF-001`.
 
-En `~/labs/microservicios/aurora-ms/m18`, configura las rutas de `gateway-service` (:8080):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p gateway-service/src/main/resources
+```
+
+**Paso 2 — Escribe `gateway-service/src/main/resources/application.yml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 server:
@@ -69,7 +75,7 @@ spring:
             - Path=/api/v1/pedidos/**
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m18`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 curl -s http://localhost:8080/api/v1/productos/CAF-001
@@ -103,12 +109,12 @@ El cliente llama siempre a `:8080` sin saber en qué puerto o host corren intern
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- proteger todos los microservicios contra picos abusivos o bots limitando tráfico en el borde con `RequestRateLimiter`;
-- configurar `replenishRate` y `burstCapacity` respaldados por Redis;
-- definir una `KeyResolver` limpia por cliente autenticado (`principal`) o IP real;
+Al terminar este tema sabrás:
+- proteger todos los microservicios contra picos abusivos o bots limitando tráfico en el borde con `RequestRateLimiter`
+- configurar `replenishRate` y `burstCapacity` respaldados por Redis
+- definir una `KeyResolver` limpia por cliente autenticado (`principal`) o IP real
 
-> **Antes de seguir:** Sin rate limiting en el borde, un solo script con un bucle `while true` puede saturar `pedidos-service` y dejar fuera a miles de compradores legítimos.
+> **Antes de empezar:** Sin rate limiting en el borde, un solo script con un bucle `while true` puede saturar `pedidos-service` y dejar fuera a miles de compradores legítimos.
 
 > **Problema real:** Un bot realiza 5,000 consultas por segundo sobre `/api/v1/productos` tumbando la caché y la base de datos de toda la tienda.
 
@@ -138,9 +144,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m18` · Archivo `gateway-service/src/main/java/com/aurora/gateway/RateLimitConfig.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m18` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `gateway-service/src/main/java/com/aurora/gateway/RateLimitConfig.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `RateLimitConfig.java` definiendo el `KeyResolver` por IP o usuario para el filtro `RequestRateLimiter`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p gateway-service/src/main/java/com/aurora/gateway
+```
+
+**Paso 2 — Escribe `gateway-service/src/main/java/com/aurora/gateway/RateLimitConfig.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.gateway;
@@ -162,7 +174,7 @@ public class RateLimitConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m18`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -196,12 +208,12 @@ Al conectar `clienteKeyResolver` al filtro `RequestRateLimiter` en `application.
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender cuándo separar un BFF específico (`mobile-bff`, `web-bff`) frente a un único Gateway genérico;
-- componer respuestas de `catalogo` y `pedidos` en paralelo con degradación parcial;
-- mantener los microservicios de dominio agnósticos a las pantallas concretas de Android, iOS o Web;
+Al terminar este tema sabrás:
+- entender cuándo separar un BFF específico (`mobile-bff`, `web-bff`) frente a un único Gateway genérico
+- componer respuestas de `catalogo` y `pedidos` en paralelo con degradación parcial
+- mantener los microservicios de dominio agnósticos a las pantallas concretas de Android, iOS o Web
 
-> **Antes de seguir:** Una pantalla móvil de detalle de pedido quiere datos resumidos en 1 sola llamada (batería y red lenta), mientras el panel administrativo web requiere tablas densas con auditoría.
+> **Antes de empezar:** Una pantalla móvil de detalle de pedido quiere datos resumidos en 1 sola llamada (batería y red lenta), mientras el panel administrativo web requiere tablas densas con auditoría.
 
 > **Problema real:** Para satisfacer a Web y Móvil, `pedidos-service` añade 12 flags tipo `?includeCatalogo=true&compactMobile=true` volviéndose inmantenible.
 
@@ -232,9 +244,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m18` · Archivo `gateway-service/src/main/java/com/aurora/gateway/DetalleCompraBff.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m18` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `gateway-service/src/main/java/com/aurora/gateway/DetalleCompraBff.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Ejemplo de DTO compuesto limpio devuelto por un BFF móvil tras consultar `pedidos` y `catalogo` en paralelo:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p gateway-service/src/main/java/com/aurora/gateway
+```
+
+**Paso 2 — Escribe `gateway-service/src/main/java/com/aurora/gateway/DetalleCompraBff.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.gateway;
@@ -250,7 +268,7 @@ public record DetalleCompraBff(
 ) {}
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m18`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -278,4 +296,4 @@ La app móvil hace 1 solo viaje de red al BFF y recibe exactamente los 5 campos 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Servicio gateway-service (:8080) enrutando /api/v1/productos y /api/v1/pedidos con rate limiting en Redis* en `~/labs/microservicios/aurora-ms/m18`. En el [Módulo 21: Spring · Outbox e idempotencia](/curso/microservicios/21) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Consistencia distribuida: Transactional Outbox, CDC e idempotencia**.
+> **Hacia dónde vamos:** Ya tienes listo *Servicio gateway-service (:8080) enrutando /api/v1/productos y /api/v1/pedidos con rate limiting en Redis* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 21: Spring · Outbox e idempotencia](/curso/microservicios/21) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Consistencia distribuida: Transactional Outbox, CDC e idempotencia**.

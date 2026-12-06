@@ -2,10 +2,9 @@
 
 Este capítulo enseña a reconocer la época de un proyecto, comprobar compatibilidad y migrar con evidencia. A julio de 2026, Angular 22 está en soporte activo; Angular 21 y 20 permanecen en LTS. No memorices este dato: aprende a comprobarlo en la tabla oficial antes de iniciar una migración.
 
-> **De dónde venimos:** En el [Módulo 11: Performance y SSR](/curso/angular/11) cerraste *Aplicación con SSR activado y al menos una vista usando @defer*. Ahora abres `~/labs/angular/m12` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Versiones, compatibilidad y migraciones de Angular**.
+> **De dónde venimos:** En el [Módulo 11: Performance y SSR](/curso/angular/11) cerraste *Práctica verificable de Performance y SSR*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Versiones, compatibilidad y migraciones de Angular**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Reconocer la versión y la arquitectura de un proyecto · Avanzado · 40 min
 
@@ -64,8 +63,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m12` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/angular/m12` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-version-angular`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-version-angular
@@ -148,7 +146,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m12` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m12` · Ejecución: `npx @angular/cli@21 new ejemplo-update --standalone --routing --style=scss --skip-git`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npx @angular/cli@21 new ejemplo-update --standalone --routing --style=scss --skip-git
@@ -231,8 +229,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m12` · Archivo/entorno terminal en `~/labs/angular/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m12` · Ejecución: `mkdir plan-migracion`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir plan-migracion
@@ -273,4 +270,4 @@ La secuencia correcta es `18→19`, `19→20`, `20→21` y `21→22`, ejecutando
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Plan de migración documentado de un proyecto Angular antiguo hacia la versión actual* en `~/labs/angular/m12`. En el [Módulo 13: Producción frontend](/curso/angular/13) tomarás exactamente esta base para construir **Angular en producción — accesibilidad, seguridad e internacionalización**.
+> **Hacia dónde vamos:** En el [Módulo 13: Producción frontend](/curso/angular/13) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Angular en producción — accesibilidad, seguridad e internacionalización**.

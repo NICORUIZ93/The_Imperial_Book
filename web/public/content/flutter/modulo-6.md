@@ -1,6 +1,6 @@
 # Módulo 6: Networking y APIs REST con Dio, JSON seguro y errores tipados
 
-> **De dónde venimos:** En el [Módulo 5: Estado con Riverpod](/curso/flutter/5) dejaste funcionando *CarritoNotifier inmutable en Riverpod compartido entre Catálogo y Carrito con rebuilds mínimos*. Ahora abres `~/labs/flutter/aurora-app/m06` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Networking y APIs REST con Dio, JSON seguro y errores tipados**.
+> **De dónde venimos:** En el [Módulo 5: Estado con Riverpod](/curso/flutter/5) dejaste listo en `~/labs/flutter/aurora-app`: *CarritoNotifier inmutable en Riverpod compartido entre Catálogo y Carrito con rebuilds mínimos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Networking y APIs REST con Dio, JSON seguro y errores tipados**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar una única instancia `Dio` con `baseUrl`, `connectTimeout` y `receiveTimeout`;
-- inyectar cabeceras comunes (como `Authorization: Bearer ...`) mediante un `Interceptor`;
-- cancelar peticiones obsoletas al cerrar una pantalla con `CancelToken`;
+Al terminar este tema sabrás:
+- configurar una única instancia `Dio` con `baseUrl`, `connectTimeout` y `receiveTimeout`
+- inyectar cabeceras comunes (como `Authorization: Bearer ...`) mediante un `Interceptor`
+- cancelar peticiones obsoletas al cerrar una pantalla con `CancelToken`
 
-> **Antes de seguir:** En redes móviles reales (túneles, 3G, cambio Wi-Fi -> 4G) los paquetes se pierden todo el tiempo: un cliente HTTP sin timeouts ni cancelación congela pantallas y desperdicia batería.
+> **Antes de empezar:** En redes móviles reales (túneles, 3G, cambio Wi-Fi -> 4G) los paquetes se pierden todo el tiempo: un cliente HTTP sin timeouts ni cancelación congela pantallas y desperdicia batería.
 
 > **Problema real:** Un usuario busca `"café"` escribiendo 4 letras seguidas; las 4 peticiones HTTP regresan en desorden y la búsqueda vieja de `"c"` sobrescribe los resultados de `"café"`.
 
@@ -45,9 +45,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m06` · Archivo `aurora_app/lib/data/dio_client.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m06` con tu entorno verificado · Ejecución: `cd aurora_app && flutter pub add dio && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/dio_client.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add dio && flutter analyze`.
 
-Ejecuta `flutter pub add dio` en `aurora_app` y crea `lib/data/dio_client.dart`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add dio
+mkdir -p aurora_app/lib/data
+```
+
+**Paso 2 — Escribe `aurora_app/lib/data/dio_client.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:dio/dio.dart';
@@ -63,7 +70,7 @@ Dio crearDioAurora({String baseUrl = 'http://localhost:8080'}) {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m06`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter pub add dio && flutter analyze
@@ -98,12 +105,12 @@ Centralizar `crearDioAurora` permite inyectarlo mediante un `Provider<Dio>` en R
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- convertir `Map<String, dynamic>` a modelos tipados mediante `factory ProductoDto.fromJson(...)`;
-- proteger el parseo contra campos faltantes o tipos inesperados (`(json["precioCentavos"] as num).toInt()`);
-- entender cómo en el Módulo 13 automatizarás esto con `json_serializable` y `freezed`;
+Al terminar este tema sabrás:
+- convertir `Map<String, dynamic>` a modelos tipados mediante `factory ProductoDto.fromJson(...)`
+- proteger el parseo contra campos faltantes o tipos inesperados (`(json["precioCentavos"] as num).toInt()`)
+- entender cómo en el Módulo 13 automatizarás esto con `json_serializable` y `freezed`
 
-> **Antes de seguir:** Las respuestas HTTP llegan como `Map<String, dynamic>`. Si lees `data["precio"]` sin modelo tipado, un cambio en el servidor produce errores crípticos repartidos por todas tus pantallas.
+> **Antes de empezar:** Las respuestas HTTP llegan como `Map<String, dynamic>`. Si lees `data["precio"]` sin modelo tipado, un cambio en el servidor produce errores crípticos repartidos por todas tus pantallas.
 
 > **Problema real:** Un backend envía `1490.0` (decimal) donde tu app esperaba `int`; un cast directo `as int` crashea toda la pantalla del catálogo.
 
@@ -132,9 +139,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m06` · Archivo `aurora_app/lib/data/producto_dto.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m06` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/producto_dto.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/data/producto_dto.dart` con parseo defensivo limpio:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/data
+```
+
+**Paso 2 — Escribe `aurora_app/lib/data/producto_dto.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 class ProductoDto {
@@ -162,7 +175,7 @@ class ProductoDto {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m06`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -197,12 +210,12 @@ Verificar `sku is! String || precio is! num` convierte un payload corrupto en un
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- mapear `DioExceptionType` a una jerarquía `sealed class ErrorRed` legible (sin internet, timeout, servidor, datos inválidos);
-- no mostrar jamás trazas técnicas (`DioException [connection error]: SocketException...`) al usuario final;
-- combinar `CatalogoRepository` con `AsyncNotifier` para mostrar mensajes claros + botón Reintentar;
+Al terminar este tema sabrás:
+- mapear `DioExceptionType` a una jerarquía `sealed class ErrorRed` legible (sin internet, timeout, servidor, datos inválidos)
+- no mostrar jamás trazas técnicas (`DioException [connection error]: SocketException...`) al usuario final
+- combinar `CatalogoRepository` con `AsyncNotifier` para mostrar mensajes claros + botón Reintentar
 
-> **Antes de seguir:** Un usuario que entra al metro sin señal no entiende `SocketException: Failed host lookup`; entiende «Sin conexión a internet. Revisa tu señal y pulsa Reintentar».
+> **Antes de empezar:** Un usuario que entra al metro sin señal no entiende `SocketException: Failed host lookup`; entiende «Sin conexión a internet. Revisa tu señal y pulsa Reintentar».
 
 > **Problema real:** La pantalla imprime `error.toString()` mostrando URLs internas y excepciones crudas de Dio al usuario.
 
@@ -233,9 +246,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m06` · Archivo `aurora_app/lib/data/fallo_red.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m06` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/fallo_red.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/data/fallo_red.dart` mapeando `DioException` a mensajes claros:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/data
+```
+
+**Paso 2 — Escribe `aurora_app/lib/data/fallo_red.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:dio/dio.dart';
@@ -265,7 +284,7 @@ FalloRed traducirErrorDio(DioException e) => switch (e.type) {
 };
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m06`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -294,4 +313,4 @@ El `switch` de Dart 3 convierte cualquier fallo de Dio en una subclase de `Fallo
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *CatalogoRepository con Dio configurado (timeouts + CancelToken) y parseo seguro ProductoDto.fromJson* en `~/labs/flutter/aurora-app/m06`. En el [Módulo 7: Persistencia y offline-first](/curso/flutter/7) reutilizarás exactamente estos conceptos para construir **Persistencia local y arquitectura offline-first con SQLite**.
+> **Hacia dónde vamos:** Ya tienes listo *CatalogoRepository con Dio configurado (timeouts + CancelToken) y parseo seguro ProductoDto.fromJson* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 7: Persistencia y offline-first](/curso/flutter/7) continuaremos sobre estos mismos archivos para avanzar a **Persistencia local y arquitectura offline-first con SQLite**.

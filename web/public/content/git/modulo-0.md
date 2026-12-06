@@ -1,43 +1,40 @@
-# Módulo 0: Qué es Git y tu primer repositorio local
+# Módulo 0: Qué es Git y tu primer repositorio desde cero absoluto
 
-> **Tu punto de partida real:** Empiezas desde cero absoluto sin experiencia previa con sistemas de versiones. Aquí entiendes qué problema resuelve Git frente a copiar carpetas (`proyecto_final_v2`), cómo organiza tus cambios en tres áreas y registras tus primeros commits locales con seguridad.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Historial de un equipo**. Crea tu espacio de trabajo con `mkdir -p ~/labs/git/m0 && cd ~/labs/git/m0` (herramientas base: Git, Git CLI); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/git/aurora-repo` construyendo paso a paso **Repositorio Tienda Aurora (aurora-repo)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Qué es un control de versiones y cómo piensa Git · Básico · 30 min
+### Tema 1: Qué es el control de versiones (como puntos de guardado en un videojuego) · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué guardar copias manuales como `tesis_final_final2.zip` falla en proyectos reales;
-- distinguir entre un sistema basado en **diferencias (deltas)** y el modelo de **instantáneas (snapshots)** que usa Git;
-- verificar tu instalación de Git y configurar tu identidad (`user.name` y `user.email`) correctamente.
+Al terminar este tema sabrás:
+- comprobar que git está instalado: Ejecuta `git --version` en tu terminal
+- configurar tu nombre y correo: Así cada foto lleva tu firma como autor
+- inicializar tu carpeta única `~/labs/git/aurora-repo`: Todo el curso vivirá dentro de este mismo repositorio
 
-> **Antes de seguir:** Cada vez que guardas un archivo en tu editor (`Ctrl+S`), el sistema operativo sobrescribe la versión anterior en disco. Sin un historial, deshacer cambios de hace tres días resulta imposible.
+> **Antes de empezar:** ¿Alguna vez guardaste `proyecto_final.txt`, `proyecto_final_v2.txt` y `proyecto_definitivo_ahora_si.txt`? Git existe para que nunca más tengas que hacer eso.
 
-> **Problema real:** Modificas una función que funcionaba ayer, pruebas algo nuevo, borras por accidente veinte líneas clave y cierras el editor; al día siguiente nadie sabe qué cambió ni cómo volver al estado estable de la semana pasada.
+> **Problema real:** Al borrar algo importante por error o trabajar con otra persona, pierdes horas reconstruyendo qué cambió y cuándo.
 
-> **Modelo mental:** Git funciona como una cámara fotográfica de tu carpeta completa. Cada **commit** no es un simple parche suelto: es una **fotografía inmutable (snapshot)** del estado exacto de tus archivos en ese momento, enlazada al commit anterior para formar una línea temporal rastreable.
+> **En palabras sencillas:** Git es una máquina del tiempo con **puntos de guardado** (*commits*): cada vez que terminas un avance pequeño, sacas una foto con un mensaje explicando qué hiciste y puedes volver a esa foto cuando quieras.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  C1["Commit 1 (Foto inicial)"] --> C2["Commit 2 (Agrega login)"]
-  C2 --> C3["Commit 3 (Corrige bug)"]
+  Init["git init"] --> W["Carpeta de trabajo"] --> C1["Commit 1: foto segura"]
 ```
 
-1. **Instantáneas completas:** Cuando registras una versión, Git guarda referencias a todos los archivos del proyecto; si un archivo no cambió desde la foto anterior, apunta al contenido existente sin duplicarlo en disco.
-2. **Operación local primero:** Todo el historial completo vive dentro de la carpeta oculta `.git` en tu equipo, por lo que consultar cambios o crear versiones ocurre en milisegundos sin conexión a internet.
-3. **Integridad por hash:** Cada versión recibe un identificador criptográfico único (`SHA-1`/`SHA-256`) calculado sobre su contenido, autor, fecha y padre; nadie puede alterar el pasado silenciosamente.
+1. **Comprobar que Git está instalado:** Ejecuta `git --version` en tu terminal.
+2. **Configurar tu nombre y correo:** Así cada foto lleva tu firma como autor.
+3. **Inicializar tu carpeta única `~/labs/git/aurora-repo`:** Todo el curso vivirá dentro de este mismo repositorio.
 
 #### Glosario del tema
-- **Repositorio:** Carpeta de proyecto supervisada por Git que contiene tanto tus archivos visibles como el subdirectorio oculto `.git` con todo su historial.
-- **Commit:** Instantánea inmutable del proyecto acompañada de autor, fecha, mensaje descriptivo y enlace al commit previo.
+- **Repositorio (repo):** Carpeta normal que contiene una subcarpeta oculta `.git` donde Git guarda toda la historia.
+- **`git init`:** Comando que convierte una carpeta normal en un repositorio Git nuevo.
 
 </details>
 
@@ -46,67 +43,85 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m0` · Archivo/entorno terminal en `~/labs/git/m0` · Estado previo: arrancas limpio en `~/labs/git/m0` tras completar la preparación inicial del capítulo · Ejecución: `git --version`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `01_init.sh` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/git/aurora-repo` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `bash 01_init.sh`.
 
-Comprueba la versión de Git instalada en tu equipo y configura tu identidad global para que cada commit quede firmado con tu nombre y correo:
+**Paso 1 — Crea la carpeta del proyecto** (solo la primera vez):
 
 ```bash
-git --version
-git config --global user.name "Tu Nombre"
-git config --global user.email "tu@correo.com"
-git config --global init.defaultBranch main
-git config --list --show-origin
+mkdir -p ~/labs/git/aurora-repo && cd ~/labs/git/aurora-repo
 ```
 
-> **Salida esperada:** Imprime la versión instalada (`git version 2.x.x`) y muestra tus líneas `user.name`, `user.email` e `init.defaultbranch=main` indicando en qué archivo de configuración quedaron guardadas.
+**Paso 2 — Crea el archivo `01_init.sh`** dentro de `~/labs/git/aurora-repo`:
 
-> **Trampa común:** Olvidar configurar `user.name` y `user.email` antes del primer commit; Git bloqueará la operación con `Author identity unknown` hasta que definas ambos valores.
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+git init -b main
+git config user.name "Estudiante Aurora"
+git config user.email "estudiante@aurora.local"
+git status
+```
+
+Ejecuta en tu terminal dentro de `~/labs/git/aurora-repo`:
+
+```bash
+bash 01_init.sh
+```
+
+Acabas de crear el repositorio real con rama principal `main` y tu identidad local configurada dentro de `~/labs/git/aurora-repo`.
+
+> **Salida esperada:**
+> ```text
+> On branch main
+> No commits yet
+> ```
+
+> **Trampa común:** Ejecutar `git init` dentro de tu carpeta personal `~` entera en vez de dentro de `~/labs/git/aurora-repo`.
 
 > **Si algo falla:**
-> - **`git: command not found`:** En macOS ejecuta `xcode-select --install` o `brew install git`; en Ubuntu/Debian usa `sudo apt update && sudo apt install -y git`; en Windows instala Git for Windows.
-> - **Aparece un editor bloqueado al listar:** Pulsa `q` si Git abre el paginador `less` en terminal.
+> - **`git: command not found`:** Instala Git desde git-scm.com (o `xcode-select --install` en macOS / `sudo apt install git` en Ubuntu).
 
 > **Dudas frecuentes:**
-> - *¿Necesito una cuenta en GitHub para usar Git?* No. Git es la herramienta local en tu computadora; GitHub, GitLab o Bitbucket son servidores remotos donde luego subes copias de respaldo.
+> - *¿Puedo usar `git config --global`?* Sí, para configurar tu nombre y correo una sola vez para todos tus proyectos.
 
 #### Ejercicio verificable 1
-¿En qué carpeta oculta dentro de tu proyecto guarda Git toda la historia de commits, ramas y configuración local del repositorio?
+¿Qué comando crea un repositorio Git nuevo con la rama principal llamada `main`?
 
-**Respuesta esperada:** .git
+**Respuesta esperada:** git init -b main
+
 </details>
 
-### Tema 2: Las tres áreas: Working Directory, Staging y Repositorio · Básico · 35 min
+### Tema 2: Las tres zonas de Git: carpeta de trabajo, área de preparación y commit · Básico · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- identificar los tres estados en los que puede vivir un archivo dentro de Git (**Modified**, **Staged**, **Committed**);
-- explicar por qué existe el **Staging Area** (Index) como sala de preparación intermedia;
-- decidir qué cambios entran en el siguiente commit y cuáles esperan afuera.
+Al terminar este tema sabrás:
+- crear tu primer archivo real `catalogo.txt`: Un archivo sencillo de Tienda Aurora
+- pasarlo a la caja con `git add catalogo.txt`: Prepara el archivo para el commit
+- sellar tu primera foto con `git commit -m "..."`: Queda guardado permanentemente en el historial
 
-> **Antes de seguir:** No todo cambio que escribes en el disco debe entrar junto en la misma fotografía; muchas veces editas dos cosas distintas a la vez y conviene empaquetarlas en commits separados.
+> **Antes de empezar:** Para entender Git sin memorizar comandos a ciegas, solo necesitas imaginar 3 mesas seguidas.
 
-> **Problema real:** Arreglas un error urgente de validación en `auth.js` y, aprovechando el impulso, cambias colores CSS en `theme.css` y dejas notas temporales en `borrador.txt`. Si guardaras todo de golpe, nadie podría revertir el CSS sin deshacer también el arreglo de seguridad.
+> **Problema real:** Principiantes hacen `git commit` sin `git add` y se preguntan por qué Git dice «nothing added to commit».
 
-> **Modelo mental:** Imagina preparar una mudanza con tres zonas claras: tus cosas regadas por la habitación son el **Working Directory** (directorio de trabajo); la caja abierta donde metes únicamente lo que va en el próximo envío es el **Staging Area** (`git add`); y el camión sellado con etiqueta e inventario permanente es el **Repositorio** (`git commit`).
+> **En palabras sencillas:** Mesa 1 (**Working Directory**): tu escritorio donde escribes archivos. Mesa 2 (**Staging Area** con `git add`): la caja donde pones solo lo que quieres enviar hoy. Mesa 3 (**Repository** con `git commit`): el álbum permanente donde queda sellada la foto.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  WD["Working Directory (Archivos en disco)"] -->|"git add archivo"| STG["Staging Area (Caja de preparación)"]
-  STG -->|"git commit -m ..."| REPO["Repositorio .git (Historial permanente)"]
+  WD["1. Escritorio (editar)"] -->|"git add"| ST["2. Caja (Staging)"] -->|"git commit"| RP["3. Álbum (Commit)"]
 ```
 
-1. **Working Directory:** Contiene los archivos reales que editas con tu IDE. Un archivo nuevo aquí aparece como `untracked` (sin rastrear) hasta que lo presentas a Git.
-2. **Staging Area (Index):** Es un borrador preciso de tu próximo commit. Permite incluir solo archivos completos o fragmentos específicos antes de sellar la versión.
-3. **Repositorio (`.git`):** Almacena las instantáneas ya confirmadas. Una vez que algo entra aquí mediante `git commit`, queda protegido en el historial local.
+1. **Crear tu primer archivo real `catalogo.txt`:** Un archivo sencillo de Tienda Aurora.
+2. **Pasarlo a la caja con `git add catalogo.txt`:** Prepara el archivo para el commit.
+3. **Sellar tu primera foto con `git commit -m "..."`:** Queda guardado permanentemente en el historial.
 
 #### Glosario del tema
-- **Staging Area (Index):** Área intermedia donde ensamblas exactamente qué cambios formarán parte de tu siguiente commit.
-- **Untracked file:** Archivo recién creado en tu carpeta de trabajo que Git detecta pero aún no ha incluido en ningún commit ni en el área de preparación.
+- **Staging Area (Index):** Zona intermedia donde eliges exactamente qué cambios entrarán en tu próximo commit.
+- **Commit:** Instantánea inmutable del proyecto identificada por un código único (hash SHA).
 
 </details>
 
@@ -115,71 +130,74 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m0` · Archivo/entorno `auth.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/git/m0` · Ejecución: `mkdir lab-git-m0 && cd lab-git-m0`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `catalogo.txt` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add catalogo.txt && git commit -m "feat: agregar catalogo inicial de Tienda Aurora"`.
 
-Crea un directorio de práctica, inicializa Git y observa cómo cambia el estado de dos archivos al pasar del Working Directory al Staging Area:
+Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `catalogo.txt`:
 
-```bash
-mkdir lab-git-m0 && cd lab-git-m0
-git init
-printf "# Mi App\n" > README.md
-printf "console.log('hola');\n" > app.js
-git status
-git add README.md
-git status
+```text
+CAF-001 | Cafe Origen | 14.90
+TAZ-002 | Taza Ceramica | 29.90
 ```
 
-> **Salida esperada:** El primer `git status` muestra ambos archivos en rojo bajo `Untracked files`. Tras ejecutar `git add README.md`, `README.md` aparece en verde bajo `Changes to be committed`, mientras `app.js` sigue en rojo como `Untracked`.
+Ejecuta en tu terminal dentro de `~/labs/git/aurora-repo`:
 
-> **Trampa común:** Usar `git add .` de forma automática en todo momento; con esa costumbre terminas empaquetando archivos temporales, llaves `.env` o cambios sin relación dentro del mismo commit.
+```bash
+git add catalogo.txt && git commit -m "feat: agregar catalogo inicial de Tienda Aurora"
+```
+
+Acabas de crear tu primer commit real en la historia de `aurora-repo`.
+
+> **Salida esperada:**
+> ```text
+> [main (root-commit) ...] feat: agregar catalogo inicial de Tienda Aurora
+> ```
+
+> **Trampa común:** Usar `git add .` a ciegas sin mirar `git status`: puedes meter archivos temporales o contraseñas por error.
 
 > **Si algo falla:**
-> - **`fatal: not a git repository`:** Verifica con `pwd` que sigues dentro de `lab-git-m0` donde ejecutaste `git init`.
-> - **Añadiste `app.js` por error al Staging:** Sácalo del Staging sin borrar el archivo del disco ejecutando `git restore --staged app.js`.
+> - **Git dice `nothing to commit`:** Edita o crea un archivo nuevo y verifica con `git status`.
 
 > **Dudas frecuentes:**
-> - *Si ejecuto `git add archivo` y luego vuelvo a editar ese mismo archivo, ¿qué versión se guarda al hacer `git commit`?* Se guarda la versión exacta que existía en el momento del `git add`. Para incluir la segunda edición tendrías que volver a ejecutar `git add`.
+> - *¿Qué tamaño debe tener un commit?* Pequeño y enfocado en una sola idea lógica.
 
 #### Ejercicio verificable 2
-Si creas un archivo nuevo `notas.txt` y ejecutas `git status` antes de usar `git add`, ¿bajo qué categoría lo muestra Git?
+¿Qué comando mueve un archivo modificado desde tu carpeta de trabajo hacia el Staging Area?
 
-**Respuesta esperada:** Untracked files|untracked|sin rastrear
+**Respuesta esperada:** git add
+
 </details>
 
-### Tema 3: Tu primer ciclo completo: `init`, `status`, `add`, `commit` y `log` · Básico · 35 min
+### Tema 3: Ignorar basura y secretos desde el día 1 con .gitignore · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- completar el ciclo completo de trabajo diario desde la creación de archivos hasta la consulta del historial;
-- redactar mensajes de commit en imperativo que expliquen el **porqué** del cambio;
-- inspeccionar el historial de manera compacta con `git log --oneline`.
+Al terminar este tema sabrás:
+- crear `.gitignore` en la raíz del repo: Incluye `.env`, `*.log`, `node_modules/`, `.DS_Store`
+- probar creando un `debug.log` y corriendo `git status`: Comprobarás que Git lo ignora completamente
+- guardar `.gitignore` en un commit: Así todo el equipo comparte las mismas reglas
 
-> **Antes de seguir:** El comando más valioso cuando empiezas no es uno avanzado: es `git status`. Ejecutarlo antes y después de cada acción evita el noventa por ciento de los errores en terminal.
+> **Antes de empezar:** En todo proyecto hay archivos que NUNCA deben guardarse en Git: contraseñas (`.env`), carpetas compiladas (`node_modules/`, `build/`) y archivos del sistema (`.DS_Store`).
 
-> **Problema real:** Entras a un proyecto con veinte commits cuyos mensajes dicen `"cambios"`, `"fix"`, `"ahora si"` y `"asdf"`. Cuando algo falla dos semanas después, el historial no sirve de pista porque nadie describió qué hacía cada versión.
+> **Problema real:** Un estudiante sube `node_modules/` (30 000 archivos) o `.env` con claves privadas a GitHub.
 
-> **Modelo mental:** Un buen commit es un capítulo autocontenido de un libro técnico: reúne un único cambio lógico (por ejemplo, *"Agrega validación de correo"*) y usa un título breve en imperativo (`"Agrega ..."`, `"Corrige ..."`), como si completaras la frase *"Al aplicar este commit, el repositorio..."*.
+> **En palabras sencillas:** `.gitignore` es la lista de «no fotografiar»: Git finge que esos archivos no existen para mantener el historial limpio y seguro.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Edit["1. Editas código"] --> Status["2. Revisas con git status"]
-  Status --> Add["3. Preparas con git add"]
-  Add --> Commit["4. Sellas con git commit -m"]
-  Commit --> Log["5. Verificas en git log --oneline"]
+  Files["Archivos en carpeta"] -->|"Filtra .gitignore"| Track["Solo código fuente entra en Git"]
 ```
 
-1. **Inspección previa (`git status`):** Confirma en qué rama estás parado y qué archivos están modificados, preparados o sin rastrear.
-2. **Registro con mensaje (`git commit -m "..."`):** Toma el contenido exacto del Staging Area y genera el nuevo nodo de historia apuntado por la rama actual.
-3. **Lectura del historial (`git log --oneline`):** Resume cada commit en una sola línea mostrando los primeros siete caracteres de su hash y su título.
+1. **Crear `.gitignore` en la raíz del repo:** Incluye `.env`, `*.log`, `node_modules/`, `.DS_Store`.
+2. **Probar creando un `debug.log` y corriendo `git status`:** Comprobarás que Git lo ignora completamente.
+3. **Guardar `.gitignore` en un commit:** Así todo el equipo comparte las mismas reglas.
 
 #### Glosario del tema
-- **Hash de commit:** Identificador hexadecimal único (por ejemplo `a1b2c3d`) asignado a cada instantánea en el historial.
-- **Commit atómico:** Commit que agrupa una sola unidad lógica de cambio completa y coherente, fácil de entender y revertir.
+- **`.gitignore`:** Archivo versionado que indica a Git patrones de archivos y carpetas que no debe rastrear.
+- **`git check-ignore -v`:** Comando para averiguar qué regla exacta está ignorando un archivo.
 
 </details>
 
@@ -188,41 +206,44 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m0` · Archivo/entorno `index.html` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/git/m0` · Ejecución: `git commit -m "Agrega README inicial del proyecto"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.gitignore` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add .gitignore && git commit -m "chore: agregar reglas iniciales en .gitignore"`.
 
-Continúa dentro de `lab-git-m0`, registra dos commits separados (uno para la documentación y otro para el código) e inspecciona tu historial:
+Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `.gitignore`:
 
-```bash
-git commit -m "Agrega README inicial del proyecto"
-git add app.js
-git commit -m "Agrega saludo inicial en app.js"
-git log --oneline --stat
+```text
+.env
+.env.*
+*.log
+node_modules/
+.DS_Store
 ```
 
-> **Salida esperada:** `git log --oneline --stat` muestra dos commits distintos (el más reciente arriba), cada uno con su identificador corto de 7 caracteres, la etiqueta `(HEAD -> main)` en el último y el detalle de qué archivo tocó cada uno.
+Ejecuta en tu terminal dentro de `~/labs/git/aurora-repo`:
 
-> **Trampa común:** Ejecutar `git commit` sin la bandera `-m "..."` cuando aún no sabes salir del editor Vim en terminal; si te pasa, escribe `:q!` y pulsa `Enter` para abortar sin dañar nada, o configura VS Code con `git config --global core.editor "code --wait"`.
+```bash
+git add .gitignore && git commit -m "chore: agregar reglas iniciales en .gitignore"
+```
+
+Ahora cualquier archivo `.log` o `.env` que aparezca en tu carpeta queda protegido de subirse por accidente.
+
+> **Salida esperada:**
+> ```text
+> [main ...] chore: agregar reglas iniciales en .gitignore
+> ```
+
+> **Trampa común:** Añadir `.env` a `.gitignore` DESPUÉS de haberlo commiteado: `.gitignore` solo ignora archivos no rastreados (si ya estaba en Git, debes sacarlo del índice con `git rm --cached .env`).
 
 > **Si algo falla:**
-> - **`nothing to commit, working tree clean`:** No hay cambios pendientes ni en el Working Directory ni en el Staging Area; todo ya está guardado.
-> - **Escribiste mal el mensaje del último commit local:** Corrígelo antes de compartirlo con `git commit --amend -m "Nuevo mensaje claro"`.
+> - **Un archivo sigue apareciendo en `git status` aunque está en `.gitignore`:** Ya había sido rastreado antes; ejecuta `git rm --cached <archivo>`.
 
 > **Dudas frecuentes:**
-> - *¿Puedo tener una carpeta vacía dentro de Git?* No directamente. Git rastrea contenido de archivos, no directorios vacíos; por convención se coloca dentro un archivo vacío llamado `.gitkeep` si hace falta conservar la estructura.
+> - *¿Existe un `.gitignore` global para mi computadora?* Sí, útil para `.DS_Store` o configuraciones de tu editor personal.
 
 #### Ejercicio verificable 3
-¿Qué comando lista el historial de commits de forma compacta mostrando un commit por línea con su hash corto y mensaje?
+Si un archivo `.env` ya fue commiteado antes y luego lo agregas a `.gitignore`, ¿qué comando debes ejecutar para dejar de rastrearlo sin borrarlo de tu disco?
 
-**Respuesta esperada:** git log --oneline
+**Respuesta esperada:** git rm --cached .env
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra este primer módulo practicando un ciclo completo desde cero:
-1. Crea un repositorio nuevo llamado `mi-primer-repo` con rama inicial `main`.
-2. Crea dos archivos (`index.html` y `estilos.css`) y regístralos en **dos commits separados**, no en uno solo.
-3. Verifica con `git status` que el árbol queda limpio (`working tree clean`) y confirma tus dos instantáneas con `git log --oneline`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Repositorio local inicializado con identidad configurada e historial limpio de commits atómicos* en `~/labs/git/m0`. En el [Módulo 1: Diff, ignore y deshacer](/curso/git/1) tomarás exactamente esta base para construir **Historial, diferencias y deshacer cambios sin miedo**.
+> **Hacia dónde vamos:** Ya tienes listo *Repositorio Git vivo ~/labs/git/aurora-repo con identidad configurada y tu primer archivo guardado* dentro de `~/labs/git/aurora-repo`. En el [Módulo 1: Historial y diff](/curso/git/1) continuaremos sobre estos mismos archivos para avanzar a **Inspeccionar cambios e historial: status, diff, log y show**.

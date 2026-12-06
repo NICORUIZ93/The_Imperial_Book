@@ -1,43 +1,40 @@
-# Módulo 0: Tu primer programa Kotlin: variables, null safety y funciones
+# Módulo 0: Tu primer programa en Kotlin: hablar con la computadora sin rodeos
 
-> **Tu punto de partida real:** Empiezas Kotlin puro desde cero absoluto, orientado a consola, backend JVM y multiplataforma (sin código Android ni XML legado). Aquí ejecutas tu primer programa, dominas `val` vs `var`, eliminas los `NullPointerException` en compilación y escribes funciones expresivas.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Núcleo de reglas en Kotlin**. Crea tu espacio de trabajo con `mkdir -p ~/labs/kotlin/m0 && cd ~/labs/kotlin/m0` (herramientas base: Kotlin, kotlinc, JVM); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/kotlin/aurora-kt` construyendo paso a paso **Tienda Aurora Kotlin (aurora-kt)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Ejecutar Kotlin puro en CLI/Gradle y declarar `val` frente a `var` · Básico · 30 min
+### Tema 1: Tu primer saludo en 3 líneas con fun main() · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- compilar y ejecutar programas Kotlin puros directamente desde terminal (`kotlinc` / `java -jar`) o dentro de un proyecto Gradle;
-- distinguir entre referencias inmutables (**`val`**) y referencias mutables (**`var`**);
-- aprovechar la **inferencia de tipos** manteniendo tipado estático fuerte.
+Al terminar este tema sabrás:
+- comprobar tu herramienta con `kotlinc -version`: O usar un proyecto Gradle Kotlin en segundos
+- crear `hola.kt` en tu carpeta viva `~/labs/kotlin/aurora-kt`: Todo el curso crecerá en esta misma carpeta
+- compilar a jar y ejecutar: Ves tu primer saludo en pantalla al instante
 
-> **Antes de seguir:** Kotlin es un lenguaje de tipado estático moderno que corre sobre la JVM (y también nativo/JS/Wasm en Multiplatform). No necesitas escribir `public static void main` ni puntos y coma `;` al final de cada línea.
+> **Antes de empezar:** Kotlin es un lenguaje moderno, corto y amable que corre sobre la misma base que Java (JVM) y es el idioma oficial de Android.
 
-> **Problema real:** En lenguajes tradicionales o código Java antiguo, todas las variables son reasignables por defecto y los desarrolladores cambian el valor de una variable de entrada a mitad de una función, causando bugs difíciles de rastrear cuando otro bloque asume el valor inicial.
+> **Problema real:** Principiantes creen que necesitan configurar un IDE gigante antes de ver una sola línea de Kotlin corriendo.
 
-> **Modelo mental:** **`val`** (*value*) es una etiqueta pegada con pegamento permanente a una caja: una vez asignada, esa variable no puede apuntar a otra caja distinta (solo lectura). **`var`** (*variable*) es una etiqueta con imán que puedes despegar y mover a otro valor más adelante. En Kotlin moderno la regla de oro es: **declara todo como `val` por defecto** y cambia a `var` únicamente cuando necesites reasignar explícitamente.
+> **En palabras sencillas:** En Kotlin solo necesitas `fun main()` («empieza aquí») y `println(...)` («escribe esto en pantalla»), sin punto y coma obligatorio ni clases envoltorio.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Code["Main.kt (fun main())"] -->|"kotlinc Main.kt -include-runtime -d app.jar"| Jar["Bytecode JVM (app.jar)"]
-  Jar -->|"java -jar app.jar"| Out["Ejecución instantánea en consola"]
+  Src["Hola.kt (3 líneas)"] -->|"kotlinc + java"| Out["Hola, bienvenido a Tienda Aurora"]
 ```
 
-1. **Punto de entrada limpio:** Un programa Kotlin puro comienza con `fun main() { ... }` (o `fun main(args: Array<String>)` si lees argumentos CLI).
-2. **`val` frente a `var`:** `val nombre = "Floci"` infiere tipo `String` y prohíbe reasignar `nombre = "Otro"` en compilación; `var intentos = 0` permite incrementarlo (`intentos++`), conservando siempre su tipo `Int`.
-3. **String templates:** Inserta variables o expresiones directamente dentro de texto usando `$nombre` o `${intentos + 1}` sin concatenaciones verbosas con `+`.
+1. **Comprobar tu herramienta con `kotlinc -version`:** O usar un proyecto Gradle Kotlin en segundos.
+2. **Crear `Hola.kt` en tu carpeta viva `~/labs/kotlin/aurora-kt`:** Todo el curso crecerá en esta misma carpeta.
+3. **Compilar a JAR y ejecutar:** Ves tu primer saludo en pantalla al instante.
 
 #### Glosario del tema
-- **`val` vs `var`:** `val` declara una referencia de solo lectura (no reasignable); `var` declara una variable mutable que puede reasignarse al mismo tipo.
-- **Inferencia de tipos:** Capacidad del compilador `kotlinc` para deducir automáticamente el tipo estático exacto de una variable a partir de su valor inicial.
+- **`fun main()`:** Punto de entrada de un programa Kotlin.
+- **JVM:** Máquina virtual donde corre el código compilado de Kotlin y Java.
 
 </details>
 
@@ -46,78 +43,82 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m0` · Archivo/entorno `Main.kt` · Estado previo: arrancas limpio en `~/labs/kotlin/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p /tmp/lab-kt-m0`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Hola.kt` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/kotlin/aurora-kt` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `kotlinc Hola.kt -include-runtime -d hola.jar && java -jar hola.jar`.
 
-Crea un archivo `Main.kt` puro en `/tmp/lab-kt-m0`, declara variables con `val` y `var` usando string templates, compílalo a `.jar` y ejecútalo en la JVM:
+**Paso 1 — Crea la carpeta del proyecto** (solo la primera vez):
 
 ```bash
-mkdir -p /tmp/lab-kt-m0
-cat << 'EOF' > /tmp/lab-kt-m0/Main.kt
-fun main() {
-    val curso = "Kotlin Puro"
-    val version = 2.1
-    var ejerciciosCompletados = 0
-
-    ejerciciosCompletados += 1
-    println("Bienvenido a $curso v$version — Ejercicios: $ejerciciosCompletados")
-    println("Siguiente meta: ${ejerciciosCompletados + 1}")
-}
-EOF
-kotlinc /tmp/lab-kt-m0/Main.kt -include-runtime -d /tmp/lab-kt-m0/app.jar
-java -jar /tmp/lab-kt-m0/app.jar
-rm -rf /tmp/lab-kt-m0
+mkdir -p ~/labs/kotlin/aurora-kt && cd ~/labs/kotlin/aurora-kt
 ```
 
-> **Salida esperada:** Imprime `Bienvenido a Kotlin Puro v2.1 — Ejercicios: 1` y `Siguiente meta: 2`. Si intentaras reasignar `curso = "Otro"`, el compilador rechazaría el código antes de generar el `.jar`.
+**Paso 2 — Crea el archivo `Hola.kt`** dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Confundir `val` con "objeto profundamente inmutable": `val lista = mutableListOf(1, 2)` impide reasignar la variable `lista = ...`, pero sí permite mutar el contenido interno de la lista (`lista.add(3)`). Para inmutabilidad real de datos usa también tipos de solo lectura como `listOf(1, 2)`.
+```kotlin
+fun main() {
+    println("Hola, bienvenido a Tienda Aurora")
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
+
+```bash
+kotlinc Hola.kt -include-runtime -d hola.jar && java -jar hola.jar
+```
+
+Tres líneas limpias y claras: sin punto y coma `;` y sin escribir `public class` para un programa sencillo.
+
+> **Salida esperada:**
+> ```text
+> Hola, bienvenido a Tienda Aurora
+> ```
+
+> **Trampa común:** Olvidar `-include-runtime` al compilar con `kotlinc`: sin esa bandera `java -jar` no encuentra la librería estándar de Kotlin.
 
 > **Si algo falla:**
-> - **`kotlinc: command not found`:** Instala Kotlin CLI mediante SDKMAN (`sdk install kotlin`), Homebrew (`brew install kotlin`), o corre el código vía `./gradlew run` dentro de un proyecto Gradle.
-> - **`no main manifest attribute` al ejecutar `java -jar`:** Olvidaste `-include-runtime` al compilar con `kotlinc`.
+> - **`kotlinc: command not found`:** Instala Kotlin con SDKMAN (`sdk install kotlin`), Homebrew (`brew install kotlin`) o usa IntelliJ IDEA Community.
 
 > **Dudas frecuentes:**
-> - *¿Puedo ejecutar scripts rápidos de Kotlin sin compilar `.jar` a mano?* Sí: guarda el código como `script.main.kts` y ejecútalo directo con `kotlin script.main.kts`, o usa el REPL interactivo escribiendo `kotlinc` sin argumentos.
+> - *¿Sirve este Kotlin para Android y Backend?* Al 100 %: es exactamente el mismo lenguaje.
 
 #### Ejercicio verificable 1
-Si intentas reasignar una variable declarada con `val` en Kotlin, ¿en qué momento se detecta el error: al compilar (`kotlinc`) o recién al ejecutar el programa?
+¿Qué palabra clave se usa en Kotlin para declarar una función como `main`?
 
-**Respuesta esperada:** Al compilar|en tiempo de compilación
+**Respuesta esperada:** fun
+
 </details>
 
-### Tema 2: Null safety en tiempo de compilación: tipos anulables (`?`), `?.` y `?:` · Básico · 35 min
+### Tema 2: Cajas de datos inmutables (val) vs mutables (var) e interpolación $ · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diferenciar en el sistema de tipos una referencia no nula (`String`) de una referencia anulable (`String?`);
-- encadenar accesos seguros sin `if` verbosos usando el operador de llamada segura **`?.`**;
-- proveer valores de respaldo limpios con el operador Elvis **`?:`** y evitar el peligroso `!!`.
+Al terminar este tema sabrás:
+- declarar siempre `val` por defecto: Solo cambia a `var` si realmente reasignas el valor
+- representar dinero en centavos con `long` (`1490l`): Evita errores de redondeo decimal
+- insertar cálculos dentro de cadenas con `${...}`: Limpio y sin concatenaciones con `+`
 
-> **Antes de seguir:** El creador de las referencias nulas calificó `null` como *"el error del billón de dólares"*. Kotlin resuelve esto sacando la nulabilidad del runtime y poniéndola **en el tipo mismo** para que el compilador te obligue a manejarla antes de ejecutar nada.
+> **Antes de empezar:** Una computadora recuerda nombres, precios y cantidades guardándolos en variables. En Kotlin eliges desde el inicio si una caja puede cambiar o no.
 
-> **Problema real:** En Java o JavaScript lees un campo opcional `usuario.perfil.ciudad.uppercase()`; en pruebas funciona perfecto, pero en producción llega un usuario sin perfil y la aplicación explota con `NullPointerException` en plena hora pico.
+> **Problema real:** Usar variables modificables para todo hace que un dato cambie por error 50 líneas después.
 
-> **Modelo mental:** Imagina dos cajas etiquetadas: **`String`** es una caja sellada que el compilador **garantiza** que siempre contiene un texto real dentro (jamás puede guardar `null`). **`String?`** (con interrogación) es una caja etiquetada *"puede venir vacía (`null`)"*: Kotlin te prohíbe llamar directamente `.length` sobre ella hasta que la abras de forma segura con **`?.`** (si viene vacía no hace nada y devuelve `null`), o proporciones un plan B inmediato con **`?:`** (operador Elvis).
+> **En palabras sencillas:** `val` es una caja con candado (se llena una sola vez, úsala casi siempre); `var` es una pizarra borrable (solo cuando el valor deba cambiar). Y con `"Total: $total"` metes el valor directo en el texto.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  S["nombre: String (Nunca null)"] -->|"nombre.length"| OK["Compila directo"]
-  NS["apodo: String? (Puede ser null)"] -->|"apodo.length"| Err["Error de compilación"]
-  NS -->|"apodo?.length ?: 0"| Safe["Devuelve longitud o 0 seguro"]
+  Val["val precio = 1490 (fijo)"] --> Calc["val total = precio * cantidad"]
+  Var["var cantidad = 2 (puede cambiar)"] --> Calc
 ```
 
-1. **Separación estricta de tipos:** No puedes asignar `null` a `val texto: String`. Si un dato puede faltar, debes declararlo explícitamente `String?`.
-2. **Llamada segura (`?.`) y Elvis (`?:`):** `usuario?.email?.lowercase() ?: "sin-correo@local"` recorre toda la cadena sin riesgo de crash; si cualquier eslabón es `null`, toda la expresión evalúa al valor por defecto de la derecha.
-3. **Smart casts:** Si verificas `if (apodo != null) { println(apodo.length) }`, el compilador recuerda la comprobación y trata automáticamente `apodo` como `String` no nulo dentro de ese bloque.
+1. **Declarar siempre `val` por defecto:** Solo cambia a `var` si realmente reasignas el valor.
+2. **Representar dinero en centavos con `Long` (`1490L`):** Evita errores de redondeo decimal.
+3. **Insertar cálculos dentro de cadenas con `${...}`:** Limpio y sin concatenaciones con `+`.
 
 #### Glosario del tema
-- **Null safety:** Característica del sistema de tipos de Kotlin que distingue referencias que nunca pueden ser `null` (`T`) de las que sí pueden serlo (`T?`), previniendo `NullPointerException` en tiempo de compilación.
-- **Operador Elvis (`?:`):** Operador binario que devuelve el valor de su izquierda si no es `null`, o evalúa la expresión de respaldo de su derecha cuando es `null`.
+- **`val` vs `var`:** `val` es referencia de solo lectura (inmutable); `var` permite reasignación.
+- **Inferencia de tipos:** Capacidad de Kotlin para deducir el tipo (`Int`, `String`, `Long`) automáticamente sin perder seguridad de tipos.
 
 </details>
 
@@ -126,89 +127,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m0` · Archivo/entorno terminal en `~/labs/kotlin/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin/m0` · Ejecución: `mkdir -p /tmp/lab-kt-null`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Variables.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Hola.kt` · Comando para probarlo: `kotlinc Variables.kt -include-runtime -d variables.jar && java -jar variables.jar`.
 
-Escribe y compila un programa CLI que procese configuraciones opcionales usando tipos anulables (`String?`), encadenamiento `?.`, operador Elvis `?:` y *smart casts*:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Variables.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-null
-cat << 'EOF' > /tmp/lab-kt-null/NullSafety.kt
-fun formatearAlias(alias: String?): String {
-    val limpio = alias?.trim()?.uppercase() ?: "ANONIMO"
-    return "Usuario: $limpio"
-}
-
-fun imprimirLongitud(texto: String?) {
-    if (texto == null) {
-        println("Texto ausente (0 caracteres)")
-        return
-    }
-    // Smart cast automático: aquí texto ya es String no nulo
-    println("'$texto' tiene ${texto.length} caracteres")
-}
-
+```kotlin
 fun main() {
-    println(formatearAlias("  dev_kotlin "))
-    println(formatearAlias(null))
-    imprimirLongitud("Hola")
-    imprimirLongitud(null)
+    val producto = "Cafe Origen"
+    val precioCentavos = 1490L
+    var cantidad = 2
+    cantidad += 1
+    val totalCentavos = precioCentavos * cantidad
+    println("Producto: $producto | Cantidad: $cantidad | Total: ${totalCentavos / 100}.${"%02d".format(totalCentavos % 100)}")
 }
-EOF
-kotlinc /tmp/lab-kt-null/NullSafety.kt -include-runtime -d /tmp/lab-kt-null/null.jar
-java -jar /tmp/lab-kt-null/null.jar
-rm -rf /tmp/lab-kt-null
 ```
 
-> **Salida esperada:** Imprime `Usuario: DEV_KOTLIN`, `Usuario: ANONIMO`, `'Hola' tiene 4 caracteres` y `Texto ausente (0 caracteres)` sin ninguna comprobación manual repetitiva ni excepción posible.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Abusar del operador `!!` (*not-null assertion*, por ejemplo `alias!!.length`) para silenciar rápido al compilador: usar `!!` vuelve a abrir exactamente la puerta al `NullPointerException` en producción que Kotlin intentó evitar. Resérvalo únicamente para casos matemáticamente imposibles o tests puntuales donde quieras que falle de inmediato.
+```bash
+kotlinc Variables.kt -include-runtime -d variables.jar && java -jar variables.jar
+```
+
+Kotlin deduce `String`, `Long` e `Int` automáticamente y te impide reasignar `producto` o `precioCentavos` por accidente.
+
+> **Salida esperada:**
+> ```text
+> Producto: Cafe Origen | Cantidad: 3 | Total: 44.70
+> ```
+
+> **Trampa común:** Intentar reasignar una variable `val` esperando que cambie: el compilador te detiene con `Val cannot be reassigned`.
 
 > **Si algo falla:**
-> - **`Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver`:** Intentaste llamar un método directo sobre un tipo `T?`; usa `?.` o maneja el `null` con `?:`.
-> - **Smart cast falla sobre un `var` global/propiedad:** Si otra parte del código o hilo pudiera cambiar ese `var` entre la comprobación `!= null` y su uso, el compilador rechaza el smart cast; usa `val local = propiedad` o `.let { ... }`.
+> - **Nota:** Para formatear siempre 2 dígitos de centavos usamos `"%02d".format(...)`.
 
 > **Dudas frecuentes:**
-> - *¿`?:` sirve también para salir temprano de una función?* Sí: un patrón muy idiomático en Kotlin es `val id = inputId ?: return` o `val cfg = leerConfig() ?: error("Falta config")`.
+> - *¿Puedo escribir el tipo explícito si quiero?* Sí: `val precioCentavos: Long = 1490L`.
 
 #### Ejercicio verificable 2
-Dada la variable `val puerto: Int? = null`, ¿qué expresión idiomatica de una línea en Kotlin devuelve `8080` cuando `puerto` es `null` y el valor real cuando no lo es?
+¿Qué palabra clave debes preferir por defecto en Kotlin para declarar variables que no necesitan reasignarse?
 
-**Respuesta esperada:** puerto ?: 8080
+**Respuesta esperada:** val
+
 </details>
 
-### Tema 3: Funciones, parámetros por defecto, argumentos nombrados y `when` · Básico · 35 min
+### Tema 3: Decisiones con if/when como expresiones y funciones limpias · Básico · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir funciones regulares y funciones de **expresión única** (`= ...`) limpias;
-- eliminar sobrecargas repetitivas usando **parámetros por defecto** y **argumentos nombrados**;
-- usar **`if`** y **`when`** como **expresiones** que devuelven un valor directamente.
+Al terminar este tema sabrás:
+- escribir funciones cortas con retorno directo (`= when ...`): Código súper expresivo
+- usar parámetros con valor por defecto (`descuentopct: int = 0`) y argumentos nombrados: Adiós sobrecargas innecesarias
+- recorrer rangos con `for (i in 1..3)`: Lectura natural
 
-> **Antes de seguir:** En Kotlin tanto `if` como `when` y `try` no son solo sentencias de flujo: son **expresiones** que producen un valor, igual que un operador ternario elegante pero mucho más legible (de hecho, Kotlin no tiene `cond ? a : b` porque usa `if (cond) a else b`).
+> **Antes de empezar:** En Kotlin `if` y `when` no son solo bloques de control: **devuelven un valor** directamente que puedes guardar en un `val`.
 
-> **Problema real:** Tienes una función `conectar(host, puerto, tls, reintentos, timeoutMs)` y al leer una llamada `conectar("db.local", 5432, true, 3, 5000)` nadie recuerda qué significa `true` o `3` sin entrar a leer la definición; además en otro lenguaje tendrías que escribir 4 sobrecargas distintas para omitir parámetros opcionales.
+> **Problema real:** Cadenas interminables de `if / else if / else` repetitivos asignando a una variable mutable temporal.
 
-> **Modelo mental:** Una función con **parámetros por defecto** es como pedir un café con receta base estándar (`leche = "entera", azucar = 0, tamano = "M"`): quien quiera lo estándar solo dice `pedirCafe()`, y quien quiera cambiar algo concreto usa **argumentos nombrados** (`pedirCafe(azucar = 2)`) sin importar el orden ni adivinar booleanos anónimos. Por su parte, **`when`** reemplaza al viejo `switch` sin `break` accidentales y valida múltiples rangos, tipos o condiciones limpiamente.
+> **En palabras sencillas:** `when` es un semáforo elegante con múltiples caminos que devuelve directamente el descuento correspondiente sin necesitar `break` en cada rama.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Call["crearCliente(host = 'api', tls = true)"] --> Def["host: String, puerto: Int = 443, tls: Boolean = true"]
-  Def --> When["when (puerto) -> 80..443, else"]
-  When --> Ret["Devuelve valor directo sin breaks"]
+  Tier["nivel = 'ORO'"] --> W{"when (nivel)"}
+  W -->|"ORO"| D15["15%"]
+  W -->|"PLATA"| D8["8%"]
+  W -->|"else"| D0["0%"]
 ```
 
-1. **Expresión única:** Cuando una función calcula un solo resultado, `fun doble(x: Int) = x * 2` ahorra llaves y `return` manteniendo claridad total.
-2. **Parámetros por defecto + nombrados:** Defines valores predeterminados en la firma (`puerto: Int = 8080`) y al invocar pasas nombres explícitos (`timeoutMs = 3000`) para máxima legibilidad en booleanos y números.
-3. **`when` como expresión:** No existe *fall-through* (no necesitas `break`); puedes evaluar valores exactos (`200, 201 -> "OK"`), rangos (`in 400..499 -> "Error cliente"`) o condiciones arbitrarias.
+1. **Escribir funciones cortas con retorno directo (`= when ...`):** Código súper expresivo.
+2. **Usar parámetros con valor por defecto (`descuentoPct: Int = 0`) y argumentos nombrados:** Adiós sobrecargas innecesarias.
+3. **Recorrer rangos con `for (i in 1..3)`:** Lectura natural.
 
 #### Glosario del tema
-- **Argumentos nombrados:** Sintaxis que permite pasar parámetros indicando explícitamente el nombre del parámetro (`timeoutMs = 5000`), evitando confusión de orden o booleanos opacos.
-- **`when` como expresión:** Estructura de bifurcación múltiple sin *fall-through* que devuelve un resultado según la primera rama coincidente.
+- **Expresión `when`:** Estructura de selección de Kotlin más potente que `switch`, sin *fall-through* y capaz de devolver un valor.
+- **Parámetro por defecto:** Valor automático de un argumento cuando quien llama no lo pasa explícitamente.
 
 </details>
 
@@ -217,66 +212,54 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m0` · Archivo/entorno `AgendaCli.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin/m0` · Ejecución: `mkdir -p /tmp/lab-kt-fn`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Descuentos.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Variables.kt` · Comando para probarlo: `kotlinc Descuentos.kt -include-runtime -d descuentos.jar && java -jar descuentos.jar`.
 
-Implementa un pequeño clasificador HTTP y constructor de URLs en Kotlin puro combinando funciones de expresión única, argumentos nombrados con defaults y `when` como expresión:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Descuentos.kt`:
 
-```bash
-mkdir -p /tmp/lab-kt-fn
-cat << 'EOF' > /tmp/lab-kt-fn/Funciones.kt
-fun construirUrl(
-    host: String,
-    puerto: Int = 443,
-    tls: Boolean = true,
-    ruta: String = "/"
-): String {
-    val esquema = if (tls) "https" else "http"
-    return "$esquema://$host:$puerto$ruta"
+```kotlin
+fun porcentajeDescuento(nivel: String): Int = when (nivel.uppercase()) {
+    "ORO" -> 15
+    "PLATA" -> 8
+    else -> 0
 }
 
-fun clasificarHttp(codigo: Int): String = when (codigo) {
-    in 200..299 -> "Éxito ($codigo)"
-    in 400..499 -> "Error de cliente ($codigo)"
-    500, 502, 503 -> "Fallo temporal de servidor ($codigo)"
-    else -> "Estado desconocido ($codigo)"
+fun calcularTotal(precioCentavos: Long, cantidad: Int = 1, nivel: String = "BASE"): Long {
+    val bruto = precioCentavos * cantidad
+    val pct = porcentajeDescuento(nivel)
+    return bruto - (bruto * pct) / 100
 }
 
 fun main() {
-    println(construirUrl(host = "api.floci.dev"))
-    println(construirUrl(host = "localhost", puerto = 8080, tls = false, ruta = "/salud"))
-    println(clasificarHttp(201))
-    println(clasificarHttp(404))
-    println(clasificarHttp(503))
+    println("Total ORO: ${calcularTotal(precioCentavos = 10000L, cantidad = 2, nivel = "ORO")} centavos")
 }
-EOF
-kotlinc /tmp/lab-kt-fn/Funciones.kt -include-runtime -d /tmp/lab-kt-fn/fn.jar
-java -jar /tmp/lab-kt-fn/fn.jar
-rm -rf /tmp/lab-kt-fn
 ```
 
-> **Salida esperada:** Imprime `https://api.floci.dev:443/`, `http://localhost:8080/salud`, `Éxito (201)`, `Error de cliente (404)` y `Fallo temporal de servidor (503)`.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Olvidar la rama `else` cuando usas `when` como expresión asignando su resultado a un `val` sobre un tipo abierto como `Int` o `String`: el compilador exige que todas las entradas posibles tengan un resultado cubierto.
+```bash
+kotlinc Descuentos.kt -include-runtime -d descuentos.jar && java -jar descuentos.jar
+```
+
+Pasar argumentos por nombre (`precioCentavos = ...`) hace la llamada autoexplicativa y resistente a errores de orden.
+
+> **Salida esperada:**
+> ```text
+> Total ORO: 17000 centavos
+> ```
+
+> **Trampa común:** Olvidar la rama `else ->` cuando usas `when` como expresión devolviendo un valor sobre `String` o `Int`.
 
 > **Si algo falla:**
-> - **Mezclaste argumentos posicionales después de un argumento nombrado en versiones muy viejas de Kotlin:** Desde Kotlin 1.4 puedes mezclar argumentos posicionales y nombrados siempre que mantengas el orden de los posicionales; en llamadas con varios booleanos o defaults, nombrar todos los opcionales es la mejor práctica.
+> - **Nota:** Con `enum` o `sealed class` (Módulo 4) ni siquiera necesitas `else` porque el compilador verifica todos los casos.
 
 > **Dudas frecuentes:**
-> - *¿Qué devuelve una función en Kotlin que no retorna ningún valor útil (como `println`)?* Devuelve el tipo especial **`Unit`** (un objeto singleton real, mucho más limpio que `void` en genéricos).
+> - *¿Existe el operador ternario `a ? b : c` en Kotlin?* No hace falta porque `if (a) b else c` ya es una expresión.
 
 #### Ejercicio verificable 3
-Cuando usas `when (codigo)` asignando su resultado directamente a una variable (`val estado = when (codigo) { ... }`) sobre un `Int`, ¿qué rama obliga a incluir el compilador si no cubres todos los enteros posibles?
+¿Por qué Kotlin no necesita un operador ternario `? :` aparte como Java o JavaScript?
 
-**Respuesta esperada:** else
+**Respuesta esperada:** Porque if (condicion) valorA else valorB ya es una expresión que devuelve un valor directamente
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra tu primer módulo de Kotlin puro construyendo `AgendaCli.kt`:
-1. Escribe una función `formatearContacto(nombre: String, telefono: String? = null, activo: Boolean = true): String` que use `?.` y `?:` para mostrar `"Sin teléfono"` cuando falte.
-2. Clasifica tres códigos de prioridad (`1`, `2`, `3..5`) usando `when` como expresión.
-3. Compila con `kotlinc` y verifica el `.jar` ejecutándolo con `java -jar`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Programa CLI puro en Kotlin con manejo estricto de nulabilidad y funciones expresivas sin NPE* en `~/labs/kotlin/m0`. En el [Módulo 1: POO y data classes](/curso/kotlin/1) tomarás exactamente esta base para construir **Control de flujo, colecciones básicas y programación orientada a objetos**.
+> **Hacia dónde vamos:** Ya tienes listo *Carpeta viva ~/labs/kotlin/aurora-kt creada con tus primeros 3 archivos Kotlin* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 1: Null Safety](/curso/kotlin/1) continuaremos sobre estos mismos archivos para avanzar a **Null Safety de verdad: adiós a los NullPointerException**.

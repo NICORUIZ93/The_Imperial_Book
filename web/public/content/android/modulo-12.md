@@ -1,13 +1,12 @@
 # Módulo 12: Build profesional — variantes, módulos, optimización y CI
 
-> **De dónde venimos:** En el [Módulo 11: Performance y UX](/curso/android/11) cerraste *Auditoría de performance de una pantalla con el Layout Inspector y al menos una mejora aplicada*. Ahora abres `~/labs/android/m12` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Build profesional — variantes, módulos, optimización y CI**.
-
-## Aprende construyendo
-
 Aquí el proyecto deja de ser una sola configuración local y se convierte en un producto
 reproducible. Cada decisión se prueba con Gradle; no se considera profesional una build
 que depende de archivos secretos o pasos manuales en el portátil del autor.
 
+> **De dónde venimos:** En el [Módulo 11: Performance y UX](/curso/android/11) cerraste *Práctica verificable de Performance y UX*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Build profesional — variantes, módulos, optimización y CI**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: Gradle, version catalogs y resolución de dependencias · Avanzado · 45 min
 
@@ -75,8 +74,7 @@ Al definir `[versions]`, `[libraries]` y `[bundles]` en `gradle/libs.versions.to
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `gradle/libs.versions.toml` · Estado previo: arrancas limpio en `~/labs/android/m12` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :app:dependencies --configuration debugRuntimeClasspath`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```toml
 [versions]
@@ -90,7 +88,7 @@ coroutines = ["kotlinx-coroutines-core"]
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:dependencies --configuration debugRuntimeClasspath
 ./gradlew :app:dependencyInsight --dependency kotlinx-coroutines-core --configuration debugRuntimeClasspath
 ./gradlew :app:test
@@ -180,8 +178,7 @@ Al declarar `flavorDimensions += "entorno"` con `demo` y `prod`, Android Gradle 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m12` · Ejecución: `./gradlew :app:assembleDemoDebug :app:assembleProdRelease`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 android {
@@ -195,7 +192,7 @@ android {
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew :app:assembleDemoDebug :app:assembleProdRelease
 ./gradlew :app:processDemoDebugMainManifest
 ./gradlew :app:test
@@ -273,8 +270,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m12` · Ejecución: `./gradlew projects`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 // feature/entregas/build.gradle.kts
@@ -286,7 +282,7 @@ dependencies {
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew projects
 ./gradlew :feature:entregas:test
 ./gradlew :app:assembleDebug --scan
@@ -367,8 +363,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m12` · Ejecución: `./gradlew clean`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 buildTypes.named("release") {
@@ -379,7 +374,7 @@ buildTypes.named("release") {
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 ./gradlew clean
 ./gradlew :app:test :app:lintProdRelease :app:bundleProdRelease
 ./gradlew :benchmark:connectedCheck
@@ -472,8 +467,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/android/m12` · Ejecución: `./gradlew :macrobenchmark:connectedBenchmarkAndroidTest`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.benchmark
@@ -547,4 +541,4 @@ La mediana mejora en `655 - 462 = 193 ms`, lo que equivale aproximadamente a una
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *RutaFlow multi-módulo con variantes seguras, release optimizada y pipeline reproducible* en `~/labs/android/m12`. En el [Módulo 13: Android profesional](/curso/android/13) tomarás exactamente esta base para construir **Android profesional — privacidad, datos, escala e identidad**.
+> **Hacia dónde vamos:** En el [Módulo 13: Android profesional](/curso/android/13) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Android profesional — privacidad, datos, escala e identidad**.

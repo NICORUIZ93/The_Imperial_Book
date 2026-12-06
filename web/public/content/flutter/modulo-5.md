@@ -1,6 +1,6 @@
 # Módulo 5: Gestión de estado escalable con ChangeNotifier y Riverpod
 
-> **De dónde venimos:** En el [Módulo 4: Navegación con go_router](/curso/flutter/4) dejaste funcionando *Router go_router de aurora_app con rutas /catalogo, /producto/:sku y barra inferior persistente*. Ahora abres `~/labs/flutter/aurora-app/m05` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Gestión de estado escalable con ChangeNotifier y Riverpod**.
+> **De dónde venimos:** En el [Módulo 4: Navegación con go_router](/curso/flutter/4) dejaste listo en `~/labs/flutter/aurora-app`: *Router go_router de aurora_app con rutas /catalogo, /producto/:sku y barra inferior persistente*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Gestión de estado escalable con ChangeNotifier y Riverpod**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- envolver la raíz de la app en `ProviderScope` sin depender de `BuildContext` para leer dependencias;
-- aplicar la regla de oro: `ref.watch` dentro de `build()` (se suscribe) y `ref.read` dentro de botones/callbacks (acción puntual);
-- reemplazar `BuildContext` acoplados por providers seguros en compilación;
+Al terminar este tema sabrás:
+- envolver la raíz de la app en `ProviderScope` sin depender de `BuildContext` para leer dependencias
+- aplicar la regla de oro: `ref.watch` dentro de `build()` (se suscribe) y `ref.read` dentro de botones/callbacks (acción puntual)
+- reemplazar `BuildContext` acoplados por providers seguros en compilación
 
-> **Antes de seguir:** Cuando Catálogo, Carrito y el badge del menú superior necesitan compartir los mismos ítems, elevar estado hasta `MaterialApp` obliga a pasar parámetros por 10 capas. **Riverpod** resuelve esto con tipado estático.
+> **Antes de empezar:** Cuando Catálogo, Carrito y el badge del menú superior necesitan compartir los mismos ítems, elevar estado hasta `MaterialApp` obliga a pasar parámetros por 10 capas. **Riverpod** resuelve esto con tipado estático.
 
 > **Problema real:** Un principiante llama a `ref.watch(...)` dentro de `onPressed` de un botón (causando reconstrucciones erráticas) o usa `ref.read(...)` dentro de `build()` (y la UI nunca se actualiza al cambiar el carrito).
 
@@ -45,9 +45,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m05` · Archivo `aurora_app/lib/state/carrito_notifier.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m05` con tu entorno verificado · Ejecución: `cd aurora_app && flutter pub add flutter_riverpod && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/state/carrito_notifier.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add flutter_riverpod && flutter analyze`.
 
-Ejecuta `flutter pub add flutter_riverpod` y crea `aurora_app/lib/state/carrito_notifier.dart`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add flutter_riverpod
+mkdir -p aurora_app/lib/state
+```
+
+**Paso 2 — Escribe `aurora_app/lib/state/carrito_notifier.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,7 +87,7 @@ final totalArticulosProvider = Provider<int>((ref) {
 });
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m05`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter pub add flutter_riverpod && flutter analyze
@@ -115,12 +122,12 @@ cd aurora_app && flutter pub add flutter_riverpod && flutter analyze
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- cargar datos remotos con `AsyncNotifier` exponiendo un `AsyncValue<List<Producto>>`;
-- renderizar los 3 estados obligatorios (`data`, `loading`, `error`) de forma exhaustiva con `.when(...)`;
-- refrescar datos bajo demanda con `ref.invalidate(catalogoProvider)` (pull-to-refresh);
+Al terminar este tema sabrás:
+- cargar datos remotos con `AsyncNotifier` exponiendo un `AsyncValue<List<Producto>>`
+- renderizar los 3 estados obligatorios (`data`, `loading`, `error`) de forma exhaustiva con `.when(...)`
+- refrescar datos bajo demanda con `ref.invalidate(catalogoProvider)` (pull-to-refresh)
 
-> **Antes de seguir:** Manejar carga, error y reintento con `StatefulWidget` + 3 variables booleanas genera estados rotos; `AsyncValue<T>` de Riverpod lo resuelve de forma uniforme.
+> **Antes de empezar:** Manejar carga, error y reintento con `StatefulWidget` + 3 variables booleanas genera estados rotos; `AsyncValue<T>` de Riverpod lo resuelve de forma uniforme.
 
 > **Problema real:** Una pantalla olvida manejar el caso de error de red y se queda mostrando un círculo de carga infinito cuando el usuario pierde señal.
 
@@ -151,9 +158,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m05` · Archivo `aurora_app/lib/state/catalogo_async_provider.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m05` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/state/catalogo_async_provider.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/state/catalogo_async_provider.dart` usando `AsyncNotifier`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/state
+```
+
+**Paso 2 — Escribe `aurora_app/lib/state/catalogo_async_provider.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -171,7 +184,7 @@ final catalogoAsyncProvider = AsyncNotifierProvider<CatalogoAsyncNotifier, List<
 );
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m05`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -206,12 +219,12 @@ En el Módulo 6 reemplazarás este retardo simulado por una llamada real con `Di
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- limitar los rebuilds de una tarjeta para que solo escuche la cantidad de SU propio `sku` usando `.select(...)`;
-- comprobar en pruebas unitarias un `Notifier` puro con `ProviderContainer` sin levantar Flutter UI;
-- separar providers pequeños y enfocados en vez de un único «AppState gigante»;
+Al terminar este tema sabrás:
+- limitar los rebuilds de una tarjeta para que solo escuche la cantidad de SU propio `sku` usando `.select(...)`
+- comprobar en pruebas unitarias un `Notifier` puro con `ProviderContainer` sin levantar Flutter UI
+- separar providers pequeños y enfocados en vez de un único «AppState gigante»
 
-> **Antes de seguir:** Si 50 tarjetas de producto hacen `ref.watch(carritoProvider)`, agregar 1 unidad de `CAF-001` reconstruiría las 50 tarjetas aunque 49 no cambiaron.
+> **Antes de empezar:** Si 50 tarjetas de producto hacen `ref.watch(carritoProvider)`, agregar 1 unidad de `CAF-001` reconstruiría las 50 tarjetas aunque 49 no cambiaron.
 
 > **Problema real:** Una lista de 100 productos se vuelve lenta al pulsar `+` porque cada clic reconstruye toda la pantalla entera.
 
@@ -240,9 +253,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m05` · Archivo `aurora_app/lib/widgets/boton_agregar_sku.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m05` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/boton_agregar_sku.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/widgets/boton_agregar_sku.dart` reconstruyendo solo cuando cambia su propio `sku`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/widgets
+```
+
+**Paso 2 — Escribe `aurora_app/lib/widgets/boton_agregar_sku.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -264,7 +283,7 @@ class BotonAgregarSku extends ConsumerWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m05`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -293,4 +312,4 @@ Nota la combinación perfecta: `ref.watch(...select(...))` en `build` y `ref.rea
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *CarritoNotifier inmutable en Riverpod compartido entre Catálogo y Carrito con rebuilds mínimos* en `~/labs/flutter/aurora-app/m05`. En el [Módulo 6: Networking y Dio](/curso/flutter/6) reutilizarás exactamente estos conceptos para construir **Networking y APIs REST con Dio, JSON seguro y errores tipados**.
+> **Hacia dónde vamos:** Ya tienes listo *CarritoNotifier inmutable en Riverpod compartido entre Catálogo y Carrito con rebuilds mínimos* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 6: Networking y Dio](/curso/flutter/6) continuaremos sobre estos mismos archivos para avanzar a **Networking y APIs REST con Dio, JSON seguro y errores tipados**.

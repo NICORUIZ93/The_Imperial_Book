@@ -1,6 +1,6 @@
 # Módulo 6: Ruta Spring · Testing de microservicios: MockMvc, Testcontainers y Pact
 
-> **De dónde venimos:** En el [Módulo 2: Spring · Web y datos propios](/curso/microservicios/2) dejaste funcionando *Microservicio pedidos-service (:8082) con esquema SQL propio V1__pedidos.sql, DTOs validados y errores RFC 9457*. Ahora abres `~/labs/microservicios/aurora-ms/m06` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Testing de microservicios: MockMvc, Testcontainers y Pact**.
+> **De dónde venimos:** En el [Módulo 2: Spring · Web y datos propios](/curso/microservicios/2) dejaste listo en `~/labs/microservicios/aurora-ms`: *Microservicio pedidos-service (:8082) con esquema SQL propio V1__pedidos.sql, DTOs validados y errores RFC 9457*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Testing de microservicios: MockMvc, Testcontainers y Pact**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender por qué levantar 10 microservicios juntos para cada PR vuelve lenta e inestable la entrega;
-- combinar unitarios + `@WebMvcTest` + Testcontainers local + Contract Testing para desplegar servicios independientemente;
-- aislar llamadas HTTP hacia `catalogo-service` con WireMock en pruebas de integración;
+Al terminar este tema sabrás:
+- entender por qué levantar 10 microservicios juntos para cada PR vuelve lenta e inestable la entrega
+- combinar unitarios + `@WebMvcTest` + Testcontainers local + Contract Testing para desplegar servicios independientemente
+- aislar llamadas HTTP hacia `catalogo-service` con WireMock en pruebas de integración
 
-> **Antes de seguir:** Si para probar `pedidos-service` necesitas tener levantados `catalogo`, `pagos`, `envios` y `notificaciones`, perdiste la independencia de despliegue de los microservicios.
+> **Antes de empezar:** Si para probar `pedidos-service` necesitas tener levantados `catalogo`, `pagos`, `envios` y `notificaciones`, perdiste la independencia de despliegue de los microservicios.
 
 > **Problema real:** El entorno compartido `QA` está roto 3 días porque `pagos-service` subió un cambio con bug, bloqueando los despliegues de todos los demás equipos.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m06` · Archivo `pedidos-service/src/test/java/com/aurora/pedidos/PedidoContratoHttpTest.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m06` con tu entorno verificado · Ejecución: `./gradlew test --tests com.aurora.pedidos.PedidoContratoHttpTest`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/test/java/com/aurora/pedidos/PedidoContratoHttpTest.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.pedidos.PedidoContratoHttpTest`.
 
-En `~/labs/microservicios/aurora-ms/m06`, prueba `PedidoController` con `MockMvc` validando idempotencia en frontera:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/test/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/test/java/com/aurora/pedidos/PedidoContratoHttpTest.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -79,7 +85,7 @@ class PedidoContratoHttpTest {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m06`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew test --tests com.aurora.pedidos.PedidoContratoHttpTest
@@ -113,12 +119,12 @@ El test demuestra en milisegundos que el segundo envío con `Idempotency-Key: k-
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- probar migraciones Flyway `V1__pedidos.sql` e índices contra `postgres:16-alpine` real;
-- reutilizar contenedores efímeros con `@ServiceConnection` sin escribir URLs hardcodeadas;
-- asegurar limpieza de estado entre pruebas sin `@DirtiesContext`;
+Al terminar este tema sabrás:
+- probar migraciones Flyway `V1__pedidos.sql` e índices contra `postgres:16-alpine` real
+- reutilizar contenedores efímeros con `@ServiceConnection` sin escribir URLs hardcodeadas
+- asegurar limpieza de estado entre pruebas sin `@DirtiesContext`
 
-> **Antes de seguir:** Testcontainers garantiza que el motor SQL y el broker que ejecutan tus pruebas en CI son exactamente los mismos que correrán en producción.
+> **Antes de empezar:** Testcontainers garantiza que el motor SQL y el broker que ejecutan tus pruebas en CI son exactamente los mismos que correrán en producción.
 
 > **Problema real:** Una consulta con `ON CONFLICT (idempotency_key) DO NOTHING` funciona en PostgreSQL pero falla en H2, obligando a desactivar pruebas reales.
 
@@ -147,9 +153,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m06` · Archivo `pedidos-service/src/test/java/com/aurora/pedidos/PedidosDbIT.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m06` · Ejecución: `./gradlew test --tests com.aurora.pedidos.PedidosDbIT`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/test/java/com/aurora/pedidos/PedidosDbIT.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.pedidos.PedidosDbIT`.
 
-Crea `PedidosDbIT.java` verificando que Flyway aplica `V1__pedidos.sql` en PostgreSQL 16:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/test/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/test/java/com/aurora/pedidos/PedidosDbIT.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -180,7 +192,7 @@ class PedidosDbIT {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m06`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew test --tests com.aurora.pedidos.PedidosDbIT
@@ -214,12 +226,12 @@ Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m06`:
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender cómo un contrato ejecutable entre consumidor (`pedidos-service`) y proveedor (`catalogo-service`) evita rupturas silenciosas;
-- detectar en el pipeline de `catalogo-service` si alguien renombra `precioCentavos` a `precio` antes de desplegar;
-- mantener contratos enfocados en estructura y tipos (matchers) en vez de datos fijos frágiles;
+Al terminar este tema sabrás:
+- entender cómo un contrato ejecutable entre consumidor (`pedidos-service`) y proveedor (`catalogo-service`) evita rupturas silenciosas
+- detectar en el pipeline de `catalogo-service` si alguien renombra `precioCentavos` a `precio` antes de desplegar
+- mantener contratos enfocados en estructura y tipos (matchers) en vez de datos fijos frágiles
 
-> **Antes de seguir:** Si `pedidos-service` usa WireMock con un JSON inventado a mano, ¿cómo sabes si `catalogo-service` realmente sigue devolviendo `precioCentavos`? Para eso existe **Contract Testing**.
+> **Antes de empezar:** Si `pedidos-service` usa WireMock con un JSON inventado a mano, ¿cómo sabes si `catalogo-service` realmente sigue devolviendo `precioCentavos`? Para eso existe **Contract Testing**.
 
 > **Problema real:** El equipo de `catalogo-service` renombra el campo `precioCentavos` a `precio`, sus propios tests pasan, despliegan y `pedidos-service` empieza a leer `0` en producción.
 
@@ -248,9 +260,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m06` · Archivo `contratos/pedidos-catalogo-pact.json` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m06` · Ejecución: `cat contratos/pedidos-catalogo-pact.json`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `contratos/pedidos-catalogo-pact.json` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat contratos/pedidos-catalogo-pact.json`.
 
-Estructura esencial de un contrato consumidor-proveedor entre `pedidos-service` y `catalogo-service`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p contratos
+```
+
+**Paso 2 — Escribe `contratos/pedidos-catalogo-pact.json`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```json
 {
@@ -270,7 +288,7 @@ Estructura esencial de un contrato consumidor-proveedor entre `pedidos-service` 
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m06`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat contratos/pedidos-catalogo-pact.json
@@ -298,4 +316,4 @@ En Consumer-Driven Contract Testing, ¿en el pipeline de qué servicio se verifi
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pruebas de integración Testcontainers en pedidos-service y verificación de contrato HTTP con catalogo-service* en `~/labs/microservicios/aurora-ms/m06`. En el [Módulo 8: Spring · Caché y locks Redis](/curso/microservicios/8) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Caché distribuida y locks con Redis**.
+> **Hacia dónde vamos:** Ya tienes listo *Pruebas de integración Testcontainers en pedidos-service y verificación de contrato HTTP con catalogo-service* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 8: Spring · Caché y locks Redis](/curso/microservicios/8) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Caché distribuida y locks con Redis**.

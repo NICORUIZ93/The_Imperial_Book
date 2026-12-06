@@ -124,7 +124,16 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
     for (const m of proseNoInlineCode.matchAll(mdLinkRe)) {
       const ref = (m[1] ?? '').split('#')[0].split('?')[0].trim();
       if (!ref || ref.startsWith('http://') || ref.startsWith('https://') || ref.startsWith('mailto:') || ref.startsWith('#')) continue;
-      if (/^\/(?:curso\/|temario|catalogo)/.test(ref)) continue;
+      const cursoMatch = /^\/curso\/([a-z0-9-]+)\/(\d+)$/.exec(ref);
+      if (cursoMatch) {
+        const [, targetCourse, targetMod] = cursoMatch;
+        const targetTrack = expectedIndex[targetCourse];
+        if (!targetTrack || !targetTrack[targetMod]) {
+          errors.push(`Enlace interno de curso roto en ${entry.name}/${file}: ${ref}`);
+        }
+        continue;
+      }
+      if (/^\/(?:temario|catalogo)/.test(ref)) continue;
       const clean = ref.replace(/^\/+/, '');
       const candidates = [
         path.join(publicDir, clean),
@@ -140,8 +149,12 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
       errors.push(`HTML crudo peligroso (<script>/<iframe>) sin comillas invertidas en ${entry.name}/${file}`);
     }
 
-    if (/\/Users\/nicolasruiz\b|\/Volumes\//i.test(raw)) {
-      errors.push(`Ruta personal filtrada en ${entry.name}/${file}`);
+    if (/\/Users\/nicolasruiz\b|\/Volumes\/|\/home\/estudiante\//i.test(raw)) {
+      errors.push(`Ruta personal o de entorno fantasma filtrada en ${entry.name}/${file}`);
+    }
+
+    if (/~\/labs\/[a-z0-9-]+\/m0?\d+\b/i.test(raw)) {
+      errors.push(`Carpeta desconectada ~/labs/<curso>/mN prohibida (usar carpeta viva única) en ${entry.name}/${file}`);
     }
 
     if (/verificado\s*\(2026-05-22\).*JDK 27|Verificación\s*\([^)]*JDK 27[^)]*2026-05-22/i.test(raw)) {
@@ -300,6 +313,12 @@ for (const { courseId, ids } of trackEntries) {
       }
       if (/^## (?:Proyecto desde cero|Proyecto del m[óo]dulo|C[óo]digo completo|Los 13 temas aplicados)/m.test(preTopic)) {
         errors.push(`Proyecto/código completo ubicado antes de Tema 1 en ${courseId}/modulo-${id}.md`);
+      }
+      if (/<details\b/i.test(preTopic)) {
+        errors.push(`Bloque <details> ubicado antes de Tema 1 en ${courseId}/modulo-${id}.md`);
+      }
+      if (/^```/m.test(preTopic)) {
+        errors.push(`Bloque de código cercado ubicado antes de Tema 1 en ${courseId}/modulo-${id}.md`);
       }
     }
   }

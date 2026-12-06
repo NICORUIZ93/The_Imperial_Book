@@ -1,6 +1,6 @@
 # Módulo 3: Estado local e interacción: StatefulWidget, setState y formularios
 
-> **De dónde venimos:** En el [Módulo 2: Widgets y layout responsive](/curso/flutter/2) dejaste funcionando *Pantalla de catálogo responsive en aurora_app sin overflows con tarjetas adaptativas en móvil y tablet*. Ahora abres `~/labs/flutter/aurora-app/m03` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Estado local e interacción: StatefulWidget, setState y formularios**.
+> **De dónde venimos:** En el [Módulo 2: Widgets y layout responsive](/curso/flutter/2) dejaste listo en `~/labs/flutter/aurora-app`: *Pantalla de catálogo responsive en aurora_app sin overflows con tarjetas adaptativas en móvil y tablet*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Estado local e interacción: StatefulWidget, setState y formularios**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir cuándo basta un `StatelessWidget` y cuándo necesitas `StatefulWidget` con `setState()`;
-- entender el ciclo de vida mínimo: `initState()`, `build()` y `dispose()`;
-- comprender que `setState(() { ... })` avisa a Flutter que vuelva a ejecutar `build()` solo en ese subárbol;
+Al terminar este tema sabrás:
+- distinguir cuándo basta un `StatelessWidget` y cuándo necesitas `StatefulWidget` con `setState()`
+- entender el ciclo de vida mínimo: `initState()`, `build()` y `dispose()`
+- comprender que `setState(() { ... })` avisa a Flutter que vuelva a ejecutar `build()` solo en ese subárbol
 
-> **Antes de seguir:** En `StatelessWidget` nada cambia por sí solo. Cuando el usuario pulsa `+` para sumar unidades al carrito, necesitas estado mutable gestionado en un objeto `State<T>` asociado.
+> **Antes de empezar:** En `StatelessWidget` nada cambia por sí solo. Cuando el usuario pulsa `+` para sumar unidades al carrito, necesitas estado mutable gestionado en un objeto `State<T>` asociado.
 
 > **Problema real:** Un principiante modifica `contador++` fuera de `setState(...)` y se pregunta por qué el número en pantalla jamás cambia aunque `print(contador)` sí aumente.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m03` · Archivo `aurora_app/lib/widgets/selector_cantidad.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m03` con tu entorno verificado · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/selector_cantidad.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/widgets/selector_cantidad.dart` controlando unidades de 1 a 10 con `setState`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/widgets
+```
+
+**Paso 2 — Escribe `aurora_app/lib/widgets/selector_cantidad.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -84,7 +90,7 @@ class _SelectorCantidadState extends State<SelectorCantidad> {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m03`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -119,12 +125,12 @@ Deshabilitar el botón `-` cuando `_cantidad == 1` (`onPressed: null`) comunica 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- agrupar campos con `Form(key: _formKey)` y validar todos a la vez con `_formKey.currentState!.validate()`;
-- liberar siempre cada `TextEditingController` dentro de `dispose()`;
-- configurar teclado apropiado (`TextInputType.number`) y texto de error claro por campo;
+Al terminar este tema sabrás:
+- agrupar campos con `Form(key: _formKey)` y validar todos a la vez con `_formKey.currentState!.validate()`
+- liberar siempre cada `TextEditingController` dentro de `dispose()`
+- configurar teclado apropiado (`TextInputType.number`) y texto de error claro por campo
 
-> **Antes de seguir:** Validar cada campo manualmente con booleanos dispersos genera formularios inconsistentes. Flutter integra `Form` + `TextFormField` con mensajes de error nativos bajo cada input.
+> **Antes de empezar:** Validar cada campo manualmente con booleanos dispersos genera formularios inconsistentes. Flutter integra `Form` + `TextFormField` con mensajes de error nativos bajo cada input.
 
 > **Problema real:** Un formulario permite enviar un precio vacío o texto `"abc"`, rompe `int.parse` al pulsar Guardar y nunca libera sus `TextEditingController` filtrando memoria.
 
@@ -154,9 +160,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m03` · Archivo `aurora_app/lib/pages/nuevo_producto_page.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m03` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/pages/nuevo_producto_page.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/pages/nuevo_producto_page.dart` con validación completa y `dispose()` correcto:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/pages
+```
+
+**Paso 2 — Escribe `aurora_app/lib/pages/nuevo_producto_page.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -223,7 +235,7 @@ class _NuevoProductoPageState extends State<NuevoProductoPage> {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m03`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -258,12 +270,12 @@ Usamos `int.tryParse` (nunca `int.parse` que lanza excepción) dentro del `valid
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- compartir estado entre widgets hermanos elevándolo al ancestro común más cercano;
-- evitar *prop drilling* excesivo reconociendo cuándo toca introducir Riverpod (Módulo 5);
-- distinguir estado efímero de UI (tab actual, texto de búsqueda) de estado de aplicación (sesión, carrito);
+Al terminar este tema sabrás:
+- compartir estado entre widgets hermanos elevándolo al ancestro común más cercano
+- evitar *prop drilling* excesivo reconociendo cuándo toca introducir Riverpod (Módulo 5)
+- distinguir estado efímero de UI (tab actual, texto de búsqueda) de estado de aplicación (sesión, carrito)
 
-> **Antes de seguir:** No todo estado necesita una librería externa: un interruptor de contraseña visible vive en `StatefulWidget`; el carrito compartido por 5 pantallas sí merece gestión de estado escalable.
+> **Antes de empezar:** No todo estado necesita una librería externa: un interruptor de contraseña visible vive en `StatefulWidget`; el carrito compartido por 5 pantallas sí merece gestión de estado escalable.
 
 > **Problema real:** Un equipo mete hasta el `bool mostrarContrasena` en estado global o, en el extremo opuesto, pasa el carrito como parámetro por 8 widgets anidados (*prop drilling*).
 
@@ -292,9 +304,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m03` · Archivo `aurora_app/lib/widgets/resumen_carrito_local.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m03` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/resumen_carrito_local.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/widgets/resumen_carrito_local.dart` elevando el estado de `SelectorCantidad` al total:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/widgets
+```
+
+**Paso 2 — Escribe `aurora_app/lib/widgets/resumen_carrito_local.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -325,7 +343,7 @@ class _ResumenCarritoLocalState extends State<ResumenCarritoLocal> {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m03`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -354,4 +372,4 @@ cd aurora_app && flutter analyze
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pantalla interactiva de carrito local y formulario validado de alta de producto en aurora_app* en `~/labs/flutter/aurora-app/m03`. En el [Módulo 4: Navegación con go_router](/curso/flutter/4) reutilizarás exactamente estos conceptos para construir **Navegación moderna con Navigator y go_router**.
+> **Hacia dónde vamos:** Ya tienes listo *Pantalla interactiva de carrito local y formulario validado de alta de producto en aurora_app* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 4: Navegación con go_router](/curso/flutter/4) continuaremos sobre estos mismos archivos para avanzar a **Navegación moderna con Navigator y go_router**.

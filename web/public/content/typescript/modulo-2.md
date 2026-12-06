@@ -1,43 +1,41 @@
-# Módulo 2: Funciones tipadas, genéricos esenciales y tipos utilitarios
+# Módulo 2: Clases, modificadores de acceso y contratos de arquitectura
 
-> **Tu punto de partida real:** Ya modelas contratos con `interface`, uniones literales y narrowing. Ahora evitas duplicar código y definiciones de tipos aprendiendo funciones con genéricos reutilizables (`<T>`), restricciones seguras con `extends keyof` y los *utility types* que usas cada semana (`Partial`, `Pick`, `Omit`, `Record`, `ReturnType`).
-
-> **De dónde venimos:** En el [Módulo 1: Uniones, narrowing e interfaces](/curso/typescript/1) cerraste *Módulo de contratos de usuario y pedidos tipado con interfaces readonly, literales, satisfies y narrowing seguro*. Ahora abres `~/labs/typescript/m2` dentro del proyecto **Migración a TypeScript** para dar el siguiente paso lógico: **Funciones tipadas, genéricos esenciales y tipos utilitarios**.
+> **De dónde venimos:** En el [Módulo 1: Uniones y Narrowing](/curso/typescript/1) dejaste listo en `~/labs/typescript/aurora-ts`: *Máquina de estados tipada de pagos y type guards en src/04_uniones.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Clases, modificadores de acceso y contratos de arquitectura**.
 
 ## Aprende construyendo
 
-### Tema 1: Firmas de funciones, parámetros opcionales y sobrecargas con criterio · Básico · 35 min
+### Tema 1: Interfaces como contratos (implements) y campos privados reales (#) · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- tipar parámetros opcionales, valores por defecto, parámetros *rest* (`...args: number[]`) y tipos función (`(a: number) => string`);
-- elegir cuándo usar **uniones de parámetros** frente a **sobrecargas de función (*overloads*)**;
-- leer y corregir el orden correcto entre firmas de sobrecarga y su firma de implementación.
+Al terminar este tema sabrás:
+- usar campos `#privado` (privacidad real de js) o `private readonly`: Encapsulamiento limpio
+- recibir dependencias por constructor (`constructor(private readonly repo: catalogorepo)`): Inyección de dependencias simple sin frameworks
+- reutilizar `producto` de `./03_modelos.ts`: Continuidad directa
 
-> **Antes de seguir:** Muchos desarrolladores complican sus funciones escribiendo cuatro sobrecargas innecesarias cuando un simple union type o parámetro opcional resuelve el caso en una sola línea mucho más legible.
+> **Antes de empezar:** En TypeScript puedes diseñar tus reglas de negocio contra una `interface CatalogoRepo` sin acoplarte a si los datos viven en memoria, PostgreSQL o una API REST.
 
-> **Problema real:** Tienes una función `formatear(entrada)` que devuelve `string` si recibe un `Date`, o `number` si recibe un `string` numérico. Con una unión `string | number` de retorno, quien llama recibe `string | number` y tiene que hacer narrowing incluso cuando sabía exactamente qué pasó; además, si escribes mal la firma de implementación de una sobrecarga, `tsc` la rechaza o oculta errores.
+> **Problema real:** Un servicio instancia directamente el cliente de base de datos dentro de su método, volviendo imposible probarlo sin BD.
 
-> **Modelo mental:** Una **sobrecarga** en TypeScript es un menú con varias ofertas visibles en la puerta (**firmas públicas**), seguidas de una sola cocina atrás que atiende todos los pedidos (**firma de implementación**, la cual **no es visible desde afuera**). Por regla de diseño: **usa parámetros opcionales o uniones siempre que el tipo de retorno sea el mismo**; reserva las **sobrecargas** únicamente cuando el tipo de salida dependa directamente del tipo de entrada (y no baste un genérico simple).
+> **Modelo mental:** La `interface` es el enchufe y la clase `implements` es el aparato: en producción enchufas PostgreSQL y en tests enchufas `CatalogoEnMemoria`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  F1["Firma 1: function buscar(id: number): Usuario"] --> Impl["Implementación interna (no visible fuera): function buscar(x: number | string[])"]
-  F2["Firma 2: function buscar(ids: number[]): Usuario[]"] --> Impl
+  Svc["CatalogoService"] -->|"depende de"| Int["interface CatalogoRepo"]
+  Mem["CatalogoEnMemoria"] -.->|"implements"| Int
 ```
 
-1. **Parámetros opcionales vs defaults:** `limite?: number` acepta omitirse (`number | undefined`); `limite = 20` infiere `number` y garantiza dentro del cuerpo que nunca es `undefined`.
-2. **Regla de visibilidad en sobrecargas:** El llamador solo ve las firmas superiores, jamás la firma general de implementación que las agrupa abajo.
-3. **Tipos de retorno explícitos:** Aunque TypeScript infiere el retorno de funciones internas, anotar explícitamente el retorno en funciones exportadas evita cambios accidentales de contrato y acelera `tsc`.
+1. **Usar campos `#privado` (privacidad real de JS) o `private readonly`:** Encapsulamiento limpio.
+2. **Recibir dependencias por constructor (`constructor(private readonly repo: CatalogoRepo)`):** Inyección de dependencias simple sin frameworks.
+3. **Reutilizar `Producto` de `./03_modelos.ts`:** Continuidad directa.
 
 #### Glosario del tema
-- **Sobrecarga de función (Function overload):** Declaración de múltiples firmas de llamada con distintas combinaciones de argumentos y retornos sobre una única implementación subyacente en JavaScript.
-- **Tipo `void` vs `never`:** `void` indica que la función termina sin devolver un valor útil; `never` indica que la función **nunca retorna normalmente** (siempre lanza error o entra en bucle infinito).
+- **`implements`:** Cláusula que verifica en compilación que una clase cumple todos los métodos y firmas de una interfaz.
+- **Campo `#privado`:** Propiedad privada nativa de ECMAScript garantizada incluso en tiempo de ejecución.
 
 </details>
 
@@ -46,83 +44,90 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m2` · Archivo/entorno `src/index.ts` · Estado previo: arrancas limpio en `~/labs/typescript/m2` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx src/index.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/07_clases.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/07_clases.ts`.
 
-Compara una función limpia con defaults frente a una sobrecarga justificada donde el tipo de entrada determina el tipo exacto de salida:
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/07_clases.ts`:
 
 ```ts
-type ManejadorEvento = (nombre: string, fecha?: Date) => void;
+import type { Producto } from './03_modelos.ts';
 
-const registrar: ManejadorEvento = (nombre, fecha = new Date()) => {
-  console.log(`[${fecha.toISOString()}] ${nombre}`);
-};
-
-// Sobrecarga justificada: 1 etiqueta -> string; array de etiquetas -> string[]
-function normalizarTag(entrada: string): string;
-function normalizarTag(entrada: string[]): string[];
-function normalizarTag(entrada: string | string[]): string | string[] {
-  if (typeof entrada === "string") {
-    return entrada.trim().toLowerCase();
-  }
-  return entrada.map((t) => t.trim().toLowerCase());
+export interface CatalogoRepo {
+  buscarPorSku(sku: string): Producto | undefined;
 }
 
-const uno = normalizarTag("  TypeScript ");   // Tipo exacto: string
-const varios = normalizarTag([" TS ", "JS"]); // Tipo exacto: string[]
-registrar(uno);
-console.log(varios);
+export class CatalogoEnMemoria implements CatalogoRepo {
+  readonly #datos = new Map<string, Producto>();
+  constructor(iniciales: readonly Producto[]) {
+    for (const p of iniciales) this.#datos.set(p.sku, p);
+  }
+  buscarPorSku(sku: string): Producto | undefined {
+    return this.#datos.get(sku.trim().toUpperCase());
+  }
+}
+
+const repo = new CatalogoEnMemoria([{ sku: 'CAF-001', nombre: 'Cafe Origen', precioCentavos: 1490 }]);
+console.log(repo.buscarPorSku('caf-001')?.nombre);
 ```
 
-> **Salida esperada:** `uno` tiene tipo `string` directo (no `string | string[]`), `varios` tiene tipo `string[]` directo, e imprime el log con fecha ISO y `['ts', 'js']`.
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
 
-> **Trampa común:** Intentar llamar directamente la firma de implementación (`normalizarTag(valorQueEsUnion)`) cuando `valorQueEsUnion` tiene tipo `string | string[]`: como la firma de implementación **está oculta para el llamador**, fallará salvo que agregues también esa firma a las sobrecargas públicas o unifiques con un genérico condicional.
+```bash
+npx tsc --noEmit && node src/07_clases.ts
+```
+
+Nota el uso de `#datos` y `readonly`: funciona nativamente tanto con `tsc` como con ejecución directa en Node 22.
+
+> **Salida esperada:**
+> ```text
+> Cafe Origen
+> ```
+
+> **Trampa común:** Usar `private` de TypeScript pensando que oculta el campo en `JSON.stringify` o en inspección runtime: `private` desaparece al compilar, mientras `#campo` es privado real en JS.
 
 > **Si algo falla:**
-> - **`This overload signature is not compatible with its implementation signature`:** La firma de implementación de abajo debe ser lo bastante amplia para cubrir **todas** las firmas de arriba (en parámetros y retorno).
-> - **Escribiste parámetros opcionales antes de obligatorios (`a?: string, b: number`):** En TypeScript todos los parámetros opcionales deben ir **después** de los obligatorios.
+> - **Nota:** Si activas `erasableSyntaxOnly` en TypeScript 5.8+, declara el campo en el cuerpo de la clase en vez de parameter properties (`constructor(private x: number)`).
 
 > **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre `() => void` y devolver `undefined`?* Si un callback espera `() => void`, TypeScript permite pasar cualquier función aunque devuelva algo que el llamador simplemente ignorará (como `arr.forEach(x => lista.push(x))` donde `push` devuelve `number`).
+> - *¿Siempre debo usar clases en TypeScript?* No: para funciones puras y datos simples prefieres `interface` + funciones; usa clases cuando encapsules estado o dependencias.
 
 #### Ejercicio verificable 1
-En una función con sobrecargas en TypeScript, ¿pueden los llamadores externos invocar directamente la firma general de implementación escrita al final si no coincide con ninguna de las firmas superiores?
+¿Qué diferencia práctica existe entre `private datos` y `#datos` en TypeScript?
 
-**Respuesta esperada:** No
+**Respuesta esperada:** private solo se comprueba en compilación y desaparece en JS, mientras #datos es privacidad real garantizada en tiempo de ejecución
+
 </details>
 
-### Tema 2: Genéricos reutilizables (`<T>`), restricciones con `extends` y `keyof` · Intermedio · 40 min
+### Tema 2: Errores de dominio tipados extendiendo Error · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir funciones, interfaces y clases genéricas (`<T>`) que preserven el tipo exacto de entrada hasta la salida;
-- acotar qué tipos admite un genérico usando **`extends`** (`<T extends { id: string }>`);
-- vincular claves dinámicas de un objeto de forma 100 % segura usando **`K extends keyof T`**.
+Al terminar este tema sabrás:
+- extender `error` fijando `this.name` y propiedades `readonly` propias (`sku`): Stack trace limpio y metadatos tipados
+- comprobar `instanceof` dentro de `catch (err: unknown)`: Narrowing seguro de errores
+- soportar `{ cause }` estándar de es2022 al envolver errores internos: Conserva la causa original
 
-> **Antes de seguir:** Si escribes `function primero(lista: unknown[]): unknown`, pierdes qué había dentro del arreglo! Con genéricos (`function primero<T>(lista: readonly T[]): T | undefined`), el tipo viaja intacto de la entrada a la salida sin usar `any`.
+> **Antes de empezar:** Lanzar `throw "error"` (un string) pierde el stack trace. Extiende `Error` con clases propias (`ProductoNoEncontradoError`) y `cause`.
 
-> **Problema real:** Necesitas una función utilitaria `leerCampo(objeto, clave)` que reciba cualquier objeto y el nombre de una propiedad suya. Si tipas `clave: string` y devuelves `any`, nadie te avisa cuando escribes `leerCampo(usuario, "emial")` mal escrito.
+> **Problema real:** Un `catch (err)` trata `err` como `unknown` (en modo estricto) y el equipo hace `err.message` sin comprobar `instanceof Error`.
 
-> **Modelo mental:** Un parámetro genérico **`<T>`** funciona como una variable **para tipos** que se rellena automáticamente en cada llamada según lo que pases. Cuando añades **`extends`**, pones un requisito mínimo de entrada (`T extends ConId` significa *"acepto cualquier objeto siempre que tenga al menos `id: string`"*). Y **`K extends keyof T`** crea un puente directo: `K` solo puede ser una de las claves reales existentes dentro de `T`, y el tipo de retorno **`T[K]`** toma automáticamente el tipo exacto de esa propiedad!
+> **Modelo mental:** En TypeScript estricto `catch (err)` tiene tipo `unknown`: comprueba `if (err instanceof ProductoNoEncontradoError)` para estrecharlo limpiamente.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Call["obtenerProp(usuario, 'edad')"] --> Inf["T = Usuario, K = 'edad' (extends keyof Usuario)"]
-  Inf --> Ret["Tipo retorno exacto: Usuario['edad'] = number"]
-  Bad["obtenerProp(usuario, 'inexistente')"] -->|"Falla K extends keyof T"| Err["Error en compilación"]
+  Err["ProductoNoEncontradoError extends Error"] --> Catch["if (e instanceof ProductoNoEncontradoError)"]
 ```
 
-1. **Inferencia automática en llamadas:** Casi nunca necesitas escribir `primero<string>(lista)`; TypeScript deduce `T = string` al ver el argumento `lista`.
-2. **Restricción estructural (`extends`):** `<T extends { length: number }>` permite leer `.length` dentro de la función aceptando tanto `string`, arrays como objetos personalizados con `.length`.
-3. **Acceso indexado `T[K]`:** Combinar `<T, K extends keyof T>(obj: T, clave: K): T[K]` es la piedra angular de librerías de formularios, tablas y estado tipadas en TypeScript.
+1. **Extender `Error` fijando `this.name` y propiedades `readonly` propias (`sku`):** Stack trace limpio y metadatos tipados.
+2. **Comprobar `instanceof` dentro de `catch (err: unknown)`:** Narrowing seguro de errores.
+3. **Soportar `{ cause }` estándar de ES2022 al envolver errores internos:** Conserva la causa original.
 
 #### Glosario del tema
-- **Genérico (`<T>`):** Parámetro de tipo que permite parametrizar funciones, interfaces o tipos manteniendo la relación exacta entre sus entradas y salidas sin perder información de tipos.
-- **`keyof T`:** Operador de tipo que produce la unión literal de todas las claves públicas conocidas de un tipo objeto `T`.
+- **`useUnknownInCatchVariables`:** Regla activada por `strict: true` que tipa `catch (e)` como `unknown` en lugar de `any`.
+- **Error de dominio:** Subclase de `Error` que representa un fallo específico del negocio con datos estructurados.
 
 </details>
 
@@ -131,87 +136,88 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m2` · Archivo/entorno `src/index.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/typescript/m2` · Ejecución: `npx tsx src/index.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/08_errores.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/08_errores.ts`.
 
-Implementa funciones genéricas con restricción `extends`, acceso seguro `K extends keyof T` y una interfaz genérica `RespuestaPaginada<T>`:
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/08_errores.ts`:
 
 ```ts
-interface RespuestaPaginada<T> {
-  items: readonly T[];
-  total: number;
-  pagina: number;
+export class ProductoNoEncontradoError extends Error {
+  readonly sku: string;
+  constructor(sku: string) {
+    super(`Producto no encontrado: ${sku}`);
+    this.name = 'ProductoNoEncontradoError';
+    this.sku = sku;
+  }
 }
 
-function primero<T>(lista: readonly T[]): T | undefined {
-  return lista[0];
+try {
+  throw new ProductoNoEncontradoError('NO-999');
+} catch (err: unknown) {
+  if (err instanceof ProductoNoEncontradoError) {
+    console.log(`Capturado [${err.name}] sku=${err.sku}`);
+  }
 }
-
-function obtenerPropiedad<T extends object, K extends keyof T>(obj: T, clave: K): T[K] {
-  return obj[clave];
-}
-
-const usuario = { id: "u1", nombre: "Elena", activo: true };
-const pagina: RespuestaPaginada<typeof usuario> = {
-  items: [usuario],
-  total: 1,
-  pagina: 1,
-};
-
-const primeroNombre = primero(pagina.items)?.nombre; // string | undefined
-const estado = obtenerPropiedad(usuario, "activo");   // tipo exacto: boolean
-console.log(primeroNombre, estado);
-// obtenerPropiedad(usuario, "salario"); // Error de compilación inmediato
 ```
 
-> **Salida esperada:** `primeroNombre` infiere `string | undefined`, `estado` infiere `boolean` (no `string | boolean`!), e intentar pedir `"salario"` falla al compilar.
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
 
-> **Trampa común:** Agregar un parámetro genérico `<T>` que solo aparece una vez en un argumento y en ningún otro sitio (por ejemplo `function log<T>(x: T): void`): si `T` no conecta dos cosas ni restringe el retorno, ese genérico no aporta nada sobre usar `unknown`.
+```bash
+npx tsc --noEmit && node src/08_errores.ts
+```
+
+Gracias a `instanceof`, `err.sku` se autocompleta y verifica con total seguridad.
+
+> **Salida esperada:**
+> ```text
+> Capturado [ProductoNoEncontradoError] sku=NO-999
+> ```
+
+> **Trampa común:** Hacer `throw { msg: "fallo" }` en vez de una instancia de `Error`: pierdes la pila de llamadas (*stack trace*).
 
 > **Si algo falla:**
-> - **Error `Type 'string' cannot be used to index type 'T'`:** Estás intentando indexar `obj[clave]` con un `string` abierto; restringe el parámetro de clave con `K extends keyof T`.
+> - **Nota:** En targets muy antiguos (`ES5`), `instanceof` sobre subclases de `Error` requería `Object.setPrototypeOf`; con `target: ES2022` funciona nativo sin hacks.
 
 > **Dudas frecuentes:**
-> - *¿Pueden los genéricos tener valores por defecto?* Sí: `interface ApiRes<T = unknown>` permite usar `ApiRes` sin pasar `<...>` cuando no se especifique otro tipo.
+> - *¿Puedo devolver un `Result<T, E>` en vez de lanzar excepciones?* Sí: en el Módulo 9 combinaremos `Result` tipado para flujos sin `throw`.
 
 #### Ejercicio verificable 2
-Dada `function tomar<T, K extends keyof T>(obj: T, clave: K): T[K]`, si pasas `const libro = { titulo: "Dune", paginas: 412 }` y `clave = "paginas"`, ¿qué tipo exacto infiere TypeScript como retorno?
+En TypeScript con `strict: true`, ¿qué tipo tiene la variable `err` dentro de `catch (err)` y por qué?
 
-**Respuesta esperada:** number
+**Respuesta esperada:** unknown, porque en JavaScript se puede lanzar cualquier valor y debes comprobar instanceof antes de leer propiedades
+
 </details>
 
-### Tema 3: Utility types clave: `Partial`, `Pick`, `Omit`, `Record` y `ReturnType` · Intermedio · 35 min
+### Tema 3: Composición de funciones puras y módulos ESM limpios · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- derivar variaciones de una entidad sin copiar y pegar propiedades usando **`Partial`**, **`Required`**, **`Readonly`**, **`Pick`** y **`Omit`**;
-- construir diccionarios tipados con **`Record<K, V>`**;
-- extraer automáticamente el retorno o parámetros de funciones existentes con **`ReturnType<typeof fn>`** y **`Parameters<typeof fn>`**.
+Al terminar este tema sabrás:
+- exportar solo la api pública del módulo: Mantén helpers internos sin `export`
+- usar parámetros objeto tipados (`{ preciocentavos, cantidad }`) cuando haya 3+ argumentos: Evita errores de orden al llamar
+- verificar con `npx tsc --noemit`: Compilación limpia sin advertencias
 
-> **Antes de seguir:** Copiar manualmente diez campos de `interface Usuario` a `interface ActualizarUsuario` con `?` en cada línea garantiza que ambos archivos queden desincronizados en dos meses. Los **Utility Types** mantienen una **única fuente de verdad**.
+> **Antes de empezar:** En TypeScript moderno muchos servicios de negocio son aún más claros como funciones puras agrupadas en módulos ESM con interfaces de entrada y salida.
 
-> **Problema real:** Agregas el campo `telefono: string` a tu entidad `Cliente`, pero olvidas añadirlo manualmente en `ClienteResumen` y en `ClientePatch`; o cambias el retorno de una función fábrica y tienes que editar cuatro tipos escritos a mano.
+> **Problema real:** Crear clases `PrecioManagerFactoryImpl` con 1 método que no tiene estado.
 
-> **Modelo mental:** Los **Utility Types** son plantillas de fábrica que transforman un tipo base existente en otro nuevo al instante. **`Pick<T, K>`** recorta únicamente las columnas elegidas; **`Omit<T, K>`** conserva todo excepto las columnas excluidas (ideal para quitar `id` al crear); **`Partial<T>`** vuelve opcionales todos los campos (ideal para un `PATCH`); **`Record<K, V>`** crea un mapa uniforme de claves `K` a valores `V`; y **`ReturnType<typeof fn>`** lee directo lo que devuelve una función sin reescribir su interfaz.
+> **Modelo mental:** Si un componente no necesita estado interno ni polimorfismo de instancias, una función pura exportada es más corta, testeable y amigable con *tree-shaking*.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Base["interface Usuario { id: string; nombre: string; email: string; rol: Rol }"] -->|"Omit<Usuario, 'id'>"| Create["CrearUsuario (sin id)"]
-  Base -->|"Partial<Omit<Usuario, 'id'>>"| Patch["ActualizarUsuario (todo opcional)"]
-  Base -->|"Pick<Usuario, 'id' | 'nombre'>"| Summary["ResumenUsuario"]
+  Pure["Funciones puras (reglas negocio)"] --> Mod["Módulo ESM con exports tipados"]
 ```
 
-1. **`Omit` y `Pick` como fuente única:** Deriva formularios de creación (`Omit<Entidad, "id" | "creadoEn">`) y vistas ligeras (`Pick<Entidad, "id" | "nombre">`) directamente desde la entidad principal.
-2. **`Partial` vs `Required`:** `Partial<T>` añade `?` a todas las propiedades (solo en primer nivel); `Required<T>` elimina `?` haciendo todo obligatorio.
-3. **`ReturnType` y `Awaited`:** Si una función devuelve `Promise<Config>`, combina `Awaited<ReturnType<typeof cargarConfig>>` para obtener `Config` puro automáticamente.
+1. **Exportar solo la API pública del módulo:** Mantén helpers internos sin `export`.
+2. **Usar parámetros objeto tipados (`{ precioCentavos, cantidad }`) cuando haya 3+ argumentos:** Evita errores de orden al llamar.
+3. **Verificar con `npx tsc --noEmit`:** Compilación limpia sin advertencias.
 
 #### Glosario del tema
-- **Utility types:** Tipos genéricos incorporados en TypeScript (`Partial`, `Required`, `Readonly`, `Pick`, `Omit`, `Record`, `ReturnType`, `Parameters`, `Awaited`) que derivan nuevos tipos transformando otros existentes.
-- **`Awaited<T>`:** Tipo utilitario incorporado que desenvuelve recursivamente tipos `Promise<...>` para obtener el valor resuelto final.
+- **Tree-shaking:** Eliminación automática de código no utilizado durante el empaquetado de producción (Vite/esbuild).
+- **Módulo ESM:** Estándar oficial de módulos de JavaScript/TypeScript basado en `import` y `export`.
 
 </details>
 
@@ -220,63 +226,51 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m2` · Archivo/entorno `repositorio-generico.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/typescript/m2` · Ejecución: `npx tsx repositorio-generico.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/09_reglas_puras.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/09_reglas_puras.ts`.
 
-Deriva automáticamente DTOs de creación, actualización parcial, vista resumida y retorno asíncrono a partir de una única entidad `Tarea`:
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/09_reglas_puras.ts`:
 
 ```ts
-interface Tarea {
-  readonly id: string;
-  titulo: string;
-  completada: boolean;
-  prioridad: "baja" | "alta";
+export interface EntradaCotizacion {
+  readonly precioCentavos: number;
+  readonly cantidad: number;
+  readonly ivaPct?: number;
 }
 
-type CrearTareaDto = Omit<Tarea, "id">;
-type ActualizarTareaDto = Partial<CrearTareaDto>;
-type ResumenTarea = Pick<Tarea, "id" | "titulo">;
-type ConteoPorPrioridad = Record<Tarea["prioridad"], number>;
-
-async function construirResumen(t: Tarea) {
-  return { id: t.id, etiqueta: `${t.titulo} (${t.prioridad})` };
-}
-type SalidaResumen = Awaited<ReturnType<typeof construirResumen>>;
-
-function actualizar(actual: Tarea, cambios: ActualizarTareaDto): Tarea {
-  return { ...actual, ...cambios };
+export function cotizar({ precioCentavos, cantidad, ivaPct = 19 }: EntradaCotizacion): number {
+  const subtotal = precioCentavos * cantidad;
+  return subtotal + Math.round((subtotal * ivaPct) / 100);
 }
 
-const t1: Tarea = { id: "T-1", titulo: "Aprender TS", completada: false, prioridad: "alta" };
-const t2 = actualizar(t1, { completada: true });
-const resumen: ResumenTarea = { id: t2.id, titulo: t2.titulo };
-const conteo: ConteoPorPrioridad = { baja: 0, alta: 1 };
-const salida: SalidaResumen = { id: "T-1", etiqueta: "Aprender TS (alta)" };
-console.log(t2, resumen, conteo, salida);
+console.log('Cotizacion con IVA:', cotizar({ precioCentavos: 1490, cantidad: 2 }));
 ```
 
-> **Salida esperada:** Muestra el objeto actualizado sin mutar `t1`, el resumen limitado a dos campos y el conteo tipado garantizando cubrir todas las prioridades (`baja` y `alta`).
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
 
-> **Trampa común:** Usar `Omit<T, "campoInexistente">` sin notar que `Omit` nativo de TypeScript acepta cualquier clave aunque no exista en `T` (a diferencia de `Pick`, que sí exige `K extends keyof T`). Revisa tus claves omitidas o usa utilidades estrictas (`StrictOmit<T, K extends keyof T>`) en librerías grandes.
+```bash
+npx tsc --noEmit && node src/09_reglas_puras.ts
+```
+
+Pasar un objeto desestructurado tipado con defaults hace la llamada imposible de confundir y muy fácil de extender con nuevos campos opcionales.
+
+> **Salida esperada:**
+> ```text
+> Cotizacion con IVA: 3546
+> ```
+
+> **Trampa común:** Usar `export default` en todos los archivos: dificulta los refactorings automáticos de renombrado; prefiere named exports (`export function ...`).
 
 > **Si algo falla:**
-> - **Error `'ReturnType<construirResumen>' refers to a value, but is being used as a type`:** `construirResumen` es una función en tiempo de ejecución; usa siempre **`typeof`** delante para obtener su tipo: `ReturnType<typeof construirResumen>`.
+> - **Extensiones en ESM con `moduleResolution: NodeNext`:** Usa importaciones explícitas consistentes en tu proyecto.
 
 > **Dudas frecuentes:**
-> - *¿`Partial<T>` vuelve opcionales los objetos anidados dentro de `T`?* No, `Partial` actúa únicamente en el primer nivel de propiedades; en el Módulo 7 verás cómo crear un `DeepPartial` recursivo si alguna vez lo necesitas.
+> - *¿Cuándo sí usar `class`?* Cuando encapsulas estado privado (`#datos`) o implementas un contrato de infraestructura (`CatalogoEnMemoria`).
 
 #### Ejercicio verificable 3
-Si tienes `interface Producto { id: string; nombre: string; precio: number }` y quieres crear el tipo para editar parcialmente solo `nombre` o `precio` (nunca `id`), ¿qué combinación de dos utility types estándar lo logra en una línea?
+¿Por qué los *named exports* (`export function cotizar`) suelen preferirse sobre `export default` en proyectos TypeScript grandes?
 
-**Respuesta esperada:** Partial<Omit<Producto, "id">>
+**Respuesta esperada:** Porque mantienen nombres consistentes en todo el código, facilitan el autocompletado y permiten renombrados automáticos fiables
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Construye `repositorio-generico.ts` compilado con `strict: true`:
-1. Define `interface Entidad { readonly id: string }` y una función genérica `indexarPorClave<T, K extends keyof T>(lista: readonly T[], clave: K)` que devuelva un mapa o diccionario seguro.
-2. Usa `Omit` y `Partial` para derivar tipos `NuevoRegistro<T>` y `ParcheRegistro<T>` sin duplicar propiedades.
-3. Añade una función con retorno `Awaited<ReturnType<typeof ...>>` verificando todo con `tsc --noEmit`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Biblioteca de utilidades genéricas y DTOs derivados con Omit/Pick/Partial/Record sin duplicación* en `~/labs/typescript/m2`. En el [Módulo 3: Modelado de dominio](/curso/typescript/3) tomarás exactamente esta base para construir **Modelado de dominio: uniones discriminadas y branded types**.
+> **Hacia dónde vamos:** Ya tienes listo *Repositorio en memoria implementando interfaz CatalogoRepo en src/07_clases.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 3: Genéricos TypeScript](/curso/typescript/3) continuaremos sobre estos mismos archivos para avanzar a **Genéricos desde cero: funciones, restricciones extends y keyof**.

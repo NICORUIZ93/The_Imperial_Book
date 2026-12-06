@@ -1,6 +1,6 @@
 # Módulo 6: Archivos con NIO.2 (Path, Files) y serialización JSON
 
-> **De dónde venimos:** En el [Módulo 5: Streams y Optional](/curso/java/5) dejaste funcionando *Analizador de ventas con filter/map/groupingBy y consultas seguras con Optional sin nulos ocultos*. Ahora abres `~/labs/java/aurora-java/m06` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Archivos con NIO.2 (Path, Files) y serialización JSON**.
+> **De dónde venimos:** En el [Módulo 5: Streams y Optional](/curso/java/5) dejaste listo en `~/labs/java/tienda-aurora`: *Analizador de ventas con filter/map/groupingBy y consultas seguras con Optional sin nulos ocultos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Archivos con NIO.2 (Path, Files) y serialización JSON**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- construir rutas portables entre Windows, macOS y Linux con `Path.of(...)`;
-- leer y escribir texto con `Files.writeString` y `Files.readString` especificando `StandardCharsets.UTF_8`;
-- crear directorios seguros con `Files.createDirectories` sin depender de separadores manuales;
+Al terminar este tema sabrás:
+- construir rutas portables entre Windows, macOS y Linux con `Path.of(...)`
+- leer y escribir texto con `Files.writeString` y `Files.readString` especificando `StandardCharsets.UTF_8`
+- crear directorios seguros con `Files.createDirectories` sin depender de separadores manuales
 
-> **Antes de seguir:** La vieja clase `java.io.File` devolvía `boolean` ambiguos sin explicar por qué falló un borrado; `java.nio.file` (`Path` y `Files`) ofrece excepciones claras y operaciones atómicas.
+> **Antes de empezar:** La vieja clase `java.io.File` devolvía `boolean` ambiguos sin explicar por qué falló un borrado; `java.nio.file` (`Path` y `Files`) ofrece excepciones claras y operaciones atómicas.
 
 > **Problema real:** Un archivo CSV con tildes (`Café`) se guarda en Windows con codificación local y al abrirlo en un servidor Linux aparece corrupto (`CafÃ©`).
 
@@ -45,9 +45,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m06` · Archivo `ExportadorCatalogo.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m06` con tu entorno verificado · Ejecución: `javac ExportadorCatalogo.java && java ExportadorCatalogo`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ExportadorCatalogo.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `PipelineVentas.java`, `ReportesCollectors.java`, `DemoOptional.java`) · Comando para probarlo: `javac ExportadorCatalogo.java && java ExportadorCatalogo`.
 
-Crea `ExportadorCatalogo.java` en `~/labs/java/aurora-java/m06` para escribir y volver a leer un CSV con UTF-8:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ExportadorCatalogo.java` en `~/labs/java/tienda-aurora` para escribir y volver a leer un CSV con UTF-8:
 
 ```java
 import java.io.IOException;
@@ -74,7 +74,7 @@ public class ExportadorCatalogo {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m06`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ExportadorCatalogo.java && java ExportadorCatalogo
@@ -94,7 +94,7 @@ Usamos un *text block* (`"""`) para escribir el CSV sin `
 > **Trampa común:** Concatenar rutas manualmente con `"datos\" + nombre` rompe la ejecución en Linux y macOS; usa siempre `Path.of(...)` o `ruta.resolve(...)`.
 
 > **Si algo falla:**
-> - **`AccessDeniedException`:** Comprueba que estás ejecutando dentro de tu carpeta de usuario `~/labs/java/aurora-java/m06` y no en una carpeta del sistema.
+> - **`AccessDeniedException`:** Comprueba que estás ejecutando dentro de tu carpeta de usuario `~/labs/java/tienda-aurora` y no en una carpeta del sistema.
 
 > **Dudas frecuentes:**
 > - *¿Cómo evito archivos a medio escribir si el proceso se corta?* Escribe primero en un archivo temporal en el mismo directorio y muévelo con `Files.move(tmp, destino, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)`.
@@ -112,12 +112,12 @@ Usamos un *text block* (`"""`) para escribir el CSV sin `
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- leer archivos línea a línea con `Files.lines(path)` dentro de `try-with-resources`;
-- evitar `OutOfMemoryError` causado por cargar gigabytes completos con `Files.readAllLines`;
-- combinar `Files.lines` con `Stream` para filtrar y resumir registros en memoria constante;
+Al terminar este tema sabrás:
+- leer archivos línea a línea con `Files.lines(path)` dentro de `try-with-resources`
+- evitar `OutOfMemoryError` causado por cargar gigabytes completos con `Files.readAllLines`
+- combinar `Files.lines` con `Stream` para filtrar y resumir registros en memoria constante
 
-> **Antes de seguir:** `Files.readAllLines` mete TODAS las líneas del archivo en una `List` en RAM; `Files.lines` abre un `Stream<String>` perezoso que solo mantiene en memoria la línea actual.
+> **Antes de empezar:** `Files.readAllLines` mete TODAS las líneas del archivo en una `List` en RAM; `Files.lines` abre un `Stream<String>` perezoso que solo mantiene en memoria la línea actual.
 
 > **Problema real:** Un proceso nocturno carga un log de 4 GB con `Files.readAllLines` en un contenedor de 512 MB y el servidor muere instantáneamente con `OutOfMemoryError: Java heap space`.
 
@@ -146,9 +146,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m06` · Archivo `LectorStreaming.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m06` · Ejecución: `javac LectorStreaming.java && java LectorStreaming`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `LectorStreaming.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ReportesCollectors.java`, `DemoOptional.java`, `ExportadorCatalogo.java`) · Comando para probarlo: `javac LectorStreaming.java && java LectorStreaming`.
 
-Crea `LectorStreaming.java` para procesar en streaming el archivo `datos/catalogo.csv` creado en el Tema 1:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `LectorStreaming.java` para procesar en streaming el archivo `datos/catalogo.csv` creado en el Tema 1:
 
 ```java
 import java.io.IOException;
@@ -173,7 +173,7 @@ public class LectorStreaming {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m06`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac LectorStreaming.java && java LectorStreaming
@@ -189,7 +189,7 @@ El bloque `try (Stream<String> lineas = ...)` cierra el archivo al salir aunque 
 > **Trampa común:** Llamar a `Files.lines(archivo)` sin `try-with-resources`: deja descriptores abiertos hasta que falle el sistema con `Too many open files`.
 
 > **Si algo falla:**
-> - **`NoSuchFileException: datos/catalogo.csv`:** Ejecuta primero `java ExportadorCatalogo` del Tema 1 en la misma carpeta `~/labs/java/aurora-java/m06`.
+> - **`NoSuchFileException: datos/catalogo.csv`:** Ejecuta primero `java ExportadorCatalogo` del Tema 1 en la misma carpeta `~/labs/java/tienda-aurora`.
 
 > **Dudas frecuentes:**
 > - *¿Y si un nombre tiene comas entre comillas en CSV?* En producción usa una librería RFC 4180 (como OpenCSV o Jackson CSV); `split(",")` sirve solo para datos simples sin comas internas.
@@ -207,12 +207,12 @@ El bloque `try (Stream<String> lineas = ...)` cierra el archivo al salir aunque 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diseñar contratos JSON limpios separados del estado interno de dominio;
-- entender cómo Jackson serializa `record`s en proyectos Gradle/Spring y cómo escapar caracteres en JSON puro;
-- evitar inyección de JSON al construir respuestas estructuradas;
+Al terminar este tema sabrás:
+- diseñar contratos JSON limpios separados del estado interno de dominio
+- entender cómo Jackson serializa `record`s en proyectos Gradle/Spring y cómo escapar caracteres en JSON puro
+- evitar inyección de JSON al construir respuestas estructuradas
 
-> **Antes de seguir:** JSON es el formato estándar de intercambio en APIs y archivos de configuración. En proyectos con Gradle (Módulo 11+) usarás **Jackson** (`ObjectMapper`), pero entender sus reglas de escape y contratos te evita fallos silenciosos.
+> **Antes de empezar:** JSON es el formato estándar de intercambio en APIs y archivos de configuración. En proyectos con Gradle (Módulo 11+) usarás **Jackson** (`ObjectMapper`), pero entender sus reglas de escape y contratos te evita fallos silenciosos.
 
 > **Problema real:** Un código concatena `"{"nombre":"" + nombre + ""}"`; un cliente escribe `Taza "Pro"` con comillas dobles y rompe el JSON de toda la respuesta HTTP.
 
@@ -242,9 +242,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m06` · Archivo `SerializadorJson.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m06` · Ejecución: `javac SerializadorJson.java && java SerializadorJson`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `SerializadorJson.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoOptional.java`, `ExportadorCatalogo.java`, `LectorStreaming.java`) · Comando para probarlo: `javac SerializadorJson.java && java SerializadorJson`.
 
-Crea `SerializadorJson.java` para comprobar cómo escapar correctamente comillas y saltos de línea al serializar un DTO sin dependencias externas:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `SerializadorJson.java` para comprobar cómo escapar correctamente comillas y saltos de línea al serializar un DTO sin dependencias externas:
 
 ```java
 record ProductoDto(String sku, String nombre, long precioCentavos) {}
@@ -269,7 +269,7 @@ public class SerializadorJson {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m06`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac SerializadorJson.java && java SerializadorJson
@@ -298,4 +298,4 @@ La función `escapar` protege `\`, `"` y `
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Exportador/importador de catálogo en disco con UTF-8 explícito, lectura en streaming y serialización JSON limpia* en `~/labs/java/aurora-java/m06`. En el [Módulo 7: Concurrencia práctica](/curso/java/7) reutilizarás exactamente estos conceptos para construir **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads**.
+> **Hacia dónde vamos:** Ya tienes listo *Exportador/importador de catálogo en disco con UTF-8 explícito, lectura en streaming y serialización JSON limpia* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 7: Concurrencia práctica](/curso/java/7) continuaremos sobre estos mismos archivos para avanzar a **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads**.

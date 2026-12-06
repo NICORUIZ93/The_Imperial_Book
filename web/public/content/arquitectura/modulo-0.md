@@ -1,44 +1,40 @@
-# Módulo 0: Por qué el software se degrada y cohesión/acoplamiento desde cero
+# Módulo 0: Qué es arquitectura de software desde cero: modularidad, cohesión y acoplamiento
 
-> **Tu punto de partida real:** Empiezas sin depender de ningún lenguaje ni framework concreto. Aquí entiendes por qué proyectos que arrancan veloces terminan volviéndose imposibles de mantener, aprendes a medir **cohesión** y **acoplamiento**, y dibujas mapas claros de cualquier sistema usando el modelo **C4**.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Arquitectura de Tienda Aurora**. Crea tu espacio de trabajo con `mkdir -p ~/labs/arquitectura/m0 && cd ~/labs/arquitectura/m0` (herramientas base: C4 Model, Diseño Modular, UML/Mermaid); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/arquitectura/aurora-arq` construyendo paso a paso **Tienda Aurora Arquitectura (aurora-arq)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Entropía del software, bola de lodo (`Big Ball of Mud`) y costo del cambio · Básico · 30 min
+### Tema 1: Qué es arquitectura de software explicado con la construcción de una casa · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué la velocidad inicial sin diseño colapsa con el tiempo (**entropía del software**);
-- reconocer las señales tempranas de un antipatrón **Big Ball of Mud**;
-- definir la arquitectura como la gestión del **costo del cambio** a lo largo del tiempo.
+Al terminar este tema sabrás:
+- crear tu carpeta viva `~/labs/arquitectura/aurora-arq`: Un solo proyecto evolutivo de cero hasta Master
+- separar una regla de negocio pura (`calculartotal`) del detalle de impresión/bd en `src/01_reglas_puras.mjs`: Verás lo fácil que es probar reglas sin infraestructura
+- ejecutar `node src/01_reglas_puras.mjs`: Confirmas tu primera separación limpia
 
-> **Antes de seguir:** La arquitectura no trata de dibujar diagramas bonitos antes de programar; trata de decidir qué partes del sistema son fáciles de cambiar mañana sin romper lo que funcionaba ayer.
+> **Antes de empezar:** Cuando construyes una casa, pintar una pared de azul es barato de cambiar mañana; mover los cimientos o las tuberías maestras cuesta una fortuna.
 
-> **Problema real:** En el mes 1 el equipo lanza una función nueva en 2 días. En el mes 14, cambiar una regla de descuento toma 3 semanas porque el cálculo de impuestos está copiado en 7 archivos, llama directo a la base de datos desde la vista y nadie se atreve a borrar código muerto.
+> **Problema real:** Un proyecto crece sin estructura: cambiar el cálculo de un impuesto obliga a editar 18 archivos y rompe el envío de correos.
 
-> **Modelo mental:** Construir sin límites internos es como hacer una instalación eléctrica tirando cables por encima de la alfombra: el primer día enciendes la bombilla en diez minutos, pero al añadir la décima habitación cualquier tirón en un cable desconecta la nevera de la cocina (**Big Ball of Mud**). Una buena arquitectura tiende conductos ordenados por zonas: cuesta un poco más el día uno, pero permite cambiar la cocina sin apagar el resto de la casa.
+> **En palabras sencillas:** **Arquitectura de software** son las decisiones difíciles de cambiar después: cómo divides el sistema en piezas, qué habla con qué y qué detalles técnicos (base de datos, framework) mantienes reemplazables.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Mes1["Mes 1: Sin límites -> Entrega rápida"] --> Parches["Mes 6: Copiar/pegar + atajos urgentes"]
-  Parches --> Mud["Mes 12: Big Ball of Mud (cada cambio rompe 3 sitios)"]
-  Mes1Mod["Mes 1: Límites claros"] --> Evol["Mes 12: Cambios locales predecibles y baratos"]
+  Esp["Código mezclado (1 bloque)"] -.->|"Refactor arquitectónico"| Mod["Piezas claras: Reglas de Negocio | Datos | Interfaz"]
 ```
 
-1. **Entropía natural:** Todo cambio urgente sin refactorización introduce atajos que aumentan el desorden estructural del código.
-2. **Costo marginal del cambio:** En una bola de lodo, el tiempo por funcionalidad crece exponencialmente; con diseño modular, la pendiente se mantiene casi plana.
-3. **Deuda técnica consciente vs negligencia:** Tomar un atajo sabiendo cómo y cuándo pagarlo puede ser una buena decisión de negocio; programar sin estructura alguna es simplemente accidente.
+1. **Crear tu carpeta viva `~/labs/arquitectura/aurora-arq`:** Un solo proyecto evolutivo de cero hasta Master.
+2. **Separar una regla de negocio pura (`calcularTotal`) del detalle de impresión/BD en `src/01_reglas_puras.mjs`:** Verás lo fácil que es probar reglas sin infraestructura.
+3. **Ejecutar `node src/01_reglas_puras.mjs`:** Confirmas tu primera separación limpia.
 
 #### Glosario del tema
-- **Big Ball of Mud:** Sistema de software carente de estructura arquitectónica reconocible, donde todos los módulos dependen arbitrariamente unos de otros.
-- **Costo del cambio:** Esfuerzo, tiempo y riesgo necesarios para introducir una modificación nueva o corregir un defecto sin romper funcionalidades existentes.
+- **Arquitectura de software:** Conjunto de decisiones estructurales sobre cómo se organiza un sistema, sus módulos y fronteras para que pueda evolucionar sin colapsar.
+- **Lógica de dominio:** Las reglas reales del negocio (descuentos, impuestos, estados de un pedido) independientes de frameworks o bases de datos.
 
 </details>
 
@@ -47,81 +43,85 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m0` · Archivo/entorno terminal en `~/labs/arquitectura/m0` · Estado previo: arrancas limpio en `~/labs/arquitectura/m0` tras completar la preparación inicial del capítulo · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/01_reglas_puras.mjs` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/arquitectura/aurora-arq` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `node src/01_reglas_puras.mjs`.
 
-Ejecuta un breve análisis estático en Node.js sobre un ejemplo de código acoplado vs modular para medir cuántas líneas y razones de cambio tiene cada unidad (*fan-out* de dependencias):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-node - << 'EOF'
-const moduloAcoplado = {
-  nombre: 'PedidoControllerTodoEnUno',
-  dependencias: ['express', 'pgPool', 'smtpClient', 'stripeSdk', 'pdfKit', 'logger'],
-  razonesDeCambio: ['HTTP/rutas', 'Esquema SQL', 'Plantilla Email', 'Pasarela Pago', 'Diseño PDF'],
-};
-
-const moduloCohesivo = {
-  nombre: 'CalcularTotalPedido',
-  dependencias: [],
-  razonesDeCambio: ['Reglas de descuento e impuestos'],
-};
-
-console.log(moduloAcoplado.nombre, '-> riesgos de ruptura:', moduloAcoplado.razonesDeCambio.length);
-console.log(moduloCohesivo.nombre, '-> riesgos de ruptura:', moduloCohesivo.razonesDeCambio.length);
-EOF
+mkdir -p ~/labs/arquitectura/aurora-arq/src ~/labs/arquitectura/aurora-arq/docs ~/labs/arquitectura/aurora-arq/scripts && cd ~/labs/arquitectura/aurora-arq && echo '{"name":"aurora-arq","type":"module"}' > package.json
 ```
 
-> **Salida esperada:** Muestra que `PedidoControllerTodoEnUno` tiene `5` razones independientes para romperse frente a `1` en `CalcularTotalPedido`.
+**Paso 2 — Escribe `src/01_reglas_puras.mjs`** dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Confundir «código breve» con «arquitectura limpia» o pensar que meter todo en carpetas llamadas `controllers/` y `utils/` ya evita la bola de lodo cuando `utils/` importa a todo el proyecto.
+```js
+export function calcularTotalPedido(items, porcentajeDescuento = 0) {
+  const subtotal = items.reduce((acc, it) => acc + it.precio * it.cantidad, 0);
+  return Number((subtotal * (1 - porcentajeDescuento / 100)).toFixed(2));
+}
+
+const total = calcularTotalPedido([{ nombre: 'Teclado', precio: 50, cantidad: 2 }], 10);
+console.log('Total con 10% descuento:', total);
+```
+
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
+
+```bash
+node src/01_reglas_puras.mjs
+```
+
+Tu regla de negocio no depende de HTTP, SQL ni consola: puedes probarla en 1 milisegundo y reutilizarla en web, móvil o CLI.
+
+> **Salida esperada:**
+> ```text
+> Total con 10% descuento: 90
+> ```
+
+> **Trampa común:** Creer que «arquitectura» significa meter 15 carpetas vacías y microservicios en un proyecto de 2 personas.
 
 > **Si algo falla:**
-> - **Tu equipo siente que refactorizar nunca tiene espacio en el sprint:** Aplica la regla del boy scout: deja cada módulo que toques para una tarea ligeramente más claro y desacoplado de lo que lo encontraste, sin pedir permisos de reescritura total.
+> - **Regla de oro:** La buena arquitectura reduce el costo de cambiar el software a lo largo del tiempo.
 
 > **Dudas frecuentes:**
-> - *¿La arquitectura importa en un prototipo desechable de 1 semana?* Si realmente se tira a la basura tras validar la idea, no sobre-diseñes; el problema aparece cuando el prototipo «temporal» pasa a producción y vive cinco años.
+> - *¿Cuándo empieza la arquitectura en un proyecto?* Desde la primera línea que decides separar el «qué hace el negocio» del «cómo se guarda o muestra».
 
 #### Ejercicio verificable 1
-¿Cuál es el indicador práctico más claro de que un proyecto está degenerando hacia una *Big Ball of Mud*?
+Según la definición práctica en ingeniería, ¿qué tipo de decisiones forman la arquitectura de un sistema?
 
-**Respuesta esperada:** Que cada cambio pequeño tarda cada vez más y rompe módulos aparentemente no relacionados
+**Respuesta esperada:** Las decisiones estructurales y de fronteras entre módulos que resultan costosas de cambiar después y determinan atributos como mantenibilidad y escalabilidad
+
 </details>
 
-### Tema 2: Cohesión alta y acoplamiento bajo: medir qué cambia junto y qué se rompe en cascada · Básico · 30 min
+### Tema 2: Alta Cohesión y Bajo Acoplamiento: las dos brújulas de todo diseño · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir exactamente qué es **cohesión** (fuerza interna de un módulo) y qué es **acoplamiento** (dependencia entre módulos);
-- aplicar la heurística de Parnas: **las cosas que cambian por la misma razón van juntas; las que cambian por razones distintas se separan**;
-- detectar acoplamientos ocultos (bases de datos compartidas, estado global mutable, formatos internos filtrados).
+Al terminar este tema sabrás:
+- agrupar código por **capacidad de negocio** (pedidos, inventario, clientes) antes que en cajones gigantes genéricos: Lo que cambia junto, vive junto
+- conectar módulos por interfaces pequeñas en vez de compartir variables globales o tablas internas: Cambiar el interior no rompe a los vecinos
+- probar bajo acoplamiento en `src/02_cohesion_acoplamiento.mjs`: Verás dos piezas colaborando por un contrato mínimo
 
-> **Antes de seguir:** No puedes eliminar todo el acoplamiento (si nada se conecta con nada, el sistema no hace nada); el objetivo es minimizar el acoplamiento innecesario y hacerlo explícito donde exista.
+> **Antes de empezar:** Imagina una cocina donde los cubiertos están guardados dentro del armario de la ropa y la sal está en el baño: cocinar toma el triple de esfuerzo.
 
-> **Problema real:** Un equipo divide su código en tres archivos: `paso1.js`, `paso2.js` y `paso3.js` (cohesión temporal, solo porque ocurren seguidos), o comparte la misma variable global de configuración en todas partes. Cuando cambia el proveedor de envíos, hay que editar los tres archivos a la vez.
+> **Problema real:** Una clase `PedidoManager` de 2 400 líneas valida JWT, arma SQL, calcula descuentos, genera HTML y manda correos.
 
-> **Modelo mental:** Imagina los cajones de una cocina: poner todos los cuchillos juntos y todas las especias juntas es **alta cohesión** (todo lo de dentro pertenece al mismo propósito). Poner un cable que ata la puerta de la nevera con la tapa del horno de modo que al abrir una se abre la otra es **alto acoplamiento**: imposible mover una pieza sin arrastrar la otra.
+> **En palabras sencillas:** **Alta cohesión** significa poner juntas las cosas que cambian juntas por la misma razón. **Bajo acoplamiento** significa que dos módulos se comunican por un contrato pequeño sin espiar las tripas internas del otro.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  subgraph AltoAcoplamiento["Malo: Alto acoplamiento + Baja cohesión"]
-    A1["Módulo Mixto (SQL + Email + Precios)"] <-->|"Lee propiedades privadas"| B1["Módulo Mixto 2 (PDF + Stock)"]
-  end
-  subgraph BuenDiseno["Bueno: Alta cohesión + Bajo acoplamiento"]
-    A2["Módulo Precios (solo reglas precio)"] -->|"Contrato limpio (DTO)"| B2["Módulo Factura (solo formato)"]
-  end
+  C1["Módulo Precios (alta cohesión)"] -->|"Contrato simple"| C2["Módulo Factura (bajo acoplamiento)"]
 ```
 
-1. **Cohesión funcional:** Un módulo tiene cohesión alta cuando todos sus elementos colaboran hacia una única responsabilidad de negocio clara.
-2. **Acoplamiento por contrato, no por entrañas:** Si A necesita datos de B, A pide un resultado por una interfaz estable en vez de leer directamente la estructura interna o tablas privadas de B.
-3. **Acoplamiento temporal y secuencial:** Dos módulos que deben llamarse en cierto orden oculto o esperan los mismos timeouts comparten acoplamiento invisible peligroso.
+1. **Agrupar código por **capacidad de negocio** (pedidos, inventario, clientes) antes que en cajones gigantes genéricos:** Lo que cambia junto, vive junto.
+2. **Conectar módulos por interfaces pequeñas en vez de compartir variables globales o tablas internas:** Cambiar el interior no rompe a los vecinos.
+3. **Probar bajo acoplamiento en `src/02_cohesion_acoplamiento.mjs`:** Verás dos piezas colaborando por un contrato mínimo.
 
 #### Glosario del tema
-- **Cohesión:** Grado en que los elementos internos de un mismo módulo están estrechamente relacionados y enfocados en una única tarea o concepto.
-- **Acoplamiento:** Grado de interdependencia entre dos módulos distintos; mide cuánto obliga un cambio en un módulo a modificar otro.
+- **Cohesión:** Grado en que los elementos dentro de un mismo módulo pertenecen a una misma responsabilidad clara y cambian juntos.
+- **Acoplamiento:** Grado de dependencia entre dos módulos: cuanto más bajo sea, más fácil es modificar o reemplazar uno sin romper el otro.
 
 </details>
 
@@ -130,85 +130,81 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m0` · Archivo/entorno `paso1.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/arquitectura/m0` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/02_cohesion_acoplamiento.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/01_reglas_puras.mjs` · Comando para probarlo: `node src/02_cohesion_acoplamiento.mjs`.
 
-Refactorea en pseudocódigo ejecutable (Python) una función con baja cohesión y alto acoplamiento hacia dos funciones cohesivas comunicadas por un contrato explícito:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/02_cohesion_acoplamiento.mjs`:
 
-```bash
-python3 - << 'EOF'
-# ANTES: baja cohesión (calcula precio, formatea HTML y simula envío en una sola función)
-def procesar_acoplado(items, tasa_iva):
-    total = sum(p * c for p, c in items) * (1 + tasa_iva)
-    return f"<html>Total: {total:.2f}</html>"
+```js
+import { calcularTotalPedido } from './01_reglas_puras.mjs';
 
-# DESPUÉS: alta cohesión y bajo acoplamiento por contrato simple
-def calcular_total(items, tasa_iva):
-    subtotal = sum(p * c for p, c in items)
-    return round(subtotal * (1 + tasa_iva), 2)
+export function crearResumenFactura(pedidoId, items, calcularTotal = calcularTotalPedido) {
+  const total = calcularTotal(items, 0);
+  return { pedidoId, total, estado: 'EMITIDA' };
+}
 
-def renderizar_resumen_texto(total):
-    return f"Total verificado: {total:.2f}"
-
-total = calcular_total([(20.0, 2), (10.0, 1)], 0.21)
-print(renderizar_resumen_texto(total))
-assert total == 60.5
-EOF
+console.log(crearResumenFactura('PED-1', [{ precio: 30, cantidad: 2 }]));
 ```
 
-> **Salida esperada:** Imprime `Total verificado: 60.50` y pasa `assert total == 60.5` probando la lógica de cálculo totalmente aislada del formato HTML o texto.
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Crear micro-archivos de 5 líneas para todo (*fragmentación extrema*) destruyendo la cohesión: separar código que siempre cambia junto en diez archivos distintos solo añade saltos mentales sin reducir acoplamiento.
+```bash
+node src/02_cohesion_acoplamiento.mjs
+```
+
+`crearResumenFactura` recibe el calculador como dependencia inyectada: está desacoplada de la implementación concreta.
+
+> **Salida esperada:**
+> ```text
+> { pedidoId: 'PED-1', total: 60, estado: 'EMITIDA' }
+> ```
+
+> **Trampa común:** Dividir una función de 10 líneas en 12 archivos minúsculos que se llaman en cadena: eso destruye la cohesión y añade acoplamiento artificial.
 
 > **Si algo falla:**
-> - **No sabes si separar dos bloques de código:** Pregunta: «¿si cambia la base de datos o la vista, este cálculo debería cambiar?». Si no, sepáralos; si siempre cambian juntos por la misma regla de negocio, déjalos juntos.
+> - **Heurística práctica:** Si cada vez que agregas un campo debes tocar 7 módulos distintos, tu acoplamiento es demasiado alto.
 
 > **Dudas frecuentes:**
-> - *¿Eliminar código duplicado siempre es bueno?* No a cualquier precio: si dos módulos de áreas distintas coinciden casualmente hoy en una validación parecida, forzar una librería compartida prematura acopla ambos equipos para siempre (*DRY mal entendido*).
+> - *¿Cómo se mide el acoplamiento?* Observando cuántos módulos se ven obligados a cambiar cuando modificas la implementación interna de uno solo.
 
 #### Ejercicio verificable 2
-Si dos partes del código siempre deben modificarse al mismo tiempo cuando cambia el formato de la base de datos, ¿tienen alto acoplamiento o alta cohesión?
+¿Qué significa la regla arquitectónica «alta cohesión y bajo acoplamiento»?
 
-**Respuesta esperada:** Alto acoplamiento
+**Respuesta esperada:** Mantener juntas dentro de un módulo las responsabilidades relacionadas que cambian juntas, y minimizar las dependencias internas entre módulos distintos
+
 </details>
 
-### Tema 3: Separación de responsabilidades (SoC) y diagramas C4 desde el contexto hasta el componente · Básico · 30 min
+### Tema 3: Ley de Conway y por qué los trade-offs lo son todo en arquitectura · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- aplicar la **Separación de Responsabilidades (*Separation of Concerns*)** en capas claras de presentación, aplicación, dominio e infraestructura;
-- comunicar cualquier arquitectura en **4 niveles de zoom (Modelo C4)**: Contexto, Contenedores, Componentes y Código;
-- evitar diagramas caóticos donde se mezclan bases de datos, usuarios y clases Java/JS en el mismo dibujo.
+Al terminar este tema sabrás:
+- identificar siempre qué ganas y qué pagas antes de adoptar un patrón o tecnología: Cero modas sin criterio
+- ajustar la complejidad arquitectónica al tamaño real del equipo y del negocio: Lo simple que funciona vence a lo complejo sobrediseñado
+- documentar tus primeros principios en `docs/principios-arquitectura.md`: Base de decisiones de Tienda Aurora
 
-> **Antes de seguir:** Un diagrama técnico que necesita 20 minutos de explicación verbal para entender qué caja habla con cuál no sirve como herramienta de arquitectura.
+> **Antes de empezar:** En arquitectura casi nunca existe «la solución perfecta»: casi toda decisión gana algo a cambio de ceder otra cosa (*trade-off*).
 
-> **Problema real:** Entras a un proyecto nuevo y te enseñan una pizarra llena de 40 cajas con flechas cruzadas donde el servicio de Pagos apunta directo a una clase `ButtonComponent` y a un cluster de Redis en el mismo nivel.
+> **Problema real:** Un equipo copia la arquitectura de microservicios de Netflix siendo 3 desarrolladores y termina pasando el 80 % del tiempo peleando con despliegue en vez de entregar valor.
 
-> **Modelo mental:** El **Modelo C4** es exactamente **Google Maps** para tu software:
-> - **Nivel 1 (Contexto):** El mapa del país — muestra tu sistema como una única caja rodeada de usuarios y sistemas externos (ej. Pasarela Stripe, Email).
-> - **Nivel 2 (Contenedores):** El mapa de la ciudad — abre tu sistema mostrando sus procesos desplegables (SPA Web, API Backend, Base PostgreSQL, Cola RabbitMQ).
-> - **Nivel 3 (Componentes):** El plano de un edificio — abre la API Backend para ver sus módulos internos (Controlador Pedidos, Dominio Inventario, Repositorio SQL).
-> - **Nivel 4 (Código):** El plano eléctrico de una habitación — clases/funciones concretas (casi siempre autogenerado).
+> **En palabras sencillas:** La **Ley de Conway** observa que los sistemas terminan reflejando la estructura de comunicación de la organización que los construye. Un arquitecto Master nunca pregunta «¿cuál es la mejor arquitectura?», sino **«¿cuál es el conjunto de trade-offs menos malo para ESTE contexto?»**.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  User["Usuario (Nivel 1: Persona)"] -->|"HTTPS"| Web["Contenedor Web SPA (Nivel 2)"]
-  Web -->|"JSON / REST"| API["Contenedor API Backend (Nivel 2)"]
-  API -->|"SQL"| DB["Contenedor PostgreSQL (Nivel 2)"]
-  API -->|"HTTPS"| Stripe["Sistema Externo: Pasarela de Pago (Nivel 1)"]
+  Dec["Decisión arquitectónica"] --> Pro["Ganas (ej. autonomía de equipos)"]
+  Dec --> Con["Pagas (ej. latencia de red + complejidad operativa)"]
 ```
 
-1. **Un nivel de zoom por diagrama:** Nunca mezcles una pantalla de navegador con una tabla SQL o una clase interna en el mismo diagrama C4.
-2. **Etiquetar siempre cada flecha:** Toda relación debe explicar **qué hace y por qué protocolo** (ej. `"Envía pedido [HTTPS/JSON]"`), nunca una flecha muda sin texto.
-3. **Separación de responsabilidades (SoC):** La capa HTTP traduce peticiones y cabeceras; la capa de negocio decide reglas; la capa de infraestructura habla con SQL/colas/redes externas.
+1. **Identificar siempre qué ganas y qué pagas antes de adoptar un patrón o tecnología:** Cero modas sin criterio.
+2. **Ajustar la complejidad arquitectónica al tamaño real del equipo y del negocio:** Lo simple que funciona vence a lo complejo sobrediseñado.
+3. **Documentar tus primeros principios en `docs/principios-arquitectura.md`:** Base de decisiones de Tienda Aurora.
 
 #### Glosario del tema
-- **Modelo C4:** Notación jerárquica creada por Simon Brown para describir arquitecturas de software en cuatro niveles de abstracción: *Context*, *Containers*, *Components* y *Code*.
-- **Separation of Concerns (SoC):** Principio de diseño que divide un programa en secciones distintas donde cada una aborda una preocupación concreta sin invadir las demás.
+- **Trade-off:** Compromiso inevitable donde mejorar una cualidad (por ejemplo rendimiento con caché) introduce un costo en otra (consistencia e invalidación).
+- **Ley de Conway:** Principio que señala que la estructura técnica del software tiende a espejar la estructura de comunicación de los equipos que lo diseñan.
 
 </details>
 
@@ -217,53 +213,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m0` · Archivo/entorno terminal en `~/labs/arquitectura/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/arquitectura/m0` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/principios-arquitectura.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `docs/` · Comando para probarlo: `test -f docs/principios-arquitectura.md && echo "Principios listos"`.
 
-Define y valida mediante un script verificador en Python la estructura de un catálogo C4 (Nivel 1 Contexto + Nivel 2 Contenedores) asegurando que toda flecha declara protocolo y descripción:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/principios-arquitectura.md`:
 
-```bash
-python3 - << 'EOF'
-c4_contenedores = [
-    {"id": "web", "tipo": "Contenedor", "tech": "SPA / Navegador"},
-    {"id": "api", "tipo": "Contenedor", "tech": "API REST HTTP"},
-    {"id": "db", "tipo": "Contenedor", "tech": "PostgreSQL"},
-]
-relaciones = [
-    {"desde": "web", "hacia": "api", "protocolo": "HTTPS/JSON", "desc": "Crea y consulta pedidos"},
-    {"desde": "api", "hacia": "db", "protocolo": "TCP/SQL", "desc": "Persiste pedidos e items"},
-]
-
-ids = {c["id"] for c in c4_contenedores}
-for r in relaciones:
-    assert r["desde"] in ids and r["hacia"] in ids
-    assert r["protocolo"] and r["desc"]
-print(f"Modelo C4 Nivel 2 válido: {len(c4_contenedores)} contenedores y {len(relaciones)} relaciones documentadas.")
-EOF
+```markdown
+# Principios de Arquitectura — Tienda Aurora
+1. Toda decisión es un trade-off explícito (documentar pros y contras).
+2. Simplicidad evolutiva: empezar con módulos claros antes de distribuir por red.
+3. Proteger las reglas de negocio de cambios en frameworks y bases de datos.
 ```
 
-> **Salida esperada:** Valida que todas las relaciones apuntan a contenedores declarados e imprime `Modelo C4 Nivel 2 válido: 3 contenedores y 2 relaciones documentadas.`.
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** En C4 Nivel 2 llamar «Contenedor» únicamente a contenedores Docker: en el modelo C4, un **Contenedor** significa cualquier unidad ejecutable o almacén de datos independiente (una app móvil, una SPA en el navegador, un proceso API, una base de datos o un bucket S3).
+```bash
+test -f docs/principios-arquitectura.md && echo "Principios listos"
+```
+
+Ya piensas como arquitecto: priorizas evolución y trade-offs medibles sobre complejidad accidental.
+
+> **Salida esperada:**
+> ```text
+> Principios listos
+> ```
+
+> **Trampa común:** Adoptar tecnologías por *Resume-Driven Development* (meter Kafka + K8s + GraphQL en un blog pequeño).
 
 > **Si algo falla:**
-> - **Tu diagrama C4 se vuelve ilegible con más de 15 cajas:** Es señal de que intentaste meter Nivel 2 y Nivel 3 juntos, o que el sistema necesita agruparse en Contextos Delimitados primero.
+> - **Maniobra inversa de Conway:** Organiza los equipos pequeños alrededor de capacidades de negocio (ej. Equipo Checkout) para que el software salga modular naturalmente.
 
 > **Dudas frecuentes:**
-> - *¿Debo dibujar diagramas Nivel 4 (Código) para cada servicio?* Casi nunca a mano: el código cambia todos los días y los diagramas de clases quedan obsoletos al instante; mantén actualizados los Niveles 1, 2 y 3 en Markdown/Mermaid junto al repositorio.
+> - *¿Existe una arquitectura buena para siempre?* No: una startup con 3 devs y una empresa con 200 devs necesitan arquitecturas diferentes en etapas distintas.
 
 #### Ejercicio verificable 3
-En el Modelo C4, ¿qué dos niveles de diagrama se utilizan para mostrar respectivamente (a) el sistema frente a usuarios/sistemas externos y (b) los procesos desplegables y bases de datos internas?
+¿Qué establece la Ley de Conway en ingeniería de software?
 
-**Respuesta esperada:** Nivel 1 Contexto y Nivel 2 Contenedores|Contexto y Contenedores
+**Respuesta esperada:** Que las organizaciones tienden a diseñar sistemas cuya estructura técnica refleja las líneas de comunicación internas de sus equipos
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra tu arranque en arquitectura verificando estos tres puntos:
-1. Detecta en tu proyecto actual un archivo con más de 3 razones independientes para cambiar y sepáralo en módulos cohesivos.
-2. Dibuja en Mermaid el diagrama **C4 Nivel 1 (Contexto)** y **Nivel 2 (Contenedores)** de tu sistema con protocolos explícitos en cada flecha.
-3. Confirma que tu lógica de cálculo/negocio puede probarse en memoria sin levantar servidor HTTP ni base de datos.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Mapa C4 de arquitectura y refactorización de un módulo acoplado en componentes cohesivos* en `~/labs/arquitectura/m0`. En el [Módulo 1: Calidad y puertos/adaptadores](/curso/arquitectura/1) tomarás exactamente esta base para construir **Requisitos, atributos de calidad y diseño modular limpio**.
+> **Hacia dónde vamos:** Ya tienes listo *Carpeta viva ~/labs/arquitectura/aurora-arq con separación modular inicial ejecutable* dentro de `~/labs/arquitectura/aurora-arq`. En el [Módulo 1: SOLID y Patrones](/curso/arquitectura/1) continuaremos sobre estos mismos archivos para avanzar a **Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)**.

@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1482,
+  "currentTopics": 1586,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1482,
+  "provisionalTopics": 1586,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -256,12 +256,12 @@
    "id": "arquitectura",
    "asset": "content/curriculum-stacks/arquitectura.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 27,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 27,
+   "moduleCount": 9,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -310,6 +310,12 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -320,12 +326,12 @@
    "id": "calculo",
    "asset": "content/curriculum-stacks/calculo.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 30,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 30,
+   "moduleCount": 10,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -374,6 +380,18 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -384,12 +402,12 @@
    "id": "cicd",
    "asset": "content/curriculum-stacks/cicd.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 30,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 30,
+   "moduleCount": 10,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -438,6 +456,18 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -680,11 +710,11 @@
    "id": "control-1",
    "asset": "content/curriculum-stacks/control-1.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 109,
+   "currentTopicCount": 110,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 109,
+   "topicCount": 110,
    "moduleCount": 30,
    "bookCount": 0,
    "courseCount": 0,
@@ -694,7 +724,7 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 2
     },
     {
      "id": "1",
@@ -876,12 +906,12 @@
    "id": "docker",
    "asset": "content/curriculum-stacks/docker.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 42,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 42,
+   "moduleCount": 14,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -930,6 +960,42 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "10",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "11",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "12",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "13",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -1158,12 +1224,12 @@
    "id": "git",
    "asset": "content/curriculum-stacks/git.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 39,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 39,
+   "moduleCount": 13,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -1212,6 +1278,36 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "10",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "11",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "12",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -1222,12 +1318,12 @@
    "id": "iac",
    "asset": "content/curriculum-stacks/iac.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 27,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 27,
+   "moduleCount": 9,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -1276,6 +1372,12 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -1646,12 +1748,12 @@
    "id": "kotlin",
    "asset": "content/curriculum-stacks/kotlin.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 33,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 33,
+   "moduleCount": 11,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -1700,6 +1802,24 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "10",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -1792,12 +1912,12 @@
    "id": "kubernetes",
    "asset": "content/curriculum-stacks/kubernetes.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 36,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 36,
+   "moduleCount": 12,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -1849,198 +1969,6 @@
      "kind": "current",
      "title": null,
      "topicCount": 3
-    }
-   ]
-  },
-  {
-   "id": "linux",
-   "asset": "content/curriculum-stacks/linux.json",
-   "hasCurrentTrack": true,
-   "currentTopicCount": 24,
-   "exactBookEvidenceTopicCount": 0,
-   "bookCandidateCount": 0,
-   "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
-   "bookCount": 0,
-   "courseCount": 0,
-   "booksRequiringOcr": 0,
-   "modules": [
-    {
-     "id": "0",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "1",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "2",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "3",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "4",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "5",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "6",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "7",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    }
-   ]
-  },
-  {
-   "id": "mensajeria",
-   "asset": "content/curriculum-stacks/mensajeria.json",
-   "hasCurrentTrack": true,
-   "currentTopicCount": 24,
-   "exactBookEvidenceTopicCount": 0,
-   "bookCandidateCount": 0,
-   "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
-   "bookCount": 0,
-   "courseCount": 0,
-   "booksRequiringOcr": 0,
-   "modules": [
-    {
-     "id": "0",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "1",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "2",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "3",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "4",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "5",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "6",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "7",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    }
-   ]
-  },
-  {
-   "id": "microservicios",
-   "asset": "content/curriculum-stacks/microservicios.json",
-   "hasCurrentTrack": true,
-   "currentTopicCount": 122,
-   "exactBookEvidenceTopicCount": 0,
-   "bookCandidateCount": 0,
-   "courseCandidateCount": 0,
-   "topicCount": 122,
-   "moduleCount": 31,
-   "bookCount": 0,
-   "courseCount": 0,
-   "booksRequiringOcr": 0,
-   "modules": [
-    {
-     "id": "0",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "1",
-     "kind": "current",
-     "title": null,
-     "topicCount": 6
-    },
-    {
-     "id": "2",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "3",
-     "kind": "current",
-     "title": null,
-     "topicCount": 5
-    },
-    {
-     "id": "4",
-     "kind": "current",
-     "title": null,
-     "topicCount": 4
-    },
-    {
-     "id": "5",
-     "kind": "current",
-     "title": null,
-     "topicCount": 4
-    },
-    {
-     "id": "6",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "7",
-     "kind": "current",
-     "title": null,
-     "topicCount": 4
     },
     {
      "id": "8",
@@ -2058,7 +1986,271 @@
      "id": "10",
      "kind": "current",
      "title": null,
-     "topicCount": 6
+     "topicCount": 3
+    },
+    {
+     "id": "11",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    }
+   ]
+  },
+  {
+   "id": "linux",
+   "asset": "content/curriculum-stacks/linux.json",
+   "hasCurrentTrack": true,
+   "currentTopicCount": 39,
+   "exactBookEvidenceTopicCount": 0,
+   "bookCandidateCount": 0,
+   "courseCandidateCount": 0,
+   "topicCount": 39,
+   "moduleCount": 13,
+   "bookCount": 0,
+   "courseCount": 0,
+   "booksRequiringOcr": 0,
+   "modules": [
+    {
+     "id": "0",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "1",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "2",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "3",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "4",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "5",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "6",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "10",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "11",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "12",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    }
+   ]
+  },
+  {
+   "id": "mensajeria",
+   "asset": "content/curriculum-stacks/mensajeria.json",
+   "hasCurrentTrack": true,
+   "currentTopicCount": 33,
+   "exactBookEvidenceTopicCount": 0,
+   "bookCandidateCount": 0,
+   "courseCandidateCount": 0,
+   "topicCount": 33,
+   "moduleCount": 11,
+   "bookCount": 0,
+   "courseCount": 0,
+   "booksRequiringOcr": 0,
+   "modules": [
+    {
+     "id": "0",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "1",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "2",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "3",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "4",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "5",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "6",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "10",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    }
+   ]
+  },
+  {
+   "id": "microservicios",
+   "asset": "content/curriculum-stacks/microservicios.json",
+   "hasCurrentTrack": true,
+   "currentTopicCount": 93,
+   "exactBookEvidenceTopicCount": 0,
+   "bookCandidateCount": 0,
+   "courseCandidateCount": 0,
+   "topicCount": 93,
+   "moduleCount": 31,
+   "bookCount": 0,
+   "courseCount": 0,
+   "booksRequiringOcr": 0,
+   "modules": [
+    {
+     "id": "0",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "1",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "2",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "3",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "4",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "5",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "6",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "10",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
     },
     {
      "id": "11",
@@ -2076,7 +2268,7 @@
      "id": "13",
      "kind": "current",
      "title": null,
-     "topicCount": 5
+     "topicCount": 3
     },
     {
      "id": "14",
@@ -2088,7 +2280,7 @@
      "id": "15",
      "kind": "current",
      "title": null,
-     "topicCount": 6
+     "topicCount": 3
     },
     {
      "id": "16",
@@ -2100,7 +2292,7 @@
      "id": "17",
      "kind": "current",
      "title": null,
-     "topicCount": 5
+     "topicCount": 3
     },
     {
      "id": "18",
@@ -2112,13 +2304,13 @@
      "id": "19",
      "kind": "current",
      "title": null,
-     "topicCount": 4
+     "topicCount": 3
     },
     {
      "id": "20",
      "kind": "current",
      "title": null,
-     "topicCount": 7
+     "topicCount": 3
     },
     {
      "id": "21",
@@ -2142,13 +2334,13 @@
      "id": "24",
      "kind": "current",
      "title": null,
-     "topicCount": 6
+     "topicCount": 3
     },
     {
      "id": "25",
      "kind": "current",
      "title": null,
-     "topicCount": 4
+     "topicCount": 3
     },
     {
      "id": "26",
@@ -2160,7 +2352,7 @@
      "id": "27",
      "kind": "current",
      "title": null,
-     "topicCount": 4
+     "topicCount": 3
     },
     {
      "id": "28",
@@ -2178,7 +2370,7 @@
      "id": "30",
      "kind": "current",
      "title": null,
-     "topicCount": 4
+     "topicCount": 3
     }
    ]
   },
@@ -2280,12 +2472,12 @@
    "id": "observabilidad",
    "asset": "content/curriculum-stacks/observabilidad.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 30,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 30,
+   "moduleCount": 10,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -2334,6 +2526,18 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -2450,12 +2654,12 @@
    "id": "seguridad",
    "asset": "content/curriculum-stacks/seguridad.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 30,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 30,
+   "moduleCount": 10,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -2504,6 +2708,18 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -2644,12 +2860,12 @@
    "id": "sql",
    "asset": "content/curriculum-stacks/sql.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 42,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 42,
+   "moduleCount": 14,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -2698,6 +2914,42 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "10",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "11",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "12",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "13",
      "kind": "current",
      "title": null,
      "topicCount": 3
@@ -2708,12 +2960,12 @@
    "id": "typescript",
    "asset": "content/curriculum-stacks/typescript.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 24,
+   "currentTopicCount": 30,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 24,
-   "moduleCount": 8,
+   "topicCount": 30,
+   "moduleCount": 10,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -2762,6 +3014,18 @@
     },
     {
      "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "9",
      "kind": "current",
      "title": null,
      "topicCount": 3

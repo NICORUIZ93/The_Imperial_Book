@@ -1,6 +1,6 @@
 # Módulo 9: Observabilidad y manejo de errores en producción
 
-> **De dónde venimos:** En el [Módulo 8: Async avanzado](/curso/node/8) cerraste *Cola de procesamiento en background (envío de emails) con reintentos y backoff*. Ahora abres `~/labs/node/m9` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Observabilidad y manejo de errores en producción**.
+> **De dónde venimos:** En el [Módulo 8: Async avanzado](/curso/node/8) cerraste *Práctica verificable de Async avanzado*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Observabilidad y manejo de errores en producción**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
 
 ## Aprende construyendo
 
@@ -54,7 +54,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno `src/logger.js` · Estado previo: arrancas limpio en `~/labs/node/m9` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-logging`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-logging
@@ -188,7 +188,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno terminal en `~/labs/node/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m9` · Ejecución: `mkdir ejemplo-correlation-id`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-correlation-id
@@ -320,7 +320,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno terminal en `~/labs/node/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m9` · Ejecución: `mkdir ejemplo-contratos-api`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-contratos-api
@@ -441,7 +441,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno terminal en `~/labs/node/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m9` · Ejecución: `mkdir ejemplo-shutdown`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-shutdown
@@ -606,8 +606,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno `contexto.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m9` · Ejecución: `cd academia-labs/node/contexto`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -732,7 +731,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno `telemetry.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m9` · Ejecución: `mkdir ejemplo-observabilidad`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-observabilidad
@@ -876,4 +875,4 @@ Usar `req.route?.path` agrupa ambas peticiones bajo la misma etiqueta `route="/p
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *API con logging estructurado, correlation ID y apagado controlado (graceful shutdown)* en `~/labs/node/m9`. En el [Módulo 10: Seguridad](/curso/node/10) tomarás exactamente esta base para construir **Seguridad en Node**.
+> **Hacia dónde vamos:** En el [Módulo 10: Seguridad](/curso/node/10) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Seguridad en Node**.

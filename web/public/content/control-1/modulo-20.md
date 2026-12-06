@@ -8,7 +8,7 @@ Otra forma de ver un sistema: qué le hace a una entrada senoidal de cada frecue
 - Trazar Bode asintótico de polos, ceros e integradores.
 - Calcular el margen de fase y relacionarlo con \(\zeta\).
 
-> **De dónde venimos:** En el [Módulo 19: Compensadores](/curso/control-1/19) cerraste *Compensador diseñado y verificado por simulación*. Ahora abres `~/labs/control-1/m20` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Respuesta en frecuencia y diagramas de Bode**.
+> **De dónde venimos:** En el [Módulo 19: Compensadores](/curso/control-1/19) cerraste *Práctica verificable de Compensadores*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Respuesta en frecuencia y diagramas de Bode**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -60,7 +60,7 @@ G(j10) = \frac{10}{10 + j10} = \frac{1}{1 + j} \;\Longrightarrow\; |G(j10)| = \f
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m20` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m20` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -149,7 +149,7 @@ Una **década** es un factor de \(10\) en frecuencia (de \(1\) a \(10\), de \(10
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m20` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m20` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -237,7 +237,7 @@ Las contribuciones asintóticas de cada bloque elemental son:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m20` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m20` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -325,7 +325,7 @@ Para un lazo robusto y bien amortiguado suelen exigirse \(MF \in [45^\circ,\;60^
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m20` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m20` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -390,4 +390,4 @@ MF = 180^\circ + (-135^\circ) = 45^\circ, \qquad \zeta \approx \frac{45^\circ}{1
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diagrama de Bode con márgenes calculados* en `~/labs/control-1/m20`. En el [Módulo 21: Parciales resueltos](/curso/control-1/21) tomarás exactamente esta base para construir **Parciales resueltos**.
+> **Hacia dónde vamos:** En el [Módulo 21: Parciales resueltos](/curso/control-1/21) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Parciales resueltos**.

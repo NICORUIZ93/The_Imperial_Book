@@ -1,6 +1,6 @@
 # Módulo 17: Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento
 
-> **De dónde venimos:** En el [Módulo 16: Compras y suscripciones](/curso/flutter/16) dejaste funcionando *Servicio de compras y suscripciones con listener desde el arranque, restauración y validación server-side*. Ahora abres `~/labs/flutter/aurora-app/m17` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento**.
+> **De dónde venimos:** En el [Módulo 16: Compras y suscripciones](/curso/flutter/16) dejaste listo en `~/labs/flutter/aurora-app`: *Servicio de compras y suscripciones con listener desde el arranque, restauración y validación server-side*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender el flujo obligatorio de consentimiento (UMP para Europa/UK y ATT en iOS) antes de cargar anuncios personalizados;
-- usar exclusivamente **IDs de prueba oficiales** durante desarrollo y testing;
-- inicializar `MobileAds.instance.initialize()` sin bloquear la primera pantalla;
+Al terminar este tema sabrás:
+- entender el flujo obligatorio de consentimiento (UMP para Europa/UK y ATT en iOS) antes de cargar anuncios personalizados
+- usar exclusivamente **IDs de prueba oficiales** durante desarrollo y testing
+- inicializar `MobileAds.instance.initialize()` sin bloquear la primera pantalla
 
-> **Antes de seguir:** Cargar anuncios reales en tu teléfono de desarrollo o ignorar el consentimiento de privacidad puede suspender tu cuenta de AdMob permanentemente.
+> **Antes de empezar:** Cargar anuncios reales en tu teléfono de desarrollo o ignorar el consentimiento de privacidad puede suspender tu cuenta de AdMob permanentemente.
 
 > **Problema real:** Un desarrollador prueba su app con el ID real de producción y hace clic varias veces para comprobar que funciona: AdMob detecta tráfico inválido y bloquea la cuenta.
 
@@ -45,9 +45,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m17` · Archivo `lib/features/anuncios/config_anuncios.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m17` con tu entorno verificado · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/anuncios/config_anuncios.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/features/anuncios/config_anuncios.dart` en `~/labs/flutter/aurora-app/m17` separando IDs de prueba y producción de forma segura:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+flutter pub add google_mobile_ads
+mkdir -p lib/features/anuncios
+```
+
+**Paso 2 — Escribe `lib/features/anuncios/config_anuncios.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/foundation.dart';
@@ -73,7 +80,7 @@ class ConfigAnuncios {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m17`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -107,12 +114,12 @@ Al evaluar `kDebugMode` dentro de un helper centralizado, es imposible que un de
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reservar la altura fija del contenedor del banner para evitar saltos repentinos (*layout shift*) que causan clics accidentales;
-- liberar siempre el `BannerAd` en `dispose()` para evitar fugas de vistas nativas;
-- ocultar el espacio completamente si el usuario tiene membresía Aurora Club activa;
+Al terminar este tema sabrás:
+- reservar la altura fija del contenedor del banner para evitar saltos repentinos (*layout shift*) que causan clics accidentales
+- liberar siempre el `BannerAd` en `dispose()` para evitar fugas de vistas nativas
+- ocultar el espacio completamente si el usuario tiene membresía Aurora Club activa
 
-> **Antes de seguir:** Nada molesta más a un usuario que ir a pulsar "Ver carrito" y que justo en ese milisegundo aparezca un banner empujando el botón hacia arriba y provocando un clic accidental.
+> **Antes de empezar:** Nada molesta más a un usuario que ir a pulsar "Ver carrito" y que justo en ese milisegundo aparezca un banner empujando el botón hacia arriba y provocando un clic accidental.
 
 > **Problema real:** Una pantalla inserta el banner dinámicamente cuando termina de cargar: toda la lista salta 50 px y los usuarios se quejan en las reseñas.
 
@@ -142,9 +149,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m17` · Archivo `lib/features/anuncios/espacio_banner_widget.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m17` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/anuncios/espacio_banner_widget.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/features/anuncios/espacio_banner_widget.dart` protegiendo el layout y respetando la membresía premium:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/features/anuncios
+```
+
+**Paso 2 — Escribe `lib/features/anuncios/espacio_banner_widget.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -180,7 +193,7 @@ class EspacioBannerWidget extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m17`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -214,12 +227,12 @@ Envolver el espacio inferior en `SafeArea(top: false)` impide que el banner se s
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- implementar un controlador de frecuencia (*frequency capping*) que impide mostrar anuncios invasivos seguidos;
-- entender cuándo un anuncio recompensado (*rewarded ad*) aporta valor real al usuario;
-- separar la política de frecuencia en una clase pura y testeable;
+Al terminar este tema sabrás:
+- implementar un controlador de frecuencia (*frequency capping*) que impide mostrar anuncios invasivos seguidos
+- entender cuándo un anuncio recompensado (*rewarded ad*) aporta valor real al usuario
+- separar la política de frecuencia en una clase pura y testeable
 
-> **Antes de seguir:** Si decides usar anuncios de pantalla completa o recompensados (por ejemplo, ver un anuncio voluntario para desbloquear un tema visual extra), debes controlar con rigor la frecuencia para no expulsar a tus usuarios.
+> **Antes de empezar:** Si decides usar anuncios de pantalla completa o recompensados (por ejemplo, ver un anuncio voluntario para desbloquear un tema visual extra), debes controlar con rigor la frecuencia para no expulsar a tus usuarios.
 
 > **Problema real:** Cada vez que el usuario entra y sale de un producto aparece un anuncio a pantalla completa, provocando un 40 % de desinstalaciones en la primera semana.
 
@@ -249,9 +262,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m17` · Archivo `lib/features/anuncios/politica_frecuencia_anuncios.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m17` · Ejecución: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/anuncios/politica_frecuencia_anuncios.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
-Crea `lib/features/anuncios/politica_frecuencia_anuncios.dart` con regla de cooldown verificable:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p lib/features/anuncios
+```
+
+**Paso 2 — Escribe `lib/features/anuncios/politica_frecuencia_anuncios.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 class PoliticaFrecuenciaAnuncios {
@@ -278,7 +297,7 @@ class PoliticaFrecuenciaAnuncios {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m17`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 flutter analyze
@@ -306,4 +325,4 @@ La clase no depende del SDK publicitario, de modo que puedes probar cada ventana
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Contenedor de banner con altura reservada, conmutador sin anuncios para Aurora Club y flujo de consentimiento* en `~/labs/flutter/aurora-app/m17`. En el [Módulo 18: Producción y publicación](/curso/flutter/18) reutilizarás exactamente estos conceptos para construir **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas**.
+> **Hacia dónde vamos:** Ya tienes listo *Contenedor de banner con altura reservada, conmutador sin anuncios para Aurora Club y flujo de consentimiento* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 18: Producción y publicación](/curso/flutter/18) continuaremos sobre estos mismos archivos para avanzar a **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas**.

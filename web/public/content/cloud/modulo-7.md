@@ -1,6 +1,6 @@
 # Módulo 7: Mensajería asíncrona con SQS
 
-> **De dónde venimos:** En el [Módulo 6: DynamoDB](/curso/cloud/6) cerraste *Tabla de tareas con operaciones CRUD completas probadas por CLI*. Ahora abres `~/labs/cloud/m7` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Mensajería asíncrona con SQS**.
+> **De dónde venimos:** En el [Módulo 6: DynamoDB](/curso/cloud/6) cerraste *Práctica verificable de DynamoDB*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Mensajería asíncrona con SQS**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -39,7 +39,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m7` · Archivo/entorno terminal en `~/labs/cloud/m7` · Estado previo: arrancas limpio en `~/labs/cloud/m7` tras completar la preparación inicial del capítulo · Ejecución: `QUEUE_URL=$(aws sqs create-queue --queue-name delivery-commands --query QueueUrl --output text)`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar el nombre de la cola en lugar de su `QueueUrl` completa al invocar `send-message` o `receive-message`, o asumir que `receive-message` borra automáticamente el mensaje de la cola tras leerlo.
 
@@ -96,7 +96,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m7` · Archivo/entorno terminal en `~/labs/cloud/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m7` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Reutilizar un `ReceiptHandle` viejo después de que expiró el `VisibilityTimeout` o confundir `MessageId` con `ReceiptHandle`; `delete-message` falla o no borra el intento actual si no usas el `ReceiptHandle` de la recepción más reciente.
 
@@ -156,7 +156,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m7` · Archivo/entorno terminal en `~/labs/cloud/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m7` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar conectar una cola Standard como DLQ de una cola FIFO (o viceversa); en AWS SQS tanto la cola principal como su DLQ deben ser exactamente del mismo tipo (ambas Standard o ambas `.fifo`).
 
@@ -255,7 +255,7 @@ una futura cola de eventos de estado de ese mismo sistema debería declararse `.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m7` · Archivo/entorno terminal en `~/labs/cloud/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m7` · Ejecución: `aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 3`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar un único `MessageGroupId` estático (como `"default"`) para todos los mensajes de la aplicación, lo que elimina todo el paralelismo de la cola FIFO; además, omitir `--message-deduplication-id` cuando `ContentBasedDeduplication` no está activado provoca un error de validación.
 
@@ -303,4 +303,4 @@ aws sqs send-message --queue-url "$FIFO_URL" --message-group-id "ruta-norte" --m
 aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 2
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cola principal con una DLQ configurada que recibe mensajes tras 2 intentos fallidos* en `~/labs/cloud/m7`. En el [Módulo 8: SNS / EventBridge](/curso/cloud/8) tomarás exactamente esta base para construir **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs**.
+> **Hacia dónde vamos:** En el [Módulo 8: SNS / EventBridge](/curso/cloud/8) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs**.

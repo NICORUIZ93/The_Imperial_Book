@@ -1,12 +1,10 @@
 # Módulo 16: Proyecto integrador — aplicación standalone completa
 
-
-> **De dónde venimos:** En el [Módulo 15: Angular Native (opcional)](/curso/angular/15) cerraste *App móvil "RutaFlow Conductor" con lista y detalle de entregas, ubicación inyectada como servicio, y una decisión de adopción documentada con criterios explícitos*. Ahora abres `~/labs/angular/m16` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Proyecto integrador — aplicación standalone completa**.
-
-## Aprende construyendo
-
 Cada tema verifica su garantía con pruebas de integración reales: `RouterTestingHarness` oficial de Angular navegando rutas realmente protegidas, la identidad singleton real de un store inyectado en dos componentes distintos, y `HttpTestingController` real interceptando la petición HTTP genuina de `TareasStore`.
 
+> **De dónde venimos:** En el [Módulo 15: Angular Native (opcional)](/curso/angular/15) cerraste *Práctica verificable de Angular Native (opcional)*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Proyecto integrador — aplicación standalone completa**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
+
+## Aprende construyendo
 
 ### Tema 1: Estructura del proyecto integrador · Avanzado · 45 min
 
@@ -77,8 +75,7 @@ Esta separación clara entre `tareas/` y `auth/` refleja además una separación
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m16` · Archivo/entorno `app.routes.ts` · Estado previo: arrancas limpio en `~/labs/angular/m16` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx app.routes.ts`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Objetivo observable
 Al finalizar podrás confirmar, con `RouterTestingHarness` (la utilidad oficial de test de router de Angular) navegando realmente entre rutas, que la separación `tareas/` / `auth/` funciona como puntos de integración explícitos: el guard de `auth/` bloquea o permite el acceso a las rutas de `tareas/` según el estado real de sesión.
@@ -159,8 +156,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m16` · Archivo/entorno `auth.guard.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m16` · Ejecución: `mkdir -p src/app/tareas`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app/tareas
@@ -298,8 +294,7 @@ Al finalizar podrás confirmar, con `HttpTestingController` real (la utilidad of
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m16` · Archivo/entorno `src/app/tareas/tareas.store.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m16` · Ejecución: `npx tsx src/app/tareas/tareas.store.ts`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 // src/app/tareas/tareas.store.ts
@@ -381,4 +376,4 @@ Primero `httpMock.expectOne('/api/tareas')` captura la única petición esperada
 
 </details>
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Aplicación Angular standalone con routing, formularios, consumo de API y tests* cierras el proyecto integral **Centro de control logístico** en `~/labs/angular`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **Centro de control logístico Tienda Aurora (aurora-angular)** dentro de `~/labs/angular/aurora-angular`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

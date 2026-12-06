@@ -2,7 +2,7 @@
 
 > Los polos de un sistema casi siempre son números complejos. Si los manejas con soltura desde cero, el plano \(s\), las respuestas subamortiguadas y los diagramas de Bode se vuelven directos e intuitivos.
 
-> **De dónde venimos:** En el [Módulo 0: Cómo estudiar](/curso/control-1/0) cerraste *Plan de estudio personal con los módulos ordenados*. Ahora abres `~/labs/control-1/m1` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Números complejos**.
+> **De dónde venimos:** En el [Módulo 0: Cómo estudiar](/curso/control-1/0) cerraste *Práctica verificable de Cómo estudiar*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Números complejos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -50,8 +50,7 @@ Respuesta: Su conjugado es \(\bar{z} = -3 - 4j\) y su magnitud es \(\sqrt{(-3)^2
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m1` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m1` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -115,8 +114,7 @@ Respuesta: \(3^2 + 4^2 = 25\) (siempre un número real positivo igual a \(|z|^2\
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m1` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m1` · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -185,8 +183,7 @@ Respuesta: Completando el cuadrado: \((s + 2)^2 + 9 = 0 \implies s = -2 \pm 3j\)
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m1` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m1` · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -252,8 +249,7 @@ Respuesta: \(-45^\circ\) (porque \(\arg(10) - \arg(2 + 2j) = 0^\circ - 45^\circ\
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m1` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m1` · Ejecución: `python3 verificacion.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -289,4 +285,4 @@ Negativo (atraso de fase), pues dividir por \(a + j\omega\) resta \(\arctan(\ome
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Hoja de ejercicios de complejos resuelta y verificada* en `~/labs/control-1/m1`. En el [Módulo 2: Laplace](/curso/control-1/2) tomarás exactamente esta base para construir **Transformada de Laplace**.
+> **Hacia dónde vamos:** En el [Módulo 2: Laplace](/curso/control-1/2) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Transformada de Laplace**.

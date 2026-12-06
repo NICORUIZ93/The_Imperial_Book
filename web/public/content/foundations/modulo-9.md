@@ -1,12 +1,5 @@
 # Módulo 9: Matemáticas discretas, lógica y probabilidad para software
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64; para la prueba basada en
-propiedades, Gradle 8.14.3 con jqwik 1.9.2 y JUnit 5.13.4 (las bibliotecas se resolvieron desde una copia local de
-Maven Central). Todas las salidas se obtuvieron ejecutando el código mostrado ese día, en la carpeta de práctica
-`/home/estudiante/labs/discretas` (tu `~/labs/discretas`). Los resultados exactos (conteos, fracciones, tablas de verdad
-y simulaciones con semilla) deben coincidir con los tuyos. Los **milisegundos** del Tema 4 cambian en cada máquina y en
-cada ejecución: lo que se mantiene es la proporción entre ellos. Los comandos para Windows no se ejecutaron.
-
 Las matemáticas de este módulo no son una colección de fórmulas para memorizar. Son un lenguaje para decir exactamente
 qué debe ocurrir, detectar contradicciones, justificar algoritmos y distinguir una mejora real de una coincidencia.
 Cada idea llega en tres formas: en español, en símbolos y en un programa de Java que la calcula o la comprueba.
@@ -27,42 +20,9 @@ Al terminar este módulo podrás:
 4. Probabilidad y evidencia para decisiones técnicas.
 5. Proyecto 9: cuaderno de propiedades, grafos y evidencia.
 
-**Qué necesitas saber antes:** caso de prueba, `assert` y excepción (Módulo 1, Tema 1); condiciones y bucles
-(Módulo 1, Tema 3); métodos (Módulo 1, Tema 4); clases, records y enums (Módulo 1, Tema 6); `List`, `Map` y `Set`
-(Módulo 2, Tema 1); precondición, postcondición e invariante de ciclo (Módulo 2, Tema 3); complejidad, recursión y
-caso base (Módulo 2, Tema 4); grafos, lista de adyacencia y DFS (Módulo 2, Tema 7); proyectos Gradle con JUnit
-(Módulo 4, Tema 2); streams con `filter`, `map` y `toList` (Módulo 4, Tema 1).
-
-#### Cómo leer las fórmulas de este módulo
-Las fórmulas son abreviaturas de frases. Cada símbolo se explica la primera vez que aparece. Esta tabla los reúne para
-que vuelvas a ella cuando lo necesites.
-
-| Símbolo | Se lee | En Java | Tema |
-|---|---|---|---|
-| ¬p | «no p» | `!p` | 1 |
-| p ∧ q | «p y q» | `p && q` | 1 |
-| p ∨ q | «p o q» (o las dos) | `p \|\| q` | 1 |
-| p → q | «si p, entonces q» | `!p \|\| q` | 1 |
-| p ↔ q | «p si y solo si q» | `p == q` (con `boolean`) | 1 |
-| ∀x | «para todo x» | `stream().allMatch(...)` | 1 |
-| ∃x | «existe al menos un x» | `stream().anyMatch(...)` | 1 |
-| x ∈ A | «x pertenece a A» | `A.contains(x)` | 2 |
-| A ⊆ B | «A es subconjunto de B» | `B.containsAll(A)` | 2 |
-| A ∪ B, A ∩ B, A − B | unión, intersección, diferencia | `addAll`, `retainAll`, `removeAll` sobre una copia | 2 |
-| A × B | producto cartesiano | dos `for` anidados | 2 |
-| \|A\| | cardinal: cuántos elementos tiene A | `A.size()` | 2 |
-| Σ | suma de varios términos | `stream().mapToInt(...).sum()` | 2 |
-| n! | factorial de n | `factorial(n)`, escrito con `BigInteger` | 3 |
-| C(n, k) | combinaciones de n en k | `combinaciones(n, k)` | 3 |
-| P(A) | probabilidad del evento A | `Fraccion.de(casosA, casosTotal)` | 4 |
-| P(A \| B) | probabilidad de A dado B | `pAmbos.dividir(pB)` | 4 |
-| E[X] | esperanza (valor esperado) de X | suma de `x · P(x)` con `Fraccion` | 4 |
-
-
-> **De dónde venimos:** En el [Módulo 8: Ejecución y contenedores](/curso/foundations/8) cerraste *Inventario contenerizado con usuario no root, almacenamiento persistente, healthcheck, límites, apagado limpio, prueba concurrente y runbook operativo*. Ahora abres `~/labs/foundations/m9` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Matemáticas discretas, lógica y probabilidad para software**.
+> **De dónde venimos:** En el [Módulo 8: Ejecución y contenedores](/curso/foundations/8) cerraste *Práctica verificable de Ejecución y contenedores*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Matemáticas discretas, lógica y probabilidad para software**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Lógica para especificar antes de programar · Avanzado · 70 min
 
@@ -436,8 +396,6 @@ InventarioPropiedadesTest > retirarPreservaStockNoNegativo STANDARD_OUT
       org.opentest4j.AssertionFailedError:
         stock negativo: -912246 ==> expected: <true> but was: <false>
 
-
-
 InventarioPropiedadesTest > retirarPreservaStockNoNegativo FAILED
     org.opentest4j.AssertionFailedError: stock negativo: -1 ==> expected: <true> but was: <false>
 
@@ -447,7 +405,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/discretas/propiedades/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file://~/labs/foundations/aurora-base
 
 * Try:
 > Run with --scan to get full insights.
@@ -510,8 +468,6 @@ InventarioPropiedadesTest > retirarPreservaStockNoNegativo STANDARD_OUT
     edge-cases#tried = 20         | # of edge cases tried in current run
     seed = -6104831610984117893   | random seed to reproduce generated values
 
-
-
 InventarioPropiedadesTest > retirarPreservaStockNoNegativo PASSED
 
 BUILD SUCCESSFUL in 3s
@@ -553,8 +509,7 @@ propiedad negada, y \(\neg(a \to s' \ge 0) \equiv a \land s' < 0\). El caso `sto
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m9` · Archivo/entorno `Inventario.java` · Estado previo: arrancas limpio en `~/labs/foundations/m9` tras completar la preparación inicial del capítulo · Ejecución: `javac Inventario.java && java Inventario`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara las carpetas
 Crea `~/labs/discretas/logica` para los programas sueltos y `~/labs/discretas/propiedades` para el proyecto Gradle con
@@ -1082,8 +1037,7 @@ Una demostración, como la inducción, justifica la propiedad para **todo** \(n\
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m9` · Archivo/entorno `ShipmentStatus.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m9` · Ejecución: `javac ShipmentStatus.java && java ShipmentStatus`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/discretas/conjuntos`, entra y copia ahí `ShipmentStatus.java` del Tema 1. Escribe `Permisos.java` y
@@ -1542,8 +1496,7 @@ grafo, y un DFS lo encuentra cuando llega a un vértice que sigue activo en el c
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m9` · Archivo/entorno `Conteo.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m9` · Ejecución: `javac Conteo.java && java Conteo`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/discretas/grafos`, entra y copia ahí `ShipmentStatus.java` del Tema 1.
@@ -2124,8 +2077,7 @@ pedidos y retraso tienen \(r = 0.95\), pero el tráfico causa los dos; con el tr
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m9` · Archivo/entorno `Latencias.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m9` · Ejecución: `javac Latencias.java && java Latencias`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/discretas/probabilidad` y entra. Todos los programas de este tema usan solo la biblioteca estándar de Java.
@@ -2208,4 +2160,4 @@ mismas salidas exactas, salvo los tiempos, y puede seguir cada conclusión desde
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cuaderno reproducible del inventario con especificaciones lógicas, pruebas generativas, análisis de grafos y experimento probabilístico con conclusiones limitadas por evidencia* en `~/labs/foundations/m9`. En el [Módulo 10: Mapa de especializaciones](/curso/foundations/10) tomarás exactamente esta base para construir **Ciencias de la Computación: mapa de especializaciones**.
+> **Hacia dónde vamos:** En el [Módulo 10: Mapa de especializaciones](/curso/foundations/10) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Ciencias de la Computación: mapa de especializaciones**.

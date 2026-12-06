@@ -1,46 +1,39 @@
-# Módulo 6: Criptografía aplicada, KMS/Envelope Encryption, mTLS y gestión de secretos
+# Módulo 6: Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)
 
-> **Tu punto de partida real:** Ya proteges el navegador, la identidad y las APIs frente a abusos de acceso. Ahora pasas al núcleo criptográfico de producción: cifrar datos sensibles con integridad y contexto (**AES-256-GCM + AAD**), rotar claves sin dolor mediante **Envelope Encryption (KMS)**, autenticar servicios internos con **mTLS** y bloquear fugas de secretos en Git.
-
-> **De dónde venimos:** En el [Módulo 5: Autorización, IDOR y SSRF](/curso/seguridad/5) cerraste *Capa de autorización multi-tenant, DTO de entrada estricto y filtro anti-SSRF validado*. Ahora abres `~/labs/seguridad/m6` dentro del proyecto **Auditoría de seguridad de una API web** para dar el siguiente paso lógico: **Criptografía aplicada, KMS/Envelope Encryption, mTLS y gestión de secretos**.
+> **De dónde venimos:** En el [Módulo 5: Seguridad Web](/curso/seguridad/5) dejaste listo en `~/labs/seguridad/aurora-sec`: *Escape XSS, políticas CSP y módulo de cabeceras de seguridad en src/12_seguridad_web.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)**.
 
 ## Aprende construyendo
 
-### Tema 1: Cifrado autenticado AES-256-GCM y contexto AAD para evitar intercambio de registros · Avanzado · 40 min
+### Tema 1: OWASP API Top 10: Mass Assignment, exposición excesiva y Rate Limiting · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué **AES-GCM** (cifrado autenticado AEAD) supera a modos antiguos sin integridad como AES-CBC o AES-ECB;
-- gestionar correctamente el **IV / nonce** único por operación y la **etiqueta de autenticación (`authTag`)**;
-- vincular datos de contexto mediante **AAD (*Additional Authenticated Data*)** para impedir el traslado silencioso de registros cifrados.
+Al terminar este tema sabrás:
+- filtrar estrictamente los campos permitidos al crear o actualizar: Cero Mass Assignment
+- proyectar explícitamente los campos devueltos en respuestas json: Nunca expongas `passwordHash` ni banderas internas
+- aplicar rate limiting por ip/usuario y límites de paginación (`limit <= 100`): Previene raspado masivo y DoS
 
-> **Antes de seguir:** Nunca diseñes protocolos criptográficos propios ni reutilices un mismo IV con la misma clave en AES-GCM: si repites el IV bajo la misma clave, un atacante puede recuperar el flujo de cifrado y falsificar etiquetas.
+> **Antes de empezar:** En APIs REST/GraphQL los errores más frecuentes son aceptar campos de más en el `POST`/`PATCH` (*Mass Assignment*) y devolver campos de más en la respuesta (*Excessive Data Exposure*).
 
-> **Problema real:** Cifras los números fiscales de tus clientes con AES-CBC sin MAC, o cifras cada registro sin contexto AAD. Un atacante con acceso de escritura copia el bloque cifrado del cliente A y lo pega en la fila del cliente B, engañando al sistema al descifrar.
+> **Problema real:** Un usuario envía `{"nombre":"Ana","esAdmin":true}` al editar su perfil y el backend copia `req.body` directo a la BD convirtiéndola en administradora.
 
-> **Modelo mental:** **AES-256-GCM** mete el secreto en una caja fuerte cerrada con un sello holográfico (**`authTag`**) calculado usando un número irrepetible (**`IV/nonce`**). El parámetro **AAD** graba en el sello el número de habitación al que pertenece esa caja (`tenant=acme|row=42`): no oculta ese texto, pero si alguien mueve la caja a la habitación 99, el sello se rompe al intentar abrirla.
+> **Modelo mental:** Usa siempre **DTOs explícitos** de entrada (solo `nombre`) y **DTOs explícitos** de salida (nunca serialices la entidad `Usuario` completa con `passwordHash` ni campos internos).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Plain["Dato sensible + Clave 256-bit"] --> GCM["AES-256-GCM + IV único (12 bytes) + AAD(tenant_id)"]
-  GCM --> Out["Guardar: iv || ciphertext || authTag"]
-  Out --> Dec{"Al descifrar con mismo AAD"}
-  Dec -->|"Tag coincide"| Ok["Dato íntegro y auténtico"]
-  Dec -->|"Tag o AAD alterado"| Fail["Excepción inmediata (rechazado)"]
+  In["JSON entrante"] -->|"DTO Entrada (lista blanca)"| Dom["Dominio"] -->|"DTO Salida (sin campos internos)"| Out["JSON saliente"]
 ```
 
-1. **IV aleatorio de 96 bits (12 bytes):** Genera siempre un `randomBytes(12)` nuevo en cada cifrado y guárdalo junto al texto cifrado (el IV no es secreto, solo único).
-2. **Etiqueta de autenticación (`authTag`):** Al descifrar, AES-GCM verifica los 16 bytes de `authTag` antes de entregar cualquier byte en claro; si un bit cambió, lanza error.
-3. **Contexto AAD:** Pasa identificadores inmutables (`tenant_id`, `user_id`, `tabla`) como AAD para garantizar que ese ciphertext solo pueda descifrarse exactamente en su registro original.
+1. **Filtrar estrictamente los campos permitidos al crear o actualizar:** Cero Mass Assignment.
+2. **Proyectar explícitamente los campos devueltos en respuestas JSON:** Nunca expongas `passwordHash` ni banderas internas.
+3. **Aplicar Rate Limiting por IP/usuario y límites de paginación (`limit <= 100`):** Previene raspado masivo y DoS.
 
 #### Glosario del tema
-- **AEAD (Authenticated Encryption with Associated Data):** Cifrado moderno que protege simultáneamente la confidencialidad del mensaje y la integridad tanto del mensaje cifrado como de metadatos asociados (AAD).
-- **AAD (Additional Authenticated Data):** Datos en claro vinculados criptográficamente a la etiqueta de autenticación para detectar manipulaciones o traslados de contexto.
+- **Mass Assignment (BOPLA):** Vulnerabilidad donde el cliente logra modificar propiedades internas protegidas (como `rol`, `saldo`, `verificado`) enviándolas en el JSON.
 
 </details>
 
@@ -49,91 +42,77 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m6` · Archivo/entorno terminal en `~/labs/seguridad/m6` · Estado previo: arrancas limpio en `~/labs/seguridad/m6` tras completar la preparación inicial del capítulo · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/14_anti_mass_assignment.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/14_anti_mass_assignment.mjs`.
 
-Implementa y ejecuta cifrado AES-256-GCM con IV de 12 bytes y AAD contextual en Node.js, comprobando que falla si intentas descifrar bajo otro inquilino:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/14_anti_mass_assignment.mjs`:
 
-```bash
-node - << 'EOF'
-const crypto = require('node:crypto');
-const key = crypto.randomBytes(32); // 256 bits
-
-function cifrar(texto, aadContexto) {
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  cipher.setAAD(Buffer.from(aadContexto));
-  const enc = Buffer.concat([cipher.update(texto, 'utf8'), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return `${iv.toString('hex')}.${enc.toString('hex')}.${tag.toString('hex')}`;
+```js
+export function extraerPerfilEditable(body) {
+  const nombre = typeof body?.nombre === 'string' ? body.nombre.trim().slice(0, 80) : '';
+  if (!nombre) throw new Error('Nombre requerido');
+  return { nombre };
 }
-
-function descifrar(paquete, aadContexto) {
-  const [ivHex, encHex, tagHex] = paquete.split('.');
-  const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivHex, 'hex'));
-  decipher.setAAD(Buffer.from(aadContexto));
-  decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
-  return Buffer.concat([decipher.update(Buffer.from(encHex, 'hex')), decipher.final()]).toString('utf8');
-}
-
-const blob = cifrar('IBAN-ES91-0000-1234', 'tenant:acme|doc:1');
-console.log('Descifrado legítimo:', descifrar(blob, 'tenant:acme|doc:1'));
-try {
-  descifrar(blob, 'tenant:otro|doc:1');
-} catch (e) {
-  console.log('Traslado entre tenants bloqueado:', e.message);
-}
-EOF
+console.log(extraerPerfilEditable({ nombre: 'Ana', esAdmin: true, saldo: 999999 }));
 ```
 
-> **Salida esperada:** Descifra `IBAN-ES91-0000-1234` con el AAD correcto y lanza `Unsupported state or unable to authenticate data` cuando cambia el `tenant` en el AAD.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Truncar el `authTag` o ignorar errores de descifrado, o generar el IV con `Math.random()` / contadores mal sincronizados entre instancias (causando colisiones catastróficas en GCM).
+```bash
+node src/14_anti_mass_assignment.mjs
+```
+
+Aunque el atacante inyecte `esAdmin: true` y `saldo: 999999`, la función los ignora por completo devolviendo solo `{ nombre: "Ana" }`.
+
+> **Salida esperada:**
+> ```text
+> { nombre: 'Ana' }
+> ```
+
+> **Trampa común:** Hacer `await db.users.update({ where: { id }, data: req.body })` sin proyectar campos permitidos.
 
 > **Si algo falla:**
-> - **Error `Invalid key length`:** AES-256 requiere exactamente 32 bytes (256 bits) binarios, no una cadena hexadecimal de 64 caracteres sin decodificar con `Buffer.from(..., 'hex')`.
+> - **En GraphQL:** Además limita profundidad máxima de consulta (*query depth*) y complejidad para evitar consultas anidadas infinitas.
 
 > **Dudas frecuentes:**
-> - *¿El AAD va cifrado dentro del paquete?* No, el AAD queda en claro (como el `tenant_id` de la fila SQL) y se vuelve a aportar al descifrar; lo que garantiza es que nadie pudo cambiar el ciphertext de fila o manipular el `tenant_id` asociado.
+> - *¿Qué es un límite de paginación seguro?* Fija un techo duro en servidor (ej. `Math.min(limit, 100)`) para impedir `?limit=10000000`.
 
 #### Ejercicio verificable 1
-¿Qué tamaño en bytes debe tener el IV / nonce estándar recomendado para `aes-256-gcm` y qué sucede si se reutiliza con la misma clave?
+¿Cómo se elimina de raíz la vulnerabilidad de *Mass Assignment* al recibir un JSON de actualización de perfil?
 
-**Respuesta esperada:** 12 bytes y compromete la confidencialidad e integridad|12 bytes y permite falsificar o recuperar texto
+**Respuesta esperada:** Mapeando explícitamente solo los campos permitidos mediante un DTO/esquema de lista blanca en lugar de pasar req.body directo al modelo o BD
+
 </details>
 
-### Tema 2: Envelope Encryption (KEK y DEK) y rotación limpia de claves sin re-cifrar todo · Avanzado · 35 min
+### Tema 2: Gestión de secretos en todo el ciclo de vida y rotación sin caídas · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- separar **KEK (*Key Encryption Key*)** gestionada por KMS de **DEK (*Data Encryption Key*)** usada para cifrar datos;
-- explicar cómo **Envelope Encryption** permite rotar la clave maestra en minutos sin re-cifrar terabytes de base de datos;
-- diseñar un formato de registro versionado (`keyVersion`, `encryptedDek`, `ciphertext`).
+Al terminar este tema sabrás:
+- separar secretos por entorno (`dev`, `staging`, `prod`): Nunca uses una clave de producción en local
+- habilitar auditoría de acceso a secretos: Sabes qué servicio leyó qué secreto y cuándo
+- practicar la rotación antes de necesitarla en una emergencia: Músculo operativo probado
 
-> **Antes de seguir:** Si cifras millones de registros directamente con una única clave maestra guardada en una variable de entorno, rotar esa clave por cumplimiento o incidente significa descifrar y volver a cifrar toda la base de datos.
+> **Antes de empezar:** Los secretos viven en 3 sitios prohibidos frecuentes: código fuente, variables `ENV` de Dockerfile y tickets/chats.
 
-> **Problema real:** Un equipo guarda `MASTER_KEY` en `.env` y cifra con ella 50 millones de filas. Cuando un ingeniero deja la empresa o toca rotación anual, cambiar la clave bloquea la base de datos durante horas y arriesga corrupción a mitad del proceso.
+> **Problema real:** Un secreto compartido por 5 servicios nunca se rota en 4 años por miedo a tumbar producción.
 
-> **Modelo mental:** **Envelope Encryption** es como meter cada documento en un sobre cerrado con su propia llave pequeña (**DEK**), y luego guardar esa llave pequeña dentro de un segundo sobre sellado por la caja fuerte del banco (**KEK** en KMS). La **KEK** nunca sale del KMS; para rotar la clave maestra, solo re-cifras las llaves pequeñas (kilobytes), no los gigabytes de documentos.
+> **Modelo mental:** Usa un gestor dedicado (AWS Secrets Manager, GCP Secret Manager, Vault) + **rotación en dos pasos (dual-key)**: aceptas temporalmente clave vieja y nueva (o JWKS), rotas emisores y retiras la vieja sin 1 segundo de corte.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  KMS["KMS (KEK maestra nunca sale)"] -->|"1. Genera DEK en claro + DEK cifrada"| App["Backend"]
-  App -->|"2. Cifra dato con DEK y borra DEK en claro de RAM"| Store["Guarda: {kek_id, dek_cifrada, dato_cifrado}"]
-  KMS -->|"3. Al rotar KEK: re-wrap de dek_cifrada sin tocar dato_cifrado"| Store
+  K1["1. Clave A activa"] --> K2["2. Aceptar A + B y emitir con B"] --> K3["3. Revocar A (0 downtime)"]
 ```
 
-1. **Al escribir:** Solicitas al KMS una DEK nueva (o generas una local y la envuelves con la KEK); cifras los datos con la DEK en RAM, guardas la DEK cifrada junto al dato y limpias la DEK plana de memoria.
-2. **Al leer:** Envías únicamente la `dek_cifrada` al KMS para obtener la DEK temporal y descifrar el registro localmente (sin enviar datos sensibles por red al KMS).
-3. **Rotación sin tiempo de inactividad:** Los registros nuevos usan `kek_v2`; un proceso en segundo plano re-envuelve únicamente las `dek_cifrada` antiguas sin re-cifrar el payload masivo.
+1. **Separar secretos por entorno (`dev`, `staging`, `prod`):** Nunca uses una clave de producción en local.
+2. **Habilitar auditoría de acceso a secretos:** Sabes qué servicio leyó qué secreto y cuándo.
+3. **Practicar la rotación antes de necesitarla en una emergencia:** Músculo operativo probado.
 
 #### Glosario del tema
-- **DEK (Data Encryption Key):** Clave simétrica usada directamente para cifrar los datos de la aplicación.
-- **KEK (Key Encryption Key):** Clave raíz almacenada en un KMS (Key Management Service) o HSM cuya única misión es cifrar y descifrar DEKs.
+- **Rotación dual-key:** Patrón de rotación sin downtime donde durante una ventana corta se aceptan tanto la clave saliente como la entrante antes de revocar la antigua.
 
 </details>
 
@@ -142,99 +121,75 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m6` · Archivo/entorno terminal en `~/labs/seguridad/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/seguridad/m6` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/gestion-secretos.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `docs/` · Comando para probarlo: `test -f docs/gestion-secretos.md && echo "Ciclo secretos listo"`.
 
-Simula en Node.js el ciclo completo de Envelope Encryption (KEK v1 -> dato cifrado -> rotación a KEK v2 re-envolviendo solo la DEK sin tocar el ciphertext del dato):
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/gestion-secretos.md`:
 
-```bash
-node - << 'EOF'
-const crypto = require('node:crypto');
-
-const kms = { v1: crypto.randomBytes(32), v2: crypto.randomBytes(32) };
-const wrap = (kekId, buf) => {
-  const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', kms[kekId], iv);
-  const enc = Buffer.concat([c.update(buf), c.final()]);
-  return `${kekId}.${iv.toString('hex')}.${enc.toString('hex')}.${c.getAuthTag().toString('hex')}`;
-};
-const unwrap = (wrapped) => {
-  const [kekId, ivH, encH, tagH] = wrapped.split('.');
-  const d = crypto.createDecipheriv('aes-256-gcm', kms[kekId], Buffer.from(ivH, 'hex'));
-  d.setAuthTag(Buffer.from(tagH, 'hex'));
-  return Buffer.concat([d.update(Buffer.from(encH, 'hex')), d.final()]);
-};
-
-// 1. Cifrado inicial bajo KEK v1
-const dek = crypto.randomBytes(32);
-const ivDato = crypto.randomBytes(12);
-const cDato = crypto.createCipheriv('aes-256-gcm', dek, ivDato);
-const datoCifrado = Buffer.concat([cDato.update('Secreto de produccion', 'utf8'), cDato.final()]).toString('hex');
-const tagDato = cDato.getAuthTag().toString('hex');
-let registro = { encryptedDek: wrap('v1', dek), iv: ivDato.toString('hex'), datoCifrado, tagDato };
-
-// 2. Rotación a KEK v2 sin re-cifrar datoCifrado
-const dekRecuperada = unwrap(registro.encryptedDek);
-registro.encryptedDek = wrap('v2', dekRecuperada);
-
-// 3. Descifrado tras rotación
-const dekFinal = unwrap(registro.encryptedDek);
-const dDato = crypto.createDecipheriv('aes-256-gcm', dekFinal, Buffer.from(registro.iv, 'hex'));
-dDato.setAuthTag(Buffer.from(registro.tagDato, 'hex'));
-console.log('KEK actual:', registro.encryptedDek.split('.')[0]);
-console.log('Dato intacto:', Buffer.concat([dDato.update(Buffer.from(registro.datoCifrado, 'hex')), dDato.final()]).toString('utf8'));
-EOF
+```markdown
+# Ciclo de vida seguro de secretos
+1. Cero secretos en Git, Dockerfiles o imágenes.
+2. Secretos separados por entorno en Vault / Cloud Secret Manager.
+3. Rotación sin cortes mediante ventana dual-key o JWKS.
 ```
 
-> **Salida esperada:** Imprime `KEK actual: v2` y `Dato intacto: Secreto de produccion`, demostrando que `datoCifrado` jamás se re-procesó durante la rotación de KEK.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Guardar la KEK en el mismo archivo de configuración o repositorio donde vive la base de datos respaldada: si el respaldo incluye las claves, el cifrado en reposo no aporta protección real frente a fuga de backups.
+```bash
+test -f docs/gestion-secretos.md && echo "Ciclo secretos listo"
+```
+
+Con rotación dual-key cambiar una llave comprometida deja de ser una operación traumática.
+
+> **Salida esperada:**
+> ```text
+> Ciclo secretos listo
+> ```
+
+> **Trampa común:** Compartir el mismo token de pasarela de pago entre desarrolladores y producción.
 
 > **Si algo falla:**
-> - **Latencia alta llamando al KMS en cada lectura:** En flujos de alto volumen, usa *Data Key Caching* en memoria con TTL corto (por ejemplo 5 minutos) y límite de mensajes por DEK antes de rotar.
+> - **Si se filtra un secreto:** Revoca primero, investiga después.
 
 > **Dudas frecuentes:**
-> - *¿Puedo usar una sola DEK por tabla o una por registro?* Para archivos o blobs grandes conviene una DEK única por objeto; para filas pequeñas de base de datos suele usarse una DEK por tenant o periodo rotada periódicamente.
+> - *¿Qué es un secreto dinámico en Vault?* Credenciales SQL creadas al vuelo con vida de 1 hora que expiran solas automáticamente.
 
 #### Ejercicio verificable 2
-Al rotar la KEK dentro de un esquema de Envelope Encryption, ¿qué elemento se re-cifra y qué elemento permanece intacto sin re-cifrarse?
+¿Cómo permite la estrategia *dual-key* (o JWKS con múltiples claves) rotar una clave de firma sin causar caídas ni desconectar usuarios?
 
-**Respuesta esperada:** Se re-cifra la DEK y el dato cifrado permanece intacto
+**Respuesta esperada:** Aceptando temporalmente tanto la clave anterior como la nueva para verificar mientras se firma con la nueva, antes de revocar la vieja
+
 </details>
 
-### Tema 3: Zero Trust en red interna: autenticación mutua mTLS y detección de secretos en Git · Avanzado · 35 min
+### Tema 3: Seguridad de la cadena de suministro: lockfiles, typosquatting, SBOM y firmas · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diferenciar TLS unidireccional (solo servidor autenticado) de **mTLS** (*Mutual TLS*, servidor y cliente autenticados);
-- emitir una CA local de pruebas con OpenSSL para validar certificados de cliente entre microservicios;
-- prevenir el commit accidental de API keys y claves privadas con hooks y escáneres de secretos en Git.
+Al terminar este tema sabrás:
+- usar `npm ci` / lockfiles con hashes de integridad: Detecta alteraciones de paquetes en tránsito
+- evitar instalar paquetes de 10 líneas con 30 dependencias transitivas: Menos dependencias = menor riesgo
+- conocer `--ignore-scripts` en entornos sensibles: Bloquea ejecución automática de scripts `postinstall` maliciosos
 
-> **Antes de seguir:** Asumir que «la red interna es segura» falla en cuanto cualquier contenedor o dependencia de terceros resulta comprometida y empieza a escanear puertos internos.
+> **Antes de empezar:** Hoy muchos ataques no buscan un fallo en tu código: publican un paquete malicioso en npm/PyPI con nombre casi igual al real (*typosquatting*) o secuestran una librería popular.
 
-> **Problema real:** Un servicio de facturación interno acepta peticiones HTTP planas confiando en la red privada, y además un desarrollador sube accidentalmente una `AWS_SECRET_ACCESS_KEY` en un commit antiguo que sigue vivo en el historial de Git aunque lo borre en el siguiente commit.
+> **Problema real:** Un desarrollador escribe `npm install reqeusts` (errata) e instala malware que roba sus variables de entorno en `postinstall`.
 
-> **Modelo mental:** En TLS normal, solo el banco enseña su placa de identificación al cliente; en **mTLS**, ambos muestran sus credenciales firmadas por la misma **CA interna** antes de intercambiar un solo byte de aplicación. Y respecto a Git: Git es una máquina del tiempo que recuerda para siempre cualquier secreto confirmado; borrar un archivo después no borra el commit del historial.
+> **Modelo mental:** Defiende tu cadena de suministro con 4 hábitos: instalar siempre con lockfile (`npm ci`), revisar paquetes nuevos (descargas, mantenedores, scripts `postinstall`), generar SBOM + escaneo Trivy en CI y reducir dependencias innecesarias.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  CA["CA Interna"] -->|"Firma"| SrvCert["Certificado Servicio B"]
-  CA -->|"Firma"| CliCert["Certificado Servicio A"]
-  CliCert -->|"Handshake mTLS (presenta cert cliente)"| SrvCert
-  SrvCert -->|"Verifica firma CA + SAN de A"| Allow["Conexión Zero Trust establecida"]
+  Dep["Nueva dependencia"] --> Rev["Revisar origen + lockfile + npm ci"] --> Scan["Trivy / Audit + SBOM en CI"]
 ```
 
-1. **Autenticación mutua mTLS:** Durante el handshake TLS 1.3, el servidor envía `CertificateRequest`; si el cliente no presenta un certificado firmado por la CA interna confiable, la conexión TCP se aborta en la capa de transporte antes de tocar tu aplicación.
-2. **Identidad de carga de trabajo:** Extrae la identidad del servicio cliente desde el `SAN` (*Subject Alternative Name*) de su certificado verificado, no desde cabeceras falsificables.
-3. **Higiene de secretos en Git:** Configura `.gitignore`, pre-commit hooks (`gitleaks` / `trufflehog`) y, si un secreto llega a exponerse, **rótalo inmediatamente** en el proveedor antes de limpiar historial.
+1. **Usar `npm ci` / lockfiles con hashes de integridad:** Detecta alteraciones de paquetes en tránsito.
+2. **Evitar instalar paquetes de 10 líneas con 30 dependencias transitivas:** Menos dependencias = menor riesgo.
+3. **Conocer `--ignore-scripts` en entornos sensibles:** Bloquea ejecución automática de scripts `postinstall` maliciosos.
 
 #### Glosario del tema
-- **mTLS (Mutual TLS):** Variante de TLS en la que tanto el servidor como el cliente presentan y verifican certificados X.509 antes de establecer el túnel cifrado.
-- **Zero Trust:** Modelo de seguridad donde ninguna ubicación de red (ni siquiera `localhost` o la VPC interna) otorga confianza implícita sin verificación criptográfica continua.
+- **Typosquatting:** Ataque que publica paquetes maliciosos con nombres casi idénticos a librerías populares aprovechando errores al teclear.
 
 </details>
 
@@ -243,44 +198,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m6` · Archivo/entorno terminal en `~/labs/seguridad/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/seguridad/m6` · Ejecución: `mkdir -p /tmp/mtls-lab && cd /tmp/mtls-lab`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/supply-chain.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `docs/gestion-secretos.md` · Comando para probarlo: `test -f docs/supply-chain.md && echo "Guia supply chain lista"`.
 
-Crea una CA local temporal con OpenSSL, firma un certificado de servidor y otro de cliente, y verifica la cadena mutua con `openssl verify`:
+Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/supply-chain.md`:
 
-```bash
-mkdir -p /tmp/mtls-lab && cd /tmp/mtls-lab
-openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.crt -days 7 -subj "/CN=Lab-Internal-CA" 2>/dev/null
-openssl req -newkey rsa:2048 -nodes -keyout srv.key -out srv.csr -subj "/CN=pagos.internal" 2>/dev/null
-openssl x509 -req -in srv.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out srv.crt -days 7 2>/dev/null
-openssl req -newkey rsa:2048 -nodes -keyout cli.key -out cli.csr -subj "/CN=pedidos-worker" 2>/dev/null
-openssl x509 -req -in cli.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out cli.crt -days 7 2>/dev/null
-openssl verify -CAfile ca.crt srv.crt cli.crt
-rm -rf /tmp/mtls-lab
+```markdown
+# Defensa de cadena de suministro
+1. Revisar nombre, autor y popularidad antes de añadir cualquier librería.
+2. Usar `npm ci` y lockfiles versionados con hashes.
+3. Escaneo SCA automático + SBOM + actualización frecuente (Dependabot/Renovate).
 ```
 
-> **Salida esperada:** Imprime `srv.crt: OK` y `cli.crt: OK`, confirmando que ambos certificados pertenecen a la misma CA interna y quedan listos para autenticación mutua en servidor TLS/NGINX/Envoy.
+Ejecuta en tu terminal dentro de `~/labs/seguridad/aurora-sec`:
 
-> **Trampa común:** Creer que hacer `git rm .env && git commit` elimina una credencial filtrada en Git. El secreto sigue intacto en el objeto Git del commit anterior; la única solución segura ante una fuga es **revocar y rotar** la credencial expuesta.
+```bash
+test -f docs/supply-chain.md && echo "Guia supply chain lista"
+```
+
+Minimizar y auditar dependencias reduce drásticamente el riesgo de ataques de cadena de suministro.
+
+> **Salida esperada:**
+> ```text
+> Guia supply chain lista
+> ```
+
+> **Trampa común:** Dejar 150 librerías obsoletas sin actualizar durante 3 años acumulando decenas de CVEs públicos explotables.
 
 > **Si algo falla:**
-> - **`error 20 at 0 depth lookup: unable to get local issuer certificate`:** El cliente o servidor está validando contra el almacén de CAs públicas del sistema en lugar de apuntar a tu `ca.crt` interna.
+> - **Nota:** En ecosistemas modernos también existe **SLSA** (proveniencia verificable de builds) y firma con **Sigstore/Cosign**.
 
 > **Dudas frecuentes:**
-> - *¿Cómo evito gestionar manualmente decenas de certificados mTLS?* En producción se automatiza mediante service mesh (Cilium/Istio/Linkerd) o autoridades efímeras como SPIFFE/SPIRE o Vault PKI con certificados de vida corta (horas).
+> - *¿Qué herramienta revisa dependencias en muchos lenguajes a la vez?* Trivy y OSV-Scanner (de Google).
 
 #### Ejercicio verificable 3
-Si accidentalmente confirmaste un archivo `.env` con claves reales en un commit de Git y hiciste `push`, ¿cuál es la acción obligatoria inmediata antes incluso de limpiar el historial?
+¿Qué es un ataque de *typosquatting* en gestores de paquetes como npm o PyPI?
 
-**Respuesta esperada:** Revocar y rotar los secretos expuestos|Rotar las credenciales
+**Respuesta esperada:** Publicar un paquete malicioso con un nombre casi idéntico al de una librería popular para infectar a quien cometa un error tipográfico al instalar
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Consolida tu capa criptográfica y de secretos verificando:
-1. Que todo cifrado de datos sensibles usa `AES-256-GCM` con `IV` único de 12 bytes y `AAD` de contexto (`tenant_id`/`record_id`).
-2. Que tus registros cifrados almacenan versión de KEK y DEK envuelta para soportar rotación sin re-cifrar toda la base.
-3. Que tienes activo un escáner de secretos en pre-commit o CI y cero credenciales estáticas dentro del código fuente.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Módulo criptográfico AES-GCM con AAD, flujo de Envelope Encryption y laboratorio mTLS verificado* en `~/labs/seguridad/m6`. En el [Módulo 7: Supply chain, hardening y ASVS](/curso/seguridad/7) tomarás exactamente esta base para construir **Supply chain, secretos rotables, hardening de APIs, respuesta a incidentes y auditoría OWASP ASVS**.
+> **Hacia dónde vamos:** Ya tienes listo *Guías operativas y defensas contra Mass Assignment y abuso en APIs* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 7: Cloud y Zero Trust](/curso/seguridad/7) continuaremos sobre estos mismos archivos para avanzar a **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)**.

@@ -1,10 +1,8 @@
 # Módulo 12: Bases de datos relacionales con RDS (PostgreSQL real)
 
-
-> **De dónde venimos:** En el [Módulo 11: API Gateway](/curso/cloud/11) cerraste *Endpoint HTTP público (local) que invoca la Lambda del módulo anterior y responde con datos reales*. Ahora abres `~/labs/cloud/m12` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Bases de datos relacionales con RDS (PostgreSQL real)**.
+> **De dónde venimos:** En el [Módulo 11: API Gateway](/curso/cloud/11) cerraste *Práctica verificable de API Gateway*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Bases de datos relacionales con RDS (PostgreSQL real)**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: RDS Instance y cuándo elegir SQL sobre NoSQL · Avanzado · 45 min
 
@@ -49,7 +47,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m12` · Archivo/entorno terminal en `~/labs/cloud/m12` · Estado previo: arrancas limpio en `~/labs/cloud/m12` tras completar la preparación inicial del capítulo · Ejecución: `aws rds wait db-instance-available --db-instance-identifier mi-postgres`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws rds create-db-instance --db-instance-identifier mi-postgres --db-instance-class db.t3.micro --engine postgres --master-username admin --master-user-password admin123 --allocated-storage 20
@@ -121,7 +119,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m12` · Archivo/entorno terminal en `~/labs/cloud/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m12` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws rds create-db-snapshot --db-instance-identifier mi-postgres --db-snapshot-identifier snap-001
@@ -195,7 +193,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m12` · Archivo/entorno `V1__agregar_estado_pago.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m12` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```sql
 -- V1__agregar_estado_pago.sql
@@ -231,4 +229,4 @@ END \$\$;
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *API que usa RDS PostgreSQL como backend, con migraciones de esquema ejecutadas automáticamente* en `~/labs/cloud/m12`. En el [Módulo 13: EC2 y Auto Scaling](/curso/cloud/13) tomarás exactamente esta base para construir **Cómputo elástico con EC2 y Auto Scaling**.
+> **Hacia dónde vamos:** En el [Módulo 13: EC2 y Auto Scaling](/curso/cloud/13) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Cómputo elástico con EC2 y Auto Scaling**.

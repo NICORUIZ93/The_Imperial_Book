@@ -1,10 +1,8 @@
 # Módulo 16: Contenedores: ECR, ECS y comparación con Cloud Run
 
-
-> **De dónde venimos:** En el [Módulo 15: ElastiCache](/curso/cloud/15) cerraste *Un clúster ElastiCache con datos leídos y escritos vía redis-cli, y un usuario con autenticación IAM configurado*. Ahora abres `~/labs/cloud/m16` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Contenedores: ECR, ECS y comparación con Cloud Run**.
+> **De dónde venimos:** En el [Módulo 15: ElastiCache](/curso/cloud/15) cerraste *Práctica verificable de ElastiCache*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Contenedores: ECR, ECS y comparación con Cloud Run**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: ECR y por qué no basta con Docker Hub · Avanzado · 45 min
 
@@ -30,8 +28,7 @@ Al finalizar este tema podrás: publicar en un repositorio ECR privado la imagen
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m16` · Archivo/entorno terminal en `~/labs/cloud/m16` · Estado previo: arrancas limpio en `~/labs/cloud/m16` tras completar la preparación inicial del capítulo · Ejecución: `docker build -t mi-api:latest .`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar re-etiquetar la imagen con el prefijo del registro (`localhost:4566/rutaflow-planificador:latest` o `<account>.dkr.ecr...`) antes de ejecutar `docker push`, lo que provoca que Docker intente subirla a `docker.io/library/...` y falle con `requested access to the resource is denied`. También es frecuente intentar `docker push` sin haber ejecutado `aws ecr create-repository` previamente, porque ECR no crea repositorios automáticamente al hacer push.
 
@@ -100,8 +97,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m16` · Archivo/entorno terminal en `~/labs/cloud/m16` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m16` · Ejecución: `aws ecs create-cluster --cluster-name mi-cluster`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Asignar combinaciones inválidas de CPU y memoria en Fargate (por ejemplo, `cpu: 256` con `memory: 300`, cuando Fargate exige pares válidos como 256 CPU con 512/1024/2048 MB) u omitir el `executionRoleArn` en AWS real, sin el cual el agente de Fargate no tiene permisos `ecr:GetAuthorizationToken` para descargar la imagen privada y la tarea queda atascada en `STOPPED` con `CannotPullContainerError`.
 
@@ -164,8 +160,7 @@ Si la carga es corta, orientada a eventos y puede escalar a cero, usa Lambda; si
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m16` · Archivo/entorno terminal en `~/labs/cloud/m16` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m16` · Ejecución: `aws eks create-cluster --name dev-cluster --role-arn arn:aws:iam::000000000000:role/eks-role`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Configurar `--timeout 1800` al crear una función Lambda esperando que corra 30 minutos: la API rechaza el parámetro porque el máximo permitido en AWS Lambda es `900` segundos (15 minutos). Otra trampa frecuente en EKS es asumir que `aws eks create-cluster` crea automáticamente los nodos de cómputo: sin un Managed Node Group o perfil Fargate asociado, los pods quedan indefinidamente en estado `Pending`.
 
@@ -226,8 +221,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m16` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m16` · Ejecución: `set -euo pipefail`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Firmar una imagen usando la etiqueta mutable (`$IMAGEN:1.4.0`) en vez del digest (`$IMAGEN@$DIGEST`), o permitir que la Task Definition de ECS despliegue por `:tag` sin verificación previa: si el tag es mutable, la verificación pierde su garantía sobre el contenido exacto. Además, activar el escaneo mejorado (`ENHANCED` con Amazon Inspector) sin controlar políticas de retención genera costos mensuales continuos por cada imagen almacenada en ECR.
 
@@ -284,4 +278,4 @@ Crea un repositorio ECR en Floci con `--image-tag-mutability IMMUTABLE` y `--ima
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Imagen Docker publicada en ECR y ejecutándose como task en ECS* en `~/labs/cloud/m16`. En el [Módulo 17: CloudFormation / IaC](/curso/cloud/17) tomarás exactamente esta base para construir **Infraestructura como código con CloudFormation**.
+> **Hacia dónde vamos:** En el [Módulo 17: CloudFormation / IaC](/curso/cloud/17) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Infraestructura como código con CloudFormation**.

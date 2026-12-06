@@ -1,43 +1,41 @@
-# Módulo 5: Funciones de ventana (*Window Functions*) para analítica real
+# Módulo 5: Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación
 
-> **Tu punto de partida real:** Ya sabes agrupar con `GROUP BY` reduciendo muchas filas a un resumen. Ahora dominarás las funciones de ventana (`OVER`, `PARTITION BY`, `ROW_NUMBER`, `LAG`/`LEAD` y `ROWS BETWEEN`), que calculan rankings, acumulados y comparaciones contra días anteriores **sin colapsar ni perder las filas individuales**.
-
-> **De dónde venimos:** En el [Módulo 4: JOINs y CTEs](/curso/sql/4) cerraste *Consultas multi-tabla con CTEs encadenadas y árbol jerárquico recursivo verificable*. Ahora abres `~/labs/sql/m5` dentro del proyecto **Base de datos de Tienda Aurora** para dar el siguiente paso lógico: **Funciones de ventana (Window Functions) para analítica real**.
+> **De dónde venimos:** En el [Módulo 4: Modelado relacional y FK](/curso/sql/4) dejaste listo en `~/labs/sql/tienda-aurora`: *Modelo relacional normalizado en aurora.db: tablas clientes, pedidos e items_pedido con integridad referencial*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación**.
 
 ## Aprende construyendo
 
-### Tema 1: `OVER ()` y `PARTITION BY` frente a `GROUP BY` · Integración · 35 min
+### Tema 1: INNER JOIN multi-tabla: reconstruir la factura completa de un pedido · Intermedio · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar la diferencia fundamental entre `GROUP BY` (colapsa filas) y `OVER (...)` (conserva cada fila);
-- calcular porcentajes de contribución y totales por departamento usando `SUM(x) OVER (PARTITION BY dep)`;
-- combinar cálculos globales y particionados en la misma consulta sin hacer múltiples subconsultas.
+Al terminar este tema sabrás:
+- usar alias cortos y claros (`c`, `p`, `i`, `pr`): Evita ambigüedad cuando varias tablas tienen columna `id`
+- unir las 4 tablas en cadena: Muestra cliente, fecha, SKU, cantidad y subtotal de línea
+- calcular el total por pedido con `group by`: Suma `cantidad * precio_unitario_centavos` por pedido
 
-> **Antes de seguir:** Si necesitas ver **cada venta individual** y al lado qué porcentaje representa del total de su categoría, `GROUP BY` solo no puede hacerlo porque colapsa las ventas individuales en una fila por categoría. Las *window functions* resuelven exactamente eso.
+> **Antes de empezar:** Como normalizamos bien en el Módulo 4, los nombres de clientes están en `clientes`, las fechas en `pedidos` y los artículos en `items_pedido` + `productos`. `JOIN` los une al vuelo.
 
-> **Problema real:** Para mostrar cada pago junto al total acumulado del cliente, escribes una subconsulta correlacionada que vuelve a leer la tabla `pagos` por cada fila (`O(n^2)`), tardando minutos con 100 000 filas.
+> **Problema real:** Usar la sintaxis vieja con comas (`FROM a, b WHERE a.id = b.a_id`) facilita olvidar una condición y provocar un producto cartesiano gigante.
 
-> **Modelo mental:** Imagina cada fila mirando a través de una **ventana** hacia sus compañeras del mismo grupo (`PARTITION BY`): calcula la suma o promedio de esa ventana y anota el resultado en una columna extra **sin fusionar ni borrar ninguna fila original**.
+> **Modelo mental:** Un `INNER JOIN` es un engranaje que encaja dos tablas usando una llave común (`p.cliente_id = c.id`): solo salen las filas que encuentran pareja en ambos lados.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Rows["Filas originales (5 ventas)"] --> Group["GROUP BY -> colapsa a 2 filas resumen"]
-  Rows --> Win["SUM() OVER (PARTITION BY cat) -> conserva las 5 filas + total de su grupo"]
+  C["clientes c"] -->|"JOIN p.cliente_id=c.id"| P["pedidos p"]
+  P -->|"JOIN i.pedido_id=p.id"| I["items_pedido i"]
+  I -->|"JOIN pr.id=i.producto_id"| PR["productos pr"]
 ```
 
-1. **`OVER ()` vacío:** La ventana abarca toda la tabla resultante (ideal para calcular `% del total global`).
-2. **`OVER (PARTITION BY col)`:** Crea sub-ventanas separadas por categoría o usuario manteniendo intacta cada fila original.
-3. **Evaluación posterior al `WHERE`:** Las funciones de ventana solo ven las filas que sobrevivieron al `WHERE` y `GROUP BY`; por eso si quieres filtrar por el resultado de una ventana, la envuelves en una CTE.
+1. **Usar alias cortos y claros (`c`, `p`, `i`, `pr`):** Evita ambigüedad cuando varias tablas tienen columna `id`.
+2. **Unir las 4 tablas en cadena:** Muestra cliente, fecha, SKU, cantidad y subtotal de línea.
+3. **Calcular el total por pedido con `GROUP BY`:** Suma `cantidad * precio_unitario_centavos` por pedido.
 
 #### Glosario del tema
-- **Función de ventana (*Window Function*):** Función que calcula un valor sobre un conjunto de filas relacionadas con la fila actual mediante la cláusula `OVER (...)` sin colapsarlas.
-- **`PARTITION BY`:** Cláusula dentro de `OVER (...)` que divide las filas en particiones independientes (como `GROUP BY`, pero sin fusionar filas).
+- **`INNER JOIN`:** Combina filas de dos tablas conservando únicamente aquellas donde la condición `ON` coincide en ambas.
 
 </details>
 
@@ -46,85 +44,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m5` · Archivo/entorno `consulta.sql` · Estado previo: arrancas limpio en `~/labs/sql/m5` tras completar la preparación inicial del capítulo · Ejecución: `sqlite3 ~/labs/sql/m5/aurora.db < consulta.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `16_inner_join_factura.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 16_inner_join_factura.sql`.
 
-Calcula por cada venta su proporción frente al total de su propia categoría y frente al total global en un único escaneo:
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `16_inner_join_factura.sql`:
 
 ```sql
-CREATE TEMP TABLE ingresos (
-  id INT PRIMARY KEY,
-  categoria TEXT NOT NULL,
-  fecha DATE NOT NULL,
-  monto INT NOT NULL
-);
-
-INSERT INTO ingresos VALUES
-  (1, 'Cloud', '2026-01-01', 400),
-  (2, 'Cloud', '2026-01-02', 600),
-  (3, 'Cursos', '2026-01-01', 300),
-  (4, 'Cursos', '2026-01-02', 200);
-
-SELECT
-  id,
-  categoria,
-  monto,
-  SUM(monto) OVER (PARTITION BY categoria) AS total_categoria,
-  ROUND(100.0 * monto / SUM(monto) OVER (), 1) AS pct_global
-FROM ingresos
-ORDER BY id;
+SELECT p.id AS pedido_id,
+       c.nombre AS cliente,
+       pr.sku,
+       i.cantidad,
+       ROUND((i.cantidad * i.precio_unitario_centavos) / 100.0, 2) AS subtotal_usd
+FROM pedidos p
+INNER JOIN clientes c ON c.id = p.cliente_id
+INNER JOIN items_pedido i ON i.pedido_id = p.id
+INNER JOIN productos pr ON pr.id = i.producto_id
+ORDER BY p.id, pr.sku;
 ```
 
-> **Salida esperada:** Conserva las 4 filas: `Cloud` muestra `total_categoria = 1000` (pct `26.7` y `40.0`), `Cursos` muestra `total_categoria = 500` (pct `20.0` y `13.3`).
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
-> **Trampa común:** Intentar escribir `WHERE ROW_NUMBER() OVER (...) = 1` directamente en el mismo nivel. SQL evalúa `WHERE` antes que las funciones de ventana; debes calcular la ventana en una CTE (`WITH`) y filtrar después en el `SELECT` externo.
+```bash
+sqlite3 -header -column aurora.db < 16_inner_join_factura.sql
+```
+
+En una sola consulta legible reconstruiste las 5 líneas de factura de todos los pedidos de `aurora.db`.
+
+> **Salida esperada:**
+> ```text
+> 5 líneas mostrando pedidos 1, 2 (Ana Lopez) y 3 (Luis Perez) con sus SKUs y subtotales
+> ```
+
+> **Trampa común:** Escribir un `JOIN` olvidando la cláusula `ON` (o cruzando columnas equivocadas): multiplica N × M filas.
 
 > **Si algo falla:**
-> - **División entera devuelve `0` en `monto / SUM(...)`:** Multiplica el numerador por `100.0` (`100.0 * monto`) antes de dividir entre la ventana.
+> - **`ambiguous column name: id`:** Prefija siempre la columna con el alias de su tabla (`p.id`, `c.id`).
 
 > **Dudas frecuentes:**
-> - *¿Puedo usar `COUNT(*) OVER ()` para saber cuántas filas totales habría sin `LIMIT`?* En tablas moderadas sí, aunque sobre millones de filas obliga a contar el conjunto completo antes de limitar.
+> - *¿`JOIN` a secas es igual a `INNER JOIN`?* Sí, en SQL estándar `JOIN` equivale a `INNER JOIN`.
 
 #### Ejercicio verificable 1
-¿Cuántas filas devuelve una consulta sobre una tabla de 12 registros si añades `AVG(monto) OVER (PARTITION BY categoria)` sin usar `GROUP BY` ni `LIMIT`?
+¿Por qué `Sofia Ruiz` (cliente 3) NO aparece en el resultado de un `INNER JOIN` entre `clientes` y `pedidos`?
 
-**Respuesta esperada:** 12
+**Respuesta esperada:** Porque Sofía aún no tiene filas en pedidos y INNER JOIN solo conserva registros con coincidencia en ambas tablas
+
 </details>
 
-### Tema 2: Rankings (`ROW_NUMBER`, `RANK`, `DENSE_RANK`) y "Top-N por grupo" · Integración · 40 min
+### Tema 2: LEFT JOIN y el patrón Anti-Join para encontrar lo que falta · Intermedio · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir exactamente cómo manejan los empates **`ROW_NUMBER`**, **`RANK`** y **`DENSE_RANK`**;
-- resolver el clásico **"Top 1 o Top 3 por categoría / cliente más reciente"** mediante `PARTITION BY` + `ORDER BY` dentro de `OVER`;
-- elegir correctamente orden determinista con columna de desempate en `ROW_NUMBER`.
+Al terminar este tema sabrás:
+- listar todos los clientes con su conteo de pedidos (`count(p.id)`): ¡Ojo! Usa `COUNT(p.id)` y NO `COUNT(*)`, o Sofía saldrá con `1` en vez de `0`
+- aplicar el patrón anti-join (`where p.id is null`): Encuentra clientes sin compras en milisegundos
+- mover filtros opcionales de la tabla derecha dentro del `on`: Así no pierdes las filas sin coincidencia
 
-> **Antes de seguir:** `ORDER BY` dentro de `OVER (PARTITION BY ... ORDER BY ...)` dicta únicamente el orden dentro de la ventana para enumerar o acumular; **no** garantiza el orden final de presentación si no pones un `ORDER BY` externo cuando lo necesites.
+> **Antes de empezar:** Marketing te pide: «dame todos los clientes registrados que todavía nunca han comprado, para enviarles un cupón de bienvenida». `INNER JOIN` no sirve porque los oculta.
 
-> **Problema real:** Necesitas obtener **el último pedido de cada cliente** para un dashboard; `GROUP BY cliente_id` con `MAX(fecha)` te da la fecha máxima, pero no te permite recuperar con facilidad el `estado`, `importe` ni `id` exacto de esa última fila sin una subconsulta engorrosa.
+> **Problema real:** Usar `LEFT JOIN` pero poner un filtro de la tabla derecha en el `WHERE` (`WHERE p.estado = "PAGADO"`) lo convierte accidentalmente en `INNER JOIN`.
 
-> **Modelo mental:** Imagina una carrera con empate en 1er lugar (`100, 100, 90`):
-> - **`ROW_NUMBER()`** fuerza números únicos sin piedad (`1, 2, 3`).
-> - **`RANK()`** premia el empate pero deja hueco (`1, 1, 3`).
-> - **`DENSE_RANK()`** premia el empate sin dejar huecos (`1, 1, 2`).
+> **Modelo mental:** `LEFT JOIN` conserva **todas** las filas de la tabla izquierda (`clientes`); si no tienen pedido a la derecha, rellena esas columnas con `NULL`. Luego `WHERE p.id IS NULL` deja únicamente a quienes no compraron.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Pts["Valores: 100, 100, 90"] --> RN["ROW_NUMBER -> 1, 2, 3"]
-  Pts --> RK["RANK -> 1, 1, 3"]
-  Pts --> DR["DENSE_RANK -> 1, 1, 2"]
+  C["Todos los clientes (Ana, Luis, Sofia)"] -->|"LEFT JOIN pedidos"| R["Sofia sale con p.id = NULL"]
+  R -->|"WHERE p.id IS NULL"| Anti["Solo Sofia Ruiz"]
 ```
 
-1. **Top-N por grupo:** Combina `ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY fecha DESC, id DESC) AS rn` dentro de una CTE y filtra `WHERE rn = 1` (o `<= 3`) afuera.
-2. **Desempate estable:** Añadir `, id DESC` al `ORDER BY` asegura que ante dos fechas idénticas el orden jamás cambie entre ejecuciones.
+1. **Listar todos los clientes con su conteo de pedidos (`COUNT(p.id)`):** ¡Ojo! Usa `COUNT(p.id)` y NO `COUNT(*)`, o Sofía saldrá con `1` en vez de `0`.
+2. **Aplicar el patrón Anti-Join (`WHERE p.id IS NULL`):** Encuentra clientes sin compras en milisegundos.
+3. **Mover filtros opcionales de la tabla derecha dentro del `ON`:** Así no pierdes las filas sin coincidencia.
 
 #### Glosario del tema
-- **Top-N por grupo:** Patrón que selecciona las primeras `N` filas de cada partición usando `ROW_NUMBER()` / `DENSE_RANK()` en una CTE filtrada luego externamente.
-- **`DENSE_RANK()`:** Función de ventana que asigna rangos consecutivos sin saltos numéricos tras empates.
+- **`LEFT JOIN`:** Conserva todas las filas de la tabla izquierda y rellena con `NULL` la derecha cuando no hay coincidencia.
+- **Anti-Join:** Patrón `LEFT JOIN ... WHERE derecha.id IS NULL` (o `NOT EXISTS`) para hallar registros sin relación.
 
 </details>
 
@@ -133,74 +129,79 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m5` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/sql/m5` · Ejecución: `sqlite3 ~/labs/sql/m5/aurora.db < consulta.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `17_left_join_clientes.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 17_left_join_clientes.sql`.
 
-Compara los tres tipos de ranking frente a empates y extrae el ingreso más reciente de cada categoría:
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `17_left_join_clientes.sql`:
 
 ```sql
-WITH ventas_rank AS (
-  SELECT
-    id,
-    categoria,
-    fecha,
-    monto,
-    ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY fecha DESC, id DESC) AS rn_reciente,
-    RANK() OVER (ORDER BY monto DESC) AS rnk_global,
-    DENSE_RANK() OVER (ORDER BY monto DESC) AS dense_global
-  FROM ingresos
-)
-SELECT * FROM ventas_rank WHERE rn_reciente = 1;
+SELECT c.nombre,
+       COUNT(p.id) AS total_pedidos
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id
+GROUP BY c.id, c.nombre
+ORDER BY total_pedidos DESC, c.nombre ASC;
 ```
 
-> **Salida esperada:** Exactamente **1 fila por categoría** (la fecha más reciente de `Cloud` con `monto = 600` y de `Cursos` con `monto = 200`).
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
-> **Trampa común:** Usar `ROW_NUMBER()` cuando el negocio quiere "los 3 mejores salarios" permitiendo empates reales en 3er lugar; `ROW_NUMBER()` corta arbitrariamente a uno de los empatados. En empates justos usa `DENSE_RANK() <= 3`.
+```bash
+sqlite3 -header -column aurora.db < 17_left_join_clientes.sql
+```
+
+Observa que `Sofia Ruiz` aparece ahora con `total_pedidos = 0` gracias a `LEFT JOIN` y `COUNT(p.id)`.
+
+> **Salida esperada:**
+> ```text
+> Ana Lopez: 2 | Luis Perez: 1 | Sofia Ruiz: 0
+> ```
+
+> **Trampa común:** Usar `COUNT(*)` tras un `LEFT JOIN`: cuenta la fila con `NULL` como `1` pedido falso para Sofía.
 
 > **Si algo falla:**
-> - **En un empate `ROW_NUMBER` me cambia cuál fila elige:** Añade la clave primaria (`id DESC`) al final del `ORDER BY` de la ventana para volver el desempate 100 % determinista.
+> - **¿Qué pasa si filtro `WHERE p.estado = "PAGADO"` en el `LEFT JOIN`?** Descarta a Sofía porque `NULL = "PAGADO"` es falso; ponlo en `ON p.cliente_id = c.id AND p.estado = "PAGADO"`.
 
 > **Dudas frecuentes:**
-> - *¿PostgreSQL tiene otra forma de hacer Top-1 por grupo?* Sí, PostgreSQL ofrece el atajo no estándar `SELECT DISTINCT ON (categoria) ... ORDER BY categoria, fecha DESC`, aunque `ROW_NUMBER()` en CTE es portable a todos los motores modernos.
+> - *¿Existe `RIGHT JOIN` y `FULL OUTER JOIN`?* Sí (en PostgreSQL y SQLite 3.39+); en la práctica casi todo equipo prefiere escribir `LEFT JOIN` poniendo la tabla principal primero.
 
 #### Ejercicio verificable 2
-Dada la secuencia ordenada descendentemente `(500, 500, 300)`, ¿qué valores asigna `DENSE_RANK()`?
+Al contar pedidos por cliente con `LEFT JOIN`, ¿por qué debemos usar `COUNT(p.id)` en lugar de `COUNT(*)`?
 
-**Respuesta esperada:** 1, 1, 2
+**Respuesta esperada:** Porque COUNT(*) contaría la fila sin coincidencia como 1, mientras COUNT(p.id) ignora el NULL y devuelve 0 correctamente
+
 </details>
 
-### Tema 3: `LAG`, `LEAD` y marcos deslizantes (`ROWS BETWEEN`) · Avanzado · 45 min
+### Tema 3: Trampa de fan-out (multiplicación de totales) y Self-Join · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- comparar cada fila con la fila anterior (**`LAG`**) o siguiente (**`LEAD`**) para calcular variaciones día a día;
-- calcular acumulados progresivos (*running totals*) y promedios móviles (*moving averages*);
-- distinguir el comportamiento por defecto de `RANGE BETWEEN` (junta empates) frente a **`ROWS BETWEEN`**.
+Al terminar este tema sabrás:
+- verificar siempre el conteo de filas tras cada `join`: Si creció inesperadamente, detectaste fan-out
+- comparar pares de productos de la misma categoría con self-join: Une una tabla consigo misma usando dos alias (`p1`, `p2`) y `p1.id < p2.id`
+- evitar pares espejados `(a,b)` y `(b,a)`: La condición `p1.id < p2.id` evita duplicados y compararse consigo mismo
 
-> **Antes de seguir:** `LAG(col, 1, 0)` mira una posición atrás dentro de la partición ordenando por fecha (devolviendo `0` en la primera fila donde no hay fila previa).
+> **Antes de empezar:** Uno de los errores más costosos en reportes reales es unir dos relaciones `1:N` a la vez (por ejemplo pedidos con ítems y con pagos parciales), multiplicando los montos por 2 o por 3.
 
-> **Problema real:** Necesitas calcular la ganancia acumulada día por día y la media móvil de los últimos 3 días; si no especificas marco `ROWS BETWEEN`, el orden con fechas repetidas suma los empates todos juntos en bloque o se comporta distinto a lo esperado.
+> **Problema real:** El reporte mensual de ventas muestra el doble de ingresos reales porque un pedido con 3 ítems se cruzó con 2 pagos parciales generando 6 filas.
 
-> **Modelo mental:** Mientras `PARTITION BY` elige el grupo y `ORDER BY` ordena la fila india, **`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`** dibuja un **marco deslizante** de tamaño exacto (tú y las 2 personas delante de ti en la fila) que avanza renglón por renglón.
+> **Modelo mental:** Si dos tablas hijas cuelgan del mismo padre, **pre-agrega** cada hija por separado (en subconsulta o CTE) antes de unirlas para mantener granularidad `1:1`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Cur["Fila actual (día t)"] -->|"LAG(monto, 1)"| Prev["Mira día t-1 (variación diaria)"]
-  Cur -->|"SUM(monto) OVER (ORDER BY fecha ROWS UNBOUNDED PRECEDING)"| Run["Acumulado progresivo (Running Total)"]
-  Cur -->|"AVG(monto) OVER (... ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)"| Mov["Promedio móvil últimos 3 días"]
+  P["pedidos"] -->|"1:N"| I["items (3 filas)"]
+  P -->|"1:N"| Bad["Cruzar directo -> 3x2=6 filas (MAL)"]
 ```
 
-1. **Comparación temporal (`LAG`/`LEAD`):** Elimina auto-cruces complejos (`SELF JOIN`) sobre calendarios con huecos de fin de semana.
-2. **Acumulado progresivo:** Con `ORDER BY fecha ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, cada día acumula la suma histórica desde el primer registro hasta hoy.
-3. **Media móvil exacta (`ROWS BETWEEN`):** Garantiza contar exactamente `N` filas físicas, no rangos lógicos con empates.
+1. **Verificar siempre el conteo de filas tras cada `JOIN`:** Si creció inesperadamente, detectaste fan-out.
+2. **Comparar pares de productos de la misma categoría con Self-Join:** Une una tabla consigo misma usando dos alias (`p1`, `p2`) y `p1.id < p2.id`.
+3. **Evitar pares espejados `(A,B)` y `(B,A)`:** La condición `p1.id < p2.id` evita duplicados y compararse consigo mismo.
 
 #### Glosario del tema
-- **`LAG` / `LEAD`:** Funciones de ventana de desplazamiento que leen valores de `k` filas atrás o adelante en el orden de la ventana sin necesidad de `SELF JOIN`.
-- **Window Frame (`ROWS BETWEEN ...`):** Subconjunto móvil de filas alrededor de la fila actual sobre el que se evalúa la función agregada.
+- **Fan-out:** Multiplicación indeseada de filas al unir dos tablas `1:N` simultáneamente, inflando sumas y conteos.
+- **Self-Join:** Unión de una tabla consigo misma usando dos alias distintos para comparar filas entre sí.
 
 </details>
 
@@ -209,48 +210,45 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m5` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/sql/m5` · Ejecución: `sqlite3 ~/labs/sql/m5/aurora.db < consulta.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `18_self_join_pares.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 18_self_join_pares.sql`.
 
-Calcula variación frente al registro previo del mismo grupo (`LAG`) y acumulado progresivo real (`ROWS BETWEEN`):
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `18_self_join_pares.sql`:
 
 ```sql
-SELECT
-  categoria,
-  fecha,
-  monto,
-  monto - LAG(monto, 1, monto) OVER (PARTITION BY categoria ORDER BY fecha, id) AS delta_vs_anterior,
-  SUM(monto) OVER (
-    PARTITION BY categoria
-    ORDER BY fecha, id
-    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-  ) AS acumulado_categoria
-FROM ingresos
-ORDER BY categoria, fecha, id;
+SELECT p1.sku AS sku_a, p2.sku AS sku_b, p1.categoria
+FROM productos p1
+INNER JOIN productos p2
+  ON p1.categoria = p2.categoria
+ AND p1.id < p2.id
+ORDER BY p1.sku, p2.sku;
 ```
 
-> **Salida esperada:** En `Cloud`: día 1 (`400`, delta `0`, acum `400`), día 2 (`600`, delta `+200`, acum `1000`). En `Cursos`: día 1 (`300`, delta `0`, acum `300`), día 2 (`200`, delta `-100`, acum `500`).
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
-> **Trampa común:** Usar `SUM(monto) OVER (ORDER BY fecha)` sin especificar `ROWS BETWEEN ...` cuando hay dos operaciones en la misma `fecha`: por defecto SQL usa `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, tratando todas las fechas repetidas a la vez como un empate en lugar de acumular fila por fila.
+```bash
+sqlite3 -header -column aurora.db < 18_self_join_pares.sql
+```
+
+Genera todos los pares únicos de productos de `Tecnologia` (ideal para sugerencias «combina estos dos productos») sin repetir pares invertidos.
+
+> **Salida esperada:**
+> ```text
+> TEC-003 + RAT-004 | TEC-003 + MON-005 | RAT-004 + MON-005
+> ```
+
+> **Trampa común:** Escribir `p1.id <> p2.id` en un Self-Join: devuelve cada pareja dos veces (`A-B` y `B-A`).
 
 > **Si algo falla:**
-> - **En la primera fila `LAG(monto)` devuelve `NULL` y rompe la resta:** Pasa el tercer argumento como valor por defecto (`LAG(monto, 1, 0)` o envuélvelo con `COALESCE`).
+> - **Recuerda para reportes con múltiples hijos:** Agrega primero cada tabla hija por `pedido_id` usando CTEs (siguiente módulo).
 
 > **Dudas frecuentes:**
-> - *¿Funciona exactamente igual `OVER (ORDER BY ...) ROWS BETWEEN ...` en SQLite y PostgreSQL?* Sí, SQLite soporta toda la especificación moderna de funciones de ventana y marcos desde la versión `3.25` (año 2018).
+> - *¿Qué es un `CROSS JOIN`?* El producto cartesiano explícito de todas las filas de A con todas las de B (útil para generar calendarios o matrices de combinaciones).
 
 #### Ejercicio verificable 3
-Para calcular una media móvil exacta tomando la fila actual y únicamente las 2 filas anteriores de la partición ordenada, ¿qué especificación de marco debes escribir dentro de `OVER (...)`?
+En un Self-Join para listar parejas únicas sin repetir `(A,B)` y `(B,A)`, ¿qué condición debes usar entre `p1.id` y `p2.id`?
 
-**Respuesta esperada:** ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+**Respuesta esperada:** p1.id < p2.id
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Resuelve analítica en SQL puro:
-1. Ranking `DENSE_RANK()` de productos por precio y % acumulado del valor de inventario.
-2. Consulta Top-1 por categoría usando `ROW_NUMBER()` en una CTE.
-3. Serie diaria con `LAG` para detectar caídas mayores al 20 % respecto al registro anterior.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite analítica con Top-N por grupo, delta diario con LAG y acumulado progresivo* en `~/labs/sql/m5`. En el [Módulo 6: Índices y rendimiento](/curso/sql/6) tomarás exactamente esta base para construir **Índices B-Tree, EXPLAIN ANALYZE y optimización real**.
+> **Hacia dónde vamos:** Ya tienes listo *Consultas multi-tabla de facturación, clientes sin compras y catálogo vendido sobre aurora.db* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 6: Subconsultas y CTEs](/curso/sql/6) continuaremos sobre estos mismos archivos para avanzar a **Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)**.

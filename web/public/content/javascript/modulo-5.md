@@ -1,6 +1,6 @@
 # Módulo 5: El DOM y eventos del navegador
 
-> **De dónde venimos:** En el [Módulo 4: Arrays funcionales](/curso/javascript/4) cerraste *Pipeline de transformación de datos (CSV→JSON agregado) usando solo métodos funcionales*. Ahora abres `~/labs/javascript/m5` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **El DOM y eventos del navegador**.
+> **De dónde venimos:** En el [Módulo 4: Arrays funcionales](/curso/javascript/4) cerraste *Práctica verificable de Arrays funcionales*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **El DOM y eventos del navegador**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
 
 ## Aprende construyendo
 
@@ -34,7 +34,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno `src/main.js` · Estado previo: arrancas limpio en `~/labs/javascript/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-dom`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-dom
@@ -150,7 +150,7 @@ flowchart BT
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno terminal en `~/labs/javascript/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-eventos-dom`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-eventos-dom
@@ -237,7 +237,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno `src/index.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-formularios`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```html
 <form id="nueva-guia">
@@ -323,7 +323,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno `formulario.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir formulario-accesible`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir formulario-accesible
@@ -423,7 +423,7 @@ Ambas APIs —`localStorage` e `IntersectionObserver`— ilustran un principio r
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno terminal en `~/labs/javascript/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-web-apis`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-web-apis
@@ -528,7 +528,7 @@ Es importante desconectar estos observadores explícitamente (`observer.disconne
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno terminal en `~/labs/javascript/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-observers`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-observers
@@ -622,7 +622,7 @@ Ambas APIs, junto con los observadores del Tema 6, forman parte de un conjunto m
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno terminal en `~/labs/javascript/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-animacion`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-animacion
@@ -681,4 +681,4 @@ Levanta el servidor de desarrollo y verifica en el panel **Performance** que la 
 npm run dev
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Componente de UI interactivo (lista filtrable) sin frameworks, solo DOM API* en `~/labs/javascript/m5`. En el [Módulo 6: Event Loop](/curso/javascript/6) tomarás exactamente esta base para construir **Asincronía I — Event Loop y Promesas**.
+> **Hacia dónde vamos:** En el [Módulo 6: Event Loop](/curso/javascript/6) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Asincronía I — Event Loop y Promesas**.

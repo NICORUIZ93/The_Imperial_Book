@@ -1,6 +1,6 @@
 # Módulo 18: Sistema de módulos de Java (JPMS y module-info.java)
 
-> **De dónde venimos:** En el [Módulo 17: APIs y compatibilidad](/curso/java/17) dejaste funcionando *Contrato público versionado con default methods y política de deprecación sin ruptura binaria*. Ahora abres `~/labs/java/aurora-java/m18` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Sistema de módulos de Java (JPMS y module-info.java)**.
+> **De dónde venimos:** En el [Módulo 17: APIs y compatibilidad](/curso/java/17) dejaste listo en `~/labs/java/tienda-aurora`: *Contrato público versionado con default methods y política de deprecación sin ruptura binaria*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Sistema de módulos de Java (JPMS y module-info.java)**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir un descriptor `module-info.java` con `exports` y `requires`;
-- entender la diferencia entre el *classpath* plano tradicional y el *module-path* de JPMS;
-- verificar que un paquete no exportado queda inaccesible incluso si sus clases son `public`;
+Al terminar este tema sabrás:
+- escribir un descriptor `module-info.java` con `exports` y `requires`
+- entender la diferencia entre el *classpath* plano tradicional y el *module-path* de JPMS
+- verificar que un paquete no exportado queda inaccesible incluso si sus clases son `public`
 
-> **Antes de seguir:** En el *classpath* tradicional cualquier clase `public` de cualquier paquete puede importarse desde todo el proyecto. JPMS (Java 9+) añade una capa de encapsulación por encima de los paquetes.
+> **Antes de empezar:** En el *classpath* tradicional cualquier clase `public` de cualquier paquete puede importarse desde todo el proyecto. JPMS (Java 9+) añade una capa de encapsulación por encima de los paquetes.
 
 > **Problema real:** Un equipo importa una clase `public` de `com.aurora.interno.Parser` que pensabas mantener privada; al cambiarla rompes sus builds.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m18` · Archivo `src/com.aurora.dominio/module-info.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m18` con tu entorno verificado · Ejecución: `mkdir -p src/com.aurora.dominio/com/aurora/dominio/api out && javac -d out --module-source-path src -m com.aurora.dominio && java --module-path out -m com.aurora.dominio/com.aurora.dominio.api.SaludoModulo`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/com.aurora.dominio/module-info.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `mkdir -p src/com.aurora.dominio/com/aurora/dominio/api out && javac -d out --module-source-path src -m com.aurora.dominio && java --module-path out -m com.aurora.dominio/com.aurora.dominio.api.SaludoModulo`.
 
-En `~/labs/java/aurora-java/m18`, estructura un módulo `com.aurora.dominio` que exporta solo su paquete `api`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/com.aurora.dominio
+```
+
+**Paso 2 — Escribe `src/com.aurora.dominio/module-info.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 // src/com.aurora.dominio/module-info.java
@@ -64,7 +70,7 @@ public class SaludoModulo {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m18`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 mkdir -p src/com.aurora.dominio/com/aurora/dominio/api out && javac -d out --module-source-path src -m com.aurora.dominio && java --module-path out -m com.aurora.dominio/com.aurora.dominio.api.SaludoModulo
@@ -98,12 +104,12 @@ En JPMS, ¿puede otro módulo importar una clase `public` ubicada en un paquete 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir `exports` (acceso en compilación y ejecución) de `opens` (acceso reflexivo en tiempo de ejecución);
-- habilitar reflexión dirigida con `opens paquete to framework`;
-- diagnosticar `InaccessibleObjectException` en módulos Java 17/21;
+Al terminar este tema sabrás:
+- distinguir `exports` (acceso en compilación y ejecución) de `opens` (acceso reflexivo en tiempo de ejecución)
+- habilitar reflexión dirigida con `opens paquete to framework`
+- diagnosticar `InaccessibleObjectException` en módulos Java 17/21
 
-> **Antes de seguir:** Frameworks como Jackson, Hibernate o Spring inspeccionan campos `private` usando reflexión. Con encapsulación fuerte, JPMS bloquea esa reflexión a menos que la autorices explícitamente.
+> **Antes de empezar:** Frameworks como Jackson, Hibernate o Spring inspeccionan campos `private` usando reflexión. Con encapsulación fuerte, JPMS bloquea esa reflexión a menos que la autorices explícitamente.
 
 > **Problema real:** Modularizas tu librería con `module-info.java` y de pronto Jackson lanza `InaccessibleObjectException: module com.aurora.dominio does not "opens com.aurora.dto"` al serializar un objeto.
 
@@ -132,9 +138,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m18` · Archivo `src/com.aurora.dominio/module-info.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m18` · Ejecución: `java --describe-module -p out com.aurora.dominio`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/com.aurora.dominio/module-info.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `java --describe-module -p out com.aurora.dominio`.
 
-Ejemplo de `module-info.java` combinando `exports` para API pública y `opens` selectivo:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/com.aurora.dominio
+```
+
+**Paso 2 — Escribe `src/com.aurora.dominio/module-info.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 module com.aurora.dominio {
@@ -143,7 +155,7 @@ module com.aurora.dominio {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m18`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 java --describe-module -p out com.aurora.dominio
@@ -179,12 +191,12 @@ java --describe-module -p out com.aurora.dominio
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- descubrir implementaciones desacopladas en tiempo de ejecución usando `java.util.ServiceLoader`;
-- declarar proveedores y consumidores de servicios con `provides ... with` y `uses`;
-- entender cómo JDBC carga drivers automáticamente sin `Class.forName`;
+Al terminar este tema sabrás:
+- descubrir implementaciones desacopladas en tiempo de ejecución usando `java.util.ServiceLoader`
+- declarar proveedores y consumidores de servicios con `provides ... with` y `uses`
+- entender cómo JDBC carga drivers automáticamente sin `Class.forName`
 
-> **Antes de seguir:** `ServiceLoader` es el mecanismo nativo del JDK para arquitectura de plugins: el consumidor solo conoce la interfaz y descubre implementaciones conectadas en el módulo o JAR.
+> **Antes de empezar:** `ServiceLoader` es el mecanismo nativo del JDK para arquitectura de plugins: el consumidor solo conoce la interfaz y descubre implementaciones conectadas en el módulo o JAR.
 
 > **Problema real:** Quieres soportar nuevos proveedores de envío (DHL, FedEx, Local) instalando un JAR adicional sin recompilar ni editar el núcleo de `aurora-java`.
 
@@ -214,9 +226,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m18` · Archivo `DemoSpi.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m18` · Ejecución: `javac DemoSpi.java && java DemoSpi`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoSpi.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoSpi.java && java DemoSpi`.
 
-Crea `DemoSpi.java` para comprobar cómo el JDK mismo descubre servicios con `ServiceLoader` (por ejemplo, proveedores de `ToolProvider` como `javac`):
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoSpi.java` para comprobar cómo el JDK mismo descubre servicios con `ServiceLoader` (por ejemplo, proveedores de `ToolProvider` como `javac`):
 
 ```java
 import java.util.ServiceLoader;
@@ -234,7 +246,7 @@ public class DemoSpi {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m18`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoSpi.java && java DemoSpi
@@ -268,4 +280,4 @@ Sin importar clases internas del compilador, `ServiceLoader` descubre dinámicam
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Módulo com.aurora.dominio con encapsulación fuerte verificada por javac --module-path* en `~/labs/java/aurora-java/m18`. En el [Módulo 19: JVM interna y profiling](/curso/java/19) reutilizarás exactamente estos conceptos para construir **JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder**.
+> **Hacia dónde vamos:** Ya tienes listo *Módulo com.aurora.dominio con encapsulación fuerte verificada por javac --module-path* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 19: JVM interna y profiling](/curso/java/19) continuaremos sobre estos mismos archivos para avanzar a **JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder**.

@@ -1,88 +1,16 @@
 # Módulo 0: JSX, componentes y props
 
-## Antes de comenzar: instala el entorno
+> **En palabras sencillas (desde cero absoluto):** Piensa en **React** como construir una casa con **piezas de Lego**: en lugar de escribir una página HTML gigante de mil líneas, creas piezas pequeñas y reutilizables (**componentes**, como un botón o una tarjeta de pedido) a las que les pasas datos (**props**). Cuando un dato cambia, React actualiza solo las piezas afectadas en pantalla.
 
-React se estudia en el navegador, pero sus herramientas se ejecutan con Node.js. Instala **Node.js LTS**, **Git**, **Visual Studio Code** y un navegador moderno (Chrome, Edge o Firefox). No necesitas instalar React globalmente.
+## Antes de comenzar (sin requisitos ocultos)
 
-| Sistema | Instalación recomendada | Verificación |
-|---|---|---|
-| Windows | Instaladores oficiales de Node.js, Git y VS Code | `node -v`, `npm -v`, `git --version` en PowerShell |
-| macOS | `brew install node git` después de instalar Homebrew | Los mismos tres comandos en Terminal |
-| Ubuntu/Debian | Git con `apt`; Node LTS con `nvm` o NodeSource; VS Code desde su sitio oficial | Los mismos comandos en la terminal de VS Code |
+- Instala **Node.js LTS**, **Git**, **VS Code** y un navegador moderno (Chrome, Firefox o Edge). No necesitas instalar React de forma global.
+- Conviene conocer variables, funciones, arrays (`map`/`filter`) y módulos básicos de JavaScript.
+- En la Capa 2 del Tema 1 crearemos juntos tu proyecto Vite + React + Vitest dentro de `~/labs/react/aurora-react` para que `npm run dev` y `npm test` funcionen desde el primer minuto.
 
-#### Crea tu primera aplicación
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Portal de clientes Tienda Aurora (aurora-react)** dentro de una única carpeta viva: `~/labs/react/aurora-react`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```bash
-npm create vite@latest mi-react -- --template react
-cd mi-react
-npm install
-npm run dev
-```
-
-</details>
-
-#### Prepara las pruebas (una sola vez)
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    E0["Fundamentos<br/>módulos 0–2"]
-    E1["Aplicación<br/>módulos 3–5"]
-    E2["Integración<br/>módulos 6–8"]
-    E3["Experto<br/>módulos 9–14"]
-    E0 --> E1
-    E1 --> E2
-    E2 --> E3
-```
-
-1. **Progresión acumulativa en cuatro etapas:** El recorrido del track arranca con **Fundamentos** (módulos 0–2: JSX, estado, efectos y hooks) para consolidar el modelo mental de renderizado antes de construir flujos reales.
-2. **De pantalla individual a arquitectura completa:** En **Aplicación** (módulos 3–5) combinas formularios, Context y enrutamiento; luego en **Integración** (módulos 6–8) incorporas datos de servidor con TanStack Query, estado global y pruebas con Vitest y Testing Library.
-3. **Dominio de producción en la etapa Experto:** Los módulos 9–14 cierran el ciclo con rendimiento en Fiber, Server Components, TypeScript avanzado, proyecto integrador y migración a React 19, apoyados en el entorno de pruebas que configuras una sola vez con Vite y `vitest`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```bash
-npm install -D vitest @testing-library/react @testing-library/jest-dom @testing-library/user-event jsdom
-npm pkg set scripts.test="vitest run"
-```
-
-```js
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
-
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/setupTests.js',
-  },
-})
-```
-
-```js
-import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
-
-// Desmonta lo renderizado por cada prueba para que no se mezclen.
-afterEach(cleanup)
-```
-
-</details>
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Portal de clientes**. Crea tu espacio de trabajo con `mkdir -p ~/labs/react/m0 && cd ~/labs/react/m0` (herramientas base: React); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+## Aprende construyendo
 
 ### Tema 1: JSX es azúcar sintáctica sobre createElement · Básico · 40 min
 
@@ -131,8 +59,41 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m0` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m0` tras completar la preparación inicial del capítulo · Ejecución: `npm test`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
+#### Paso 0 — Crea tu proyecto React + Vitest en tu carpeta viva (solo la primera vez)
+
+```bash
+mkdir -p ~/labs/react && cd ~/labs/react
+npm create vite@latest aurora-react -- --template react
+cd aurora-react
+npm install
+npm install -D vitest @testing-library/react @testing-library/jest-dom @testing-library/user-event jsdom
+npm pkg set scripts.test="vitest run"
+```
+
+Configura `vite.config.js` y `src/setupTests.js` una sola vez para que `npm test` funcione en todos los módulos:
+
+```js
+// vite.config.js
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react()],
+  test: { environment: 'jsdom', setupFiles: './src/setupTests.js' },
+});
+```
+
+```js
+// src/setupTests.js
+import '@testing-library/jest-dom/vitest';
+import { cleanup } from '@testing-library/react';
+import { afterEach } from 'vitest';
+afterEach(cleanup);
+```
+
+> **Verificación:** Ejecuta `npm run dev` para abrir la app en tu navegador y `npm test` para comprobar que Vitest responde en verde dentro de `~/labs/react/aurora-react`.
 
 ```jsx
 function Boton({ texto, onClick }) {
@@ -256,8 +217,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m0` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m0` · Ejecución: `npm run dev`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 {tareas.map(tarea => <li key={tarea.id}>{tarea.titulo}</li>)}
@@ -373,8 +333,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m0` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m0` · Ejecución: `npm run dev`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 function Tarjeta({ children }) {
@@ -475,8 +434,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m0` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m0` · Ejecución: `npm run dev`.
-
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 function Spinner() {
@@ -516,4 +474,4 @@ En `App`, se renderizan `<EnvioCard envio={null} cargando={true} />` y `<EnvioCa
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Set de componentes de presentación reutilizables (botón, tarjeta, lista)* en `~/labs/react/m0`. En el [Módulo 1: Estado y render](/curso/react/1) tomarás exactamente esta base para construir **Estado local y el ciclo de render**.
+> **Hacia dónde vamos:** En el [Módulo 1: Estado y render](/curso/react/1) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Estado local y el ciclo de render**.

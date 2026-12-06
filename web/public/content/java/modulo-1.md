@@ -1,6 +1,6 @@
 # Módulo 1: Control de flujo, métodos y arreglos
 
-> **De dónde venimos:** En el [Módulo 0: Fundamentos de Java](/curso/java/0) dejaste funcionando *Programa de consola HolaAurora.java y calculadora básica de pedido compilados con javac y ejecutados en la JVM*. Ahora abres `~/labs/java/aurora-java/m01` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Control de flujo, métodos y arreglos**.
+> **De dónde venimos:** En el [Módulo 0: Primer programa en Java](/curso/java/0) dejaste listo en `~/labs/java/tienda-aurora`: *Tu carpeta ~/labs/java/tienda-aurora creada con tus primeros 3 programas Java funcionando*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Control de flujo, métodos y arreglos**.
 
 ## Aprende construyendo
 
@@ -10,16 +10,16 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir reglas condicionales legibles sin `if` anidados innecesarios;
-- usar `switch` como expresión moderna (`->`) que devuelve un valor sin olvidar `break`;
-- aplicar operadores lógicos (`&&`, `||`, `!`) con cortocircuito seguro;
+Al terminar este tema sabrás:
+- escribir reglas condicionales legibles sin `if` anidados innecesarios
+- usar `switch` como expresión moderna (`->`) que devuelve un valor sin olvidar `break`
+- aplicar operadores lógicos (`&&`, `||`, `!`) con cortocircuito seguro
 
-> **Antes de seguir:** Una expresión `switch` con flechas (`->`) introducida en Java 14+ reemplaza el viejo `switch` con `break` y garantiza que solo se ejecute una rama.
+> **Antes de empezar:** Una expresión `switch` con flechas (`->`) introducida en Java 14+ reemplaza el viejo `switch` con `break` y garantiza que solo se ejecute una rama.
 
 > **Problema real:** Un cálculo de descuentos usa un `switch` clásico y olvida un `break`, haciendo que los clientes estándar reciban por error el descuento VIP del 20 %.
 
-> **Modelo mental:** Un `if/else` decide por rangos (`subtotal >= 10000`), mientras una expresión `switch` funciona como una tabla de equivalencias exacta donde cada entrada mapea a un único resultado garantizado.
+> **En palabras sencillas:** Un `if/else` decide por rangos (`subtotal >= 10000`), mientras una expresión `switch` funciona como una tabla de equivalencias exacta donde cada entrada mapea a un único resultado garantizado.
 
 #### Cómo funciona
 
@@ -46,9 +46,9 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m01` · Archivo `ReglasDescuento.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m01` con tu entorno verificado · Ejecución: `javac ReglasDescuento.java && java ReglasDescuento`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ReglasDescuento.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `Hola.java`, `CajasProducto.java`, `EtiquetaPrecio.java`) · Comando para probarlo: `javac ReglasDescuento.java && java ReglasDescuento`.
 
-Crea `ReglasDescuento.java` en `~/labs/java/aurora-java/m01` para aplicar descuentos según categoría de cliente:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ReglasDescuento.java` en `~/labs/java/tienda-aurora` para aplicar descuentos según categoría de cliente:
 
 ```java
 public class ReglasDescuento {
@@ -74,7 +74,7 @@ public class ReglasDescuento {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m01`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ReglasDescuento.java && java ReglasDescuento
@@ -108,16 +108,16 @@ La expresión `switch` devuelve `15` directamente a `porcentaje`. Como `15` no e
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- extraer cálculos repetidos a métodos pequeños con firma clara (parámetros y tipo de retorno);
-- elegir entre `for` con índice, `for-each` y `while` según la tarea;
-- entender que Java pasa argumentos siempre **por valor**;
+Al terminar este tema sabrás:
+- extraer cálculos repetidos a métodos pequeños con firma clara (parámetros y tipo de retorno)
+- elegir entre `for` con índice, `for-each` y `while` según la tarea
+- entender que Java pasa argumentos siempre **por valor**
 
-> **Antes de seguir:** Un **método** es un bloque con nombre que recibe datos de entrada (parámetros), hace una sola tarea bien definida y devuelve un resultado con `return`.
+> **Antes de empezar:** Un **método** es un bloque con nombre que recibe datos de entrada (parámetros), hace una sola tarea bien definida y devuelve un resultado con `return`.
 
 > **Problema real:** Copiar y pegar la fórmula de IVA en cinco lugares del programa hace que, cuando cambia el impuesto, actualices cuatro sitios y olvides el quinto.
 
-> **Modelo mental:** Un método es una herramienta especializada en tu mesa de trabajo: le entregas ingredientes (`subtotal`, `porcentaje`) y te devuelve el plato terminado (`long`) sin ensuciar el resto del programa.
+> **En palabras sencillas:** Un método es una herramienta especializada en tu mesa de trabajo: le entregas ingredientes (`subtotal`, `porcentaje`) y te devuelve el plato terminado (`long`) sin ensuciar el resto del programa.
 
 #### Cómo funciona
 
@@ -143,9 +143,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m01` · Archivo `MetodosCotizador.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m01` · Ejecución: `javac MetodosCotizador.java && java MetodosCotizador`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `MetodosCotizador.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `CajasProducto.java`, `EtiquetaPrecio.java`, `ReglasDescuento.java`) · Comando para probarlo: `javac MetodosCotizador.java && java MetodosCotizador`.
 
-Crea `MetodosCotizador.java` para descomponer el cálculo de cuotas en métodos pequeños y probarlos con un bucle `for`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `MetodosCotizador.java` para descomponer el cálculo de cuotas en métodos pequeños y probarlos con un bucle `for`:
 
 ```java
 public class MetodosCotizador {
@@ -170,7 +170,7 @@ public class MetodosCotizador {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m01`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac MetodosCotizador.java && java MetodosCotizador
@@ -206,16 +206,16 @@ Si llamas a un método que recibe `int x` y dentro hace `x = x + 10;`, ¿cambia 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- crear y recorrer arreglos de longitud fija con `for-each` y `.length`;
-- evitar el clásico error `ArrayIndexOutOfBoundsException` al usar índices `0 .. length - 1`;
-- copiar y comparar arreglos correctamente con `Arrays.copyOf` y `Arrays.equals`;
+Al terminar este tema sabrás:
+- crear y recorrer arreglos de longitud fija con `for-each` y `.length`
+- evitar el clásico error `ArrayIndexOutOfBoundsException` al usar índices `0 .. length - 1`
+- copiar y comparar arreglos correctamente con `Arrays.copyOf` y `Arrays.equals`
 
-> **Antes de seguir:** Un **arreglo** (`long[] precios = {1490, 2990};`) guarda varios elementos del mismo tipo en posiciones numeradas empezando siempre en **`0`**.
+> **Antes de empezar:** Un **arreglo** (`long[] precios = {1490, 2990};`) guarda varios elementos del mismo tipo en posiciones numeradas empezando siempre en **`0`**.
 
 > **Problema real:** Alguien recorre un arreglo de 3 elementos usando `i <= precios.length` y el programa estalla en el último paso intentando leer la posición `3` que no existe.
 
-> **Modelo mental:** Un arreglo es una caja de huevos con exactamente `N` huecos numerados del `0` al `N-1`: su tamaño no puede crecer después de crearlo, pero leer cualquier posición por índice es instantáneo.
+> **En palabras sencillas:** Un arreglo es una caja de huevos con exactamente `N` huecos numerados del `0` al `N-1`: su tamaño no puede crecer después de crearlo, pero leer cualquier posición por índice es instantáneo.
 
 #### Cómo funciona
 
@@ -241,9 +241,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m01` · Archivo `CatalogoArreglos.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m01` · Ejecución: `javac CatalogoArreglos.java && java CatalogoArreglos`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CatalogoArreglos.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `EtiquetaPrecio.java`, `ReglasDescuento.java`, `MetodosCotizador.java`) · Comando para probarlo: `javac CatalogoArreglos.java && java CatalogoArreglos`.
 
-Crea `CatalogoArreglos.java` para sumar precios de un carrito con `for-each` y demostrar la copia segura con `Arrays.copyOf`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `CatalogoArreglos.java` para sumar precios de un carrito con `for-each` y demostrar la copia segura con `Arrays.copyOf`:
 
 ```java
 import java.util.Arrays;
@@ -268,7 +268,7 @@ public class CatalogoArreglos {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m01`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac CatalogoArreglos.java && java CatalogoArreglos
@@ -298,4 +298,4 @@ En un arreglo `int[] notas = new int[5];`, ¿cuál es el primer índice válido 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Cotizador modular con reglas de descuento por tramo, métodos puros y recorrido de catálogo en arreglos* en `~/labs/java/aurora-java/m01`. En el [Módulo 2: POO, records e interfaces](/curso/java/2) reutilizarás exactamente estos conceptos para construir **Programación orientada a objetos: clases, records e interfaces**.
+> **Hacia dónde vamos:** Ya tienes listo *Cotizador modular con reglas de descuento por tramo, métodos puros y recorrido de catálogo en arreglos* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 2: POO, records e interfaces](/curso/java/2) continuaremos sobre estos mismos archivos para avanzar a **Programación orientada a objetos: clases, records e interfaces**.

@@ -1,6 +1,6 @@
 # Módulo 9: Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps
 
-> **De dónde venimos:** En el [Módulo 8: Temas Material 3 y accesibilidad](/curso/flutter/8) dejaste funcionando *Sistema de temas claro/oscuro Material 3 y componentes accesibles verificados con Semantics*. Ahora abres `~/labs/flutter/aurora-app/m09` dentro de **Tienda Aurora App (aurora-app)** para dar el siguiente paso natural: **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps**.
+> **De dónde venimos:** En el [Módulo 8: Temas Material 3 y accesibilidad](/curso/flutter/8) dejaste listo en `~/labs/flutter/aurora-app`: *Sistema de temas claro/oscuro Material 3 y componentes accesibles verificados con Semantics*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- animar cambios de estado en 3 líneas usando widgets implícitos (`AnimatedContainer`, `AnimatedOpacity`, `AnimatedSwitcher`);
-- conectar la foto del producto entre Catálogo y Detalle con el widget `Hero(tag: sku)`;
-- elegir animaciones implícitas primero antes de escribir un `AnimationController` manual;
+Al terminar este tema sabrás:
+- animar cambios de estado en 3 líneas usando widgets implícitos (`AnimatedContainer`, `AnimatedOpacity`, `AnimatedSwitcher`)
+- conectar la foto del producto entre Catálogo y Detalle con el widget `Hero(tag: sku)`
+- elegir animaciones implícitas primero antes de escribir un `AnimationController` manual
 
-> **Antes de seguir:** Para el 80 % de las micro-interacciones (resaltar una tarjeta seleccionada, cambiar el contador del carrito, expandir un panel), Flutter incluye widgets `Animated*` que gestionan toda la interpolación por ti.
+> **Antes de empezar:** Para el 80 % de las micro-interacciones (resaltar una tarjeta seleccionada, cambiar el contador del carrito, expandir un panel), Flutter incluye widgets `Animated*` que gestionan toda la interpolación por ti.
 
 > **Problema real:** Un desarrollador escribe 90 líneas de `AnimationController`, `Tween` y `SingleTickerProviderStateMixin` solo para animar el cambio de color de un botón.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m09` · Archivo `aurora_app/lib/widgets/badge_animado.dart` · Estado previo: arrancas limpio en `~/labs/flutter/aurora-app/m09` con tu entorno verificado · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/badge_animado.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/widgets/badge_animado.dart` animando el contador del carrito con `AnimatedSwitcher`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/widgets
+```
+
+**Paso 2 — Escribe `aurora_app/lib/widgets/badge_animado.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -70,7 +76,7 @@ class BadgeAnimado extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m09`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -105,12 +111,12 @@ cd aurora_app && flutter analyze
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- usar `AnimationController` + `SingleTickerProviderStateMixin` para animaciones repetitivas o controladas manualmente (ej. pulso de carga);
-- limitar el área redibujada en cada cuadro usando `AnimatedBuilder` + parámetro `child`;
-- liberar SIEMPRE `_controller.dispose()` antes de `super.dispose()`;
+Al terminar este tema sabrás:
+- usar `AnimationController` + `SingleTickerProviderStateMixin` para animaciones repetitivas o controladas manualmente (ej. pulso de carga)
+- limitar el área redibujada en cada cuadro usando `AnimatedBuilder` + parámetro `child`
+- liberar SIEMPRE `_controller.dispose()` antes de `super.dispose()`
 
-> **Antes de seguir:** Cuando necesitas repetir en bucle (`repeat(reverse: true)`), pausar o enlazar una animación a un gesto de arrastre, necesitas una animación explícita con `AnimationController`.
+> **Antes de empezar:** Cuando necesitas repetir en bucle (`repeat(reverse: true)`), pausar o enlazar una animación a un gesto de arrastre, necesitas una animación explícita con `AnimationController`.
 
 > **Problema real:** Un desarrollador añade un listener que llama a `setState(() {})` 60 veces por segundo en la raíz de la pantalla entera, provocando tirones (*jank*) y olvidando `dispose()`.
 
@@ -139,9 +145,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m09` · Archivo `aurora_app/lib/widgets/pulso_carga.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/flutter/aurora-app/m09` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/pulso_carga.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/widgets/pulso_carga.dart` usando `AnimationController` + `AnimatedBuilder` sin fugas:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/widgets
+```
+
+**Paso 2 — Escribe `aurora_app/lib/widgets/pulso_carga.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -177,7 +189,7 @@ class _PulsoCargaState extends State<PulsoCarga> with SingleTickerProviderStateM
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m09`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -212,12 +224,12 @@ cd aurora_app && flutter analyze
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender el presupuesto de cuadro: `16.6 ms` para 60 fps (`8.3 ms` para 120 fps);
-- distinguir el hilo de UI (Dart `build`/layout) del hilo Raster (GPU/Impeller) en Performance Overlay;
-- aplicar las 4 victorias rápidas: `const`, `ListView.builder`, `RepaintBoundary` e imágenes dimensionadas (`cacheWidth`);
+Al terminar este tema sabrás:
+- entender el presupuesto de cuadro: `16.6 ms` para 60 fps (`8.3 ms` para 120 fps)
+- distinguir el hilo de UI (Dart `build`/layout) del hilo Raster (GPU/Impeller) en Performance Overlay
+- aplicar las 4 victorias rápidas: `const`, `ListView.builder`, `RepaintBoundary` e imágenes dimensionadas (`cacheWidth`)
 
-> **Antes de seguir:** Una app se siente fluida cuando cada cuadro se construye y dibuja dentro del presupuesto de `16.6 ms`. Superar ese tiempo provoca saltos visibles (*jank*).
+> **Antes de empezar:** Una app se siente fluida cuando cada cuadro se construye y dibuja dentro del presupuesto de `16.6 ms`. Superar ese tiempo provoca saltos visibles (*jank*).
 
 > **Problema real:** Un listado carga fotos de 4000x3000 píxeles dentro de miniaturas de 64x64 sin `cacheWidth`, disparando el consumo de RAM y causando tirones al hacer scroll.
 
@@ -247,9 +259,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta `~/labs/flutter/aurora-app/m09` · Archivo `aurora_app/lib/widgets/miniatura_optimizada.dart` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/flutter/aurora-app/m09` · Ejecución: `cd aurora_app && flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/miniatura_optimizada.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
-Crea `aurora_app/lib/widgets/miniatura_optimizada.dart` respetando `cacheWidth` y manejo de error de imagen:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p aurora_app/lib/widgets
+```
+
+**Paso 2 — Escribe `aurora_app/lib/widgets/miniatura_optimizada.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -279,7 +297,7 @@ class MiniaturaOptimizada extends StatelessWidget {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/m09`:
+Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
 cd aurora_app && flutter analyze
@@ -308,4 +326,4 @@ Multiplicar `64` por `devicePixelRatioOf(context)` decodifica la imagen a la res
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Transiciones fluidas en aurora_app sin fugas de Ticker ni caídas de frames (jank)* en `~/labs/flutter/aurora-app/m09`. En el [Módulo 10: Testing en Flutter](/curso/flutter/10) reutilizarás exactamente estos conceptos para construir **Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración**.
+> **Hacia dónde vamos:** Ya tienes listo *Transiciones fluidas en aurora_app sin fugas de Ticker ni caídas de frames (jank)* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 10: Testing en Flutter](/curso/flutter/10) continuaremos sobre estos mismos archivos para avanzar a **Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración**.

@@ -1,6 +1,6 @@
 # Módulo 4: Spring Data JPA: repositorios, paginación y solución al problema N+1
 
-> **De dónde venimos:** En el [Módulo 3: JDBC, Flyway y transacciones](/curso/spring-boot/3) dejaste funcionando *Repositorio SQL con migración V1__init.sql en Flyway, JdbcClient parametrizado y servicio transaccional*. Ahora abres `~/labs/spring-boot/aurora-api/m04` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Spring Data JPA: repositorios, paginación y solución al problema N+1**.
+> **De dónde venimos:** En el [Módulo 3: JDBC, Flyway y transacciones](/curso/spring-boot/3) dejaste listo en `~/labs/spring-boot/aurora-api`: *Repositorio SQL con migración V1__init.sql en Flyway, JdbcClient parametrizado y servicio transaccional*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Spring Data JPA: repositorios, paginación y solución al problema N+1**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- declarar interfaces `JpaRepository<Entidad, Long>` sin escribir implementaciones repetitivas;
-- desactivar `spring.jpa.open-in-view: false` desde el día uno para evitar conexiones colgadas;
-- combinar `@Query` explícito con nombres claros cuando el nombre derivado se vuelve ilegible;
+Al terminar este tema sabrás:
+- declarar interfaces `JpaRepository<Entidad, Long>` sin escribir implementaciones repetitivas
+- desactivar `spring.jpa.open-in-view: false` desde el día uno para evitar conexiones colgadas
+- combinar `@Query` explícito con nombres claros cuando el nombre derivado se vuelve ilegible
 
-> **Antes de seguir:** Spring Data JPA genera en tiempo de arranque la implementación real de tu interfaz `PedidoRepository` sobre `EntityManager` (que ya conoces del curso de Java).
+> **Antes de empezar:** Spring Data JPA genera en tiempo de arranque la implementación real de tu interfaz `PedidoRepository` sobre `EntityManager` (que ya conoces del curso de Java).
 
 > **Problema real:** Un desarrollador deja `open-in-view: true` (el defecto histórico de Spring Boot) y la aplicación mantiene conexiones a PostgreSQL abiertas durante todo el envío de JSON al navegador.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m04` · Archivo `src/main/java/com/aurora/api/pedidos/PedidoRepository.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m04` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/pedidos/PedidoRepository.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m04`, crea `PedidoRepository.java` con consulta derivada y proyección:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/pedidos
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/pedidos/PedidoRepository.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.pedidos;
@@ -71,7 +77,7 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m04`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -105,12 +111,12 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m04`:
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- recibir `Pageable` acotando tamaño máximo de página para evitar ataques de `size=1000000`;
-- validar campos permitidos de ordenación (`sort`) frente a errores o escaneos sin índice;
-- devolver una respuesta paginada limpia en JSON sin exponer internos de `PageImpl`;
+Al terminar este tema sabrás:
+- recibir `Pageable` acotando tamaño máximo de página para evitar ataques de `size=1000000`
+- validar campos permitidos de ordenación (`sort`) frente a errores o escaneos sin índice
+- devolver una respuesta paginada limpia en JSON sin exponer internos de `PageImpl`
 
-> **Antes de seguir:** Devolver `List<Pedido>` sin paginación funciona con 10 registros y tumba el servidor cuando la tabla crece a 200,000 pedidos.
+> **Antes de empezar:** Devolver `List<Pedido>` sin paginación funciona con 10 registros y tumba el servidor cuando la tabla crece a 200,000 pedidos.
 
 > **Problema real:** Un cliente envía `?page=0&size=999999` a un endpoint paginado y deja sin memoria a la API.
 
@@ -140,9 +146,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m04` · Archivo `src/main/java/com/aurora/api/pedidos/PaginaRes.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m04` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/pedidos/PaginaRes.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `src/main/java/com/aurora/api/pedidos/PaginaRes.java` para estandarizar todas las respuestas paginadas de `aurora-api`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/pedidos
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/pedidos/PaginaRes.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.pedidos;
@@ -163,7 +175,7 @@ public record PaginaRes<T>(List<T> items, int pagina, int tamano, long totalElem
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m04`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -197,12 +209,12 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m04`:
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diagnosticar N+1 activando `spring.jpa.show-sql` o estadísticas de Hibernate en pruebas;
-- cargar asociaciones necesarias en una sola consulta con `@EntityGraph(attributePaths = ...)`;
-- decidir entre `@EntityGraph`, `JOIN FETCH` y proyección DTO según el caso de uso;
+Al terminar este tema sabrás:
+- diagnosticar N+1 activando `spring.jpa.show-sql` o estadísticas de Hibernate en pruebas
+- cargar asociaciones necesarias en una sola consulta con `@EntityGraph(attributePaths = ...)`
+- decidir entre `@EntityGraph`, `JOIN FETCH` y proyección DTO según el caso de uso
 
-> **Antes de seguir:** Con `@ManyToOne(fetch = FetchType.LAZY)` y `open-in-view: false`, cada consulta declara exactamente qué asociaciones necesita cargar.
+> **Antes de empezar:** Con `@ManyToOne(fetch = FetchType.LAZY)` y `open-in-view: false`, cada consulta declara exactamente qué asociaciones necesita cargar.
 
 > **Problema real:** Al mostrar el detalle de 20 pedidos con sus líneas, el log revela 21 sentencias `SELECT` en lugar de 1.
 
@@ -230,9 +242,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m04` · Archivo `src/main/java/com/aurora/api/pedidos/PedidoDetalleRepository.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m04` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/pedidos/PedidoDetalleRepository.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Declara `PedidoDetalleRepository.java` usando `@EntityGraph` para traer un pedido con sus líneas en una sola consulta:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/pedidos
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/pedidos/PedidoDetalleRepository.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.pedidos;
@@ -247,7 +265,7 @@ public interface PedidoDetalleRepository extends JpaRepository<Pedido, Long> {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m04`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -275,4 +293,4 @@ Al invocar `findDetalladoByCodigo("PED-1")`, Hibernate emite un único `SELECT` 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *PedidoRepository con proyecciones DTO, Pageable y consulta sin N+1 verificada por SQL log* en `~/labs/spring-boot/aurora-api/m04`. En el [Módulo 5: Testing en Spring Boot](/curso/spring-boot/5) reutilizarás exactamente estos conceptos para construir **Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers**.
+> **Hacia dónde vamos:** Ya tienes listo *PedidoRepository con proyecciones DTO, Pageable y consulta sin N+1 verificada por SQL log* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 5: Testing en Spring Boot](/curso/spring-boot/5) continuaremos sobre estos mismos archivos para avanzar a **Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers**.

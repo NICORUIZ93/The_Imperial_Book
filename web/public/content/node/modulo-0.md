@@ -1,58 +1,16 @@
 # Módulo 0: El runtime de Node — V8, libuv y el Event Loop
 
-## Antes de comenzar:
+> **En palabras sencillas (desde cero absoluto):** ¿Qué es **Node.js** en palabras sencillas? Normalmente JavaScript solo vive dentro de tu navegador web; Node.js saca ese motor (**V8**) a tu computador o servidor para que puedas leer archivos, consultar bases de datos y atender peticiones HTTP. Imagina un **mesero rapidísimo** que anota tu pedido, se lo pasa a la cocina (`libuv` / sistema operativo) y mientras se cocina atiende a diez mesas más sin quedarse paralizado.
 
-1. Instala la versión **LTS vigente** desde [nodejs.org](https://nodejs.org/). En Windows usa el instalador `.msi`; en macOS o Linux puedes usar el instalador oficial o un administrador de versiones. Cierra y vuelve a abrir la terminal después de instalar.
-2. Instala Git desde [git-scm.com](https://git-scm.com/downloads) y un editor, por ejemplo [Visual Studio Code](https://code.visualstudio.com/).
-3. Abre una terminal nueva y verifica cada herramienta:
+## Antes de comenzar (sin requisitos ocultos)
 
-```bash
-node --version
-npm --version
-git --version
-```
+- Instala **Node.js LTS** (`nodejs.org`), **Git** y **Visual Studio Code**.
+- Conviene conocer variables, funciones y promesas básicas de JavaScript.
+- En la Capa 2 del Tema 1 inicializaremos tu carpeta viva `~/labs/node/aurora-node` una sola vez; todos los módulos evolucionan dentro de ella.
 
-En Windows puedes usar PowerShell; los tres comandos son iguales. Debes ver una versión de Node con prefijo `v`, una versión de npm y una versión de Git. Si un comando no se reconoce, confirma que el instalador terminó y vuelve a abrir la terminal; no continúes hasta que `node` y `npm` respondan.
-
-## Mapa de la ruta
-
-«Node.js: fundamentos de backend» tiene 14 módulos en 4 etapas. Cada etapa se apoya en la anterior; usa la tabla para saltar a un módulo concreto.
-
-```mermaid
-flowchart LR
-    E0["Fundamentos<br/>módulos 0–2"]
-    E1["Aplicación<br/>módulos 3–5"]
-    E2["Integración<br/>módulos 6–7"]
-    E3["Experto<br/>módulos 8–13"]
-    E0 --> E1
-    E1 --> E2
-    E2 --> E3
-```
-
-| Módulo | Etapa | Qué aprendes |
-|---|---|---|
-| 0 | Fundamentos | [El runtime de Node: V8, libuv y el Event Loop](/curso/node/0) |
-| 1 | Fundamentos | [Módulos, npm/pnpm y gestión de dependencias](/curso/node/1) |
-| 2 | Fundamentos | [Sistema de archivos y streams](/curso/node/2) |
-| 3 | Aplicación | [Servidores HTTP nativos](/curso/node/3) |
-| 4 | Aplicación | [Express/Fastify: routing y middleware](/curso/node/4) |
-| 5 | Aplicación | [Bases de datos: drivers y ORMs](/curso/node/5) |
-| 6 | Integración | [Autenticación y autorización](/curso/node/6) |
-| 7 | Integración | [Testing e integración continua](/curso/node/7) |
-| 8 | Experto | [Patrones asíncronos avanzados](/curso/node/8) |
-| 9 | Experto | [Observabilidad y manejo de errores en producción](/curso/node/9) |
-| 10 | Experto | [Seguridad en Node](/curso/node/10) |
-| 11 | Experto | [Despliegue y contenedores](/curso/node/11) |
-| 12 | Experto | [Proyecto integrador: API productiva](/curso/node/12) |
-| 13 | Experto | [TypeScript, contratos e integraciones confiables](/curso/typescript/1) |
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **API operativa de entregas**. Crea tu espacio de trabajo con `mkdir -p ~/labs/node/m0 && cd ~/labs/node/m0` (herramientas base: Node.js); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **API operativa de entregas Tienda Aurora (aurora-node)** dentro de una única carpeta viva: `~/labs/node/aurora-node`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
-
-Instala una versión **LTS** de Node.js, Git y Visual Studio Code. Un administrador de versiones permite cambiar de Node entre proyectos: `nvm-windows` en Windows y `nvm` en macOS/Linux. Comprueba `node --version`, `npm --version` y `git --version` antes de empezar.
-
-Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escribe manualmente todos los archivos indicados; no necesitas copiar código del repositorio de la academia ni reutilizar archivos de otro tema. `npm init -y` crea el `package.json` de cada proyecto. Nunca copies `node_modules` ni lo subas a Git: se reconstruye con `npm install`. Si npm muestra `EACCES`, no uses `sudo`; corrige la instalación de Node mediante el administrador de versiones.
 
 ### Tema 1: Node no es "JavaScript en el servidor" sin más · Básico · 45 min
 
@@ -106,12 +64,22 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m0` · Archivo/entorno `src/runtime/io.js` · Estado previo: arrancas limpio en `~/labs/node/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-node-io`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
+#### Paso 0 — Prepara tu carpeta viva de Node.js (solo la primera vez)
 
 ```bash
-mkdir ejemplo-node-io
-cd ejemplo-node-io
+node --version && npm --version
+mkdir -p ~/labs/node/aurora-node/src/runtime && cd ~/labs/node/aurora-node
+npm init -y
+npm pkg set type="module"
+```
+
+> **Verificación:** Ya tienes `package.json` con `"type": "module"` y `src/runtime/` dentro de `~/labs/node/aurora-node`.
+
+```bash
+mkdir aurora-node
+cd aurora-node
 npm init -y
 mkdir -p src/runtime
 ```
@@ -217,8 +185,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m0` · Archivo/entorno `src/config/entorno.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m0` · Ejecución: `mkdir ejemplo-config-node`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-config-node
@@ -348,8 +315,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m0` · Archivo/entorno `fases.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m0` · Ejecución: `mkdir ejemplo-event-loop`.
-
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-event-loop
@@ -460,7 +426,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m0` · Archivo/entorno `src/eventos/bus-entregas.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m0` · Ejecución: `mkdir ejemplo-event-emitter`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { EventEmitter } from "node:events";
@@ -547,4 +513,4 @@ node --env-file=.env --watch src/cli/index.js
 
 Verifica que al faltar una variable obligatoria el proceso sale con código distinto de cero sin dejar listeners abiertos.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script que demuestra el orden de ejecución entre setImmediate, setTimeout y process.nextTick* en `~/labs/node/m0`. En el [Módulo 1: npm/pnpm](/curso/node/1) tomarás exactamente esta base para construir **Módulos, npm/pnpm y gestión de dependencias**.
+> **Hacia dónde vamos:** En el [Módulo 1: npm/pnpm](/curso/node/1) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Módulos, npm/pnpm y gestión de dependencias**.

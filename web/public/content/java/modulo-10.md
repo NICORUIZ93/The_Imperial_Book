@@ -1,6 +1,6 @@
 # Módulo 10: Librería estándar profesional: java.time, BigDecimal y Regex
 
-> **De dónde venimos:** En el [Módulo 9: Inmutabilidad y referencias](/curso/java/9) dejaste funcionando *Objeto Pedido inmutable de extremo a extremo protegido contra modificación externa de sus listas internas*. Ahora abres `~/labs/java/aurora-java/m10` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Librería estándar profesional: java.time, BigDecimal y Regex**.
+> **De dónde venimos:** En el [Módulo 9: Inmutabilidad y referencias](/curso/java/9) dejaste listo en `~/labs/java/tienda-aurora`: *Objeto Pedido inmutable de extremo a extremo protegido contra modificación externa de sus listas internas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Librería estándar profesional: java.time, BigDecimal y Regex**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- elegir entre `LocalDate`, `Instant` y `ZonedDateTime` según el dato de negocio;
-- sumar días laborables saltando sábados y domingos sin tocar las APIs obsoletas `Date`/`Calendar`;
-- almacenar eventos de auditoría siempre en UTC (`Instant`) y formatear a zona local solo al mostrar;
+Al terminar este tema sabrás:
+- elegir entre `LocalDate`, `Instant` y `ZonedDateTime` según el dato de negocio
+- sumar días laborables saltando sábados y domingos sin tocar las APIs obsoletas `Date`/`Calendar`
+- almacenar eventos de auditoría siempre en UTC (`Instant`) y formatear a zona local solo al mostrar
 
-> **Antes de seguir:** Las viejas clases `java.util.Date` y `Calendar` eran mutables, contaban meses desde `0` y causaban bugs de zona horaria. `java.time` (Java 8+) es inmutable y precisa.
+> **Antes de empezar:** Las viejas clases `java.util.Date` y `Calendar` eran mutables, contaban meses desde `0` y causaban bugs de zona horaria. `java.time` (Java 8+) es inmutable y precisa.
 
 > **Problema real:** Un pedido hecho a las 23:30 en Bogotá se guarda como fecha local del servidor en UTC y aparece facturado al día siguiente rompiendo el cierre contable.
 
@@ -44,9 +44,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m10` · Archivo `FechasEntrega.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m10` con tu entorno verificado · Ejecución: `javac FechasEntrega.java && java FechasEntrega`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `FechasEntrega.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `PedidoInmutable.java`, `DemoWither.java`, `ClasesAnidadas.java`) · Comando para probarlo: `javac FechasEntrega.java && java FechasEntrega`.
 
-Crea `FechasEntrega.java` en `~/labs/java/aurora-java/m10` para calcular entregas en días hábiles y convertir `Instant` a zona horaria:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `FechasEntrega.java` en `~/labs/java/tienda-aurora` para calcular entregas en días hábiles y convertir `Instant` a zona horaria:
 
 ```java
 import java.time.*;
@@ -75,7 +75,7 @@ public class FechasEntrega {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m10`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac FechasEntrega.java && java FechasEntrega
@@ -110,12 +110,12 @@ Del viernes 4 de diciembre sumando 3 días hábiles se salta sábado 5 y domingo
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- construir `BigDecimal` desde `String` y nunca desde `double`;
-- especificar escala y `RoundingMode.HALF_EVEN` al dividir para evitar `ArithmeticException`;
-- comparar montos con `compareTo(...) == 0` en lugar de `equals(...)`;
+Al terminar este tema sabrás:
+- construir `BigDecimal` desde `String` y nunca desde `double`
+- especificar escala y `RoundingMode.HALF_EVEN` al dividir para evitar `ArithmeticException`
+- comparar montos con `compareTo(...) == 0` en lugar de `equals(...)`
 
-> **Antes de seguir:** Cuando necesitas porcentajes decimales complejos, tipos de cambio o intereses, `long` en centavos se queda corto y `BigDecimal` ofrece aritmética decimal arbitraria exacta.
+> **Antes de empezar:** Cuando necesitas porcentajes decimales complejos, tipos de cambio o intereses, `long` en centavos se queda corto y `BigDecimal` ofrece aritmética decimal arbitraria exacta.
 
 > **Problema real:** Un desarrollador escribe `new BigDecimal(0.1)` (pasando `double`) y compara `new BigDecimal("10.0").equals(new BigDecimal("10.00"))` obteniendo `false` porque tienen diferente escala.
 
@@ -144,9 +144,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m10` · Archivo `FinanzasBigDecimal.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m10` · Ejecución: `javac FinanzasBigDecimal.java && java FinanzasBigDecimal`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `FinanzasBigDecimal.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoWither.java`, `ClasesAnidadas.java`, `FechasEntrega.java`) · Comando para probarlo: `javac FinanzasBigDecimal.java && java FinanzasBigDecimal`.
 
-Crea `FinanzasBigDecimal.java` para calcular impuestos, cuotas con redondeo bancario y comparación segura:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `FinanzasBigDecimal.java` para calcular impuestos, cuotas con redondeo bancario y comparación segura:
 
 ```java
 import java.math.BigDecimal;
@@ -169,7 +169,7 @@ public class FinanzasBigDecimal {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m10`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac FinanzasBigDecimal.java && java FinanzasBigDecimal
@@ -205,12 +205,12 @@ Fíjate en la salida: `equals` devuelve `false` por diferencia de escala (`1` vs
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- precompilar expresiones regulares en constantes `private static final Pattern`;
-- extraer grupos nombrados con `Matcher` de forma legible;
-- evitar expresiones con retroceso catastrófico (*ReDoS*) sobre entradas de usuario;
+Al terminar este tema sabrás:
+- precompilar expresiones regulares en constantes `private static final Pattern`
+- extraer grupos nombrados con `Matcher` de forma legible
+- evitar expresiones con retroceso catastrófico (*ReDoS*) sobre entradas de usuario
 
-> **Antes de seguir:** Llamar a `texto.matches(regex)` dentro de un bucle recompila el autómata de la expresión regular en cada vuelta; `Pattern.compile` lo hace una sola vez.
+> **Antes de empezar:** Llamar a `texto.matches(regex)` dentro de un bucle recompila el autómata de la expresión regular en cada vuelta; `Pattern.compile` lo hace una sola vez.
 
 > **Problema real:** Un filtro valida SKUs y extrae prefijo + número usando `substring(0, 3)` y `substring(4)`, rompiéndose apenas un código cambia de longitud o llega mal formado.
 
@@ -239,9 +239,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m10` · Archivo `ValidadorRegex.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m10` · Ejecución: `javac ValidadorRegex.java && java ValidadorRegex`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ValidadorRegex.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ClasesAnidadas.java`, `FechasEntrega.java`, `FinanzasBigDecimal.java`) · Comando para probarlo: `javac ValidadorRegex.java && java ValidadorRegex`.
 
-Crea `ValidadorRegex.java` para validar y desarmar SKUs usando un `Pattern` precompilado con grupos nombrados:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ValidadorRegex.java` para validar y desarmar SKUs usando un `Pattern` precompilado con grupos nombrados:
 
 ```java
 import java.util.regex.Matcher;
@@ -267,7 +267,7 @@ public class ValidadorRegex {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m10`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ValidadorRegex.java && java ValidadorRegex
@@ -296,4 +296,4 @@ javac ValidadorRegex.java && java ValidadorRegex
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Módulo utilitario con cálculo de fecha de entrega en días hábiles, aritmética financiera BigDecimal y validador regex precompilado* en `~/labs/java/aurora-java/m10`. En el [Módulo 11: Gradle y Maven](/curso/java/11) reutilizarás exactamente estos conceptos para construir **Builds profesionales con Gradle Kotlin DSL y Maven**.
+> **Hacia dónde vamos:** Ya tienes listo *Módulo utilitario con cálculo de fecha de entrega en días hábiles, aritmética financiera BigDecimal y validador regex precompilado* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 11: Gradle y Maven](/curso/java/11) continuaremos sobre estos mismos archivos para avanzar a **Builds profesionales con Gradle Kotlin DSL y Maven**.

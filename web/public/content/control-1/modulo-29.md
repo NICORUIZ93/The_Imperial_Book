@@ -6,14 +6,9 @@ Este capítulo conecta programación con mediciones físicas. Empieza por unidad
 
 **Preparación:** instala Python 3. Cada práctica parte de una carpeta vacía y tú escribes manualmente el archivo indicado; no necesitas clonar ningún proyecto. En Windows reemplaza `python3` por `py`. No requiere compra de componentes ni conexión de cargas eléctricas.
 
-**Proyecto integrador:** diseña un sensor de temperatura para RutaFlow (la aplicación de seguimiento de entregas que se construye en el curso Fundamentos) con señal cruda, calibración, filtrado, consumo, contrato binario y criterios de aceptación. Conserva unidades y condiciones de medición en el registro, para que el backend no confunda una muestra con una verdad absoluta.
-
-**Progresión profesional:** primero predice la salida; después ejecuta, cambia una entrada y explica el efecto. Solo avanza si puedes justificar unidades, supuestos y el límite del modelo. Una simulación que imprime un número no demuestra que un dispositivo funcione.
-
-> **De dónde venimos:** En el [Módulo 28: Simulacro final](/curso/control-1/28) cerraste *Simulacro resuelto, corregido con script y plan de repaso*. Ahora abres `~/labs/control-1/m29` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Electrónica, sensores y control para software e IoT**.
+> **De dónde venimos:** En el [Módulo 28: Simulacro final](/curso/control-1/28) cerraste *Práctica verificable de Simulacro final*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Electrónica, sensores y control para software e IoT**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Matemáticas aplicadas: derivada, integral y modelos · Avanzado · 25 min
 
@@ -49,7 +44,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: arrancas limpio en `~/labs/control-1/m29` tras completar la preparación inicial del capítulo · Ejecución: `python3 matematicas.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 tiempos = [0, 1, 2, 3]
@@ -121,7 +116,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m29` · Ejecución: `python3 circuitos.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 fuente, r1, r2, carga = 5.0, 1000.0, 1000.0, 1000.0
@@ -192,7 +187,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m29` · Ejecución: `python3 analogica.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 vin, rf, rg, alimentacion = 0.2, 9000, 1000, 3.3
@@ -263,7 +258,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m29` · Ejecución: `python3 digital.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 for paquete in (False, True):
@@ -336,7 +331,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/control-1/m29` · Ejecución: `python3 microcontroladores.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 bits, referencia, voltaje = 12, 3.3, 1.65
@@ -408,7 +403,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/control-1/m29` · Ejecución: `python3 comunicaciones.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 dato = 0b10110010
@@ -479,7 +474,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/control-1/m29` · Ejecución: `python3 senales.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 import math
@@ -550,7 +545,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/control-1/m29` · Ejecución: `python3 dsp.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 muestras = [20, 20, 29, 20, 20]
@@ -621,7 +616,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 8** dentro de `~/labs/control-1/m29` · Ejecución: `python3 sensores.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 raw_frio, raw_caliente = 102, 902
@@ -692,7 +687,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 9** dentro de `~/labs/control-1/m29` · Ejecución: `python3 control.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 temperatura, referencia = 20.0, 25.0
@@ -763,7 +758,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 10** dentro de `~/labs/control-1/m29` · Ejecución: `python3 potencia.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 vin, vout, corriente, eficiencia = 12, 5, 1, 0.9
@@ -833,7 +828,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 11** dentro de `~/labs/control-1/m29` · Ejecución: `python3 pcb.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 centros_mm, ancho_a, ancho_b, minimo = 0.50, 0.30, 0.30, 0.25
@@ -901,7 +896,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 12** dentro de `~/labs/control-1/m29` · Ejecución: `python3 embebidos.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 def simular_rms(tareas, horizonte_ms):
@@ -923,7 +918,6 @@ def simular_rms(tareas, horizonte_ms):
         if activa:
             restante[activa] -= 1
     return fallos
-
 
 tareas = [("sensor", 2, 20), ("publicar", 5, 100)]
 fallos = simular_rms(tareas, horizonte_ms=200)
@@ -992,7 +986,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 13** dentro de `~/labs/control-1/m29` · Ejecución: `python3 bajo-nivel.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 import struct
@@ -1062,7 +1056,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 14** dentro de `~/labs/control-1/m29` · Ejecución: `python3 electromagnetismo.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 area, cambio_campo, intervalo = 0.001, 0.01, 0.001
@@ -1130,7 +1124,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 15** dentro de `~/labs/control-1/m29` · Ejecución: `python3 gestion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 referencias = [0, 25, 50]
@@ -1200,7 +1194,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `diodos.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 16** dentro de `~/labs/control-1/m29` · Ejecución: `python3 plc.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 entradas = {"marcha": True, "puerta_cerrada": False, "alarma": False}
@@ -1273,4 +1267,4 @@ Un PLC con tiempo de *scan* fijo de \(10\text{ ms}\) evalúa `motor = marcha and
 
 </details>
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Portafolio de modelos reproducibles y especificación del sensor de temperatura de RutaFlow con unidades, fallos, calibración, consumo y criterios de aceptación* cierras el proyecto integral **Control del nivel de un tanque** en `~/labs/control-1`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **Control del nivel de un tanque y laboratorio Python (aurora-control)** dentro de `~/labs/control-1/aurora-control`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

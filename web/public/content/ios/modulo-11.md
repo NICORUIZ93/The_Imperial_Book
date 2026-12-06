@@ -1,15 +1,5 @@
 # Módulo 11: Publicación en App Store
 
-**Entorno comprobado para esta edición (2026-11-25):** las reglas que se pueden comprobar sin Xcode (formato de
-versión y de número de compilación, configuración del entorno y una revisión del `Info.plist` y del manifiesto de
-privacidad antes de subir) se escribieron en un paquete Swift y se probaron con Swift 6.4.3 en Linux x86_64, en
-`/home/estudiante/labs/ios/ios11` (tu `~/labs/ios/ios11`). Todo lo que necesita Xcode (archivos `.xcconfig`,
-catálogo de recursos, pantalla de inicio, archivar, firmar y exportar) se ejecuta en una Mac con Xcode 27.2 (27B52),
-Swift 6.4.2 y el simulador iPhone 17 con iOS 27.2, con el script `mac.sh` del laboratorio. Límites honestos: el
-laboratorio **no tiene cuenta del Apple Developer Program**, así que no se sube nada a App Store Connect ni a
-TestFlight; esas partes se explican con la documentación oficial de Apple (enlazada en cada tema), y lo que sí se
-ejecuta es todo lo anterior a subir, incluidos los errores reales que da Xcode al pedir firma sin cuenta.
-
 Una app que funciona en el simulador todavía no es una app publicada. Hay que darle una versión que App Store
 Connect acepte, separar el servidor de pruebas del de producción sin cambiar código, ponerle ícono y pantalla de
 inicio, firmarla con la identidad del equipo, declarar qué datos usa y pasar por TestFlight y la revisión de Apple.
@@ -25,41 +15,9 @@ Este módulo recorre ese camino con la app de reparto.
 **Esquema del módulo:** Tema 1 (versiones y entornos con `.xcconfig`) → Tema 2 (ícono y pantalla de inicio) → Tema 3
 (firma, perfiles y archivo) → Tema 4 (manifiesto de privacidad, TestFlight y revisión) → Proyecto 48.
 
-**Qué necesitas saber antes:** del Módulo 1, **la estructura de una app SwiftUI**; del Módulo 10, **las pautas de
-interfaz de Apple (HIG)**; del Módulo 9, **las pruebas alojadas en la app**; del Módulo 6, **`UserDefaults`**; del
-Módulo 0, **`Comparable` y `struct`**.
-
-**Qué no se repite:** las capas de la app (Módulo 12) y la seguridad en tránsito y el registro (Módulo 13). Aquí la
-app es mínima a propósito: una pantalla «Acerca de» que muestra con qué versión, entorno y servidor se compiló.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios11 && cd ~/labs/ios/ios11
-$ mkdir -p nucleo/Sources/{Publicacion,revisar} nucleo/Tests/PublicacionTests ejemplos
-```
-
-En la Mac, el laboratorio trae el proyecto de Xcode `Reparto` en `app/`, con tres configuraciones (Debug, Staging y
-Release), cada una con su archivo en `app/Config/`. En un proyecto tuyo, la configuración Staging se crea en el
-editor del proyecto › Info › Configurations › «+» › Duplicate "Release" Configuration, y cada `.xcconfig` se asigna
-en esa misma tabla.
-
-```text
-ios11/
-├── nucleo/            Publicacion (VersionApp, ConfiguracionEntorno, Revisor) y el programa `revisar`
-├── ejemplos/          Info.plist y manifiestos buenos y malos, para el revisor
-├── app/Config/        Base, Debug, Staging, Release y Roto .xcconfig · Info.plist
-├── app/App/           RepartoApp, Compilacion, PantallaAcerca, Assets.xcassets, PrivacyInfo.xcprivacy
-├── app/Pruebas/       CompilacionTests (+ las pruebas del núcleo, copiadas por mac.sh)
-├── app/ExportOptions.plist
-└── mac.sh
-```
-
-
-> **De dónde venimos:** En el [Módulo 10: Performance y HIG](/curso/ios/10) cerraste *Auditoría de accesibilidad (VoiceOver) de una pantalla con mejoras aplicadas*. Ahora abres `~/labs/ios/m11` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Publicación en App Store**.
+> **De dónde venimos:** En el [Módulo 10: Performance y HIG](/curso/ios/10) cerraste *Práctica verificable de Performance y HIG*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-11`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Publicación en App Store**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Versiones, número de compilación y entornos con `.xcconfig` · Intermedio · 45 min
 
@@ -757,8 +715,14 @@ publicada, sin importar el número de compilación.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m11` · Archivo/entorno `mac.sh` · Estado previo: arrancas limpio en `~/labs/ios/m11` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-11 && cd ~/labs/ios/aurora-ios/mod-11
+$ mkdir -p nucleo/Sources/{Publicacion,revisar} nucleo/Tests/PublicacionTests ejemplos
+```
 
 #### Paso 1 · Las reglas
 Crea el paquete, `Version.swift`, `Entorno.swift` y `VersionTests.swift`, y ejecuta `swift test`.
@@ -1130,8 +1094,7 @@ primer cuadro, y el primer cuadro no llega hasta que `init` termina.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m11` · Archivo/entorno `Contents.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m11` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El catálogo
 Crea `Assets.xcassets` con `AppIcon` (una imagen de 1024 × 1024 y su variante oscura), `ColorInicio` y
@@ -1573,8 +1536,7 @@ TestFlight, no: TestFlight y la App Store requieren el Apple Developer Program.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m11` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m11` · Ejecución: `cp -R nucleo/Sources/Publicacion/. app/App/Publicacion/`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Archiva
 Ejecuta en `app/` `xcodebuild archive -scheme Reparto -destination "generic/platform=iOS" -archivePath
@@ -2148,8 +2110,7 @@ prueba empieza cuando se aprueba. La podrán probar hasta 90 días desde que se 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m11` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m11` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El manifiesto
 Crea `App/PrivacyInfo.xcprivacy` (en Xcode: File › New › File › App Privacy) y valida su sintaxis con `plutil -lint`.
@@ -2198,7 +2159,6 @@ para correcciones críticas, explicando cómo reproducir el fallo.
 
 </details>
 
-
 ### Proyecto 48: La app de reparto, lista para la App Store
 
 <details open>
@@ -2239,4 +2199,4 @@ notas, capturas, cuenta de prueba, etiqueta de privacidad) y qué cuenta y qué 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Build subido a TestFlight listo para pruebas internas* en `~/labs/ios/m11`. En el [Módulo 12: Producción](/curso/ios/12) tomarás exactamente esta base para construir **iOS en producción — seguridad, sincronización y operación**.
+> **Hacia dónde vamos:** En el [Módulo 12: Producción](/curso/ios/12) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **iOS en producción — seguridad, sincronización y operación**.

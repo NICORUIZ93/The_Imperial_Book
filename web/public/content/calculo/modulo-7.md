@@ -1,52 +1,39 @@
-# Módulo 7: Gradientes, Jacobianos, optimización (gradient descent) y ecuaciones diferenciales básicas
+# Módulo 7: Ecuaciones Diferenciales (EDOs) y Simulación Dinámica (Euler y RK4)
 
-> **Tu punto de partida real:** Llegas al puente directo hacia Machine Learning, gráficos 3D, robótica y física computacional. Hasta ahora optimizaste funciones de una sola variable \(x\). En sistemas reales hay decenas o millones de parámetros \((w_1, w_2, \dots, w_n)\): aquí dominas **derivadas parciales**, el **vector gradiente**, la **matriz Jacobiana**, implementas **Gradient Descent** en NumPy y resuelves **ecuaciones diferenciales básicas**.
-
-> **De dónde venimos:** En el [Módulo 6: Integración y probabilidad](/curso/calculo/6) cerraste *Cuaderno de técnicas de integración, integrales impropias y esperanza continua verificada*. Ahora abres `~/labs/calculo/m7` dentro del proyecto **Laboratorio interactivo de cálculo y optimización** para dar el siguiente paso lógico: **Gradientes, Jacobianos, optimización (gradient descent) y ecuaciones diferenciales básicas**.
+> **De dónde venimos:** En el [Módulo 6: Multivariable y Gradiente](/curso/calculo/6) dejaste listo en `~/labs/calculo/aurora-calc`: *Entrenador real de regresión lineal con Descenso de Gradiente en src/17_gradient_descent.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/calculo/aurora-calc`** de **Cálculo Aplicado (aurora-calc)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ecuaciones Diferenciales (EDOs) y Simulación Dinámica (Euler y RK4)**.
 
 ## Aprende construyendo
 
-### Tema 1: Derivadas parciales, vector gradiente ∇f y dirección de máximo ascenso · Avanzado · 40 min
+### Tema 1: Qué es una Ecuación Diferencial (EDO): las leyes de la naturaleza escritas en código · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- calcular **derivadas parciales** \(\frac{\partial f}{\partial x}\) y \(\frac{\partial f}{\partial y}\) congelando el resto de variables como constantes;
-- ensamblar el **vector gradiente \(\nabla f\)** y evaluar la **derivada direccional** en cualquier dirección unitaria;
-- explicar geométricamente por qué \(\nabla f\) apunta siempre hacia la pendiente de **máximo crecimiento**.
+Al terminar este tema sabrás:
+- reconocer la edo fundamental $y' = k y$ cuya solución es $y(t) = y_0 e^{kt}$: Modela interés compuesto, desintegración radiactiva y descarga de capacitores
+- entender la diferencia entre **solución general** (familia infinita con `c`) y **problema de valor inicial (pvi)** (una única curva fijada por $y(0) = y_0$): Clave para simular
+- preparar el terreno para simular cualquier edo numéricamente aunque no tenga solución analítica: Base de videojuegos, robótica y clima
 
-> **Antes de seguir:** Derivar funciones de diez variables no requiere inventar reglas nuevas: simplemente derivas respecto a una variable a la vez tratando temporalmente a las otras nueve como números constantes fijos.
+> **Antes de empezar:** Hasta ahora conocías la función $y(t)$ y calculabas su derivada. En física, biología y control casi siempre conoces la **regla de cambio** ($y'(t) = k \cdot y(t)$) y quieres descubrir cómo evoluciona $y(t)$ en el tiempo.
 
-> **Problema real:** Tu función de error \(L(w_1, w_2) = (w_1 - 3)^2 + 4(w_2 + 1)^2\) depende de dos pesos simultáneos. Necesitas saber en qué dirección del plano \((w_1, w_2)\) crece o decrece más rápido el error para ajustar ambos pesos a la vez.
+> **Problema real:** Ver $dy/dt = -k(y - T_{amb})$ y no saber traducirlo a una simulación real.
 
-> **Modelo mental:** Estás de pie en la ladera de una montaña cuya altura es \(f(x, y)\). La derivada parcial \(\frac{\partial f}{\partial x}\) mide cuánto sube el suelo si das un paso solo hacia el Este (manteniendo fijo el Norte); \(\frac{\partial f}{\partial y}\) mide cuánto sube si vas solo hacia el Norte. Al juntar ambas inclinaciones en una sola brújula vector obtenemos el **gradiente**:
-
-\[
-\nabla f(x, y) = \begin{bmatrix} \frac{\partial f}{\partial x} \\ \frac{\partial f}{\partial y} \end{bmatrix}
-\]
-
-Esa flecha \(\nabla f\) apunta **siempre directo cuesta arriba** por el camino más empinado, y su longitud \(\|\nabla f\|\) indica qué tan inclinada está la pendiente (y vale cero en cimas, valles o puntos de silla).
+> **Modelo mental:** La ley de enfriamiento de Newton dice: «un café caliente se enfría más rápido cuanto mayor sea la diferencia entre su temperatura y la habitación»: $\frac{dT}{dt} = -k(T - T_{amb})$. Su solución exacta es $T(t) = T_{amb} + (T_0 - T_{amb})e^{-kt}$.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Func["Superficie f(x, y)"] -->|"Derivar en x (y fija)"| Px["df/dx"]
-  Func -->|"Derivar en y (x fija)"| Py["df/dy"]
-  Px --> Grad["Vector Gradiente grad_f = [df/dx, df/dy]"]
-  Py --> Grad
-  Grad -->|"Apunta cuesta arriba"| Asc["+grad_f: máximo ascenso | -grad_f: máximo descenso"]
+  Regla["Ley física: dy/dt = f(t, y)"] -->|"Integrar en el tiempo"| Evol["Trayectoria futura y(t)"]
 ```
 
-1. **Regla práctica de parciales:** En \(\frac{\partial}{\partial x}(x^2 y + 5y^3)\), \(y\) actúa como un número fijo (como `7`): la derivada de \(x^2 \cdot y\) es \(2x \cdot y\), y la de \(5y^3\) (constante respecto a \(x\)) es `0`!
-2. **Derivada direccional:** Si caminas en una dirección unitaria \(\hat{u}\) (\(\|\hat{u}\| = 1\)), la pendiente en esa dirección es el producto punto \(D_{\hat{u}} f = \nabla f \cdot \hat{u} = \|\nabla f\| \cos\theta\).
-3. **Máximo ascenso y descenso:** Como \(\cos\theta\) es máximo (`+1`) cuando \(\hat{u}\) apunta igual que \(\nabla f\) y mínimo (`-1`) en \(-\nabla f\), bajar lo más rápido posible significa moverse en dirección **\(-\nabla f\)**.
+1. **Reconocer la EDO fundamental $y' = k y$ cuya solución es $y(t) = y_0 e^{kt}$:** Modela interés compuesto, desintegración radiactiva y descarga de capacitores.
+2. **Entender la diferencia entre **solución general** (familia infinita con `C`) y **Problema de Valor Inicial (PVI)** (una única curva fijada por $y(0) = y_0$):** Clave para simular.
+3. **Preparar el terreno para simular cualquier EDO numéricamente aunque no tenga solución analítica:** Base de videojuegos, robótica y clima.
 
 #### Glosario del tema
-- **Derivada parcial (\(\frac{\partial f}{\partial x_i}\)):** Tasa de cambio de una función multivariable respecto a una sola variable \(x_i\) manteniendo todas las demás constantes.
-- **Gradiente (\(\nabla f\)):** Vector columna formado por todas las derivadas parciales de una función escalar; señala la dirección de máximo crecimiento local.
+- **Ecuación Diferencial Ordinaria (EDO):** Ecuación que relaciona una función desconocida de una variable (como el tiempo $t$) con una o más de sus derivadas.
 
 </details>
 
@@ -55,89 +42,75 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m7` · Archivo/entorno terminal en `~/labs/calculo/m7` · Estado previo: arrancas limpio en `~/labs/calculo/m7` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/edos-intro.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `docs/multivariable-avanzado.md` · Comando para probarlo: `test -f docs/edos-intro.md && echo "Guia EDOs lista"`.
 
-Calcula en SymPy el vector gradiente simbólico de \(f(x, y) = x^2 y + e^{y}\), evalúalo en \((2, 0)\) y verifica la derivada direccional máxima frente a cualquier otra dirección:
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `docs/edos-intro.md`:
 
-```bash
-python3 - << 'EOF'
-import numpy as np
-import sympy as sp
-
-x, y = sp.symbols('x y')
-f = x**2 * y + sp.exp(y)
-grad = [sp.diff(f, v) for v in (x, y)]
-print("Gradiente simbólico:", grad)
-
-g_val = np.array([float(g.subs({x: 2, y: 0})) for g in grad])
-print("Gradiente en (2, 0):", g_val)
-
-u_max = g_val / np.linalg.norm(g_val)
-u_otro = np.array([1.0, 0.0])
-print("Tasa en dirección del gradiente:", round(float(np.dot(g_val, u_max)), 4))
-print("Tasa yendo solo en eje X:      ", round(float(np.dot(g_val, u_otro)), 4))
-EOF
+```markdown
+# Ecuaciones diferenciales esenciales
+1. Crecimiento/decaimiento: $y' = ky \implies y(t) = y_0 e^{kt}$.
+2. Logística (crecimiento con límite $K$): $y' = r y (1 - y/K)$.
+3. Oscilador armónico (resorte / péndulo): $y'' + \omega^2 y = 0$.
 ```
 
-> **Salida esperada:** Imprime el gradiente `[2*x*y, x**2 + exp(y)]`, en `(2, 0)` vale `[0.0, 5.0]` y muestra cómo caminar en dirección del gradiente da la pendiente máxima `5.0` frente a `0.0` caminando en el eje X.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Olvidar normalizar el vector dirección \(\hat{u}\) (dividir entre \(\|\hat{u}\|\)) antes de calcular la derivada direccional \(\nabla f \cdot \hat{u}\), multiplicando falsamente la pendiente por la longitud del vector.
+```bash
+test -f docs/edos-intro.md && echo "Guia EDOs lista"
+```
+
+Entiendes cómo el Cálculo describe el mundo físico y dinámico.
+
+> **Salida esperada:**
+> ```text
+> Guia EDOs lista
+> ```
+
+> **Trampa común:** Olvidar la condición inicial $y(0) = y_0$: sin saber desde dónde partes, hay infinitas curvas que cumplen la misma ecuación diferencial.
 
 > **Si algo falla:**
-> - **Aparece un punto donde \(\nabla f = (0, 0)\) pero no es ni mínimo ni máximo:** Es un **punto silla** (como \(f(x, y) = x^2 - y^2\) en `(0, 0)`: sube en \(x\) y baja en \(y\)). En dimensiones altas, los puntos silla son muchísimo más frecuentes que los mínimos locales.
+> - **Conexión con el curso de Control:** Todos los sistemas de primer y segundo orden en Ingeniería de Control son EDOs lineales analizadas con Transformada de Laplace.
 
 > **Dudas frecuentes:**
-> - *¿El gradiente es un número o un vector?* Para una función de \(\mathbb{R}^n \to \mathbb{R}\), el gradiente en un punto siempre es un **vector** de \(n\) componentes con la misma dimensión que la entrada.
+> - *¿Por qué la ecuación logística es más realista que la exponencial?* Porque incorpora un techo de capacidad $K$ (mercado saturado, recursos finitos) frenando el crecimiento en forma de curva en «S».
 
 #### Ejercicio verificable 1
-Para \(f(x, y) = 3x^2 y + 4y\), ¿cuánto vale la derivada parcial \(\frac{\partial f}{\partial x}\) en el punto \((2, 5)\)?
+¿Qué papel cumple la condición inicial $y(0) = y_0$ en un Problema de Valor Inicial (PVI) de una ecuación diferencial?
 
-**Respuesta esperada:** 60
+**Respuesta esperada:** Fija el punto de partida exacto permitiendo determinar la constante C y obtener una única trayectoria solución
+
 </details>
 
-### Tema 2: Matriz Jacobiana, regla de la cadena multivariable y algoritmo de `Gradient Descent` en NumPy · Avanzado · 40 min
+### Tema 2: Simulación numérica de EDOs: Método de Euler vs Runge-Kutta de orden 4 (RK4) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- construir la **matriz Jacobiana \(J\)** de una transformación vectorial \(\mathbf{F}: \mathbb{R}^n \to \mathbb{R}^m\);
-- aplicar la **regla de la cadena multivariable** multiplicando Jacobianos;
-- programar desde cero el algoritmo **Gradient Descent** en NumPy ajustando el *learning rate* \(\eta\) para converger al mínimo sin oscilar ni divergir.
+Al terminar este tema sabrás:
+- simular $y' = y$ con $y(0) = 1$ hasta $t = 1$ (exacto $= e$) comparando euler vs rk4 en `src/18_edo_rk4.mjs`: Verás la diferencia abismal de precisión con el mismo `h = 0.2`
+- ejecutar `node src/18_edo_rk4.mjs`: Evidencia numérica contundente
+- saber cuándo usar rk4 (estándar general de física/robótica/simuladores): Herramienta universal
 
-> **Antes de seguir:** Cuando tienes una salida escalar, sus parciales forman un vector (Gradiente); cuando una capa neuronal o robot tiene \(m\) salidas dependiendo de \(n\) entradas, todas esas parciales se ordenan limpiamente en una tabla rectangular llamada **Jacobiano**.
+> **Antes de empezar:** La mayoría de las EDOs reales (órbitas planetarias, aerodinámica, modelos epidémicos SIR, motores de física) NO tienen fórmula cerrada: las resolvemos avanzando paso a paso en el tiempo.
 
-> **Problema real:** Implementas *Gradient Descent* para entrenar un modelo y el error en vez de bajar explota a `NaN` tras 10 iteraciones, o avanza tan lento que no termina en horas porque nadie eligió ni diagnosticó el tamaño de paso (*learning rate* \(\eta\)).
+> **Problema real:** Usar el método simple de **Euler** con un paso `dt` moderado acumula error rápidamente y hace que un planeta salga disparado de su órbita.
 
-> **Modelo mental:**
-> - **Jacobiano:** Si tienes \(m\) funciones de salida \(f_1, \dots, f_m\) dependiendo de \(n\) entradas \(x_1, \dots, x_n\), la fila \(i\) del **Jacobiano** es simplemente el gradiente de la salida \(f_i\). Es la mejor aproximación lineal local en varias dimensiones.
-> - **Gradient Descent:** Estás bajando una montaña a ciegas con niebla densa. En cada paso miras la inclinación bajo tus pies (\(\nabla L(\mathbf{w})\)) y das un paso en dirección opuesta proporcional a tu zancada \(\eta\):
-
-\[
-\mathbf{w}_{k+1} = \mathbf{w}_k - \eta \nabla L(\mathbf{w}_k)
-\]
-
-Si \(\eta\) es demasiado grande, saltas al otro lado del valle cada vez más alto y **diverges**; si es minúsculo, avanzas milímetros por hora.
+> **Modelo mental:** **Euler** usa solo la pendiente al inicio del paso ($y_{n+1} = y_n + h \cdot f(t_n, y_n)$). **Runge-Kutta 4 (RK4)** sondea 4 pendientes inteligentes (inicio, dos en el medio y final) y hace un promedio ponderado $(k_1 + 2k_2 + 2k_3 + k_4)/6$, siendo **miles de veces más preciso** con el mismo paso `h`!
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Init["Pesos iniciales w_0 + learning rate eta"] --> Grad["Calcular gradiente g = grad L(w_k)"]
-  Grad --> Step["Actualizar: w_{k+1} = w_k - eta * g"]
-  Step --> Check{"¿||g|| < tolerancia o max_iter?"}
-  Check -->|"No"| Grad
-  Check -->|"Sí"| Done["Mínimo alcanzado"]
+  Eul["Euler: 1 pendiente (error O(h))"] --- RK["RK4: 4 pendientes ponderadas (error O(h⁴), estándar industrial)"]
 ```
 
-1. **Matriz Jacobiana en SymPy:** `sp.Matrix([f1, f2]).jacobian([x1, x2])` calcula automáticamente todas las derivadas parciales \(J_{ij} = \frac{\partial f_i}{\partial x_j}\).
-2. **Regla de la cadena multivariable:** Para composiciones \(\mathbf{h}(\mathbf{x}) = \mathbf{g}(\mathbf{f}(\mathbf{x}))\), el Jacobiano compuesto es el producto matricial \(J_{\mathbf{h}} = J_{\mathbf{g}} \cdot J_{\mathbf{f}}\).
-3. **Diagnóstico de *Gradient Descent*:** Registra el historial de pérdida `loss[k]` en cada paso; si `loss` crece exponencialmente, reduce \(\eta\) (por ejemplo divide entre `10`); si baja suavemente y se estabiliza cerca de `||grad|| ~ 0`, convergiste.
+1. **Simular $y' = y$ con $y(0) = 1$ hasta $t = 1$ (exacto $= e$) comparando Euler vs RK4 en `src/18_edo_rk4.mjs`:** Verás la diferencia abismal de precisión con el mismo `h = 0.2`.
+2. **Ejecutar `node src/18_edo_rk4.mjs`:** Evidencia numérica contundente.
+3. **Saber cuándo usar RK4 (estándar general de física/robótica/simuladores):** Herramienta universal.
 
 #### Glosario del tema
-- **Matriz Jacobiana:** Matriz de \(m \times n\) que agrupa todas las derivadas parciales de primer orden de una función vectorial de \(n\) variables hacia \(m\) componentes.
-- **Gradient Descent (Descenso de Gradiente):** Algoritmo iterativo de optimización de primer orden que actualiza parámetros en sentido opuesto al gradiente (\(-\eta \nabla L\)) para minimizar una función de costo.
+- **Runge-Kutta 4 (RK4):** Integrador numérico de 4 etapas y orden $O(h^4)$ que combina pendientes al inicio, punto medio y final de cada paso temporal con altísima precisión.
 
 </details>
 
@@ -146,83 +119,89 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m7` · Archivo/entorno terminal en `~/labs/calculo/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/calculo/m7` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/18_edo_rk4.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `docs/edos-intro.md` · Comando para probarlo: `node src/18_edo_rk4.mjs`.
 
-Calcula una matriz Jacobiana en SymPy y programa desde cero **Gradient Descent** en NumPy para minimizar \(L(w_1, w_2) = (w_1 - 3)^2 + 4(w_2 + 1)^2\) desde \((0, 0)\):
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/18_edo_rk4.mjs`:
 
-```bash
-python3 - << 'EOF'
-import numpy as np
-import sympy as sp
-
-# 1. Jacobiano en SymPy
-x, y = sp.symbols('x y')
-F = sp.Matrix([x**2 * y, 5*x + sp.sin(y)])
-J = F.jacobian([x, y])
-print("Jacobiano:\n", J)
-
-# 2. Gradient Descent en NumPy para L(w1, w2) = (w1 - 3)^2 + 4*(w2 + 1)^2
-def grad_L(w):
-    return np.array([2.0 * (w[0] - 3.0), 8.0 * (w[1] + 1.0)])
-
-w = np.array([0.0, 0.0])
-eta = 0.1  # Prueba 0.3 para observar divergencia por ser > 2/L_max (2/8 = 0.25)
-for paso in range(40):
-    w = w - eta * grad_L(w)
-loss = (w[0] - 3.0)**2 + 4.0 * (w[1] + 1.0)**2
-print(f"Tras 40 pasos (eta={eta}): w = {np.round(w, 6)} | L(w) = {loss:.2e}")
-EOF
+```js
+const f = (_t, y) => y; // y' = y, y(0) = 1 -> exacta y(1) = e
+function euler(h) {
+  let y = 1;
+  for (let t = 0; t < 1 - 1e-9; t += h) y += h * f(t, y);
+  return y;
+}
+function rk4(h) {
+  let y = 1;
+  for (let t = 0; t < 1 - 1e-9; t += h) {
+    const k1 = f(t, y), k2 = f(t + h / 2, y + (h * k1) / 2);
+    const k3 = f(t + h / 2, y + (h * k2) / 2), k4 = f(t + h, y + h * k3);
+    y += (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+  }
+  return y;
+}
+console.log('h=0.2 | Euler:', euler(0.2).toFixed(6), '| RK4:', rk4(0.2).toFixed(6), '| Exacta e:', Math.E.toFixed(6));
 ```
 
-> **Salida esperada:** Imprime la matriz Jacobiana `[[2*x*y, x**2], [5, cos(y)]]` y muestra a Gradient Descent convergiendo con precisión hacia el mínimo real `[3.0, -1.0]` con pérdida cercana a `0`.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Usar un learning rate mayor al límite de estabilidad (`eta >= 2 / curvatura_max`, aquí `2 / 8 = 0.25`): con `eta = 0.3`, el segundo parámetro rebota cada vez más lejos del mínimo hasta desbordar a infinito.
+```bash
+node src/18_edo_rk4.mjs
+```
+
+Con solo 5 pasos (`h=0.2`), Euler se equivoca por `0.23` mientras **RK4 clava 5 decimales exactos (`2.718280` vs `2.718282`)**!
+
+> **Salida esperada:**
+> ```text
+> h=0.2 | Euler: 2.488320 | RK4: 2.718280 | Exacta e: 2.718282
+> ```
+
+> **Trampa común:** Usar un paso `h` gigante en sistemas rígidos (*stiff ODEs*, como reacciones químicas rápidas): el método explícito se vuelve inestable y explota; allí se usan métodos implícitos o paso adaptativo (RK45 / Dormand-Prince).
 
 > **Si algo falla:**
-> - **Una coordenada converge rapidísimo y la otra avanza lentísimo (valle estrecho):** Es mal condicionamiento (ej. factor `4` vs `1`, o `1000` vs `1` en ML). Normalizar las características de entrada (*feature scaling*) o usar optimizadores adaptativos (Momentum / Adam) corrige esa asimetría.
+> - **Dato real:** `scipy.integrate.solve_ivp` en Python usa por defecto **RK45** (Runge-Kutta adaptativo que achica o agranda el paso `h` automáticamente).
 
 > **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre Jacobiano y Hessiano?* El **Jacobiano** contiene primeras derivadas (de funciones vectoriales); el **Hessiano** contiene las segundas derivadas parciales de una función escalar (\(H_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}\)), describiendo la curvatura en cada dirección.
+> - *¿Puedo simular una EDO de segundo orden ($y'' = -y$) con RK4?* ¡Sí! La conviertes en un sistema de dos ecuaciones de primer orden: $v = y'$ y $v' = -y$.
 
 #### Ejercicio verificable 2
-En la actualización de Gradient Descent \(w_{k+1} = w_k - \eta \nabla L(w_k)\) para minimizar \(L(w_1, w_2) = (w_1 - 3)^2 + 4(w_2 + 1)^2\), si estás actualmente en \((3, -1)\), ¿qué valor tiene el vector gradiente \(\nabla L(3, -1)\)?
+¿Por qué el método **Runge-Kutta 4 (RK4)** es muchísimo más preciso que el método de Euler para el mismo tamaño de paso $h$?
 
-**Respuesta esperada:** [0, 0]|(0, 0)
+**Respuesta esperada:** Porque RK4 evalúa un promedio ponderado de cuatro pendientes a lo largo del intervalo (inicio, dos puntos medios y final), logrando un error global de orden O(h⁴) frente a O(h) de Euler
+
 </details>
 
-### Tema 3: Ecuaciones diferenciales ordinarias básicas (EDOs separables y crecimiento/decaimiento exponencial) · Avanzado · 35 min
+### Tema 3: Estabilidad de equilibrios y sistemas dinámicos (del Cálculo al Control) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar qué es una **Ecuación Diferencial Ordinaria (EDO)**: una ecuación cuya incógnita es una **función** completa \(y(t)\), no un número aislado;
-- resolver analíticamente **EDOs separables** simples y la ley universal de **crecimiento / decaimiento exponencial** (\(y' = k y\));
-- verificar soluciones simbólicas con `sp.dsolve` y simular paso a paso con el **método numérico de Euler**.
+Al terminar este tema sabrás:
+- analizar el crecimiento logístico $y' = r y (1 - y/k)$: $y^*=0$ es inestable y $y^*=k$ es estable: Análisis cualitativo poderoso sin resolver integrales
+- conectar directamente con polos en el semiplano izquierdo ($\text{re}(s) < 0$) del curso de ingeniería de control: Misma matemática profunda
+- documentar la guía de estabilidad en `docs/estabilidad-dinamica.md`: Puente directo a sistemas avanzados
 
-> **Antes de seguir:** En ingeniería, física y epidemiología no solemos conocer directamente la fórmula de la población o carga de un condensador en el tiempo \(t\); lo que conocemos por leyes físicas es **cómo cambia en relación con su estado actual** (\(\frac{dy}{dt}\)).
+> **Antes de empezar:** En un sistema dinámico $y' = f(y)$, un **punto de equilibrio** es un estado donde nada cambia ($f(y^*) = 0$). Pero un péndulo apuntando hacia arriba y uno hacia abajo son equilibrios muy distintos.
 
-> **Problema real:** La temperatura de un procesador se enfría hacia la temperatura ambiente \(T_{\text{amb}}\) proporcionalmente a la diferencia actual (\(\frac{dT}{dt} = -k(T - T_{\text{amb}})\)), o el tamaño de una caché/cola crece proporcionalmente al volumen actual. Necesitas predecir \(T(t)\) en el minuto 5.
+> **Problema real:** Diseñar un sistema (biológico, económico o de control) sin analizar si una pequeña perturbación lo hace volver al equilibrio o salirse de control.
 
-> **Modelo mental:** Una ecuación algebraica pregunta «¿qué número \(x\) cumple \(x + 2 = 5\)?». Una **EDO** pregunta «¿qué curva \(y(t)\) tiene en todo instante una pendiente proporcional a su propia altura: \(\frac{dy}{dt} = k y(t)\)?». La única función cuya derivada reproduce a sí misma multiplicada por \(k\) es la exponencial \(y(t) = y_0 e^{kt}\): si \(k > 0\) crece exponencialmente; si \(k < 0\) decae suavemente hacia cero (vida media, descarga RC, enfriamiento).
+> **Modelo mental:** Mira el signo de la derivada $f'(y^*)$ en el equilibrio: si **$f'(y^*) < 0$** es **estable** (como una canica en el fondo de un tazón: la empujas y vuelve sola); si **$f'(y^*) > 0$** es **inestable** (como una canica en la punta de una colina).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  EDO["EDO separable: dy/dt = g(t) * h(y)"] -->|"1. Separar variables"| Sep["(1/h(y)) dy = g(t) dt"]
-  Sep -->|"2. Integrar ambos lados + C"| Gen["Solución general con constante C"]
-  Gen -->|"3. Aplicar condición inicial y(0) = y0"| Part["Solución particular única y(t)"]
+  Eq["Equilibrio f(y*) = 0"] --> S{"Signo de f'(y*)"}
+  S -->|"< 0"| Est["Estable (regresa tras perturbación)"]
+  S -->|"> 0"| Inest["Inestable (diverge tras perturbación)"]
 ```
 
-1. **Separación de variables:** Mueve todo lo que tenga \(y\) (con \(dy\)) al lado izquierdo y todo lo que tenga \(t\) (con \(dt\)) al lado derecho, integra ambos lados por separado y despeja \(y(t)\).
-2. **Condición inicial para fijar \(C\):** Toda EDO de primer orden tiene infinitas curvas paralelas diferenciadas por \(C\); dar un punto inicial \(y(0) = y_0\) fija una trayectoria única.
-3. **Método de Euler cuando no hay solución cerrada:** Aproxima paso a paso usando la recta tangente en intervalos pequeños \(\Delta t\): \(y_{k+1} = y_k + \Delta t \cdot f(t_k, y_k)\).
+1. **Analizar el crecimiento logístico $y' = r y (1 - y/K)$: $y^*=0$ es inestable y $y^*=K$ es estable:** Análisis cualitativo poderoso sin resolver integrales.
+2. **Conectar directamente con polos en el semiplano izquierdo ($\text{Re}(s) < 0$) del curso de Ingeniería de Control:** Misma matemática profunda.
+3. **Documentar la guía de estabilidad en `docs/estabilidad-dinamica.md`:** Puente directo a sistemas avanzados.
 
 #### Glosario del tema
-- **Ecuación Diferencial Ordinaria (EDO):** Ecuación que relaciona una función desconocida de una sola variable independiente con una o más de sus derivadas.
-- **Método de Euler:** Algoritmo numérico básico para aproximar soluciones de EDOs avanzando en pasos discretos \(\Delta t\) a lo largo de la pendiente local \(y'(t)\).
+- **Equilibrio estable:** Punto donde la velocidad de cambio es cero y ante una pequeña perturbación el sistema tiende a regresar naturalmente hacia él.
 
 </details>
 
@@ -231,55 +210,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m7` · Archivo/entorno terminal en `~/labs/calculo/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/calculo/m7` · Ejecución: `python3 - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/estabilidad-dinamica.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/18_edo_rk4.mjs` · Comando para probarlo: `test -f docs/estabilidad-dinamica.md && echo "Guia estabilidad dinamica lista"`.
 
-Resuelve simbólicamente con `sp.dsolve` la EDO de decaimiento exponencial \(y'(t) = -0.3\,y(t)\) con \(y(0) = 100\) y compárala contra la simulación discreta por el método de Euler en Python:
+Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `docs/estabilidad-dinamica.md`:
 
-```bash
-python3 - << 'EOF'
-import math
-import sympy as sp
-
-# 1. Solución simbólica exacta con condición inicial (ICS)
-t = sp.Symbol('t')
-y = sp.Function('y')
-edo = sp.Eq(sp.diff(y(t), t), -sp.Rational(3, 10) * y(t))
-sol = sp.dsolve(edo, y(t), ics={y(0): 100})
-print("Solución simbólica exacta:", sol)
-
-# 2. Comparación en t = 5s: exacto vs método de Euler (dt = 0.05)
-exacto_t5 = float(sol.rhs.subs(t, 5))
-y_euler, dt = 100.0, 0.05
-for _ in range(int(5.0 / dt)):
-    y_euler += dt * (-0.3 * y_euler)
-
-print(f"En t=5s -> Exacto: {exacto_t5:.4f} | Euler (dt=0.05): {y_euler:.4f}")
-EOF
+```markdown
+# Análisis de estabilidad en 1D
+- En $y' = f(y)$, los equilibrios cumplen $f(y^*) = 0$.
+- Si $f'(y^*) < 0$: equilibrio **estable** (atractor).
+- Si $f'(y^*) > 0$: equilibrio **inestable** (repulsor).
 ```
 
-> **Salida esperada:** `sp.dsolve` obtiene `Eq(y(t), 100*exp(-3*t/10))` y en `t = 5 s` el resultado exacto vale `22.3130` frente a `22.1452` del método de Euler con paso `dt = 0.05`.
+Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 
-> **Trampa común:** Usar un paso \(\Delta t\) demasiado grande en el método de Euler para una EDO de decaimiento rápido: si \(1 + \Delta t \cdot (-k) < 0\) (aquí \(\Delta t > 1/0.3 \approx 3.33\)), la simulación oscila con valores negativos absurdos e inestables!
+```bash
+test -f docs/estabilidad-dinamica.md && echo "Guia estabilidad dinamica lista"
+```
+
+Puedes predecir el destino final de un sistema dinámico en segundos mirando su derivada.
+
+> **Salida esperada:**
+> ```text
+> Guia estabilidad dinamica lista
+> ```
+
+> **Trampa común:** Suponer que un punto donde la derivada temporal es cero permanecerá ahí en el mundo real si es un equilibrio **inestable**: el menor ruido lo sacará de ahí.
 
 > **Si algo falla:**
-> - **`sp.dsolve` ignora tu condición inicial o lanza error en `ics`:** Pasa la clave del diccionario exactamente como `y(0): valor` usando la función declarada `y = sp.Function('y')`, nunca el símbolo `y` suelto.
+> - **Nota:** Para sistemas de múltiples variables, el criterio de estabilidad usa los **autovalores (eigenvalues)** de la matriz Jacobiana (todos con parte real negativa => estable).
 
 > **Dudas frecuentes:**
-> - *¿Por qué en ingeniería real se usa Runge-Kutta (RK4) o `scipy.integrate.solve_ivp` en lugar de Euler básico?* Porque Euler acumula error proporcional a \(\Delta t\) en simulaciones largas, mientras RK4 logra precisión de cuarto orden (\(\Delta t^4\)) evaluando pendientes intermedias con mínimo costo adicional.
+> - *¿Qué curso continúa exactamente esta línea?* [Ingeniería de Control](/curso/control-1/0).
 
 #### Ejercicio verificable 3
-Si una población o carga inicial \(y(0) = 80\) sigue la ecuación diferencial \(y'(t) = -0.5\,y(t)\), ¿cuál es su expresión analítica exacta \(y(t)\)?
+Para un sistema dinámico 1D $y' = f(y)$ con equilibrio en $y^*$, ¿qué indica que $f'(y^*) < 0$?
 
-**Respuesta esperada:** 80*exp(-0.5*t)|80 e^{-0.5t}
+**Respuesta esperada:** Que el equilibrio y* es localmente estable: ante pequeñas perturbaciones, el sistema tiende a regresar hacia y*
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra la ruta completa de Cálculo verificando en papel y Python:
-1. Calcula el gradiente \(\nabla f(x, y, z)\) de \(f(x, y, z) = x^2 y + y z^3\) y confirma con SymPy.
-2. Ejecuta tu optimizador *Gradient Descent* en NumPy sobre \(g(x, y) = (x + 2)^2 + 2(y - 5)^2\) observando qué ocurre al subir el *learning rate* \(\eta\).
-3. Resuelve con `sp.dsolve` la EDO de enfriamiento \(T'(t) = -0.2(T(t) - 20)\) con \(T(0) = 90\) y verifica hacia qué temperatura tiende cuando \(t \to \infty\).
-
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Optimizador Gradient Descent en NumPy, Jacobiano multivariable y modelo EDO verificado* cierras el proyecto integral **Laboratorio interactivo de cálculo y optimización** en `~/labs/calculo`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Ya tienes listo *Simulador comparativo Euler vs RK4 sobre enfriamiento/crecimiento exponencial en src/18_edo_rk4.mjs* dentro de `~/labs/calculo/aurora-calc`. En el [Módulo 8: Series, Probabilidad y Fourier](/curso/calculo/8) continuaremos sobre estos mismos archivos para avanzar a **Series, Probabilidad Continua y Análisis de Fourier (visión Master)**.

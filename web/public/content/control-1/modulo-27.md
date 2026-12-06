@@ -8,11 +8,7 @@ Los módulos anteriores diseñaban «de afuera hacia adentro»: eliges un compen
 - Resolver la ecuación diofántica \(A(s)P(s) + B(s)Q(s) = D(s)\) para ubicar todos los polos del lazo cerrado.
 - Diseñar un compensador de dos parámetros que fije los polos y, por separado, los ceros y la ganancia de la referencia.
 
-**Prerrequisitos:** módulos 3 (fracciones parciales), 14 (error estacionario) y 25 (ubicación de polos). **Lee en la bibliografía:** Chen, *Analog and Digital Control System Design*, caps. 9 y 10 (el texto del programa para esta unidad); como complemento, la ubicación de polos de Ogata, cap. 10.
-
-**Laboratorio.** Trabajas en `academia-labs/control-1` con SymPy y `python-control` (verificado con `control 0.10.2`).
-
-> **De dónde venimos:** En el [Módulo 26: Observadores](/curso/control-1/26) cerraste *Controlador con observador y su compensador equivalente verificados*. Ahora abres `~/labs/control-1/m27` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Método algebraico de diseño**.
+> **De dónde venimos:** En el [Módulo 26: Observadores](/curso/control-1/26) cerraste *Práctica verificable de Observadores*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Método algebraico de diseño**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -53,7 +49,7 @@ De \(T(s) = \dfrac{C(s)G(s)}{1 + C(s)G(s)}\) se despeja \(C(s) = \dfrac{T(s)}{G(
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m27` · Archivo/entorno `igualacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m27` tras completar la preparación inicial del capítulo · Ejecución: `python3 igualacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # igualacion.py
@@ -169,7 +165,7 @@ Para una planta estrictamente propia \(G(s) = \dfrac{B(s)}{A(s)}\) de grado \(n\
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m27` · Archivo/entorno `diofantica.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m27` · Ejecución: `python3 diofantica.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # diofantica.py
@@ -272,7 +268,7 @@ La ley de control de dos parámetros se escribe \(U(s) = \dfrac{M(s)}{P(s)}R(s) 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m27` · Archivo/entorno `dos_parametros.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m27` · Ejecución: `python3 dos_parametros.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # dos_parametros.py
@@ -321,4 +317,4 @@ Para una planta \(G(s) = \dfrac{2}{s^2 + 3s + 2}\) (\(B(s) = 2\)) con polinomio 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Controlador de dos parámetros con integrador y respuesta verificada* en `~/labs/control-1/m27`. En el [Módulo 28: Simulacro final](/curso/control-1/28) tomarás exactamente esta base para construir **Simulacro de examen final**.
+> **Hacia dónde vamos:** En el [Módulo 28: Simulacro final](/curso/control-1/28) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Simulacro de examen final**.

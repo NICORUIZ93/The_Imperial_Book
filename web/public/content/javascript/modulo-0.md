@@ -1,73 +1,16 @@
 # Módulo 0: Fundamentos de JavaScript con ejemplos independientes
 
-Cada tema comienza en su propia carpeta vacía. El proyecto integrador existe aparte y no es requisito para estudiar estas lecciones.
+> **En palabras sencillas (desde cero absoluto):** JavaScript es el lenguaje que le da vida a todo lo que ocurre en un navegador web (y también en servidores con Node.js). Si empiezas desde cero, piensa en una variable como una **caja con etiqueta** donde guardas un dato (un nombre, un precio o un estado) y en una función como una **receta reutilizable** que transforma esos datos.
 
-## Mapa de la ruta
+## Antes de comenzar (sin requisitos ocultos)
 
-«JavaScript: fundamentos y temas avanzados» tiene 15 módulos en 4 etapas. Cada etapa se apoya en la anterior; usa la tabla para saltar a un módulo concreto.
+- Instala **Node.js LTS** (`nodejs.org`), **Git** (`git-scm.com`) y **Visual Studio Code**.
+- Abre la terminal integrada en VS Code (o Terminal / PowerShell).
+- En la Capa 2 del Tema 1 crearemos juntos tu carpeta viva única `~/labs/javascript/aurora-js` y su `package.json`; todos los módulos siguientes crecerán ahí mismo sin carpetas sueltas.
 
-```mermaid
-flowchart LR
-    E0["Fundamentos<br/>módulos 0–4"]
-    E1["Aplicación<br/>módulos 5–8"]
-    E2["Integración<br/>módulos 9–10"]
-    E3["Experto<br/>módulos 11–14"]
-    E0 --> E1
-    E1 --> E2
-    E2 --> E3
-```
-
-| Módulo | Etapa | Qué aprendes |
-|---|---|---|
-| 0 | Fundamentos | [Fundamentos del lenguaje y el entorno](/curso/javascript/0) |
-| 1 | Fundamentos | [Operadores, control de flujo y funciones](/curso/javascript/1) |
-| 2 | Fundamentos | [Scope, closures y el modelo de ejecución](/curso/javascript/2) |
-| 3 | Fundamentos | [Objetos, prototipos y clases](/curso/javascript/3) |
-| 4 | Fundamentos | [Arrays y estructuras de datos funcionales](/curso/javascript/4) |
-| 5 | Aplicación | [Asincronía I: Event Loop y Promesas](/curso/javascript/6) |
-| 6 | Aplicación | [Asincronía II: async/await y fetch](/curso/javascript/7) |
-| 7 | Aplicación | [Módulos modernos y herramientas de build](/curso/javascript/8) |
-| 8 | Aplicación | [El DOM y eventos del navegador](/curso/javascript/5) |
-| 9 | Integración | [Testing y calidad de código](/curso/javascript/9) |
-| 10 | Integración | [Patrones avanzados y rendimiento](/curso/javascript/10) |
-| 11 | Experto | [TypeScript esencial para devs de JavaScript](/curso/typescript/0) |
-| 12 | Experto | [Proyecto integrador: SPA sin framework](/curso/javascript/13) |
-| 13 | Experto | [JavaScript en producción: seguridad, memoria y compatibilidad](/curso/javascript/11) |
-| 14 | Experto | [JavaScript Master: TypeScript, WASM y cómputo emergente](/curso/javascript/12) |
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Seguimiento público accesible**. Crea tu espacio de trabajo con `mkdir -p ~/labs/javascript/m0 && cd ~/labs/javascript/m0` (herramientas base: JavaScript); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Seguimiento público Tienda Aurora (aurora-js)** dentro de una única carpeta viva: `~/labs/javascript/aurora-js`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
-
-Cada tema se estudia en su propia carpeta y termina con una comprobación ejecutable; el orden importa porque cada uno reutiliza el modelo del anterior.
-
-## Antes de comenzar: preparación del entorno
-
-Instala [Node.js LTS](https://nodejs.org/en/download), [Visual Studio Code](https://code.visualstudio.com/) y [Git](https://git-scm.com/downloads). En Windows abre PowerShell; en macOS o Linux abre Terminal. Verifica:
-
-```bash
-node --version
-npm --version
-git --version
-```
-
-Las tres instrucciones deben mostrar una versión. Si `node` no se reconoce, cierra y abre la terminal; si continúa, reinstala Node.js LTS y permite que el instalador actualice `PATH`.
-
-Crea el proyecto exactamente así:
-
-```bash
-mkdir academia-javascript
-cd academia-javascript
-npm init -y
-mkdir src
-```
-
-```text
-academia-javascript/
-├── package.json
-└── src/
-```
-
 
 ### Tema 1: Variables — `const`, `let` y `var` · Básico · 30 min
 
@@ -111,8 +54,17 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno terminal en `~/labs/javascript/m0` · Estado previo: arrancas limpio en `~/labs/javascript/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-variables`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
+#### Paso 0 — Prepara tu carpeta viva única (solo la primera vez)
+
+```bash
+node --version && npm --version
+mkdir -p ~/labs/javascript/aurora-js/src && cd ~/labs/javascript/aurora-js
+npm init -y
+```
+
+> **Verificación:** Ya tienes `package.json` y la carpeta `src/` dentro de `~/labs/javascript/aurora-js`. Cada tema siguiente añade archivos aquí sin empezar de cero.
 
 ```bash
 mkdir ejemplo-variables
@@ -180,7 +132,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno terminal en `~/labs/javascript/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m0` · Ejecución: `mkdir ejemplo-tipos`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-tipos
@@ -250,7 +202,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno `src/03-conversion.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m0` · Ejecución: `mkdir ejemplo-conversion`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-conversion
@@ -318,7 +270,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno terminal en `~/labs/javascript/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m0` · Ejecución: `mkdir ejemplo-template`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-template
@@ -393,8 +345,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno `src/resumen.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m0` · Ejecución: `mkdir ejemplo-entorno-js`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-entorno-js
@@ -447,4 +398,4 @@ salida.textContent = resumenEnvio({ guia: 'RF-001', estado: 'en-ruta', pesoKg: 2
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script ejecutado en navegador y en Node que produce el mismo resultado* en `~/labs/javascript/m0`. En el [Módulo 1: Funciones](/curso/javascript/1) tomarás exactamente esta base para construir **Operadores, control de flujo y funciones**.
+> **Hacia dónde vamos:** En el [Módulo 1: Funciones](/curso/javascript/1) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Operadores, control de flujo y funciones**.

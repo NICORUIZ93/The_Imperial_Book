@@ -1,6 +1,6 @@
 # Módulo 2: Ruta Spring · Contratos HTTP, DTOs y base de datos propia en pedidos-service
 
-> **De dónde venimos:** En el [Módulo 0: Spring · Primer microservicio](/curso/microservicios/0) dejaste funcionando *Primer microservicio autónomo catalogo-service (:8081) con límites de dominio claros y /actuator/health*. Ahora abres `~/labs/microservicios/aurora-ms/m02` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Contratos HTTP, DTOs y base de datos propia en pedidos-service**.
+> **De dónde venimos:** En el [Módulo 0: Spring · Primer microservicio](/curso/microservicios/0) dejaste listo en `~/labs/microservicios/aurora-ms`: *Primer microservicio autónomo catalogo-service (:8081) con límites de dominio claros y /actuator/health*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Contratos HTTP, DTOs y base de datos propia en pedidos-service**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- levantar una base PostgreSQL aislada para `pedidos-service` (`aurora_pedidos`) separada de `catalogo-service`;
-- aplicar migraciones inmutables con Flyway (`V1__pedidos.sql`) y `ddl-auto: validate`;
-- evitar fugas de entidades JPA separando `PedidoEntity` de `CrearPedidoReq` y `PedidoRes`;
+Al terminar este tema sabrás:
+- levantar una base PostgreSQL aislada para `pedidos-service` (`aurora_pedidos`) separada de `catalogo-service`
+- aplicar migraciones inmutables con Flyway (`V1__pedidos.sql`) y `ddl-auto: validate`
+- evitar fugas de entidades JPA separando `PedidoEntity` de `CrearPedidoReq` y `PedidoRes`
 
-> **Antes de seguir:** Cada microservicio administra sus propias migraciones Flyway y credenciales de base de datos, impidiendo que otro servicio toque su esquema.
+> **Antes de empezar:** Cada microservicio administra sus propias migraciones Flyway y credenciales de base de datos, impidiendo que otro servicio toque su esquema.
 
 > **Problema real:** Dos microservicios apuntan al mismo usuario y esquema PostgreSQL; una migración Flyway del servicio A borra una columna usada por el servicio B.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m02` · Archivo `pedidos-service/src/main/resources/db/migration/V1__pedidos.sql` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m02` con tu entorno verificado · Ejecución: `docker run -d --name aurora-pedidos-db -e POSTGRES_DB=aurora_pedidos -e POSTGRES_USER=pedidos -e POSTGRES_PASSWORD=pedidos -p 5433:5432 postgres:16-alpine`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/resources/db/migration/V1__pedidos.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `docker run -d --name aurora-pedidos-db -e POSTGRES_DB=aurora_pedidos -e POSTGRES_USER=pedidos -e POSTGRES_PASSWORD=pedidos -p 5433:5432 postgres:16-alpine`.
 
-En `~/labs/microservicios/aurora-ms/m02`, crea `pedidos-service/src/main/resources/db/migration/V1__pedidos.sql`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/resources/db/migration
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/resources/db/migration/V1__pedidos.sql`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```sql
 CREATE TABLE pedidos (
@@ -61,7 +67,7 @@ CREATE TABLE pedidos (
 CREATE INDEX idx_pedidos_estado_fecha ON pedidos (estado, creado_en DESC);
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m02`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 docker run -d --name aurora-pedidos-db -e POSTGRES_DB=aurora_pedidos -e POSTGRES_USER=pedidos -e POSTGRES_PASSWORD=pedidos -p 5433:5432 postgres:16-alpine
@@ -95,12 +101,12 @@ Usamos `UUID` como clave primaria (seguro en sistemas distribuidos y sin exponer
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- validar el payload entrante con `@Valid`, `@NotBlank` y `@Positive` antes de tocar BD;
-- aceptar la cabecera `Idempotency-Key` en `POST /api/v1/pedidos` para absorber reintentos de red sin duplicar órdenes;
-- devolver la respuesta original si el cliente reenvía la misma `Idempotency-Key`;
+Al terminar este tema sabrás:
+- validar el payload entrante con `@Valid`, `@NotBlank` y `@Positive` antes de tocar BD
+- aceptar la cabecera `Idempotency-Key` en `POST /api/v1/pedidos` para absorber reintentos de red sin duplicar órdenes
+- devolver la respuesta original si el cliente reenvía la misma `Idempotency-Key`
 
-> **Antes de seguir:** En redes distribuidas los timeouts son normales: si el cliente móvil no recibe la respuesta del `POST /api/v1/pedidos`, reintentará automáticamente.
+> **Antes de empezar:** En redes distribuidas los timeouts son normales: si el cliente móvil no recibe la respuesta del `POST /api/v1/pedidos`, reintentará automáticamente.
 
 > **Problema real:** Un usuario en 4G pulsa «Comprar», la red se corta justo al regresar el `201 Created`, la app reintenta y crea 2 pedidos idénticos.
 
@@ -130,9 +136,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m02` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PedidoController.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m02` · Ejecución: `curl -i -X POST http://localhost:8082/api/v1/pedidos -H "Content-Type: application/json" -H "Idempotency-Key: k-101" -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PedidoController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8082/api/v1/pedidos -H "Content-Type: application/json" -H "Idempotency-Key: k-101" -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}'`.
 
-Crea `PedidoController.java` en `pedidos-service` soportando `@Valid` e `Idempotency-Key`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PedidoController.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -170,7 +182,7 @@ public class PedidoController {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m02`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 curl -i -X POST http://localhost:8082/api/v1/pedidos -H "Content-Type: application/json" -H "Idempotency-Key: k-101" -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}'
@@ -205,12 +217,12 @@ Enviar la misma petición dos veces con `Idempotency-Key: k-101` devuelve exacta
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- unificar el formato de error (`type`, `title`, `status`, `detail`, `service`) en todos los servicios de `aurora-ms`;
-- incluir `traceId` en `ProblemDetail` para rastrear fallos entre `gateway`, `pedidos` y `catalogo`;
-- mapear errores de negocio (`404`, `409 Conflict`, `422`) con semántica consistente;
+Al terminar este tema sabrás:
+- unificar el formato de error (`type`, `title`, `status`, `detail`, `service`) en todos los servicios de `aurora-ms`
+- incluir `traceId` en `ProblemDetail` para rastrear fallos entre `gateway`, `pedidos` y `catalogo`
+- mapear errores de negocio (`404`, `409 Conflict`, `422`) con semántica consistente
 
-> **Antes de seguir:** Si `catalogo-service`, `pedidos-service` y `pagos-service` devuelven cada uno su propio formato JSON de error, el API Gateway y el frontend se llenan de condicionales frágiles.
+> **Antes de empezar:** Si `catalogo-service`, `pedidos-service` y `pagos-service` devuelven cada uno su propio formato JSON de error, el API Gateway y el frontend se llenan de condicionales frágiles.
 
 > **Problema real:** `pedidos-service` devuelve `{"msg":"error"}` y `pagos-service` devuelve `{"code":500,"err":"fail"}`; soporte no puede correlacionar qué servicio falló ni con qué `traceId`.
 
@@ -240,9 +252,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m02` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PedidosExceptionHandler.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m02` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PedidosExceptionHandler.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `PedidosExceptionHandler.java` adjuntando `service` en cada `ProblemDetail`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PedidosExceptionHandler.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -264,7 +282,7 @@ public class PedidosExceptionHandler {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m02`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -292,4 +310,4 @@ Cualquier conflicto de negocio retorna `409 Conflict` con `service: "pedidos-ser
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Microservicio pedidos-service (:8082) con esquema SQL propio V1__pedidos.sql, DTOs validados y errores RFC 9457* en `~/labs/microservicios/aurora-ms/m02`. En el [Módulo 6: Spring · Testing distribuido](/curso/microservicios/6) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Testing de microservicios: MockMvc, Testcontainers y Pact**.
+> **Hacia dónde vamos:** Ya tienes listo *Microservicio pedidos-service (:8082) con esquema SQL propio V1__pedidos.sql, DTOs validados y errores RFC 9457* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 6: Spring · Testing distribuido](/curso/microservicios/6) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Testing de microservicios: MockMvc, Testcontainers y Pact**.

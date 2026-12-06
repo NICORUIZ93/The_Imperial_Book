@@ -1,44 +1,42 @@
-# Módulo 4: Uniones (`JOIN`), `UNION` y CTEs (Tablas de Expresión Común)
+# Módulo 4: Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas
 
-> **Tu punto de partida real:** Ya diseñaste tablas separadas y normalizadas sin datos repetidos. Ahora aprenderás a reconstruir vistas completas uniendo tablas con `INNER JOIN`, `LEFT JOIN` y anti-joins, combinar resultados con `UNION ALL` y estructurar consultas complejas de forma cristalina usando `WITH` (CTEs).
-
-> **De dónde venimos:** En el [Módulo 3: Claves, N:M y 1FN–3FN](/curso/sql/3) cerraste *Esquema relacional completo de tienda e inscripciones con integridad referencial comprobada*. Ahora abres `~/labs/sql/m4` dentro del proyecto **Base de datos de Tienda Aurora** para dar el siguiente paso lógico: **Uniones (JOIN), UNION y CTEs (Tablas de Expresión Común)**.
+> **De dónde venimos:** En el [Módulo 3: Agregaciones y GROUP BY](/curso/sql/3) dejaste listo en `~/labs/sql/tienda-aurora`: *Reportes agregados de inventario y valor por categoría sobre aurora.db*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas**.
 
 ## Aprende construyendo
 
-### Tema 1: `INNER JOIN`, `LEFT JOIN` y el filtro silencioso de `WHERE` · Integración · 40 min
+### Tema 1: Por qué no meter todo en una tabla gigante (1FN, 2FN y 3FN sin fórmulas raras) · Intermedio · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- cruzar tablas relacionadas por clave foránea usando `INNER JOIN`;
-- conservar filas padre sin coincidencias usando `LEFT JOIN`;
-- evitar el bug clásico de convertir accidentalmente un `LEFT JOIN` en un `INNER JOIN` poniendo una columna derecha en el `WHERE`.
+Al terminar este tema sabrás:
+- activar `pragma foreign_keys = on;` en sqlite: Asegura que SQLite rechace claves foráneas inexistentes
+- crear `clientes`, `pedidos` e `items_pedido` en `aurora.db`: Modela una relación muchos-a-muchos (N:M) real entre pedidos y productos
+- guardar `precio_unitario_centavos` en `items_pedido`: Así un cambio futuro de precio en `productos` no altera facturas históricas
 
-> **Antes de seguir:** En `FROM A LEFT JOIN B ON A.id = B.a_id`, la tabla `A` (a la izquierda) **siempre** aparece en el resultado; si no hay fila correspondiente en `B`, las columnas de `B` se rellenan con `NULL`.
+> **Antes de empezar:** Si guardas el email del cliente repetido en cada fila de pedido, el día que cambie su correo tendrás que actualizar 40 filas (y si olvidas una, tendrás datos contradictorios).
 
-> **Problema real:** Necesitas listar **todos** los clientes junto con sus órdenes del último mes (mostrando `0` o vacío si no compraron); escribes `LEFT JOIN ordenes o ON ... WHERE o.estado = 'pagado'`, y `WHERE` descarta todos los `NULL` ocultando silenciosamente a los clientes sin compras.
+> **Problema real:** Una tabla plana con «cliente_email, producto_1, producto_2, producto_3» no soporta 10 productos y duplica datos por todas partes.
 
-> **Modelo mental:** En un `LEFT JOIN`, los filtros sobre **cómo emparejar la tabla derecha** pertenecen a la cláusula **`ON`** (`AND o.estado = 'pagado'`), mientras `WHERE` filtra después del cruce completo. Si quieres encontrar precisamente los huérfanos sin pareja (*anti-join*), haces `LEFT JOIN` y filtras `WHERE B.id IS NULL`.
+> **Modelo mental:** Normalizar hasta **3FN** significa tres reglas simples de sentido común: **1FN** (un solo dato por celda, sin listas separadas por coma), **2FN** (cada dato depende de toda la clave) y **3FN** (cada tabla guarda solo lo suyo: clientes en `clientes`, productos en `productos`, compras en `pedidos`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  A["clientes (A)"] -->|"INNER JOIN ordenes (B)"| Inter["Solo clientes CON órdenes"]
-  A -->|"LEFT JOIN ordenes (B) ON ... AND filtro"| Left["TODOS los clientes + orden si existe (sino NULL)"]
-  Left -->|"WHERE B.id IS NULL"| Anti["Anti-Join: clientes SIN ninguna orden"]
+  Cli["clientes (id, nombre, email)"] -->|"1:N"| Ped["pedidos (id, cliente_id, fecha)"]
+  Ped -->|"1:N"| It["items_pedido (pedido_id, producto_id, cantidad)"]
+  Prod["productos (id, sku)"] -->|"1:N"| It
 ```
 
-1. **Cruce estricto (`INNER JOIN`):** Descarta cualquier cliente sin órdenes y cualquier orden sin cliente.
-2. **Preservación izquierda (`LEFT JOIN`):** Mantiene a todos los clientes; coloca filtros de la tabla derecha dentro del `ON` si no quieres perder filas con `NULL`.
-3. **Anti-join (`LEFT JOIN ... WHERE b.id IS NULL`):** Patrón limpio para detectar clientes sin compras o usuarios sin rol asignado.
+1. **Activar `PRAGMA foreign_keys = ON;` en SQLite:** Asegura que SQLite rechace claves foráneas inexistentes.
+2. **Crear `clientes`, `pedidos` e `items_pedido` en `aurora.db`:** Modela una relación muchos-a-muchos (N:M) real entre pedidos y productos.
+3. **Guardar `precio_unitario_centavos` en `items_pedido`:** Así un cambio futuro de precio en `productos` no altera facturas históricas.
 
 #### Glosario del tema
-- **`INNER JOIN`:** Combinación que devuelve únicamente las filas que tienen coincidencia en ambas tablas según el predicado `ON`.
-- **Anti-join:** Consulta con `LEFT JOIN` seguida de `WHERE tabla_derecha.clave IS NULL` para hallar registros sin correspondencia.
+- **`FOREIGN KEY`:** Regla que exige que el ID guardado en una tabla exista realmente en la tabla padre.
+- **Tabla puente (`items_pedido`):** Tabla intermedia que resuelve una relación muchos-a-muchos (un pedido tiene muchos productos y un producto está en muchos pedidos).
 
 </details>
 
@@ -47,165 +45,95 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m4` · Archivo/entorno `consulta.sql` · Estado previo: arrancas limpio en `~/labs/sql/m4` tras completar la preparación inicial del capítulo · Ejecución: `sqlite3 ~/labs/sql/m4/aurora.db < consulta.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `13_modelo_relacional.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 aurora.db < 13_modelo_relacional.sql && sqlite3 aurora.db ".tables"`.
 
-Comprueba la diferencia práctica entre filtrar en `ON` vs `WHERE` y ejecuta un anti-join sobre clientes y órdenes:
-
-```sql
-CREATE TEMP TABLE clientes_demo (id INT PRIMARY KEY, nombre TEXT NOT NULL);
-CREATE TEMP TABLE ordenes_demo (id INT PRIMARY KEY, cliente_id INT, estado TEXT);
-
-INSERT INTO clientes_demo VALUES (1, 'Ana'), (2, 'Bruno'), (3, 'Carla');
-INSERT INTO ordenes_demo VALUES (10, 1, 'pagado'), (11, 2, 'cancelado');
-
--- 1. Muestra TODOS los clientes y solo sus órdenes pagadas (filtro de derecha en ON)
-SELECT c.nombre, o.id AS orden_pagada_id
-FROM clientes_demo c
-LEFT JOIN ordenes_demo o
-  ON o.cliente_id = c.id AND o.estado = 'pagado';
-
--- 2. Anti-join: clientes sin NINGUNA orden pagada
-SELECT c.nombre AS sin_compras_pagadas
-FROM clientes_demo c
-LEFT JOIN ordenes_demo o
-  ON o.cliente_id = c.id AND o.estado = 'pagado'
-WHERE o.id IS NULL;
-```
-
-> **Salida esperada:** La primera consulta devuelve `Ana|10`, `Bruno|NULL` y `Carla|NULL`. La segunda devuelve `Bruno` y `Carla`.
-
-> **Trampa común:** Olvidar la condición `ON` o usar la coma antigua (`FROM a, b` sin `WHERE`), provocando un **producto cartesiano** (*CROSS JOIN* accidental) que multiplica `10 000 * 10 000 = 100 000 000` filas y bloquea la base de datos.
-
-> **Si algo falla:**
-> - **Los totales se multiplican tras añadir un `JOIN`:** Si haces `JOIN` contra una tabla `1:N` (por ejemplo un cliente con 3 pagos y 2 direcciones), las filas se duplican `3 x 2 = 6` veces antes de sumar; agrega primero por separado o usa CTEs antes de cruzar.
-
-> **Dudas frecuentes:**
-> - *¿Existe diferencia de rendimiento entre `INNER JOIN` y `WHERE NOT EXISTS` para anti-join?* En motores modernos el optimizador suele generar planes muy similares, aunque `NOT EXISTS` comunica la intención aún más directo sin duplicar filas si hay múltiples hijos.
-
-#### Ejercicio verificable 1
-Al usar `LEFT JOIN` entre `clientes` (izquierda) y `ordenes` (derecha), ¿dónde debes poner el filtro `o.estado = 'pagado'` para no eliminar a los clientes que tienen `0` órdenes?
-
-**Respuesta esperada:** ON|en el ON
-</details>
-
-### Tema 2: `SELF JOIN` jerárquico y `UNION` vs `UNION ALL` · Integración · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- unir una tabla consigo misma (**`SELF JOIN`**) para resolver relaciones jerárquicas (`empleado -> jefe`);
-- apilar resultados verticales de dos consultas compatibles usando **`UNION ALL`** o **`UNION`**;
-- evitar el costo innecesario de deduplicación eligiendo `UNION ALL` cuando no esperas duplicados.
-
-> **Antes de seguir:** Un `JOIN` combina columnas **horizontalmente** (pega columnas de A al lado de columnas de B); `UNION` apila filas **verticalmente** (una consulta debajo de la otra, exigiendo igual número y compatibilidad de columnas).
-
-> **Problema real:** Combinas el historial activo del mes con el historial archivado del año pasado usando `UNION` en vez de `UNION ALL` sobre 5 millones de filas; la base ordena y compara todos los registros intentando eliminar duplicados que por fecha ni siquiera pueden existir, tardando 15 segundos extra.
-
-> **Modelo mental:** **`UNION ALL`** simplemente concatena una lista debajo de otra a velocidad de flujo directo; **`UNION`** (sin `ALL`) agrega un paso oculto de ordenación/hashing (`DISTINCT`) para borrar filas repetidas. En cuanto al **`SELF JOIN`**, imagina poner dos fotocopias de la misma tabla `empleados e` y `empleados j` lado a lado uniendo `e.jefe_id = j.id`.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Sub1["Consulta 1 (3 filas)"] --> Op{"UNION vs UNION ALL"}
-  Sub2["Consulta 2 (3 filas)"] --> Op
-  Op -->|"UNION ALL"| Fast["6 filas directo (rápido, sin sort/dedupe)"]
-  Op -->|"UNION"| Dedupe["Elimina filas repetidas (más lento)"]
-```
-
-1. **Alias obligatorios en `SELF JOIN`:** Como aparece la misma tabla dos veces (`empleados e` y `empleados j`), cada copia exige un alias distinto para no causar error `ambiguous column`.
-2. **Alineación en `UNION`:** Ambas consultas deben proyectar la misma cantidad de columnas con tipos compatibles; los nombres finales los dicta la primera consulta.
-3. **Preferencia por `UNION ALL`:** Usa `UNION ALL` por defecto salvo que necesites eliminar duplicados explícitamente.
-
-#### Glosario del tema
-- **`SELF JOIN`:** Unión de una tabla consigo misma mediante dos alias distintos para modelar jerarquías o comparar pares dentro de la misma entidad.
-- **`UNION ALL`:** Operador de conjunto que apila filas de múltiples `SELECT` conservando duplicados y evitando la sobrecarga de ordenación/deduplicación.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m4` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/sql/m4` · Ejecución: `sqlite3 ~/labs/sql/m4/aurora.db < consulta.sql`.
-
-Resuelve una jerarquía simple de empleados con `SELF JOIN` y consolida eventos recientes + históricos con `UNION ALL`:
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `13_modelo_relacional.sql`:
 
 ```sql
-CREATE TEMP TABLE empleados (
-  id INT PRIMARY KEY,
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS clientes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   nombre TEXT NOT NULL,
-  jefe_id INT REFERENCES empleados(id)
+  email TEXT NOT NULL UNIQUE
 );
 
-INSERT INTO empleados VALUES
-  (1, 'Elena (CEO)', NULL),
-  (2, 'Mateo (Tech Lead)', 1),
-  (3, 'Sofía (Dev)', 2);
+CREATE TABLE IF NOT EXISTS pedidos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cliente_id INTEGER NOT NULL REFERENCES clientes(id),
+  estado TEXT NOT NULL DEFAULT 'PAGADO',
+  creado_en TEXT NOT NULL
+);
 
--- SELF JOIN conservando a quien no tiene jefe (LEFT JOIN)
-SELECT e.nombre AS empleado, COALESCE(j.nombre, 'Sin jefe directo') AS reporta_a
-FROM empleados e
-LEFT JOIN empleados j ON e.jefe_id = j.id;
-
--- Apilado rápido sin deduplicación costosa
-SELECT 'activo' AS origen, nombre FROM empleados WHERE id >= 2
-UNION ALL
-SELECT 'direccion' AS origen, nombre FROM empleados WHERE jefe_id IS NULL;
+CREATE TABLE IF NOT EXISTS items_pedido (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pedido_id INTEGER NOT NULL REFERENCES pedidos(id) ON DELETE CASCADE,
+  producto_id INTEGER NOT NULL REFERENCES productos(id),
+  cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+  precio_unitario_centavos INTEGER NOT NULL CHECK (precio_unitario_centavos >= 0)
+);
 ```
 
-> **Salida esperada:** `Elena` reporta a `Sin jefe directo`, `Mateo` a `Elena` y `Sofía` a `Mateo`; debajo aparecen las 3 filas consolidadas con columna `origen`.
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
-> **Trampa común:** Usar `INNER JOIN` en un `SELF JOIN` de empleados; la persona en la cima (`CEO`, cuyo `jefe_id` es `NULL`) desaparece automáticamente del organigrama entero. Usa `LEFT JOIN`.
+```bash
+sqlite3 aurora.db < 13_modelo_relacional.sql && sqlite3 aurora.db ".tables"
+```
+
+Acabas de crear el modelo relacional profesional de Tienda Aurora dentro de `aurora.db`.
+
+> **Salida esperada:**
+> ```text
+> clientes  items_pedido  pedidos  productos
+> ```
+
+> **Trampa común:** Olvidar guardar el precio histórico en `items_pedido`: si subes el precio del café el próximo mes, tus ventas pasadas cambiarían de total.
 
 > **Si algo falla:**
-> - **`SELECTs to the left and right of UNION ALL do not have the same number of result columns`:** Una de las dos consultas proyecta más columnas que la otra; asegúrate de que ambas devuelvan el mismo número de columnas en el mismo orden.
+> - **SQLite no valida claves foráneas por defecto:** Recuerda ejecutar `PRAGMA foreign_keys = ON;` en cada conexión (en PostgreSQL siempre están activas).
 
 > **Dudas frecuentes:**
-> - *¿Dónde pongo `ORDER BY` cuando uso `UNION ALL`?* Un único `ORDER BY` al final de toda la cadena ordena el conjunto combinado completo.
+> - *¿Cuándo se desnormaliza intencionalmente?* Solo al medir un cuello de botella real en reportes masivos, nunca antes de diseñar bien en 3FN.
 
-#### Ejercicio verificable 2
-Si sabes con certeza que dos consultas devuelven conjuntos de filas disjuntos sin repetidos posibles, ¿qué variante es más rápida: `UNION` o `UNION ALL`?
+#### Ejercicio verificable 1
+¿Por qué guardamos `precio_unitario_centavos` dentro de `items_pedido` aunque `productos` ya tiene `precio_centavos`?
 
-**Respuesta esperada:** UNION ALL
+**Respuesta esperada:** Para conservar el precio exacto al que se vendió el producto en ese momento histórico aunque el catálogo cambie después
+
 </details>
 
-### Tema 3: CTEs (`WITH`) y CTEs recursivas para árboles · Integración · 40 min
+### Tema 2: Poblar clientes, pedidos e ítems verificando integridad referencial · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reemplazar subconsultas anidadas ilegibles por pasos claros con nombre usando **`WITH`** (*Common Table Expressions*);
-- construir consultas escalonadas que calculan métricas intermedias limpias antes de cruzarlas;
-- recorrer jerarquías de profundidad arbitraria (organigramas, categorías anidadas) mediante **`WITH RECURSIVE`**.
+Al terminar este tema sabrás:
+- insertar 3 clientes (incluyendo 1 cliente sin pedidos todavía): Nos permitirá ver la diferencia real entre `INNER JOIN` y `LEFT JOIN`
+- insertar 3 pedidos con múltiples ítems: Usando IDs reales de `productos` en `aurora.db`
+- verificar conteo en las 4 tablas: Confirmas que toda la tienda tiene datos coherentes
 
-> **Antes de seguir:** Una CTE (`WITH nombre AS (SELECT ...)`) es como declarar variables temporales legibles arriba de tu consulta principal en vez de meter tres niveles de paréntesis adentro del `FROM`.
+> **Antes de empezar:** Carguemos clientes y pedidos reales en `aurora.db` para trabajar en todos los módulos siguientes (JOINs, CTEs, ventanas, índices y transacciones).
 
-> **Problema real:** Heredas una consulta de 90 líneas con cuatro `(SELECT ... FROM (SELECT ...))` encajados de adentro hacia afuera; nadie se atreve a editarla ni entiendes por qué duplica montos al cruzar pagos con envíos.
+> **Problema real:** Intentar insertar un pedido con `cliente_id = 999` que no existe rompe la integridad si no hay `FOREIGN KEY`.
 
-> **Modelo mental:** **`WITH`** transforma un spaghetti de paréntesis en una **receta numerada de arriba hacia abajo**: Paso 1 calcula `pagos_por_orden`, Paso 2 calcula `items_por_orden`, y el `SELECT` final cruza ambos resúmenes limpios. Y con **`WITH RECURSIVE`**, SQL repite un paso paso-hijo hasta agotar todas las ramas de un árbol.
+> **Modelo mental:** La clave foránea es un guardia en la puerta de `pedidos`: comprueba que el `cliente_id` exista en `clientes` antes de aceptar la compra.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  C1["WITH resumen_pagos AS (...)"] --> Main["SELECT final cruza CTEs limpias"]
-  C2["resumen_envios AS (...)"] --> Main
-  Rec["WITH RECURSIVE arbol AS (ancla UNION ALL paso hijo)"] -->|"Itera hasta 0 filas nuevas"| Tree["Todas las profundidades del árbol"]
+  Ins["INSERT pedidos (cliente_id=1)"] --> FK{"¿Existe cliente 1?"}
+  FK -->|"Sí"| Ok["Guardado"]
+  FK -->|"No"| Err["FOREIGN KEY constraint failed"]
 ```
 
-1. **Lectura top-down:** Cada CTE definida después de `WITH` puede referenciar a las CTE anteriores separadas por comas.
-2. **Materialización lógica:** En SQLite y PostgreSQL modernos (12+), las CTEs simples se integran en el plan de ejecución o se materializan si se reusan.
-3. **Recursión segura:** Toda CTE recursiva necesita un **caso base (ancla)** `UNION ALL` una **parte recursiva** con condición de parada garantizada.
+1. **Insertar 3 clientes (incluyendo 1 cliente sin pedidos todavía):** Nos permitirá ver la diferencia real entre `INNER JOIN` y `LEFT JOIN`.
+2. **Insertar 3 pedidos con múltiples ítems:** Usando IDs reales de `productos` en `aurora.db`.
+3. **Verificar conteo en las 4 tablas:** Confirmas que toda la tienda tiene datos coherentes.
 
 #### Glosario del tema
-- **CTE (Common Table Expression):** Conjunto temporal de resultados con nombre definido mediante `WITH` y válido únicamente durante la ejecución de esa sentencia SQL.
-- **CTE recursiva (`WITH RECURSIVE`):** CTE que se referencia a sí misma para recorrer estructuras de árbol o grafos nivel por nivel.
+- **Integridad referencial:** Garantía de que no existen filas huérfanas apuntando a registros inexistentes.
 
 </details>
 
@@ -214,58 +142,137 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m4` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/sql/m4` · Ejecución: `sqlite3 ~/labs/sql/m4/aurora.db < consulta.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `14_datos_pedidos.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `13_modelo_relacional.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 14_datos_pedidos.sql`.
 
-Escribe una consulta legible con CTE encadenada y una CTE recursiva que despliegue la cadena completa de mando desde el CEO:
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `14_datos_pedidos.sql`:
 
 ```sql
--- 1. CTE escalonada: calcular ventas pagadas por categoría y filtrar top
-WITH resumen_cat AS (
-  SELECT categoria, SUM(importe_centavos) AS total_centavos
-  FROM ventas
-  WHERE estado = 'pagado'
-  GROUP BY categoria
-)
-SELECT categoria, ROUND(total_centavos / 100.0, 2) AS total_usd
-FROM resumen_cat
-WHERE total_centavos > 10000;
+PRAGMA foreign_keys = ON;
+INSERT OR IGNORE INTO clientes (id, nombre, email) VALUES
+  (1, 'Ana Lopez', 'ana@aurora.com'),
+  (2, 'Luis Perez', 'luis@aurora.com'),
+  (3, 'Sofia Ruiz', 'sofia@aurora.com');
 
--- 2. CTE recursiva: recorrer organigrama completo con profundidad
-WITH RECURSIVE jerarquia AS (
-  SELECT id, nombre, jefe_id, 0 AS nivel, nombre AS ruta
-  FROM empleados
-  WHERE jefe_id IS NULL
-  UNION ALL
-  SELECT e.id, e.nombre, e.jefe_id, j.nivel + 1, j.ruta || ' -> ' || e.nombre
-  FROM empleados e
-  JOIN jerarquia j ON e.jefe_id = j.id
-)
-SELECT nivel, ruta FROM jerarquia ORDER BY nivel, id;
+INSERT OR IGNORE INTO pedidos (id, cliente_id, estado, creado_en) VALUES
+  (1, 1, 'PAGADO', '2026-01-10'),
+  (2, 1, 'PAGADO', '2026-02-14'),
+  (3, 2, 'ENVIADO', '2026-02-20');
+
+INSERT OR IGNORE INTO items_pedido (id, pedido_id, producto_id, cantidad, precio_unitario_centavos) VALUES
+  (1, 1, 1, 2, 1490),
+  (2, 1, 2, 1, 2990),
+  (3, 2, 3, 1, 8990),
+  (4, 3, 1, 1, 1490),
+  (5, 3, 4, 2, 3450);
+
+SELECT (SELECT COUNT(*) FROM clientes) AS clientes, (SELECT COUNT(*) FROM pedidos) AS pedidos, (SELECT COUNT(*) FROM items_pedido) AS items;
 ```
 
-> **Salida esperada:** El organigrama imprime `0 | Elena (CEO)`, `1 | Elena (CEO) -> Mateo (Tech Lead)` y `2 | Elena (CEO) -> Mateo (Tech Lead) -> Sofía (Dev)`.
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
-> **Trampa común:** Crear un ciclo accidental de datos (`A` es jefe de `B` y `B` es jefe de `A`) dentro de `WITH RECURSIVE` sin límite máximo (`WHERE nivel < 20`), generando un bucle infinito hasta agotar memoria o tiempo.
+```bash
+sqlite3 -header -column aurora.db < 14_datos_pedidos.sql
+```
+
+Fíjate en Sofía (`id = 3`): existe como cliente pero aún no tiene pedidos, lo cual será clave en el próximo módulo.
+
+> **Salida esperada:**
+> ```text
+> clientes  pedidos  items
+> 3         3        5
+> ```
+
+> **Trampa común:** Usar `ON DELETE CASCADE` sin pensar en `clientes -> pedidos`: borrar un cliente borraría su historial contable y fiscal. Úsalo solo en hijos dependientes como `pedidos -> items_pedido`.
 
 > **Si algo falla:**
-> - **Olvidas `RECURSIVE`:** En PostgreSQL y SQLite debes escribir la palabra clave `WITH RECURSIVE`, no basta con `WITH` si la CTE se invoca a sí misma.
+> - **Error `FOREIGN KEY constraint failed`:** Asegúrate de haber ejecutado `13_modelo_relacional.sql` y que los IDs referenciados existen.
 
 > **Dudas frecuentes:**
-> - *¿Cuánto dura viva una CTE?* Muere apenas termina el `SELECT`, `INSERT`, `UPDATE` o `DELETE` inmediato que la acompaña; si quieres reutilizarla en varias consultas creas una `VIEW` o tabla temporal.
+> - *¿Es mejor `ON DELETE RESTRICT` para clientes?* Sí: impide borrar un cliente que ya tiene facturas asociadas.
 
-#### Ejercicio verificable 3
-Dentro de una CTE recursiva (`WITH RECURSIVE`), ¿qué operador une siempre la consulta base (ancla) con la consulta recursiva?
+#### Ejercicio verificable 2
+¿Por qué `ON DELETE CASCADE` tiene sentido entre `pedidos` e `items_pedido`, pero suele evitarse entre `clientes` y `pedidos`?
 
-**Respuesta esperada:** UNION ALL|UNION
+**Respuesta esperada:** Porque los ítems no existen sin su pedido, mientras borrar un cliente no debería destruir el historial financiero de pedidos
+
 </details>
 
-## Construcción guiada del capítulo
+### Tema 3: Restricciones de negocio: CHECK, UNIQUE compuesto y valores DEFAULT · Intermedio · 45 min
 
-### Comprueba lo construido
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-Resuelve sobre `tienda.db`:
-1. Lista cada producto y su total vendido (`0` si nunca se vendió) usando `LEFT JOIN`.
-2. Halla mediante anti-join (`LEFT JOIN ... WHERE ... IS NULL`) los productos con cero ventas.
-3. Escribe una CTE `WITH RECURSIVE` que genere la serie numérica del `1` al `10` sin usar tablas reales.
+#### Objetivos
+Al terminar este tema sabrás:
+- añadir índice único compuesto `(pedido_id, producto_id)`: Blinda `items_pedido` contra duplicados
+- preferir `check` para estados permitidos: Ejemplo: `estado IN ("PENDIENTE","PAGADO","ENVIADO","CANCELADO")`
+- comprobar las reglas con `.schema`: Inspecciona el contrato real guardado en `aurora.db`
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Consultas multi-tabla con CTEs encadenadas y árbol jerárquico recursivo verificable* en `~/labs/sql/m4`. En el [Módulo 5: Window Functions](/curso/sql/5) tomarás exactamente esta base para construir **Funciones de ventana (Window Functions) para analítica real**.
+> **Antes de empezar:** El esquema SQL no es solo almacenamiento pasivo: es un contrato que rechaza datos corruptos desde cualquier aplicación o script.
+
+> **Problema real:** Dos peticiones concurrentes insertan dos filas duplicadas del mismo producto dentro del mismo pedido.
+
+> **Modelo mental:** Un `UNIQUE(pedido_id, producto_id)` impide duplicar el mismo producto en el mismo pedido obligando a sumar la `cantidad`.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Write["INSERT duplicado"] --> UQ["UNIQUE(pedido_id, producto_id)"] --> Block["Rechazado automáticamente"]
+```
+
+1. **Añadir índice único compuesto `(pedido_id, producto_id)`:** Blinda `items_pedido` contra duplicados.
+2. **Preferir `CHECK` para estados permitidos:** Ejemplo: `estado IN ("PENDIENTE","PAGADO","ENVIADO","CANCELADO")`.
+3. **Comprobar las reglas con `.schema`:** Inspecciona el contrato real guardado en `aurora.db`.
+
+#### Glosario del tema
+- **Restricción `UNIQUE` compuesta:** Impide que se repita la misma combinación de dos o más columnas.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `15_restricciones.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 15_restricciones.sql`.
+
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `15_restricciones.sql`:
+
+```sql
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pedido_producto
+ON items_pedido (pedido_id, producto_id);
+
+SELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND name = 'uq_pedido_producto';
+```
+
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
+
+```bash
+sqlite3 -header -column aurora.db < 15_restricciones.sql
+```
+
+Ahora ni siquiera un error de concurrencia puede meter dos líneas distintas para el mismo café dentro del mismo pedido.
+
+> **Salida esperada:**
+> ```text
+> name                tbl_name
+> uq_pedido_producto  items_pedido
+> ```
+
+> **Trampa común:** Confiar solo en validaciones `if` del código backend sin restricciones en base de datos.
+
+> **Si algo falla:**
+> - **¿Puedo añadir `CHECK` en PostgreSQL después de crear la tabla?** Sí, con `ALTER TABLE pedidos ADD CONSTRAINT chk_estado CHECK (...)`.
+
+> **Dudas frecuentes:**
+> - *¿Un `UNIQUE INDEX` también acelera consultas?* Sí: además de garantizar unicidad, sirve como índice B-Tree para buscar por `(pedido_id, producto_id)`.
+
+#### Ejercicio verificable 3
+¿Qué garantiza `CREATE UNIQUE INDEX uq_pedido_producto ON items_pedido (pedido_id, producto_id)`?
+
+**Respuesta esperada:** Impide insertar dos filas del mismo producto dentro de un mismo pedido y acelera búsquedas por esas columnas
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Modelo relacional normalizado en aurora.db: tablas clientes, pedidos e items_pedido con integridad referencial* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 5: JOINs a fondo](/curso/sql/5) continuaremos sobre estos mismos archivos para avanzar a **Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación**.

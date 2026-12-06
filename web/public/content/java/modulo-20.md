@@ -1,6 +1,6 @@
 # Módulo 20: Java Memory Model (JMM), sincronización y benchmarking con JMH
 
-> **De dónde venimos:** En el [Módulo 19: JVM interna y profiling](/curso/java/19) dejaste funcionando *Grabación JFR analizada con jfr summary y reporte de memoria/asignaciones de un proceso Java real*. Ahora abres `~/labs/java/aurora-java/m20` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Java Memory Model (JMM), sincronización y benchmarking con JMH**.
+> **De dónde venimos:** En el [Módulo 19: JVM interna y profiling](/curso/java/19) dejaste listo en `~/labs/java/tienda-aurora`: *Grabación JFR analizada con jfr summary y reporte de memoria/asignaciones de un proceso Java real*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Java Memory Model (JMM), sincronización y benchmarking con JMH**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué un hilo puede no ver jamás un cambio hecho por otro hilo sobre un `boolean` normal;
-- garantizar visibilidad inmediata usando `volatile`;
-- distinguir visibilidad (`volatile`) de atomicidad compuesta (`contador++`);
+Al terminar este tema sabrás:
+- explicar por qué un hilo puede no ver jamás un cambio hecho por otro hilo sobre un `boolean` normal
+- garantizar visibilidad inmediata usando `volatile`
+- distinguir visibilidad (`volatile`) de atomicidad compuesta (`contador++`)
 
-> **Antes de seguir:** Cada núcleo de CPU tiene su propia caché L1/L2 y el compilador JIT puede cachear una variable no sincronizada en un registro: sin una barrera de memoria, el hilo B nunca se entera de que el hilo A cambió `activo = false`.
+> **Antes de empezar:** Cada núcleo de CPU tiene su propia caché L1/L2 y el compilador JIT puede cachear una variable no sincronizada en un registro: sin una barrera de memoria, el hilo B nunca se entera de que el hilo A cambió `activo = false`.
 
 > **Problema real:** Un worker en segundo plano comprueba `while (activo) { ... }`; el hilo principal pone `activo = false` para apagarlo, pero el worker se queda girando en bucle infinito.
 
@@ -44,9 +44,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m20` · Archivo `VisibilidadVolatile.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m20` con tu entorno verificado · Ejecución: `javac VisibilidadVolatile.java && java VisibilidadVolatile`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `VisibilidadVolatile.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac VisibilidadVolatile.java && java VisibilidadVolatile`.
 
-Crea `VisibilidadVolatile.java` en `~/labs/java/aurora-java/m20` comprobando parada limpia entre hilos con `volatile`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `VisibilidadVolatile.java` en `~/labs/java/tienda-aurora` comprobando parada limpia entre hilos con `volatile`:
 
 ```java
 public class VisibilidadVolatile {
@@ -69,7 +69,7 @@ public class VisibilidadVolatile {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m20`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac VisibilidadVolatile.java && java VisibilidadVolatile
@@ -104,12 +104,12 @@ Gracias a `volatile`, la escritura `detener = true` en `main` establece una rela
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reemplazar sincronización gruesa por clases atómicas (`AtomicLong`) y `ConcurrentHashMap`;
-- usar operaciones compuestas atómicas como `map.merge(...)` y `computeIfAbsent(...)`;
-- evitar deadlocks bloqueando siempre recursos en un orden determinista;
+Al terminar este tema sabrás:
+- reemplazar sincronización gruesa por clases atómicas (`AtomicLong`) y `ConcurrentHashMap`
+- usar operaciones compuestas atómicas como `map.merge(...)` y `computeIfAbsent(...)`
+- evitar deadlocks bloqueando siempre recursos en un orden determinista
 
-> **Antes de seguir:** Usar `HashMap` normal desde varios hilos puede corromper su estructura interna; incluso con `ConcurrentHashMap`, hacer `get()` seguido de `put()` fuera de una operación atómica sigue teniendo carrera.
+> **Antes de empezar:** Usar `HashMap` normal desde varios hilos puede corromper su estructura interna; incluso con `ConcurrentHashMap`, hacer `get()` seguido de `put()` fuera de una operación atómica sigue teniendo carrera.
 
 > **Problema real:** Dos hilos ejecutan `int actual = stock.get(sku); stock.put(sku, actual - 1);` al mismo tiempo sobre stock `1` y ambos venden el último producto dejando `-1`.
 
@@ -139,9 +139,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m20` · Archivo `StockConcurrente.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m20` · Ejecución: `javac StockConcurrente.java && java StockConcurrente`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `StockConcurrente.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac StockConcurrente.java && java StockConcurrente`.
 
-Crea `StockConcurrente.java` probando 100 compras concurrentes sobre 10 unidades reales de stock sin sobreventa:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `StockConcurrente.java` probando 100 compras concurrentes sobre 10 unidades reales de stock sin sobreventa:
 
 ```java
 import java.util.concurrent.*;
@@ -170,7 +170,7 @@ public class StockConcurrente {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m20`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac StockConcurrente.java && java StockConcurrente
@@ -204,12 +204,12 @@ Aunque 100 hilos compiten por el mismo SKU, `stock.compute(...)` serializa únic
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender las tres trampas de un microbenchmark ingenuo: falta de warmup JIT, eliminación de código muerto (*dead-code elimination*) y *constant folding*;
-- conocer las anotaciones base de JMH (`@Benchmark`, `@Warmup`, `@Measurement`, `Blackhole`);
-- aplicar la regla de medir en condiciones realistas antes de concluir que una variante es más rápida;
+Al terminar este tema sabrás:
+- entender las tres trampas de un microbenchmark ingenuo: falta de warmup JIT, eliminación de código muerto (*dead-code elimination*) y *constant folding*
+- conocer las anotaciones base de JMH (`@Benchmark`, `@Warmup`, `@Measurement`, `Blackhole`)
+- aplicar la regla de medir en condiciones realistas antes de concluir que una variante es más rápida
 
-> **Antes de seguir:** Si escribes un bucle `for` en `main` con `System.nanoTime()` para comparar dos algoritmos, el compilador JIT puede detectar que nunca usas el resultado y **borrar tu bucle entero**, dándote un tiempo falso de `0 ns`.
+> **Antes de empezar:** Si escribes un bucle `for` en `main` con `System.nanoTime()` para comparar dos algoritmos, el compilador JIT puede detectar que nunca usas el resultado y **borrar tu bucle entero**, dándote un tiempo falso de `0 ns`.
 
 > **Problema real:** Un equipo sustituye Streams por código ilegible tras un benchmark casero que midió en frío (sin warmup JIT) y en producción no mejoró ni un 1 %.
 
@@ -239,9 +239,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m20` · Archivo `BenchmarkGuiaJmh.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m20` · Ejecución: `javac BenchmarkGuiaJmh.java && java BenchmarkGuiaJmh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `BenchmarkGuiaJmh.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac BenchmarkGuiaJmh.java && java BenchmarkGuiaJmh`.
 
-Crea `BenchmarkGuiaJmh.java` demostrando la diferencia medible entre ejecución en frío (intérprete) y tras warmup JIT (paso conceptual previo a usar JMH en Gradle):
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `BenchmarkGuiaJmh.java` demostrando la diferencia medible entre ejecución en frío (intérprete) y tras warmup JIT (paso conceptual previo a usar JMH en Gradle):
 
 ```java
 public class BenchmarkGuiaJmh {
@@ -269,7 +269,7 @@ public class BenchmarkGuiaJmh {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m20`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac BenchmarkGuiaJmh.java && java BenchmarkGuiaJmh
@@ -297,4 +297,4 @@ Al imprimir el checksum evitamos que el JIT descarte el cálculo, y verás cómo
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Demostración de visibilidad con volatile, contador atómico libre de carreras y guía de microbenchmarks con JMH* en `~/labs/java/aurora-java/m20`. En el [Módulo 21: Producción y tuning JVM](/curso/java/21) reutilizarás exactamente estos conceptos para construir **Empaquetado para producción: jlink, CDS/AOT y diagnóstico**.
+> **Hacia dónde vamos:** Ya tienes listo *Demostración de visibilidad con volatile, contador atómico libre de carreras y guía de microbenchmarks con JMH* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 21: Producción y tuning JVM](/curso/java/21) continuaremos sobre estos mismos archivos para avanzar a **Empaquetado para producción: jlink, CDS/AOT y diagnóstico**.

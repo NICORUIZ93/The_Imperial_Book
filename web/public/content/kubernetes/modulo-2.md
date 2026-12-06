@@ -1,44 +1,42 @@
-# Módulo 2: Redes en Kubernetes: Services, CoreDNS e Ingress
+# Módulo 2: Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster
 
-> **Tu punto de partida real:** Ya sabes mantener tus Pods sanos y actualizados mediante Deployments. Sin embargo, cada vez que un Pod se reinicia recibe una IP interna distinta. Aquí resuelves el descubrimiento estable de red mediante **Services** (`ClusterIP`, `NodePort`, `LoadBalancer`) y el DNS interno **CoreDNS**, expones rutas HTTP externas limpias con **Ingress** y depuras conexiones en vivo con `port-forward` y `endpoints`.
-
-> **De dónde venimos:** En el [Módulo 1: Deployments y rollouts](/curso/kubernetes/1) cerraste *Deployment con 3 réplicas, probes configurados y rollback probado sin corte de servicio*. Ahora abres `~/labs/kubernetes/m2` dentro del proyecto **Tienda Aurora en Kubernetes** para dar el siguiente paso lógico: **Redes en Kubernetes: Services, CoreDNS e Ingress**.
+> **De dónde venimos:** En el [Módulo 1: Deployments y Rollouts](/curso/kubernetes/1) dejaste listo en `~/labs/kubernetes/aurora-k8s`: *Deployment manifests/02-deployment.yaml con 2 réplicas y RollingUpdate sin caídas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kubernetes/aurora-k8s`** de **Plataforma Tienda Aurora K8s (aurora-k8s)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster**.
 
 ## Aprende construyendo
 
-### Tema 1: Services `ClusterIP`, `NodePort`, `LoadBalancer` y resolución CoreDNS · Intermedio · 35 min
+### Tema 1: Por qué los Pods necesitan un Service: IP virtual fija y balanceo automático · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué un **Service** ofrece una IP virtual estable y balanceo de carga delante de Pods con IPs cambiantes;
-- distinguir los tres tipos clásicos (**`ClusterIP`**, **`NodePort`**, **`LoadBalancer`**) y cuándo usar cada uno;
-- resolver servicios dentro del clúster por nombre lógico usando **CoreDNS** (`<servicio>` o `<servicio>.<namespace>.svc.cluster.local`).
+Al terminar este tema sabrás:
+- definir `type: clusterip` (el defecto y más seguro para tráfico interno): Solo accesible dentro del clúster
+- alinear `selector.app: aurora-api` con las labels del deployment: Kubernetes rellena automáticamente `EndpointSlices` solo con Pods `Ready`
+- conocer el nombre dns completo `aurora-api.aurora.svc.cluster.local`: Dentro del mismo namespace basta escribir `http://aurora-api`
 
-> **Antes de seguir:** En Kubernetes los Pods no tienen direcciones fijas: mueren, escalan de 2 a 6 y renacen con IPs nuevas. Nunca configures la URL de un microservicio apuntando a la IP de un Pod.
+> **Antes de empezar:** Cada vez que un Deployment recrea un Pod, nace con una IP nueva. Un `Service` crea una dirección estable y reparte el tráfico entre todos los Pods sanos que coincidan con su `selector`.
 
-> **Problema real:** Un microservicio `frontend` guarda en su configuración la IP `10.244.0.18` del Pod `backend`. Dos horas después el `backend` se reinicia tras una actualización y nace con la IP `10.244.1.44`. El frontend sigue llamando a `10.244.0.18` y la aplicación entera devuelve errores de conexión rechazada.
+> **Problema real:** Apuntar a la IP directa de un Pod hace que todo falle en el primer reinicio.
 
-> **Modelo mental:** Un **Service** es la **recepción telefónica permanente** con número fijo y extensión conocida (`http://backend-api:8080`). Los Pods son los agentes detrás del mostrador que entran y salen de turno: cada vez que un Pod nace y supera su `readinessProbe`, el Service añade su IP nueva a la lista de **`Endpoints`**; cuando el Pod cae o se apaga, lo tacha automáticamente. Mientras tanto, **CoreDNS** actúa como el directorio interno que traduce `backend-api` a la IP estable del Service.
+> **En palabras sencillas:** Un `Service` es el número telefónico único de la central de Tienda Aurora: aunque cambien los empleados (Pods) que contestan detrás, los clientes siempre llaman a `http://aurora-api`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Client["Pod cliente llama a http://api-svc:80"] -->|"Resuelve IP vía CoreDNS"| SVC["Service api-svc (ClusterIP fija)"]
-  SVC -->|"Balancea entre Endpoints Ready"| P1["Pod api-1 (10.244.0.11)"]
-  SVC --> P2["Pod api-2 (10.244.1.24)"]
+  Cli["Otro Pod llama http://aurora-api"] --> Svc["Service ClusterIP (selector: app=aurora-api)"]
+  Svc --> P1["Pod #1"]
+  Svc --> P2["Pod #2"]
 ```
 
-1. **`ClusterIP` (por defecto):** Solo accesible desde dentro del clúster; ideal para bases de datos, Redis y APIs internas.
-2. **`NodePort`:** Abre un puerto fijo (`30000–32767`) en todos los nodos del clúster para acceso externo básico o pruebas locales.
-3. **`LoadBalancer`:** Solicita al proveedor cloud (o MetalLB en local) una IP pública dedicada que reparte tráfico hacia el Service.
+1. **Definir `type: ClusterIP` (el defecto y más seguro para tráfico interno):** Solo accesible dentro del clúster.
+2. **Alinear `selector.app: aurora-api` con las labels del Deployment:** Kubernetes rellena automáticamente `EndpointSlices` solo con Pods `Ready`.
+3. **Conocer el nombre DNS completo `aurora-api.aurora.svc.cluster.local`:** Dentro del mismo namespace basta escribir `http://aurora-api`.
 
 #### Glosario del tema
-- **Service:** Abstracción de red estable en Kubernetes que agrupa un conjunto dinámico de Pods seleccionados por `selector` bajo una única IP virtual y nombre DNS.
-- **CoreDNS:** Servidor DNS integrado en `kube-system` que traduce automáticamente nombres de Services a sus direcciones `ClusterIP`.
+- **`ClusterIP`:** Tipo de Service por defecto que asigna una IP estable privada dentro del clúster.
+- **CoreDNS:** Servidor DNS interno de Kubernetes que resuelve nombres de Services a sus IPs virtuales.
 
 </details>
 
@@ -47,107 +45,87 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora en Kubernetes** · Carpeta `~/labs/kubernetes/m2` · Archivo/entorno terminal en `~/labs/kubernetes/m2` · Estado previo: arrancas limpio en `~/labs/kubernetes/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/k8s-lab-m2 && cd ~/k8s-lab-m2`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/03-service.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/02-deployment.yaml` · Comando para probarlo: `test -f manifests/03-service.yaml && echo "Service aurora-api listo"`.
 
-Despliega un servidor `nginx` con dos réplicas, expónlo internamente con un `Service ClusterIP` y verifica la resolución real de CoreDNS desde un Pod temporal de pruebas:
+Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/03-service.yaml`:
 
-```bash
-mkdir -p ~/k8s-lab-m2 && cd ~/k8s-lab-m2
-cat <<'EOF' > backend-svc.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: api-web
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: api-web
-  template:
-    metadata:
-      labels:
-        app: api-web
-    spec:
-      containers:
-        - name: nginx
-          image: nginx:1.26-alpine
-          ports:
-            - containerPort: 80
----
+```yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: api-web-svc
+  name: aurora-api
+  namespace: aurora
 spec:
   type: ClusterIP
   selector:
-    app: api-web
+    app: aurora-api
   ports:
-    - port: 8080
+    - name: http
+      port: 80
       targetPort: 80
-EOF
-
-kubectl apply -f backend-svc.yaml
-kubectl rollout status deployment/api-web
-kubectl get svc,endpoints api-web-svc
-kubectl run cliente-dns --rm -it --restart=Never --image=curlimages/curl:8.10.1 -- \
-  curl -sI http://api-web-svc.default.svc.cluster.local:8080
 ```
 
-> **Salida esperada:** `kubectl get endpoints api-web-svc` lista dos direcciones IP `:80` correspondientes a los dos Pods vivos; el `curl` desde `cliente-dns` imprime `HTTP/1.1 200 OK` llamando al puerto `8080` del Service (que redirige al `targetPort: 80` del contenedor).
+Ejecuta en tu terminal dentro de `~/labs/kubernetes/aurora-k8s`:
 
-> **Trampa común:** Invertir `port` y `targetPort` en la definición del Service: **`port`** es el puerto donde escucha el propio Service (`8080` al que llaman los clientes), mientras **`targetPort`** es el puerto real donde escucha tu aplicación dentro del contenedor (`80`).
+```bash
+test -f manifests/03-service.yaml && echo "Service aurora-api listo"
+```
+
+Cualquier otro servicio dentro del namespace `aurora` ya puede llamar simplemente a `http://aurora-api` sin conocer ninguna IP.
+
+> **Salida esperada:**
+> ```text
+> Service aurora-api listo
+> ```
+
+> **Trampa común:** Poner un `selector` con una errata (`app: aurora_api` en vez de `aurora-api`): el Service se crea sin error pero `kubectl get endpoints` sale vacío.
 
 > **Si algo falla:**
-> - **`curl: (7) Failed to connect` o `kubectl get endpoints` muestra `<none>`:** El `spec.selector` del Service no coincide con las `labels` del Pod, o los Pods aún no pasan su `readinessProbe`.
-> - **`Could not resolve host: api-web-svc`:** Comprueba que los Pods de `coredns` estén `Running` en `kube-system` y verifica el namespace si llamas entre namespaces distintos (`servicio.otro-ns`).
+> - **Diagnosticar tráfico que no llega al Service:** Ejecuta `kubectl -n aurora get endpoints aurora-api` y verifica que lista las IPs de tus Pods.
 
 > **Dudas frecuentes:**
-> - *¿Puedo omitir `.default.svc.cluster.local` al llamar dentro del mismo Namespace?* Sí: dentro del mismo Namespace basta `http://api-web-svc:8080`. Entre namespaces distintos añade al menos el namespace: `http://api-web-svc.pagos:8080`.
+> - *¿Cómo pruebo un `ClusterIP` desde mi portátil en desarrollo?* Con `kubectl -n aurora port-forward svc/aurora-api 8080:80`.
 
 #### Ejercicio verificable 1
-En la especificación de un `Service`, ¿qué campo indica el puerto real donde escucha el proceso dentro del contenedor del Pod destino (`port` o `targetPort`)?
+Si un Service se crea correctamente pero `kubectl get endpoints` aparece vacío, ¿cuál es la causa más habitual?
 
-**Respuesta esperada:** targetPort
+**Respuesta esperada:** Que el selector del Service no coincide con las labels de los Pods (o ningún Pod está en estado Ready)
+
 </details>
 
-### Tema 2: Enrutamiento HTTP/TLS por rutas y dominios con `Ingress` · Intermedio · 35 min
+### Tema 2: ClusterIP vs NodePort vs LoadBalancer vs Headless Service · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir el rol de un **Ingress** (reglas declarativas YAML) del **Ingress Controller** (proxy inverso vivo como NGINX, Traefik o Envoy que las ejecuta);
-- enrutar múltiples dominios o rutas (`/api`, `/web`) hacia distintos Services `ClusterIP` compartiendo un único punto de entrada;
-- declarar terminación TLS con certificados almacenados en un `Secret` de tipo `kubernetes.io/tls`.
+Al terminar este tema sabrás:
+- reservar `clusterip` como elección por defecto: Menor coste y menor exposición
+- evitar `nodeport` (puertos `30000-32767`) en producción directa: Solo útil para laboratorio o debajo de un balanceador
+- conocer `headless service` para bases de datos y kafka: Devuelve las IPs individuales de cada Pod en DNS
 
-> **Antes de seguir:** Crear un `LoadBalancer` público distinto por cada microservicio de tu empresa es caro y difícil de administrar; en su lugar necesitas una única puerta HTTP inteligente que mire el dominio o la ruta URL y reparta el tráfico adentro.
+> **Antes de empezar:** Kubernetes ofrece varios tipos de Service según quién necesita conectarse: servicios internos, tráfico externo o bases de datos distribuidas.
 
-> **Problema real:** Tienes diez microservicios en el clúster y abres diez `LoadBalancer` o diez puertos `NodePort` raros (`:30124`, `:31890`) hacia internet. Cada servicio tiene que gestionar certificados HTTPS por su cuenta y los clientes no tienen una URL unificada `https://app.ejemplo.com/api`.
+> **Problema real:** Crear 15 Services de tipo `LoadBalancer` en la nube dispara la factura mensual pagando 15 balanceadores públicos distintos.
 
-> **Modelo mental:** Un **Ingress** es el **recepcionista inteligente de la puerta principal** (capa 7 HTTP/HTTPS):
-> - Si el visitante pregunta por `api.local/pagos`, lo manda al `Service pagos-svc:80`.
-> - Si pregunta por `api.local/catalogo`, lo manda al `Service catalogo-svc:80`.
-> - Además, el recurso `kind: Ingress` por sí solo es únicamente el papel con las instrucciones; para que funcione hace falta tener instalado en el clúster un **Ingress Controller** (como `ingress-nginx`) que lea ese papel y configure el proxy.
+> **En palabras sencillas:** Usa `ClusterIP` para todos tus microservicios internos, un único `Ingress`/`Gateway` para entrada HTTP pública, y `Headless` (`clusterIP: None`) cuando un `StatefulSet` necesita hablar con cada réplica por su DNS propio (`db-0`, `db-1`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  User["Cliente HTTP (Host: tienda.local)"] --> IC["Ingress Controller (nginx / traefik)"]
-  IC -->|"Ruta /api -> Ingress rule"| S1["Service api-web-svc (ClusterIP)"]
-  IC -->|"Ruta /admin -> Ingress rule"| S2["Service admin-svc (ClusterIP)"]
-  TLS["Secret TLS (tls.crt + tls.key)"] -.->|"Termina HTTPS"| IC
+  Int["Interno"] --> CIP["ClusterIP"]
+  Ext["Web pública"] --> Ing["1 Ingress / LoadBalancer"]
+  DB["StatefulSet"] --> HL["Headless (clusterIP: None)"]
 ```
 
-1. **Separación regla vs motor:** `IngressClass` indica qué controlador ejecutará ese manifiesto (`ingressClassName: nginx`).
-2. **Enrutamiento L7:** Puedes filtrar por `host:` (virtual hosting por dominio) y por `path:` (`Prefix` o `Exact`).
-3. **Servicios internos detrás:** Los Services apuntados por el Ingress pueden quedarse limpiamente como `ClusterIP` sin exponerse por `NodePort` directamente.
+1. **Reservar `ClusterIP` como elección por defecto:** Menor coste y menor exposición.
+2. **Evitar `NodePort` (puertos `30000-32767`) en producción directa:** Solo útil para laboratorio o debajo de un balanceador.
+3. **Conocer `Headless Service` para bases de datos y Kafka:** Devuelve las IPs individuales de cada Pod en DNS.
 
 #### Glosario del tema
-- **Ingress:** Recurso de Kubernetes que define reglas HTTP/HTTPS de enrutamiento entrante basadas en nombre de dominio (`host`) y ruta (`path`) hacia Services internos.
-- **Ingress Controller:** Componente activo desplegado en el clúster (por ejemplo NGINX Ingress Controller o Traefik) que observa objetos `Ingress` y actualiza dinámicamente el balanceador proxy inverso.
+- **`LoadBalancer`:** Tipo de Service que aprovisiona un balanceador de carga externo en el proveedor cloud.
+- **Headless Service:** Service con `clusterIP: None` que permite descubrimiento directo Pod a Pod vía DNS.
 
 </details>
 
@@ -156,93 +134,77 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora en Kubernetes** · Carpeta `~/labs/kubernetes/m2` · Archivo/entorno `ingress.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kubernetes/m2` · Ejecución: `cd ~/k8s-lab-m2`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/tipos-service.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f docs/tipos-service.md && echo "Guia Services lista"`.
 
-Crea un manifiesto `ingress.yaml` completo con enrutamiento por `host` y `path` (y en Minikube activa `minikube addons enable ingress`, o en Kind instala `ingress-nginx`), validando el recurso en tu clúster:
+Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/tipos-service.md`:
 
-```bash
-cd ~/k8s-lab-m2
-cat <<'EOF' > ingress.yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: tienda-ingress
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
-spec:
-  ingressClassName: nginx
-  rules:
-    - host: tienda.local
-      http:
-        paths:
-          - path: /web
-            pathType: Prefix
-            backend:
-              service:
-                name: api-web-svc
-                port:
-                  number: 8080
-EOF
-
-kubectl apply -f ingress.yaml
-kubectl get ingress tienda-ingress
-kubectl describe ingress tienda-ingress
+```markdown
+# Elección de tipo de Service
+- **ClusterIP:** comunicación interna (90 % de tus servicios).
+- **Ingress / Gateway API:** entrada HTTP/HTTPS única con TLS y rutas por host.
+- **Headless (`clusterIP: None`):** StatefulSets (PostgreSQL, Kafka, Redis Cluster).
 ```
 
-> **Salida esperada:** `kubectl describe ingress tienda-ingress` muestra la regla `Host: tienda.local` -> `/web -> api-web-svc:8080` y los endpoints detectados automáticamente detrás del Service.
+Ejecuta en tu terminal dentro de `~/labs/kubernetes/aurora-k8s`:
 
-> **Trampa común:** Crear un recurso `kind: Ingress` en un clúster `kind` o `minikube` vacío donde nadie instaló aún el Ingress Controller y preguntarse por qué `ADDRESS` aparece vacío eternamente y `curl` nunca conecta: el recurso `Ingress` solo almacena la regla, necesita el controlador vivo escuchando.
+```bash
+test -f docs/tipos-service.md && echo "Guia Services lista"
+```
+
+Elegir `ClusterIP` + un único `Ingress` ahorra miles de dólares al año en balanceadores cloud redundantes.
+
+> **Salida esperada:**
+> ```text
+> Guia Services lista
+> ```
+
+> **Trampa común:** Exponer tu base de datos con `type: LoadBalancer` dejándola abierta a internet.
 
 > **Si algo falla:**
-> - **`kubectl describe ingress` dice `backend 'api-web-svc:8080' (<error: endpoints "api-web-svc" not found>)`:** El Ingress y el Service deben vivir en el **mismo Namespace**; comprueba que ambos están en `default` o en el namespace elegido.
+> - **Nota:** En `port: 80` vs `targetPort: 3000`, `port` es el puerto del Service y `targetPort` es el puerto donde escucha tu contenedor.
 
 > **Dudas frecuentes:**
-> - *¿Qué está reemplazando progresivamente a `Ingress` para casos complejos?* La **Gateway API** (`GatewayClass`, `Gateway`, `HTTPRoute`), un estándar más expresivo con división de roles entre plataforma y desarrolladores que hoy convive ampliamente con Ingress.
+> - *¿Qué componente realiza el balanceo dentro de los nodos?* `kube-proxy` (usando iptables/IPVS) o un CNI eBPF moderno como Cilium.
 
 #### Ejercicio verificable 2
-Si aplicas un manifiesto `kind: Ingress` correcto en un clúster recién creado y su columna `ADDRESS` jamás se rellena ni enruta tráfico, ¿qué componente suele faltar instalado en el clúster?
+¿Por qué es mejor exponer 10 microservicios HTTP detrás de un solo Ingress/Gateway con Services `ClusterIP` en lugar de crear 10 Services `LoadBalancer`?
 
-**Respuesta esperada:** Un Ingress Controller (como ingress-nginx o Traefik)
+**Respuesta esperada:** Ahorra costes de balanceadores cloud y centraliza certificados TLS, enrutamiento y seguridad en un único punto de entrada
+
 </details>
 
-### Tema 3: Depuración de conectividad con `port-forward` y `endpoints` · Intermedio · 30 min
+### Tema 3: Resolución DNS entre namespaces y port-forward para depuración local · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- abrir túneles seguros hacia Pods o Services internos sin exponerlos al exterior mediante `kubectl port-forward`;
-- diagnosticar en menos de dos minutos por qué falla el tráfico entre dos servicios revisando **Service -> Endpoints -> Pods -> Contenedor**;
-- leer objetos `EndpointSlice` modernos detrás de servicios grandes.
+Al terminar este tema sabrás:
+- usar nombre corto dentro del mismo namespace y `<svc>.<ns>` entre namespaces: Claro y predecible
+- usar `kubectl port-forward` para depurar sin abrir puertos públicos: Túnel cifrado temporal desde tu portátil
+- probar conectividad interna lanzando un pod efímero `kubectl run --rm -it`: Cero herramientas extra en tus imágenes de producción
 
-> **Antes de seguir:** Cuando un cliente recibe `Connection refused` o `504 Gateway Timeout` en Kubernetes, adivinar al azar hace perder horas; seguir la cadena de red en orden encuentra la causa exacta al primer intento.
+> **Antes de empezar:** Si `pedidos` vive en el namespace `ventas` y necesita hablar con `aurora-api` en el namespace `aurora`, debe usar el nombre calificado `aurora-api.aurora.svc.cluster.local`.
 
-> **Problema real:** Configuras una API y un Ingress, pruebas la URL y recibes `503 Service Temporarily Unavailable`. No sabes si el fallo está en el Ingress Controller, en el puerto del Service, en las etiquetas del selector o en que tu app dentro del contenedor escucha en `127.0.0.1` en vez de `0.0.0.0`.
+> **Problema real:** Un servicio funciona en el mismo namespace, lo mueven a otro namespace y falla con `Name or service not known`.
 
-> **Modelo mental:** La depuración de red sigue siempre una cadena de 4 eslabones de abajo hacia arriba:
-> 1. **¿El proceso escucha dentro del contenedor en `0.0.0.0`?** Pruébalo directo saltando el Service con `kubectl port-forward pod/<pod> 9000:80`.
-> 2. **¿El Pod pasó `readinessProbe` y tiene IP?** Compruébalo en `kubectl get pods`.
-> 3. **¿El Service encontró al Pod?** Mira `kubectl get endpoints <svc>` (o `kubectl get endpointslices`): si está vacío (`<none>`), el `selector` está mal o los Pods no están `Ready`.
-> 4. **¿El Service funciona por dentro?** Pruébalo con `kubectl port-forward svc/<svc> 9001:8080` o desde un Pod efímero con `curl`.
+> **En palabras sencillas:** Dentro de casa dices «Ana» (`aurora-api`); si llamas desde otra casa dices nombre y dirección (`aurora-api.aurora.svc.cluster.local`, o abreviado `aurora-api.aurora`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Step1["1. port-forward pod/X -> falla?"] -->|"Sí"| AppFix["App caída o escucha solo en 127.0.0.1"]
-  Step1 -->|"OK"| Step2["2. kubectl get endpoints svc"]
-  Step2 -->|"Vacío <none>"| SelFix["Selector no coincide o readinessProbe falla"]
-  Step2 -->|"Tiene IPs"| Step3["3. port-forward svc/X / curl DNS"]
+  Same["Mismo namespace"] -->|"http://aurora-api"| Svc["Service"]
+  Other["Otro namespace"] -->|"http://aurora-api.aurora.svc.cluster.local"| Svc
 ```
 
-1. **Atajo de depuración (`port-forward`):** Permite probar desde tu navegador o `curl` un Pod o Service privado `ClusterIP` sin crear un `NodePort` ni abrir puertos en el firewall.
-2. **Inspección de `endpoints` / `endpointslices`:** Confirma al instante si el Service tiene backends saludables registrados.
-3. **Trampa clásica de `127.0.0.1` dentro del Pod:** Si un servidor de desarrollo (como Vite o Flask sin `--host 0.0.0.0`) escucha solo en `127.0.0.1` dentro del contenedor, `port-forward pod/...` a veces engaña funcionando porque entra por loopback, pero el tráfico real desde otros Pods o el Service fallará siempre hasta enlazar en `0.0.0.0`.
+1. **Usar nombre corto dentro del mismo namespace y `<svc>.<ns>` entre namespaces:** Claro y predecible.
+2. **Usar `kubectl port-forward` para depurar sin abrir puertos públicos:** Túnel cifrado temporal desde tu portátil.
+3. **Probar conectividad interna lanzando un Pod efímero `kubectl run --rm -it`:** Cero herramientas extra en tus imágenes de producción.
 
 #### Glosario del tema
-- **`kubectl port-forward`:** Comando cliente que abre un túnel cifrado temporal a través de `kube-apiserver` desde un puerto local de tu máquina hacia un Pod o Service del clúster.
-- **`Endpoints` / `EndpointSlice`:** Objetos de red mantenidos automáticamente por Kubernetes con las direcciones IP y puertos exactos de los Pods `Ready` que coinciden con el selector de un Service.
+- **FQDN en K8s:** Nombre DNS completo `<servicio>.<namespace>.svc.cluster.local`.
+- **`kubectl port-forward`:** Reenvía un puerto local hacia un Pod o Service privado del clúster de forma segura.
 
 </details>
 
@@ -251,46 +213,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora en Kubernetes** · Carpeta `~/labs/kubernetes/m2` · Archivo/entorno terminal en `~/labs/kubernetes/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kubernetes/m2` · Ejecución: `cd ~/k8s-lab-m2`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/dns-y-port-forward.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f docs/dns-y-port-forward.md && echo "Guia DNS K8s lista"`.
 
-Comprueba la cadena completa de verificación usando `kubectl get endpointslices`, `port-forward` en segundo plano temporal hacia el Service y limpia todo al terminar:
+Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/dns-y-port-forward.md`:
 
-```bash
-cd ~/k8s-lab-m2
-kubectl get endpointslices -l kubernetes.io/service-name=api-web-svc
-kubectl port-forward svc/api-web-svc 18080:8080 >/tmp/pf-k8s.log 2>&1 &
-PF_PID=$!
-sleep 2
-curl -sI http://127.0.0.1:18080 | head -n 4
-kill $PF_PID 2>/dev/null || true
-
-# Limpieza del módulo
-kubectl delete -f ingress.yaml -f backend-svc.yaml
+```markdown
+# Resolución DNS y depuración rápida
+- Mismo namespace: `http://aurora-api`
+- Otro namespace: `http://aurora-api.aurora.svc.cluster.local`
+- Túnel local temporal: `kubectl -n aurora port-forward svc/aurora-api 8080:80`
 ```
 
-> **Salida esperada:** `endpointslices` muestra las IPs activas y `READY=true`; `curl` contra `127.0.0.1:18080` devuelve `HTTP/1.1 200 OK` atravesando el Service `api-web-svc` mediante el túnel de `kubectl port-forward`.
+Ejecuta en tu terminal dentro de `~/labs/kubernetes/aurora-k8s`:
 
-> **Trampa común:** Dejar procesos `kubectl port-forward` corriendo olvidados en segundo plano o usarlos como exposición permanente para usuarios reales: `port-forward` pasa todo el tráfico por la API de control y se corta si el Pod se reinicia; es exclusivamente una herramienta de diagnóstico y desarrollo local.
+```bash
+test -f docs/dns-y-port-forward.md && echo "Guia DNS K8s lista"
+```
+
+Nunca necesitas cambiar un Service a `LoadBalancer` solo para probarlo desde tu computadora: `port-forward` resuelve eso en 1 segundo.
+
+> **Salida esperada:**
+> ```text
+> Guia DNS K8s lista
+> ```
+
+> **Trampa común:** Usar `kubectl port-forward` como solución permanente para servir tráfico de usuarios reales.
 
 > **Si algo falla:**
-> - **El puerto `18080` ya está en uso en tu PC (`bind: address already in use`):** Cambia el puerto izquierdo (`18081:8080`) o cierra sesiones anteriores de `port-forward`.
+> - **Diagnóstico DNS rápido:** `kubectl -n aurora run nettest --rm -it --image=busybox:1.36 -- nslookup aurora-api`.
 
 > **Dudas frecuentes:**
-> - *¿Cómo veo rápidamente qué puertos escucha un servidor dentro de un Pod?* Puedes correr `kubectl exec <pod> -- ss -tlnp` (o `netstat -tln`) o revisar los logs de arranque de la aplicación buscando `0.0.0.0:<puerto>`.
+> - *¿Afecta `ndots: 5` al rendimiento DNS?* En servicios con muchas llamadas externas a internet, terminar dominios externos o ajustar `dnsConfig` reduce consultas DNS innecesarias.
 
 #### Ejercicio verificable 3
-Si `kubectl port-forward pod/mi-api 8080:3000` responde bien desde tu PC, pero otros Pods del clúster no logran conectar vía `Service` y `kubectl get endpoints mi-api-svc` muestra `<none>`, ¿qué dos causas son las más probables?
+¿Cuál es el nombre DNS completo (FQDN) del Service `aurora-api` ubicado en el namespace `aurora`?
 
-**Respuesta esperada:** El selector del Service no coincide con las etiquetas del Pod, o el Pod aún no supera su readinessProbe (o la app escucha solo en 127.0.0.1)
+**Respuesta esperada:** aurora-api.aurora.svc.cluster.local
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra tu práctica de redes en Kubernetes verificando:
-1. Dos Pods replicados accesibles por nombre DNS interno (`servicio.namespace.svc.cluster.local`) mediante un `Service ClusterIP`.
-2. Un manifiesto `Ingress` apuntando al puerto lógico (`port`) del Service en el mismo Namespace.
-3. Uso fluido de `kubectl get endpoints` y `kubectl port-forward` para aislar dónde falla una conexión.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Servicios comunicados por CoreDNS e Ingress HTTP verificado con endpoints activos* en `~/labs/kubernetes/m2`. En el [Módulo 3: Config y persistencia](/curso/kubernetes/3) tomarás exactamente esta base para construir **ConfigMaps, Secrets, Namespaces y almacenamiento persistente**.
+> **Hacia dónde vamos:** Ya tienes listo *Service ClusterIP manifests/03-service.yaml enrutando tráfico a aurora-api* dentro de `~/labs/kubernetes/aurora-k8s`. En el [Módulo 3: ConfigMaps y Secrets](/curso/kubernetes/3) continuaremos sobre estos mismos archivos para avanzar a **ConfigMaps, Secrets y configuración desacoplada de la imagen**.

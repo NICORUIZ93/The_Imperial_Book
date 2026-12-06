@@ -1,45 +1,39 @@
-# Módulo 2: Monolito modular, límites de dominio (DDD) y agregados
+# Módulo 2: Arquitectura en Capas vs Arquitectura Hexagonal (Puertos y Adaptadores)
 
-> **Tu punto de partida real:** Ya sabes aislar un módulo con puertos y adaptadores. Ahora resuelves una de las decisiones más caras de la industria: **cómo dividir un sistema entero en partes manejables** antes de caer en la trampa de crear microservicios distribuidos prematuramente. Aquí dominas el **monolito modular**, el **Lenguaje Ubicuo**, los **Contextos Delimitados** y los **Agregados** con invariantes.
-
-> **De dónde venimos:** En el [Módulo 1: Calidad y puertos/adaptadores](/curso/arquitectura/1) cerraste *Especificación de calidad verificable y núcleo de dominio aislado con dos adaptadores probados*. Ahora abres `~/labs/arquitectura/m2` dentro del proyecto **Arquitectura de Tienda Aurora** para dar el siguiente paso lógico: **Monolito modular, límites de dominio (DDD) y agregados**.
+> **De dónde venimos:** En el [Módulo 1: SOLID y Patrones](/curso/arquitectura/1) dejaste listo en `~/labs/arquitectura/aurora-arq`: *Implementación limpia de DIP y patrón Strategy ejecutable en src/03_solid_strategy.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/arquitectura/aurora-arq`** de **Tienda Aurora Arquitectura (aurora-arq)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Arquitectura en Capas vs Arquitectura Hexagonal (Puertos y Adaptadores)**.
 
 ## Aprende construyendo
 
-### Tema 1: Monolito bien estructurado frente a microservicios prematuros: la falacia de distribuir pronto · Intermedio · 35 min
+### Tema 1: Arquitectura en Capas (N-Tier): cuándo brilla y dónde empieza a doler · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- desmontar el mito de que «monolito = código desordenado» y «microservicios = código limpio»;
-- comparar el costo operativo de una llamada en memoria (nanosegundos + transacción ACID) frente a una llamada por red (latencia, fallos parciales, trazas, despliegues);
-- diseñar un **monolito modular** con fronteras estrictas listas para extraer un servicio solo cuando haya evidencia real.
+Al terminar este tema sabrás:
+- usar n-tier simple cuando construyes cruds directos con pocas reglas complejas: Rápido, familiar y sin fricción
+- nunca saltar capas haciendo sql directo desde el controlador http: Mantén al menos esa disciplina básica
+- detectar el momento de evolucionar a hexagonal cuando el orm y los mocks de bd empiezan a frenar tus pruebas: Señal clara de madurez
 
-> **Antes de seguir:** Si un equipo de 4 personas no logra mantener ordenadas las dependencias entre carpetas dentro de un mismo repositorio, partir ese proyecto en 12 microservicios solo convierte un monolito desordenado en un **monolito distribuido** cien veces más lento y difícil de depurar.
+> **Antes de empezar:** La arquitectura en 3 capas (**Presentación -> Negocio -> Acceso a Datos**) es la puerta de entrada natural porque todo el mundo la entiende en 5 minutos.
 
-> **Problema real:** Una startup con 5 desarrolladores arranca con 8 microservicios desde el día 1. Para añadir un simple campo a un pedido tienen que coordinar 4 repositorios, actualizar 3 contratos de eventos, mantener un clúster complejo y esperar 25 minutos en CI por cada cambio pequeño.
+> **Problema real:** En proyectos grandes en capas clásicas, la capa de Negocio importa directamente anotaciones de Hibernate/Prisma y tablas SQL: tu negocio queda casado con la base de datos.
 
-> **Modelo mental:** Un **monolito modular** es una casa grande con habitaciones bien separadas por tabiques y puertas con cerradura (un solo tejado, una sola factura eléctrica y cero viajes por autopista entre la cocina y el comedor). Los **microservicios** son edificios independientes en distintos barrios: necesarios cuando tienes equipos enormes, ritmos de despliegue incompatibles o escalado radicalmente distinto por módulo, pero carísimos en transporte y coordinación si los separas antes de entender dónde están los límites.
+> **En palabras sencillas:** En **N-Tier clásico**, las flechas apuntan hacia abajo hasta la BD (`UI -> Negocio -> BD`), por lo que la BD termina dictando el diseño del negocio. Es excelente para CRUDs sencillos, pero en dominios complejos conviene invertir esa última flecha.
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  subgraph MonolitoModular["Monolito Modular (1 Despliegue, Límites Estrictos)"]
-    ModA["Módulo Catálogo (Tablas catálogo)"] -->|"Interfaz pública / Evento interno"| ModB["Módulo Pedidos (Tablas pedidos)"]
-    ModA -.->|"PROHIBIDO: JOIN directo a tabla de Pedidos"| ModB
-  end
+flowchart TB
+  UI["1. Presentación (HTTP / CLI)"] --> Neg["2. Lógica de Negocio"] --> DB["3. Datos (SQL / ORM)"]
 ```
 
-1. **Módulos autónomos en un solo despliegue:** Cada módulo expone únicamente una fachada o API interna pública y oculta sus tablas y entidades internas al resto.
-2. **Prohibido cruzar esquemas SQL:** Aunque compartan el mismo servidor PostgreSQL, el módulo `Pedidos` nunca hace `JOIN` directo contra la tabla privada de `Inventario`; pide el dato por la API del módulo o conserva su propia copia proyectada.
-3. **Extracción con bisturí:** Cuando un módulo concreto necesita escalar CPU 50x por separado o pertenece a un equipo distinto, como ya tiene fronteras y contratos limpios, extraerlo a servicio propio es mecánico.
+1. **Usar N-Tier simple cuando construyes CRUDs directos con pocas reglas complejas:** Rápido, familiar y sin fricción.
+2. **Nunca saltar capas haciendo SQL directo desde el controlador HTTP:** Mantén al menos esa disciplina básica.
+3. **Detectar el momento de evolucionar a Hexagonal cuando el ORM y los mocks de BD empiezan a frenar tus pruebas:** Señal clara de madurez.
 
 #### Glosario del tema
-- **Monolito Modular:** Arquitectura de un único artefacto desplegable dividido internamente en módulos independientes con fronteras estrictas y sin acceso directo a los datos internos ajenos.
-- **Monolito Distribuido:** Antipatrones donde un sistema se divide en múltiples servicios de red tan acoplados entre sí que deben desplegarse y fallar juntos como si fueran uno solo, pagando toda la complejidad de la red sin sus beneficios.
+- **Arquitectura en Capas (N-Tier):** Organización horizontal donde cada capa solo habla con la capa inmediatamente inferior (Presentación -> Servicio -> Repositorio).
 
 </details>
 
@@ -48,75 +42,78 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m2` · Archivo/entorno terminal en `~/labs/arquitectura/m2` · Estado previo: arrancas limpio en `~/labs/arquitectura/m2` tras completar la preparación inicial del capítulo · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/capas-vs-hexagonal.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `docs/antipatrones.md` · Comando para probarlo: `test -f docs/capas-vs-hexagonal.md && echo "Comparativa Capas vs Hexagonal lista"`.
 
-Escribe una regla verificadora automática en Node.js (base de una *Fitness Function* modular) que inspeccione importaciones entre módulos y falle si `pedidos` intenta importar archivos internos de `inventario` en lugar de su API pública `index`:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/capas-vs-hexagonal.md`:
 
-```bash
-node - << 'EOF'
-const importsEnPedidos = [
-  '../inventario/index',
-  '../inventario/internal/stockRepository', // VIOLACIÓN de frontera modular
-];
-
-const violaciones = importsEnPedidos.filter((imp) => {
-  const m = /^\.\.\/([^/]+)\/(.+)$/.exec(imp);
-  return m && m[1] !== 'pedidos' && m[2] !== 'index';
-});
-
-console.log('Importaciones analizadas:', importsEnPedidos.length);
-console.log('Violaciones de frontera modular:', violaciones);
-EOF
+```markdown
+# Capas (N-Tier) vs Hexagonal
+- **Capas:** ideal para CRUDs directos y prototipos rápidos.
+- **Hexagonal:** ideal para dominios con reglas ricas, múltiples canales (REST, cola, CLI) y pruebas unitarias ultrarrápidas sin levantar BD.
 ```
 
-> **Salida esperada:** Detecta exactamente `['../inventario/internal/stockRepository']` como violación de límite modular mientras permite el acceso a la fachada pública `../inventario/index`.
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Separar el código en microservicios pero mantener una única base de datos compartida donde todos los servicios leen y escriben en las mismas tablas: pierdes la independencia de despliegue y acoplas todos los servicios al mismo esquema SQL.
+```bash
+test -f docs/capas-vs-hexagonal.md && echo "Comparativa Capas vs Hexagonal lista"
+```
+
+Entiendes exactamente el problema que motivó la creación de la Arquitectura Hexagonal.
+
+> **Salida esperada:**
+> ```text
+> Comparativa Capas vs Hexagonal lista
+> ```
+
+> **Trampa común:** Tratar la arquitectura en capas como «mala» en todos los casos: miles de sistemas exitosos funcionan con capas bien disciplinadas.
 
 > **Si algo falla:**
-> - **Dos módulos necesitan datos del otro en una consulta de reporte/listado:** Mantén el dominio separado y resuelve listados de lectura mediante vistas/consultas de composición dedicadas o proyecciones alimentadas por eventos internos.
+> - **Nota:** Lo que arruina a N-Tier no son las capas, sino el «efecto pasamanos» donde el esquema de tablas SQL se convierte en la API pública.
 
 > **Dudas frecuentes:**
-> - *¿Qué evidencia real justifica extraer un microservicio?* Necesidades claras de **escalado independiente** (ej. procesamiento de video frente a API ligera), **autonomía de equipos grandes** (> 20–30 devs pisándose despliegues) o **aislamiento de fallos/tecnología** (ej. módulo de ML en Python junto a backend en Go/Node).
+> - *¿Por qué se llama «Arquitectura Hexagonal» si tiene 6 lados?* Alistair Cockburn eligió el hexágono solo para dibujar espacio visual alrededor del núcleo donde enchufar múltiples puertos (HTTP, CLI, BD, colas, tests) —el número 6 no tiene significado mágico.
 
 #### Ejercicio verificable 1
-¿Qué error arquitectónico aparece cuando divides tu sistema en 6 servicios por red pero todos comparten y hacen `JOIN` sobre la misma base de datos central?
+¿Cuál es la principal limitación de la arquitectura clásica en capas cuando un dominio de negocio se vuelve complejo?
 
-**Respuesta esperada:** Monolito distribuido|acoplamiento por base de datos compartida
+**Respuesta esperada:** Que la capa de negocio depende directamente de la capa de base de datos/ORM, acoplando las reglas del negocio a la persistencia y dificultando las pruebas rápidas
+
 </details>
 
-### Tema 2: Lenguaje ubicuo y Contextos Delimitados (`Bounded Contexts`) para separar significados · Intermedio · 35 min
+### Tema 2: Arquitectura Hexagonal real: Puertos primarios, Puertos secundarios y Adaptadores · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- construir un **Lenguaje Ubicuo** compartido entre negocio y código eliminando traducciones ambiguas;
-- detectar cuándo una misma palabra («Cliente», «Producto», «Envío») significa cosas distintas en dos áreas y exige **Contextos Delimitados** separados;
-- dibujar un **Mapa de Contextos (*Context Map*)** explicando cómo se traducen conceptos entre fronteras.
+Al terminar este tema sabrás:
+- definir el caso de uso `crearpedido` recibiendo `pedidorepo` y `notificador` (puertos secundarios): Cero imports de SQL, HTTP o SMTP dentro del núcleo
+- implementar un adaptador en memoria para pruebas instantáneas en `src/05_hexagonal.mjs`: Verás el caso de uso funcionando en 1 ms
+- reutilizar exactamente el mismo caso de uso desde http, cli o una cola sin duplicar reglas: El superpoder real de Hexagonal
 
-> **Antes de seguir:** La causa número uno de modelos gigantes imposibles de mantener es intentar diseñar **una única clase `Producto` o `Usuario` universal** que sirva para Catálogo, Inventario, Facturación y Envíos a la vez.
+> **Antes de empezar:** En **Arquitectura Hexagonal** el centro sagrado es tu **Dominio + Casos de Uso**; la web, la base de datos y los correos son simples enchufes intercambiables alrededor.
 
-> **Problema real:** La clase `Producto` empieza con `id, nombre, precio`. Seis meses después tiene 48 columnas mezclando `pesoGramos`, `pasilloAlmacen`, `codigoFiscalIVA`, `metaDescripcionSEO` y `stockReservado`. Cuando Logística cambia el peso de una caja, rompe accidentalmente la validación de Catálogo web.
+> **Problema real:** Un equipo quiere ejecutar el mismo caso de uso `CrearPedido` desde HTTP, desde un consumidor Kafka y desde tests unitarios, pero todo estaba pegado a `req` y `res` de Express.
 
-> **Modelo mental:** La palabra **«Carta»** no significa lo mismo para un cartero (sobre con dirección y peso), para un jugador de póker (palo y valor) o para un restaurante (platos y alérgenos). Intentar fusionar los tres conceptos en una sola entidad «Carta» es absurdo. Un **Contexto Delimitado (*Bounded Context*)** traza un círculo alrededor de cada diccionario: en *Catálogo* el producto tiene foto y descripción; en *Envíos* ese mismo ID es un *Bulto* con peso y dimensiones; en *Facturación* es una *LíneaImponible* con tipo de IVA.
+> **En palabras sencillas:** Existen dos lados: **Puertos Primarios (Driving)** —quién llama a tu app (HTTP, CLI, Kafka, Tests)— y **Puertos Secundarios (Driven)** —a quién llama tu app (Repositorio BD, Pasarela Pago, Email)—. **TODAS las dependencias apuntan hacia adentro.**
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Cat["Contexto Catálogo: Producto (título, foto, precioLista)"] -->|"ID compartido + DTO/Evento"| Inv["Contexto Almacén: ÍtemStock (sku, pasillo, cantidad)"]
-  Cat -->|"ID compartido + Evento"| Env["Contexto Envíos: Paquete (pesoKg, dimensiones)"]
+  HTTP["Adaptador HTTP (Driving)"] --> UC["Núcleo: Caso de Uso + Dominio"]
+  UC -->|"Puerto (Interfaz)"| RepoPort["PedidoRepository"]
+  SQL["Adaptador Postgres (Driven)"] -.->|"Implementa"| RepoPort
+  Mem["Adaptador Memoria (Tests)"] -.->|"Implementa"| RepoPort
 ```
 
-1. **Lenguaje Ubicuo:** El código usa exactamente los mismos verbos y sustantivos que usa el experto del negocio dentro de ese contexto (`ConfirmarReserva`, `DescontarStock`, no `procesarData2()`).
-2. **Modelos separados por frontera:** Cada Contexto Delimitado tiene su propio modelo limpio y ligero con únicamente los atributos relevantes para su trabajo.
-3. **Capa Anticorrupción (*ACL*):** Cuando integras un sistema legado feo o un proveedor externo con nombres extraños, colocas un traductor en la frontera (*Anticorruption Layer*) para que su modelo sucio no contamine tu lenguaje ubicuo.
+1. **Definir el caso de uso `CrearPedido` recibiendo `pedidoRepo` y `notificador` (puertos secundarios):** Cero imports de SQL, HTTP o SMTP dentro del núcleo.
+2. **Implementar un adaptador en memoria para pruebas instantáneas en `src/05_hexagonal.mjs`:** Verás el caso de uso funcionando en 1 ms.
+3. **Reutilizar exactamente el mismo caso de uso desde HTTP, CLI o una cola sin duplicar reglas:** El superpoder real de Hexagonal.
 
 #### Glosario del tema
-- **Contexto Delimitado (Bounded Context):** Límite explícito dentro del cual un término, modelo de dominio y conjunto de reglas tienen un significado único y coherente.
-- **Lenguaje Ubicuo:** Vocabulario común riguroso compartido entre desarrolladores y expertos de negocio, reflejado directamente en el código y pruebas del contexto.
+- **Puerto (Port):** Contrato/interfaz definida por la aplicación que describe qué necesita (puerto secundario) o qué operaciones ofrece (puerto primario).
+- **Adaptador (Adapter):** Implementación concreta que conecta el mundo exterior (PostgreSQL, Express, Spring Web, Stripe) con un puerto del núcleo.
 
 </details>
 
@@ -125,88 +122,91 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m2` · Archivo/entorno terminal en `~/labs/arquitectura/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/arquitectura/m2` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/05_hexagonal.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/04_adapter_decorator.mjs` · Comando para probarlo: `node src/05_hexagonal.mjs`.
 
-Modela en Node.js cómo el mismo identificador `SKU-100` se representa con modelos pequeños y enfocados en dos Contextos Delimitados (`Catalogo` vs `Logistica`), unidos mediante traducción explícita en frontera:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/05_hexagonal.mjs`:
 
-```bash
-node - << 'EOF'
-// Contexto Catálogo: foco comercial
-class ProductoCatalogo {
-  constructor(sku, titulo, precioCents) {
-    this.sku = sku;
-    this.titulo = titulo;
-    this.precioCents = precioCents;
-  }
+```js
+// NUCLEO (sin HTTP ni SQL)
+export function crearCasoUsoPedido({ repo, notificador }) {
+  return function ejecutar({ id, cliente, total }) {
+    if (total <= 0) throw new Error('Total debe ser positivo');
+    const pedido = { id, cliente, total, estado: 'CONFIRMADO' };
+    repo.guardar(pedido);
+    notificador.enviar(cliente, `Pedido ${id} confirmado por $${total}`);
+    return pedido;
+  };
 }
 
-// Contexto Logística: foco físico (ignora título SEO o precio)
-class BultoLogistica {
-  constructor(sku, pesoGramos, fragil) {
-    this.sku = sku;
-    this.pesoGramos = pesoGramos;
-    this.fragil = fragil;
-  }
-  requiereEmbalajeEspecial() { return this.fragil || this.pesoGramos > 10000; }
-}
+// ADAPTADORES (enchufables)
+const bdMemoria = new Map();
+const repoMem = { guardar: (p) => bdMemoria.set(p.id, p) };
+const notifConsola = { enviar: (c, msg) => console.log(`[Notif a ${c}] ${msg}`) };
 
-const cat = new ProductoCatalogo('SKU-100', 'Monitor 27" 4K', 39900);
-const log = new BultoLogistica(cat.sku, 6200, true);
-console.log('Catálogo:', cat);
-console.log('Logística requiere embalaje especial:', log.requiereEmbalajeEspecial());
-EOF
+const crearPedido = crearCasoUsoPedido({ repo: repoMem, notificador: notifConsola });
+crearPedido({ id: 'PED-7', cliente: 'ana@aurora.com', total: 85 });
+console.log('Guardado en repo:', bdMemoria.get('PED-7').estado);
 ```
 
-> **Salida esperada:** Muestra dos modelos limpios compartiendo únicamente el identificador estable `SKU-100`, con lógica física encapsulada exclusivamente en `BultoLogistica`.
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Crear un paquete compartido `common-domain` lleno de clases gigantes reutilizadas por todos los contextos: al primer cambio de cualquier equipo se rompen todos los demás. Comparte solo contratos de eventos o IDs primitivos, no entidades ricas internas.
+```bash
+node src/05_hexagonal.mjs
+```
+
+Cambiar mañana `repoMem` por PostgreSQL y `notifConsola` por SendGrid no toca ni una sola coma del caso de uso.
+
+> **Salida esperada:**
+> ```text
+> [Notif a ana@aurora.com] Pedido PED-7 confirmado por $85
+> Guardado en repo: CONFIRMADO
+> ```
+
+> **Trampa común:** Importar `@Entity` de JPA o tipos de Express dentro de tu carpeta `domain/` diciendo que «usamos Hexagonal»: eso rompe la regla de independencia del núcleo.
 
 > **Si algo falla:**
-> - **No sabes dónde trazar el límite entre dos Contextos Delimitados:** Observa cuándo una misma palabra cambia de definición en reuniones entre dos equipos (por ejemplo Ventas vs Contabilidad) o cuándo dos partes tienen ciclos de vida distintos (un producto se edita 1 vez al mes; su stock cambia 100 veces por minuto).
+> - **Prueba ácida de Hexagonal:** ¿Puedes correr todos los casos de uso de negocio desde `node`/`junit` sin levantar Docker, HTTP ni base de datos? Si sí, es Hexagonal real.
 
 > **Dudas frecuentes:**
-> - *¿Cada Contexto Delimitado debe ser un microservicio separado?* No! Un monolito modular puede albergar perfectamente 4 o 5 Contextos Delimitados en carpetas/módulos separados dentro del mismo proceso.
+> - *¿Hexagonal, Onion y Clean Architecture son enemigas?* ¡No! Son tres formas casi hermanas de expresar la misma idea: **Regla de Dependencia hacia el centro (Dominio)**.
 
 #### Ejercicio verificable 2
-¿Por qué diseñar una única clase universal `Usuario` o `Producto` compartida por toda la empresa termina generando modelos gigantes y acoplados?
+En Arquitectura Hexagonal, ¿qué diferencia existe entre un adaptador *Driving* (primario) y un adaptador *Driven* (secundario)?
 
-**Respuesta esperada:** Porque el término tiene distintos significados y responsabilidades según cada contexto del negocio
+**Respuesta esperada:** El adaptador Driving inicia la interacción hacia la aplicación (HTTP, CLI, consumidor de cola), mientras el adaptador Driven es invocado por la aplicación (BD, email, API externa)
+
 </details>
 
-### Tema 3: Agregados, invariantes de negocio y comunicación interna mediante eventos de dominio · Intermedio · 35 min
+### Tema 3: Clean Architecture y pruebas ultrarrápidas en pirámide · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- identificar una **invariante de negocio** (una regla que nunca puede quedar rota tras guardar);
-- delimitar un **Agregado** como frontera de consistencia transaccional;
-- desacoplar reacciones entre agregados mediante **eventos de dominio** en lugar de mutar múltiples agregados en cascada.
+Al terminar este tema sabrás:
+- escribir tests unitarios del núcleo usando adaptadores en memoria (*fakes*): Feedback en milisegundos
+- escribir tests de contrato/integración para verificar el adaptador sql real: Garantiza que las queries reales sí funcionan
+- no confundir «clean architecture» con crear 40 archivos por cada endpoint trivial: Agrupa por módulo de negocio
 
-> **Antes de seguir:** Si cualquiera puede modificar libremente `pedido.lineas.push(...)` desde fuera saltándose las comprobaciones de estado, tu dominio no tiene garantías ni integridad.
+> **Antes de empezar:** Clean Architecture (Uncle Bob) formaliza el núcleo en 4 anillos concéntricos: **Entidades -> Casos de Uso -> Adaptadores de Interfaz -> Frameworks y Drivers**.
 
-> **Problema real:** Un cliente confirma un pedido y el sistema permite que otro proceso concurrente añada un ítem más cuando el pedido ya estaba marcado como `ENVIADO` o supere el límite máximo permitido de crédito.
+> **Problema real:** Una suite de pruebas tarda 45 minutos porque cada prueba levanta Spring/Express + base de datos completa solo para validar un descuento.
 
-> **Modelo mental:** Un **Agregado** es una cápsula blindada encabezada por su **Raíz (*Aggregate Root*)**: nadie desde fuera puede tocar directamente las piezas internas (`LineaPedido`); toda orden debe pasar por la puerta de la raíz (`pedido.agregarLinea(...)`), la cual verifica la **invariante** («no se modifican pedidos ya pagados y el total <= límite») antes de aceptar el cambio. Además, en lugar de que `Pedido` edite directamente al agregado `Inventario`, publica un hecho (`PedidoConfirmado`) para que `Inventario` actualice su propia consistencia aparte.
+> **En palabras sencillas:** Al aislar Entidades y Casos de Uso, el 70 % de tus pruebas son **unitarias puras (< 5 ms)**, el 20 % son **pruebas de integración** sobre adaptadores reales (SQL/HTTP con Testcontainers) y solo un 10 % son **E2E**.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Call["Servicio Aplicación"] -->|"1. pedido.confirmar()"| Root["Aggregate Root: Pedido (protege invariantes)"]
-  Root -->|"2. Valida líneas > 0 y estado == BORRADOR"| State["Cambia estado + registra Evento interno"]
-  State -->|"3. Tras COMMIT, publica"| Evt["Evento: PedidoConfirmado"]
-  Evt -->|"4. Actualiza en su propia transacción"| Inv["Agregado Inventario"]
+  E["1. Entidades (Reglas puras)"] --- U["2. Casos de Uso"] --- A["3. Adaptadores"] --- F["4. Frameworks/BD"]
 ```
 
-1. **Invariantes dentro del Agregado:** Todo lo que deba ser consistente **inmediatamente en la misma transacción** vive dentro del mismo Agregado (ej. `Pedido` y sus `LineasPedido` para mantener coherente el total).
-2. **Agregados pequeños y referencias por ID:** Un Agregado referencia a otros Agregados únicamente por su identificador (`clienteId`, nunca guardando el objeto `Cliente` entero anidado).
-3. **Regla de modificación por transacción:** Idealmente modifica **un solo Agregado por transacción**; los efectos secundarios sobre otros Agregados se propagan mediante eventos de dominio (eventualmente consistentes o vía Outbox).
+1. **Escribir tests unitarios del núcleo usando adaptadores en memoria (*fakes*):** Feedback en milisegundos.
+2. **Escribir tests de contrato/integración para verificar el adaptador SQL real:** Garantiza que las queries reales sí funcionan.
+3. **No confundir «Clean Architecture» con crear 40 archivos por cada endpoint trivial:** Agrupa por módulo de negocio.
 
 #### Glosario del tema
-- **Agregado (Aggregate):** Grupo de entidades y objetos de valor tratados como una única unidad de cambio y consistencia transaccional bajo el control de una Raíz.
-- **Invariante de negocio:** Regla de dominio que debe cumplirse sin excepción en todo estado válido del agregado tras completar cualquier operación.
+- **Regla de Dependencia:** Principio central de Clean/Hexagonal: el código fuente de los anillos internos jamás conoce ni importa nada de los anillos externos.
 
 </details>
 
@@ -215,65 +215,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Arquitectura de Tienda Aurora** · Carpeta `~/labs/arquitectura/m2` · Archivo/entorno terminal en `~/labs/arquitectura/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/arquitectura/m2` · Ejecución: `node - << 'EOF'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/clean-y-piramide.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/05_hexagonal.mjs` · Comando para probarlo: `test -f docs/clean-y-piramide.md && echo "Guia Clean y pruebas lista"`.
 
-Implementa un Agregado `Pedido` en Node.js que encapsula sus líneas, protege dos invariantes estrictas (no editar tras confirmar, no superar tope de ítems) y emite un evento de dominio al confirmarse:
+Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/clean-y-piramide.md`:
 
-```bash
-node - << 'EOF'
-class Pedido {
-  #lineas = [];
-  #eventos = [];
-  constructor(id, clienteId) {
-    this.id = id;
-    this.clienteId = clienteId;
-    this.estado = 'BORRADOR';
-  }
-  agregarLinea(sku, cantidad, precioCents) {
-    if (this.estado !== 'BORRADOR') throw new Error('Invariante violada: pedido ya cerrado');
-    if (cantidad <= 0 || this.#lineas.length >= 10) throw new Error('Invariante violada: cantidad o tope de líneas');
-    this.#lineas.push({ sku, cantidad, precioCents });
-  }
-  confirmar() {
-    if (this.#lineas.length === 0) throw new Error('Invariante violada: pedido vacío');
-    this.estado = 'CONFIRMADO';
-    const totalCents = this.#lineas.reduce((s, l) => s + l.cantidad * l.precioCents, 0);
-    this.#eventos.push({ tipo: 'PedidoConfirmado', pedidoId: this.id, totalCents });
-  }
-  extraerEventos() { return this.#eventos.splice(0); }
-}
-
-const p = new Pedido('P-1', 'C-9');
-p.agregarLinea('SKU-A', 2, 1500);
-p.confirmar();
-console.log('Eventos emitidos:', p.extraerEventos());
-try { p.agregarLinea('SKU-B', 1, 500); } catch (e) { console.log('Bloqueado:', e.message); }
-EOF
+```markdown
+# Clean Architecture + Pirámide de Pruebas
+- **Base (70%):** Entidades y Casos de Uso probados en memoria en milisegundos.
+- **Medio (20%):** Adaptadores SQL/HTTP/Broker probados contra infraestructura real (Testcontainers).
+- **Cima (10%):** Flujos críticos de extremo a extremo.
 ```
 
-> **Salida esperada:** Emite `[{ tipo: 'PedidoConfirmado', pedidoId: 'P-1', totalCents: 3000 }]` y bloquea el intento posterior de modificar un pedido ya confirmado (`Invariante violada: pedido ya cerrado`).
+Ejecuta en tu terminal dentro de `~/labs/arquitectura/aurora-arq`:
 
-> **Trampa común:** Hacer un Agregado gigante como `Empresa` que contenga dentro a todos los `Empleados` y `Facturas`: cada edición en una factura bloquearía por concurrencia optimista a toda la empresa completa. Mantén los Agregados lo más pequeños posible.
+```bash
+test -f docs/clean-y-piramide.md && echo "Guia Clean y pruebas lista"
+```
+
+Unes diseño limpio con una estrategia de testing rápida y confiable.
+
+> **Salida esperada:**
+> ```text
+> Guia Clean y pruebas lista
+> ```
+
+> **Trampa común:** Mockear tanto cada línea interna que tus tests se rompen con cualquier refactor pero nunca detectan bugs reales: prueba el **comportamiento del puerto**, no detalles privados.
 
 > **Si algo falla:**
-> - **Errores frecuentes de concurrencia optimista entre dos peticiones simultáneas:** Añade un campo `version` al Agregado (`UPDATE pedidos SET ..., version = version + 1 WHERE id = ? AND version = ?`) para rechazar escrituras basadas en estado obsoleto.
+> - **Nota:** Prefiere *Fakes* en memoria simples (como `repoMem`) sobre cadenas frágiles de `mock.verifyCalledTimes(1)`.
 
 > **Dudas frecuentes:**
-> - *¿Si una regla involucra a dos agregados distintos, cómo se resuelve?* Evalúa si realmente necesitan consistencia inmediata (entonces tal vez forman un único agregado) o si basta con validación + evento compensable (consistencia eventual).
+> - *¿Cómo organizo carpetas en Clean/Hexagonal?* Mejor por **feature/módulo** (`pedidos/domain`, `pedidos/application`, `pedidos/infra`) que por capa global gigante (`controllers/`, `services/`, `repositories/`).
 
 #### Ejercicio verificable 3
-¿Cómo debe referenciar un Agregado `Pedido` a otro Agregado como `Cliente` para evitar transacciones gigantes y acoplamiento excesivo?
+¿Qué establece la *Regla de Dependencia* en Clean Architecture?
 
-**Respuesta esperada:** Por su identificador único (clienteId)|por ID en lugar de embeber el objeto completo
+**Respuesta esperada:** Que las dependencias del código fuente solo pueden apuntar hacia adentro, de modo que las entidades y casos de uso nunca dependan de frameworks, UI ni bases de datos
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Audita los límites estructurales de tu proyecto comprobando:
-1. Que tus módulos dentro del monolito modular solo se llaman mediante su fachada pública o eventos internos, sin `JOIN` cruzado de tablas privadas.
-2. Que cada área de negocio tiene su propio modelo enfocado (Contexto Delimitado) usando el vocabulario exacto del dominio.
-3. Que tus entidades críticas encapsulan sus invariantes dentro de Agregados pequeños protegidos por versión.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diseño de monolito modular con contextos delimitados, agregado con invariantes y eventos internos* en `~/labs/arquitectura/m2`. En el [Módulo 3: Datos, índices y caché](/curso/arquitectura/3) tomarás exactamente esta base para construir **Persistencia a escala: SQL vs NoSQL, índices, réplicas y caché**.
+> **Hacia dónde vamos:** Ya tienes listo *Caso de uso real de Tienda Aurora en Arquitectura Hexagonal ejecutable en src/05_hexagonal.mjs* dentro de `~/labs/arquitectura/aurora-arq`. En el [Módulo 3: DDD Táctico](/curso/arquitectura/3) continuaremos sobre estos mismos archivos para avanzar a **Domain-Driven Design (DDD) táctico: Entidades, Value Objects y Agregados**.

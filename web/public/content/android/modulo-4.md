@@ -1,38 +1,20 @@
 # Módulo 4: Networking con Retrofit/Ktor
 
-
-> **De dónde venimos:** En el [Módulo 3: Gestión de estado](/curso/android/3) cerraste *Pantalla con UDF completo: eventos de usuario → ViewModel → StateFlow → UI*. Ahora abres `~/labs/android/m4` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Networking con Retrofit/Ktor**.
-
-## Aprende construyendo
-
 > **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`:
 >
-> ```kotlin
-> plugins {
->     // ...los que ya tienes...
->     alias(libs.plugins.kotlin.serialization)   // si no lo añadiste en el Módulo 3
-> }
-> dependencies {
->     // ...las que ya tienes...
->     implementation(libs.retrofit)
->     implementation(libs.retrofit.kotlinx.serialization)
->     implementation(libs.kotlinx.serialization.json)
->     implementation(libs.okhttp.logging)
-> }
-> ```
+> 
 >
 > En el `build.gradle.kts` de la raíz, `alias(libs.plugins.kotlin.serialization) apply false` (si no está). En `app/src/main/AndroidManifest.xml`, antes de `<application>`, declara `<uses-permission android:name="android.permission.INTERNET" />`. Como el servidor de prueba usa `http://` sin TLS y desde Android 9 el tráfico en texto plano está bloqueado por defecto, permítelo **solo en depuración** creando `app/src/debug/AndroidManifest.xml`:
 >
-> ```xml
-> <manifest xmlns:android="http://schemas.android.com/apk/res/android">
->     <application android:usesCleartextTraffic="true" />
-> </manifest>
-> ```
+> 
 >
 > Pulsa **Sync Now**. Sin estas dependencias, `import retrofit2.http.GET` no compila.
 >
 > **`jwebserver` y `curl` en este módulo prueban el servidor, no tu app.** La evidencia de que Retrofit funciona es la **Verificación real en Android** del Tema 1: la app en el emulador llama al servidor y `logcat` muestra el resultado. Desde el emulador, tu ordenador no es `localhost` sino `10.0.2.2`.
 
+> **De dónde venimos:** En el [Módulo 3: Gestión de estado](/curso/android/3) cerraste *Práctica verificable de Gestión de estado*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Networking con Retrofit/Ktor**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: Retrofit con coroutines · Intermedio · 45 min
 
@@ -74,7 +56,31 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m4` · Archivo/entorno `app/src/main/kotlin/com/academia/android/ApiService.kt` · Estado previo: arrancas limpio en `~/labs/android/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android api`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+
+#### Preparación del módulo en tu carpeta viva
+
+```kotlin
+> plugins {
+>     // ...los que ya tienes...
+>     alias(libs.plugins.kotlin.serialization)   // si no lo añadiste en el Módulo 3
+> }
+> dependencies {
+>     // ...las que ya tienes...
+>     implementation(libs.retrofit)
+>     implementation(libs.retrofit.kotlinx.serialization)
+>     implementation(libs.kotlinx.serialization.json)
+>     implementation(libs.okhttp.logging)
+> }
+>
+```
+
+```xml
+> <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+>     <application android:usesCleartextTraffic="true" />
+> </manifest>
+>
+```
 
 ```
 ┌── interface ApiService ────────────────────┐
@@ -93,7 +99,7 @@ la versión 18 (el JDK de Android Studio también lo incluye). Cada archivo de l
 responde en `/tareas`.
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android api
 printf '[{"id":"1","titulo":"Comprar leche"},{"id":"2","titulo":"Pagar el alquiler"}]\n' > api/tareas
 jwebserver -p 8000 -d "$PWD/api" &
@@ -211,7 +217,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m4` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareasViewModelConErrores.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m4` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Petición HTTP ──────────────────────────────────┐
@@ -223,7 +229,7 @@ Al finalizar este tema podrás:
 
 ```bash
 # Levanta de nuevo el servidor de prueba: /tareas responde y cualquier otra ruta da 404
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 jwebserver -p 8000 -d "$PWD/api" &
 sleep 1
@@ -325,7 +331,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m4` · Archivo/entorno `app/src/main/kotlin/com/academia/android/ClienteHttpConInterceptores.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m4` · Ejecución: `jwebserver -p 8000 -d "$PWD/api" &`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── addInterceptor(auth) PRIMERO ────────────────┐
@@ -342,7 +348,7 @@ Antes de escribir el interceptor, comprueba con `curl -v` cómo viaja el encabez
 `>` son lo que el cliente envía:
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 jwebserver -p 8000 -d "$PWD/api" &
 sleep 1
 curl -s -v -H "Authorization: Bearer token-123" http://localhost:8000/tareas 2>&1 | grep -i "^> authorization"
@@ -397,4 +403,4 @@ El servidor **sí** recibe el encabezado `Authorization` porque `authInterceptor
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App que consume una API real con estados loading/error/success explícitos* en `~/labs/android/m4`. En el [Módulo 5: Room](/curso/android/5) tomarás exactamente esta base para construir **Persistencia local con Room**.
+> **Hacia dónde vamos:** En el [Módulo 5: Room](/curso/android/5) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Persistencia local con Room**.

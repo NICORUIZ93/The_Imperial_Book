@@ -1,10 +1,8 @@
 # Módulo 7: CI/CD para KMP
 
-
-> **De dónde venimos:** En el [Módulo 6: Testing](/curso/kotlin-multiplatform/6) cerraste *Suite de tests sobre el módulo common que corre igual en Android e iOS*. Ahora abres `~/labs/kotlin-multiplatform/m7` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **CI/CD para KMP**.
+> **De dónde venimos:** En el [Módulo 6: Testing](/curso/kotlin-multiplatform/6) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **CI/CD para KMP**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Pipeline Gradle multiplataforma en CI · Avanzado · 45 min
 
@@ -49,8 +47,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m7` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m7` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :shared:allTests`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```yaml
 name: CI
@@ -153,7 +150,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m7` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m7` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ruby
 # fastlane/Fastfile
@@ -214,7 +211,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m7` · Archivo/entorno `version.properties` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m7` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Archivo de versión compartido → leído por el pipeline de build de Android y de iOS
@@ -246,4 +243,4 @@ Si actualizas `version.properties` de `sharedVersion=2.3.1` a `sharedVersion=2.4
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline CI que compila el módulo compartido para Android e iOS en cada push* en `~/labs/kotlin-multiplatform/m7`. En el [Módulo 8: Producción KMP](/curso/kotlin-multiplatform/8) tomarás exactamente esta base para construir **KMP en producción — fronteras, compatibilidad y observabilidad**.
+> **Hacia dónde vamos:** En el [Módulo 8: Producción KMP](/curso/kotlin-multiplatform/8) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **KMP en producción — fronteras, compatibilidad y observabilidad**.

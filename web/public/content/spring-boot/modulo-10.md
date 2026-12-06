@@ -1,6 +1,6 @@
 # Módulo 10: Concurrencia en Spring: @Async, Virtual Threads y propagación MDC
 
-> **De dónde venimos:** En el [Módulo 9: RestClient y caché Redis](/curso/spring-boot/9) dejaste funcionando *Cliente RestClient con timeouts HTTP explícitos y capa de caché con TTL en Redis para el catálogo*. Ahora abres `~/labs/spring-boot/aurora-api/m10` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**.
+> **De dónde venimos:** En el [Módulo 9: RestClient y caché Redis](/curso/spring-boot/9) dejaste listo en `~/labs/spring-boot/aurora-api`: *Cliente RestClient con timeouts HTTP explícitos y capa de caché con TTL en Redis para el catálogo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- activar Virtual Threads en Tomcat y tareas de Spring con `spring.threads.virtual.enabled: true`;
-- comprobar en un endpoint que las peticiones HTTP corren realmente en hilos virtuales (`Thread.currentThread().isVirtual()`);
-- entender que Virtual Threads aumentan concurrencia en E/S pero no amplían el tamaño de tu pool HikariCP;
+Al terminar este tema sabrás:
+- activar Virtual Threads en Tomcat y tareas de Spring con `spring.threads.virtual.enabled: true`
+- comprobar en un endpoint que las peticiones HTTP corren realmente en hilos virtuales (`Thread.currentThread().isVirtual()`)
+- entender que Virtual Threads aumentan concurrencia en E/S pero no amplían el tamaño de tu pool HikariCP
 
-> **Antes de seguir:** Ya conoces Virtual Threads del curso de Java (Módulo 7). En Spring Boot 3.2+ sobre Java 21+, Tomcat puede asignar un hilo virtual ligero a cada petición HTTP automáticamente.
+> **Antes de empezar:** Ya conoces Virtual Threads del curso de Java (Módulo 7). En Spring Boot 3.2+ sobre Java 21+, Tomcat puede asignar un hilo virtual ligero a cada petición HTTP automáticamente.
 
 > **Problema real:** Un equipo activa `spring.threads.virtual.enabled: true` y sube el tráfico a 2,000 peticiones concurrentes, pero el pool de PostgreSQL sigue en 10 conexiones y todo falla por `HikariPool - Connection is not available`.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m10` · Archivo `src/main/java/com/aurora/api/web/HiloInfoController.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m10` con tu entorno verificado · Ejecución: `curl -s http://localhost:8080/api/runtime/hilo`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/HiloInfoController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -s http://localhost:8080/api/runtime/hilo`.
 
-En `~/labs/spring-boot/aurora-api/m10`, añade `spring.threads.virtual.enabled: true` en `application.yml` y crea `HiloInfoController.java`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/web
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/web/HiloInfoController.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.web;
@@ -66,7 +72,7 @@ public class HiloInfoController {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m10`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 curl -s http://localhost:8080/api/runtime/hilo
@@ -100,12 +106,12 @@ Al consultar `/api/runtime/hilo` con `spring.threads.virtual.enabled: true`, la 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- habilitar `@Async` con `@EnableAsync` usando un `ThreadPoolTaskExecutor` con cola y límite reales;
-- manejar excepciones de métodos `@Async void` con `AsyncUncaughtExceptionHandler`;
-- evitar la trampa de autoinvocación (`this.enviarAsync()`) que ejecuta en el mismo hilo;
+Al terminar este tema sabrás:
+- habilitar `@Async` con `@EnableAsync` usando un `ThreadPoolTaskExecutor` con cola y límite reales
+- manejar excepciones de métodos `@Async void` con `AsyncUncaughtExceptionHandler`
+- evitar la trampa de autoinvocación (`this.enviarAsync()`) que ejecuta en el mismo hilo
 
-> **Antes de seguir:** Algunas tareas (generar un PDF o enviar un correo de bienvenida) no deben hacer esperar al usuario HTTP; `@Async` las delega a otro hilo devolviendo respuesta rápida.
+> **Antes de empezar:** Algunas tareas (generar un PDF o enviar un correo de bienvenida) no deben hacer esperar al usuario HTTP; `@Async` las delega a otro hilo devolviendo respuesta rápida.
 
 > **Problema real:** Alguien activa `@EnableAsync` sin definir límites de cola (`queueCapacity = Integer.MAX_VALUE`); cuando el servidor de correo se cae, millones de tareas se acumulan en RAM hasta provocar `OutOfMemoryError`.
 
@@ -135,9 +141,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m10` · Archivo `src/main/java/com/aurora/api/config/AsyncConfig.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m10` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/config/AsyncConfig.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `AsyncConfig.java` configurando un ejecutor acotado con apagado ordenado:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/config
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/config/AsyncConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.config;
@@ -166,7 +178,7 @@ public class AsyncConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m10`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -200,12 +212,12 @@ Limitar `queueCapacity` a `100` protege la memoria frente a fallos prolongados, 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender por qué `MDC` (respaldado por `ThreadLocal`) se pierde al cruzar hacia un hilo `@Async`;
-- implementar un `TaskDecorator` que copie el mapa `MDC` del hilo padre al hilo hijo y lo limpie en `finally`;
-- rastrear una petición completa desde el controlador HTTP hasta su tarea en segundo plano;
+Al terminar este tema sabrás:
+- entender por qué `MDC` (respaldado por `ThreadLocal`) se pierde al cruzar hacia un hilo `@Async`
+- implementar un `TaskDecorator` que copie el mapa `MDC` del hilo padre al hilo hijo y lo limpie en `finally`
+- rastrear una petición completa desde el controlador HTTP hasta su tarea en segundo plano
 
-> **Antes de seguir:** `MDC` guarda el `requestId` dentro de un `ThreadLocal` pegado al hilo HTTP; cuando `@Async` salta a otro hilo, el log del worker sale sin `requestId`.
+> **Antes de empezar:** `MDC` guarda el `requestId` dentro de un `ThreadLocal` pegado al hilo HTTP; cuando `@Async` salta a otro hilo, el log del worker sale sin `requestId`.
 
 > **Problema real:** Un cliente reporta que su recibo falló en segundo plano; encuentras el error en los logs del worker pero no tiene `requestId` para relacionarlo con el pedido original.
 
@@ -234,9 +246,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m10` · Archivo `src/main/java/com/aurora/api/config/MdcTaskDecorator.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m10` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/config/MdcTaskDecorator.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `MdcTaskDecorator.java` y regístralo con `exec.setTaskDecorator(new MdcTaskDecorator())` en `AsyncConfig`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/config
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/config/MdcTaskDecorator.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.config;
@@ -261,7 +279,7 @@ public class MdcTaskDecorator implements TaskDecorator {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m10`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -289,4 +307,4 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m10`:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Configuración spring.threads.virtual.enabled=true y TaskExecutor acotado con TaskDecorator de MDC* en `~/labs/spring-boot/aurora-api/m10`. En el [Módulo 11: RabbitMQ y Spring AMQP](/curso/spring-boot/11) reutilizarás exactamente estos conceptos para construir **Mensajería asíncrona con RabbitMQ y Spring AMQP**.
+> **Hacia dónde vamos:** Ya tienes listo *Configuración spring.threads.virtual.enabled=true y TaskExecutor acotado con TaskDecorator de MDC* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 11: RabbitMQ y Spring AMQP](/curso/spring-boot/11) continuaremos sobre estos mismos archivos para avanzar a **Mensajería asíncrona con RabbitMQ y Spring AMQP**.

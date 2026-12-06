@@ -1,14 +1,5 @@
 # Módulo 13: SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit
 
-**Entorno comprobado para esta edición (2026-11-25):** Swift 6.4.3 en Linux x86_64 para la lógica pura: el paquete
-`nucleo` (la curva de un resorte, el reparto de etiquetas en filas y el límite de caracteres), ejecutado con
-`swift test` y `swift run` en `/home/estudiante/labs/ios/ios14` (tu `~/labs/ios/ios14`). Lo de Apple se compiló y
-ejecutó con Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17 con iOS 27.2, con el script `mac.sh`: las
-curvas de `Spring` y `KeyframeTimeline` comparadas con el núcleo, las tiras de fotogramas, el `Layout` propio con
-varios anchos, los representables de UIKit probados en una ventana de la app y con XCUITest, y pantallazos de la app
-real. Límites honestos: los fotogramas «en vivo» se tomaron con pantallazos del simulador cada medio segundo, así que
-sus instantes son aproximados; las tiras de fotogramas, en cambio, son exactas porque evalúan la curva.
-
 Las pantallas de los módulos anteriores usan los componentes de SwiftUI tal como vienen. En una app de verdad
 aparecen tres necesidades más: animaciones que se sienten físicas y que se pueden probar, diseños que ningún stack
 resuelve (etiquetas que pasan de fila) y pantallas o vistas de UIKit que ya existen y no se van a reescribir. Este
@@ -24,31 +15,9 @@ módulo cubre las tres, con pruebas.
 **Esquema del módulo:** Tema 1 (animaciones: resortes y fotogramas clave) → Tema 2 (un `Layout` propio) → Tema 3
 (`UIViewRepresentable` con coordinador) → Tema 4 (UIKit y SwiftUI en las dos direcciones) → Proyecto 51.
 
-**Qué necesitas saber antes:** del Módulo 1, **los stacks, los modificadores y cómo SwiftUI propone tamaños**; del
-Módulo 2, **`@State`, `@Binding`, `@Observable` y `@Bindable`**; del Módulo 4, **`@MainActor`**; del Módulo 9,
-**Swift Testing, las pruebas alojadas, las capturas con una ventana de la app y XCUITest**.
-
-**Qué no se repite:** cómo se escriben capturas y pruebas de interfaz (Módulo 9) ni la accesibilidad de las
-pantallas (Módulo 10). Aquí se usan para comprobar animaciones, diseños y vistas de UIKit.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios14/nucleo && cd ~/labs/ios/ios14/nucleo
-$ swift package init --type library --name Nucleo
-$ mkdir -p Sources/fotogramas
-```
-
-Reemplaza `Package.swift` por el del Tema 1 y copia `Entrega.swift` y `demo_error.sh` del Módulo 9. El laboratorio
-trae `app/RutaAvanzada.xcodeproj` con la app `RutaAvanzada`, las pruebas alojadas `Pruebas` y las de interfaz
-`PruebasUI`; `mac.sh` copia el núcleo a la app antes de compilar. La app abre una pantalla según el argumento
-`-escena`: `animacion`, `etiquetas`, `observaciones` o `uikit`.
-
-
-> **De dónde venimos:** En el [Módulo 12: Producción](/curso/ios/12) cerraste *Dossier de preparación para producción con amenaza, sincronización, telemetría y plan de release*. Ahora abres `~/labs/ios/m13` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **SwiftUI Master: pruebas, animación e interoperabilidad**.
+> **De dónde venimos:** En el [Módulo 12: Producción](/curso/ios/12) cerraste *Práctica verificable de Producción*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-13`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **SwiftUI Master: pruebas, animación e interoperabilidad**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Animaciones: resortes, fotogramas clave y cómo probarlas · Avanzado · 45 min
 
@@ -635,8 +604,15 @@ Respuesta: 0,821 y 1,368 (ya pasado del destino), según la tabla de `fotogramas
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m13` · Archivo/entorno `Resorte.swift` · Estado previo: arrancas limpio en `~/labs/ios/m13` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-14/nucleo && cd ~/labs/ios/aurora-ios/mod-14/nucleo
+$ swift package init --type library --name Nucleo
+$ mkdir -p Sources/fotogramas
+```
 
 #### Paso 1 · La curva
 Crea `Resorte.swift`, `fotogramas/main.swift` y `ResorteTests.swift`. Ejecuta `swift run fotogramas` y
@@ -1223,8 +1199,7 @@ Respuesta: dos filas: 80 + 8 + 120 + 8 + 60 = 276 en la primera y 100 en la segu
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m13` · Archivo/entorno `DistribucionFlujo.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m13` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El cálculo
 Crea `DistribucionFlujo.swift` y sus pruebas. Ejecuta `swift test --filter Flujo`.
@@ -1856,7 +1831,7 @@ reescribirSiempre = true: cursor en 4 de 9
 ```text
 $ xcodebuild test-without-building -scheme RutaAvanzada -destination "$DESTINO" -only-testing:PruebasUI
 Test Case '-[PruebasUI.InteropUITests testEscribirObservacionesConLimite]' passed (14.070 seconds).
-~/labs/ios/ios14/app/PruebasUI/InteropUITests.swift:30: error: -[PruebasUI.InteropUITests testTocarCeldaDeUIKit] : XCTAssertTrue failed
+~/labs/ios/aurora-ios/mod-14/app/PruebasUI/InteropUITests.swift:30: error: -[PruebasUI.InteropUITests testTocarCeldaDeUIKit] : XCTAssertTrue failed
 Test Case '-[PruebasUI.InteropUITests testTocarCeldaDeUIKit]' failed (18.779 seconds).
 	 Executed 2 tests, with 1 failure (0 unexpected) in 32.849 (32.855) seconds
 	 Executed 2 tests, with 1 failure (0 unexpected) in 32.849 (32.859) seconds
@@ -1993,8 +1968,7 @@ como la vista; el `struct` es un valor que SwiftUI copia y descarta en cada actu
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m13` · Archivo/entorno `LimiteTexto.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m13` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La regla
 Crea `LimiteTexto.swift` y sus pruebas, y ejecuta `swift test --filter Limite`.
@@ -2451,8 +2425,7 @@ entregas no cambiaron y la comparación lo evita.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m13` · Archivo/entorno `interoperabilidad.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m13` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La lista de UIKit
 Crea `ListaEntregasViewController` y `TarjetaCompacta`. Ábrela con `-escena uikit`.
@@ -2501,7 +2474,6 @@ UIKit.
 
 </details>
 
-
 ### Proyecto 51: la entrega, animada, con etiquetas y con UIKit integrado
 
 <details open>
@@ -2541,4 +2513,4 @@ cuáles de SwiftUI y cómo viajan los datos entre ellas.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Feature SwiftUI probada con Combine controlado, transición e interoperabilidad UIKit* en `~/labs/ios/m13`. En el [Módulo 14: Proyecto final](/curso/ios/14) tomarás exactamente esta base para construir **Proyecto integrador: app SwiftUI completa**.
+> **Hacia dónde vamos:** En el [Módulo 14: Proyecto final](/curso/ios/14) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador: app SwiftUI completa**.

@@ -1,96 +1,16 @@
 # Módulo 0: Fundamentos de Swift
 
-**Entorno comprobado para esta edición (2026-11-25):** Swift 6.4.3 en Linux x86_64 (Ubuntu 24.04), con Swift Testing
-6.4.3, para todo el código de este módulo: es Swift puro y no necesita Apple. El mismo paquete, sin cambios, se ejecutó después en
-una Mac (Apple Silicon, macOS 27.2) con el Swift 6.4.2 de Xcode 27.2: las 17 pruebas pasaron y las demostraciones
-dieron las mismas salidas; solo cambia el choque del Tema 1, como se muestra allí. Todo está en `/home/estudiante/labs/ios/ios0` (tu
-`~/labs/ios/ios0`); cada salida que ves aquí se copió de una ejecución real, incluidos los errores de compilación y
-el programa que se cae. Límite honesto: en este módulo no hay interfaz; SwiftUI empieza en el Módulo 1 y solo se
-compila en la Mac.
+> **En palabras sencillas (desde cero absoluto):** Swift es el lenguaje moderno de Apple: seguro, expresivo y diseñado para evitar los accidentes más comunes antes de que la app llegue al teléfono. Si empiezas desde cero, piensa en un **opcional (`String?`)** como una **caja de regalo que puede venir con algo adentro o estar vacía (`nil`)**: Swift te obliga a abrir la caja con cuidado (`if let`, `guard let`, `??`) en lugar de asumir a ciegas que hay algo.
 
-Swift es el lenguaje de las apps de iOS, pero no depende de iOS: corre en macOS, en Linux y en Windows. Por eso los
-fundamentos se aprenden mejor con un paquete de línea de órdenes y pruebas, sin simulador ni pantallas que distraigan.
-Este módulo cubre lo que más se usa (y más se rompe) en el código de una app: los valores que pueden faltar, la
-diferencia entre copiar y compartir, los estados de un envío como tipos, las colecciones con closures y genéricos, y
-el modelo de propiedad que Swift 6 permite escribir de forma explícita.
+## Antes de comenzar (sin requisitos ocultos)
 
-**Al terminar este módulo podrás:**
-- leer datos incompletos con opcionales sin forzar nada con `!`, y lanzar errores tipados cuando falta algo
-  obligatorio;
-- decidir entre `struct` y `class` por lo que el dato representa, y explicar la copia al escribir;
-- modelar estados con `enum` y valores asociados, y comportamiento común con protocolos y extensiones;
-- transformar colecciones con closures, escribir funciones y tipos genéricos, y evitar ciclos de retención;
-- escribir un tipo `~Copyable` que el compilador impide usar dos veces.
+- Para el Módulo 0 (Swift puro) basta tener **Swift 6+** en macOS (incluido con Xcode) o Linux; a partir del Módulo 1 (SwiftUI y simulador) necesitarás **macOS con Xcode**.
+- Sintaxis en 10 segundos: `let` declara una constante inmutable, `var` una variable editable y `func` define funciones.
+- Todos los módulos viven organizados dentro de tu carpeta viva única `~/labs/ios/aurora-ios` (en subcarpetas limpias `mod-0`, `mod-1`, etc., creadas explícitamente al inicio de cada Capa 2).
 
-**Esquema del módulo:** Tema 1 (opcionales) → Tema 2 (`struct` frente a `class`) → Tema 3 (enums con valores
-asociados y protocolos) → Tema 4 (closures, colecciones y genéricos) → Tema 5 (ownership y tipos `~Copyable`) →
-Proyecto 37.
-
-**Qué necesitas saber antes:** este es el primer módulo del curso de iOS y puedes empezarlo desde cero en Swift con una terminal básica.
-
-> **Antes de seguir — Sintaxis base de Swift en 30 segundos:** `let` declara una constante inmutable (`let sku = "CAF-01"`), `var` una variable editable (`var stock = 5`), `func` define funciones y los bloques usan `{ ... }`. Con eso en mente entenderás cada tema sin necesidad de salir del libro a documentación externa.
-
-**Alcance progresivo:** en este capítulo trabajamos Swift puro paso a paso en la terminal antes de dibujar pantallas con SwiftUI en el Módulo 1; la concurrencia avanzada (`async`/`await` y actores) llega más adelante en el Módulo 4.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios0 && cd ~/labs/ios/ios0
-$ mkdir nucleo && cd nucleo
-$ swift package init --type library --name Nucleo
-$ swift --version
-Swift version 6.4.3 (swift-6.4.3-RELEASE)
-Target: x86_64-unknown-linux-gnu
-```
-
-Reemplaza el `Package.swift` que crea `swift package init` por este, que agrega un ejecutable `Demos` para las
-demostraciones de cada tema:
-
-```swift
-// swift-tools-version: 6.0
-import PackageDescription
-
-let package = Package(
-    name: "Nucleo",
-    targets: [
-        .target(name: "Nucleo"),
-        .executableTarget(name: "Demos", dependencies: ["Nucleo"]),
-        .testTarget(name: "NucleoTests", dependencies: ["Nucleo"]),
-    ]
-)
-```
-
-En la Mac no necesitas Xcode para este módulo: las mismas órdenes (`swift build`, `swift run`, `swift test`)
-funcionan en la Terminal con el Swift que trae Xcode. Para dar formato se usa `swift format` (viene con Swift 6) con
-líneas de 120 columnas y sangría de 4 espacios, en el archivo `.swift-format`:
-
-```text
-{
-  "version": 1,
-  "lineLength": 120,
-  "indentation": { "spaces": 4 }
-}
-```
-
-La estructura final:
-
-```text
-ios0/
-├── .swift-format
-├── nucleo/
-│   ├── Package.swift
-│   ├── Sources/Nucleo/          Opcionales, Valores, Estados, Colecciones, Firma
-│   ├── Sources/Demos/           main.swift y una demostración por tema
-│   └── Tests/NucleoTests/       una suite de pruebas por tema (17 pruebas)
-├── ejemplos_que_fallan/         código que NO compila, a propósito
-└── mac.sh                       lo que se ejecuta en la Mac
-```
-
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Aplicación del repartidor iOS**. Crea tu espacio de trabajo con `mkdir -p ~/labs/ios/m0 && cd ~/labs/ios/m0` (herramientas base: Swift); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Aplicación del repartidor iOS (aurora-ios)** dentro de una única carpeta viva: `~/labs/ios/aurora-ios`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Opcionales: datos que pueden faltar, sin forzar nada · Básico · 45 min
 
@@ -397,7 +317,7 @@ func demoForzar() {
 }
 ```
 
-Desde `~/labs/ios/ios0/nucleo`:
+Desde `~/labs/ios/aurora-ios/mod-0/nucleo`:
 
 ```text
 $ swift run -q Demos opcionales
@@ -516,8 +436,33 @@ vale `nil`, porque el teléfono está vacío; por eso la demostración usa `?? 0
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `Package.swift` · Estado previo: arrancas limpio en `~/labs/ios/m0` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
+#### Paso 0 — Crea el paquete Swift inicial dentro de tu carpeta viva
+
+```bash
+mkdir -p ~/labs/ios/aurora-ios/mod-0/nucleo && cd ~/labs/ios/aurora-ios/mod-0/nucleo
+swift package init --type library --name Nucleo
+swift --version
+```
+
+Actualiza `Package.swift` para añadir el ejecutable `Demos` y la suite `NucleoTests`:
+
+```swift
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "Nucleo",
+    targets: [
+        .target(name: "Nucleo"),
+        .executableTarget(name: "Demos", dependencies: ["Nucleo"]),
+        .testTarget(name: "NucleoTests", dependencies: ["Nucleo"]),
+    ]
+)
+```
+
+> **Verificación:** Ejecuta `swift test` dentro de `~/labs/ios/aurora-ios/mod-0/nucleo` y confirma que compila sin errores.
 
 #### Paso 1 · Crea el paquete
 Crea `nucleo/` con el `Package.swift` de arriba y el archivo `.swift-format`. Comprueba con `swift build`.
@@ -966,8 +911,7 @@ Respuesta: no compilaría: `cargar` tendría que ser `mutating`, y `mismaMoto` e
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `Valores.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m0` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe los tipos
 Crea `Valores.swift` con `Paquete`, `Vehiculo` y `direccion`.
@@ -976,7 +920,7 @@ Crea `Valores.swift` con `Paquete`, `Vehiculo` y `direccion`.
 Crea `Demo2Valores.swift` y ejecuta `swift run -q Demos valores`.
 
 #### Paso 3 · Provoca los errores de `let`
-Crea `ejemplos_que_fallan/t2_let_struct.swift` y, desde `ios0/`, compílalo con
+Crea `ejemplos_que_fallan/t2_let_struct.swift` y, desde `mod-0/`, compílalo con
 `swiftc -swift-version 6 -typecheck ejemplos_que_fallan/t2_let_struct.swift`.
 
 #### Paso 4 · Prueba
@@ -1426,8 +1370,7 @@ porque no analiza las condiciones de `where`. Por eso la prueba `describeCadaEst
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `Package.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m0` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el `enum`
 Crea `Estados.swift` con `MotivoFallo`, `EstadoEnvio` y `describir`.
@@ -1893,8 +1836,7 @@ les pasa a la función `clave` y se copian al arreglo resultado: no se comparan,
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `Colecciones.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m0` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe las funciones de colección
 Crea `Colecciones.swift` con `pendientesPorBarrio`, `kilos`, `guiasValidas`, `losMayores`, `Pagina` y `paginar`.
@@ -2402,8 +2344,7 @@ reintentar, `canjear` podría devolver el código cuando falla (por ejemplo, un 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `t5_discard.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/ios/m0` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el tipo
 Crea `Firma.swift` con `CodigoEntrega`, `Comprobante`, `Registro` y las dos funciones libres.
@@ -2582,4 +2523,4 @@ trae Xcode (`Testing Library Version: 2403`) sobre `arm64e-apple-macos14.0`; en 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Modelo de dominio usando structs, enums con valores asociados y sin force-unwrap* en `~/labs/ios/m0`. En el [Módulo 1: SwiftUI](/curso/ios/1) tomarás exactamente esta base para construir **SwiftUI: vistas y layout declarativo**.
+> **Hacia dónde vamos:** En el [Módulo 1: SwiftUI](/curso/ios/1) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **SwiftUI: vistas y layout declarativo**.

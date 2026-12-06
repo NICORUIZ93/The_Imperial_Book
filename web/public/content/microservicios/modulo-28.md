@@ -1,6 +1,6 @@
 # Módulo 28: Ruta Spring · Anti-patrones y migración segura con Strangler Fig
 
-> **De dónde venimos:** En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) dejaste funcionando *ADR versionado en Git, Fitness Function ArchUnit en CI y análisis FinOps de observabilidad y cómputo*. Ahora abres `~/labs/microservicios/aurora-ms/m28` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Anti-patrones y migración segura con Strangler Fig**.
+> **De dónde venimos:** En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) dejaste listo en `~/labs/microservicios/aurora-ms`: *ADR versionado en Git, Fitness Function ArchUnit en CI y análisis FinOps de observabilidad y cómputo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Anti-patrones y migración segura con Strangler Fig**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- identificar los síntomas del **monolito distribuido** (tener que desplegar 5 servicios juntos para liberar 1 cambio);
-- explicar por qué compartir tablas SQL entre servicios destruye la autonomía;
-- corregir servicios demasiado granulares (*nano-servicios*) fusionando contextos fuertemente acoplados;
+Al terminar este tema sabrás:
+- identificar los síntomas del **monolito distribuido** (tener que desplegar 5 servicios juntos para liberar 1 cambio)
+- explicar por qué compartir tablas SQL entre servicios destruye la autonomía
+- corregir servicios demasiado granulares (*nano-servicios*) fusionando contextos fuertemente acoplados
 
-> **Antes de seguir:** El peor resultado posible en arquitectura es un **monolito distribuido**: tienes toda la complejidad operativa de la red y Kubernetes, pero el mismo acoplamiento rígido de un monolito.
+> **Antes de empezar:** El peor resultado posible en arquitectura es un **monolito distribuido**: tienes toda la complejidad operativa de la red y Kubernetes, pero el mismo acoplamiento rígido de un monolito.
 
 > **Problema real:** Un equipo divide en 20 microservicios de una tabla cada uno; cada nueva funcionalidad exige modificar 6 repositorios y coordinar 6 despliegues el domingo.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m28` · Archivo `docs/diagnostico-antipatrones.md` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m28` con tu entorno verificado · Ejecución: `cat docs/diagnostico-antipatrones.md`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `docs/diagnostico-antipatrones.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat docs/diagnostico-antipatrones.md`.
 
-Matriz práctica de diagnóstico rápido para detectar anti-patrones en cualquier arquitectura Spring:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p docs
+```
+
+**Paso 2 — Escribe `docs/diagnostico-antipatrones.md`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```markdown
 | Síntoma observado | Anti-patrón | Corrección recomendada |
@@ -56,7 +62,7 @@ Matriz práctica de diagnóstico rápido para detectar anti-patrones en cualquie
 | 1 petición dispara 15 llamadas HTTP en serie | Nano-servicios chatty | Consolidar capacidades del mismo Bounded Context |
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m28`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat docs/diagnostico-antipatrones.md
@@ -90,12 +96,12 @@ Usar esta matriz en revisiones de arquitectura evita caer en sobre-descomposici�
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- extraer una capacidad de un monolito paso a paso colocando un Gateway/proxy delante;
-- validar el nuevo microservicio en silencio con tráfico paralelo (*shadow/dark launch*) antes de cambiar el tráfico real;
-- mantener un interruptor de vuelta atrás instantáneo en el Gateway durante toda la migración;
+Al terminar este tema sabrás:
+- extraer una capacidad de un monolito paso a paso colocando un Gateway/proxy delante
+- validar el nuevo microservicio en silencio con tráfico paralelo (*shadow/dark launch*) antes de cambiar el tráfico real
+- mantener un interruptor de vuelta atrás instantáneo en el Gateway durante toda la migración
 
-> **Antes de seguir:** Reescribir un monolito entero desde cero durante 18 meses («Big Rewrite») casi siempre fracasa porque el negocio sigue cambiando mientras reescribes.
+> **Antes de empezar:** Reescribir un monolito entero desde cero durante 18 meses («Big Rewrite») casi siempre fracasa porque el negocio sigue cambiando mientras reescribes.
 
 > **Problema real:** Un equipo intenta reemplazar un sistema de ventas de 8 años en un solo lanzamiento nocturno y tiene que abortar tras 4 horas de caída.
 
@@ -125,9 +131,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m28` · Archivo `gateway-service/src/main/resources/application-strangler.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m28` · Ejecución: `cat gateway-service/src/main/resources/application-strangler.yml`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `gateway-service/src/main/resources/application-strangler.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat gateway-service/src/main/resources/application-strangler.yml`.
 
-Ejemplo de enrutamiento Strangler Fig en `gateway-service` desviando solo `/api/v1/productos/**` al microservicio nuevo:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p gateway-service/src/main/resources
+```
+
+**Paso 2 — Escribe `gateway-service/src/main/resources/application-strangler.yml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 spring:
@@ -144,7 +156,7 @@ spring:
             - Path=/api/**
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m28`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat gateway-service/src/main/resources/application-strangler.yml
@@ -178,12 +190,12 @@ Como Spring Cloud Gateway evalúa rutas en orden, `/api/v1/productos/**` va al n
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- sincronizar datos entre la base legada y la nueva base del microservicio durante la transición sin cortes;
-- definir un único «dueño de escritura» en cada fase para evitar conflictos *split-brain*;
-- cortar las escrituras hacia la tabla legada solo tras verificar paridad de datos al 100 %;
+Al terminar este tema sabrás:
+- sincronizar datos entre la base legada y la nueva base del microservicio durante la transición sin cortes
+- definir un único «dueño de escritura» en cada fase para evitar conflictos *split-brain*
+- cortar las escrituras hacia la tabla legada solo tras verificar paridad de datos al 100 %
 
-> **Antes de seguir:** Mover código con Strangler Fig es la mitad fácil; mover los datos de una tabla compartida sin perder una sola venta requiere disciplina de fases.
+> **Antes de empezar:** Mover código con Strangler Fig es la mitad fácil; mover los datos de una tabla compartida sin perder una sola venta requiere disciplina de fases.
 
 > **Problema real:** Durante la migración, tanto el monolito como el nuevo servicio escriben sobre los mismos productos en dos bases distintas y los precios se desincronizan.
 
@@ -212,9 +224,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m28` · Archivo `docs/plan-migracion-datos.md` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m28` · Ejecución: `cat docs/plan-migracion-datos.md`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `docs/plan-migracion-datos.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat docs/plan-migracion-datos.md`.
 
-Plan verificable en 4 pasos para migrar una tabla del monolito a un microservicio:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p docs
+```
+
+**Paso 2 — Escribe `docs/plan-migracion-datos.md`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```markdown
 1. Crear esquema propio en nuevo microservicio (Flyway) y poblar histórico (backfill).
@@ -223,7 +241,7 @@ Plan verificable en 4 pasos para migrar una tabla del monolito a un microservici
 4. Redirigir escrituras POST/PUT al nuevo servicio (único dueño) y retirar tabla legada.
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m28`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat docs/plan-migracion-datos.md
@@ -251,4 +269,4 @@ Este orden garantiza que en ningún momento existen dos dueños de escritura sim
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Plan de extracción incremental Strangler Fig desde monolito a catalogo-service con tráfico sombra y rollback* en `~/labs/microservicios/aurora-ms/m28`. En el [Módulo 29: Spring · Capstone Spring](/curso/microservicios/29) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)**.
+> **Hacia dónde vamos:** Ya tienes listo *Plan de extracción incremental Strangler Fig desde monolito a catalogo-service con tráfico sombra y rollback* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 29: Spring · Capstone Spring](/curso/microservicios/29) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)**.

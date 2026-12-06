@@ -1,6 +1,6 @@
 # Módulo 12: Eventos a escala con Apache Kafka, idempotencia y Outbox
 
-> **De dónde venimos:** En el [Módulo 11: RabbitMQ y Spring AMQP](/curso/spring-boot/11) dejaste funcionando *Productor y consumidor Spring AMQP sobre cola durable con DLQ configurada en RabbitMQ*. Ahora abres `~/labs/spring-boot/aurora-api/m12` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Eventos a escala con Apache Kafka, idempotencia y Outbox**.
+> **De dónde venimos:** En el [Módulo 11: RabbitMQ y Spring AMQP](/curso/spring-boot/11) dejaste listo en `~/labs/spring-boot/aurora-api`: *Productor y consumidor Spring AMQP sobre cola durable con DLQ configurada en RabbitMQ*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Eventos a escala con Apache Kafka, idempotencia y Outbox**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- enviar eventos con `KafkaTemplate.send(topic, key, payload)` fijando `pedidoId` como clave para preservar el orden;
-- entender cómo `groupId` coordina el reparto de particiones entre réplicas del mismo servicio;
-- configurar serialización JSON tipada segura en `spring.kafka`;
+Al terminar este tema sabrás:
+- enviar eventos con `KafkaTemplate.send(topic, key, payload)` fijando `pedidoId` como clave para preservar el orden
+- entender cómo `groupId` coordina el reparto de particiones entre réplicas del mismo servicio
+- configurar serialización JSON tipada segura en `spring.kafka`
 
-> **Antes de seguir:** Kafka ordena mensajes **únicamente dentro de una misma partición**. Si todos los eventos de `PED-100` (`Creado`, `Pagado`, `Cancelado`) llevan la clave `"PED-100"`, siempre caen en la misma partición y llegan en orden exacto.
+> **Antes de empezar:** Kafka ordena mensajes **únicamente dentro de una misma partición**. Si todos los eventos de `PED-100` (`Creado`, `Pagado`, `Cancelado`) llevan la clave `"PED-100"`, siempre caen en la misma partición y llegan en orden exacto.
 
 > **Problema real:** Publicas eventos sin clave (`key = null`): `PedidoCancelado` cae en la partición 0 y se procesa antes que `PedidoCreado` en la partición 1, dejando el estado invertido.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m12` · Archivo `src/main/java/com/aurora/api/kafka/PedidoKafkaProducer.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m12` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/kafka/PedidoKafkaProducer.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m12` (con `spring-kafka`), crea `PedidoKafkaProducer.java`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/kafka
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/kafka/PedidoKafkaProducer.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.kafka;
@@ -70,7 +76,7 @@ public class PedidoKafkaProducer {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m12`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -104,12 +110,12 @@ Incluir tanto `eventId` (UUID único por evento para idempotencia) como `pedidoI
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- hacer idempotente un `@KafkaListener` registrando `eventId` en una tabla SQL con restricción `PRIMARY KEY`;
-- configurar reintentos sin bloquear la partición usando `@RetryableTopic` y tópico de descarte (DLT);
-- entender por qué `enable.idempotence` del productor NO hace idempotente a tu consumidor de negocio;
+Al terminar este tema sabrás:
+- hacer idempotente un `@KafkaListener` registrando `eventId` en una tabla SQL con restricción `PRIMARY KEY`
+- configurar reintentos sin bloquear la partición usando `@RetryableTopic` y tópico de descarte (DLT)
+- entender por qué `enable.idempotence` del productor NO hace idempotente a tu consumidor de negocio
 
-> **Antes de seguir:** Si un consumidor procesa un evento y cae justo antes de confirmar su offset, Kafka volverá a entregar exactamente el mismo evento (*at-least-once*).
+> **Antes de empezar:** Si un consumidor procesa un evento y cae justo antes de confirmar su offset, Kafka volverá a entregar exactamente el mismo evento (*at-least-once*).
 
 > **Problema real:** Un evento `PedidoPagado` llega dos veces por un rebalanceo de consumidores y el servicio emite dos facturas al mismo cliente.
 
@@ -139,9 +145,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m12` · Archivo `src/main/java/com/aurora/api/kafka/PedidoKafkaConsumer.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m12` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/kafka/PedidoKafkaConsumer.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `PedidoKafkaConsumer.java` con `@RetryableTopic`, `@DltHandler` y deduplicación por `eventId`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/kafka
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/kafka/PedidoKafkaConsumer.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.kafka;
@@ -179,7 +191,7 @@ public class PedidoKafkaConsumer {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m12`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -213,12 +225,12 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m12`:
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- reemplazar la escritura dual (`BD + Kafka`) por una sola transacción local que inserta en `pedidos` y en `outbox_events`;
-- publicar desde `outbox_events` hacia Kafka mediante un relay o CDC (Debezium) garantizando cero pérdida;
-- combinar Outbox en el productor + tabla idempotente en el consumidor para consistencia confiable;
+Al terminar este tema sabrás:
+- reemplazar la escritura dual (`BD + Kafka`) por una sola transacción local que inserta en `pedidos` y en `outbox_events`
+- publicar desde `outbox_events` hacia Kafka mediante un relay o CDC (Debezium) garantizando cero pérdida
+- combinar Outbox en el productor + tabla idempotente en el consumidor para consistencia confiable
 
-> **Antes de seguir:** Una transacción de PostgreSQL no abarca a Kafka. Si guardas en BD y luego publicas a Kafka, un corte en medio deja el pedido sin evento; si publicas antes de hacer commit, un rollback deja un evento fantasma.
+> **Antes de empezar:** Una transacción de PostgreSQL no abarca a Kafka. Si guardas en BD y luego publicas a Kafka, un corte en medio deja el pedido sin evento; si publicas antes de hacer commit, un rollback deja un evento fantasma.
 
 > **Problema real:** Se cobra un pedido en PostgreSQL pero la red hacia Kafka falla por 3 segundos; el pedido queda pagado pero el almacén jamás recibe el evento de despacho.
 
@@ -249,9 +261,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m12` · Archivo `src/main/resources/db/migration/V2__outbox.sql` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m12` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/resources/db/migration/V2__outbox.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Añade la migración `V2__outbox.sql` para habilitar Transactional Outbox en `aurora-api`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/resources/db/migration
+```
+
+**Paso 2 — Escribe `src/main/resources/db/migration/V2__outbox.sql`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```sql
 CREATE TABLE outbox_events (
@@ -266,7 +284,7 @@ CREATE TABLE outbox_events (
 CREATE INDEX idx_outbox_pending ON outbox_events (created_at) WHERE published_at IS NULL;
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m12`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -294,4 +312,4 @@ El índice parcial (`WHERE published_at IS NULL` en PostgreSQL) mantiene ultrarr
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Productor Kafka con clave pedidoId, consumidor idempotente con @RetryableTopic/DLT y diseño Outbox* en `~/labs/spring-boot/aurora-api/m12`. En el [Módulo 13: Spring Batch](/curso/spring-boot/13) reutilizarás exactamente estos conceptos para construir **Procesamiento por lotes con Spring Batch**.
+> **Hacia dónde vamos:** Ya tienes listo *Productor Kafka con clave pedidoId, consumidor idempotente con @RetryableTopic/DLT y diseño Outbox* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 13: Spring Batch](/curso/spring-boot/13) continuaremos sobre estos mismos archivos para avanzar a **Procesamiento por lotes con Spring Batch**.

@@ -1,44 +1,39 @@
-# Módulo 4: Workspaces, refactor seguro (`moved`/`import`) y `terraform test`
+# Módulo 4: Módulos reutilizables y diseño limpio de componentes IaC
 
-> **Tu punto de partida real:** Ya creas módulos sólidos con `for_each` y `validation`. Al mantener código en producción aparecen tres retos diarios: manejar múltiples entornos con **workspaces** (y saber cuándo evitarlos), mover o adoptar recursos reales sin destruirlos mediante **`moved {}` e `import {}`**, y probar tu infraestructura antes de desplegar usando **`terraform test`**.
-
-> **De dónde venimos:** En el [Módulo 3: Módulos y for_each](/curso/iac/3) cerraste *Módulo versionado reutilizable con for_each, validaciones estrictas y reglas lifecycle*. Ahora abres `~/labs/iac/m4` dentro del proyecto **Infraestructura de Tienda Aurora en código** para dar el siguiente paso lógico: **Workspaces, refactor seguro (moved/import) y terraform test**.
+> **De dónde venimos:** En el [Módulo 3: for_each y dinámicos](/curso/iac/3) dejaste listo en `~/labs/iac/aurora-infra`: *Generación declarativa de configuraciones para los 3 servicios de Tienda Aurora con for_each*. Seguimos trabajando dentro de **la misma carpeta `~/labs/iac/aurora-infra`** de **Infraestructura Tienda Aurora (aurora-infra)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Módulos reutilizables y diseño limpio de componentes IaC**.
 
 ## Aprende construyendo
 
-### Tema 1: Workspaces para aislar estado frente a carpetas por entorno · Intermedio · 30 min
+### Tema 1: Crear tu primer módulo reutilizable (variables, recursos y outputs) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- crear, listar y cambiar de espacio de trabajo usando `terraform workspace` (`new`, `list`, `select`, `show`);
-- aprovechar `terraform.workspace` dentro de nombres o mapas de configuración;
-- decidir con criterio profesional cuándo convienen los **workspaces** (entornos efímeros/PR) y cuándo convienen **carpetas separadas** (`envs/dev`, `envs/prod`).
+Al terminar este tema sabrás:
+- crear `modules/servicio-aurora/main.tf` con contrato mínimo claro: No expongas 40 variables inútiles: pon buenos valores por defecto
+- nunca configurar bloques `provider {}` con credenciales dentro de un módulo hijo: El módulo raíz pasa los providers
+- versionar módulos compartidos con tags git (`?ref=v1.2.0`): Actualizaciones controladas por equipo
 
-> **Antes de seguir:** Cada proyecto Terraform arranca por defecto en un único espacio de trabajo llamado `default`; crear un workspace adicional crea un archivo de estado paralelo usando exactamente el mismo código HCL.
+> **Antes de empezar:** Un módulo en Terraform es simplemente una carpeta con `main.tf`, `variables.tf` y `outputs.tf` que encapsula una pieza cohesiva de infraestructura.
 
-> **Problema real:** Un equipo usa workspaces para separar `dev` y `prod` bajo el mismo código y la misma cuenta AWS. Un viernes, un desarrollador cree estar en `dev`, cambia una variable destructiva y corre `terraform apply` sin mirar `terraform workspace show`: estaba en `prod` y destruye datos de clientes.
+> **Problema real:** Copiar 300 líneas de red, firewall y permisos cada vez que nace un nuevo microservicio.
 
-> **Modelo mental:** Los **workspaces** son como tener varias partidas guardadas de un mismo videojuego usando exactamente los mismos niveles (`main.tf`): geniales para levantar un entorno efímero por Pull Request (`pr-412`, `pr-413`) y borrarlo después. En cambio, para entornos permanentes críticos (`dev`, `staging`, `prod`) que requieren credenciales IAM distintas o cambios graduales de versión de módulo, es mucho más seguro separarlos en **directorios distintos** (`envs/dev/`, `envs/prod/`) donde cada carpeta referencia la versión del módulo que corresponde.
+> **Modelo mental:** Un módulo IaC es como una función bien diseñada: recibe parámetros validados (`variables.tf`), oculta los detalles repetitivos adentro (`main.tf`) y devuelve solo lo que el llamador necesita (`outputs.tf`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Code["Mismo código HCL (main.tf)"] --> WS1["workspace: default / dev -> env:/dev/terraform.tfstate"]
-  Code --> WS2["workspace: pr-42 -> env:/pr-42/terraform.tfstate"]
-  Folder["Alternativa entornos críticos: envs/prod/"] -->|"Cuentas IAM + versión fijada distintas"| ProdState["Estado aislado físicamente"]
+  Root["Raíz aurora-infra"] -->|"module api"| Mod["modules/servicio-aurora"] --> Out["output: ruta_config"]
 ```
 
-1. **Aislamiento de estado automático:** Al cambiar a `terraform workspace new qa`, Terraform guarda el nuevo estado bajo `terraform.tfstate.d/qa/` en local o `env:/qa/<key>` en S3 sin mezclar recursos.
-2. **Parametrización con `terraform.workspace`:** Puedes usar `locals { env = terraform.workspace }` para prefijar nombres o buscar tamaños de instancia en un mapa por entorno.
-3. **Cuándo elegir carpetas frente a workspaces:** Usa workspaces para copias idénticas temporales (sandboxes, previews por PR) y directorios separados cuando `prod` y `dev` necesiten cuentas distintas, aprobaciones diferentes o versiones distintas de módulos.
+1. **Crear `modules/servicio-aurora/main.tf` con contrato mínimo claro:** No expongas 40 variables inútiles: pon buenos valores por defecto.
+2. **Nunca configurar bloques `provider {}` con credenciales dentro de un módulo hijo:** El módulo raíz pasa los providers.
+3. **Versionar módulos compartidos con tags Git (`?ref=v1.2.0`):** Actualizaciones controladas por equipo.
 
 #### Glosario del tema
-- **Workspace (`terraform.workspace`):** Instancia de estado independiente asociada a un mismo directorio raíz HCL, útil para replicar entornos paralelos idénticos.
-- **Entorno efímero:** Despliegue temporal creado para validar una rama o Pull Request y destruido automáticamente al cerrarse.
+- **Módulo hijo:** Carpeta o repositorio invocado mediante `module "<nombre>" { source = ... }` para reutilizar infraestructura estándar.
 
 </details>
 
@@ -47,103 +42,88 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura de Tienda Aurora en código** · Carpeta `~/labs/iac/m4` · Archivo/entorno `main.tf` · Estado previo: arrancas limpio en `~/labs/iac/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/iac-lab-m4/workspaces-demo && cd ~/iac-lab-m4/workspaces-demo`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `modules/servicio-aurora/main.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `locals.tf` · Comando para probarlo: `test -f modules/servicio-aurora/main.tf && echo "Modulo servicio-aurora listo"`.
 
-Crea dos workspaces independientes sobre el mismo código HCL y comprueba que sus estados y archivos generados no colisionan:
-
-```bash
-mkdir -p ~/iac-lab-m4/workspaces-demo && cd ~/iac-lab-m4/workspaces-demo
-cat <<'EOF' > main.tf
-terraform {
-  required_providers {
-    local = { source = "hashicorp/local", version = "~> 2.5" }
-  }
-}
-provider "local" {}
-
-locals {
-  tamanio = lookup({
-    default = "mini"
-    qa      = "medio"
-    pr-101  = "efimero"
-  }, terraform.workspace, "efimero")
-}
-
-resource "local_file" "perfil" {
-  filename = "${path.module}/salida-${terraform.workspace}.txt"
-  content  = "workspace=${terraform.workspace}\ntamanio=${local.tamanio}\n"
-}
-EOF
-
-terraform init
-terraform workspace new qa
-terraform apply -auto-approve
-terraform workspace new pr-101
-terraform apply -auto-approve
-terraform workspace list
-cat salida-qa.txt salida-pr-101.txt
-```
-
-Limpia los dos workspaces de prueba volviendo primero a `default`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-terraform destroy -auto-approve
-terraform workspace select qa && terraform destroy -auto-approve
-terraform workspace select default
-terraform workspace delete qa && terraform workspace delete pr-101
+mkdir -p modules/servicio-aurora
 ```
 
-> **Salida esperada:** `terraform workspace list` muestra `default`, `qa` y `* pr-101`; cada workspace genera su propio archivo y su propio estado en `terraform.tfstate.d/` sin pisar al vecino.
+**Paso 2 — Escribe `modules/servicio-aurora/main.tf`** dentro de `~/labs/iac/aurora-infra`:
 
-> **Trampa común:** Intentar borrar el workspace en el que estás situado en ese instante: `terraform workspace delete` falla hasta que cambies a otro con `terraform workspace select default` y destruyas primero sus recursos para no dejar huérfanos.
+```hcl
+variable "nombre" { type = string }
+variable "puerto" { type = number }
+variable "carpeta_salida" { type = string }
+
+resource "local_file" "manifiesto" {
+  filename = "${var.carpeta_salida}/${var.nombre}.json"
+  content  = jsonencode({ servicio = var.nombre, puerto = var.puerto })
+}
+
+output "archivo" { value = local_file.manifiesto.filename }
+```
+
+Ejecuta en tu terminal dentro de `~/labs/iac/aurora-infra`:
+
+```bash
+test -f modules/servicio-aurora/main.tf && echo "Modulo servicio-aurora listo"
+```
+
+Acabas de crear un módulo limpio, cohesivo y con salida tipada usando `jsonencode`.
+
+> **Salida esperada:**
+> ```text
+> Modulo servicio-aurora listo
+> ```
+
+> **Trampa común:** Envolver un único recurso simple (`aws_s3_bucket`) en un módulo que solo repite sus 20 argumentos sin aportar políticas de seguridad ni valor real.
 
 > **Si algo falla:**
-> - **Error `Workspace "qa" is currently tracking the following resources` al intentar borrarlo:** Ejecuta primero `terraform workspace select qa && terraform destroy` antes de volver a `default` y borrarlo.
+> - **Cuándo crear un módulo:** Cuando agrupes varios recursos con políticas de la empresa (ej. bucket + cifrado + bloqueo público + versionado).
 
 > **Dudas frecuentes:**
-> - *¿Puedo evitar errores de memoria al ver en qué workspace estoy?* Muchos equipos muestran `terraform.workspace` en el prompt del shell o exigen que los comandos en producción corran únicamente desde CI/CD con directorios dedicados `envs/prod/`.
+> - *¿Un módulo soporta `for_each`?* Sí: `module "servicios" { for_each = var.servicios; source = "./modules/servicio-aurora" ... }`.
 
 #### Ejercicio verificable 1
-¿Qué variable incorporada de Terraform devuelve en tiempo de ejecución el nombre del workspace activo actualmente?
+¿Por qué un módulo hijo reutilizable NO debe declarar configuraciones fijas de `provider` con regiones o credenciales dentro de sí mismo?
 
-**Respuesta esperada:** terraform.workspace
+**Respuesta esperada:** Porque impediría reutilizar el mismo módulo en distintas regiones o cuentas cloud y rompería su composición desde el módulo raíz
+
 </details>
 
-### Tema 2: Refactorización sin recreación con `moved` e `import` declarativo · Intermedio · 35 min
+### Tema 2: Composición de módulos planos vs herencia profunda · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- renombrar recursos o moverlos dentro de un módulo sin destruir ni recrear nada usando bloques declarativos `moved {}`;
-- adoptar infraestructura creada previamente a mano hacia código HCL mediante bloques `import {}` (y `terraform plan -generate-config-out`);
-- explicar por qué `moved {}` e `import {}` en Git superan a los comandos imperativos sueltos `terraform state mv` y `terraform import`.
+Al terminar este tema sabrás:
+- mantener la profundidad de módulos en 1 o máximo 2 niveles: Máxima claridad
+- inyectar dependencias por variables (inversión de dependencias): Cada módulo se prueba de forma aislada
+- invocar `modules/servicio-aurora` desde `uso_modulo.tf`: Verificación directa en `aurora-infra`
 
-> **Antes de seguir:** Si cambias el nombre lógico de un recurso en HCL (de `aws_s3_bucket.viejo` a `aws_s3_bucket.nuevo`), Terraform interpreta que borraste el viejo y quieres crear otro distinto, **destruyendo el bucket existente**.
+> **Antes de empezar:** Al igual que en programación, anidar módulos dentro de módulos 4 niveles hacia abajo crea un monstruo rígido imposible de depurar.
 
-> **Problema real:** Limpias tu código moviendo una base de datos RDS a un submódulo `module.datos`. Sin avisarle a Terraform, el `plan` marca `- aws_db_instance.principal` (destruir base de datos con clientes) y `+ module.datos.aws_db_instance.este`. Si alguien corre `terraform state mv` en su portátil sobre una copia desactualizada o sin quedar registrado en el PR, otros compañeros y pipelines no saben qué ocurrió.
+> **Problema real:** Un módulo «todo-en-uno» intenta crear VPC + EKS + RDS + DNS juntos, y actualizar un pequeño tag bloquea todo.
 
-> **Modelo mental:**
-> - **`moved { from = ...; to = ... }`** es una nota oficial de mudanza en el propio código Git: le dice a Terraform *"no tires el sofá viejo y compres uno nuevo; simplemente cambia su etiqueta de ubicación en el inventario"*.
-> - **`import { to = ...; id = ... }`** es el acta de adopción: toma un recurso real que alguien creó manualmente antes y lo incorpora bajo gestión declarativa de Terraform.
+> **Modelo mental:** Prefiere **módulos planos y pequeños** compuestos desde la raíz: pasas el `output.vpc_id` del módulo `red` como entrada `var.vpc_id` al módulo `base_datos`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Old["Recurso previo: local_file.antiguo"] -->|"moved { from = ... to = ... }"| New["module.archivo.local_file.este"]
-  New -->|"terraform plan"| Zero["0 added, 0 changed, 0 destroyed"]
-  Manual["Recurso creado a mano (ID real)"] -->|"import { to = ... id = ... }"| Adopted["Adoptado en terraform.tfstate"]
+  M1["module red"] -->|"vpc_id"| M2["module base_datos"]
+  M1 -->|"subnet_ids"| M3["module servicios"]
 ```
 
-1. **Bloques `moved`:** Se escriben directamente en `.tf`, pasan por revisión en Pull Request y pueden eliminarse una vez que todos los entornos hayan aplicado esa migración.
-2. **Bloques `import`:** Desde Terraform 1.5+, declaras `import { to = aws_s3_bucket.legacy; id = "nombre-bucket" }` e incluso puedes generar el HCL inicial con `terraform plan -generate-config-out=generado.tf`.
-3. **Verificación obligatoria:** El éxito de un `moved` o `import` siempre se mide viendo `0 destroyed` en la salida de `terraform plan`.
+1. **Mantener la profundidad de módulos en 1 o máximo 2 niveles:** Máxima claridad.
+2. **Inyectar dependencias por variables (inversión de dependencias):** Cada módulo se prueba de forma aislada.
+3. **Invocar `modules/servicio-aurora` desde `uso_modulo.tf`:** Verificación directa en `aurora-infra`.
 
 #### Glosario del tema
-- **Bloque `moved`:** Declaración HCL que instruye a Terraform para actualizar la dirección de un recurso o módulo en el estado sin destruirlo ni recrearlo.
-- **Bloque `import`:** Declaración HCL que vincula un recurso preexistente en la infraestructura real con una dirección declarada en tu código durante `terraform apply`.
+- **Composición plana:** Conectar módulos independientes en la raíz pasando outputs de uno como inputs del siguiente.
 
 </details>
 
@@ -152,119 +132,81 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura de Tienda Aurora en código** · Carpeta `~/labs/iac/m4` · Archivo/entorno terminal en `~/labs/iac/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/iac/m4` · Ejecución: `mkdir -p ~/iac-lab-m4/refactor-demo/modules/doc && cd ~/iac-lab-m4/refactor-demo`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `uso_modulo.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `modules/servicio-aurora/main.tf` · Comando para probarlo: `test -f uso_modulo.tf && echo "Composicion de modulo lista"`.
 
-Crea un recurso, luego muévelo dentro de un submódulo con `moved {}` comprobando `0 destroyed`, y por último adopta un recurso externo con `import {}`:
+Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `uso_modulo.tf`:
 
-```bash
-mkdir -p ~/iac-lab-m4/refactor-demo/modules/doc && cd ~/iac-lab-m4/refactor-demo
-cat <<'EOF' > main.tf
-terraform {
-  required_providers {
-    local = { source = "hashicorp/local", version = "~> 2.5" }
-  }
+```hcl
+module "gateway_aurora" {
+  source         = "./modules/servicio-aurora"
+  nombre         = "${local.prefijo}-gateway"
+  puerto         = 8080
+  carpeta_salida = "${path.module}/salida"
 }
-provider "local" {}
 
-resource "local_file" "antiguo" {
-  filename = "${path.module}/documento.txt"
-  content  = "datos-valiosos-en-produccion\n"
+output "gateway_archivo" {
+  value = module.gateway_aurora.archivo
 }
-EOF
-
-terraform init
-terraform apply -auto-approve
 ```
 
-Ahora encapsula ese recurso dentro de `modules/doc` y añade `moved {}`:
+Ejecuta en tu terminal dentro de `~/labs/iac/aurora-infra`:
 
 ```bash
-cat <<'EOF' > modules/doc/main.tf
-resource "local_file" "este" {
-  filename = "${path.root}/documento.txt"
-  content  = "datos-valiosos-en-produccion\n"
-}
-EOF
-
-cat <<'EOF' > main.tf
-terraform {
-  required_providers {
-    local = { source = "hashicorp/local", version = "~> 2.5" }
-  }
-}
-provider "local" {}
-
-module "doc" {
-  source = "./modules/doc"
-}
-
-moved {
-  from = local_file.antiguo
-  to   = module.doc.local_file.este
-}
-EOF
-
-terraform init
-terraform plan
-terraform apply -auto-approve
-terraform state list
-terraform destroy -auto-approve
+test -f uso_modulo.tf && echo "Composicion de modulo lista"
 ```
 
-> **Salida esperada:** `terraform plan` indica `local_file.antiguo has moved to module.doc.local_file.este` y **`No changes.` (`0 destroyed`)**. En `state list` aparece ya la nueva dirección `module.doc.local_file.este`.
+La raíz compone `gateway_aurora` en 6 líneas sin repetir el detalle de `jsonencode` ni nombres de archivo.
 
-> **Trampa común:** Cambiar **a la vez** la dirección del recurso y un atributo que fuerza reemplazo (como el nombre del bucket) en el mismo commit: el `moved` sí funciona, pero el cambio de atributo igualmente destruirá el recurso. Haz primero el refactor con `moved` (`0 changes`) y modifica atributos en un commit posterior.
+> **Salida esperada:**
+> ```text
+> Composicion de modulo lista
+> ```
+
+> **Trampa común:** Meter toda la infraestructura de la empresa (red, clústeres, 15 bases de datos) en un único estado gigante: un `plan` tardará 15 minutos y el radio de fallo será total.
 
 > **Si algo falla:**
-> - **`Error: Invalid moved block` diciendo que `from` o `to` no existen:** Comprueba que no hayas borrado aún el recurso destino (`to`) del HCL ni cometido errores tipográficos en la ruta `module.<nombre>.<tipo>.<id>`.
+> - **Regla de radio de impacto (*blast radius*):** Separa estados independientes para red base, bases de datos y aplicaciones.
 
 > **Dudas frecuentes:**
-> - *¿Cuánto tiempo debo dejar el bloque `moved` en el repositorio?* Hasta confirmar que todos los entornos (`dev`, `staging`, `prod`) han ejecutado `apply` con ese cambio; después puedes borrarlo limpiamente.
+> - *¿Cómo actualizo el módulo cuando añado uno nuevo?* Ejecutando `terraform init` (descarga o registra la referencia del módulo).
 
 #### Ejercicio verificable 2
-Si mueves un recurso existente en producción hacia un nuevo submódulo `module.red`, ¿qué bloque declarativo debes incluir en HCL para garantizar `0 destroyed` durante el siguiente `terraform plan`?
+¿Por qué es mejor separar tu infraestructura en varios stacks/estados pequeños (red, datos, apps) en vez de meter toda la empresa en un solo estado gigante?
 
-**Respuesta esperada:** moved
+**Respuesta esperada:** Reduce el radio de impacto (blast radius), acelera terraform plan y permite permisos e iteraciones independientes por equipo
+
 </details>
 
-### Tema 3: Pruebas automatizadas con `terraform test` y `mock_provider` · Intermedio · 35 min
+### Tema 3: Módulos comunitarios auditados vs módulos propios · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir archivos de pruebas nativos `.tftest.hcl` dentro de la carpeta `tests/` de cualquier módulo;
-- distinguir entre pruebas unitarias rápidas en modo `command = plan` con **`mock_provider`** y pruebas de integración en modo `command = apply` contra Floci;
-- validar invariantes de seguridad y nombres usando bloques `run` y `assert`.
+Al terminar este tema sabrás:
+- fijar versiones exactas o `~>` estrictas en módulos externos: Cero actualizaciones sorpresa
+- revisar permisos iam y recursos creados antes de adoptar un módulo público: Seguridad de cadena de suministro
+- documentar cada módulo interno con `readme.md` (inputs, outputs, ejemplo): Adopción rápida en el equipo
 
-> **Antes de seguir:** Desde Terraform 1.6+, ya no hace falta instalar frameworks externos en Ruby o Go para probar módulos HCL simples: el propio binario incluye **`terraform test`**.
+> **Antes de empezar:** En el Registro oficial (ej. `terraform-aws-modules/vpc/aws`) existen módulos muy maduros, pero jamás debes usar un módulo externo sin fijar versión y revisar su código.
 
-> **Problema real:** Modificas una expresión regular en un módulo compartido que usan quince proyectos, corres `terraform validate` (que solo revisa sintaxis, no lógica) y subes el tag. Al día siguiente, diez equipos fallan porque un `for` interno cambió el formato de los nombres generados.
+> **Problema real:** Apuntar un módulo a `main` de un repo de GitHub externo introduce cambios inesperados en producción.
 
-> **Modelo mental:** `terraform test` funciona igual que una suite de tests unitarios (`pytest` o `vitest`), pero escrita en el mismo lenguaje HCL:
-> - Cada archivo `tests/*.tftest.hcl` contiene bloques **`run "nombre_caso"`**.
-> - Con **`command = plan`** y **`mock_provider "aws" {}`** verificas en segundos, sin red ni nube, qué recursos y atributos produciría tu módulo.
-> - Con **`expect_failures = [var.entorno]`** confirmas incluso que tus reglas `validation` realmente rechazan datos erróneos.
+> **Modelo mental:** Fija siempre versión exacta (`version = "5.13.0"`) o tag/SHA inmutable en módulos externos, y crea módulos propios cuando necesites estándares internos específicos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  TestFile["tests/contrato.tftest.hcl"] --> Mock["mock_provider aws {} (sin nube)"]
-  Mock --> Run1["run valido { command = plan -> assert }"]
-  Mock --> Run2["run invalido { expect_failures = [var.entorno] }"]
-  Run1 --> Pass["terraform test -> Success!"]
-  Run2 --> Pass
+  Reg["Registry / Git tag v1.2.0 fijo"] --> Audit["Revisión + versión pineada"] --> Prod["Seguro"]
 ```
 
-1. **Descubrimiento automático:** `terraform test` busca automáticamente archivos `*.tftest.hcl` en el directorio actual o bajo `tests/`.
-2. **Aserciones reales (`assert`):** Compruebas condiciones concretas (`condition = aws_s3_bucket.este.bucket == "app-dev"`) y mensajes claros en `error_message`.
-3. **Pruebas negativas (`expect_failures`):** Garantizas que tus `validation`, `precondition` o `check` realmente fallan cuando reciben entradas prohibidas.
+1. **Fijar versiones exactas o `~>` estrictas en módulos externos:** Cero actualizaciones sorpresa.
+2. **Revisar permisos IAM y recursos creados antes de adoptar un módulo público:** Seguridad de cadena de suministro.
+3. **Documentar cada módulo interno con `README.md` (inputs, outputs, ejemplo):** Adopción rápida en el equipo.
 
 #### Glosario del tema
-- **`terraform test`:** Subcomando nativo que ejecuta escenarios `run` declarados en archivos `*.tftest.hcl` y limpia automáticamente cualquier recurso temporal creado al terminar.
-- **`mock_provider`:** Bloque disponible desde Terraform 1.7+ dentro de `.tftest.hcl` que simula respuestas de proveedores sin conectarse a la API real de la nube.
+- **Version pinning:** Fijar versiones exactas o acotadas de providers y módulos para garantizar builds repetibles.
 
 </details>
 
@@ -273,85 +215,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura de Tienda Aurora en código** · Carpeta `~/labs/iac/m4` · Archivo/entorno `.tftest.hcl` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/iac/m4` · Ejecución: `mkdir -p ~/iac-lab-m4/test-demo/tests && cd ~/iac-lab-m4/test-demo`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `modules/servicio-aurora/README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `modules/servicio-aurora/main.tf` · Comando para probarlo: `test -f modules/servicio-aurora/README.md && echo "Documentacion modulo lista"`.
 
-Crea una suite de pruebas completa con caso positivo y caso negativo usando `mock_provider "aws"` para ejecutar en menos de 2 segundos sin necesitar acceso a internet:
+Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `modules/servicio-aurora/README.md`:
 
-```bash
-mkdir -p ~/iac-lab-m4/test-demo/tests && cd ~/iac-lab-m4/test-demo
-cat <<'EOF' > main.tf
-terraform {
-  required_version = ">= 1.7"
-  required_providers {
-    aws = { source = "hashicorp/aws", version = "~> 5.70" }
-  }
-}
-
-variable "entorno" {
-  type = string
-  validation {
-    condition     = contains(["dev", "prod"], var.entorno)
-    error_message = "Solo se permite dev o prod."
-  }
-}
-
-resource "aws_s3_bucket" "app" {
-  bucket = "mi-app-${var.entorno}"
-}
-EOF
-
-cat <<'EOF' > tests/contrato.tftest.hcl
-mock_provider "aws" {}
-
-run "nombre_correcto_en_dev" {
-  command = plan
-  variables {
-    entorno = "dev"
-  }
-  assert {
-    condition     = aws_s3_bucket.app.bucket == "mi-app-dev"
-    error_message = "El nombre del bucket no coincide con el prefijo esperado."
-  }
-}
-
-run "rechaza_entorno_invalido" {
-  command = plan
-  variables {
-    entorno = "qa-no-valido"
-  }
-  expect_failures = [
-    var.entorno,
-  ]
-}
-EOF
-
-terraform init
-terraform test
+```markdown
+# Módulo servicio-aurora
+Genera la configuración JSON estandarizada de un microservicio de Tienda Aurora.
+- **Inputs:** `nombre`, `puerto`, `carpeta_salida`.
+- **Outputs:** `archivo`.
 ```
 
-> **Salida esperada:** `tests/contrato.tftest.hcl... in progress` seguido de `Success! 2 passed, 0 failed.` en pocos segundos y sin credenciales AWS.
+Ejecuta en tu terminal dentro de `~/labs/iac/aurora-infra`:
 
-> **Trampa común:** Olvidar `command = plan` en un test que solo valida atributos conocidos antes de aplicar o usar `mock_provider` sin declarar `mock_data` cuando un `data` source exige atributos específicos en una condición.
+```bash
+test -f modules/servicio-aurora/README.md && echo "Documentacion modulo lista"
+```
+
+Herramientas como `terraform-docs` incluso generan automáticamente estas tablas de inputs y outputs en cada PR.
+
+> **Salida esperada:**
+> ```text
+> Documentacion modulo lista
+> ```
+
+> **Trampa común:** Referenciar módulos Git por rama (`?ref=main`) en producción.
 
 > **Si algo falla:**
-> - **Error `Unsupported block type "mock_provider"`:** Verifica con `terraform version` que tienes Terraform `>= 1.7` (o OpenTofu `>= 1.7`); si usas una versión anterior, apunta `provider "aws"` hacia Floci local en `localhost:4566` con `command = apply`.
+> - **Usa siempre tags inmutables:** `?ref=v1.0.0` o commit SHA completo.
 
 > **Dudas frecuentes:**
-> - *¿Puedo combinar `terraform test` con Floci real en `command = apply`?* Sí: omites `mock_provider` y configuras un `provider "aws"` apuntando a `http://localhost:4566`; `terraform test` creará el recurso en Floci, evaluará tus `assert` sobre valores reales y ejecutará `destroy` automáticamente al acabar.
+> - *¿OpenTofu tiene registro propio?* Sí: `registry.opentofu.org`, compatible con la misma sintaxis.
 
 #### Ejercicio verificable 3
-Dentro de un bloque `run` en `terraform test`, ¿qué argumento permite comprobar que una variable o regla `validation` falla intencionalmente ante un dato prohibido?
+¿Por qué nunca debes referenciar un módulo externo de Git usando `?ref=main` en infraestructura de producción?
 
-**Respuesta esperada:** expect_failures
+**Respuesta esperada:** Porque main es móvil y cualquier commit futuro externo cambiaría tu infraestructura sin previo aviso ni revisión
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Consolida tus habilidades de mantenimiento y calidad en IaC:
-1. Confirma con `terraform test` que tus casos positivos y de `expect_failures` pasan al 100 %.
-2. Verifica en un repo de prueba que `moved {}` traslada un recurso a un módulo con `0 destroyed`.
-3. Asegúrate de que no quedan workspaces huérfanos en tus carpetas de práctica.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Refactorización segura con moved/import y suite de pruebas .tftest.hcl ejecutada en limpio* en `~/labs/iac/m4`. En el [Módulo 5: Packer y Ansible](/curso/iac/5) tomarás exactamente esta base para construir **Packer para imágenes inmutables y Ansible para configuración**.
+> **Hacia dónde vamos:** Ya tienes listo *Módulo reutilizable modules/servicio-aurora consumido desde la raíz de aurora-infra* dentro de `~/labs/iac/aurora-infra`. En el [Módulo 5: Estado remoto y Locking](/curso/iac/5) continuaremos sobre estos mismos archivos para avanzar a **Estado remoto cifrado, bloqueo (locking) y colaboración en equipo**.

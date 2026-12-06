@@ -6,7 +6,7 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 2,
    "topics": [
     {
      "title": "Cómo está armado cada capítulo",
@@ -15,6 +15,17 @@
       "module": "0",
       "order": 1,
       "fragment": "tema-1-como-esta-armado-cada-capitulo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Lazo abierto vs lazo cerrado (tu primera intuición de control)",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-lazo-abierto-vs-lazo-cerrado-tu-primera-intuicion-de-control"
      },
      "sources": [],
      "courseSources": []

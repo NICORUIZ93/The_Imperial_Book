@@ -1,44 +1,40 @@
-# Módulo 0: De JavaScript a TypeScript: `tsc`, tipos básicos y `tsconfig` estricto
+# Módulo 0: Qué es TypeScript y tu primer archivo tipado desde cero
 
-> **Tu punto de partida real:** Vienes de JavaScript básico (variables, funciones y objetos) sin experiencia previa en TypeScript. Aquí entiendes qué problema resuelve el compilador `tsc`, qué desaparece al generar JavaScript, cómo distinguir `any` de `unknown` y cómo activar el modo `strict` desde el día uno.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Migración a TypeScript**. Crea tu espacio de trabajo con `mkdir -p ~/labs/typescript/m0 && cd ~/labs/typescript/m0` (herramientas base: TypeScript, tsc, tsconfig); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/typescript/aurora-ts` construyendo paso a paso **Tienda Aurora TypeScript (aurora-ts)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Qué resuelve TypeScript y cómo compila `tsc` sin tocar el runtime · Básico · 30 min
+### Tema 1: Por qué existe TypeScript (explicado simple) y tu carpeta del curso · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar la relación exacta entre **TypeScript (`.ts`)** y **JavaScript (`.js`)** al compilar;
-- instalar `typescript` en un proyecto local y ejecutar **`tsc`** y **`tsc --noEmit`**;
-- entender por qué los tipos se **borran** al transpilar (*type erasure*) y no validan datos externos en ejecución.
+Al terminar este tema sabrás:
+- inicializar tu carpeta única `~/labs/typescript/aurora-ts` con `package.json` y `tsconfig.json`: Todo el curso vivirá aquí sin perder archivos
+- instalar typescript localmente (`npm install -d typescript`): Funciona con `npx tsc` sin instalaciones globales frágiles
+- ejecutar tu primer archivo `src/01_hola.ts`: Comprobación de tipos y ejecución real
 
-> **Antes de seguir:** Los navegadores y Node.js (sin flags recientes de strip-types) ejecutan **JavaScript**, no tipos de TypeScript. TypeScript es un superconjunto de JavaScript que revisa tus contratos **antes de ejecutar el programa** y luego borra las anotaciones de tipos para emitir `.js` limpio.
+> **Antes de empezar:** En JavaScript normal puedes sumar un precio (`15`) con una palabra (`"2"`) y obtener `"152"` en vez de `17`, y solo te das cuenta cuando un cliente se queja.
 
-> **Problema real:** En JavaScript escribes `precio.toFixd(2)` o pasas un string `"100"` a una función que sumaba `total + 10` (obteniendo `"10010"`), y no descubres el fallo hasta que un cliente hace clic en producción.
+> **Problema real:** Un error de escritura como `producto.preico` (en vez de `precio`) devuelve `undefined` silenciosamente en producción.
 
-> **Modelo mental:** Imagina a **`tsc`** como un revisor técnico en la puerta de fábrica antes de sacar el coche a la carretera. Mientras escribes en tu editor, `tsc` comprueba cada llamada, propiedad y retorno; si todo cuadra, **quita los andamios de tipos** (porque el motor JS no los necesita) y entrega JavaScript puro listo para correr. Usar **`tsc --noEmit`** corre solo la revisión sin generar archivos `.js` (ideal cuando otro bundler como Vite o esbuild genera el JavaScript).
+> **En palabras sencillas:** TypeScript es **JavaScript con un corrector ortográfico inteligente de tipos**: revisa tu código antes de ejecutarlo y te subraya en rojo si mezclas un texto con un número o escribes mal una propiedad.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  TS["Código fuente: app.ts (con : string, : number)"] -->|"npx tsc"| Check{"Verificador de tipos tsc"}
-  Check -->|"Error de tipo"| Fail["Bloquea compilación con línea exacta"]
-  Check -->|"Sin errores"| JS["Salida: dist/app.js (JS limpio sin tipos)"]
+  TS["src/hola.ts (con tipos)"] -->|"tsc --noEmit (revisa errores)"| Check["0 errores"] --> Run["node / ejecución segura"]
 ```
 
-1. **Superconjunto real:** Todo archivo JavaScript válido es sintácticamente punto de partida válido para TypeScript; el compilador detecta discrepancias antes de correr una línea.
-2. **Borrado de tipos (*type erasure*):** Al compilar a `app.js`, desaparecen las anotaciones `: string`, `interface` y `type`, dejando exactamente tu lógica JavaScript sin sobrecarga en ejecución.
-3. **`tsc --noEmit` en flujos modernos:** Cuando usas herramientas rápidas como Vite, Vitest o Node moderno (`--experimental-strip-types`), ellas quitan tipos rápido pero no verifican errores; correr `tsc --noEmit` en CI asegura el chequeo completo.
+1. **Inicializar tu carpeta única `~/labs/typescript/aurora-ts` con `package.json` y `tsconfig.json`:** Todo el curso vivirá aquí sin perder archivos.
+2. **Instalar TypeScript localmente (`npm install -D typescript`):** Funciona con `npx tsc` sin instalaciones globales frágiles.
+3. **Ejecutar tu primer archivo `src/01_hola.ts`:** Comprobación de tipos y ejecución real.
 
 #### Glosario del tema
-- **`tsc` (TypeScript Compiler):** Compilador oficial que verifica estáticamente los tipos del proyecto y emite archivos `.js` y declaraciones `.d.ts`.
-- **Type erasure (borrado de tipos):** Eliminación completa de toda sintaxis exclusiva de tipos de TypeScript al generar JavaScript ejecutable.
+- **TypeScript:** Lenguaje que extiende JavaScript añadiendo tipos estáticos verificados antes de ejecutar el código.
+- **`tsc --noEmit`:** Ejecuta el compilador de TypeScript solo para verificar errores de tipos sin ensuciar con archivos `.js`.
 
 </details>
 
@@ -47,156 +43,84 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m0` · Archivo/entorno `app.js` · Estado previo: arrancas limpio en `~/labs/typescript/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p /tmp/lab-ts-m0 && cd /tmp/lab-ts-m0`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/01_hola.ts` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/typescript/aurora-ts` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `npx tsc --noEmit && node src/01_hola.ts`.
 
-Crea un proyecto mínimo en `/tmp/lab-ts-m0`, instala TypeScript (o usa `npx tsc`), compila un archivo `.ts` y observa el `.js` generado sin anotaciones de tipo:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-mkdir -p /tmp/lab-ts-m0 && cd /tmp/lab-ts-m0
-cat << 'EOF' > saludo.ts
-function calcularTotal(precio: number, cantidad: number): number {
-  return precio * cantidad;
-}
-
-const mensaje: string = `Total: ${calcularTotal(15, 3)}`;
-console.log(mensaje);
-EOF
-npx tsc saludo.ts --target ES2022
-cat saludo.js
-node saludo.js
-rm -rf /tmp/lab-ts-m0
+mkdir -p ~/labs/typescript/aurora-ts/src && cd ~/labs/typescript/aurora-ts && npm init -y >/dev/null && npm pkg set type=module && npm install -D typescript >/dev/null && npx tsc --init --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --outDir dist --rootDir src >/dev/null
 ```
 
-> **Salida esperada:** `cat saludo.js` muestra JavaScript puro sin `: number` ni `: string`, y `node saludo.js` imprime `Total: 45`.
-
-> **Trampa común:** Pensar que porque pusiste `(respuesta: Usuario)` en un `fetch`, TypeScript comprobará en ejecución si el servidor devolvió realmente un objeto `Usuario` válido; como los tipos se borran al compilar a `.js`, el código compilado jamás valida datos externos en runtime por sí solo (para eso usarás *type guards* en Módulo 1 y Zod en Módulo 6).
-
-> **Si algo falla:**
-> - **`npx tsc` intenta descargar paquetes sin conexión:** En proyectos existentes usa `./node_modules/.bin/tsc` dentro de una carpeta donde ya instalaste `npm install -D typescript`.
-> - **`Cannot redeclare block-scoped variable` entre dos archivos abiertos sin `export`:** Un archivo `.ts` sin `import` ni `export` se trata como script global; añade `export {}` o usa módulos ES normales.
-
-> **Dudas frecuentes:**
-> - *¿Puedo ejecutar `.ts` directo en Node.js moderno?* Sí: Node 22.6+ soporta `--experimental-strip-types` (y Node 23.6+ lo trae activado por defecto para sintaxis borrable), aunque `tsc --noEmit` sigue siendo indispensable para validar errores de tipos.
-
-#### Ejercicio verificable 1
-¿Qué bandera pasas a `tsc` cuando únicamente quieres verificar que no existen errores de tipos en todo el proyecto **sin** escribir archivos `.js` en disco?
-
-**Respuesta esperada:** --noEmit|tsc --noEmit
-</details>
-
-### Tema 2: Tipos primitivos, arrays, tuplas, inferencia y `any` vs `unknown` · Básico · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- anotar tipos primitivos (`string`, `number`, `boolean`), arrays (`string[]`), tuplas (`[string, number]`) y tipos explícitos `null`/`undefined`;
-- aprovechar la **inferencia automática** sin redundancias innecesarias (`const x = 10` en lugar de `const x: number = 10`);
-- explicar por qué **`any`** apaga por completo TypeScript y por qué debes preferir **`unknown`** para valores de origen incierto.
-
-> **Antes de seguir:** Escribir `: string` en cada constante obvia vuelve pesado tu código. En TypeScript la regla práctica es: **confía en la inferencia para variables locales**, y **anota explícitamente los parámetros de funciones** (y su retorno en APIs públicas).
-
-> **Problema real:** Un desarrollador marca una entrada de datos con `data: any` para "quitar rápido un error rojo". A partir de ahí el editor deja de avisar errores de tipeo (`data.nombree.toUpperCase()`), y todo el archivo pierde la protección de TypeScript en cascada.
-
-> **Modelo mental:** **`any`** es un pase libre que apaga el detector de metales: le dices a TypeScript *"confía ciegamente, deja pasar cualquier cosa sin revisar nada"*. **`unknown`** es su opuesto seguro: representa un paquete cerrado del que todavía no conocemos su tipo. TypeScript acepta guardar cualquier valor en `unknown`, pero **prohíbe llamar métodos o leer propiedades sobre él** hasta que demuestres qué es realmente mediante una comprobación (`typeof`, `Array.isArray`, etc.).
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Any["x: any"] -->|"x.cualquierCosa()"| Danger["Compila sin aviso -> Explota en runtime"]
-  Unk["x: unknown"] -->|"x.toUpperCase()"| Stop["Bloqueado por tsc"]
-  Unk -->|"if (typeof x === 'string')"| Safe["x.toUpperCase() seguro"]
-```
-
-1. **Tipos base y colecciones:** `string`, `number`, `boolean`, `bigint`, `symbol`, arrays como `number[]` (o `Array<number>`), y **tuplas** de longitud fija como `[number, number]` para coordenadas o pares clave-valor.
-2. **Inferencia inteligente:** `const activo = true` ya tiene tipo `boolean` (de hecho, literal `true` si es `const`); no hace falta repetir `: boolean`.
-3. **Uso disciplinado de `unknown`:** Cada vez que recibas `JSON.parse(...)` o `catch (err)` donde no conoces la forma exacta, trabaja con `unknown` y valida antes de usar.
-
-#### Glosario del tema
-- **`any` vs `unknown`:** Ambos aceptan recibir cualquier valor; `any` desactiva toda comprobación posterior del compilador, mientras `unknown` exige comprobar o estrechar el tipo antes de operar con él.
-- **Tupla:** Array de longitud fija donde cada posición tiene un tipo específico (por ejemplo `type Coordenada = [lat: number, lng: number]`).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m0` · Archivo/entorno `tipos-basicos.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/typescript/m0` · Ejecución: `npx tsx tipos-basicos.ts`.
-
-Escribe un ejemplo comprobando inferencia, tuplas etiquetadas y el contraste real entre `any` y `unknown` validado con `tsc --noEmit`:
+**Paso 2 — Escribe `src/01_hola.ts`** dentro de `~/labs/typescript/aurora-ts`:
 
 ```ts
-// tipos-basicos.ts
-const nombre = "Floci"; // Inferido automáticamente como "Floci" / string
-const etiquetas: string[] = ["ts", "strict"];
-const punto: [lat: number, lng: number] = [40.4168, -3.7038];
+const tienda: string = 'Tienda Aurora';
+const precioDolares: number = 15;
+const cantidad: number = 2;
+const total: number = precioDolares * cantidad;
 
-function leerTextoSeguro(entrada: unknown): string {
-  if (typeof entrada === "string") {
-    return entrada.trim().toUpperCase();
-  }
-  return "NO_ES_TEXTO";
-}
-
-console.log(nombre, etiquetas.length, punto[0]);
-console.log(leerTextoSeguro("  hola "));
-console.log(leerTextoSeguro(12345));
+console.log(`Bienvenido a ${tienda} | Total: $${total}`);
 ```
 
-> **Salida esperada:** Si intentaras llamar `entrada.trim()` fuera del `if (typeof entrada === "string")`, `tsc` rechazaría compilar con `'entrada' is of type 'unknown'`. Al compilar y ejecutar en Node imprime `Floci 2 40.4168`, `HOLA` y `NO_ES_TEXTO`.
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
 
-> **Trampa común:** Usar `String`, `Number` o `Boolean` con **mayúscula inicial** en tus anotaciones: en TypeScript esos son tipos objeto envoltorio de JavaScript; usa siempre **`string`**, **`number`** y **`boolean`** en minúsculas.
+```bash
+npx tsc --noEmit && node src/01_hola.ts
+```
+
+Node 22+ incluso ejecuta archivos `.ts` simples directamente, mientras `npx tsc --noEmit` garantiza 0 errores de tipo.
+
+> **Salida esperada:**
+> ```text
+> Bienvenido a Tienda Aurora | Total: $30
+> ```
+
+> **Trampa común:** Ignorar los subrayados rojos del editor pensando «igual corre en JavaScript»: pierdes toda la razón de usar TypeScript.
 
 > **Si algo falla:**
-> - **Declaraste un array vacío `const items = []` y TypeScript se queja de `never[]` o `any[]`:** Anota siempre arrays vacíos explícitamente: `const items: string[] = []`.
-> - **`tsc` marca error en una tupla al acceder `punto[2]`:** La tupla solo tiene 2 posiciones (`0` y `1`), por lo que el índice `2` es inválido en compilación.
+> - **`node src/01_hola.ts` falla en Node <22.6:** Usa `npx tsc && node dist/01_hola.js` o actualiza a Node 22 LTS.
 
 > **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre `undefined` y `null` en TypeScript?* Igual que en JS: `undefined` indica ausencia no inicializada (y parámetros opcionales `edad?: number`), mientras `null` indica ausencia explícita intencional. Bajo modo estricto ambos son tipos separados que no se mezclan con `string` ni `number` salvo que uses una unión (`string | null`).
+> - *¿TypeScript hace mi app más lenta?* Cero: los tipos desaparecen completamente al compilar a JavaScript.
 
-#### Ejercicio verificable 2
-Si necesitas recibir un valor cuyo tipo todavía no conoces (por ejemplo, el resultado crudo de `JSON.parse`) y quieres que TypeScript te **obligue** a comprobar su tipo antes de usarlo, ¿qué tipo debes elegir: `any` o `unknown`?
+#### Ejercicio verificable 1
+¿En qué momento detecta TypeScript un error como multiplicar un número por un texto?
 
-**Respuesta esperada:** unknown
+**Respuesta esperada:** En tiempo de compilación/edición, antes de ejecutar el programa
+
 </details>
 
-### Tema 3: Configurar `tsconfig.json` en modo `strict` (`noImplicitAny` y `strictNullChecks`) · Básico · 35 min
+### Tema 2: Tipos básicos, inferencia inteligente y funciones con contratos claros · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- generar un `tsconfig.json` limpio con `npx tsc --init` e interpretar sus opciones clave;
-- explicar qué bugs reales atrapan **`strict: true`**, **`noImplicitAny`** y **`strictNullChecks`**;
-- activar protecciones modernas adicionales como **`noUncheckedIndexedAccess`** y **`exactOptionalPropertyTypes`**.
+Al terminar este tema sabrás:
+- conocer los tipos base: `string`, `number`, `boolean`, `null`, `undefined`: Base de todo el lenguaje
+- tipar parámetros y valores por defecto en funciones: Documentación viva verificada por el compilador
+- trabajar con arreglos tipados (`string[]`, `readonly number[]`): Evita meter textos dentro de listas de precios
 
-> **Antes de seguir:** TypeScript sin `"strict": true` da una falsa sensación de seguridad: deja pasar `null` y `undefined` por todas partes y convierte parámetros sin anotar en `any` invisibles. Activa siempre `"strict": true` desde el primer día en todo proyecto nuevo.
+> **Antes de empezar:** No tienes que escribir `: number` en cada línea: TypeScript deduce el tipo de las variables automáticamente, pero SÍ debes tipar los **parámetros** de tus funciones.
 
-> **Problema real:** Escribes `function buscar(id) { return usuarios.find(u => u.id === id).nombre; }`. Sin `strict`, TypeScript acepta silenciosamente que `id` sea `any` y que `.find(...)` pueda devolver `undefined`, provocando `Cannot read properties of undefined (reading 'nombre')` en producción.
+> **Problema real:** Dejar parámetros sin tipo en una función activa `any` implícito y desactiva toda verificación.
 
-> **Modelo mental:** **`"strict": true`** enciende de una sola vez el paquete completo de cinturones de seguridad de TypeScript. Entre los más valiosos: **`noImplicitAny`** prohíbe parámetros huérfanos sin tipo (obliga a decir qué recibe la función); y **`strictNullChecks`** saca a `null` y `undefined` de todos los tipos normales (`Array.find` pasa a devolver `Usuario | undefined` en vez de mentir que siempre devuelve `Usuario`). Si además sumas **`noUncheckedIndexedAccess: true`**, leer `arr[0]` o `diccionario[clave]` pasa a incluir `| undefined` obligándote a verificar que realmente exista ese elemento!
+> **En palabras sencillas:** Deja que TypeScript **infiera** las variables locales (`const total = 30`), y escribe tú los tipos en la puerta de entrada de las funciones (`precioCentavos: number, cantidad: number`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Cfg["tsconfig.json: strict: true"] --> NIA["noImplicitAny: prohíbe parámetros sin tipo"]
-  Cfg --> SNC["strictNullChecks: null/undefined explícitos en uniones"]
-  Extra["noUncheckedIndexedAccess: true"] --> SafeArr["lista[0] es T | undefined (evita crashes)"]
+  In["calcularTotal(1490, 2)"] --> Fn["(precio: number, cant: number): number"] --> Out["2980"]
 ```
 
-1. **Paraguas `"strict": true`:** Activa automáticamente `noImplicitAny`, `strictNullChecks`, `strictFunctionTypes`, `strictBindCallApply`, `strictPropertyInitialization` y `useUnknownInCatchVariables`.
-2. **Impacto inmediato de `strictNullChecks`:** Toda búsqueda que puede fallar (`Map.get`, `Array.find`, propiedades opcionales) fuerza a tu código a contemplar el caso `undefined` antes de acceder a propiedades internas.
-3. **Migración gradual de proyectos `.js`:** Puedes añadir `"allowJs": true` para convivir temporalmente con archivos antiguos mientras escribes todo código nuevo en `.ts` estricto.
+1. **Conocer los tipos base: `string`, `number`, `boolean`, `null`, `undefined`:** Base de todo el lenguaje.
+2. **Tipar parámetros y valores por defecto en funciones:** Documentación viva verificada por el compilador.
+3. **Trabajar con arreglos tipados (`string[]`, `readonly number[]`):** Evita meter textos dentro de listas de precios.
 
 #### Glosario del tema
-- **`noImplicitAny`:** Regla del compilador que marca error cuando TypeScript no logra inferir un tipo (por ejemplo en parámetros de función) y tendría que recurrir silenciosamente a `any`.
-- **`strictNullChecks`:** Regla estricta que impide asignar `null` o `undefined` a variables tipadas como `string`, `number` u objetos salvo que se declaren explícitamente en unión (`string | undefined`).
+- **Inferencia de tipos:** Deducción automática del tipo de una variable a partir de su valor inicial.
+- **`readonly`:** Modificador que impide mutar un arreglo o propiedad accidentalmente.
 
 </details>
 
@@ -205,78 +129,137 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m0` · Archivo/entorno `tsconfig.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/typescript/m0` · Ejecución: `mkdir -p /tmp/lab-ts-strict/src && cd /tmp/lab-ts-strict`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/02_funciones.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/02_funciones.ts`.
 
-Crea una configuración `tsconfig.json` estricta moderna y verifica en vivo cómo `strictNullChecks` y `noImplicitAny` protegen un buscador en memoria:
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/02_funciones.ts`:
 
-```bash
-mkdir -p /tmp/lab-ts-strict/src && cd /tmp/lab-ts-strict
-cat << 'EOF' > tsconfig.json
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "rootDir": "src",
-    "outDir": "dist",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "skipLibCheck": true
-  },
-  "include": ["src"]
-}
-EOF
-cat << 'EOF' > src/index.ts
-interface Usuario {
-  id: number;
-  nombre: string;
+```ts
+export function calcularTotalCentavos(
+  precioCentavos: number,
+  cantidad: number,
+  descuentoPct: number = 0
+): number {
+  const bruto = precioCentavos * cantidad;
+  return Math.round(bruto - (bruto * descuentoPct) / 100);
 }
 
-const usuarios: Usuario[] = [
-  { id: 1, nombre: "Ana" },
-  { id: 2, nombre: "Luis" },
-];
-
-function nombreUsuario(lista: Usuario[], idBuscado: number): string {
-  const encontrado = lista.find((u) => u.id === idBuscado);
-  if (!encontrado) {
-    return "No encontrado";
-  }
-  return encontrado.nombre;
-}
-
-console.log(nombreUsuario(usuarios, 1));
-console.log(nombreUsuario(usuarios, 99));
-EOF
-npx tsc
-node dist/index.js
-rm -rf /tmp/lab-ts-strict
+const precios: readonly number[] = [1490, 2990];
+console.log('Total:', calcularTotalCentavos(precios[0], 2, 10));
 ```
 
-> **Salida esperada:** `npx tsc` compila sin errores generando `dist/index.js`, y Node imprime `Ana` y `No encontrado`. Si quitaras el `if (!encontrado)`, `tsc` bloquearía la compilación señalando `'encontrado' is possibly 'undefined'`.
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
 
-> **Trampa común:** Desactivar `"strict": false` o comentar `"strictNullChecks": false` en proyectos heredados y olvidarse para siempre: si migras un proyecto grande, mantén `"strict": true` en un `tsconfig` para código nuevo o activa `noImplicitAny` primero y corrige archivo por archivo.
+```bash
+npx tsc --noEmit && node src/02_funciones.ts
+```
+
+Nota `readonly number[]`: si intentas hacer `precios.push(999)`, TypeScript lo bloquea antes de ejecutar.
+
+> **Salida esperada:**
+> ```text
+> Total: 2682
+> ```
+
+> **Trampa común:** Usar `any` para salir rápido de un error de tipos: `any` apaga TypeScript en esa variable y en todo lo que toca.
 
 > **Si algo falla:**
-> - **`Parameter 'u' implicitly has an 'any' type`:** Ocurre cuando defines funciones sueltas sin anotar parámetros (`function sumar(a, b)`). Añade los tipos explícitos (`a: number, b: number`).
-> - **Propiedad de clase `nombre: string;` falla en constructor (`Property has no initializer`):** Inicialízala en el constructor o en línea; evita el operador `!` (`nombre!: string`) salvo cuando un framework garantice la inyección.
+> - **Diferencia entre `any` y `unknown`:** Cuando no conoces un dato externo (como JSON de red), usa `unknown` porque te obliga a comprobar su tipo antes de usarlo.
 
 > **Dudas frecuentes:**
-> - *¿Qué hace `"skipLibCheck": true`?* Acelera mucho la compilación evitando volver a revisar los archivos `.d.ts` internos de `node_modules/`, manteniendo intacta la revisión estricta sobre todo tu propio código fuente.
+> - *¿Debo escribir siempre el tipo de retorno de una función?* Es muy recomendable en funciones `export` públicas para no cambiar accidentalmente el contrato.
 
-#### Ejercicio verificable 3
-Dentro de `tsconfig.json`, ¿qué opción del modo estricto hace que `lista.find(...)` devuelva `Usuario | undefined` obligándote a comprobar que no sea `undefined` antes de leer `.nombre`?
+#### Ejercicio verificable 2
+¿Por qué debes preferir `unknown` en lugar de `any` cuando recibes un dato de tipo desconocido?
 
-**Respuesta esperada:** strictNullChecks
+**Respuesta esperada:** Porque unknown te obliga a verificar y estrechar el tipo antes de operar sobre el valor, mientras any desactiva la comprobación de tipos
+
 </details>
 
-## Construcción guiada del capítulo
+### Tema 3: Objetos, interfaces, type aliases y propiedades opcionales (?) · Básico · 40 min
 
-### Comprueba lo construido
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-Cierra tu transición de JavaScript a TypeScript estricto:
-1. Crea un proyecto con `tsconfig.json` activando `"strict": true` y `"noUncheckedIndexedAccess": true`.
-2. Escribe una función que reciba `entrada: unknown` y la convierta con seguridad en un número válido o devuelva `null`.
-3. Ejecuta `tsc --noEmit` y verifica que compila con cero errores y sin ningún `any` implícito ni explícito.
+#### Objetivos
+Al terminar este tema sabrás:
+- definir `interface producto` con `readonly sku: string` y opcional `etiqueta?: string`: Contrato claro de dominio
+- manejar propiedades opcionales con `??` (nullish coalescing) y `?.`: `p.etiqueta ?? "Regular"`
+- exportar `producto` desde `src/03_modelos.ts` para reutilizarlo en los siguientes módulos: Continuidad real del proyecto vivo
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto TypeScript inicial configurado con strict: true, noImplicitAny y ejecución limpia en Node* en `~/labs/typescript/m0`. En el [Módulo 1: Uniones, narrowing e interfaces](/curso/typescript/1) tomarás exactamente esta base para construir **Uniones, literales, narrowing e interfaces**.
+> **Antes de empezar:** En Tienda Aurora casi todo son objetos con forma definida: un `Producto` tiene `sku`, `nombre`, `precioCentavos` y opcionalmente `etiquetaOferta`.
+
+> **Problema real:** Pasar un objeto `{ sku: "CAF-001" }` al que le falta `precioCentavos` y descubrirlo solo cuando el total sale `NaN`.
+
+> **En palabras sencillas:** Una `interface` o `type` es el molde exacto de un objeto: si falta una propiedad obligatoria o sobra una mal escrita, TypeScript te avisa al instante.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Shape["interface Producto { readonly sku; nombre; precioCentavos; oferta? }"] --> Val["Objeto verificado en compilación"]
+```
+
+1. **Definir `interface Producto` con `readonly sku: string` y opcional `etiqueta?: string`:** Contrato claro de dominio.
+2. **Manejar propiedades opcionales con `??` (nullish coalescing) y `?.`:** `p.etiqueta ?? "Regular"`.
+3. **Exportar `Producto` desde `src/03_modelos.ts` para reutilizarlo en los siguientes módulos:** Continuidad real del proyecto vivo.
+
+#### Glosario del tema
+- **Tipado estructural (*duck typing*):** En TypeScript dos tipos son compatibles si tienen las mismas propiedades y tipos, aunque tengan nombres distintos.
+- **Operador `??`:** Devuelve el respaldo derecho únicamente si la izquierda es `null` o `undefined` (respetando `0` y `""`, a diferencia de `||`).
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/03_modelos.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/03_modelos.ts`.
+
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/03_modelos.ts`:
+
+```ts
+export interface Producto {
+  readonly sku: string;
+  readonly nombre: string;
+  readonly precioCentavos: number;
+  readonly etiqueta?: string;
+}
+
+export function formatearProducto(p: Producto): string {
+  const tag = p.etiqueta ?? 'Regular';
+  return `${p.sku} - ${p.nombre} ($${(p.precioCentavos / 100).toFixed(2)}) [${tag}]`;
+}
+
+console.log(formatearProducto({ sku: 'CAF-001', nombre: 'Cafe Origen', precioCentavos: 1490 }));
+```
+
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
+
+```bash
+npx tsc --noEmit && node src/03_modelos.ts
+```
+
+Este archivo `src/03_modelos.ts` ya queda creado en tu proyecto para importarlo en los módulos que vienen.
+
+> **Salida esperada:**
+> ```text
+> CAF-001 - Cafe Origen ($14.90) [Regular]
+> ```
+
+> **Trampa común:** Usar `p.precioCentavos || 100` en vez de `p.precioCentavos ?? 100`: si el precio es `0` (gratis), `||` lo trata como falso y lo cambia por `100`.
+
+> **Si algo falla:**
+> - **¿`interface` o `type`?** Usa `interface` para formas de objetos extensibles y `type` para uniones (`"A" | "B"`), tuplas y tipos compuestos.
+
+> **Dudas frecuentes:**
+> - *¿Qué hace `noUncheckedIndexedAccess` en `tsconfig.json`?* Marca `arr[0]` como `T | undefined`, evitando bugs de índices fuera de rango.
+
+#### Ejercicio verificable 3
+¿Por qué `precio ?? 100` es más seguro que `precio || 100` cuando un producto puede costar `0`?
+
+**Respuesta esperada:** Porque ?? solo usa el valor por defecto ante null o undefined y respeta el 0, mientras || trata 0 como falsy
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Proyecto vivo ~/labs/typescript/aurora-ts inicializado con tsconfig estricto y primer script tipado* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 1: Uniones y Narrowing](/curso/typescript/1) continuaremos sobre estos mismos archivos para avanzar a **Uniones discriminadas, tipos literales y Narrowing seguro**.

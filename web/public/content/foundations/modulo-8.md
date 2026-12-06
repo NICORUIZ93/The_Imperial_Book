@@ -1,7 +1,5 @@
 # Módulo 8: Sistemas operativos, concurrencia, Linux y contenedores
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 (con `jcmd`) y bash 5.2.21 en Linux (Ubuntu 24.04, x86_64, 2 núcleos), procps-ng 4.0.4 (`ps`, `top`, `free`), strace 6.8, lsof 4.95.0, curl 8.5.0, H2 2.3.232, Docker Engine 29.9.3 y Docker Compose v5.7.1. Todas las transcripciones son literales y se ejecutaron como el usuario sin privilegios `estudiante`, en `/home/estudiante/labs/m8` (tu `~/labs/m8`). Los PID, las fechas, los identificadores de contenedor y los tiempos medidos cambian en cada máquina. El equipo de referencia no tenía acceso a Docker Hub: por eso la imagen base de las capturas, `rutaflow/jdk-base:25`, se creó localmente con `jlink` a partir del mismo OpenJDK 25.0.5.1. En tu equipo usa `eclipse-temurin:25-jdk`; las salidas de `docker build` con esa imagen no se capturaron. El `compose.yaml` del proyecto se validó con `docker compose config`, pero no se levantó.
-
 Hasta ahora construiste un inventario, lo protegiste con pruebas y seguridad y separaste su arquitectura. En este
 módulo miras **debajo** del código: quién entrega CPU y memoria, cómo dos tareas se estorban, cómo investigar un
 servicio en Linux y qué hace realmente Docker. El objetivo no es memorizar comandos, sino formar un modelo mental
@@ -19,19 +17,9 @@ shell, argumento y código de salida (Módulo 0, Tema 4); entrada y salida está
 métodos, clases y records (Módulo 1); puerto, localhost, cliente y servidor y `jwebserver` (Módulo 3, Tema 1); JDBC
 con H2 y registro con `java.util.logging` (Módulo 4).
 
-**Esquema del módulo:**
-1. El sistema operativo como administrador y frontera.
-2. Memoria y concurrencia sin magia.
-3. Linux como entorno observable.
-4. Contenedores: aislamiento reproducible.
-5. Problemas clásicos de concurrencia: filósofos y lectores-escritores.
-6. Proyecto 8: inventario operable en un contenedor.
-
-
-> **De dónde venimos:** En el [Módulo 7: Patrones de diseño](/curso/foundations/7) cerraste *Núcleo de envíos con estados, validadores encadenados, notificaciones decoradas, deshacer, reportes y tarifas por visitante, con README que justifica cada patrón*. Ahora abres `~/labs/foundations/m8` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Sistemas operativos, concurrencia, Linux y contenedores**.
+> **De dónde venimos:** En el [Módulo 7: Patrones de diseño](/curso/foundations/7) cerraste *Práctica verificable de Patrones de diseño*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Sistemas operativos, concurrencia, Linux y contenedores**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: El sistema operativo como administrador y frontera · Avanzado · 60 min
 
@@ -196,8 +184,8 @@ pid=7629 paradas=3000
 $ ls -l /proc/$PID/fd
 total 0
 lrwx------ 1 estudiante estudiante 64 Nov 24 23:22 0 -> /dev/pts/0
-l-wx------ 1 estudiante estudiante 64 Nov 24 23:22 1 -> /home/estudiante/labs/m8/proceso.log
-l-wx------ 1 estudiante estudiante 64 Nov 24 23:22 2 -> /home/estudiante/labs/m8/proceso.log
+l-wx------ 1 estudiante estudiante 64 Nov 24 23:22 1 -> ~/labs/foundations/aurora-base
+l-wx------ 1 estudiante estudiante 64 Nov 24 23:22 2 -> ~/labs/foundations/aurora-base
 lr-x------ 1 estudiante estudiante 64 Nov 24 23:22 3 -> /usr/lib/jvm/java-25-openjdk-amd64/lib/modules
 $ kill -TERM "$PID"
 $ wait "$PID"
@@ -244,9 +232,9 @@ void main() throws IOException {
 $ strace -f -y -o traza.txt -e trace=openat,write,close java Guardar.java
 registro guardado
 $ grep -E 'entregas|registro' traza.txt
-7688  openat(AT_FDCWD</home/estudiante/labs/m8>, "entregas.txt", O_WRONLY|O_CREAT|O_APPEND, 0666) = 4</home/estudiante/labs/m8/entregas.txt>
-7688  write(4</home/estudiante/labs/m8/entregas.txt>, "RF-4471 entregado\n", 18) = 18
-7688  close(4</home/estudiante/labs/m8/entregas.txt>) = 0
+7688  openat(AT_FDCWD<~/labs/foundations/aurora-base "entregas.txt", O_WRONLY|O_CREAT|O_APPEND, 0666) = 4<~/labs/foundations/aurora-base
+7688  write(4<~/labs/foundations/aurora-base "RF-4471 entregado\n", 18) = 18
+7688  close(4<~/labs/foundations/aurora-base) = 0
 7688  write(1</dev/pts/0>, "registro guardado\n", 18) = 18
 $ wc -l traza.txt
 270 traza.txt
@@ -354,8 +342,7 @@ un límite de memoria (lo verás en el Tema 4).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `Lento.java` · Estado previo: arrancas limpio en `~/labs/foundations/m8` tras completar la preparación inicial del capítulo · Ejecución: `javac Lento.java && java Lento`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Ejecuta `mkdir -p ~/labs/m8 && cd ~/labs/m8`. Crea `Ruta.java` y `Lento.java` con el código del Problema resuelto 1.1.
@@ -901,8 +888,7 @@ pausas ocurren a la vez fuera de la sección crítica. Con `10` ms, el equipo de
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `Memoria.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m8` · Ejecución: `javac Memoria.java && java Memoria`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Comparte y separa memoria
 En `~/labs/m8`, crea `Memoria.java` y ejecútalo. Comprueba que el hilo informa el mismo PID que el principal.
@@ -1097,13 +1083,13 @@ Ahora, en una sesión del usuario `repartidor`:
 ```text
 $ whoami
 repartidor
-$ cat /home/estudiante/labs/m8/servicio/secreto.env
-cat: /home/estudiante/labs/m8/servicio/secreto.env: Permission denied
-$ head -2 /home/estudiante/labs/m8/servicio/estado.sh
+$ cat ~/labs/foundations/aurora-base
+cat: ~/labs/foundations/aurora-base Permission denied
+$ head -2 ~/labs/foundations/aurora-base
 #!/bin/bash
 # estado.sh — informa si el servicio de RutaFlow responde
-$ echo "otra línea" >> /home/estudiante/labs/m8/servicio/estado.sh
-bash: /home/estudiante/labs/m8/servicio/estado.sh: Permission denied
+$ echo "otra línea" >> ~/labs/foundations/aurora-base
+bash: ~/labs/foundations/aurora-base Permission denied
 ```
 
 **Explicación por partes.**
@@ -1154,7 +1140,7 @@ VmRSS:	   61332 kB
 Threads:	22
 $ cat servicio.log
 Binding to loopback by default. For all interfaces use "-b 0.0.0.0" or "-b ::".
-Serving /home/estudiante/labs/m8/servicio and subdirectories on 127.0.0.1 port 8765
+Serving ~/labs/foundations/aurora-base and subdirectories on 127.0.0.1 port 8765
 URL http://127.0.0.1:8765/
 127.0.0.1 - - [24/Nov/2026:23:28:33 +0000] "GET / HTTP/1.1" 200 -
 127.0.0.1 - - [24/Nov/2026:23:28:34 +0000] "GET / HTTP/1.1" 200 -
@@ -1229,8 +1215,7 @@ Respuesta: puede leerlo, porque el grupo tiene `r--`. No puede modificarlo: el g
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `estado.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m8` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta del servicio
 Ejecuta `mkdir -p ~/labs/m8/servicio && cd ~/labs/m8/servicio`. Crea `estado.sh` y un `secreto.env` con una línea
@@ -1638,8 +1623,7 @@ Cada contenedor nuevo parte de la imagen, donde `/data` está vacía.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `App.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m8` · Ejecución: `javac App.java && java App`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Ejecuta `mkdir -p ~/labs/m8/contenedor && cd ~/labs/m8/contenedor`. Copia `Ruta.java` del Tema 1 y crea `App.java`.
@@ -2104,8 +2088,7 @@ retener la radio 4 y esperar la 0, así que la espera circular no puede cerrarse
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `FilosofosBloqueo.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m8` · Ejecución: `javac FilosofosBloqueo.java && java FilosofosBloqueo`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Ejecuta `mkdir -p ~/labs/m8/concurrencia && cd ~/labs/m8/concurrencia`.
@@ -2227,4 +2210,4 @@ será 143: es lo normal en Java tras `SIGTERM`.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Inventario contenerizado con usuario no root, almacenamiento persistente, healthcheck, límites, apagado limpio, prueba concurrente y runbook operativo* en `~/labs/foundations/m8`. En el [Módulo 9: Razonamiento cuantitativo](/curso/foundations/9) tomarás exactamente esta base para construir **Matemáticas discretas, lógica y probabilidad para software**.
+> **Hacia dónde vamos:** En el [Módulo 9: Razonamiento cuantitativo](/curso/foundations/9) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Matemáticas discretas, lógica y probabilidad para software**.

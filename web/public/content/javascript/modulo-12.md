@@ -1,12 +1,10 @@
 # Módulo 12: JavaScript Master: TypeScript, WASM y cómputo emergente
 
-
 **Preparación del módulo:** cada tema comienza en una carpeta vacía e independiente con Node 24 LTS. Crearás el proyecto, el manifiesto, los puntos de entrada y todos los archivos indicados; las rutas son relativas a esa carpeta. Conserva cada laboratorio para comparar los cambios posteriores sin depender de archivos prefabricados.
 
-> **De dónde venimos:** En el [Módulo 11: Producción](/curso/javascript/11) cerraste *SPA endurecida con threat model, CSP, render seguro, auditoría de dependencias, prueba de memoria, telemetría de errores, compatibilidad e internacionalización verificadas*. Ahora abres `~/labs/javascript/m12` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **JavaScript Master: TypeScript, WASM y cómputo emergente**.
+> **De dónde venimos:** En el [Módulo 11: Producción](/curso/javascript/11) cerraste *Práctica verificable de Producción*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **JavaScript Master: TypeScript, WASM y cómputo emergente**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: TypeScript avanzado · Avanzado · 45 min
 
@@ -52,8 +50,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno terminal en `~/labs/javascript/m12` · Estado previo: arrancas limpio en `~/labs/javascript/m12` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-js-modulo-14-tema-1`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-1
@@ -167,8 +164,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno `route.worker.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-2`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-2
@@ -285,8 +281,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno `vite.config.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-3`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-3
@@ -408,8 +403,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno terminal en `~/labs/javascript/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-4`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-4
@@ -535,8 +529,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno terminal en `~/labs/javascript/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-6`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-6
@@ -615,8 +608,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno `main.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-7`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-7
@@ -713,7 +705,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno terminal en `~/labs/javascript/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-8`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-8
@@ -796,7 +788,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno `src/index.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-9`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 const busqueda = 'CO-2026 (urgente)';
@@ -892,8 +884,7 @@ classDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno terminal en `~/labs/javascript/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 8** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-10`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-10
@@ -971,7 +962,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno terminal en `~/labs/javascript/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 9** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-12`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-12
@@ -1081,7 +1072,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno terminal en `~/labs/javascript/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 10** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-13`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-13
@@ -1173,7 +1164,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno `src/platform/time.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 11** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-14`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 async function* paginasDeEntregas() {
@@ -1273,8 +1264,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno `recursos.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 12** dentro de `~/labs/javascript/m12` · Ejecución: `cd academia-labs/javascript/recursos`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 class Conexion {
@@ -1388,8 +1378,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno terminal en `~/labs/javascript/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 13** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-5`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-5
@@ -1496,8 +1485,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m12` · Archivo/entorno terminal en `~/labs/javascript/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 14** dentro de `~/labs/javascript/m12` · Ejecución: `mkdir ejemplo-js-modulo-14-tema-11`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-11
@@ -1572,4 +1560,4 @@ En el manejador `fetch` del Service Worker del ejemplo, ¿por qué comienza con 
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación web accesible con workers, bundle medido y laboratorios aislados WASM, Web3 y ML* en `~/labs/javascript/m12`. En el [Módulo 13: Proyecto final](/curso/javascript/13) tomarás exactamente esta base para construir **Proyecto integrador — SPA sin framework**.
+> **Hacia dónde vamos:** En el [Módulo 13: Proyecto final](/curso/javascript/13) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador — SPA sin framework**.

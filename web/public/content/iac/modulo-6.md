@@ -1,46 +1,40 @@
-# Módulo 6: OpenTofu, cifrado de estado, variables `ephemeral` y secretos
+# Módulo 6: Redes en la nube como código: VPC, subredes públicas/privadas y Security Groups
 
-> **Tu punto de partida real:** Ya dominas el ciclo completo de Terraform, módulos, testing, Packer y Ansible. Al pasar a entornos profesionales regulados aparece el problema más peligroso de IaC: **el archivo de estado guarda valores en texto plano**. Aquí aprendes a usar **OpenTofu** con **cifrado nativo de estado**, manejar credenciales sin persistirlas gracias a los bloques **`ephemeral`**, y diseñar roles **IAM de mínimo privilegio** probados sobre Floci.
-
-> **De dónde venimos:** En el [Módulo 5: Packer y Ansible](/curso/iac/5) cerraste *Plantilla Packer HCL y playbook Ansible con roles e inventario conectado a salidas de Terraform*. Ahora abres `~/labs/iac/m6` dentro del proyecto **Infraestructura de Tienda Aurora en código** para dar el siguiente paso lógico: **OpenTofu, cifrado de estado, variables ephemeral y secretos**.
+> **De dónde venimos:** En el [Módulo 5: Estado remoto y Locking](/curso/iac/5) dejaste listo en `~/labs/iac/aurora-infra`: *Plantilla de backend remoto cifrado con locking y separación de entornos dev/prod*. Seguimos trabajando dentro de **la misma carpeta `~/labs/iac/aurora-infra`** de **Infraestructura Tienda Aurora (aurora-infra)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Redes en la nube como código: VPC, subredes públicas/privadas y Security Groups**.
 
 ## Aprende construyendo
 
-### Tema 1: OpenTofu frente a Terraform y cifrado nativo del estado · Avanzado · 35 min
+### Tema 1: Anatomía de una VPC multi-zona: subredes públicas, privadas y aisladas · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar el origen, compatibilidad HCL y modelo de licencia de **OpenTofu** frente a Terraform;
-- configurar **cifrado de estado en cliente (*client-side state encryption*)** nativo en OpenTofu (`terraform { encryption { ... } }`);
-- proteger tanto el archivo `terraform.tfstate` como los archivos binarios `tfplan` antes de escribirlos en disco o S3.
+Al terminar este tema sabrás:
+- reservar bloques grandes (ej. `10.0.0.0/16`) sin solapar entre `dev` (`10.1.0.0/16`) y `prod` (`10.0.0.0/16`): Permite conectar redes (*peering*) en el futuro sin conflictos
+- repartir cada capa en al menos 2 o 3 zonas de disponibilidad: Alta disponibilidad real
+- usar `cidrsubnet` para dividir subredes limpiamente: Cero errores aritméticos
 
-> **Antes de seguir:** Aunque S3 cifre los objetos en reposo en el servidor (SSE-S3), cualquier usuario o proceso con permiso de lectura al bucket descarga el archivo `terraform.tfstate` ya descifrado en claro. El cifrado en cliente cifra los bytes **antes** de que salgan de Terraform/OpenTofu.
+> **Antes de empezar:** Una regla de oro en la nube: **tu API y tu base de datos NUNCA viven en subredes públicas con IP pública**; solo el balanceador de carga (ALB/NLB) vive en la subred pública.
 
-> **Problema real:** Un equipo guarda el estado en S3 confiado en el cifrado estándar del bucket. Un error de permisos o una fuga temporal del archivo local `terraform.tfstate` en un runner de CI expone cadenas de conexión, llaves y tokens generados por recursos en claro.
+> **Problema real:** Desplegar servidores y bases de datos en la VPC por defecto con IP pública los expone a miles de escaneos por minuto.
 
-> **Modelo mental:**
-> - **Cifrado del proveedor cloud (SSE)** es guardar un sobre abierto dentro de una caja fuerte: quien tenga permiso de abrir la caja lee el papel al instante.
-> - **Cifrado nativo de estado en OpenTofu** es meter el papel en un sobre sellado con tu propia llave (**KMS** o **PBKDF2**) *antes* de enviarlo al bucket o al disco. Aunque alguien robe el archivo `.tfstate` de S3, solo verá texto cifrado ilegible sin tu clave de descifrado.
+> **Modelo mental:** Una VPC en 3 capas es una casa segura: el jardín frontal (**subredes públicas**: balanceador + NAT), el salón cerrado (**subredes privadas**: APIs/Kubernetes) y la caja fuerte sin salida a internet (**subredes aisladas**: PostgreSQL/Redis).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  OpenTofu["OpenTofu Engine"] -->|"Aplica encryption { key_provider + method aes_gcm }"| Cipher["Ciphertext AES-GCM"]
-  Cipher -->|"Solo bytes cifrados"| DiskOrS3["Disco local o Bucket S3 en Floci"]
-  Pass["Passphrase / KMS Key"] -->|"Necesaria para plan y apply"| OpenTofu
+  Int["Internet"] --> Pub["Subred Pública (Load Balancer)"] --> Priv["Subred Privada (API / K8s)"] --> Iso["Subred Aislada (PostgreSQL)"]
 ```
 
-1. **Compatibilidad directa:** OpenTofu (`tofu`) mantiene compatibilidad directa con la sintaxis HCL, los backends y los módulos del ecosistema Terraform, pero bajo licencia abierta Linux Foundation.
-2. **Dos piezas del bloque `encryption {}`:** Declaras un **`key_provider`** (por ejemplo `pbkdf2` con passphrase de entorno o `aws_kms`) y un **`method`** (`aes_gcm`), aplicándolo luego sobre `state {}` y `plan {}`.
-3. **Migración progresiva (`fallback`):** Si ya tenías un estado sin cifrar, añades temporalmente `fallback { method = unencrypted {} }` para leer el estado antiguo y cifrarlo automáticamente en la primera escritura.
+1. **Reservar bloques grandes (ej. `10.0.0.0/16`) sin solapar entre `dev` (`10.1.0.0/16`) y `prod` (`10.0.0.0/16`):** Permite conectar redes (*peering*) en el futuro sin conflictos.
+2. **Repartir cada capa en al menos 2 o 3 zonas de disponibilidad:** Alta disponibilidad real.
+3. **Usar `cidrsubnet` para dividir subredes limpiamente:** Cero errores aritméticos.
 
 #### Glosario del tema
-- **OpenTofu:** Bifurcación abierta de Terraform gobernada por la Linux Foundation que añade funcionalidades como cifrado nativo de estado y evaluación temprana de variables en backends.
-- **Client-side state encryption:** Cifrado criptográfico de `tfstate` y `tfplan` ejecutado localmente por la herramienta IaC antes de escribir en almacenamiento local o remoto.
+- **VPC:** Red privada virtual aislada dentro de un proveedor cloud donde controlas rangos IP, rutas y firewalls.
+- **NAT Gateway:** Puerta gestionada que permite a instancias en subredes privadas salir a internet (para bajar parches) sin aceptar conexiones entrantes.
 
 </details>
 
@@ -49,109 +43,77 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura de Tienda Aurora en código** · Carpeta `~/labs/iac/m6` · Archivo/entorno `main.tf` · Estado previo: arrancas limpio en `~/labs/iac/m6` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/iac-lab-m6/tofu-enc && cd ~/iac-lab-m6/tofu-enc`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/vpc-topologia.tf.example` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `docs/funciones-hcl.md` · Comando para probarlo: `test -f docs/vpc-topologia.tf.example && echo "Topologia VPC multi-zona lista"`.
 
-Configura un proyecto **OpenTofu** con cifrado AES-GCM basado en `pbkdf2` alimentado por variable de entorno y comprueba que el archivo `terraform.tfstate` en disco ya no contiene JSON legible:
+Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/vpc-topologia.tf.example`:
 
-```bash
-mkdir -p ~/iac-lab-m6/tofu-enc && cd ~/iac-lab-m6/tofu-enc
-cat <<'EOF' > main.tf
-terraform {
-  required_providers {
-    local = { source = "hashicorp/local", version = "~> 2.5" }
-  }
-
-  encryption {
-    key_provider "pbkdf2" "clave_maestra" {
-      passphrase = var.state_passphrase
-    }
-
-    method "aes_gcm" "aes256" {
-      keys = key_provider.pbkdf2.clave_maestra
-    }
-
-    state {
-      method = method.aes_gcm.aes256
-    }
-
-    plan {
-      method = method.aes_gcm.aes256
-    }
-  }
-}
-
-variable "state_passphrase" {
-  type      = string
-  sensitive = true
-}
-
-provider "local" {}
-
-resource "local_file" "secreto_simulado" {
-  filename = "${path.module}/salida.txt"
-  content  = "contenido-protegido-por-cifrado\n"
-}
-EOF
-
-export TF_VAR_state_passphrase="frase-muy-larga-de-prueba-para-lab-m6"
-tofu init
-tofu apply -auto-approve
-cat terraform.tfstate && echo ""
-tofu destroy -auto-approve
+```hcl
+# Cálculo determinista de subredes multi-zona desde una VPC /16:
+# vpc_cidr         = "10.0.0.0/16"
+# subredes_publicas = [cidrsubnet("10.0.0.0/16", 8, 1), cidrsubnet("10.0.0.0/16", 8, 2)]
+# subredes_privadas = [cidrsubnet("10.0.0.0/16", 8, 11), cidrsubnet("10.0.0.0/16", 8, 12)]
+# subredes_datos    = [cidrsubnet("10.0.0.0/16", 8, 21), cidrsubnet("10.0.0.0/16", 8, 22)]
 ```
 
-> **Salida esperada:** `tofu apply` funciona normalmente, pero `cat terraform.tfstate` muestra un objeto cifrado (`"encrypted_data": "..."`, `"meta": {"key_provider.pbkdf2.clave_maestra": ...}`) sin rastro alguno del texto `"contenido-protegido-por-cifrado"`.
+Ejecuta en tu terminal dentro de `~/labs/iac/aurora-infra`:
 
-> **Trampa común:** Guardar `passphrase = "mi-clave"` escrita literalmente dentro de `main.tf` en Git: cualquier persona con acceso de lectura al repositorio descifraría al instante el estado. Pásala siempre mediante variable de entorno (`TF_VAR_...`) o usa `key_provider "aws_kms"`.
+```bash
+test -f docs/vpc-topologia.tf.example && echo "Topologia VPC multi-zona lista"
+```
+
+Separar los rangos (1–2 públicas, 11–12 privadas, 21–22 datos) hace obvio al instante a qué capa pertenece cualquier IP en un log.
+
+> **Salida esperada:**
+> ```text
+> Topologia VPC multi-zona lista
+> ```
+
+> **Trampa común:** Asignar el mismo rango `10.0.0.0/16` a todas las VPCs de la empresa y descubrir meses después que no puedes unirlas con VPC Peering o VPN.
 
 > **Si algo falla:**
-> - **`tofu: command not found`:** Instala OpenTofu (`brew install opentofu` o `docker run --rm -v "$PWD":/work -w /work ghcr.io/opentofu/opentofu:1.9`).
-> - **`Invalid passphrase` o error al descifrar:** Asegúrate de exportar exactamente la misma `TF_VAR_state_passphrase` usada al crear el estado.
+> - **Planificación CIDR:** Reserva `10.0.0.0/16` para prod, `10.1.0.0/16` para staging y `10.2.0.0/16` para dev.
 
 > **Dudas frecuentes:**
-> - *¿Puedo perder todo mi estado si olvido la passphrase o borro la clave KMS?* Sí; sin la clave o passphrase correcta el estado es matemáticamente irrecuperable, igual que cualquier disco cifrado.
+> - *¿Necesito un NAT Gateway por cada zona?* En producción crítica sí (evita punto único de fallo y tráfico cross-AZ); en `dev` basta 1 NAT Gateway para ahorrar costes.
 
 #### Ejercicio verificable 1
-¿Qué bloque opcional dentro de `state {}` en `encryption` de OpenTofu permite migrar gradualmente leyendo primero un estado previo que estaba en texto plano?
+¿Por qué es importante asignar rangos CIDR distintos a las VPC de `dev`, `staging` y `prod`?
 
-**Respuesta esperada:** fallback
+**Respuesta esperada:** Para evitar solapamiento de direcciones IP si alguna vez necesitas interconectarlas mediante VPN, Transit Gateway o VPC Peering
+
 </details>
 
-### Tema 2: Variables `sensitive`, bloques `ephemeral` y cero secretos en state · Avanzado · 35 min
+### Tema 2: Security Groups encadenados por referencia (nunca 0.0.0.0/0 interno) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir qué protege **`sensitive = true`** (solo oculta en pantalla) frente a lo que sigue exponiendo en `terraform.tfstate`;
-- utilizar recursos **`ephemeral {}`** y atributos **write-only** (`*_wo` en Terraform 1.10+ / 1.11+) para no almacenar nunca contraseñas ni tokens en el estado;
-- diseñar el flujo correcto usando **Secrets Manager** o **SSM Parameter Store** en lugar de inyectar secretos en claro en HCL.
+Al terminar este tema sabrás:
+- usar recursos independientes de regla (`aws_vpc_security_group_ingress_rule`): Evita conflictos al mezclar reglas inline y separadas
+- eliminar por completo el puerto `22` (ssh) abierto a `0.0.0.0/0`: Usa AWS SSM Session Manager / GCP IAP o VPN
+- auditar automáticamente reglas `0.0.0.0/0` en ci con checkov/trivy: Cero puertas abiertas por descuido
 
-> **Antes de seguir:** Uno de los mitos más peligrosos entre principiantes de Terraform es creer que poner `sensitive = true` cifra o evita guardar el secreto en `terraform.tfstate`. **Falso**: `sensitive = true` únicamente sustituye el texto por `(sensitive value)` en la terminal.
+> **Antes de empezar:** En lugar de abrir el puerto `5432` de PostgreSQL a toda la subred o a `0.0.0.0/0`, un Security Group en la nube permite referenciar el **ID del Security Group de la API**.
 
-> **Problema real:** Configuras una contraseña de administrador en un recurso de base de datos o secreto usando una variable `sensitive = true`. Meses después descubres que la contraseña completa sigue escrita en texto plano dentro de `terraform.tfstate` y cualquier desarrollador con permiso de lectura al bucket S3 del estado puede leer la clave de producción.
+> **Problema real:** Reglas de firewall abiertas a `0.0.0.0/0` en puertos `22`, `5432` o `6379`.
 
-> **Modelo mental:**
-> - **`sensitive = true`** es solo poner una cortina delante de la pantalla de tu terminal para que quien pase por detrás no lea el valor mientras corres `plan` o `apply`. El valor sigue anotándose íntegro en el libro contable (`tfstate`).
-> - **`ephemeral` y atributos write-only (`password_wo`)** son como un **mensajero con tinta invisible**: entrega la contraseña o lee un token temporal en memoria durante `apply`, pero ese valor **jamás se escribe ni en `tfplan` ni en `tfstate`**.
+> **Modelo mental:** Encadenar Security Groups es pedir gafete en cada puerta: el LB acepta `443` de internet -> la API acepta `8080` **solo desde el SG del LB** -> PostgreSQL acepta `5432` **solo desde el SG de la API**.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  VarS["variable sensitive = true"] -->|"Oculta en consola"| PlanOut["Terminal: (sensitive value)"]
-  VarS -->|"Se guarda en claro en JSON"| State["terraform.tfstate (RIESGO si no cifras)"]
-  Eph["ephemeral resource / variable"] -->|"Solo existe en memoria durante apply"| API["API destino (nunca entra al tfstate)"]
+  SG1["SG Balanceador (:443 internet)"] --> SG2["SG API (:8080 solo desde SG1)"] --> SG3["SG DB (:5432 solo desde SG2)"]
 ```
 
-1. **Alcance real de `sensitive`:** Úsalo siempre para evitar filtrar claves en los logs públicos de GitHub Actions / GitLab CI, sabiendo que el state aún los contiene si el recurso guarda ese atributo.
-2. **Variables y recursos `ephemeral`:** Disponibles desde Terraform 1.10+, permiten abrir sesiones cortas, leer secretos en vuelo o pasar tokens sin dejar rastro en `plan` ni `state`.
-3. **Atributos `*_wo` + `*_wo_version`:** Permiten escribir un secreto una vez en el proveedor incrementando `version = 1` -> `version = 2` para rotarlo sin que Terraform necesite almacenar la contraseña actual dentro de `tfstate`.
+1. **Usar recursos independientes de regla (`aws_vpc_security_group_ingress_rule`):** Evita conflictos al mezclar reglas inline y separadas.
+2. **Eliminar por completo el puerto `22` (SSH) abierto a `0.0.0.0/0`:** Usa AWS SSM Session Manager / GCP IAP o VPN.
+3. **Auditar automáticamente reglas `0.0.0.0/0` en CI con Checkov/Trivy:** Cero puertas abiertas por descuido.
 
 #### Glosario del tema
-- **`sensitive = true`:** Bandera de variable u output que oculta su valor en la salida estándar CLI/CI, pero no impide su almacenamiento en `terraform.tfstate`.
-- **Recurso / variable `ephemeral`:** Construcción de Terraform 1.10+ cuyo ciclo de vida existe exclusivamente en memoria durante la ejecución, prohibiendo su persistencia en archivos de plan o estado.
+- **Security Group:** Firewall virtual stateful adherido a interfaces de red que filtra tráfico entrante y saliente por puerto y origen.
+- **Stateful firewall:** Permite automáticamente el tráfico de respuesta de una conexión ya autorizada.
 
 </details>
 
@@ -160,96 +122,77 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura de Tienda Aurora en código** · Carpeta `~/labs/iac/m6` · Archivo/entorno terminal en `~/labs/iac/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/iac/m6` · Ejecución: `mkdir -p ~/iac-lab-m6/secretos-demo && cd ~/iac-lab-m6/secretos-demo`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/security-groups-patron.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `docs/vpc-topologia.tf.example` · Comando para probarlo: `test -f docs/security-groups-patron.md && echo "Patron Security Groups listo"`.
 
-Comprueba primero por ti mismo que `sensitive = true` sigue guardando el valor en `terraform.tfstate`, y luego declara una variable `ephemeral = true` demostrando que Terraform impide guardarla accidentalmente en un output o recurso persistente:
+Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/security-groups-patron.md`:
 
-```bash
-mkdir -p ~/iac-lab-m6/secretos-demo && cd ~/iac-lab-m6/secretos-demo
-cat <<'EOF' > main.tf
-terraform {
-  required_version = ">= 1.10"
-  required_providers {
-    local = { source = "hashicorp/local", version = "~> 2.5" }
-  }
-}
-provider "local" {}
-
-variable "clave_clasica" {
-  type      = string
-  sensitive = true
-  default   = "NO-DEBERIA-ESTAR-EN-STATE-123"
-}
-
-variable "token_efimero" {
-  type      = string
-  ephemeral = true
-  default   = "solo-memoria-temporal"
-}
-
-resource "local_sensitive_file" "ejemplo" {
-  filename = "${path.module}/demo.txt"
-  content  = var.clave_clasica
-}
-EOF
-
-terraform init
-terraform apply -auto-approve
-grep -o "NO-DEBERIA-ESTAR-EN-STATE-123" terraform.tfstate
-terraform destroy -auto-approve
+```markdown
+# Cadena de confianza en Security Groups
+1. `sg_alb`: permite TCP 443 desde `0.0.0.0/0`.
+2. `sg_api`: permite TCP 8080 únicamente desde `source_security_group_id = sg_alb.id`.
+3. `sg_db`: permite TCP 5432 únicamente desde `source_security_group_id = sg_api.id`.
 ```
 
-> **Salida esperada:** Aunque `terraform plan` mostró `(sensitive value)` y usó `local_sensitive_file`, el `grep` encuentra `NO-DEBERIA-ESTAR-EN-STATE-123` en texto plano dentro de `terraform.tfstate`. En cambio, si intentas pasar `var.token_efimero` a un recurso persistente tradicional, Terraform rechaza el plan protegiendo tu estado.
+Ejecuta en tu terminal dentro de `~/labs/iac/aurora-infra`:
 
-> **Trampa común:** Generar contraseñas aleatorias con `random_password` pensando que son seguras sin cifrar el estado: `random_password` guarda la contraseña resultante en claro dentro de `terraform.tfstate` (usa `ephemeral "random_password"` desde Terraform 1.10+ combinado con argumentos `*_wo` para evitarlo).
+```bash
+test -f docs/security-groups-patron.md && echo "Patron Security Groups listo"
+```
+
+Aunque la IP de una instancia de la API cambie al escalar, sigue teniendo el gafete `sg_api` y accede limpiamente a la BD.
+
+> **Salida esperada:**
+> ```text
+> Patron Security Groups listo
+> ```
+
+> **Trampa común:** Mezclar bloques `ingress {}` inline dentro de `aws_security_group` con recursos `aws_security_group_rule` externos: Terraform borra y vuelve a crear las reglas en bucle en cada `apply`.
 
 > **Si algo falla:**
-> - **Error `Ephemeral values are not valid for "content"`:** Significa exactamente que la protección está funcionando: un atributo tradicional que se guarda en el estado no puede recibir un valor `ephemeral`. Solo los bloques `ephemeral`, otros `locals` efímeros o atributos write-only (`*_wo`) los aceptan.
+> - **Regla:** Elige siempre recursos de regla independientes (`aws_vpc_security_group_ingress_rule`).
 
 > **Dudas frecuentes:**
-> - *Si ya tengo una app que necesita credenciales de base de datos, ¿cómo se las paso?* Terraform crea el secreto vacío o la referencia en AWS Secrets Manager / Floci, y la rotación real o los valores iniciales pasan fuera del estado (vía atributos write-only `secret_string_wo` o pipeline seguro tras el aprovisionamiento).
+> - *¿Qué son VPC Endpoints?* Permiten hablar con S3/Secrets Manager por la red privada de la nube sin salir por NAT Gateway (más seguro y más barato).
 
 #### Ejercicio verificable 2
-¿Por qué marcar una variable o un output con `sensitive = true` NO garantiza por sí solo la confidencialidad de una contraseña en tu proyecto Terraform?
+¿Qué ventaja tiene permitir en `sg_db` tráfico al puerto `5432` desde `sg_api` en lugar de usar direcciones IP fijas?
 
-**Respuesta esperada:** Porque sensitive solo oculta el valor en la consola, pero se sigue guardando en texto plano dentro de terraform.tfstate
+**Respuesta esperada:** Funciona automáticamente al escalar o reemplazar servidores de la API sin exponer la base de datos a otros recursos de la red
+
 </details>
 
-### Tema 3: Mínimo privilegio IAM para despliegues IaC en AWS y Floci · Avanzado · 30 min
+### Tema 3: Bases de datos, almacenamiento cifrado e IAM de mínimo privilegio como código · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- aplicar el principio de **mínimo privilegio** evitando `AdministratorAccess` en roles de despliegue;
-- construir políticas IAM limpias y legibles en HCL utilizando el data source **`aws_iam_policy_document`**;
-- probar creación de roles y políticas IAM localmente contra **Floci** (`localhost:4566`).
+Al terminar este tema sabrás:
+- exigir `publicly_accessible = false` y `storage_encrypted = true` en bases de datos: Innegociable en producción
+- activar `block_public_acls` / `public_access_prevention = enforced` en buckets: Cero filtraciones accidentales de archivos
+- definir políticas iam en código con `data "aws_iam_policy_document"` especificando acciones y arns exactos: Validado en sintaxis y revisable en PR
 
-> **Antes de seguir:** La forma más común de sufrir un desastre grave en IaC es darle al pipeline de CI permisos `Action: "*"` y `Resource: "*"`: un solo bug o una librería comprometida en un PR puede borrar toda la cuenta AWS.
+> **Antes de empezar:** Todo recurso de datos (RDS/Cloud SQL, S3/GCS) y todo permiso IAM deben nacer cifrados, privados y con permisos mínimos desde el primer `apply`.
 
-> **Problema real:** El rol que ejecuta Terraform en CI tiene `AdministratorAccess`. Al probar una refactorización mal escrita, o peor, tras comprometerse una dependencia en un Pull Request, el pipeline borra usuarios IAM, registros DNS y bases de datos que nada tenían que ver con el repositorio de esa aplicación.
+> **Problema real:** Crear un bucket S3 público por error o una política IAM con `"Action": "*", "Resource": "*"`.
 
-> **Modelo mental:** En lugar de entregar la llave maestra de todo el edificio (`*`), entregas un pase magnético por cada equipo:
-> - El **rol de solo `plan`** (para Pull Requests) solo puede hacer acciones `Describe*`, `Get*`, `List*` sobre los servicios necesarios más acceso de lectura al estado remoto (y bloqueo).
-> - El **rol de `apply`** (solo para rama `main`) puede crear/modificar únicamente prefijos concretos (`Resource = "arn:aws:s3:::mi-app-*"`) y nunca tocar cuentas raíz ni IAM administrativo salvo que sea el repositorio dedicado de identidad.
+> **Modelo mental:** En IaC el «seguro por defecto» se escribe una sola vez en tu módulo: todo bucket nace con bloqueo público total + cifrado + versionado; toda base de datos nace sin acceso público + Multi-AZ en prod + backups automáticos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  PR["Pull Request -> Role Plan (ReadOnly + Lock)"] -->|"Solo Describe/Get/List"| AWS["AWS / Floci (:4566)"]
-  Main["Merge a main -> Role Deploy"] -->|"Permisos acotados por ARN y prefijo"| AWS
-  Doc["data aws_iam_policy_document"] -->|"Valida sintaxis JSON en HCL"| Role["aws_iam_role + aws_iam_role_policy"]
+  ModDB["Módulo BD seguro"] --> D1["publicly_accessible = false"]
+  ModDB --> D2["storage_encrypted = true + backups + deletion_protection"]
 ```
 
-1. **`aws_iam_policy_document` mejor que JSON crudo:** Permite referencias tipadas, listas de acciones y chequeos sintácticos sin pelearte con comillas escapadas en `jsonencode`.
-2. **Acotar por recurso y condición:** Nunca pongas `Resource = "*"` cuando una acción acepta prefijos de ARN concretos (`arn:aws:s3:::app-datos-*`).
-3. **Separación de roles `plan` vs `apply`:** Si un PR externo corre `terraform plan` con un rol de solo lectura, aunque un atacante inyecte un `local-exec` o intente cambiar el código, el rol de la nube **rechaza** cualquier escritura.
+1. **Exigir `publicly_accessible = false` y `storage_encrypted = true` en bases de datos:** Innegociable en producción.
+2. **Activar `block_public_acls` / `public_access_prevention = enforced` en buckets:** Cero filtraciones accidentales de archivos.
+3. **Definir políticas IAM en código con `data "aws_iam_policy_document"` especificando acciones y ARNs exactos:** Validado en sintaxis y revisable en PR.
 
 #### Glosario del tema
-- **Principio de mínimo privilegio:** Práctica de seguridad que concede a cada usuario, rol o pipeline exclusivamente las acciones y recursos estrictamente necesarios para su tarea.
-- **`aws_iam_policy_document`:** Data source nativo de HCL que genera documentos de políticas IAM JSON válidos y tipados en tiempo de planificación.
+- **`public_access_prevention`:** Bloqueo a nivel de bucket/cuenta que impide hacer público un bucket de almacenamiento por error.
+- **Mínimo privilegio IAM:** Conceder a cada servicio solo las acciones y recursos exactos que necesita (nunca `*`).
 
 </details>
 
@@ -258,102 +201,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura de Tienda Aurora en código** · Carpeta `~/labs/iac/m6` · Archivo/entorno terminal en `~/labs/iac/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/iac/m6` · Ejecución: `docker ps --filter name=floci-iac --format '{{.Names}}' | grep -q floci-iac || \`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/datos-iam-seguros.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `docs/security-groups-patron.md` · Comando para probarlo: `test -f docs/datos-iam-seguros.md && echo "Checklist datos e IAM listo"`.
 
-Asegúrate de tener Floci activo en `localhost:4566` y crea un rol IAM acotado únicamente a operaciones S3 sobre un prefijo específico usando `aws_iam_policy_document`:
+Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/datos-iam-seguros.md`:
 
-```bash
-docker ps --filter name=floci-iac --format '{{.Names}}' | grep -q floci-iac || \
-  docker run -d --name floci-iac -p 127.0.0.1:4566:4566 floci/floci:latest
-curl -sf http://localhost:4566/_floci/health
-
-mkdir -p ~/iac-lab-m6/iam-floci && cd ~/iac-lab-m6/iam-floci
-cat <<'EOF' > main.tf
-terraform {
-  required_providers {
-    aws = { source = "hashicorp/aws", version = "~> 5.70" }
-  }
-}
-
-provider "aws" {
-  region                      = "us-east-1"
-  access_key                  = "test"
-  secret_key                  = "test"
-  skip_credentials_validation = true
-  skip_metadata_api_check     = true
-  skip_requesting_account_id  = true
-  s3_use_path_style           = true
-  endpoints {
-    s3  = "http://localhost:4566"
-    iam = "http://localhost:4566"
-  }
-}
-
-data "aws_iam_policy_document" "confianza_ci" {
-  statement {
-    actions = ["sts:AssumeRole"]
-    principals {
-      type        = "Service"
-      identifiers = ["ec2.amazonaws.com"]
-    }
-  }
-}
-
-data "aws_iam_policy_document" "solo_bucket_app" {
-  statement {
-    sid     = "PermitirSoloBucketsApp"
-    actions = ["s3:GetObject", "s3:PutObject", "s3:ListBucket"]
-    resources = [
-      "arn:aws:s3:::app-floci-*",
-      "arn:aws:s3:::app-floci-*/*"
-    ]
-  }
-}
-
-resource "aws_iam_role" "despliegue_app" {
-  name               = "rol-iac-app-acotado"
-  assume_role_policy = data.aws_iam_policy_document.confianza_ci.json
-}
-
-resource "aws_iam_role_policy" "permisos_app" {
-  name   = "politica-s3-acotada"
-  role   = aws_iam_role.despliegue_app.id
-  policy = data.aws_iam_policy_document.solo_bucket_app.json
-}
-
-output "politica_generada" {
-  value = data.aws_iam_policy_document.solo_bucket_app.json
-}
-EOF
-
-terraform init
-terraform apply -auto-approve
-terraform destroy -auto-approve
+```markdown
+# Checklist de seguridad en módulos de datos e IAM
+- **BD:** `publicly_accessible = false`, cifrado KMS, backups automáticos y `deletion_protection = true`.
+- **Buckets:** bloqueo público activo, cifrado por defecto, versionado y reglas de ciclo de vida.
+- **IAM:** acciones y ARNs específicos; cero `"*"` en permisos de aplicación.
 ```
 
-> **Salida esperada:** Crea el rol `rol-iac-app-acotado` y su política en Floci IAM e imprime el JSON limpio sin acciones `*` ni recursos abiertos globales.
+Ejecuta en tu terminal dentro de `~/labs/iac/aurora-infra`:
 
-> **Trampa común:** Olvidar incluir **ambos** ARNs en políticas S3: los permisos de nivel bucket (`s3:ListBucket`) aplican al ARN del bucket (`arn:aws:s3:::mi-bucket`), mientras los de objetos (`s3:GetObject`, `s3:PutObject`) exigen el sufijo `/*`.
+```bash
+test -f docs/datos-iam-seguros.md && echo "Checklist datos e IAM listo"
+```
+
+Incrustar estos 3 controles en tus módulos hace que sea más fácil hacer las cosas bien que hacerlas inseguras.
+
+> **Salida esperada:**
+> ```text
+> Checklist datos e IAM listo
+> ```
+
+> **Trampa común:** Generar contraseñas de BD y guardarlas fijas en `variables.tf`: usa `manage_master_user_password = true` (AWS RDS/Secrets Manager) o un gestor externo.
 
 > **Si algo falla:**
-> - **Error conectando con IAM en Floci:** Revisa que hayas declarado tanto `s3` como `iam = "http://localhost:4566"` dentro del bloque `endpoints {}` del `provider "aws"`.
+> - **Nota:** Habilitar `deletion_protection = true` únicamente cuando `var.entorno == "prod"` te permite destruir `dev` sin fricción.
 
 > **Dudas frecuentes:**
-> - *¿Por qué es mejor usar dos roles (`plan` solo lectura y `apply` escritura) en CI?* Porque evita que un Pull Request todavía sin aprobar de un colaborador externo pueda modificar infraestructura real aunque manipule el código de la rama.
+> - *¿Cómo evito costes olvidados en `dev`?* Etiquetando todos los recursos con `Env = dev` y apagando instancias de desarrollo fuera de horario laboral.
 
 #### Ejercicio verificable 3
-¿Por qué es más seguro generar políticas IAM en Terraform con `data "aws_iam_policy_document"` frente a pegar cadenas JSON escritas a mano?
+¿Qué tres parámetros mínimos de seguridad debe fijar siempre un módulo IaC de base de datos relacional en producción?
 
-**Respuesta esperada:** Porque valida la estructura y sintaxis de la política en tiempo de plan y permite referenciar recursos dinámicamente sin errores de formato
+**Respuesta esperada:** publicly_accessible = false, cifrado de almacenamiento (storage_encrypted = true) y deletion_protection = true con backups automáticos
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Verifica los controles de seguridad avanzados:
-1. Comprueba con `tofu apply` y `cat terraform.tfstate` que tu archivo de estado cifrado no expone valores de recursos en texto claro.
-2. Verifica que tu política IAM de Floci limita explícitamente las acciones y los prefijos ARN sin utilizar `Action = "*"` ni `Resource = "*"`.
-3. Mantén el hábito de limpiar tus pruebas (`tofu destroy` / `terraform destroy`).
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto OpenTofu con state cifrado, manejo efímero de secretos y rol IAM acotado* en `~/labs/iac/m6`. En el [Módulo 7: Policy as Code y GitOps](/curso/iac/7) tomarás exactamente esta base para construir **Policy as Code (OPA/tfsec), detección de drift y GitOps CI/CD reproducible**.
+> **Hacia dónde vamos:** Ya tienes listo *Diseño declarativo de topología VPC multi-zona con mínimo privilegio en aurora-infra* dentro de `~/labs/iac/aurora-infra`. En el [Módulo 7: Drift, Import y Testing](/curso/iac/7) continuaremos sobre estos mismos archivos para avanzar a **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC**.

@@ -1,10 +1,8 @@
 # Módulo 6: Testing multiplataforma
 
-
-> **De dónde venimos:** En el [Módulo 5: Interop con iOS](/curso/kotlin-multiplatform/5) cerraste *App SwiftUI consumiendo el módulo compartido KMP a través del framework generado*. Ahora abres `~/labs/kotlin-multiplatform/m6` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Testing multiplataforma**.
+> **De dónde venimos:** En el [Módulo 5: Interop con iOS](/curso/kotlin-multiplatform/5) cerraste *Práctica verificable de Interop con iOS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Testing multiplataforma**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: kotlin.test en commonTest · Avanzado · 30 min
 
@@ -72,7 +70,7 @@ Al finalizar vas a escribir un test en `commonTest` que verifique `ObtenerTareas
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m6` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m6` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Agrega `ObtenerTareasPendientesUseCaseTest` en `shared/src/commonTest/kotlin/` y ejecuta los tests multiplataforma con Gradle:
 
@@ -133,8 +131,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m6` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m6` · Ejecución: `./gradlew :shared:allTests`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 class TareaRepositoryFake(private val datos: List<Tarea>) : TareaRepository {
@@ -198,7 +195,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m6` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m6` · Ejecución: `./gradlew :shared:allTests`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 @Test
@@ -271,8 +268,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m6` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m6` · Ejecución: `./gradlew :shared:jvmBenchmark`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 plugins {
@@ -339,4 +335,4 @@ ParadasBenchmark.buscarEnSet        thrpt    5   ~3 900   ±  120  ops/s
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de tests sobre el módulo common que corre igual en Android e iOS* en `~/labs/kotlin-multiplatform/m6`. En el [Módulo 7: CI/CD](/curso/kotlin-multiplatform/7) tomarás exactamente esta base para construir **CI/CD para KMP**.
+> **Hacia dónde vamos:** En el [Módulo 7: CI/CD](/curso/kotlin-multiplatform/7) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **CI/CD para KMP**.

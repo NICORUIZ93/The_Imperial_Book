@@ -1,6 +1,6 @@
 # Módulo 14: Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC
 
-> **De dónde venimos:** En el [Módulo 13: Spring Batch](/curso/spring-boot/13) dejaste funcionando *Job nocturno de cierre de facturación por chunks de 100 registros con skip de filas inválidas y reinicio seguro*. Ahora abres `~/labs/spring-boot/aurora-api/m14` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**.
+> **De dónde venimos:** En el [Módulo 13: Spring Batch](/curso/spring-boot/13) dejaste listo en `~/labs/spring-boot/aurora-api`: *Job nocturno de cierre de facturación por chunks de 100 registros con skip de filas inválidas y reinicio seguro*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diferenciar `Mono<T>` (0..1 elemento) de `Flux<T>` (0..N elementos en streaming);
-- componer tuberías no bloqueantes con `map`, `flatMap` y `onErrorResume`;
-- entender por qué llamar a `.block()` o JDBC bloqueante dentro del event loop de Netty congela todo el servidor;
+Al terminar este tema sabrás:
+- diferenciar `Mono<T>` (0..1 elemento) de `Flux<T>` (0..N elementos en streaming)
+- componer tuberías no bloqueantes con `map`, `flatMap` y `onErrorResume`
+- entender por qué llamar a `.block()` o JDBC bloqueante dentro del event loop de Netty congela todo el servidor
 
-> **Antes de seguir:** WebFlux corre sobre **Netty** con muy pocos hilos de *event loop* (normalmente 1 por núcleo de CPU). Ningún hilo del event loop puede quedarse esperando a red o disco.
+> **Antes de empezar:** WebFlux corre sobre **Netty** con muy pocos hilos de *event loop* (normalmente 1 por núcleo de CPU). Ningún hilo del event loop puede quedarse esperando a red o disco.
 
 > **Problema real:** Un equipo adopta WebFlux pero llama a un repositorio JPA/JDBC bloqueante dentro de un controlador reactivo: los 8 hilos de Netty se quedan bloqueados y el rendimiento cae peor que con Tomcat.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m14` · Archivo `src/main/java/com/aurora/api/reactivo/StreamPedidosController.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m14` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/reactivo/StreamPedidosController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Ejemplo de endpoint reactivo con `Mono` y streaming SSE (`Flux`) en Spring WebFlux (`spring-boot-starter-webflux`):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/reactivo
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/reactivo/StreamPedidosController.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.reactivo;
@@ -79,7 +85,7 @@ public class StreamPedidosController {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m14`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -113,12 +119,12 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m14`:
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender qué resuelve **R2DBC** frente a JDBC (driver SQL 100 % no bloqueante);
-- componer llamadas HTTP remotas con `WebClient` sin bloquear hilos;
-- aplicar `.timeout(Duration)` y `.onErrorResume(...)` sobre tuberías Reactor;
+Al terminar este tema sabrás:
+- entender qué resuelve **R2DBC** frente a JDBC (driver SQL 100 % no bloqueante)
+- componer llamadas HTTP remotas con `WebClient` sin bloquear hilos
+- aplicar `.timeout(Duration)` y `.onErrorResume(...)` sobre tuberías Reactor
 
-> **Antes de seguir:** JDBC es síncrono por especificación. Si decides usar WebFlux, la persistencia debe usar **R2DBC** (`ReactiveCrudRepository`) y las llamadas HTTP deben usar **`WebClient`**.
+> **Antes de empezar:** JDBC es síncrono por especificación. Si decides usar WebFlux, la persistencia debe usar **R2DBC** (`ReactiveCrudRepository`) y las llamadas HTTP deben usar **`WebClient`**.
 
 > **Problema real:** Un desarrollador reemplaza `RestClient` por `WebClient` pero llama `.block()` al final para quedarse con un `String`, obteniendo la complejidad de Reactor sin ninguno de sus beneficios.
 
@@ -148,9 +154,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m14` · Archivo `src/main/java/com/aurora/api/reactivo/CotizadorReactivo.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m14` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/reactivo/CotizadorReactivo.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Ejemplo de composición reactiva con timeout y fallback en `CotizadorReactivo.java`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/reactivo
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/reactivo/CotizadorReactivo.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.reactivo;
@@ -167,7 +179,7 @@ public class CotizadorReactivo {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m14`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -201,12 +213,12 @@ Si `precioRemoto` tarda más de 2 segundos o emite un error, `.onErrorResume(...
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- verificar emisiones, orden y terminación de `Mono`/`Flux` con `reactor.test.StepVerifier`;
-- simular el paso del tiempo en pruebas con `StepVerifier.withVirtualTime(...)` sin esperar segundos reales;
-- probar endpoints WebFlux con `WebTestClient`;
+Al terminar este tema sabrás:
+- verificar emisiones, orden y terminación de `Mono`/`Flux` con `reactor.test.StepVerifier`
+- simular el paso del tiempo en pruebas con `StepVerifier.withVirtualTime(...)` sin esperar segundos reales
+- probar endpoints WebFlux con `WebTestClient`
 
-> **Antes de seguir:** Probar un `Flux.interval(Duration.ofSeconds(1)).take(5)` esperando 5 segundos reales hace las pruebas lentas y frágiles. `StepVerifier.withVirtualTime` adelanta el reloj virtual en milisegundos.
+> **Antes de empezar:** Probar un `Flux.interval(Duration.ofSeconds(1)).take(5)` esperando 5 segundos reales hace las pruebas lentas y frágiles. `StepVerifier.withVirtualTime` adelanta el reloj virtual en milisegundos.
 
 > **Problema real:** Un test reactivo usa `Thread.sleep(6000)` y falla aleatoriamente en CI cuando la máquina está ocupada.
 
@@ -235,9 +247,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m14` · Archivo `src/test/java/com/aurora/api/reactivo/CotizadorReactivoTest.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m14` · Ejecución: `./gradlew test --tests com.aurora.api.reactivo.CotizadorReactivoTest`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/reactivo/CotizadorReactivoTest.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.reactivo.CotizadorReactivoTest`.
 
-Ejemplo de prueba determinista con `StepVerifier`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/test/java/com/aurora/api/reactivo
+```
+
+**Paso 2 — Escribe `src/test/java/com/aurora/api/reactivo/CotizadorReactivoTest.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.reactivo;
@@ -259,7 +277,7 @@ class CotizadorReactivoTest {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m14`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew test --tests com.aurora.api.reactivo.CotizadorReactivoTest
@@ -287,4 +305,4 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m14`:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Endpoints reactivos con Mono/Flux, Server-Sent Events (SSE) y pruebas con StepVerifier* en `~/labs/spring-boot/aurora-api/m14`. En el [Módulo 15: Spring GraphQL](/curso/spring-boot/15) reutilizarás exactamente estos conceptos para construir **APIs flexibles con Spring for GraphQL y DataLoader**.
+> **Hacia dónde vamos:** Ya tienes listo *Endpoints reactivos con Mono/Flux, Server-Sent Events (SSE) y pruebas con StepVerifier* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 15: Spring GraphQL](/curso/spring-boot/15) continuaremos sobre estos mismos archivos para avanzar a **APIs flexibles con Spring for GraphQL y DataLoader**.

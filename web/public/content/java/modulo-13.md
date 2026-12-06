@@ -1,6 +1,6 @@
 # Módulo 13: Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones
 
-> **De dónde venimos:** En el [Módulo 12: Testing con JUnit y Mockito](/curso/java/12) dejaste funcionando *Batería de pruebas JUnit 5 + Mockito + @ParameterizedTest sobre el servicio de pedidos de aurora-java*. Ahora abres `~/labs/java/aurora-java/m13` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones**.
+> **De dónde venimos:** En el [Módulo 12: Testing con JUnit y Mockito](/curso/java/12) dejaste listo en `~/labs/java/tienda-aurora`: *Batería de pruebas JUnit 5 + Mockito + @ParameterizedTest sobre el servicio de pedidos de aurora-java*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- abrir conexiones JDBC cerrándolas siempre con `try-with-resources`;
-- ejecutar `INSERT` y `SELECT` usando `PreparedStatement` con marcadores `?`;
-- explicar por qué `PreparedStatement` bloquea la inyección SQL frente a `Statement` concatenado;
+Al terminar este tema sabrás:
+- abrir conexiones JDBC cerrándolas siempre con `try-with-resources`
+- ejecutar `INSERT` y `SELECT` usando `PreparedStatement` con marcadores `?`
+- explicar por qué `PreparedStatement` bloquea la inyección SQL frente a `Statement` concatenado
 
-> **Antes de seguir:** JDBC (`java.sql`) es la API estándar de Java sobre la que se construyen Spring JDBC, Hibernate y JPA. Entenderla primero te quita toda la magia cuando uses frameworks.
+> **Antes de empezar:** JDBC (`java.sql`) es la API estándar de Java sobre la que se construyen Spring JDBC, Hibernate y JPA. Entenderla primero te quita toda la magia cuando uses frameworks.
 
 > **Problema real:** Una consulta construida con `"SELECT * FROM productos WHERE sku = '" + sku + "'"` permite que un atacante envíe `' OR '1'='1` y extraiga toda la base de datos.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m13` · Archivo `src/main/java/com/aurora/jdbc/DemoJdbc.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m13` con tu entorno verificado · Ejecución: `gradle run -q`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jdbc/DemoJdbc.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle run -q`.
 
-En `~/labs/java/aurora-java/m13` con H2 en `build.gradle.kts`, crea `src/main/java/com/aurora/jdbc/DemoJdbc.java`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/jdbc
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/jdbc/DemoJdbc.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora.jdbc;
@@ -78,7 +84,7 @@ public class DemoJdbc {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m13`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle run -q
@@ -112,12 +118,12 @@ El parámetro `ataque` se trata como texto literal `' OR '1'='1`, no coincide co
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- encapsular todas las consultas SQL de una tabla dentro de una clase DAO (*Data Access Object*);
-- mapear filas de `ResultSet` a `record`s inmutables de dominio;
-- recibir un `DataSource` (pool de conexiones) en lugar de llamar a `DriverManager` en cada método;
+Al terminar este tema sabrás:
+- encapsular todas las consultas SQL de una tabla dentro de una clase DAO (*Data Access Object*)
+- mapear filas de `ResultSet` a `record`s inmutables de dominio
+- recibir un `DataSource` (pool de conexiones) en lugar de llamar a `DriverManager` en cada método
 
-> **Antes de seguir:** Mezclar `SELECT` e `INSERT` dentro de tu lógica de negocio hace imposible probar las reglas sin levantar base de datos.
+> **Antes de empezar:** Mezclar `SELECT` e `INSERT` dentro de tu lógica de negocio hace imposible probar las reglas sin levantar base de datos.
 
 > **Problema real:** Doce clases distintas tienen copiado el mismo `SELECT sku, precio FROM productos`; cuando renombras una columna, rompes doce archivos.
 
@@ -146,9 +152,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m13` · Archivo `src/main/java/com/aurora/jdbc/ProductoDao.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m13` · Ejecución: `gradle compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jdbc/ProductoDao.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle compileJava`.
 
-Crea `src/main/java/com/aurora/jdbc/ProductoDao.java` devolviendo `Optional<ProductoFila>`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/jdbc
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/jdbc/ProductoDao.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora.jdbc;
@@ -177,7 +189,7 @@ public class ProductoDao {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m13`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle compileJava
@@ -211,12 +223,12 @@ Si la fila existe, `buscarPorSku` la convierte en `ProductoFila` y cierra `Resul
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- desactivar `autoCommit` para agrupar múltiples escrituras en una unidad atómica;
-- hacer `commit()` solo si todos los pasos tienen éxito y `rollback()` ante cualquier error;
-- entender cómo `READ COMMITTED` protege contra lecturas sucias;
+Al terminar este tema sabrás:
+- desactivar `autoCommit` para agrupar múltiples escrituras en una unidad atómica
+- hacer `commit()` solo si todos los pasos tienen éxito y `rollback()` ante cualquier error
+- entender cómo `READ COMMITTED` protege contra lecturas sucias
 
-> **Antes de seguir:** Por defecto en JDBC cada sentencia SQL se confirma al instante (`autoCommit = true`). Si una operación necesita dos `UPDATE` (descontar almacén A y sumar almacén B), un fallo en medio deja datos corruptos.
+> **Antes de empezar:** Por defecto en JDBC cada sentencia SQL se confirma al instante (`autoCommit = true`). Si una operación necesita dos `UPDATE` (descontar almacén A y sumar almacén B), un fallo en medio deja datos corruptos.
 
 > **Problema real:** Se descuenta el stock de la bodega central, la red falla antes de registrar el pedido y las unidades desaparecen del inventario para siempre.
 
@@ -247,9 +259,15 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m13` · Archivo `src/main/java/com/aurora/jdbc/DemoTransaccion.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m13` · Ejecución: `gradle run -q -PmainClass=com.aurora.jdbc.DemoTransaccion`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jdbc/DemoTransaccion.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle run -q -PmainClass=com.aurora.jdbc.DemoTransaccion`.
 
-Crea `src/main/java/com/aurora/jdbc/DemoTransaccion.java` demostrando cómo `rollback()` protege el stock ante un fallo:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/jdbc
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/jdbc/DemoTransaccion.java`** dentro de `~/labs/java/tienda-aurora`:
 
 ```java
 package com.aurora.jdbc;
@@ -283,7 +301,7 @@ public class DemoTransaccion {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m13`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 gradle run -q -PmainClass=com.aurora.jdbc.DemoTransaccion
@@ -312,4 +330,4 @@ El primer `UPDATE` descontó 3 unidades dentro de la transacción, pero al falla
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *ProductoDao JDBC con PreparedStatement parametrizado y transferencia de stock atómica con commit y rollback* en `~/labs/java/aurora-java/m13`. En el [Módulo 14: JPA e Hibernate](/curso/java/14) reutilizarás exactamente estos conceptos para construir **ORM con JPA e Hibernate: entidades, relaciones y problema N+1**.
+> **Hacia dónde vamos:** Ya tienes listo *ProductoDao JDBC con PreparedStatement parametrizado y transferencia de stock atómica con commit y rollback* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 14: JPA e Hibernate](/curso/java/14) continuaremos sobre estos mismos archivos para avanzar a **ORM con JPA e Hibernate: entidades, relaciones y problema N+1**.

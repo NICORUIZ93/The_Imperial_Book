@@ -1,6 +1,6 @@
 # Módulo 26: CI/CD nativo de AWS con CodeBuild y CodeDeploy
 
-> **De dónde venimos:** En el [Módulo 25: Bedrock / IA](/curso/cloud/25) cerraste *API que procesa documentos con Textract, guarda el texto en DynamoDB y genera un resumen con Bedrock*. Ahora abres `~/labs/cloud/m26` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **CI/CD nativo de AWS con CodeBuild y CodeDeploy**.
+> **De dónde venimos:** En el [Módulo 25: Bedrock / IA](/curso/cloud/25) cerraste *Práctica verificable de Bedrock / IA*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **CI/CD nativo de AWS con CodeBuild y CodeDeploy**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -36,7 +36,7 @@ Prerrequisitos: Módulo 2 completo.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `src/labs/modulo-24/tema-1-codebuild-real.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m26` tras completar la preparación inicial del capítulo · Ejecución: `aws s3 mb s3://demo-artefactos`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-24/tema-1-codebuild-real.sh — ejecutar con: bash tema-1-codebuild-real.sh
@@ -117,7 +117,7 @@ Prerrequisitos: Docker y Node.js; verifica `node --version`.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `buildspec.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m26` · Ejecución: `mkdir ejemplo-buildspec && cd ejemplo-buildspec`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-buildspec && cd ejemplo-buildspec
@@ -255,7 +255,7 @@ aws deploy list-deployment-configs --query "deploymentConfigsList" --output text
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `src/labs/modulo-24/tema-3-aplicacion-y-grupo.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m26` · Ejecución: `aws deploy create-application --application-name demo-app --compute-platform Lambda`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-24/tema-3-aplicacion-y-grupo.sh — ejecutar con: bash tema-3-aplicacion-y-grupo.sh
@@ -353,7 +353,7 @@ aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `src/labs/modulo-24/tema-4-canary-lambda.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m26` · Ejecución: `--query 'deploymentId' --output text)`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-24/tema-4-canary-lambda.sh — ejecutar con: bash tema-4-canary-lambda.sh
@@ -457,7 +457,7 @@ aws deploy create-deployment-group --application-name demo-app-ecs --deployment-
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `buildspec.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m26` · Ejecución: `aws deploy create-application --application-name demo-app-ecs --compute-platform ECS`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-24/tema-5-blue-green-ecs.sh — ejecutar con: bash tema-5-blue-green-ecs.sh
@@ -502,4 +502,4 @@ aws deploy get-deployment-config --deployment-config-name CodeDeployDefault.Lamb
   --query 'deploymentConfigInfo.trafficRoutingConfig'
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Una compilación real con artefacto en S3, y un despliegue canary de Lambda completado exitosamente con CodeDeploy* en `~/labs/cloud/m26`. En el [Módulo 27: Config, AppConfig y Backup](/curso/cloud/27) tomarás exactamente esta base para construir **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup**.
+> **Hacia dónde vamos:** En el [Módulo 27: Config, AppConfig y Backup](/curso/cloud/27) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup**.

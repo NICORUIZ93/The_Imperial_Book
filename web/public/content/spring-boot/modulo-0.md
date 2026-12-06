@@ -1,41 +1,41 @@
-# Módulo 0: Primeros pasos con Spring Boot: Initializr, estructura y tu primer endpoint
+# Módulo 0: Qué es un servidor web y tu primera API con Spring Boot desde cero
 
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Tienda Aurora API (aurora-api)**. Abre tu terminal y crea tu carpeta limpia con `mkdir -p ~/labs/spring-boot/aurora-api/m00 && cd ~/labs/spring-boot/aurora-api/m00`; no asumimos conocimientos previos ni otros cursos externos.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/spring-boot/aurora-api` construyendo paso a paso **Tienda Aurora API (aurora-api)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Qué es Spring Boot y generación del proyecto con Spring Initializr · Básico · 40 min
+### Tema 1: Qué es un servidor y una API (explicado simple) y creación de tu proyecto · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar qué automatiza Spring Boot (servidor embebido Tomcat, starters y autoconfiguración);
-- generar un proyecto reproducible Gradle Kotlin DSL + Java 21 con Spring Initializr;
-- identificar el propósito de cada carpeta creada (`src/main/java`, `src/main/resources`, `build.gradle.kts`);
+Al terminar este tema sabrás:
+- entender en palabras sencillas qué hace un servidor web y qué es una API
+- crear la carpeta única `~/labs/spring-boot/aurora-api` con el proyecto base de Spring Boot
+- arrancar el servidor en tu propia computadora sin instalar programas extra
 
-> **Antes de seguir:** Spring Boot empaqueta un servidor web (Tomcat) dentro de tu propia aplicación Java: no necesitas instalar servidores externos ni configurar XML interminables para exponer una API HTTP.
+> **Antes de empezar:** Hasta ahora un programa de consola imprime un texto y se apaga. Un **servidor web** es un programa que se queda despierto esperando preguntas (peticiones) y respondiendo con datos.
 
-> **Problema real:** Un principiante configura Spring a mano desde cero, choca con versiones incompatibles entre Tomcat, Jackson y Servlet API, y pasa dos días sin arrancar un simple «Hola Mundo».
+> **Problema real:** Quien intenta armar un servidor web en Java desde cero sin ayuda tiene que conectar docenas de piezas técnicas y se rinde antes de ver su primera respuesta.
 
-> **Modelo mental:** Un **starter** (`spring-boot-starter-web`) es una caja prearmada con versiones compatibles entre sí (Tomcat + Spring MVC + Jackson JSON + logging); Spring Initializr te entrega el proyecto listo para correr.
+> **En palabras sencillas:** Piensa en tu API como el **mesero de Tienda Aurora**: el cliente (un navegador o una app móvil) le pide «muéstrame el catálogo», el mesero va a tu código Java, recoge los datos y se los devuelve ordenados. **Spring Boot** te entrega el restaurante ya montado con las mesas y la cocina listas para que tú solo escribas tus recetas.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Init["Spring Initializr (start.spring.io)"] --> Proj["aurora-api (Gradle + Java 21)"]
-  Proj -->|"./gradlew bootRun"| Tom["Tomcat embebido escuchando en :8080"]
+  Cli["Navegador o App (Cliente)"] -->|"1. Pide /api/hola"| Srv["Tu servidor Spring Boot (:8080)"]
+  Srv -->|"2. Responde texto o JSON"| Cli
 ```
 
-1. **Generar el esqueleto:** Descargas desde `start.spring.io` (vía web o `curl`) eligiendo Gradle Kotlin, Java 21 y dependencias `web` y `validation`.
-2. **Abrir la clase principal:** `AuroraApiApplication` lleva `@SpringBootApplication` y llama a `SpringApplication.run(...)`.
-3. **Verificar arranque limpio:** `./gradlew bootRun` arranca Tomcat en `http://localhost:8080`.
+1. **Crear la carpeta viva del curso:** Todo el curso trabajará dentro de `~/labs/spring-boot/aurora-api` para que nunca pierdas tus archivos previos.
+2. **Descargar el esqueleto listo desde start.spring.io:** Te crea automáticamente `gradlew` (para compilar sin instalar Gradle aparte), `build.gradle.kts` (lista de ingredientes) y `AuroraApiApplication.java` (el botón de encendido).
+3. **Encender el servidor con `./gradlew bootRun`:** Verás un mensaje indicando que el servidor está escuchando en el puerto `8080`.
 
 #### Glosario del tema
-- **Starter:** Dependencia curada de Spring Boot que agrupa librerías compatibles para una capacidad concreta (web, data-jpa, security).
-- **Autoconfiguración:** Mecanismo por el cual Spring Boot configura beans estándar (Tomcat, ObjectMapper, DataSource) al detectar librerías en el classpath.
+- **Servidor web / API:** Programa que permanece encendido escuchando peticiones por red (como `http://localhost:8080/...`) y devolviendo datos.
+- **`localhost:8080`:** Dirección de tu propia computadora (`localhost`) en la puerta número `8080`.
 
 </details>
 
@@ -44,80 +44,88 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m00` · Archivo `build.gradle.kts` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m00` con tu entorno verificado · Ejecución: `curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d javaVersion=21 -d groupId=com.aurora -d artifactId=aurora-api -d packageName=com.aurora.api -d dependencies=web,validation,actuator -o aurora-api.zip && unzip -q -o aurora-api.zip && rm aurora-api.zip`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `build.gradle.kts` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/spring-boot/aurora-api` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `./gradlew --version`.
 
-Crea el proyecto base `aurora-api` dentro de `~/labs/spring-boot/aurora-api/m00` descargándolo desde Spring Initializr:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
+mkdir -p ~/labs/spring-boot/aurora-api && cd ~/labs/spring-boot/aurora-api
 curl -s https://start.spring.io/starter.zip \
   -d type=gradle-project-kotlin -d language=java -d javaVersion=21 \
   -d groupId=com.aurora -d artifactId=aurora-api -d packageName=com.aurora.api \
   -d dependencies=web,validation,actuator -o aurora-api.zip
 unzip -q -o aurora-api.zip && rm aurora-api.zip
+```
+
+**Paso 2 — Escribe `build.gradle.kts`** dentro de `~/labs/spring-boot/aurora-api`:
+
+```bash
+# Comprueba los archivos que acaba de crear Spring Initializr:
+ls -la
+# Verás: gradlew, build.gradle.kts, settings.gradle.kts y src/
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+
+```bash
 ./gradlew --version
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m00`:
-
-```bash
-curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d javaVersion=21 -d groupId=com.aurora -d artifactId=aurora-api -d packageName=com.aurora.api -d dependencies=web,validation,actuator -o aurora-api.zip && unzip -q -o aurora-api.zip && rm aurora-api.zip
-```
-
-Este único comando descarga el proyecto completo con `./gradlew`, `build.gradle.kts`, `AuroraApiApplication.java` y `application.properties` listos para ejecutar.
+Con este único paso ya tienes `gradlew` y `build.gradle.kts` creados de verdad en `~/labs/spring-boot/aurora-api`. Todos los módulos siguientes trabajarán dentro de esta misma carpeta.
 
 > **Salida esperada:**
 > ```text
-> Archivo descomprimido con gradlew, build.gradle.kts y src/main/java/com/aurora/api/AuroraApiApplication.java
+> Gradle 8.x (JVM: 21...)
 > ```
 
-> **Trampa común:** Crear clases fuera del paquete base `com.aurora.api` (por ejemplo en `com.otro`): `@SpringBootApplication` solo escanea su propio paquete y subpaquetes.
+> **Trampa común:** Cambiar de carpeta en módulos siguientes olvidando dónde está `gradlew`: quédate siempre dentro de `~/labs/spring-boot/aurora-api`.
 
 > **Si algo falla:**
-> - **`Port 8080 was already in use`:** Otro proceso ocupa el puerto; arranca con `./gradlew bootRun --args="--server.port=8081"` o cierra el proceso previo.
+> - **`Permission denied: ./gradlew`:** Dale permiso de ejecución con `chmod +x gradlew`.
+> - **Sin internet para `curl`:** Puedes abrir https://start.spring.io en tu navegador, elegir Gradle Kotlin + Java 21 + Web + Validation + Actuator, descargar el ZIP y descomprimirlo en `~/labs/spring-boot/aurora-api`.
 
 > **Dudas frecuentes:**
-> - *¿Necesito instalar Tomcat aparte?* No, `spring-boot-starter-web` incluye Tomcat embebido.
+> - *¿Qué hace la dependencia `web` que elegimos?* Incluye todo lo necesario para escuchar peticiones HTTP y responder datos en formato JSON.
 
 #### Ejercicio verificable 1
-¿Qué paquete y subpaquetes escanea automáticamente `@SpringBootApplication` al arrancar?
+¿Qué archivo de tu carpeta `~/labs/spring-boot/aurora-api` te permite compilar y arrancar el proyecto sin instalar Gradle aparte?
 
-**Respuesta esperada:** El paquete donde está declarada la clase principal y todos sus subpaquetes
+**Respuesta esperada:** ./gradlew
 
 </details>
 
-### Tema 2: Tu primer controlador REST: @RestController y GET /api/health · Básico · 45 min
+### Tema 2: Tu primera puerta abierta: responder un saludo en /api/hola · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- exponer un endpoint JSON real con `@RestController` y `@GetMapping`;
-- devolver un `record` Java que Jackson serializa automáticamente a JSON;
-- verificar código HTTP, cabeceras y cuerpo usando `curl -i`;
+Al terminar este tema sabrás:
+- crear tu primera clase controladora (`HolaController.java`) dentro de `src/main/java/com/aurora/api/web`
+- asociar una dirección URL (`GET /api/hola`) a un método Java con `@GetMapping`
+- comprobar la respuesta en tu navegador o con `curl`
 
-> **Antes de seguir:** `@RestController` le dice a Spring que la clase atiende peticiones HTTP y convierte directamente el valor devuelto (un `record`) en respuesta JSON usando Jackson.
+> **Antes de empezar:** Tu servidor ya puede encenderse, pero todavía no tiene ninguna puerta abierta: si entras a `http://localhost:8080/api/hola`, responderá que no encontró nada (`404`).
 
-> **Problema real:** Un desarrollador usa `@Controller` sin `@ResponseBody` y recibe error `404` porque Spring intenta buscar una plantilla HTML llamada igual que el `String` devuelto.
+> **Problema real:** Muchos principiantes crean archivos en una carpeta equivocada fuera de `com/aurora/api` y Spring nunca los encuentra.
 
-> **Modelo mental:** Tu `@RestController` es el recepcionista HTTP: cuando llega `GET /api/health`, ejecuta tu método Java, Jackson empaca el `record` en JSON y Tomcat lo envía al cliente con `200 OK`.
+> **En palabras sencillas:** Un **controlador** (`@RestController`) es una ventanilla de atención con un letrero encima (`@GetMapping("/api/hola")`). Cuando alguien entra a esa dirección, Spring llama a tu método y le entrega tu respuesta convertida automáticamente a JSON.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Curl["curl -i http://localhost:8080/api/health"] --> Disp["DispatcherServlet"]
-  Disp --> Ctrl["HealthController.estado()"]
-  Ctrl -->|"record -> Jackson"| Json["200 OK {servicio, estado}"]
+  Req["GET http://localhost:8080/api/hola"] --> Ctrl["HolaController.saludar()"]
+  Ctrl --> Json["{ tienda: 'Tienda Aurora', estado: 'abierta' }"]
 ```
 
-1. **Crear el paquete `web`:** Colocas tus controladores en `com.aurora.api.web` (subpaquete de `com.aurora.api`).
-2. **Retornar un `record` inmutable:** `record EstadoApi(String servicio, String estado)` genera JSON limpio sin mapas manuales.
-3. **Comprobar con `curl -i`:** Verificas tanto `HTTP/1.1 200` como `Content-Type: application/json`.
+1. **Crear la subcarpeta `web`:** Siempre dentro de `src/main/java/com/aurora/api/` para que Spring la detecte solo.
+2. **Devolver un `record` sencillo:** Spring convierte tu `record` en texto JSON automáticamente sin que escribas llaves ni comillas a mano.
+3. **Probar abriendo la URL:** Con `./gradlew bootRun` activo, abre `http://localhost:8080/api/hola` en tu navegador o en otra terminal con `curl`.
 
 #### Glosario del tema
-- **`@RestController`:** Anotación que combina `@Controller` + `@ResponseBody` para serializar retornos directamente a JSON/HTTP.
-- **`DispatcherServlet`:** Front Controller de Spring MVC que recibe todas las peticiones HTTP y las despacha al controlador adecuado.
+- **JSON:** Formato de texto universal con pares clave-valor (`{"tienda":"Tienda Aurora"}`) que entienden navegadores, apps móviles y servidores.
+- **`@RestController`:** Etiqueta que avisa a Spring que esa clase atiende peticiones web y devuelve datos JSON.
 
 </details>
 
@@ -126,91 +134,93 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m00` · Archivo `src/main/java/com/aurora/api/web/HealthController.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m00` · Ejecución: `./gradlew bootRun & sleep 4 && curl -s http://localhost:8080/api/health`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/HolaController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `src/main/java/com/aurora/api/web/HealthController.java` dentro de `~/labs/spring-boot/aurora-api/m00`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/web
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/web/HolaController.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.web;
 
-import java.time.Instant;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api")
-public class HealthController {
-    public record EstadoApi(String servicio, String estado, Instant horaUtc) {}
+public class HolaController {
+    public record Saludo(String tienda, String estado) {}
 
-    @GetMapping("/health")
-    public EstadoApi estado() {
-        return new EstadoApi("aurora-api", "OK", Instant.now());
+    @GetMapping("/api/hola")
+    public Saludo saludar() {
+        return new Saludo("Tienda Aurora", "abierta");
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m00`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
-./gradlew bootRun & sleep 4 && curl -s http://localhost:8080/api/health
+./gradlew compileJava
 ```
 
-`@RequestMapping("/api")` prefija todas las rutas de la clase y `@GetMapping("/health")` atiende `GET /api/health`. Jackson serializa `Instant` a ISO-8601 automáticamente.
+Al ejecutar `./gradlew compileJava` confirmas que tu código compila sin errores. Si arrancas `./gradlew bootRun` y abres `http://localhost:8080/api/hola`, verás `{"tienda":"Tienda Aurora","estado":"abierta"}`.
 
 > **Salida esperada:**
 > ```text
-> {"servicio":"aurora-api","estado":"OK","horaUtc":"2026-12-05T...Z"}
+> BUILD SUCCESSFUL
 > ```
 
-> **Trampa común:** Devolver `Map<String, Object>` en lugar de `record`s tipados: pierdes autocompletado, refactorización segura y contrato explícito.
+> **Trampa común:** Olvidar la línea `package com.aurora.api.web;` arriba del archivo o crearlo fuera de `com/aurora/api/`: Spring solo busca controladores dentro del paquete principal y sus subcarpetas.
 
 > **Si algo falla:**
-> - **`404 Not Found` en `/api/health`:** Verifica que `HealthController` esté bajo `com.aurora.api.web` y no fuera del paquete raíz.
+> - **`404 Not Found` al visitar `/api/hola`:** Reinicia `./gradlew bootRun` después de crear un archivo nuevo para que cargue tu controlador.
 
 > **Dudas frecuentes:**
-> - *¿Por qué usamos `/api/health` si ya añadimos Actuator?* Actuator expone `/actuator/health` para monitoreo operativo (Módulo 7); aquí construyes tu propio primer endpoint paso a paso para entender `@RestController`.
+> - *¿Cómo detengo el servidor cuando termino?* Presiona `Ctrl + C` en la terminal donde corre `./gradlew bootRun`.
 
 #### Ejercicio verificable 2
-¿Qué dos anotaciones combina `@RestController` en Spring Web?
+¿Qué etiqueta colocas encima de un método Java para que responda peticiones `GET` en `/api/hola`?
 
-**Respuesta esperada:** @Controller y @ResponseBody
+**Respuesta esperada:** @GetMapping("/api/hola")
 
 </details>
 
-### Tema 3: Anatomía del arranque y lectura clara de errores de Spring Boot · Básico · 40 min
+### Tema 3: Configurar tu servidor sin tocar código: application.yml y /actuator/health · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- leer el log de arranque de Spring Boot identificando puerto, perfiles activos y tiempo de inicio;
-- inspeccionar qué beans autoconfiguró Spring usando `--debug`;
-- diagnosticar fallos comunes de arranque (`FailureAnalyzer`) en segundos en vez de adivinar;
+Al terminar este tema sabrás:
+- cambiar el nombre y puerto de tu servidor desde `application.yml` sin recompilar Java
+- comprobar que tu servidor está sano visitando `/actuator/health`
+- entender la diferencia entre tu código (lógica) y tu configuración (puertos, contraseñas, entorno)
 
-> **Antes de seguir:** Cada vez que Spring Boot arranca o falla al arrancar, imprime exactamente qué perfil está activo, qué puerto abrió y (si falla) un bloque `APPLICATION FAILED TO START` con causa y acción sugerida.
+> **Antes de empezar:** Imagina que en tu casa tu API corre en el puerto `8080`, pero mañana en un servidor de la nube necesita correr en el `9090`. No deberías editar código Java solo para cambiar un puerto.
 
-> **Problema real:** Un principiante ve 40 líneas de stack trace en consola, entra en pánico y copia soluciones aleatorias sin leer el bloque `Description / Action` al final.
+> **Problema real:** Poner puertos o direcciones fijas dentro del código obliga a crear una versión distinta del programa para cada computadora.
 
-> **Modelo mental:** El `FailureAnalyzer` de Spring Boot es un mecánico que traduce un stack trace largo en dos frases claras: qué falló (`Description`) y qué corregir (`Action`).
+> **En palabras sencillas:** `application.yml` es el panel de perillas externas de tu servidor: giras una perilla (como `server.port`) y el servidor cambia su comportamiento sin abrir el motor.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Start["./gradlew bootRun"] --> Scan["Escaneo de @Component/@RestController"]
-  Scan --> Auto["Autoconfiguración condicional"]
-  Auto --> Tom["Started AuroraApiApplication on port 8080"]
+  Cfg["src/main/resources/application.yml"] --> App["Spring Boot"]
+  App --> Health["GET /actuator/health -> { status: UP }"]
 ```
 
-1. **Buscar la línea `Started ... in X seconds`:** Confirma que el contenedor y Tomcat arrancaron sin errores.
-2. **Leer `APPLICATION FAILED TO START` al fondo:** Empieza siempre leyendo las últimas 15 líneas del error, no las primeras.
-3. **Usar `--debug` solo para diagnóstico:** `./gradlew bootRun --args="--debug"` muestra qué autoconfiguraciones se activaron y por qué.
+1. **Crear `src/main/resources/application.yml`:** Usa indentación de 2 espacios (nunca tabuladores).
+2. **Ponerle nombre a tu servicio:** `spring.application.name: aurora-api` identifica tu servidor en todos los registros.
+3. **Revisar el chequeo de salud:** Gracias a `actuator` (que incluimos al crear el proyecto), `/actuator/health` responde `{"status":"UP"}`.
 
 #### Glosario del tema
-- **`FailureAnalyzer`:** Componente de Spring Boot que intercepta excepciones de arranque y muestra un diagnóstico legible con causa y solución.
-- **Bean:** Objeto instanciado, cableado y administrado por el contenedor de Spring.
+- **YAML (`.yml`):** Formato de archivo de configuración fácil de leer basado en sangría de espacios.
+- **Actuator:** Módulo oficial de Spring Boot que expone direcciones útiles como `/actuator/health` para saber si el servidor funciona bien.
 
 </details>
 
@@ -219,41 +229,57 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m00` · Archivo `src/main/resources/application.properties` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m00` · Ejecución: `./gradlew bootRun --args="--server.port=8081"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/resources/application.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts`, `src/main/java/com/aurora/api/web/HolaController.java` · Comando para probarlo: `./gradlew test`.
 
-Arranca `aurora-api` en puerto `8081` y revisa el encabezado del log de arranque:
-
-```bash
-./gradlew bootRun --args="--server.port=8081"
-```
-
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m00`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-./gradlew bootRun --args="--server.port=8081"
+mkdir -p src/main/resources
 ```
 
-Los argumentos de línea de comandos (`--server.port=8081`) tienen mayor prioridad que `application.properties`, permitiéndote probar puertos sin editar archivos.
+**Paso 2 — Escribe `src/main/resources/application.yml`** dentro de `~/labs/spring-boot/aurora-api`:
+
+```yaml
+spring:
+  application:
+    name: aurora-api
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+
+```bash
+./gradlew test
+```
+
+`./gradlew test` arranca el contexto de Spring con tu nuevo `application.yml` y verifica que toda la configuración es válida antes de publicar nada.
 
 > **Salida esperada:**
 > ```text
-> Tomcat started on port 8081 (http)
-> Started AuroraApiApplication in ... seconds
+> BUILD SUCCESSFUL
 > ```
 
-> **Trampa común:** Ignorar la sección `Action:` del mensaje de error de Spring Boot y empezar a borrar dependencias al azar.
+> **Trampa común:** Usar la tecla `Tab` en lugar de espacios en `application.yml`: YAML rechaza los tabuladores con `ScannerException`.
 
 > **Si algo falla:**
-> - **`Web server failed to start. Port 8081 was already in use`:** Cambia el número de puerto o detén la instancia anterior con `Ctrl+C`.
+> - **El puerto `8080` ya está ocupado por otro programa:** Cambia temporalmente `port: 8081` en `application.yml` y vuelve a arrancar.
 
 > **Dudas frecuentes:**
-> - *¿En qué orden lee Spring la configuración?* Argumentos CLI > variables de entorno > `application-{perfil}.yml` > `application.yml`.
+> - *¿Puedo borrar el `application.properties` vacío que venía de inicio?* Sí, para evitar confusión es mejor quedarse solo con `application.yml`.
 
 #### Ejercicio verificable 3
-¿Qué sección del log debes leer primero cuando Spring Boot falla al arrancar?
+¿Qué dirección URL de Spring Boot Actuator te confirma que el servidor está encendido y sano (`{"status":"UP"}`)?
 
-**Respuesta esperada:** El bloque APPLICATION FAILED TO START (Description y Action) generado por FailureAnalyzer
+**Respuesta esperada:** /actuator/health
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Proyecto aurora-api generado con Spring Initializr y endpoint GET /api/health respondiendo JSON 200 OK* en `~/labs/spring-boot/aurora-api/m00`. En el [Módulo 1: IoC, beans y configuración](/curso/spring-boot/1) reutilizarás exactamente estos conceptos para construir **Inversión de Control (IoC), beans y configuración con perfiles**.
+> **Hacia dónde vamos:** Ya tienes listo *Proyecto vivo ~/labs/spring-boot/aurora-api creado y respondiendo tu primer mensaje JSON en http://localhost:8080/api/hola* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 1: IoC, beans y configuración](/curso/spring-boot/1) continuaremos sobre estos mismos archivos para avanzar a **Inversión de Control (IoC), beans y configuración con perfiles**.

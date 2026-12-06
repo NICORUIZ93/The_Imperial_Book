@@ -1,6 +1,6 @@
 # Módulo 3: Persistencia SQL con JdbcClient, Flyway y @Transactional
 
-> **De dónde venimos:** En el [Módulo 2: Spring Web MVC y DTOs](/curso/spring-boot/2) dejaste funcionando *API REST CRUD de productos (/api/productos) validada con @Valid y manejo global de errores ProblemDetail*. Ahora abres `~/labs/spring-boot/aurora-api/m03` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Persistencia SQL con JdbcClient, Flyway y @Transactional**.
+> **De dónde venimos:** En el [Módulo 2: Spring Web MVC y DTOs](/curso/spring-boot/2) dejaste listo en `~/labs/spring-boot/aurora-api`: *API REST CRUD de productos (/api/productos) validada con @Valid y manejo global de errores ProblemDetail*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Persistencia SQL con JdbcClient, Flyway y @Transactional**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- versionar el esquema SQL en `src/main/resources/db/migration/V1__init.sql`;
-- comprender por qué nunca debes editar una migración ya aplicada en producción (checksum de Flyway);
-- evolucionar tablas con scripts incrementales `V2__...sql` reproducibles en cualquier entorno;
+Al terminar este tema sabrás:
+- versionar el esquema SQL en `src/main/resources/db/migration/V1__init.sql`
+- comprender por qué nunca debes editar una migración ya aplicada en producción (checksum de Flyway)
+- evolucionar tablas con scripts incrementales `V2__...sql` reproducibles en cualquier entorno
 
-> **Antes de seguir:** Crear tablas a mano en pgAdmin hace imposible reproducir el esquema en otro equipo o en pruebas automáticas. **Flyway** aplica scripts SQL versionados automáticamente al arrancar Spring Boot.
+> **Antes de empezar:** Crear tablas a mano en pgAdmin hace imposible reproducir el esquema en otro equipo o en pruebas automáticas. **Flyway** aplica scripts SQL versionados automáticamente al arrancar Spring Boot.
 
 > **Problema real:** Un desarrollador añade una columna a mano en el servidor de pruebas, olvida avisar y el despliegue a producción falla porque la columna no existe.
 
@@ -46,9 +46,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m03` · Archivo `src/main/resources/db/migration/V1__init.sql` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m03` con tu entorno verificado · Ejecución: `./gradlew bootRun`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/resources/db/migration/V1__init.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew bootRun`.
 
-Crea `src/main/resources/db/migration/V1__init.sql` dentro de `~/labs/spring-boot/aurora-api/m03`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/resources/db/migration
+```
+
+**Paso 2 — Escribe `src/main/resources/db/migration/V1__init.sql`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```sql
 CREATE TABLE productos (
@@ -62,7 +68,7 @@ INSERT INTO productos (sku, nombre, precio_centavos, stock)
 VALUES ('CAF-001', 'Café Aurora', 1490, 25);
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m03`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew bootRun
@@ -96,12 +102,12 @@ Las restricciones `PRIMARY KEY` y `CHECK (stock >= 0)` protegen la integridad di
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir consultas parametrizadas limpias con `JdbcClient` (Spring Boot 3.2+);
-- mapear filas directamente a `record` Java usando `.query(Producto.class).optional()`;
-- reemplazar `JdbcTemplate` verboso manteniendo 100 % control del SQL ejecutado;
+Al terminar este tema sabrás:
+- escribir consultas parametrizadas limpias con `JdbcClient` (Spring Boot 3.2+)
+- mapear filas directamente a `record` Java usando `.query(Producto.class).optional()`
+- reemplazar `JdbcTemplate` verboso manteniendo 100 % control del SQL ejecutado
 
-> **Antes de seguir:** En Spring Boot 3.2+, `JdbcClient` ofrece una API fluida sobre `JdbcTemplate` que elimina `RowMapper` repetitivos al mapear columnas *snake_case* (`precio_centavos`) directamente a `record`s *camelCase* (`precioCentavos`).
+> **Antes de empezar:** En Spring Boot 3.2+, `JdbcClient` ofrece una API fluida sobre `JdbcTemplate` que elimina `RowMapper` repetitivos al mapear columnas *snake_case* (`precio_centavos`) directamente a `record`s *camelCase* (`precioCentavos`).
 
 > **Problema real:** Escribir `JdbcTemplate` clásico con `RowMapper` anónimos para cada tabla produce código denso y propenso a desajustes de índices.
 
@@ -131,9 +137,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m03` · Archivo `src/main/java/com/aurora/api/catalogo/ProductoJdbcRepository.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m03` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/catalogo/ProductoJdbcRepository.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `src/main/java/com/aurora/api/catalogo/ProductoJdbcRepository.java` usando `JdbcClient`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/catalogo
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/catalogo/ProductoJdbcRepository.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.catalogo;
@@ -165,7 +177,7 @@ public class ProductoJdbcRepository {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m03`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -199,12 +211,12 @@ Observa el truco atómico en `descontarStock`: `WHERE sku = :sku AND stock >= :u
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- agrupar múltiples escrituras en una transacción usando `@Transactional` sobre el `@Service`;
-- marcar consultas de solo lectura con `@Transactional(readOnly = true)`;
-- entender por qué las excepciones *checked* no hacen rollback por defecto y evitar la autoinvocación (`this.metodo()`);
+Al terminar este tema sabrás:
+- agrupar múltiples escrituras en una transacción usando `@Transactional` sobre el `@Service`
+- marcar consultas de solo lectura con `@Transactional(readOnly = true)`
+- entender por qué las excepciones *checked* no hacen rollback por defecto y evitar la autoinvocación (`this.metodo()`)
 
-> **Antes de seguir:** En Java puro (Módulo 13) escribías `setAutoCommit(false)`, `commit()` y `rollback()` manualmente. En Spring, `@Transactional` envuelve tu bean en un **proxy** que gestiona todo eso automáticamente.
+> **Antes de empezar:** En Java puro (Módulo 13) escribías `setAutoCommit(false)`, `commit()` y `rollback()` manualmente. En Spring, `@Transactional` envuelve tu bean en un **proxy** que gestiona todo eso automáticamente.
 
 > **Problema real:** Un método de servicio llama internamente a `this.guardarDetalle()` anotado con `@Transactional`; la transacción jamás se abre porque la llamada `this.` se salta el proxy de Spring.
 
@@ -235,9 +247,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m03` · Archivo `src/main/java/com/aurora/api/catalogo/InventarioService.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m03` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/catalogo/InventarioService.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `src/main/java/com/aurora/api/catalogo/InventarioService.java` aplicando `@Transactional` sobre el caso de uso:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/catalogo
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/catalogo/InventarioService.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.catalogo;
@@ -266,7 +284,7 @@ public class InventarioService {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m03`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -294,4 +312,4 @@ Si `reservar` lanza `IllegalStateException` (una `RuntimeException`) después de
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Repositorio SQL con migración V1__init.sql en Flyway, JdbcClient parametrizado y servicio transaccional* en `~/labs/spring-boot/aurora-api/m03`. En el [Módulo 4: Spring Data JPA](/curso/spring-boot/4) reutilizarás exactamente estos conceptos para construir **Spring Data JPA: repositorios, paginación y solución al problema N+1**.
+> **Hacia dónde vamos:** Ya tienes listo *Repositorio SQL con migración V1__init.sql en Flyway, JdbcClient parametrizado y servicio transaccional* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 4: Spring Data JPA](/curso/spring-boot/4) continuaremos sobre estos mismos archivos para avanzar a **Spring Data JPA: repositorios, paginación y solución al problema N+1**.

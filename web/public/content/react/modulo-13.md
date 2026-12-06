@@ -1,14 +1,12 @@
 # Módulo 13: Next.js en producción: caché, Proxy, imágenes, React Aria e i18n
 
-
-> **De dónde venimos:** En el [Módulo 12: Producción React](/curso/react/12) cerraste *Aplicación React resiliente con boundaries, flujo accesible, CSP, acciones autorizadas, hidratación estable, dos locales, medición por release y rollback probado*. Ahora abres `~/labs/react/m13` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**.
-
-## Aprende construyendo
-
 **Qué queda fuera y dónde está:** Server Components, streaming con `Suspense` y Server Actions se enseñan en el Módulo 10; la autorización dentro de una acción y la frontera de seguridad cliente/servidor, en el Módulo 13, Tema 3; la hidratación determinista y el formato de fechas por zona, en el Módulo 13, Tema 4. Este módulo parte de esas bases y solo trata lo que no aparece antes: caché ISR, metadatos y Proxy, imágenes y fuentes, componentes accesibles con React Aria e internacionalización con mensajes ICU.
 
 **Proyecto del módulo:** todos los temas trabajan en un proyecto Next.js 16 nuevo, `rutaflow-next`, creado en el Tema 1 sin carpeta `src` (el alias `@/` apunta a la raíz). Usa Node 24 LTS.
 
+> **De dónde venimos:** En el [Módulo 12: Producción React](/curso/react/12) cerraste *Práctica verificable de Producción React*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
+
+## Aprende construyendo
 
 ### Tema 1: Next.js ISR, Metadata y Proxy (antes Middleware) · Avanzado · 45 min
 
@@ -40,7 +38,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m13` · Archivo/entorno `proxy.ts` · Estado previo: arrancas limpio en `~/labs/react/m13` tras completar la preparación inicial del capítulo · Ejecución: `npx create-next-app@latest rutaflow-next --ts --app --no-src-dir --use-npm --yes`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npx create-next-app@latest rutaflow-next --ts --app --no-src-dir --use-npm --yes
@@ -159,7 +157,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m13` · Archivo/entorno `Photo.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m13` · Ejecución: `npm run build`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm run build
@@ -226,7 +224,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m13` · Archivo/entorno `app/components/Dialog.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m13` · Ejecución: `npm run build`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm run build
@@ -295,7 +293,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m13` · Archivo/entorno terminal en `~/labs/react/m13` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m13` · Ejecución: `npm run build`.
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm run build
@@ -335,4 +333,4 @@ Al comparar el mensaje ICU en español y en árabe del tema, ¿por qué el catá
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto Next.js con página pública regenerada, panel privado, imágenes y fuentes medidas, diálogo accesible y dos locales con plurales y RTL* en `~/labs/react/m13`. En el [Módulo 14: Proyecto final](/curso/react/14) tomarás exactamente esta base para construir **Proyecto integrador — SPA con datos reales**.
+> **Hacia dónde vamos:** En el [Módulo 14: Proyecto final](/curso/react/14) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador — SPA con datos reales**.

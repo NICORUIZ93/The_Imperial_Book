@@ -1,15 +1,5 @@
 # Módulo 5: Red con URLSession
 
-**Entorno comprobado para esta edición (2026-11-25):** la capa de red y su servidor de desarrollo se escribieron en
-Swift 6.4.3 (modo de lenguaje Swift 6, concurrencia estricta) y se probaron en Linux x86_64 con FoundationNetworking y
-Swift Testing 6.4.3, en `/home/estudiante/labs/ios/ios5` (tu `~/labs/ios/ios5`): 18 pruebas contra un servidor HTTP
-real en `127.0.0.1`, sin dobles de `URLSession`. Lo que necesita a Apple se ejecutó en una Mac con macOS 27.2,
-Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17 con iOS 27.2: las mismas 18 pruebas con `swift test` sobre
-la Foundation de Apple, 7 pruebas de red dentro del simulador contra el mismo servidor encendido en la Mac, las
-capturas de la pantalla en sus estados y la app real. Límites honestos: el servidor es de desarrollo (HTTP sin
-cifrar, solo en `127.0.0.1`), así que aquí no se ejecuta HTTPS contra un servidor propio; y en Linux no hay SwiftUI,
-por eso la pantalla del Tema 4 solo existe en la Mac.
-
 Hasta ahora la app de la ruta mostraba datos escritos en el código. Desde este módulo los pide a un servidor, y con
 eso aparecen problemas que no existían: la red tarda, se cae, responde con errores, envía datos que la app no
 entiende, y la persona que reparte cierra la pantalla antes de que llegue la respuesta. Este módulo construye una
@@ -26,76 +16,9 @@ capa de red pequeña que trata cada uno de esos casos de forma explícita, y la 
 → Tema 3 (tiempo de espera, reintentos y cancelación) → Tema 4 (la pantalla con estados, en el simulador) →
 Proyecto 42.
 
-**Qué necesitas saber antes:** del Módulo 4, **`async/await` y `Task`** (Tema 1), **la cancelación cooperativa**
-(Tema 2) y **`Sendable` y el aislamiento de Swift 6** (Tema 4); del Módulo 0, **los enums con valores asociados**
-(Tema 3); del Módulo 2, **`@State`** (Tema 1); del Módulo 1, **`List` y `NavigationStack`**.
-
-**Qué no se repite:** cómo funcionan `async/await`, `Task` y los actores (Módulo 4), ni cómo se arma una lista en
-SwiftUI (Módulo 1). Aquí se usan para hablar con un servidor.
-
-**Prepara el proyecto:**
-
-La lógica de red no depende de la interfaz, así que vive en un paquete de Swift que se prueba en cualquier sistema
-(Linux, macOS o Windows con Swift 6), y la app de iOS la usa:
-
-```text
-$ mkdir -p ~/labs/ios/ios5 && cd ~/labs/ios/ios5
-$ mkdir nucleo && cd nucleo
-$ swift package init --type library --name Nucleo
-```
-
-Reemplaza `Package.swift` por este (tres módulos: la capa de red `Red`, un servidor de desarrollo y sus pruebas):
-
-```swift
-// swift-tools-version: 6.0
-import PackageDescription
-
-let package = Package(
-    name: "Nucleo",
-    platforms: [.macOS(.v15), .iOS(.v18)],
-    products: [
-        .library(name: "Red", targets: ["Red"]),
-        .executable(name: "servidor", targets: ["servidor"]),
-    ],
-    targets: [
-        // La capa de red: se copia tal cual a la app de iOS.
-        .target(name: "Red"),
-        // Un servidor HTTP mínimo con sockets, solo para desarrollo y pruebas.
-        .target(name: "ServidorPrueba"),
-        .executableTarget(name: "servidor", dependencies: ["ServidorPrueba"]),
-        .testTarget(name: "RedTests", dependencies: ["Red", "ServidorPrueba"]),
-    ]
-)
-```
-
-La estructura final:
-
-```text
-ios5/
-├── nucleo/                              paquete de Swift (se prueba con swift test)
-│   ├── Sources/Red/                     la capa de red: se copia a la app
-│   │   ├── Envio.swift                  modelos Codable
-│   │   ├── ErrorRed.swift               el tipo de error
-│   │   ├── ClienteEnvios.swift          URLSession + async/await
-│   │   └── Reintentos.swift             política de reintentos
-│   ├── Sources/ServidorPrueba/          servidor HTTP mínimo con sockets
-│   ├── Sources/servidor/main.swift      swift run servidor 8221
-│   └── Tests/RedTests/                  pruebas por tema
-├── ejemplos_que_fallan/                 errores provocados a propósito
-└── app/                                 proyecto de Xcode RedApp (Tema 4)
-    ├── App/                             la app; App/Nucleo/ es la copia de Sources/Red
-    └── Pruebas/                         pruebas en el simulador y capturas
-```
-
-En la Mac, la app se crea en Xcode con **File ▸ New ▸ Project ▸ iOS ▸ App**, nombre `RedApp`, interfaz SwiftUI,
-pruebas con Swift Testing e iOS 18.0 como versión mínima. Arrastra a su carpeta una copia de `nucleo/Sources/Red`
-(en el laboratorio, `mac.sh` la copia en `app/App/Nucleo/` antes de compilar).
-
-
-> **De dónde venimos:** En el [Módulo 4: Concurrencia](/curso/ios/4) cerraste *Función async que combina dos llamadas de red en paralelo con TaskGroup*. Ahora abres `~/labs/ios/m5` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Networking con URLSession**.
+> **De dónde venimos:** En el [Módulo 4: Concurrencia](/curso/ios/4) cerraste *Práctica verificable de Concurrencia*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-5`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Networking con URLSession**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Una petición GET con async/await y Codable · Intermedio · 45 min
 
@@ -939,8 +862,54 @@ Respuesta: no. `Codable` ignora las claves del JSON que no están en el tipo. So
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m5` · Archivo/entorno `ejemplos_que_fallan/SinFoundationNetworking.swift` · Estado previo: arrancas limpio en `~/labs/ios/m5` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-5 && cd ~/labs/ios/aurora-ios/mod-5
+$ mkdir nucleo && cd nucleo
+$ swift package init --type library --name Nucleo
+```
+
+```swift
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "Nucleo",
+    platforms: [.macOS(.v15), .iOS(.v18)],
+    products: [
+        .library(name: "Red", targets: ["Red"]),
+        .executable(name: "servidor", targets: ["servidor"]),
+    ],
+    targets: [
+        // La capa de red: se copia tal cual a la app de iOS.
+        .target(name: "Red"),
+        // Un servidor HTTP mínimo con sockets, solo para desarrollo y pruebas.
+        .target(name: "ServidorPrueba"),
+        .executableTarget(name: "servidor", dependencies: ["ServidorPrueba"]),
+        .testTarget(name: "RedTests", dependencies: ["Red", "ServidorPrueba"]),
+    ]
+)
+```
+
+```text
+ios5/
+├── nucleo/                              paquete de Swift (se prueba con swift test)
+│   ├── Sources/Red/                     la capa de red: se copia a la app
+│   │   ├── Envio.swift                  modelos Codable
+│   │   ├── ErrorRed.swift               el tipo de error
+│   │   ├── ClienteEnvios.swift          URLSession + async/await
+│   │   └── Reintentos.swift             política de reintentos
+│   ├── Sources/ServidorPrueba/          servidor HTTP mínimo con sockets
+│   ├── Sources/servidor/main.swift      swift run servidor 8221
+│   └── Tests/RedTests/                  pruebas por tema
+├── ejemplos_que_fallan/                 errores provocados a propósito
+└── app/                                 proyecto de Xcode RedApp (Tema 4)
+    ├── App/                             la app; App/Nucleo/ es la copia de Sources/Red
+    └── Pruebas/                         pruebas en el simulador y capturas
+```
 
 #### Paso 1 · Crea el paquete y el servidor
 Crea `nucleo/` con el `Package.swift` de arriba, el servidor (`ServidorEnvios.swift`, `Datos.swift`, `main.swift`) y
@@ -1388,8 +1357,7 @@ espera cuerpo (por ejemplo, devolver `Void`) en lugar de decodificar.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m5` · Archivo/entorno `ClienteEnvios.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m5` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el tipo de error
 Crea `ErrorRed.swift` con los casos, la traducción de `URLError`, `esTransitorio` y `mensajeParaPersona`.
@@ -1978,8 +1946,7 @@ Respuesta: unos 0,6 s (200 ms + 400 ms de espera, más lo que tarde cada respues
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m5` · Archivo/entorno `ejemplos_que_fallan/ContadorIntentos.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m5` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Pon el tiempo de espera en la sesión
 Agrega `configuracion(tiempoEspera:)` a `ClienteEnvios` y crea la sesión con ella.
@@ -2719,8 +2686,7 @@ convierte en `.cancelado`; `cargar()` sale sin cambiar el estado. No se muestra 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m5` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m5` · Ejecución: `set -u`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la app
 En Xcode, crea `RedApp` (iOS 18, SwiftUI, Swift Testing) y agrega una copia de `nucleo/Sources/Red` en `Nucleo/`.
@@ -2812,4 +2778,4 @@ la tabla de errores (caso, ¿se reintenta?, mensaje para la persona, ¿se regist
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cliente de red que consume una API real con manejo de errores tipado* en `~/labs/ios/m5`. En el [Módulo 6: SwiftData](/curso/ios/6) tomarás exactamente esta base para construir **Persistencia con SwiftData**.
+> **Hacia dónde vamos:** En el [Módulo 6: SwiftData](/curso/ios/6) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Persistencia con SwiftData**.

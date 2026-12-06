@@ -9,10 +9,9 @@ Cuando subes la ganancia \(K\) de un lazo, los polos de lazo cerrado se mueven. 
 - Calcular el punto de quiebre, las asíntotas y el cruce con el eje imaginario.
 - Hallar \(K\) para un \(\zeta\) deseado.
 
-> **De dónde venimos:** En el [Módulo 16: Zona de diseño](/curso/control-1/16) cerraste *Zona de diseño dibujada para unas especificaciones dadas*. Ahora abres `~/labs/control-1/m17` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Lugar geométrico de las raíces**.
+> **De dónde venimos:** En el [Módulo 16: Zona de diseño](/curso/control-1/16) cerraste *Práctica verificable de Zona de diseño*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Lugar geométrico de las raíces**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Las dos condiciones del lugar de las raíces · Avanzado · 45 min
 
@@ -227,8 +226,7 @@ Respuesta: porque la magnitud solo da un número positivo; la pertenencia la dec
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m17` · Archivo/entorno `condiciones_lugar.py` · Estado previo: arrancas limpio en `~/labs/control-1/m17` tras completar la preparación inicial del capítulo · Ejecución: `python3 condiciones_lugar.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Evaluar la fase de un punto
 Escribe \(G_0\) en forma factorizada, identifica polos y ceros y calcula la fase como suma de ángulos. Para \(G_0=1/(s(s+4))\) y \(s_0=-2+2j\), los ángulos son \(135^\circ\) y \(45^\circ\), y la suma con signo negativo da \(-180^\circ\).
@@ -287,7 +285,6 @@ El lugar de las raíces se usa para comunicar cómo afecta la ganancia al compor
 También sirve para diagnosticar modelos. Si el lugar medido no coincide con el calculado, hay un polo o un cero que el modelo no incluye, como un retardo o una dinámica de sensor.
 
 </details>
-
 
 ### Tema 2: Reglas de construcción (con su porqué) · Avanzado · 45 min
 
@@ -513,8 +510,7 @@ Respuesta: porque un punto en ese tramo tiene dos polos a su derecha (el \(0\) y
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m17` · Archivo/entorno `reglas_lugar.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m17` · Ejecución: `python3 reglas_lugar.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Trazar la estructura
 Marca los polos en \(0\), \(-1\) y \(-2\). Sombra los segmentos \([-1,0]\) y \((-\infty,-2]\). Dibuja el centroide en \(-1\) y las asíntotas a \(60^\circ\), \(180^\circ\) y \(300^\circ\). Marca el quiebre en \(-0{,}4226\).
@@ -571,7 +567,6 @@ Las reglas de construcción se usan para anticipar el efecto de una ganancia ant
 También se usan al agregar sensores o filtros: cada polo nuevo cambia el número de ramas y las asíntotas. Saber dónde aparece el nuevo tramo evita sorpresas en la puesta en marcha.
 
 </details>
-
 
 ### Tema 3: Elegir K desde el lugar de las raíces · Avanzado · 45 min
 
@@ -778,8 +773,7 @@ Respuesta: que ninguna ganancia \(K\ge0\) coloca un par de polos con ese amortig
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m17` · Archivo/entorno `elegir_k.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m17` · Ejecución: `python3 elegir_k.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Superponer el rayo y leer el cruce
 Dibuja el lugar de \(1/(s(s+4))\), que es la vertical \(s=-2\). El rayo de \(\zeta=0{,}5\) sale del origen a \(60^\circ\) y corta la vertical en \(-2+3{,}46j\). Ese es el punto de diseño.
@@ -841,4 +835,4 @@ Cuando el lugar no alcanza, la conversación pasa a la estructura del controlado
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Lugar de las raíces con K elegido para una especificación* en `~/labs/control-1/m17`. En el [Módulo 18: Acciones P, I, D](/curso/control-1/18) tomarás exactamente esta base para construir **Acciones básicas de control: P, I, D**.
+> **Hacia dónde vamos:** En el [Módulo 18: Acciones P, I, D](/curso/control-1/18) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Acciones básicas de control: P, I, D**.

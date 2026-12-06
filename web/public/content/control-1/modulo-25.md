@@ -8,13 +8,7 @@ En el módulo 10 escribiste sistemas en espacio de estados y obtuviste \(G(s)\) 
 - Relacionar la pérdida de controlabilidad u observabilidad con una cancelación polo-cero.
 - Calcular la ganancia \(K\) por igualación de coeficientes y por Ackermann, y la ganancia de referencia \(\bar N\).
 
-**Prerrequisitos:** módulos 10 (espacio de estados), 12 (segundo orden) y 16 (zona de diseño). **Lee en la bibliografía:** Ogata, caps. 9 y 10; Nise, cap. 12; Dorf y Bishop, cap. 11; Golnaraghi y Kuo, cap. 8.
-
-**Laboratorio.** Trabajas en `academia-labs/control-1` con NumPy y `python-control` (verificado con `control 0.10.2`). El proyecto del módulo es la planta \(\ddot y + 3\dot y + 2y = u\), es decir \(G(s) = \dfrac{1}{(s+1)(s+2)}\), en forma canónica controlable:
-
-\[A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 & 0 \end{bmatrix}\]
-
-> **De dónde venimos:** En el [Módulo 24: Compensación en frecuencia](/curso/control-1/24) cerraste *Tres compensadores diseñados por margen de fase y verificados con python-control*. Ahora abres `~/labs/control-1/m25` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Controlabilidad, observabilidad y ubicación de polos**.
+> **De dónde venimos:** En el [Módulo 24: Compensación en frecuencia](/curso/control-1/24) cerraste *Práctica verificable de Compensación en frecuencia*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Controlabilidad, observabilidad y ubicación de polos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -55,7 +49,7 @@ Por el teorema de Cayley-Hamilton, cualquier potencia \(A^k\) con \(k \ge n\) es
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m25` · Archivo/entorno `controlabilidad.py` · Estado previo: arrancas limpio en `~/labs/control-1/m25` tras completar la preparación inicial del capítulo · Ejecución: `python3 controlabilidad.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # controlabilidad.py
@@ -142,7 +136,7 @@ La dualidad establece que \((A, C)\) es observable si y solo si \((A^T, C^T)\) e
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m25` · Archivo/entorno `observabilidad.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m25` · Ejecución: `python3 observabilidad.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # observabilidad.py
@@ -222,7 +216,7 @@ Dado el polinomio deseado \(\phi(s) = s^n + \alpha_1 s^{n-1} + \dots + \alpha_n\
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m25` · Archivo/entorno `ubicacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m25` · Ejecución: `python3 ubicacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # ubicacion.py
@@ -282,4 +276,4 @@ Para la misma planta \(A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}\), \(B
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Controlador u = N̄r − Kx diseñado y verificado por simulación* en `~/labs/control-1/m25`. En el [Módulo 26: Observadores](/curso/control-1/26) tomarás exactamente esta base para construir **Observadores de estado**.
+> **Hacia dónde vamos:** En el [Módulo 26: Observadores](/curso/control-1/26) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Observadores de estado**.

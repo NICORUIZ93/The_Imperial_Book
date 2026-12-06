@@ -1,6 +1,6 @@
 # Módulo 13: Proyecto integrador — SPA sin framework
 
-> **De dónde venimos:** En el [Módulo 12: JavaScript Master](/curso/javascript/12) cerraste *Aplicación web accesible con workers, bundle medido y laboratorios aislados WASM, Web3 y ML*. Ahora abres `~/labs/javascript/m13` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Proyecto integrador — SPA sin framework**.
+> **De dónde venimos:** En el [Módulo 12: JavaScript Master](/curso/javascript/12) cerraste *Práctica verificable de JavaScript Master*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Proyecto integrador — SPA sin framework**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
 
 ## Aprende construyendo
 
@@ -34,7 +34,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m13` · Archivo/entorno `index.html` · Estado previo: arrancas limpio en `~/labs/javascript/m13` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-history-router`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-history-router
@@ -188,7 +188,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m13` · Archivo/entorno terminal en `~/labs/javascript/m13` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m13` · Ejecución: `mkdir ejemplo-store`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-store
@@ -292,7 +292,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m13` · Archivo/entorno terminal en `~/labs/javascript/m13` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m13` · Ejecución: `mkdir ejemplo-api-client`.
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-api-client
@@ -425,8 +425,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m13` · Archivo/entorno terminal en `~/labs/javascript/m13` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m13` · Ejecución: `mkdir ejemplo-spa-completa`.
-
+> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-spa-completa
@@ -558,4 +557,4 @@ npm run build
 npm test
 ```
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *SPA funcional (varias vistas, estado compartido, datos reales) sin ningún framework de UI* cierras el proyecto integral **Seguimiento público accesible** en `~/labs/javascript`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **Seguimiento público Tienda Aurora (aurora-js)** dentro de `~/labs/javascript/aurora-js`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

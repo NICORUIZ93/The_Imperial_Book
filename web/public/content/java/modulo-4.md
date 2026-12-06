@@ -1,6 +1,6 @@
 # Módulo 4: Genéricos y programación funcional en Java
 
-> **De dónde venimos:** En el [Módulo 3: Colecciones y excepciones](/curso/java/3) dejaste funcionando *Inventario dinámico con búsqueda O(1) en Map, control de duplicados en Set y lectura segura con try-with-resources*. Ahora abres `~/labs/java/aurora-java/m04` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Genéricos y programación funcional en Java**.
+> **De dónde venimos:** En el [Módulo 3: Colecciones y excepciones](/curso/java/3) dejaste listo en `~/labs/java/tienda-aurora`: *Inventario dinámico con búsqueda O(1) en Map, control de duplicados en Set y lectura segura con try-with-resources*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Genéricos y programación funcional en Java**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir clases y métodos genéricos (`<T>`) sin recurrir a casts inseguros sobre `Object`;
-- aplicar la regla PECS (*Producer Extends, Consumer Super*) al diseñar APIs con colecciones;
-- entender el borrado de tipos (*type erasure*) en tiempo de ejecución;
+Al terminar este tema sabrás:
+- escribir clases y métodos genéricos (`<T>`) sin recurrir a casts inseguros sobre `Object`
+- aplicar la regla PECS (*Producer Extends, Consumer Super*) al diseñar APIs con colecciones
+- entender el borrado de tipos (*type erasure*) en tiempo de ejecución
 
-> **Antes de seguir:** Ya usaste `List<String>`; ahora aprenderás a crear tus propios tipos parametrizados (`Resultado<T>`) para que el compilador detecte errores de tipo antes de ejecutar.
+> **Antes de empezar:** Ya usaste `List<String>`; ahora aprenderás a crear tus propios tipos parametrizados (`Resultado<T>`) para que el compilador detecte errores de tipo antes de ejecutar.
 
 > **Problema real:** Un método antiguo devuelve `Object` para servir a cualquier tipo; un desarrollador hace `(Producto) respuesta` cuando venía un `String` y el servidor explota en producción con `ClassCastException`.
 
@@ -44,9 +44,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m04` · Archivo `DemoGenericos.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m04` con tu entorno verificado · Ejecución: `javac DemoGenericos.java && java DemoGenericos`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoGenericos.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `InventarioColecciones.java`, `ContratoHash.java`, `ManejoExcepciones.java`) · Comando para probarlo: `javac DemoGenericos.java && java DemoGenericos`.
 
-Crea `DemoGenericos.java` en `~/labs/java/aurora-java/m04` implementando `Resultado<T>` y un sumador con comodín `? extends Number`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoGenericos.java` en `~/labs/java/tienda-aurora` implementando `Resultado<T>` y un sumador con comodín `? extends Number`:
 
 ```java
 import java.util.List;
@@ -73,7 +73,7 @@ public class DemoGenericos {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m04`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoGenericos.java && java DemoGenericos
@@ -109,12 +109,12 @@ Según la regla PECS, ¿qué comodín usas si un método solo va a leer elemento
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir expresiones lambda concisas para implementar interfaces funcionales;
-- identificar las cuatro interfaces funcionales base de `java.util.function`;
-- reemplazar clases anónimas verbosas por lambdas y referencias a métodos (`::`);
+Al terminar este tema sabrás:
+- escribir expresiones lambda concisas para implementar interfaces funcionales
+- identificar las cuatro interfaces funcionales base de `java.util.function`
+- reemplazar clases anónimas verbosas por lambdas y referencias a métodos (`::`)
 
-> **Antes de seguir:** Una **interfaz funcional** es una interfaz con un único método abstracto (como `PoliticaDescuento` del Módulo 2). Java permite implementarla al vuelo con `x -> ...`.
+> **Antes de empezar:** Una **interfaz funcional** es una interfaz con un único método abstracto (como `PoliticaDescuento` del Módulo 2). Java permite implementarla al vuelo con `x -> ...`.
 
 > **Problema real:** Escribir una clase nueva de 15 líneas solo para filtrar productos activos o formatear un precio llena el proyecto de ruido innecesario.
 
@@ -144,9 +144,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m04` · Archivo `CuatroFormasFuncionales.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m04` · Ejecución: `javac CuatroFormasFuncionales.java && java CuatroFormasFuncionales`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CuatroFormasFuncionales.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ContratoHash.java`, `ManejoExcepciones.java`, `DemoGenericos.java`) · Comando para probarlo: `javac CuatroFormasFuncionales.java && java CuatroFormasFuncionales`.
 
-Crea `CuatroFormasFuncionales.java` para ver las 4 interfaces funcionales trabajando juntas sobre pedidos:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `CuatroFormasFuncionales.java` para ver las 4 interfaces funcionales trabajando juntas sobre pedidos:
 
 ```java
 import java.util.function.*;
@@ -167,7 +167,7 @@ public class CuatroFormasFuncionales {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m04`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac CuatroFormasFuncionales.java && java CuatroFormasFuncionales
@@ -201,12 +201,12 @@ Cada interfaz tiene su verbo propio: `Supplier.get()`, `Predicate.test()`, `Func
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- encadenar validaciones limpias con `Predicate.and()`, `or()` y `negate()`;
-- componer transformaciones paso a paso con `Function.andThen()` y `compose()`;
-- construir reglas de negocio declarativas sin anidamientos profundos;
+Al terminar este tema sabrás:
+- encadenar validaciones limpias con `Predicate.and()`, `or()` y `negate()`
+- componer transformaciones paso a paso con `Function.andThen()` y `compose()`
+- construir reglas de negocio declarativas sin anidamientos profundos
 
-> **Antes de seguir:** Las interfaces funcionales de Java incluyen métodos `default` (`and`, `or`, `andThen`) para combinar piezas pequeñas en reglas más ricas.
+> **Antes de empezar:** Las interfaces funcionales de Java incluyen métodos `default` (`and`, `or`, `andThen`) para combinar piezas pequeñas en reglas más ricas.
 
 > **Problema real:** Un validador mezcla cinco condiciones de fraude y negocio en un único bloque `if` críptico imposible de reutilizar en otros servicios.
 
@@ -235,9 +235,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m04` · Archivo `ComposicionReglas.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m04` · Ejecución: `javac ComposicionReglas.java && java ComposicionReglas`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ComposicionReglas.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ManejoExcepciones.java`, `DemoGenericos.java`, `CuatroFormasFuncionales.java`) · Comando para probarlo: `javac ComposicionReglas.java && java ComposicionReglas`.
 
-Crea `ComposicionReglas.java` para combinar validadores y cálculos de precio en una tubería declarativa:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ComposicionReglas.java` para combinar validadores y cálculos de precio en una tubería declarativa:
 
 ```java
 import java.util.function.Function;
@@ -263,7 +263,7 @@ public class ComposicionReglas {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m04`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ComposicionReglas.java && java ComposicionReglas
@@ -291,4 +291,4 @@ En `f1.andThen(f2).apply(x)`, ¿qué función se ejecuta primero sobre `x`?
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Contenedor genérico Resultado<T> y pipeline de reglas funcionales reutilizable para validar y transformar pedidos* en `~/labs/java/aurora-java/m04`. En el [Módulo 5: Streams y Optional](/curso/java/5) reutilizarás exactamente estos conceptos para construir **Stream API y Optional para datos reales**.
+> **Hacia dónde vamos:** Ya tienes listo *Contenedor genérico Resultado<T> y pipeline de reglas funcionales reutilizable para validar y transformar pedidos* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 5: Streams y Optional](/curso/java/5) continuaremos sobre estos mismos archivos para avanzar a **Stream API y Optional para datos reales**.

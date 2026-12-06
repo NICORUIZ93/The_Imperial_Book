@@ -1,20 +1,14 @@
 # Módulo 7: Trabajo en segundo plano
 
-
-> **De dónde venimos:** En el [Módulo 6: Hilt](/curso/android/6) cerraste *App con todas sus dependencias (repos, servicios) inyectadas vía Hilt*. Ahora abres `~/labs/android/m7` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Trabajo en segundo plano**.
-
-## Aprende construyendo
-
 > **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`:
 >
-> ```kotlin
-> implementation(libs.androidx.work.runtime.ktx)
-> androidTestImplementation(libs.androidx.work.testing)
-> androidTestImplementation(libs.kotlinx.coroutines.test)
-> ```
+> 
 >
 > Pulsa **Sync Now**. Sin `work-runtime-ktx`, `import androidx.work.CoroutineWorker` no compila.
 
+> **De dónde venimos:** En el [Módulo 6: Hilt](/curso/android/6) cerraste *Práctica verificable de Hilt*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Trabajo en segundo plano**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: CoroutineWorker y garantía de ejecución · Avanzado · 40 min
 
@@ -70,7 +64,16 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m7` · Archivo/entorno `app/src/main/kotlin/com/academia/android/SincronizarWorker.kt` · Estado previo: arrancas limpio en `~/labs/android/m7` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+
+#### Preparación del módulo en tu carpeta viva
+
+```kotlin
+> implementation(libs.androidx.work.runtime.ktx)
+> androidTestImplementation(libs.androidx.work.testing)
+> androidTestImplementation(libs.kotlinx.coroutines.test)
+>
+```
 
 ```
 ┌── viewModelScope.launch { sincronizar() } ────┐
@@ -84,7 +87,7 @@ flowchart LR
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -234,7 +237,7 @@ Las constraints declaran condiciones del sistema que deben cumplirse antes de ej
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m7` · Archivo/entorno `app/src/main/kotlin/com/academia/android/ConstraintsSincronizacion.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m7` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Constraints ─────────────────────────────┐
@@ -249,7 +252,7 @@ Las constraints declaran condiciones del sistema que deben cumplirse antes de ej
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -354,7 +357,7 @@ Disparar una notificación local desde dentro de `doWork()` al completar la sinc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m7` · Archivo/entorno `app/src/main/kotlin/com/academia/android/SincronizarWorkerConNotificacion.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m7` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── CoroutineWorker.doWork() completa exitosamente ──┐
@@ -367,7 +370,7 @@ Disparar una notificación local desde dentro de `doWork()` al completar la sinc
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -424,4 +427,4 @@ En Android 8+ (API 26+), si el `NotificationChannel` con ID `"canal_sincronizaci
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tarea periódica con WorkManager que sincroniza datos con constraints de red* en `~/labs/android/m7`. En el [Módulo 8: Android como plataforma](/curso/android/8) tomarás exactamente esta base para construir **Android como plataforma — Intents, broadcasts, servicios y content providers**.
+> **Hacia dónde vamos:** En el [Módulo 8: Android como plataforma](/curso/android/8) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Android como plataforma — Intents, broadcasts, servicios y content providers**.

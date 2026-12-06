@@ -1,43 +1,41 @@
-# Módulo 6: Concurrencia estructurada: Coroutines, Dispatchers y `Mutex`
+# Módulo 6: Genéricos, varianza (out/in) y manejo de errores funcional con Result
 
-> **Tu punto de partida real:** Ya construyes proyectos Gradle limpios y modelos serializados. Ahora dominas la concurrencia moderna de Kotlin puro: entiendes qué hace realmente el compilador con una función `suspend` sin bloquear hilos, coordinas tareas paralelas con **concurrencia estructurada** (`coroutineScope`, `launch`, `async`), eliges los `Dispatchers` correctos y proteges estado compartido con `Mutex`.
-
-> **De dónde venimos:** En el [Módulo 5: Gradle y serialización](/curso/kotlin/5) cerraste *Proyecto CLI/JVM en Gradle Kotlin DSL con parser JSON polimórfico tolerante a evolución de esquema*. Ahora abres `~/labs/kotlin/m6` dentro del proyecto **Núcleo de reglas en Kotlin** para dar el siguiente paso lógico: **Concurrencia estructurada: Coroutines, Dispatchers y Mutex**.
+> **De dónde venimos:** En el [Módulo 5: Extensiones y Scope Functions](/curso/kotlin/5) dejaste listo en `~/labs/kotlin/aurora-kt`: *Utilidades de formato de moneda con extensiones y uso idiomático de Scope Functions*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Genéricos, varianza (out/in) y manejo de errores funcional con Result**.
 
 ## Aprende construyendo
 
-### Tema 1: Qué es una función `suspend` y cómo evita bloquear hilos reales · Intermedio · 40 min
+### Tema 1: Genéricos, restricciones de tipo y funciones inline reified · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar la diferencia fundamental entre **bloquear un hilo** (`Thread.sleep`) y **suspender una coroutine** (`delay`);
-- entender cómo el compilador transforma una función **`suspend`** en una máquina de estados por continuaciones (*CPS*);
-- evitar callbacks anidados escribiendo código asíncrono secuencial y legible.
+Al terminar este tema sabrás:
+- declarar clases y funciones genéricas con restricciones (`<t : comparable<t>>`): Reutilización con seguridad de tipos
+- entender `inline fun <reified t>` para inspeccionar `t::class` o filtrar con `is t`: Superpoder exclusivo de Kotlin sobre la JVM
+- probar `pagina<t>` con productos de tienda aurora: Cero casts manuales
 
-> **Antes de seguir:** Crear 10.000 hilos del sistema operativo consume gigabytes de RAM y colapsa la JVM por cambios de contexto. Lanzar 100.000 coroutines consume apenas unos megabytes porque las coroutines no son hilos del SO: son tareas ligeras que **ceden el hilo mientras esperan**.
+> **Antes de empezar:** Los genéricos (`<T>`) te permiten escribir una caja, respuesta paginada o caché que sirve para cualquier tipo (`Producto`, `Pedido`) manteniendo el tipado estricto.
 
-> **Problema real:** Un servicio lee de red o espera respuestas de API usando llamadas bloqueantes (`Thread.sleep` o JDBC síncrono) sobre un pool de 16 hilos; cuando llegan 50 peticiones simultáneas que esperan 2 segundos cada una, los 16 hilos quedan congelados sin hacer nada y las otras 34 peticiones hacen cola esperando turno.
+> **Problema real:** Duplicar `PaginaProductos`, `PaginaPedidos` y `PaginaClientes` con exactamente la misma lógica.
 
-> **Modelo mental:** Un **hilo del sistema operativo** es un chef en la cocina. Si el chef mete un pastel al horno 20 minutos y se queda mirando la puerta del horno con los brazos cruzados (**bloquear el hilo**, `Thread.sleep`), no puede picar verduras para nadie más. Con una **función `suspend`**, cuando el pastel entra al horno (`delay` o I/O asíncrono), el chef **anota en una libreta en qué paso se quedó (Continuation)** y queda **libre al instante** para cocinar otros cien pedidos; cuando suena el timer del horno, cualquier chef libre retoma la libreta exactamente en la línea siguiente.
+> **Modelo mental:** Un tipo genérico `Pagina<T>` es un molde universal: le pasas el ingrediente `T` y Kotlin verifica cada tipo. Además, `inline fun <reified T>` conserva el tipo `T` en ejecución venciendo el borrado de tipos (*type erasure*) de la JVM.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Call["suspend fun cargarUsuario(): Usuario"] -->|"Compila con parámetro oculto Continuation"| SM["Máquina de estados (Paso 1 -> Suspende -> Paso 2)"]
-  Delay["delay(1000) (NO bloquea hilo)"] -->|"Libera hilo mientras espera"| Pool["Otros coroutines corren en el mismo hilo"]
+  Gen["data class Pagina<T>(items: List<T>, total: Int)"] --> P1["Pagina<Producto>"]
+  Gen --> P2["Pagina<Pedido>"]
 ```
 
-1. **Palabra clave `suspend`:** Indica que esta función puede pausarse y reanudarse sin bloquear el hilo actual, por lo que solo puede llamarse desde otra función `suspend` o desde un constructor de coroutine (`launch`, `async`, `runBlocking`).
-2. **`delay` vs `Thread.sleep`:** `delay(500)` suspende únicamente la coroutine dejando el hilo libre para otras tareas; `Thread.sleep(500)` congela el hilo físico entero y bloquea a cualquier otra coroutine que lo compartiera.
-3. **Código secuencial sin *callback hell*:** Escribes `val token = pedirToken(); val perfil = pedirPerfil(token)` línea tras línea con `try/catch` normal, aunque ambas operaciones sean asíncronas.
+1. **Declarar clases y funciones genéricas con restricciones (`<T : Comparable<T>>`):** Reutilización con seguridad de tipos.
+2. **Entender `inline fun <reified T>` para inspeccionar `T::class` o filtrar con `is T`:** Superpoder exclusivo de Kotlin sobre la JVM.
+3. **Probar `Pagina<T>` con productos de Tienda Aurora:** Cero casts manuales.
 
 #### Glosario del tema
-- **Función `suspend`:** Función pausable y reanudable compilada mediante *Continuation-Passing Style (CPS)* que cede su hilo de ejecución durante esperas asíncronas.
-- **Suspender vs Bloquear:** Suspender libera el hilo subyacente para ejecutar otras coroutines durante la espera; bloquear retiene el hilo ocioso impidiendo que realice otro trabajo.
+- **`reified`:** Modificador en funciones `inline` que preserva el tipo genérico `T` en tiempo de ejecución en la JVM.
+- **Type Erasure:** Borrado de parámetros genéricos en bytecode JVM en clases normales.
 
 </details>
 
@@ -46,82 +44,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m6` · Archivo/entorno `Main.kt` · Estado previo: arrancas limpio en `~/labs/kotlin/m6` tras completar la preparación inicial del capítulo · Ejecución: `kotlinc Main.kt -include-runtime -d app.jar && java -jar app.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Genericos.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Delegados.kt` · Comando para probarlo: `kotlinc Genericos.kt -include-runtime -d genericos.jar && java -jar genericos.jar`.
 
-Observa la dependencia estándar `kotlinx-coroutines-core` en Gradle y comprueba cómo múltiples coroutines se ejecutan concurrentemente suspendiendo con `delay` sin bloquear un único hilo:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Genericos.kt`:
 
 ```kotlin
-// En build.gradle.kts: implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+data class Pagina<T>(val items: List<T>, val pagina: Int, val total: Int)
 
-suspend fun tareaLenta(nombre: String, ms: Long) {
-    println("[$nombre] inicio en ${Thread.currentThread().name}")
-    delay(ms) // Suspende sin bloquear el hilo
-    println("[$nombre] fin tras ${ms}ms en ${Thread.currentThread().name}")
-}
+inline fun <reified T> List<Any>.soloDeTipo(): List<T> = filterIsInstance<T>()
 
-fun main() = runBlocking {
-    val t0 = System.currentTimeMillis()
-    launch { tareaLenta("A", 300) }
-    launch { tareaLenta("B", 300) }
-    println("Ambas coroutines lanzadas en ${System.currentTimeMillis() - t0}ms")
+fun main() {
+    val pag = Pagina(listOf("CAF-001", "TAZ-002"), pagina = 1, total = 2)
+    val mezcla: List<Any> = listOf("CAF-001", 1490, "TAZ-002")
+    println(pag)
+    println("Solo textos: ${mezcla.soloDeTipo<String>()}")
 }
 ```
 
-> **Salida esperada:** `Ambas coroutines lanzadas en ~2ms`; luego `[A] inicio` y `[B] inicio` corren en el mismo hilo `main`, y el programa completo termina en `~300ms` (en paralelo cooperativo), no en `600ms`.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Llamar `Thread.sleep(1000)` dentro de una coroutine pensando que suspende: en realidad secuestra el hilo entero del Dispatcher impidiendo que otras coroutines avancen ahí. Usa siempre `delay(...)` dentro de código `suspend`.
+```bash
+kotlinc Genericos.kt -include-runtime -d genericos.jar && java -jar genericos.jar
+```
+
+Gracias a `inline` + `reified`, `soloDeTipo<String>()` sabe exactamente qué clase es `T` en ejecución sin pasar `String::class.java`.
+
+> **Salida esperada:**
+> ```text
+> Pagina(items=[CAF-001, TAZ-002], pagina=1, total=2)
+> Solo textos: [CAF-001, TAZ-002]
+> ```
+
+> **Trampa común:** Hacer `inline` funciones enormes de 100 líneas: duplica bytecode en cada punto de llamada; resérvalo para funciones cortas con lambdas o `reified`.
 
 > **Si algo falla:**
-> - **`Suspend function 'tareaLenta' should be called only from a coroutine or another suspend function`:** Estás llamando una función `suspend` desde una función normal; márcala `suspend` o inicia un scope controlado (en `main()` de CLI usa `runBlocking` o `suspend fun main()`).
-> - **Usaste `runBlocking` dentro de otra coroutine o en un servidor web bajo carga:** Reserva `runBlocking` **exclusivamente** para el punto de entrada `main()` de programas CLI o tests pequeños; jamás lo uses dentro de funciones `suspend` porque bloquea el hilo actual.
+> - **Nota:** En Kotlin `List<T>` ya tiene `filterIsInstance<String>()` en su librería estándar gracias a `reified`.
 
 > **Dudas frecuentes:**
-> - *¿Marcar una función como `suspend` la vuelve automáticamente asíncrona en otro hilo?* No! `suspend` solo habilita que la función **pueda** suspenderse; sigue corriendo en el hilo actual hasta llegar a un punto de suspensión real o cambiar de dispatcher con `withContext`.
+> - *¿Puedo limitar `T` para prohibir `null`?* Sí: `<T : Any>` exige un tipo no nulo.
 
 #### Ejercicio verificable 1
-Dentro de una función `suspend`, ¿por qué debes usar `delay(500)` en lugar de `Thread.sleep(500)` para esperar medio segundo?
+¿Qué problema de la JVM resuelve declarar una función como `inline fun <reified T>` en Kotlin?
 
-**Respuesta esperada:** Porque delay suspende la coroutine liberando el hilo para otras tareas, mientras Thread.sleep bloquea todo el hilo
+**Respuesta esperada:** Permite acceder al tipo real T en tiempo de ejecución (como is T o T::class) superando el type erasure de la JVM
+
 </details>
 
-### Tema 2: Concurrencia estructurada con `coroutineScope`, `launch`, `async` y cancelación · Avanzado · 45 min
+### Tema 2: Varianza en palabras sencillas: productores (out) y consumidores (in) · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir **`launch`** (fuego y seguimiento, devuelve `Job`) de **`async`** (cálculo paralelo con retorno, devuelve `Deferred<T>`);
-- garantizar cero fugas de tareas huérfanas encerrando trabajo paralelo dentro de **`coroutineScope { ... }`**;
-- explicar cómo funciona la **cancelación cooperativa** entre padre e hijos.
+Al terminar este tema sabrás:
+- usar `out t` en interfaces de solo lectura (repositorios de consulta): Permite polimorfismo natural
+- usar `in t` en comparadores o manejadores de eventos: Un `Consumidor<Any>` puede consumir `String`
+- entender por qué las cajas mutables son invariantes: Si metieras una `Taza` en una `MutableList<Cafe>`, corromperías la lista
 
-> **Antes de seguir:** En hilos antiguos o `GlobalScope.launch`, si lanzas una tarea en segundo plano y el llamador termina o falla, la tarea hija queda viva como un fantasma consumiendo memoria y red (*coroutine leak*). La **concurrencia estructurada** prohíbe tareas huérfanas.
+> **Antes de empezar:** ¿Por qué en Kotlin una `List<Cafe>` SÍ se puede pasar donde piden `List<Producto>`, pero una `MutableList<Cafe>` NO?
 
-> **Problema real:** Una función pide simultáneamente el perfil del usuario y su historial de pedidos en dos microservicios. La petición del perfil falla a los 50 ms, pero la del historial sigue corriendo 10 segundos en segundo plano sin nadie escuchando su resultado, o peor, nadie espera a que las tareas terminen antes de devolver respuesta.
+> **Problema real:** Errores crípticos de `Type mismatch: Required Caja<Producto>, Found Caja<Cafe>`.
 
-> **Modelo mental:** La **concurrencia estructurada** organiza las coroutines en un **árbol familiar estricto** ligado a un **`CoroutineScope`**: 1) Un scope padre **nunca termina** hasta que todas sus coroutines hijas hayan acabado; 2) Si un hijo falla con excepción, el padre **cancela automáticamente a los hermanos** y propaga el error hacia arriba; 3) Si cancelas al padre (por ejemplo timeout de petición), todos los hijos se cancelan en cascada de inmediato. Para dividir trabajo paralelo dentro de una función `suspend`, envuelve tus `async` dentro de **`coroutineScope { ... }`**.
+> **Modelo mental:** Regla **PECS** en Kotlin: **`out`** solo **produce** (saca `T` hacia afuera, como `List<out E>` -> covariante); **`in`** solo **consume** (recibe `T` hacia adentro, como `Comparable<in T>` -> contravariante).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Scope["coroutineScope { ... } (Padre)"] -->|"async { pedirPerfil() }"| H1["Hijo 1: Deferred<Perfil>"]
-  Scope -->|"async { pedirPedidos() }"| H2["Hijo 2: Deferred<Pedidos>"]
-  H1 -->|"Si falla H1"| Cancel["Cancela automáticamente H2 y propaga fallo"]
-  H1 -->|"await()"| Join["Combina ambos resultados al terminar"]
-  H2 -->|"await()"| Join
+  Out["interface Productor<out T>: solo devuelve T"] --- In["interface Consumidor<in T>: solo recibe T"]
 ```
 
-1. **`launch` vs `async`:** Usa `launch` para acciones sin valor de retorno (guardar log, emitir evento); usa `async` cuando necesitas calcular un resultado concurrentemente y recogerlo con `.await()`.
-2. **`coroutineScope { ... }` en funciones `suspend`:** Nunca lances coroutines con `GlobalScope`. Dentro de una función `suspend`, abre un sub-ámbito seguro con `coroutineScope { val a = async { ... }; val b = async { ... }; Pair(a.await(), b.await()) }`.
-3. **Cancelación cooperativa (`ensureActive()`):** Todas las funciones estándar de `kotlinx.coroutines` (`delay`, `yield`, `withContext`) chequean si el `Job` fue cancelado lanzando `CancellationException`; si tienes un bucle CPU intensivo sin llamadas suspend, verifica `ensureActive()` o `isActive`.
+1. **Usar `out T` en interfaces de solo lectura (repositorios de consulta):** Permite polimorfismo natural.
+2. **Usar `in T` en comparadores o manejadores de eventos:** Un `Consumidor<Any>` puede consumir `String`.
+3. **Entender por qué las cajas mutables son invariantes:** Si metieras una `Taza` en una `MutableList<Cafe>`, corromperías la lista.
 
 #### Glosario del tema
-- **Concurrencia estructurada:** Paradigma en el que toda coroutine pertenece a un `CoroutineScope` padre que garantiza esperar a sus hijos, propagar errores y cancelar subárboles completos sin tareas huérfanas.
-- **`Deferred<T>` y `await()`:** Promesa cancelable devuelta por `async` que entrega el resultado de tipo `T` al invocar `await()` suspendiendo hasta completarse.
+- **Covarianza (`out`):** Preserva la relación de subtipo (`Productor<Sub>` es subtipo de `Productor<Super>`) porque solo produce `T`.
+- **Contravarianza (`in`):** Invierte la relación (`Consumidor<Super>` es subtipo de `Consumidor<Sub>`) porque solo consume `T`.
 
 </details>
 
@@ -130,97 +129,87 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m6` · Archivo/entorno `Main.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin/m6` · Ejecución: `kotlinc Main.kt -include-runtime -d app.jar && java -jar app.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Varianza.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Genericos.kt` · Comando para probarlo: `kotlinc Varianza.kt -include-runtime -d varianza.jar && java -jar varianza.jar`.
 
-Implementa una función `suspend` que combine dos consultas paralelas usando `coroutineScope` + `async`/`await`, y observa un timeout automático limpio con `withTimeoutOrNull`:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Varianza.kt`:
 
 ```kotlin
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
-
-data class ResumenUsuario(val nombre: String, val puntos: Int)
-
-suspend fun obtenerNombre(): String {
-    delay(200)
-    return "Carlos"
+interface FuenteLectura<out T> {
+    fun leer(): T
 }
 
-suspend fun obtenerPuntos(): Int {
-    delay(250)
-    return 1450
+class FuenteCafe : FuenteLectura<String> {
+    override fun leer(): String = "CAF-001"
 }
 
-suspend fun cargarResumen(): ResumenUsuario = coroutineScope {
-    val nombreDeferred = async { obtenerNombre() }
-    val puntosDeferred = async { obtenerPuntos() }
-    ResumenUsuario(nombreDeferred.await(), puntosDeferred.await())
-}
+fun imprimir(fuente: FuenteLectura<Any>) = println("Leido: ${fuente.leer()}")
 
-fun main() = runBlocking {
-    val t0 = System.currentTimeMillis()
-    val resumen = cargarResumen()
-    println("$resumen cargado en ${System.currentTimeMillis() - t0}ms")
-
-    val lento = withTimeoutOrNull(100) {
-        delay(500)
-        "Nunca llega"
-    }
-    println("Resultado con timeout 100ms: $lento")
+fun main() {
+    imprimir(FuenteCafe())
 }
 ```
 
-> **Salida esperada:** `ResumenUsuario(nombre=Carlos, puntos=1450) cargado en ~250ms` (la suma paralela de ambos delays de 200ms y 250ms toma el máximo, no `450ms`) y `Resultado con timeout 100ms: null`.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Escribir `val a = async { uno() }.await(); val b = async { dos() }.await()` en la misma línea: llamar `.await()` inmediatamente después de `async` **vuelve secuencial la ejecución**, destruyendo el paralelismo! Lanza todos los `async` primero y llama `.await()` después.
+```bash
+kotlinc Varianza.kt -include-runtime -d varianza.jar && java -jar varianza.jar
+```
+
+Gracias a `<out T>`, `FuenteLectura<String>` encaja limpiamente donde se espera `FuenteLectura<Any>`.
+
+> **Salida esperada:**
+> ```text
+> Leido: CAF-001
+> ```
+
+> **Trampa común:** Poner `out T` e intentar declarar un método `fun guardar(item: T)`: el compilador lo bloquea porque `out` solo permite posición de salida.
 
 > **Si algo falla:**
-> - **Una coroutine hija falló dentro de `coroutineScope` y el scope entero falló:** Es el comportamiento esperado; si quieres que dos hijos independientes **no** cancelen al resto cuando uno falle (por ejemplo tareas independientes en un servidor), usa `supervisorScope { ... }` en lugar de `coroutineScope`.
+> - **Proyección estrella `*`:** Cuando no te importa el tipo concreto en lectura, usa `List<*>` (equivalente a `List<?>` de Java).
 
 > **Dudas frecuentes:**
-> - *¿Por qué `GlobalScope` se considera una mala práctica casi siempre?* Porque las coroutines lanzadas en `GlobalScope` viven atadas al proceso global entero y no se cancelan cuando el componente o petición que las pidió muere o falla.
+> - *¿Dónde veo `out` e `in` en la librería estándar?* `List<out E>`, `Flow<out T>`, `Comparator<in T>`.
 
 #### Ejercicio verificable 2
-Si dentro de `coroutineScope { ... }` quieres lanzar dos consultas de red en paralelo y combinar sus resultados, ¿qué constructor de coroutine debes usar para obtener un `Deferred<T>` y qué método llamas luego sobre ambos para recoger los valores?
+En Kotlin, ¿qué palabra clave de varianza (`out` o `in`) usarías en una interfaz que únicamente devuelve valores de tipo `T`?
 
-**Respuesta esperada:** async y await
+**Respuesta esperada:** out (covarianza, productor)
+
 </details>
 
-### Tema 3: `Dispatchers` (`Default`, `IO`), `withContext`, manejo de excepciones y `Mutex` · Avanzado · 45 min
+### Tema 3: Manejo de errores expresivo con Result<T>, runCatching y tipos sellados · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- elegir el Dispatcher adecuado según el trabajo (**`Dispatchers.Default`** para CPU intensiva frente a **`Dispatchers.IO`** para llamadas bloqueantes de archivo/red);
-- cambiar de contexto limpiamente dentro de una función `suspend` usando **`withContext`**;
-- evitar el error fatal de tragar `CancellationException` y sincronizar estado compartido sin bloquear hilos mediante **`Mutex`**.
+Al terminar este tema sabrás:
+- usar `runcatching { ... }` para envolver operaciones que pueden fallar: Encadena con `.map`, `.recover` y `.getOrElse`
+- ¡cuidado crítico en corrutinas!: nunca tragues `cancellationexception` dentro de `runcatching`: Relánzala siempre para respetar la cancelación estructurada
+- para múltiples errores de dominio tipados, preferir una `sealed interface` propia:  Exhaustiva en compilación
 
-> **Antes de seguir:** No existe magia que convierta `Files.readString(...)` o un driver JDBC síncrono en no bloqueante; si llamas una librería bloqueante en `Dispatchers.Default`, paralizas los pocos hilos de cálculo de tu CPU.
+> **Antes de empezar:** En Kotlin no existen *checked exceptions* como en Java. Para fallos esperados de negocio (cupón expirado, stock agotado) es más limpio devolver `Result<T>` o una `sealed interface` que lanzar excepciones de control de flujo.
 
-> **Problema real:** Dos errores clásicos en coroutines de producción: primero, alguien envuelve todo con `try { ... } catch (e: Exception) { ... }` y atrapa accidentalmente `CancellationException`, rompiendo la cancelación estructurada; segundo, 100 coroutines incrementan un `var contador = 0` en `Dispatchers.Default` y al final da `93` en vez de `100` por *race condition*.
+> **Problema real:** Un método lanza una excepción no documentada y nadie en el equipo recuerda atraparla con `try/catch`.
 
-> **Modelo mental:** **`Dispatchers.Default`** tiene tantos hilos como núcleos de tu CPU (ideal para ordenar millones de filas, parsear JSON enorme o cifrar). **`Dispatchers.IO`** tiene un pool amplio pensado para esperar operaciones bloqueantes de disco o sockets síncronos. Cambiar de habitación en mitad de una función se hace con **`withContext(Dispatchers.IO) { ... }`**: la coroutine suspende, trabaja allá y vuelve al dispatcher anterior. Y cuando varias coroutines comparten un recurso mutable, **`Mutex.withLock { ... }`** protege la sección crítica **suspendiendo** a las demás coroutines en espera en lugar de bloquear hilos del SO como hacía `synchronized`.
+> **Modelo mental:** Devolver `Result<Long>` hace el posible fallo parte visible de la firma de la función: quien llama maneja éxito y error con `.fold(onSuccess = ..., onFailure = ...)`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Fn["suspend fun procesar()"] -->|"Cálculo pesado"| Def["withContext(Dispatchers.Default)"]
-  Fn -->|"Lectura disco/JDBC bloqueante"| IO["withContext(Dispatchers.IO)"]
-  Shared["Estado compartido entre N coroutines"] -->|"mutex.withLock { ... }"| Safe["Exclusión mutua sin bloquear hilos"]
+  Op["runCatching { ... }"] --> Res["Result<Long>"]
+  Res -->|"fold"| Ok["onSuccess"]
+  Res -->|"fold"| Err["onFailure"]
 ```
 
-1. **Elección de Dispatcher:** `Default` = CPU pura; `IO` = I/O bloqueante. Las librerías verdaderamente asíncronas (como Ktor client) ni siquiera necesitan `Dispatchers.IO`.
-2. **Regla sagrada con `CancellationException`:** Si escribes `catch (e: Exception)` dentro de código `suspend`, **siempre** comprueba `if (e is CancellationException) throw e` (o usa `runCatching` cuidando relanzarla) para no impedir que el padre cancele la coroutine.
-3. **`Mutex` vs `synchronized`:** Nunca llames código `suspend` dentro de un bloque `synchronized(lock)` (el compilador ni te deja o bloqueas hilos). Usa `val mutex = Mutex(); mutex.withLock { ... }`, o mejor aún, evita estado compartido mutable comunicando con `Flow`/actores/tipos atómicos.
+1. **Usar `runCatching { ... }` para envolver operaciones que pueden fallar:** Encadena con `.map`, `.recover` y `.getOrElse`.
+2. **¡Cuidado crítico en corrutinas!: nunca tragues `CancellationException` dentro de `runCatching`:** Relánzala siempre para respetar la cancelación estructurada.
+3. **Para múltiples errores de dominio tipados, preferir una `sealed interface` propia:**  Exhaustiva en compilación.
 
 #### Glosario del tema
-- **`withContext`:** Función `suspend` que ejecuta un bloque en otro `CoroutineContext` (como otro `Dispatcher`) suspendiendo la coroutine actual hasta completar y regresar el resultado.
-- **`Mutex` (Mutual Exclusion en coroutines):** Primitiva de sincronización no bloqueante que protege secciones críticas entre coroutines mediante `withLock { ... }` suspendiendo en lugar de bloquear hilos.
+- **`Result<T>`:** Tipo estándar en línea de Kotlin que encapsula un resultado exitoso `T` o una excepción `Throwable`.
+- **`fold`:** Método de `Result` que obliga a manejar explícitamente tanto `onSuccess` como `onFailure`.
 
 </details>
 
@@ -229,78 +218,50 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m6` · Archivo/entorno `Main.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin/m6` · Ejecución: `kotlinc Main.kt -include-runtime -d app.jar && java -jar app.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `ErroresResult.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Varianza.kt` · Comando para probarlo: `kotlinc ErroresResult.kt -include-runtime -d errores.jar && java -jar errores.jar`.
 
-Demuestra el cambio limpio a `Dispatchers.IO` con `withContext`, la protección de estado compartido con `Mutex` entre 1.000 coroutines concurrentes y el manejo correcto de excepciones:
+Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `ErroresResult.kt`:
 
 ```kotlin
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-
-suspend fun leerRecursoBloqueante(): String = withContext(Dispatchers.IO) {
-    // Simula lectura de disco o API bloqueante segura en IO
-    "contenido-desde-${Thread.currentThread().name}"
+fun parsearPrecioCentavos(texto: String): Result<Long> = runCatching {
+    val valor = texto.trim().toLong()
+    require(valor >= 0) { "Precio negativo" }
+    valor
 }
 
-suspend fun incrementarSeguro(veces: Int): Int = coroutineScope {
-    val mutex = Mutex()
-    var contador = 0
-    repeat(veces) {
-        launch(Dispatchers.Default) {
-            mutex.withLock {
-                contador += 1
-            }
-        }
-    }
-    // coroutineScope espera a las 'veces' coroutines antes de retornar
-    contador
-}
-
-fun main() = runBlocking {
-    println(leerRecursoBloqueante())
-    val total = incrementarSeguro(1000)
-    println("Total protegido con Mutex: $total")
-
-    try {
-        // Patrón seguro al capturar errores en coroutines
-        throw IllegalStateException("Fallo de negocio")
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        println("Error de negocio manejado sin tragar cancelación: ${e.message}")
-    }
+fun main() {
+    val ok = parsearPrecioCentavos("1490").getOrElse { 0L }
+    val mal = parsearPrecioCentavos("-5").fold(onSuccess = { "OK: $it" }, onFailure = { "Error: ${it.message}" })
+    println("Valido=$ok | Invalido=$mal")
 }
 ```
 
-> **Salida esperada:** Imprime el hilo de `Dispatchers.IO` (`DefaultDispatcher-worker-...`), `Total protegido con Mutex: 1000` de forma 100 % determinista (sin pérdidas por carrera), y el mensaje de error controlado.
+Ejecuta en tu terminal dentro de `~/labs/kotlin/aurora-kt`:
 
-> **Trampa común:** Leer `contador` antes de que `coroutineScope` termine (por ejemplo lanzando en un scope externo y devolviendo `contador` directo sin esperar el `join`/cierre del `coroutineScope`): aquí `incrementarSeguro` retorna `contador` **después** de salir de `coroutineScope` (o usando `return@coroutineScope contador` al final del bloque) garantizando que los 1.000 `launch` terminaron. Nota: en el código anterior, `contador` está dentro del `coroutineScope`, así que para devolver el valor final tras terminar todas las hijas debes devolver `contador` como última expresión **después** de que terminen (`coroutineScope { repeat(...) { launch { ... } } }; contador`). ¡Buen ojo en tu revisión!
+```bash
+kotlinc ErroresResult.kt -include-runtime -d errores.jar && java -jar errores.jar
+```
+
+Sin bloques `try/catch` dispersos, la firma `Result<Long>` obliga a tratar el error con claridad.
+
+> **Salida esperada:**
+> ```text
+> Valido=1490 | Invalido=Error: Precio negativo
+> ```
+
+> **Trampa común:** Usar `runCatching` dentro de una función `suspend` sin comprobar `if (e is CancellationException) throw e`: rompe la cancelación de corrutinas.
 
 > **Si algo falla:**
-> - **Bloqueaste demasiados hilos creando un `Executor` nuevo por función:** Reutiliza siempre `Dispatchers.IO` o `Dispatchers.Default` gestionados por `kotlinx.coroutines`.
+> - **Nota:** Para errores de negocio ricos (`SinStock`, `CuponVencido`, `PagoRechazado`), una `sealed interface ResultadoCompra` es aún mejor que `Result<T>`.
 
 > **Dudas frecuentes:**
-> - *Para un simple contador entero compartido, ¿es mejor `Mutex` o `AtomicInteger`?* Para un único entero o booleano, `AtomicInteger` (o `AtomicInt`) sin bloqueo es aún más rápido que `Mutex`; reserva `Mutex` para invariantes que involucran varios campos o llamadas `suspend` dentro del lock.
+> - *¿Cuándo sí lanzar excepciones?* Para errores de programación/invariantes rotos (`IllegalArgumentException`) o fallos inesperados de infraestructura.
 
 #### Ejercicio verificable 3
-Dentro de un bloque `try / catch (e: Exception)` en una función `suspend`, ¿qué tipo específico de excepción debes comprobar y relanzar siempre para no romper la cancelación estructurada?
+¿Qué precaución crítica debes tener si usas `runCatching` dentro de una función `suspend` con corrutinas?
 
-**Respuesta esperada:** CancellationException
+**Respuesta esperada:** No capturar ni silenciar CancellationException: debe relanzarse para no romper la cancelación estructurada
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra tu dominio de concurrencia estructurada en Kotlin puro:
-1. Crea una función `suspend fun obtenerAgregado()` que use `coroutineScope` y dos llamadas `async` paralelas sobre `Dispatchers.IO`, combinándolas al final con `.await()`.
-2. Protege una lista compartida mutada desde 50 coroutines concurrentes mediante `Mutex.withLock` comprobando que su tamaño final sea exactamente 50.
-3. Añade un `withTimeoutOrNull(150)` alrededor de una operación simulada con `delay(400)` verificando que cancela limpio devolviendo `null`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Motor concurrente en Kotlin con async/await estructurado, Dispatchers correctos y sincronización con Mutex* en `~/labs/kotlin/m6`. En el [Módulo 7: Flow, DSLs y testing](/curso/kotlin/7) tomarás exactamente esta base para construir **Coroutines, Flow, DSLs con receptores y testing avanzado**.
+> **Hacia dónde vamos:** Ya tienes listo *Repositorio genérico y manejo de fallos tipado con Result en aurora-kt* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 7: Gradle y Testing Kotlin](/curso/kotlin/7) continuaremos sobre estos mismos archivos para avanzar a **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5**.

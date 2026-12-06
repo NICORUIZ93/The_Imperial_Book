@@ -1,6 +1,6 @@
 # Módulo 18: Proyecto integrador final: aurora-api lista para producción
 
-> **De dónde venimos:** En el [Módulo 17: Modulith y despliegue](/curso/spring-boot/17) dejaste funcionando *Monolito modular verificado con ApplicationModules.verify() y Dockerfile multi-stage por capas*. Ahora abres `~/labs/spring-boot/aurora-api/m18` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Proyecto integrador final: aurora-api lista para producción**.
+> **De dónde venimos:** En el [Módulo 17: Modulith y despliegue](/curso/spring-boot/17) dejaste listo en `~/labs/spring-boot/aurora-api`: *Monolito modular verificado con ApplicationModules.verify() y Dockerfile multi-stage por capas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto integrador final: aurora-api lista para producción**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- conectar los paquetes `catalogo`, `pedidos` y `security` de `aurora-api` con fronteras limpias;
-- verificar la creación de pedidos con descuento atómico de stock, `ProblemDetail` y `201 Created`;
-- confirmar que `open-in-view: false` y `ddl-auto: validate` están activos;
+Al terminar este tema sabrás:
+- conectar los paquetes `catalogo`, `pedidos` y `security` de `aurora-api` con fronteras limpias
+- verificar la creación de pedidos con descuento atómico de stock, `ProblemDetail` y `201 Created`
+- confirmar que `open-in-view: false` y `ddl-auto: validate` están activos
 
-> **Antes de seguir:** Este proyecto integrador sintetiza los Módulos 0–17 en un solo servicio real verificable de extremo a extremo dentro de `~/labs/spring-boot/aurora-api/m18`.
+> **Antes de empezar:** Este proyecto integrador sintetiza los Módulos 0–17 en un solo servicio real verificable de extremo a extremo dentro de `~/labs/spring-boot/aurora-api`.
 
 > **Problema real:** Tener piezas sueltas que funcionan por separado suele ocultar fallos de integración real (seguridad bloqueando `/actuator/health`, `open-in-view` ocultando un `LAZY`, o `Flyway` fallando en PostgreSQL).
 
@@ -47,9 +47,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m18` · Archivo `src/main/java/com/aurora/api/pedidos/PedidoIntegradorController.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m18` con tu entorno verificado · Ejecución: `./gradlew clean check`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/pedidos/PedidoIntegradorController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew clean check`.
 
-En `~/labs/spring-boot/aurora-api/m18`, consolida el endpoint de pedidos con validación, transacción y `201 Created`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/pedidos
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/pedidos/PedidoIntegradorController.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.pedidos;
@@ -76,7 +82,7 @@ public class PedidoIntegradorController {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m18`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew clean check
@@ -110,12 +116,12 @@ El controlador se mantiene limpio y declarativo: valida en frontera, genera un i
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- verificar la lista de salida a producción: JWT + BOLA, `ProblemDetail`, probes `/health/liveness` y `/readiness`, y métricas Micrometer;
-- comprobar el apagado ordenado (`server.shutdown: graceful`) sin cortar peticiones activas;
-- validar que ningún secreto ni stack trace se filtra en logs o respuestas;
+Al terminar este tema sabrás:
+- verificar la lista de salida a producción: JWT + BOLA, `ProblemDetail`, probes `/health/liveness` y `/readiness`, y métricas Micrometer
+- comprobar el apagado ordenado (`server.shutdown: graceful`) sin cortar peticiones activas
+- validar que ningún secreto ni stack trace se filtra en logs o respuestas
 
-> **Antes de seguir:** Antes de desplegar cualquier servicio Spring Boot a producción, pasar un checklist objetivo de 8 puntos previene el 90 % de los incidentes nocturnos.
+> **Antes de empezar:** Antes de desplegar cualquier servicio Spring Boot a producción, pasar un checklist objetivo de 8 puntos previene el 90 % de los incidentes nocturnos.
 
 > **Problema real:** Un servicio funcional se despliega sin `readiness` probe ni timeouts en `RestClient`, y en el primer despliegue rodante pierde el 5 % de las peticiones.
 
@@ -145,9 +151,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m18` · Archivo `verificar-produccion.sh` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m18` · Ejecución: `curl -sf http://localhost:8080/api/health && curl -sf http://localhost:8080/actuator/health/readiness`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `verificar-produccion.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -sf http://localhost:8080/api/health && curl -sf http://localhost:8080/actuator/health/readiness`.
 
-Ejecuta esta verificación rápida sobre `aurora-api` levantado localmente en `:8080`:
+Asegúrate de estar dentro de `~/labs/spring-boot/aurora-api` y Ejecuta esta verificación rápida sobre `aurora-api` levantado localmente en `:8080`:
 
 ```bash
 curl -sf http://localhost:8080/api/health && echo ""
@@ -155,7 +161,7 @@ curl -sf http://localhost:8080/actuator/health/readiness && echo ""
 curl -sf http://localhost:8080/actuator/health/liveness && echo ""
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m18`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 curl -sf http://localhost:8080/api/health && curl -sf http://localhost:8080/actuator/health/readiness
@@ -191,12 +197,12 @@ El flag `-sf` de `curl` falla con código de salida distinto de `0` si el servid
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- resumir las decisiones arquitectónicas de `aurora-api` en un `README.md` y ADR corto;
-- identificar qué señales justifican evolucionar de monolito modular a microservicios (equipos independientes, escalado asimétrico, ciclos de despliegue distintos);
-- preparar el salto ordenado al curso de Microservicios Spring Boot;
+Al terminar este tema sabrás:
+- resumir las decisiones arquitectónicas de `aurora-api` en un `README.md` y ADR corto
+- identificar qué señales justifican evolucionar de monolito modular a microservicios (equipos independientes, escalado asimétrico, ciclos de despliegue distintos)
+- preparar el salto ordenado al curso de Microservicios Spring Boot
 
-> **Antes de seguir:** Dominar Spring Boot te da el 80 % de las herramientas necesarias para sistemas distribuidos; el 20 % restante son los retos de red, consistencia eventual y operación multi-servicio.
+> **Antes de empezar:** Dominar Spring Boot te da el 80 % de las herramientas necesarias para sistemas distribuidos; el 20 % restante son los retos de red, consistencia eventual y operación multi-servicio.
 
 > **Problema real:** Muchos equipos dividen en 10 microservicios antes de dominar transacciones, Testing, Security y observabilidad en un solo servicio Spring Boot, multiplicando sus fallos por diez.
 
@@ -224,9 +230,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m18` · Archivo `README.md` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m18` · Ejecución: `./gradlew clean check`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew clean check`.
 
-Estructura mínima recomendada para `README.md` en `~/labs/spring-boot/aurora-api/m18`:
+Asegúrate de estar dentro de `~/labs/spring-boot/aurora-api` y Estructura mínima recomendada para `README.md` en `~/labs/spring-boot/aurora-api`:
 
 ```markdown
 # Tienda Aurora API (aurora-api)
@@ -241,7 +247,7 @@ docker build -t aurora-api:1.0 .
 ```
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m18`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew clean check
@@ -269,4 +275,4 @@ Un `README.md` reproducible con exactamente 2 comandos demuestra madurez de inge
 
 </details>
 
-> **Hacia dónde vamos:** ¡Curso completado de cero a experto! Con *API completa aurora-api verificada con ./gradlew check, pruebas Testcontainers, health probes y Dockerfile sin root* terminas **Tienda Aurora API (aurora-api)** en `~/labs/spring-boot/aurora-api`, listo para ejecutar, probar y presentar en entrevistas o proyectos reales.
+> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora API (aurora-api)** dentro de `~/labs/spring-boot/aurora-api` con *API completa aurora-api verificada con ./gradlew check, pruebas Testcontainers, health probes y Dockerfile sin root* verificado y listo para portafolio o producción.

@@ -1,6 +1,6 @@
 # Módulo 11: Ruta Spring · Service Discovery y configuración centralizada
 
-> **De dónde venimos:** En el [Módulo 9: Spring · Comunicación](/curso/microservicios/9) dejaste funcionando *Llamada pedidos -> catalogo vía RestClient con timeouts, contrato .proto y evento PedidoCreado en Kafka*. Ahora abres `~/labs/microservicios/aurora-ms/m11` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Service Discovery y configuración centralizada**.
+> **De dónde venimos:** En el [Módulo 9: Spring · Comunicación](/curso/microservicios/9) dejaste listo en `~/labs/microservicios/aurora-ms`: *Llamada pedidos -> catalogo vía RestClient con timeouts, contrato .proto y evento PedidoCreado en Kafka*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Service Discovery y configuración centralizada**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender por qué las IPs de contenedores cambian en cada reinicio o autoescalado;
-- comparar descubrimiento en el cliente (Spring Cloud Eureka) frente a descubrimiento en la plataforma (Kubernetes Service DNS);
-- llamar a servicios por nombre lógico (`http://catalogo-service`) sin cambiar código entre entornos;
+Al terminar este tema sabrás:
+- entender por qué las IPs de contenedores cambian en cada reinicio o autoescalado
+- comparar descubrimiento en el cliente (Spring Cloud Eureka) frente a descubrimiento en la plataforma (Kubernetes Service DNS)
+- llamar a servicios por nombre lógico (`http://catalogo-service`) sin cambiar código entre entornos
 
-> **Antes de seguir:** En tu portátil `catalogo-service` está en `localhost:8081`, pero en producción hay 5 réplicas cuyas IPs cambian cada vez que Kubernetes reemplaza un pod.
+> **Antes de empezar:** En tu portátil `catalogo-service` está en `localhost:8081`, pero en producción hay 5 réplicas cuyas IPs cambian cada vez que Kubernetes reemplaza un pod.
 
 > **Problema real:** Un equipo escribe `http://10.0.1.24:8081` en `application.yml`; a la semana el contenedor se recrea con IP `10.0.1.89` y `pedidos-service` queda incomunicado.
 
@@ -45,9 +45,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m11` · Archivo `compose.yaml` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m11` con tu entorno verificado · Ejecución: `docker compose config`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `compose.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `docker compose config`.
 
-En `~/labs/microservicios/aurora-ms/m11`, declara `compose.yaml` resolviendo `catalogo-service` por nombre DNS lógico sin IPs fijas:
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y En `~/labs/microservicios/aurora-ms`, declara `compose.yaml` resolviendo `catalogo-service` por nombre DNS lógico sin IPs fijas:
 
 ```yaml
 services:
@@ -63,7 +63,7 @@ services:
       - catalogo-service
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m11`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 docker compose config
@@ -97,12 +97,12 @@ Si tu sistema ya corre en Kubernetes, ¿por qué normalmente no hace falta despl
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- separar la configuración compartida de 10 servicios en un repositorio Git auditado servido por Config Server;
-- consumir propiedades al arrancar mediante `spring.config.import: optional:configserver:...`;
-- diferenciar configuración no sensible (timeouts, URLs en Git) de secretos (Vault / Secrets Manager);
+Al terminar este tema sabrás:
+- separar la configuración compartida de 10 servicios en un repositorio Git auditado servido por Config Server
+- consumir propiedades al arrancar mediante `spring.config.import: optional:configserver:...`
+- diferenciar configuración no sensible (timeouts, URLs en Git) de secretos (Vault / Secrets Manager)
 
-> **Antes de seguir:** Cambiar un timeout o el nivel de logs en 12 microservicios editando y recompilando 12 repositorios es lento y propenso a olvidos.
+> **Antes de empezar:** Cambiar un timeout o el nivel de logs en 12 microservicios editando y recompilando 12 repositorios es lento y propenso a olvidos.
 
 > **Problema real:** Un incidente requiere subir un timeout de `2s` a `4s` en `pedidos-service`; sin configuración externalizada tienes que esperar un build y despliegue completo.
 
@@ -132,9 +132,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m11` · Archivo `pedidos-service/src/main/resources/application-cloud.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m11` · Ejecución: `cat pedidos-service/src/main/resources/application-cloud.yml`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/resources/application-cloud.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat pedidos-service/src/main/resources/application-cloud.yml`.
 
-Configura la importación desde Config Server en `pedidos-service/src/main/resources/application-cloud.yml`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/resources
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/resources/application-cloud.yml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 spring:
@@ -147,7 +153,7 @@ spring:
       fail-fast: true
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m11`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat pedidos-service/src/main/resources/application-cloud.yml
@@ -181,12 +187,12 @@ cat pedidos-service/src/main/resources/application-cloud.yml
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender cómo funciona `@RefreshScope` y `POST /actuator/refresh`;
-- evaluar los riesgos de mutar configuración en caliente frente a despliegues inmutables (*rolling restart*);
-- aplicar feature flags dinámicos donde sí necesitas cambio inmediato sin reiniciar;
+Al terminar este tema sabrás:
+- entender cómo funciona `@RefreshScope` y `POST /actuator/refresh`
+- evaluar los riesgos de mutar configuración en caliente frente a despliegues inmutables (*rolling restart*)
+- aplicar feature flags dinámicos donde sí necesitas cambio inmediato sin reiniciar
 
-> **Antes de seguir:** Cambiar un valor en caliente con `@RefreshScope` suena atractivo, pero en arquitecturas en contenedores puede dejar réplicas con estados distintos si no se coordina.
+> **Antes de empezar:** Cambiar un valor en caliente con `@RefreshScope` suena atractivo, pero en arquitecturas en contenedores puede dejar réplicas con estados distintos si no se coordina.
 
 > **Problema real:** Se refresca una propiedad solo en la réplica 1 pero no en la réplica 2; la mitad de los clientes ven un comportamiento distinto.
 
@@ -215,9 +221,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m11` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PoliticaPedidosProps.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m11` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PoliticaPedidosProps.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `PoliticaPedidosProps.java` encapsulando límites ajustables de forma tipada:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PoliticaPedidosProps.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -235,7 +247,7 @@ public record PoliticaPedidosProps(
 ) {}
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m11`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -263,4 +275,4 @@ Centralizar `maxUnidadesPorLinea` y `permitirEnvioExpress` en un `record` valida
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Configuración externalizada centralizada por perfil y resolución lógica de catalogo-service sin IPs fijas* en `~/labs/microservicios/aurora-ms/m11`. En el [Módulo 12: Spring · Resiliencia](/curso/microservicios/12) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker**.
+> **Hacia dónde vamos:** Ya tienes listo *Configuración externalizada centralizada por perfil y resolución lógica de catalogo-service sin IPs fijas* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 12: Spring · Resiliencia](/curso/microservicios/12) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker**.

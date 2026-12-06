@@ -1,6 +1,6 @@
 # Módulo 15: Caché en memoria con ElastiCache
 
-> **De dónde venimos:** En el [Módulo 14: ELB, CDN y DNS](/curso/cloud/14) cerraste *Un ALB con grupo objetivo y regla por ruta, más un certificado ACM, una distribución CloudFront y una zona Route53 apuntando a ella*. Ahora abres `~/labs/cloud/m15` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Caché en memoria con ElastiCache**.
+> **De dónde venimos:** En el [Módulo 14: ELB, CDN y DNS](/curso/cloud/14) cerraste *Práctica verificable de ELB, CDN y DNS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Caché en memoria con ElastiCache**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -36,7 +36,7 @@ Prerrequisitos: Módulo 17 completo.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m15` · Archivo/entorno `src/labs/modulo-23/tema-1-cache-aside.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m15` tras completar la preparación inicial del capítulo · Ejecución: `PUERTO=$(aws elasticache describe-replication-groups --replication-group-id demo-cache \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-23/tema-1-cache-aside.sh — ejecutar con: bash tema-1-cache-aside.sh
@@ -136,7 +136,7 @@ docker ps | grep valkey
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m15` · Archivo/entorno `src/labs/modulo-23/tema-2-contenedor-real.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m15` · Ejecución: `aws elasticache create-replication-group \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-23/tema-2-contenedor-real.sh — ejecutar con: bash tema-2-contenedor-real.sh
@@ -207,7 +207,7 @@ Eliminar el clúster (`DeleteReplicationGroup`) detiene y elimina el contenedor 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m15` · Archivo/entorno `src/labs/modulo-23/tema-3-puerto-dinamico.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m15` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -305,7 +305,7 @@ aws elasticache describe-users --query "Users[?UserId=='alice']"
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m15` · Archivo/entorno `src/labs/modulo-23/tema-4-usuario-iam.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m15` · Ejecución: `aws elasticache create-user --user-id alice --user-name alice --engine redis \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-23/tema-4-usuario-iam.sh — ejecutar con: bash tema-4-usuario-iam.sh
@@ -343,4 +343,4 @@ redis-cli TTL "tarifa:zona-norte"
 aws rds generate-db-auth-token --hostname db.rutaflow.internal --port 5432 --username app_rutaflow
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Un clúster ElastiCache con datos leídos y escritos vía redis-cli, y un usuario con autenticación IAM configurado* en `~/labs/cloud/m15`. En el [Módulo 16: ECR / ECS](/curso/cloud/16) tomarás exactamente esta base para construir **Contenedores: ECR, ECS y comparación con Cloud Run**.
+> **Hacia dónde vamos:** En el [Módulo 16: ECR / ECS](/curso/cloud/16) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Contenedores: ECR, ECS y comparación con Cloud Run**.

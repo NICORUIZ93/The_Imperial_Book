@@ -1,6 +1,6 @@
 # Módulo 22: APIs GraphQL con AppSync y correo transaccional con SES
 
-> **De dónde venimos:** En el [Módulo 21: Firehose y Pipes](/curso/cloud/21) cerraste *Un stream Firehose entregando registros automáticamente a S3, y un pipe conectando una cola SQS con una Lambda sin código intermedio*. Ahora abres `~/labs/cloud/m22` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **APIs GraphQL con AppSync y correo transaccional con SES**.
+> **De dónde venimos:** En el [Módulo 21: Firehose y Pipes](/curso/cloud/21) cerraste *Práctica verificable de Firehose y Pipes*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **APIs GraphQL con AppSync y correo transaccional con SES**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -28,8 +28,7 @@ Al finalizar este tema podrás: definir, publicar y verificar por introspección
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m22` · Archivo/entorno `src/labs/modulo-27/tema-1-appsync-api.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m22` tras completar la preparación inicial del capítulo · Ejecución: `printf 'type Query { estadoEntrega(guia: String!): String }\n' > schema.graphql`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar comandos de creación de resolvers inmediatamente después de `start-schema-creation` sin validar que `get-schema-creation-status` haya alcanzado `SUCCESS`, o usar `file://` en lugar de `fileb://` en `--definition`, lo que falla al enviar el esquema como bytes en AWS CLI.
 ```bash
@@ -98,8 +97,7 @@ Al finalizar este tema podrás: conectar el campo `estadoEntrega` de `demo-api` 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m22` · Archivo/entorno `src/labs/modulo-27/tema-2-resolver-local.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m22` · Ejecución: `aws appsync create-data-source --api-id "$API_ID" --name origen-local --type NONE`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear el resolver con un `--type-name` o `--field-name` que no respeta exactamente la capitalización del esquema SDL (`Query` / `estadoEntrega`), o reutilizar una API Key vencida (en AWS real caducan a los 7 días por defecto), provocando errores `401 Unauthorized`.
 ```bash
@@ -194,8 +192,7 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m22` · Archivo/entorno `src/labs/modulo-27/tema-3-ses-plantilla.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m22` · Ejecución: `aws ses verify-email-identity --email-address notificaciones@demo.example.com`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar enviar un correo desde una dirección `--source` que no ha sido verificada previamente con `verify-email-identity` (rechazado con `MessageRejected`), u omitir alguna clave referenciada como `{{variable}}` dentro de `--template-data`, lo que en AWS SES genera un fallo silencioso de renderizado (`Rendering Failure`) sin entregar el mensaje.
 ```bash
@@ -254,8 +251,7 @@ Al finalizar este tema podrás: provocar a propósito un rebote de correo contro
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m22` · Archivo/entorno `src/labs/modulo-27/tema-4-simulador.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m22` · Ejecución: `aws ses send-email --from notificaciones@demo.example.com \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Probar alertas de rebote con direcciones reales inexistentes en lugar de `bounce@simulator.amazonses.com` (poniendo en riesgo la cuota y reputación de producción), o consultar `http://localhost:4566/_aws/ses` esperando ver correos enviados sin haber verificado antes el remitente `--from`.
 ```bash
@@ -303,4 +299,4 @@ aws sesv2 send-email --from-email-address avisos@rutaflow.local \
   --content '{"Simple":{"Subject":{"Data":"Prueba rebote"},"Body":{"Text":{"Data":"Verificación de cola de rebotes"}}}}'
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Una API GraphQL con un resolver local funcionando, y tres correos de prueba capturados en el buzón local de SES vía las direcciones del simulador* en `~/labs/cloud/m22`. En el [Módulo 23: Athena / BigQuery](/curso/cloud/23) tomarás exactamente esta base para construir **Analítica de datos con Athena y Glue**.
+> **Hacia dónde vamos:** En el [Módulo 23: Athena / BigQuery](/curso/cloud/23) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Analítica de datos con Athena y Glue**.

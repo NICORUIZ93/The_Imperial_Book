@@ -8,13 +8,7 @@ En el módulo 25 ubicaste los polos con \(u = -Kx\), suponiendo que mides todo e
 - Simular la convergencia del observador y elegir su velocidad sabiendo qué cuesta.
 - Unir controlador y observador, comprobar el principio de separación y obtener el compensador equivalente \(C(s)\).
 
-**Prerrequisitos:** módulo 25. **Lee en la bibliografía:** Ogata, cap. 10; Nise, cap. 12; Dorf y Bishop, cap. 11; Golnaraghi y Kuo, cap. 8.
-
-**Laboratorio.** Trabajas en `academia-labs/control-1` con `python-control` (verificado con `control 0.10.2`). Sigues con la planta del módulo 25:
-
-\[A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 & 0 \end{bmatrix}, \quad K = \begin{bmatrix} 23 & 3 \end{bmatrix}\]
-
-> **De dónde venimos:** En el [Módulo 25: Controlabilidad y polos](/curso/control-1/25) cerraste *Controlador u = N̄r − Kx diseñado y verificado por simulación*. Ahora abres `~/labs/control-1/m26` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Observadores de estado**.
+> **De dónde venimos:** En el [Módulo 25: Controlabilidad y polos](/curso/control-1/25) cerraste *Práctica verificable de Controlabilidad y polos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Observadores de estado**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -55,7 +49,7 @@ Restando la ecuación del observador \(\dot{\hat{x}} = A\hat{x} + Bu + L(y - C\h
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m26` · Archivo/entorno `observador.py` · Estado previo: arrancas limpio en `~/labs/control-1/m26` tras completar la preparación inicial del capítulo · Ejecución: `python3 observador.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # observador.py
@@ -152,7 +146,7 @@ Cuando la salida medida incluye ruido \(y_m = Cx + v\), la ecuación del error p
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m26` · Archivo/entorno `convergencia.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m26` · Ejecución: `python3 convergencia.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # convergencia.py
@@ -253,7 +247,7 @@ El bloque inferior izquierdo nulo demuestra que \(\det(sI - A_{\text{cl}}) = \de
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m26` · Archivo/entorno `separacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m26` · Ejecución: `python3 separacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # separacion.py
@@ -313,4 +307,4 @@ Un sistema de orden \(n = 3\) se controla con realimentación de estados estimad
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Controlador con observador y su compensador equivalente verificados* en `~/labs/control-1/m26`. En el [Módulo 27: Método algebraico](/curso/control-1/27) tomarás exactamente esta base para construir **Método algebraico de diseño**.
+> **Hacia dónde vamos:** En el [Módulo 27: Método algebraico](/curso/control-1/27) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Método algebraico de diseño**.

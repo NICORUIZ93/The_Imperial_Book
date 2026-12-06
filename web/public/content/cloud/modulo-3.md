@@ -1,10 +1,8 @@
 # Módulo 3: Secretos y configuración: Secrets Manager, Key Vault y Secret Manager
 
-
-> **De dónde venimos:** En el [Módulo 2: Floci oficial](/curso/cloud/2) cerraste *Portafolio reproducible con los tres emuladores, cuatro laboratorios, prueba automatizada aislada, capturas de floci-ui y matriz de límites*. Ahora abres `~/labs/cloud/m3` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**.
+> **De dónde venimos:** En el [Módulo 2: Floci oficial](/curso/cloud/2) cerraste *Práctica verificable de Floci oficial*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Secrets Manager y por qué no usar variables de entorno hardcodeadas · Básico · 40 min
 
@@ -29,7 +27,7 @@ Al finalizar este tema podrás mover una credencial real desde un archivo `.env`
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m3` · Archivo/entorno terminal en `~/labs/cloud/m3` · Estado previo: arrancas limpio en `~/labs/cloud/m3` tras completar la preparación inicial del capítulo · Ejecución: `echo "SMS_GATEWAY_API_KEY=demo_rutaflow_12345" > .env`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # 1. Reproducir el riesgo real: borrar .env no limpia el historial de Git
@@ -85,7 +83,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m3` · Archivo/entorno terminal en `~/labs/cloud/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m3` · Ejecución: `aws kms create-key --description "Clave de la app"`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws kms create-key --description "Clave de la app"
@@ -146,7 +144,7 @@ Si rotar manualmente es aceptable y el dato no es sensible, usa Parameter Store 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m3` · Archivo/entorno terminal en `~/labs/cloud/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m3` · Ejecución: `aws ssm get-parameter --name /rutaflow/sms-gateway-url --query Parameter.Value --output text`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # Parámetro de configuración general en SSM Parameter Store
@@ -168,4 +166,4 @@ Crea un parámetro no sensible (`/rutaflow/timeout-ms = 2500`) en SSM Parameter 
 **Respuesta esperada:** ssm:GetParameter, secretsmanager:GetSecretValue y kms:Decrypt
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación que lee todos sus secretos y configuración desde la nube, sin nada hardcodeado* en `~/labs/cloud/m3`. En el [Módulo 4: IAM](/curso/cloud/4) tomarás exactamente esta base para construir **Identidad y acceso con IAM**.
+> **Hacia dónde vamos:** En el [Módulo 4: IAM](/curso/cloud/4) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Identidad y acceso con IAM**.

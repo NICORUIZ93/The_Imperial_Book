@@ -1,6 +1,6 @@
 # Módulo 12: Ruta Spring · Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker
 
-> **De dónde venimos:** En el [Módulo 11: Spring · Discovery y Config](/curso/microservicios/11) dejaste funcionando *Configuración externalizada centralizada por perfil y resolución lógica de catalogo-service sin IPs fijas*. Ahora abres `~/labs/microservicios/aurora-ms/m12` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker**.
+> **De dónde venimos:** En el [Módulo 11: Spring · Discovery y Config](/curso/microservicios/11) dejaste listo en `~/labs/microservicios/aurora-ms`: *Configuración externalizada centralizada por perfil y resolución lógica de catalogo-service sin IPs fijas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- proteger la llamada `pedidos -> catalogo` con `@CircuitBreaker(name = "catalogo", fallbackMethod = ...)`;
-- entender la máquina de estados `CLOSED -> OPEN -> HALF_OPEN` y cuándo abre el circuito;
-- evitar que un `catalogo-service` lento agote todos los hilos de `pedidos-service`;
+Al terminar este tema sabrás:
+- proteger la llamada `pedidos -> catalogo` con `@CircuitBreaker(name = "catalogo", fallbackMethod = ...)`
+- entender la máquina de estados `CLOSED -> OPEN -> HALF_OPEN` y cuándo abre el circuito
+- evitar que un `catalogo-service` lento agote todos los hilos de `pedidos-service`
 
-> **Antes de seguir:** Si `catalogo-service` tarda 10 segundos en responder o devuelve 80 % de errores `500`, seguir golpeándolo empeora su recuperación y paraliza también a `pedidos-service`.
+> **Antes de empezar:** Si `catalogo-service` tarda 10 segundos en responder o devuelve 80 % de errores `500`, seguir golpeándolo empeora su recuperación y paraliza también a `pedidos-service`.
 
 > **Problema real:** Una degradación en `catalogo-service` provoca un efecto dominó que tumba `pedidos-service` y `gateway-service` en menos de 60 segundos.
 
@@ -47,9 +47,15 @@ stateDiagram-v2
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m12` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoResilienteService.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m12` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoResilienteService.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/microservicios/aurora-ms/m12`, crea `CatalogoResilienteService.java` protegiendo la llamada a catálogo:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoResilienteService.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -80,7 +86,7 @@ public class CatalogoResilienteService {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m12`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -114,12 +120,12 @@ El método `fallbackProducto` recibe exactamente los mismos parámetros que `obt
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- calcular el presupuesto de timeout de extremo a extremo (`Gateway > Pedidos > Catalogo`);
-- respetar el orden correcto de decoradores Resilience4j (`Retry` envuelve a `CircuitBreaker` o viceversa según estrategia);
-- evitar amplificación de reintentos multiplicando `3 x 3 x 3 = 27` llamadas en cascada;
+Al terminar este tema sabrás:
+- calcular el presupuesto de timeout de extremo a extremo (`Gateway > Pedidos > Catalogo`)
+- respetar el orden correcto de decoradores Resilience4j (`Retry` envuelve a `CircuitBreaker` o viceversa según estrategia)
+- evitar amplificación de reintentos multiplicando `3 x 3 x 3 = 27` llamadas en cascada
 
-> **Antes de seguir:** Si `gateway` tiene timeout de `2 s` y `pedidos` configura timeout de `5 s` con `3` reintentos, el usuario ya vio error hace 13 segundos mientras el backend sigue malgastando CPU.
+> **Antes de empezar:** Si `gateway` tiene timeout de `2 s` y `pedidos` configura timeout de `5 s` con `3` reintentos, el usuario ya vio error hace 13 segundos mientras el backend sigue malgastando CPU.
 
 > **Problema real:** Cada capa de 3 microservicios configura 3 reintentos sin límite: un pequeño fallo en la capa 3 genera `3 * 3 * 3 = 27x` tráfico simultáneo rematando el servicio.
 
@@ -148,9 +154,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m12` · Archivo `pedidos-service/src/main/resources/application-resiliencia.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m12` · Ejecución: `cat pedidos-service/src/main/resources/application-resiliencia.yml`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/resources/application-resiliencia.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat pedidos-service/src/main/resources/application-resiliencia.yml`.
 
-Configura `CircuitBreaker` y `Retry` acotados en `application-resiliencia.yml`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/resources
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/resources/application-resiliencia.yml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 resilience4j:
@@ -170,7 +182,7 @@ resilience4j:
         enableRandomizedWait: true
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m12`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat pedidos-service/src/main/resources/application-resiliencia.yml
@@ -204,12 +216,12 @@ Si `Gateway` tiene un timeout de 2 segundos y `Pedidos -> Catalogo` tiene 3 inte
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- aislar llamadas a dependencias lentas con `@Bulkhead` (mamparo estanco) para proteger el resto de endpoints;
-- clasificar los 4 fallbacks válidos: caché degradada, valor por defecto seguro, encolado diferido o error rápido `503`;
-- saber cuándo NO inventar un fallback falso (nunca inventar un precio ni aprobar un pago a ciegas);
+Al terminar este tema sabrás:
+- aislar llamadas a dependencias lentas con `@Bulkhead` (mamparo estanco) para proteger el resto de endpoints
+- clasificar los 4 fallbacks válidos: caché degradada, valor por defecto seguro, encolado diferido o error rápido `503`
+- saber cuándo NO inventar un fallback falso (nunca inventar un precio ni aprobar un pago a ciegas)
 
-> **Antes de seguir:** Si `pedidos-service` tiene un endpoint de reportes que llama a un proveedor lento, ese proveedor podría consumir todos los hilos disponibles impidiendo crear pedidos normales.
+> **Antes de empezar:** Si `pedidos-service` tiene un endpoint de reportes que llama a un proveedor lento, ese proveedor podría consumir todos los hilos disponibles impidiendo crear pedidos normales.
 
 > **Problema real:** Un servicio secundario de recomendaciones se vuelve lento y deja sin hilos al endpoint principal de checkout.
 
@@ -238,9 +250,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m12` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/RecomendacionesClient.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m12` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/RecomendacionesClient.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Ejemplo de `@Bulkhead` con fallback seguro devolviendo lista vacía para un módulo no crítico:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/RecomendacionesClient.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -263,7 +281,7 @@ public class RecomendacionesClient {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m12`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -291,4 +309,4 @@ Si el servicio de recomendaciones se satura, el Bulkhead rechaza el exceso y dev
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Llamada pedidos -> catalogo protegida con Circuit Breaker, Bulkhead, Timeout Budget y fallback controlado* en `~/labs/microservicios/aurora-ms/m12`. En el [Módulo 14: Spring · Seguridad](/curso/microservicios/14) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Seguridad en microservicios: JWT, JWKS, BOLA y mTLS**.
+> **Hacia dónde vamos:** Ya tienes listo *Llamada pedidos -> catalogo protegida con Circuit Breaker, Bulkhead, Timeout Budget y fallback controlado* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 14: Spring · Seguridad](/curso/microservicios/14) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Seguridad en microservicios: JWT, JWKS, BOLA y mTLS**.

@@ -1,12 +1,10 @@
 # Módulo 12: Proyecto integrador — API productiva
 
-> **De dónde venimos:** En el [Módulo 11: Despliegue](/curso/node/11) cerraste *Imagen Docker de producción de la API, optimizada y sin dependencias de desarrollo*. Ahora abres `~/labs/node/m12` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Proyecto integrador — API productiva**.
+Los laboratorios permiten comprobar mecanismos concretos en local. **Una demostración que responde correctamente no es por ello una API productiva.** Esa afirmación exige evidencia adicional de seguridad, capacidad, recuperación, observabilidad y operación, además de revisión humana.
+
+> **De dónde venimos:** En el [Módulo 11: Despliegue](/curso/node/11) cerraste *Práctica verificable de Despliegue*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Proyecto integrador — API productiva**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
 
 ## Aprende construyendo
-
-Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escribe manualmente todos los archivos indicados: no copies ejemplos de la academia ni reutilices archivos de otros temas. `npm init -y` genera el `package.json` inicial y cada proyecto instala sus propias dependencias.
-
-Los laboratorios permiten comprobar mecanismos concretos en local. **Una demostración que responde correctamente no es por ello una API productiva.** Esa afirmación exige evidencia adicional de seguridad, capacidad, recuperación, observabilidad y operación, además de revisión humana.
 
 ### Tema 1: Arquitectura por capas · Avanzado · 45 min
 
@@ -47,7 +45,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno `server.js` · Estado previo: arrancas limpio en `~/labs/node/m12` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-capas-contratos`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```text
 HTTP → caso de uso → puerto RepositorioEntregas
@@ -236,7 +234,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno `src/server.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-posiciones-recuperables`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```sql
 ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography
@@ -515,7 +513,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno terminal en `~/labs/node/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-evidencia-push`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-evidencia-push
@@ -802,7 +800,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno terminal en `~/labs/node/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-integracion-track`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```text
 Supertest → Express + correlación → JWT → Prisma → PostgreSQL efímero
@@ -1106,7 +1104,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno `readiness.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-readiness-evidencia`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-readiness-evidencia
@@ -1274,7 +1272,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno `decision.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-decision-condicionada`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-decision-condicionada
@@ -1407,4 +1405,4 @@ node src/server.js
 
 </details>
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *API REST con auth, base de datos real, tests de integración y Dockerfile de producción* cierras el proyecto integral **API operativa de entregas** en `~/labs/node`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **API operativa de entregas Tienda Aurora (aurora-node)** dentro de `~/labs/node/aurora-node`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

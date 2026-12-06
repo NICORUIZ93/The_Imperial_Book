@@ -1,6 +1,6 @@
 # Módulo 11: Mensajería asíncrona con RabbitMQ y Spring AMQP
 
-> **De dónde venimos:** En el [Módulo 10: Concurrencia y Virtual Threads](/curso/spring-boot/10) dejaste funcionando *Configuración spring.threads.virtual.enabled=true y TaskExecutor acotado con TaskDecorator de MDC*. Ahora abres `~/labs/spring-boot/aurora-api/m11` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Mensajería asíncrona con RabbitMQ y Spring AMQP**.
+> **De dónde venimos:** En el [Módulo 10: Concurrencia y Virtual Threads](/curso/spring-boot/10) dejaste listo en `~/labs/spring-boot/aurora-api`: *Configuración spring.threads.virtual.enabled=true y TaskExecutor acotado con TaskDecorator de MDC*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Mensajería asíncrona con RabbitMQ y Spring AMQP**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar `TopicExchange`, `Queue` durable y `Binding` como beans en Spring Boot;
-- enviar `record`s en JSON usando `Jackson2JsonMessageConverter` en `RabbitTemplate`;
-- entender la ruta Productor -> Exchange -> Routing Key -> Queue -> Consumidor;
+Al terminar este tema sabrás:
+- configurar `TopicExchange`, `Queue` durable y `Binding` como beans en Spring Boot
+- enviar `record`s en JSON usando `Jackson2JsonMessageConverter` en `RabbitTemplate`
+- entender la ruta Productor -> Exchange -> Routing Key -> Queue -> Consumidor
 
-> **Antes de seguir:** En RabbitMQ nunca publicas directo a una cola: publicas a un **Exchange** con una *routing key* (`pedido.creado`), y el Exchange enruta el mensaje a las colas suscritas.
+> **Antes de empezar:** En RabbitMQ nunca publicas directo a una cola: publicas a un **Exchange** con una *routing key* (`pedido.creado`), y el Exchange enruta el mensaje a las colas suscritas.
 
 > **Problema real:** Un equipo usa la serialización binaria por defecto de Java en RabbitMQ: los mensajes son ilegibles en la consola web y fallan si otro servicio en Node o Python intenta leerlos.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m11` · Archivo `src/main/java/com/aurora/api/mensajeria/RabbitConfig.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m11` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/mensajeria/RabbitConfig.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m11` (con `spring-boot-starter-amqp`), crea `RabbitConfig.java`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/mensajeria
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/mensajeria/RabbitConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.mensajeria;
@@ -82,7 +88,7 @@ public class RabbitConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m11`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -116,12 +122,12 @@ Cuando Spring conecta con RabbitMQ, `RabbitAdmin` crea automáticamente el excha
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- procesar mensajes con `@RabbitListener` controlando reintentos acotados y envío automático a DLQ;
-- limitar cuántos mensajes sin confirmar recibe cada worker usando `prefetch`;
-- evitar bucles infinitos de reencolado (*poison pill*) lanzando `AmqpRejectAndDontRequeueException`;
+Al terminar este tema sabrás:
+- procesar mensajes con `@RabbitListener` controlando reintentos acotados y envío automático a DLQ
+- limitar cuántos mensajes sin confirmar recibe cada worker usando `prefetch`
+- evitar bucles infinitos de reencolado (*poison pill*) lanzando `AmqpRejectAndDontRequeueException`
 
-> **Antes de seguir:** Si un `@RabbitListener` lanza una excepción sin límite de reintentos, RabbitMQ reencola el mismo mensaje roto mil veces por segundo congelando el consumidor.
+> **Antes de empezar:** Si un `@RabbitListener` lanza una excepción sin límite de reintentos, RabbitMQ reencola el mismo mensaje roto mil veces por segundo congelando el consumidor.
 
 > **Problema real:** Un mensaje con JSON mal formado o un SKU borrado entra en bucle infinito `reject -> requeue -> error` saturando al 100 % la CPU del worker.
 
@@ -151,9 +157,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m11` · Archivo `src/main/java/com/aurora/api/mensajeria/EnviosListener.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m11` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/mensajeria/EnviosListener.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `EnviosListener.java` recibiendo eventos tipados desde `aurora.envios.q`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/mensajeria
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/mensajeria/EnviosListener.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.mensajeria;
@@ -179,7 +191,7 @@ public class EnviosListener {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m11`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -213,12 +225,12 @@ Si falta `pedidoId` (error permanente que nunca se arreglará reintentando), lan
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- activar *Publisher Confirms* (`CORRELATED`) para confirmar que RabbitMQ recibió el mensaje en disco;
-- entender por qué `convertAndSend` sin confirmaciones es *fire-and-forget*;
-- saber cuándo combinar RabbitMQ con el patrón Outbox si no puedes perder ningún evento;
+Al terminar este tema sabrás:
+- activar *Publisher Confirms* (`CORRELATED`) para confirmar que RabbitMQ recibió el mensaje en disco
+- entender por qué `convertAndSend` sin confirmaciones es *fire-and-forget*
+- saber cuándo combinar RabbitMQ con el patrón Outbox si no puedes perder ningún evento
 
-> **Antes de seguir:** Llamar a `rabbitTemplate.convertAndSend(...)` devuelve inmediatamente tras escribir en el socket TCP, pero si el broker se cae justo antes de persistir el mensaje, el evento se pierde.
+> **Antes de empezar:** Llamar a `rabbitTemplate.convertAndSend(...)` devuelve inmediatamente tras escribir en el socket TCP, pero si el broker se cae justo antes de persistir el mensaje, el evento se pierde.
 
 > **Problema real:** Un reinicio brusco de RabbitMQ descarta 12 pedidos confirmados porque el publicador asumió éxito sin esperar ACK del broker.
 
@@ -247,9 +259,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m11` · Archivo `src/main/java/com/aurora/api/mensajeria/PedidoAmqpPublisher.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m11` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/mensajeria/PedidoAmqpPublisher.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `PedidoAmqpPublisher.java` enviando eventos con `CorrelationData`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/mensajeria
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/mensajeria/PedidoAmqpPublisher.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.mensajeria;
@@ -270,7 +288,7 @@ public class PedidoAmqpPublisher {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m11`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -298,4 +316,4 @@ Cada publicación lleva `CorrelationData(msg.pedidoId())` para vincular confirma
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Productor y consumidor Spring AMQP sobre cola durable con DLQ configurada en RabbitMQ* en `~/labs/spring-boot/aurora-api/m11`. En el [Módulo 12: Kafka e idempotencia](/curso/spring-boot/12) reutilizarás exactamente estos conceptos para construir **Eventos a escala con Apache Kafka, idempotencia y Outbox**.
+> **Hacia dónde vamos:** Ya tienes listo *Productor y consumidor Spring AMQP sobre cola durable con DLQ configurada en RabbitMQ* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 12: Kafka e idempotencia](/curso/spring-boot/12) continuaremos sobre estos mismos archivos para avanzar a **Eventos a escala con Apache Kafka, idempotencia y Outbox**.

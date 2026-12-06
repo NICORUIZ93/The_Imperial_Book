@@ -1,12 +1,10 @@
 # Módulo 2: Navegación con Navigation Compose
 
-
-> **De dónde venimos:** En el [Módulo 1: Jetpack Compose](/curso/android/1) cerraste *Pantalla Compose con estado elevado (state hoisting) correctamente aplicado*. Ahora abres `~/labs/android/m2` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Navegación con Navigation Compose**.
-
-## Aprende construyendo
-
 > **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`, `implementation(libs.androidx.navigation.compose)` y `implementation(libs.kotlinx.serialization.json)`; dentro de `plugins { }`, `alias(libs.plugins.kotlin.serialization)`; y en el `build.gradle.kts` de la raíz, `alias(libs.plugins.kotlin.serialization) apply false`. Pulsa **Sync Now**. Sin `navigation-compose`, `import androidx.navigation.compose.NavHost` no compila; el plugin de serialización hace falta para las rutas tipadas con `@Serializable`.
 
+> **De dónde venimos:** En el [Módulo 1: Jetpack Compose](/curso/android/1) cerraste *Práctica verificable de Jetpack Compose*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Navegación con Navigation Compose**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+
+## Aprende construyendo
 
 ### Tema 1: NavHost y NavController · Intermedio · 40 min
 
@@ -48,7 +46,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m2` · Archivo/entorno `app/src/main/kotlin/com/academia/android/GrafoNavegacion.kt` · Estado previo: arrancas limpio en `~/labs/android/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── NavHost (grafo declarado una vez) ──────────┐
@@ -64,7 +62,7 @@ Al finalizar este tema podrás:
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -153,7 +151,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m2` · Archivo/entorno `AndroidManifest.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m2` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Sin tipo declarado ──────────────┐   ┌── Con navArgument tipado ────────────┐
@@ -168,7 +166,7 @@ Al finalizar este tema podrás:
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -283,7 +281,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m2` · Archivo/entorno `app/src/main/kotlin/com/academia/android/NavegacionInferior.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m2` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Bottom Nav ─────────────────────────────────┐
@@ -296,7 +294,7 @@ Al finalizar este tema podrás:
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
@@ -429,7 +427,7 @@ Al finalizar podrás usar `PredictiveBackHandler` para que el gesto de retroceso
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m2` · Archivo/entorno `AndroidManifest.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m2` · Ejecución: `ejecuta el bloque práctico dentro de ~/labs/android/m2`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Activa el soporte en `app/src/main/AndroidManifest.xml` dentro de `<application>`:
 
@@ -487,4 +485,4 @@ Al cancelar el gesto sin completarlo, el sistema cancela la corrutina del `Predi
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con al menos 4 pantallas, navegación con argumentos, un bottom navigation y gesto de retroceso predictivo coherente* en `~/labs/android/m2`. En el [Módulo 3: Gestión de estado](/curso/android/3) tomarás exactamente esta base para construir **Estado con StateFlow y Compose**.
+> **Hacia dónde vamos:** En el [Módulo 3: Gestión de estado](/curso/android/3) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Estado con StateFlow y Compose**.

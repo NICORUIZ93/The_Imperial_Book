@@ -1,6 +1,6 @@
 # Módulo 8: Patrones asíncronos avanzados
 
-> **De dónde venimos:** En el [Módulo 7: Testing](/curso/node/7) cerraste *Suite de pruebas de integración que levanta la API contra una base de datos real en Docker*. Ahora abres `~/labs/node/m8` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Patrones asíncronos avanzados**.
+> **De dónde venimos:** En el [Módulo 7: Testing](/curso/node/7) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Patrones asíncronos avanzados**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
 
 ## Aprende construyendo
 
@@ -43,7 +43,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno terminal en `~/labs/node/m8` · Estado previo: arrancas limpio en `~/labs/node/m8` tras completar la preparación inicial del capítulo · Ejecución: `mkdir practica-worker`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-worker
@@ -153,7 +153,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno terminal en `~/labs/node/m8` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m8` · Ejecución: `mkdir practica-cluster`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-cluster
@@ -270,7 +270,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno terminal en `~/labs/node/m8` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m8` · Ejecución: `mkdir practica-redis`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-redis
@@ -411,7 +411,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno `src/cola.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m8` · Ejecución: `mkdir practica-bullmq`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-bullmq
@@ -583,7 +583,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno `src/leak.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m8` · Ejecución: `mkdir practica-memoria`.
+> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-memoria
@@ -862,4 +862,4 @@ docker rm -f redis-laboratorio-despachos
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cola de procesamiento en background (envío de emails) con reintentos y backoff* en `~/labs/node/m8`. En el [Módulo 9: Observabilidad](/curso/node/9) tomarás exactamente esta base para construir **Observabilidad y manejo de errores en producción**.
+> **Hacia dónde vamos:** En el [Módulo 9: Observabilidad](/curso/node/9) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Observabilidad y manejo de errores en producción**.

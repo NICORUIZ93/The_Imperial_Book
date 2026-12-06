@@ -1,6 +1,6 @@
 # Módulo 15: APIs flexibles con Spring for GraphQL y DataLoader
 
-> **De dónde venimos:** En el [Módulo 14: Spring WebFlux](/curso/spring-boot/14) dejaste funcionando *Endpoints reactivos con Mono/Flux, Server-Sent Events (SSE) y pruebas con StepVerifier*. Ahora abres `~/labs/spring-boot/aurora-api/m15` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **APIs flexibles con Spring for GraphQL y DataLoader**.
+> **De dónde venimos:** En el [Módulo 14: Spring WebFlux](/curso/spring-boot/14) dejaste listo en `~/labs/spring-boot/aurora-api`: *Endpoints reactivos con Mono/Flux, Server-Sent Events (SSE) y pruebas con StepVerifier*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **APIs flexibles con Spring for GraphQL y DataLoader**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- definir tipos, consultas y mutaciones en `src/main/resources/graphql/schema.graphqls`;
-- enlazar resolvers Java limpios con `@QueryMapping` y `@MutationMapping`;
-- decidir cuándo GraphQL aporta valor real (múltiples clientes móviles/web con vistas distintas) frente a REST;
+Al terminar este tema sabrás:
+- definir tipos, consultas y mutaciones en `src/main/resources/graphql/schema.graphqls`
+- enlazar resolvers Java limpios con `@QueryMapping` y `@MutationMapping`
+- decidir cuándo GraphQL aporta valor real (múltiples clientes móviles/web con vistas distintas) frente a REST
 
-> **Antes de seguir:** En REST cada endpoint devuelve un JSON fijo; en GraphQL el cliente pide exactamente los campos que necesita (`{ sku nombre }`) sobre un único endpoint `/graphql` validado contra un esquema estricto.
+> **Antes de empezar:** En REST cada endpoint devuelve un JSON fijo; en GraphQL el cliente pide exactamente los campos que necesita (`{ sku nombre }`) sobre un único endpoint `/graphql` validado contra un esquema estricto.
 
 > **Problema real:** La app móvil de Tienda Aurora solo necesita `sku` y `precio`, pero el endpoint REST devuelve 35 campos de inventario y reseñas desperdiciando batería y datos móviles (*over-fetching*).
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m15` · Archivo `src/main/resources/graphql/schema.graphqls` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m15` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/resources/graphql/schema.graphqls` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m15` (con `spring-boot-starter-graphql`), crea `src/main/resources/graphql/schema.graphqls`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/resources/graphql
+```
+
+**Paso 2 — Escribe `src/main/resources/graphql/schema.graphqls`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```graphql
 type Query {
@@ -62,7 +68,7 @@ type Producto {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m15`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -96,12 +102,12 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m15`:
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- detectar cómo `@SchemaMapping` sobre relaciones anidadas dispara N+1 consultas por cada nodo padre;
-- agrupar todas las claves en una sola consulta usando `@BatchMapping` de Spring for GraphQL;
-- proteger el endpoint GraphQL limitando profundidad máxima de consultas anidadas;
+Al terminar este tema sabrás:
+- detectar cómo `@SchemaMapping` sobre relaciones anidadas dispara N+1 consultas por cada nodo padre
+- agrupar todas las claves en una sola consulta usando `@BatchMapping` de Spring for GraphQL
+- proteger el endpoint GraphQL limitando profundidad máxima de consultas anidadas
 
-> **Antes de seguir:** Si un cliente pide `{ pedidos { codigo cliente { nombre } } }` sobre 50 pedidos, un `@SchemaMapping` ingenuo llama a `clienteRepo.findById` **50 veces**.
+> **Antes de empezar:** Si un cliente pide `{ pedidos { codigo cliente { nombre } } }` sobre 50 pedidos, un `@SchemaMapping` ingenuo llama a `clienteRepo.findById` **50 veces**.
 
 > **Problema real:** Una consulta GraphQL aparentemente inocente de 100 pedidos con cliente y dirección dispara 201 consultas SQL y tumba PostgreSQL.
 
@@ -130,9 +136,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m15` · Archivo `src/main/java/com/aurora/api/graphql/ProductoGraphQlController.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m15` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/graphql/ProductoGraphQlController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `ProductoGraphQlController.java` combinando `@QueryMapping` y `@BatchMapping`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/graphql
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/graphql/ProductoGraphQlController.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.graphql;
@@ -162,7 +174,7 @@ public class ProductoGraphQlController {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m15`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -196,12 +208,12 @@ Observa que en GraphQL se usa `@Controller` (no `@RestController`) y `@Argument`
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- proteger consultas y mutaciones GraphQL con `@PreAuthorize` a nivel de método;
-- probar resolvers sin levantar Tomcat usando `@GraphQlTest` y `GraphQlTester`;
-- entender por qué en GraphQL HTTP suele devolver `200 OK` incluso cuando hay errores en el arreglo `errors`;
+Al terminar este tema sabrás:
+- proteger consultas y mutaciones GraphQL con `@PreAuthorize` a nivel de método
+- probar resolvers sin levantar Tomcat usando `@GraphQlTest` y `GraphQlTester`
+- entender por qué en GraphQL HTTP suele devolver `200 OK` incluso cuando hay errores en el arreglo `errors`
 
-> **Antes de seguir:** Como todo GraphQL entra por una sola URL (`POST /graphql`), las reglas de seguridad por ruta de URL ya no bastan: la autorización vive en cada resolver (`@PreAuthorize`).
+> **Antes de empezar:** Como todo GraphQL entra por una sola URL (`POST /graphql`), las reglas de seguridad por ruta de URL ya no bastan: la autorización vive en cada resolver (`@PreAuthorize`).
 
 > **Problema real:** Un equipo protege solo `/api/admin/**` en `SecurityFilterChain`, olvidando que la mutación `eliminarProducto` entra por `POST /graphql` accesible para cualquier usuario autenticado.
 
@@ -231,9 +243,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m15` · Archivo `src/test/java/com/aurora/api/graphql/ProductoGraphQlTest.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m15` · Ejecución: `./gradlew test --tests com.aurora.api.graphql.ProductoGraphQlTest`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/graphql/ProductoGraphQlTest.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.graphql.ProductoGraphQlTest`.
 
-Crea `ProductoGraphQlTest.java` validando tu consulta `productos` con `GraphQlTester`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/test/java/com/aurora/api/graphql
+```
+
+**Paso 2 — Escribe `src/test/java/com/aurora/api/graphql/ProductoGraphQlTest.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.graphql;
@@ -257,7 +275,7 @@ class ProductoGraphQlTest {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m15`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew test --tests com.aurora.api.graphql.ProductoGraphQlTest
@@ -285,4 +303,4 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m15`:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Esquema schema.graphqls de Tienda Aurora con @QueryMapping, @BatchMapping sin N+1 y GraphQlTester* en `~/labs/spring-boot/aurora-api/m15`. En el [Módulo 16: Spring Security II](/curso/spring-boot/16) reutilizarás exactamente estos conceptos para construir **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**.
+> **Hacia dónde vamos:** Ya tienes listo *Esquema schema.graphqls de Tienda Aurora con @QueryMapping, @BatchMapping sin N+1 y GraphQlTester* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 16: Spring Security II](/curso/spring-boot/16) continuaremos sobre estos mismos archivos para avanzar a **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**.

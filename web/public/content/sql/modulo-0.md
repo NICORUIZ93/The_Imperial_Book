@@ -1,45 +1,41 @@
-# Módulo 0: ¿Qué es una base de datos relacional? Tablas, tipos y primeras sentencias
+# Módulo 0: Qué es una base de datos, tablas y tus primeros datos en SQLite
 
-> **Tu punto de partida real:** No necesitas saber ningún lenguaje de programación previo ni Java ni Node. Aprenderás SQL desde cero absoluto ejecutando sentencias reales directamente contra SQLite y PostgreSQL desde tu terminal o editor SQL.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Base de datos de Tienda Aurora**. Crea tu espacio de trabajo con `mkdir -p ~/labs/sql/m0 && cd ~/labs/sql/m0` (herramientas base: SQL, SQLite, PostgreSQL); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/sql/tienda-aurora` construyendo paso a paso **Base de datos Tienda Aurora (aurora.db)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Tablas, filas, columnas e instalación de SQLite / PostgreSQL · Básico · 35 min
+### Tema 1: Qué es una tabla, una fila y una columna (tu primera libreta digital) · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir una base de datos relacional (tablas conectadas con reglas) de una hoja de cálculo suelta;
-- identificar exactamente qué representan **tabla**, **columna**, **fila** y **tipo de dato**;
-- abrir una consola interactiva SQL (`sqlite3` o `psql`) lista para practicar.
+Al terminar este tema sabrás:
+- crear el archivo `01_crear_productos.sql`: Guardar tus comandos en archivos `.sql` te permite repetirlos sin errores
+- definir `primary key` y `not null`: Impide filas sin nombre o códigos repetidos
+- ejecutar `sqlite3 aurora.db < 01_crear_productos.sql`: Crea de verdad el archivo `aurora.db` dentro de `~/labs/sql/tienda-aurora`
 
-> **Antes de seguir:** En ingeniería de software guardamos datos persistentes en disco para que no se pierdan al cerrar la app. SQL (*Structured Query Language*) es el idioma estándar para hablarle al motor de base de datos sin importar si tu app usa Python, Java, TypeScript o PHP.
+> **Antes de empezar:** No necesitas haber usado bases de datos antes. Piensa en una tabla SQL como una hoja cuadriculada de cuaderno: las columnas son los títulos arriba (nombre, precio) y cada fila es un producto.
 
-> **Problema real:** Un negocio empieza guardando pedidos en archivos Excel o JSON; cuando dos personas editan a la vez, escriben textos distintos en la columna de precio o borran un cliente por error, nadie sabe qué versión es la verdadera.
+> **Problema real:** Guardar pedidos en archivos de texto sueltos hace imposible buscar rápido qué productos cuestan menos de 20 dólares o evitar repetir el mismo código.
 
-> **Modelo mental:** Piensa en una **tabla** como un archivador estrictamente tipado: las **columnas** fijan el nombre y formato obligatorio de cada casilla (ej. texto, entero, fecha), y cada **fila** es una ficha completa que el motor valida antes de aceptarla.
+> **En palabras sencillas:** Una **base de datos** (`aurora.db`) es la carpeta archivadora; cada **tabla** (`productos`) es una hoja dentro del archivador; cada **columna** es un dato fijo y cada **fila** es un artículo real de Tienda Aurora.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  SQL["Sentencia SQL (CREATE / INSERT / SELECT)"] --> Engine["Motor SQL (SQLite / PostgreSQL)"]
-  Engine -->|"Valida esquema y tipos"| Table["Tabla en disco (Columnas tipadas + Filas)"]
-  Table --> Result["Tabla de resultados en pantalla"]
+  DB["aurora.db (archivador)"] --> T["Tabla productos"]
+  T --> C["Columnas: id, sku, nombre, precio_centavos, stock"]
 ```
 
-1. **Envío declarativo:** Le dices al motor **qué** estructura o datos quieres en idioma SQL, nunca en qué sector exacto del disco buscar bytes.
-2. **Validación de contrato:** El motor comprueba que la tabla existe y que cada columna recibe el tipo de dato permitido antes de escribir.
-3. **Persistencia segura:** Si es SQLite, toda la base vive en un único archivo (`.db`); si es PostgreSQL, el servidor gestiona múltiples usuarios y conexiones simultáneas sobre un catálogo central.
+1. **Crear el archivo `01_crear_productos.sql`:** Guardar tus comandos en archivos `.sql` te permite repetirlos sin errores.
+2. **Definir `PRIMARY KEY` y `NOT NULL`:** Impide filas sin nombre o códigos repetidos.
+3. **Ejecutar `sqlite3 aurora.db < 01_crear_productos.sql`:** Crea de verdad el archivo `aurora.db` dentro de `~/labs/sql/tienda-aurora`.
 
 #### Glosario del tema
-- **Base de datos relacional:** Sistema que almacena información en tablas estructuradas conectadas entre sí y garantiza reglas estrictas de formato e integridad.
-- **Motor SQL (DBMS):** Programa encargado de almacenar datos, optimizar consultas y evitar corrupción (ej. SQLite, PostgreSQL, MySQL).
-- **Esquema (Schema):** Plano oficial que define qué tablas existen, sus columnas, sus tipos y sus restricciones.
+- **Tabla SQL:** Estructura de filas y columnas con reglas claras de qué dato entra en cada columna.
+- **`PRIMARY KEY`:** Identificador único de cada fila (como el número de documento de una persona).
 
 </details>
 
@@ -48,150 +44,87 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m0` · Archivo/entorno `sqlite.org/download.html` · Estado previo: arrancas limpio en `~/labs/sql/m0` tras completar la preparación inicial del capítulo · Ejecución: `sqlite3 --version`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `01_crear_productos.sql` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/sql/tienda-aurora` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `sqlite3 aurora.db < 01_crear_productos.sql && sqlite3 aurora.db ".tables"`.
 
-Comprueba si tienes `sqlite3` instalado (viene preinstalado en macOS y la mayoría de distribuciones Linux; en Windows puedes instalarlo desde `sqlite.org` o usar PostgreSQL) y abre una base en archivo llamada `tienda.db`:
+**Paso 1 — Crea la carpeta del proyecto** (solo la primera vez):
 
 ```bash
-sqlite3 --version
-sqlite3 tienda.db ".databases"
+mkdir -p ~/labs/sql/tienda-aurora && cd ~/labs/sql/tienda-aurora
 ```
 
-> **Salida esperada:** Una línea con la versión (ej. `3.45.x` o `3.46.x`) y `main: .../tienda.db r/w` indicando que el archivo está abierto en modo lectura/escritura.
-
-> **Trampa común:** Abrir `sqlite3` sin nombre de archivo crea una base temporal solo en RAM; apenas escribes `.quit`, todo tu trabajo desaparece sin aviso. Pasa siempre un nombre de archivo (`sqlite3 tienda.db`).
-
-> **Si algo falla:**
-> - **En Windows `sqlite3` no se reconoce:** Descarga `sqlite-tools-win-x64` de `sqlite.org/download.html`, descomprímelo en `C:\sqlite` y añade esa carpeta al `PATH` (o levanta PostgreSQL en Docker si ya lo tienes).
-> - **Aparece el prompt `...>` en vez de `sqlite>`:** Olvidaste cerrar una sentencia con punto y coma `;`. Escribe `;` y pulsa Enter.
-
-> **Dudas frecuentes:**
-> - *¿Si aprendo con SQLite luego me sirve para PostgreSQL?* Sí, el 95 % del SQL estándar (`SELECT`, `JOIN`, `GROUP BY`, subconsultas, ventanas y transacciones) funciona igual; además indicaremos explícitamente cuando alguna sintaxis pertenezca solo a PostgreSQL.
-
-#### Ejercicio verificable 1
-¿Qué carácter obligatorio marca el final de una sentencia SQL dentro de las consolas interactivas `sqlite3` y `psql` para que el motor la ejecute?
-
-**Respuesta esperada:** ;|punto y coma
-</details>
-
-### Tema 2: Tipos de datos, `CREATE TABLE` e `INSERT INTO` · Básico · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- crear tablas desde cero eligiendo tipos de datos precisos (enteros, texto, dinero exacto y fechas);
-- evitar usar punto flotante (`FLOAT` / `REAL`) para importes financieros;
-- insertar una o múltiples filas de prueba con `INSERT INTO`.
-
-> **Antes de seguir:** Cada columna lleva un tipo fijo elegido al diseñar la tabla; equivocarse con el tipo de dinero (usar `REAL` en vez de `INTEGER` en centavos o `NUMERIC(12,2)`) genera descuadres de céntimos difíciles de corregir después.
-
-> **Problema real:** Un desarrollador guarda los precios en `FLOAT` o `REAL`; al sumar `0.10 + 0.20` el sistema imprime `0.30000000000000004`, provocando que las facturas no cuadren en contabilidad.
-
-> **Modelo mental:** Elegir tipos en SQL es como diseñar el formulario de imprenta antes de imprimir mil fichas: `TEXT` / `VARCHAR` para nombres, `INTEGER` para cantidades o centavos (`1999` = `19.99 USD`), `NUMERIC(10, 2)` en PostgreSQL para decimales exactos y `DATE` / `TIMESTAMPTZ` (ISO-8601) para fechas.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  DDL["CREATE TABLE productos (...)"] --> Rules["Fija columnas, tipos y NOT NULL"]
-  DML["INSERT INTO productos VALUES (...)"] --> Check{"¿Cumple tipos?"}
-  Check -->|"Sí"| Saved["Fila guardada en disco"]
-  Check -->|"Falta NOT NULL"| Err["Rechaza con CONSTRAINT error"]
-```
-
-1. **Definición (`CREATE TABLE`):** Declaras el nombre de la tabla, cada columna, su tipo y si permite ausencia de dato (`NOT NULL` lo prohíbe).
-2. **Inserción explícita (`INSERT INTO tabla (col1, col2) VALUES (...)`):** Siempre nombra las columnas en el paréntesis; así tus scripts no se rompen si mañana añades una columna nueva.
-3. **Valores múltiples en una orden:** Separar tuplas por comas dentro de `VALUES (...), (...);` inserta lotes completos en una sola operación atómica.
-
-#### Glosario del tema
-- **DDL (Data Definition Language):** Subconjunto de SQL (`CREATE`, `ALTER`, `DROP`) que define o modifica la estructura de las tablas.
-- **`NOT NULL`:** Restricción por columna que obliga a aportar siempre un valor válido al insertar o actualizar filas.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m0` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/sql/m0` · Ejecución: `sqlite3 ~/labs/sql/m0/aurora.db < consulta.sql`.
-
-Crea la tabla `productos` usando centavos enteros exactos (`precio_centavos`) y carga 3 productos iniciales en SQL puro:
+**Paso 2 — Crea el archivo `01_crear_productos.sql`** dentro de `~/labs/sql/tienda-aurora`:
 
 ```sql
 CREATE TABLE IF NOT EXISTS productos (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   sku TEXT NOT NULL UNIQUE,
   nombre TEXT NOT NULL,
+  categoria TEXT NOT NULL,
   precio_centavos INTEGER NOT NULL CHECK (precio_centavos >= 0),
-  stock INTEGER NOT NULL DEFAULT 0
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)
 );
-
-INSERT INTO productos (sku, nombre, precio_centavos, stock) VALUES
-  ('TEC-01', 'Teclado mecánico', 8990, 14),
-  ('MOU-02', 'Ratón inalámbrico', 3450, 25),
-  ('MON-03', 'Monitor 27 pulgadas', 29900, 6);
-
-SELECT * FROM productos;
 ```
+
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
+
+```bash
+sqlite3 aurora.db < 01_crear_productos.sql && sqlite3 aurora.db ".tables"
+```
+
+Acabas de crear `aurora.db` y la tabla `productos`. Todos los módulos siguientes trabajarán sobre esta misma base de datos `aurora.db`.
 
 > **Salida esperada:**
 > ```text
-> 1|TEC-01|Teclado mecánico|8990|14
-> 2|MOU-02|Ratón inalámbrico|3450|25
-> 3|MON-03|Monitor 27 pulgadas|29900|6
+> productos
 > ```
 
-> **Trampa común:** Guardar precios en `REAL` / `FLOAT`, o usar comillas dobles `"texto"` en lugar de comillas simples `'texto'` para literales de texto. En SQL estándar, las comillas simples `'...'` son texto; las comillas dobles `"..."` nombran identificadores (tablas o columnas).
+> **Trampa común:** Usar `REAL`/`FLOAT` para precios de dinero: los decimales binarios redondean mal; guardar centavos como `INTEGER` (ej. `1490` = `$14.90`) es exacto siempre.
 
 > **Si algo falla:**
-> - **`UNIQUE constraint failed: productos.sku`:** Intentaste insertar dos veces el mismo `sku`. Ejecuta `SELECT * FROM productos;` para ver las filas ya guardadas o limpia antes con `DROP TABLE IF EXISTS productos;`.
-> - **`AUTOINCREMENT` falla en PostgreSQL:** PostgreSQL usa `INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY` (estándar SQL) en lugar de `AUTOINCREMENT`.
+> - **`sqlite3: command not found`:** Instala SQLite (`brew install sqlite` en macOS, `sudo apt install sqlite3` en Ubuntu o desde sqlite.org en Windows).
 
 > **Dudas frecuentes:**
-> - *¿Puedo mostrar el resultado en formato tabla legible en `sqlite3`?* Sí, ejecuta `.headers on` y `.mode box` (o `.mode column`) dentro de la consola `sqlite3`.
+> - *¿Lo que aprenda en SQLite sirve para PostgreSQL y MySQL?* Sí: más del 90 % del SQL que aprenderás es estándar, y señalaremos las pequeñas diferencias cuando aparezcan.
 
-#### Ejercicio verificable 2
-En SQL estándar, ¿qué tipo de comillas debes usar siempre alrededor de valores de texto literal como `'TEC-01'` o `'Pendiente'`?
+#### Ejercicio verificable 1
+¿Qué restricción SQL garantiza que dos productos no puedan repetir el mismo `sku`?
 
-**Respuesta esperada:** Comillas simples|'|simples
+**Respuesta esperada:** UNIQUE
+
 </details>
 
-### Tema 3: Tu primer `SELECT`, alias y expresiones calculadas · Básico · 30 min
+### Tema 2: Insertar tus primeros productos y leerlos con SELECT · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- proyectar únicamente las columnas necesarias en vez de abusar de `SELECT *`;
-- calcular nuevas columnas derivadas al vuelo usando operadores matemáticos y `AS`;
-- inspeccionar el esquema real de cualquier tabla desde SQL sin salir de la consola.
+Al terminar este tema sabrás:
+- usar `insert or ignore` para poder re-ejecutar el script: Así nunca falla por clave duplicada si lo corres dos veces
+- nombrar columnas explícitamente en `select`: Es más claro y rápido que `SELECT *`
+- formatear la salida con `-header -column`: Hace que la terminal muestre una tabla ordenada y fácil de leer
 
-> **Antes de seguir:** `SELECT` no modifica nada en la base de datos: lee filas, calcula expresiones si se lo pides y devuelve una tabla temporal en pantalla.
+> **Antes de empezar:** Ya tienes la hoja `productos` en blanco dentro de `aurora.db`. Ahora vamos a escribir filas con `INSERT INTO` y leerlas con `SELECT`.
 
-> **Problema real:** Una aplicación consulta `SELECT * FROM usuarios` trayendo 35 columnas (incluyendo contraseñas hasheadas y blobs grandes) cuando solo necesitaba mostrar el nombre en una lista, multiplicando por 10 el tráfico de red.
+> **Problema real:** Muchos principiantes usan `SELECT *` para todo y olvidan cómo elegir exactamente qué columnas mostrar.
 
-> **Modelo mental:** `SELECT` es una ventana de lectura controlada: la cláusula `FROM` elige de qué archivador sacar fichas, y la lista después de `SELECT` decide qué casillas exactas copiar en la hoja de respuesta y con qué etiqueta (`AS`) mostrarlas.
+> **En palabras sencillas:** `INSERT INTO` agrega renglones nuevos a tu hoja; `SELECT` es la lupa con la que lees exactamente las columnas que necesitas.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  From["1. FROM productos (lee filas origen)"] --> Calc["2. Evalúa expresiones (precio_centavos / 100.0)"]
-  Calc --> Alias["3. Renombra columnas con AS"]
-  Alias --> Out["4. Emite tabla resultado (sin modificar disco)"]
+  Ins["INSERT INTO productos"] --> DB["aurora.db"]
+  DB --> Sel["SELECT sku, nombre, precio_centavos"]
 ```
 
-1. **Selección explícita de columnas:** Indicas `sku, nombre, stock` para traer exclusivamente los campos útiles.
-2. **Cálculos en proyección:** Puedes dividir entre `100.0` (nota el `.0` decimal para evitar división entera) y calcular el valor total en inventario (`precio_centavos * stock`).
-3. **Alias con `AS`:** Pone un encabezado claro al resultado (`AS valor_inventario`), sin cambiar el nombre real de la columna en la tabla.
+1. **Usar `INSERT OR IGNORE` para poder re-ejecutar el script:** Así nunca falla por clave duplicada si lo corres dos veces.
+2. **Nombrar columnas explícitamente en `SELECT`:** Es más claro y rápido que `SELECT *`.
+3. **Formatear la salida con `-header -column`:** Hace que la terminal muestre una tabla ordenada y fácil de leer.
 
 #### Glosario del tema
-- **Proyección:** Operación de `SELECT` que elige o calcula qué columnas aparecen en el resultado final.
-- **Alias (`AS`):** Nombre temporal legible que asignas a una columna calculada o tabla únicamente durante esa consulta.
+- **`INSERT INTO`:** Comando SQL para agregar una o más filas nuevas a una tabla.
+- **`SELECT`:** Comando SQL para consultar y proyectar columnas desde una o más tablas.
 
 </details>
 
@@ -200,46 +133,128 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m0` · Archivo/entorno `tienda.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/sql/m0` · Ejecución: `sqlite3 ~/labs/sql/m0/aurora.db < tienda.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `02_insertar_y_leer.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 02_insertar_y_leer.sql`.
 
-Consulta catálogo, precios formateados en dólares y el valor total en almacén calculado sin alterar la tabla:
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `02_insertar_y_leer.sql`:
 
 ```sql
-.headers on
-.mode box
+INSERT OR IGNORE INTO productos (sku, nombre, categoria, precio_centavos, stock) VALUES
+  ('CAF-001', 'Cafe Origen 250g', 'Bebidas', 1490, 40),
+  ('TAZ-002', 'Taza Ceramica', 'Hogar', 2990, 15),
+  ('TEC-003', 'Teclado Mecanico', 'Tecnologia', 8990, 8),
+  ('RAT-004', 'Raton Inalambrico', 'Tecnologia', 3450, 22),
+  ('MON-005', 'Monitor 27 pulgadas', 'Tecnologia', 29900, 0);
 
-SELECT
-  sku,
-  nombre,
-  ROUND(precio_centavos / 100.0, 2) AS precio_usd,
-  stock,
-  ROUND((precio_centavos * stock) / 100.0, 2) AS valor_inventario_usd
-FROM productos;
+SELECT sku, nombre, precio_centavos, stock FROM productos;
 ```
 
-> **Salida esperada:** Una tabla formateada con 3 filas y columnas `sku`, `nombre`, `precio_usd` (`89.9`, `34.5`, `299.0`), `stock` y `valor_inventario_usd` (`1258.6`, `862.5`, `1794.0`).
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
 
-> **Trampa común:** Dividir dos enteros en SQL (`8990 / 100`) esperando `89.90`; tanto SQLite como PostgreSQL ejecutan **división entera** y truncan los decimales a `89`. Divide siempre entre `100.0` (con decimal) o usa `CAST(col AS NUMERIC)`.
+```bash
+sqlite3 -header -column aurora.db < 02_insertar_y_leer.sql
+```
+
+Ahora tu base de datos `aurora.db` ya tiene 5 productos reales que usaremos y ampliaremos durante todo el curso.
+
+> **Salida esperada:**
+> ```text
+> sku      nombre               precio_centavos  stock
+> CAF-001  Cafe Origen 250g     1490             40
+> ...
+> ```
+
+> **Trampa común:** Olvidar listar las columnas en `INSERT INTO productos VALUES (...)`: si mañana añades una columna nueva a la tabla, el script se rompe.
 
 > **Si algo falla:**
-> - **`.headers on` da syntax error en PostgreSQL / DBeaver:** Los comandos que empiezan con punto (`.headers`, `.mode`) son meta-comandos exclusivos de la terminal `sqlite3`; ejecútalos solo en `sqlite3` (en PostgreSQL `\x` activa vista expandida).
+> - **No salen encabezados en SQLite:** Añade `-header -column` al llamar a `sqlite3`.
 
 > **Dudas frecuentes:**
-> - *¿Por qué evitar `SELECT *` en producción?* Además de transferir columnas pesadas innecesarias, rompe la aplicación en silencio si alguien añade o reordena una columna en la tabla.
+> - *¿Las palabras `SELECT` y `FROM` deben ir en mayúscula?* SQL no exige mayúsculas, pero escribir las palabras reservadas en MAYÚSCULAS hace las consultas mucho más legibles.
 
-#### Ejercicio verificable 3
-Si `precio_centavos` vale `8990` (entero), ¿qué resultado devuelve en SQLite y PostgreSQL la división entera `precio_centavos / 100` (sin `.0`)?
+#### Ejercicio verificable 2
+¿Por qué conviene escribir los nombres de columnas explícitos en `SELECT` en lugar de usar siempre `SELECT *`?
 
-**Respuesta esperada:** 89
+**Respuesta esperada:** Porque devuelve solo los datos necesarios, evita romper el código si cambia la tabla y reduce tráfico y memoria
+
 </details>
 
-## Construcción guiada del capítulo
+### Tema 3: Actualizar y borrar filas con cuidado usando UPDATE y DELETE · Básico · 40 min
 
-### Comprueba lo construido
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-Cierra tu primera sesión en SQL ejecutando un script `tienda.sql` contra `sqlite3 tienda.db < tienda.sql`:
-1. Crea la tabla `clientes` (`id`, `email TEXT NOT NULL UNIQUE`, `nombre TEXT NOT NULL`) e inserta 3 clientes.
-2. Verifica con una consulta `SELECT` con alias (`AS`) que solo proyectas `id` y `nombre`.
-3. Comprueba desde `sqlite3` con `PRAGMA table_info('clientes');` qué columnas y restricciones `NOT NULL` quedaron guardadas.
+#### Objetivos
+Al terminar este tema sabrás:
+- probar el filtro primero con `select`: Confirmas que coincide exactamente con 1 fila
+- ejecutar `update ... set ... where ...`: Repone 5 unidades de stock del monitor
+- comprobar el resultado final: Verificas el nuevo stock en `aurora.db`
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script tienda.sql puro ejecutable en sqlite3 con esquema tipado y consultas iniciales* en `~/labs/sql/m0`. En el [Módulo 1: WHERE, NULL y DML seguro](/curso/sql/1) tomarás exactamente esta base para construir **Consultas esenciales, NULL sin errores y modificación segura**.
+> **Antes de empezar:** En una tienda real el stock sube y baja todos los días, y a veces se retira un producto. Para eso existen `UPDATE` y `DELETE`, pero con una regla de oro vital.
+
+> **Problema real:** Un descuido sin cláusula `WHERE` (`DELETE FROM productos;` o `UPDATE productos SET stock = 0;`) borra o sobrescribe TODA la tabla en milisegundos.
+
+> **En palabras sencillas:** Antes de ejecutar un `UPDATE` o `DELETE`, haz primero un `SELECT` con el **mismo `WHERE`** para ver exactamente qué filas vas a tocar.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Check["1. SELECT ... WHERE sku='MON-005'"] --> Upd["2. UPDATE ... WHERE sku='MON-005'"]
+```
+
+1. **Probar el filtro primero con `SELECT`:** Confirmas que coincide exactamente con 1 fila.
+2. **Ejecutar `UPDATE ... SET ... WHERE ...`:** Repone 5 unidades de stock del monitor.
+3. **Comprobar el resultado final:** Verificas el nuevo stock en `aurora.db`.
+
+#### Glosario del tema
+- **`UPDATE` / `DELETE`:** Sentencias DML para modificar o eliminar filas existentes que cumplan el `WHERE`.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `03_actualizar_stock.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `02_insertar_y_leer.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 03_actualizar_stock.sql`.
+
+Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `03_actualizar_stock.sql`:
+
+```sql
+UPDATE productos
+SET stock = stock + 5
+WHERE sku = 'MON-005';
+
+SELECT sku, nombre, stock FROM productos WHERE sku = 'MON-005';
+```
+
+Ejecuta en tu terminal dentro de `~/labs/sql/tienda-aurora`:
+
+```bash
+sqlite3 -header -column aurora.db < 03_actualizar_stock.sql
+```
+
+Nota `stock = stock + 5`: lee el valor actual y le suma 5 de forma relativa en vez de sobrescribirlo con un número fijo.
+
+> **Salida esperada:**
+> ```text
+> sku      nombre               stock
+> MON-005  Monitor 27 pulgadas  5
+> ```
+
+> **Trampa común:** Ejecutar `UPDATE` o `DELETE` sin `WHERE`: modifica o borra todas las filas de la tabla sin pedir confirmación.
+
+> **Si algo falla:**
+> - **Modifiqué todas las filas por accidente en práctica:** En producción usarás transacciones (`BEGIN; ... ROLLBACK;`), que aprenderás en el Módulo 9.
+
+> **Dudas frecuentes:**
+> - *¿Puedo actualizar varias columnas a la vez?* Sí, sepáralas con comas: `SET stock = 10, precio_centavos = 27900`.
+
+#### Ejercicio verificable 3
+¿Qué hábito simple evita borrar o sobrescribir accidentalmente toda una tabla con `DELETE` o `UPDATE`?
+
+**Respuesta esperada:** Probar primero un SELECT con la misma cláusula WHERE para verificar exactamente qué filas coinciden
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Base de datos aurora.db creada en ~/labs/sql/tienda-aurora con la tabla productos y tus primeros registros* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 1: Filtros y ordenamiento](/curso/sql/1) continuaremos sobre estos mismos archivos para avanzar a **Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT**.

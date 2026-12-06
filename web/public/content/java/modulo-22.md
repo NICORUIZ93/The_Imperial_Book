@@ -1,6 +1,6 @@
 # Módulo 22: Proyecto final integrador: motor aurora-java de cero a producción
 
-> **De dónde venimos:** En el [Módulo 21: Producción y tuning JVM](/curso/java/21) dejaste funcionando *Runtime Java mínimo generado con jlink y archivo AppCDS verificado para arranque rápido*. Ahora abres `~/labs/java/aurora-java/m22` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Proyecto final integrador: motor aurora-java de cero a producción**.
+> **De dónde venimos:** En el [Módulo 21: Producción y tuning JVM](/curso/java/21) dejaste listo en `~/labs/java/tienda-aurora`: *Runtime Java mínimo generado con jlink y archivo AppCDS verificado para arranque rápido*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final integrador: motor aurora-java de cero a producción**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- integrar `record`, `sealed interface`, `enum`, `BigDecimal`/`long` y reglas encapsuladas en un núcleo sin dependencias externas;
-- separar claramente dominio puro de infraestructura (puertos e interfaces);
-- validar todas las invariantes de un pedido desde el constructor;
+Al terminar este tema sabrás:
+- integrar `record`, `sealed interface`, `enum`, `BigDecimal`/`long` y reglas encapsuladas en un núcleo sin dependencias externas
+- separar claramente dominio puro de infraestructura (puertos e interfaces)
+- validar todas las invariantes de un pedido desde el constructor
 
-> **Antes de seguir:** En este proyecto final reúnes los pilares de los Módulos 0–21 dentro de un único flujo coherente y verificable en `~/labs/java/aurora-java/m22`.
+> **Antes de empezar:** En este proyecto final reúnes los pilares de los Módulos 0–21 dentro de un único flujo coherente y verificable en `~/labs/java/tienda-aurora`.
 
 > **Problema real:** Muchos cursos terminan con fragmentos sueltos sin mostrar cómo encajan realmente `record`, `sealed`, `ConcurrentHashMap`, `ExecutorService` y `Optional` en una sola aplicación limpia.
 
@@ -45,9 +45,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m22` · Archivo `MotorAuroraFinal.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m22` con tu entorno verificado · Ejecución: `javac MotorAuroraFinal.java && java MotorAuroraFinal`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `MotorAuroraFinal.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac MotorAuroraFinal.java && java MotorAuroraFinal`.
 
-Crea `MotorAuroraFinal.java` en `~/labs/java/aurora-java/m22` combinando dominio sellado, concurrencia con Virtual Threads y verificación en vivo:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `MotorAuroraFinal.java` en `~/labs/java/tienda-aurora` combinando dominio sellado, concurrencia con Virtual Threads y verificación en vivo:
 
 ```java
 import java.time.Instant;
@@ -121,7 +121,7 @@ public class MotorAuroraFinal {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m22`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac MotorAuroraFinal.java && java MotorAuroraFinal
@@ -155,12 +155,12 @@ En `MotorAuroraFinal`, si llegan 5 solicitudes simultáneas de 1 unidad para un 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- verificar la suite completa del proyecto con un solo comando reproducible (`./gradlew clean check`);
-- comprobar invariantes de concurrencia, validación de bordes y cierre limpio de recursos;
-- generar un informe de auditoría listo para portafolio o revisión técnica;
+Al terminar este tema sabrás:
+- verificar la suite completa del proyecto con un solo comando reproducible (`./gradlew clean check`)
+- comprobar invariantes de concurrencia, validación de bordes y cierre limpio de recursos
+- generar un informe de auditoría listo para portafolio o revisión técnica
 
-> **Antes de seguir:** Un proyecto profesional no termina cuando compila: termina cuando cualquiera puede clonarlo, ejecutar una sola orden y verificar que todas las pruebas y checks pasan en verde.
+> **Antes de empezar:** Un proyecto profesional no termina cuando compila: termina cuando cualquiera puede clonarlo, ejecutar una sola orden y verificar que todas las pruebas y checks pasan en verde.
 
 > **Problema real:** Entregas un repositorio donde el `README` no dice qué JDK usar, faltan pruebas de concurrencia y nadie logra reproducir la ejecución en otra máquina.
 
@@ -190,9 +190,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m22` · Archivo `VerificarMotor.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m22` · Ejecución: `javac MotorAuroraFinal.java VerificarMotor.java && java VerificarMotor`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `VerificarMotor.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac MotorAuroraFinal.java VerificarMotor.java && java VerificarMotor`.
 
-Crea `VerificarMotor.java` en `~/labs/java/aurora-java/m22` como verificación ejecutable rápida de los 3 casos clave de `MotorAuroraFinal`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `VerificarMotor.java` en `~/labs/java/tienda-aurora` como verificación ejecutable rápida de los 3 casos clave de `MotorAuroraFinal`:
 
 ```java
 import java.util.Map;
@@ -216,7 +216,7 @@ public class VerificarMotor {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m22`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac MotorAuroraFinal.java VerificarMotor.java && java VerificarMotor
@@ -235,7 +235,7 @@ Cuatro aserciones cubren bordes (`0`), SKU inexistente, cálculo exacto (`2980` 
 > **Trampa común:** Probar solo el camino feliz: la mayoría de bugs reales viven en entradas inválidas y condiciones límite.
 
 > **Si algo falla:**
-> - **`cannot find symbol: class MotorAuroraFinal`:** Compila ambos archivos juntos (`javac MotorAuroraFinal.java VerificarMotor.java`) dentro de `~/labs/java/aurora-java/m22`.
+> - **`cannot find symbol: class MotorAuroraFinal`:** Compila ambos archivos juntos (`javac MotorAuroraFinal.java VerificarMotor.java`) dentro de `~/labs/java/tienda-aurora`.
 
 > **Dudas frecuentes:**
 > - *¿En Gradle esto iría con JUnit 5?* Sí, cada `check(...)` se traduce 1-a-1 a un `@Test` en `src/test/java` como viste en el Módulo 12.
@@ -253,12 +253,12 @@ Cuatro aserciones cubren bordes (`0`), SKU inexistente, cálculo exacto (`2980` 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- empaquetar tu aplicación `aurora-java` en un JAR ejecutable reproducible;
-- identificar qué piezas del núcleo Java se reutilizan tal cual en Spring Boot (`record`, interfaces, `Optional`, `BigDecimal`, JUnit);
-- dar el salto natural al curso de Spring Boot sin lagunas de fundamentos;
+Al terminar este tema sabrás:
+- empaquetar tu aplicación `aurora-java` en un JAR ejecutable reproducible
+- identificar qué piezas del núcleo Java se reutilizan tal cual en Spring Boot (`record`, interfaces, `Optional`, `BigDecimal`, JUnit)
+- dar el salto natural al curso de Spring Boot sin lagunas de fundamentos
 
-> **Antes de seguir:** Todo lo que construiste aquí —encapsulación, inyección por constructor, `record`, `Optional`, JDBC, JPA, concurrencia y JUnit— es exactamente la base sobre la que opera Spring Boot.
+> **Antes de empezar:** Todo lo que construiste aquí —encapsulación, inyección por constructor, `record`, `Optional`, JDBC, JPA, concurrencia y JUnit— es exactamente la base sobre la que opera Spring Boot.
 
 > **Problema real:** Muchos desarrolladores saltan a Spring Boot sin dominar Java y ven `@Service`, `@Transactional` o `CompletableFuture` como magia negra incomprensible.
 
@@ -287,9 +287,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m22` · Archivo `aurora-java.jar` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m22` · Ejecución: `javac MotorAuroraFinal.java && jar cfe aurora-java.jar MotorAuroraFinal *.class && java -jar aurora-java.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `aurora-java.jar` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac MotorAuroraFinal.java && jar cfe aurora-java.jar MotorAuroraFinal *.class && java -jar aurora-java.jar`.
 
-Empaqueta y ejecuta `MotorAuroraFinal` como JAR autónomo dentro de `~/labs/java/aurora-java/m22`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Empaqueta y ejecuta `MotorAuroraFinal` como JAR autónomo dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac MotorAuroraFinal.java
@@ -297,7 +297,7 @@ jar cfe aurora-java.jar MotorAuroraFinal *.class
 java -jar aurora-java.jar
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m22`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac MotorAuroraFinal.java && jar cfe aurora-java.jar MotorAuroraFinal *.class && java -jar aurora-java.jar
@@ -325,4 +325,4 @@ javac MotorAuroraFinal.java && jar cfe aurora-java.jar MotorAuroraFinal *.class 
 
 </details>
 
-> **Hacia dónde vamos:** ¡Curso completado de cero a experto! Con *Motor completo aurora-java en ~/labs/java/aurora-java/m22 compilado, concurrente, persistente y verificado de punta a punta* terminas **Tienda Aurora Java (aurora-java)** en `~/labs/java/aurora-java`, listo para ejecutar, probar y presentar en entrevistas o proyectos reales.
+> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Java (tienda-aurora)** dentro de `~/labs/java/tienda-aurora` con *Motor completo aurora-java en ~/labs/java/tienda-aurora compilado, concurrente, persistente y verificado de punta a punta* verificado y listo para portafolio o producción.

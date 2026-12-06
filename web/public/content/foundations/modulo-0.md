@@ -1,55 +1,14 @@
 # Módulo 0: Cómo funciona tu entorno de desarrollo
 
-> **Tu punto de partida real:** Empiezas desde cero absoluto. Aquí aprendes qué es un programa en ejecución, cómo organizar archivos y carpetas sin perderte, cómo leer cualquier comando antes de pulsarlo y cómo escribir, ejecutar y depurar tu primer programa en Java paso a paso.
+> **En palabras sencillas (desde cero absoluto):** Si nunca has abierto una terminal ni escrito una línea de código, estás exactamente en el lugar correcto. Imagina tu computador como una cocina ordenada: el **disco** es la despensa donde guardas recetas (archivos), la **RAM** es la mesa donde trabajas ahora mismo (procesos) y la **terminal** es el cuaderno donde escribes órdenes directas y claras paso a paso.
 
-## Antes de comenzar: prepara tu primera sesión
+## Antes de comenzar (sin requisitos ocultos)
 
-Estas son las únicas piezas que necesitas recordar hoy (todo lo demás se explica dentro de cada tema):
+- Instala **JDK 25** (Eclipse Temurin LTS en `adoptium.net`) y **Visual Studio Code** con la extensión *Extension Pack for Java*.
+- Abre una terminal (**Terminal → New Terminal** en VS Code, Terminal en macOS/Linux o PowerShell en Windows).
+- No necesitas crear ninguna carpeta todavía: en la Capa 2 del Tema 1 crearemos juntos `~/labs/foundations/aurora-base` y comprobaremos tu instalación.
 
-| Pieza | Qué es | Ejemplo |
-|---|---|---|
-| **Terminal** | Ventana donde envías instrucciones de texto al sistema | `pwd`, `ls`, `mkdir`, `java` |
-| **Editor (VS Code)** | Programa donde escribes y guardas código fuente | Guardar `Saludo.java` |
-| **Carpeta y archivo** | Contenedor (`mkdir`) y documento con nombre (`.java`) | `primera-sesion/Saludo.java` |
-
-> **Regla de oro:** No pegues comandos de terminal dentro de un archivo `.java`, ni escribas código Java directo en la terminal. Escribes y guardas Java en el editor; lo ejecutas desde la terminal.
-
-### Instala y comprueba
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-Instala únicamente dos herramientas gratuitas:
-1. **JDK 25** (Eclipse Temurin LTS en `adoptium.net`). En Windows marca *Add to PATH / Set JAVA_HOME*.
-2. **Visual Studio Code** (`code.visualstudio.com`) con la extensión **Extension Pack for Java**.
-
-Abre una terminal en **Terminal → New Terminal** dentro de VS Code (o Terminal en macOS/Linux, PowerShell en Windows).
-
-```mermaid
-flowchart LR
-  Codigo["Archivo .java (en VS Code)"] -->|"java Archivo.java"| JDK["JDK 25 (compila en memoria y ejecuta)"]
-  JDK --> Salida["Resultado visible en tu terminal"]
-```
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Comprueba la instalación
-Escribe este comando y pulsa Enter:
-
-```bash
-java --version
-```
-
-> **Salida esperada:** Una primera línea con `openjdk 25` (cualquier subversión `25.0.x` de Temurin u OpenJDK sirve).
-
-> **Si algo falla:** Si ves `command not found` o `no se reconoce el término`, cierra completamente la terminal, ábrela de nuevo para que recargue tu `PATH` y vuelve a ejecutar `java --version`. Si persiste, reinstala el JDK 25 marcando la opción de añadirlo al `PATH`.
-
-</details>
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Kit de diagnóstico y automatización CLI**. Crea tu espacio de trabajo con `mkdir -p ~/labs/foundations/m0 && cd ~/labs/foundations/m0` (herramientas base: Sistema operativo, Terminal, JDK 25, Visual Studio Code); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** dentro de una única carpeta viva: `~/labs/foundations/aurora-base`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -94,7 +53,17 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m0` · Archivo/entorno terminal en `~/labs/foundations/m0` · Estado previo: arrancas limpio en `~/labs/foundations/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p primera-sesion && cd primera-sesion`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
+
+#### Paso 0 — Prepara tu carpeta viva (solo la primera vez)
+
+```bash
+java --version
+mkdir -p ~/labs/foundations/aurora-base && cd ~/labs/foundations/aurora-base
+pwd
+```
+
+> **Verificación:** Debes ver `openjdk 25` (o superior) y la ruta terminada en `labs/foundations/aurora-base`. Si `java` dice *command not found*, cierra y reabre la terminal tras instalar JDK 25.
 
 Crea una carpeta de trabajo y ejecuta un pequeño programa Java que imprima su propio PID y la ruta de trabajo:
 
@@ -172,7 +141,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m0` · Archivo/entorno `Saludo.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m0` · Ejecución: `void main() {`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Crea `Saludo.java`, ejecútalo y luego provoca a propósito un error olvidando cerrar un paréntesis o punto y coma:
 
@@ -248,7 +217,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m0` · Archivo/entorno `Entorno.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m0` · Ejecución: `pwd`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Prueba cómo cambia el alcance de un archivo relativo al subir y volver a entrar de carpeta:
 
@@ -319,7 +288,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m0` · Archivo/entorno terminal en `~/labs/foundations/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m0` · Ejecución: `ls Saludo.java`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Comprueba la diferencia entre una ejecución exitosa (`0`) y una fallida mirando `$?`:
 
@@ -392,7 +361,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m0` · Archivo/entorno `README.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m0` · Ejecución: `void main() {`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Escribe `Registro.java`, ejecútalo primero con un número válido y luego escribe `"abc"` cuando pida unidades para leer el stack trace real:
 
@@ -468,7 +437,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m0` · Archivo/entorno `.vscode/settings.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/foundations/m0` · Ejecución: `mkdir -p .vscode`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Crea una configuración mínima `.vscode/settings.json` para tu carpeta de trabajo y verifícala desde terminal:
 
@@ -508,4 +477,4 @@ Cierra tu primera carpeta `primera-sesion` verificando que puedes demostrar por 
 2. Provocar un error de compilación y un `NumberFormatException` leyendo en ambos qué línea exacta señaló Java.
 3. Escribir un `README.md` de 5 líneas con el comando que corriste, su salida real y la corrección del error provocado.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Carpeta de trabajo creada desde terminal con primer programa ejecutado, error diagnosticado y README de evidencia* en `~/labs/foundations/m0`. En el [Módulo 1: Lógica y programación](/curso/foundations/1) tomarás exactamente esta base para construir **Pensamiento computacional y programación**.
+> **Hacia dónde vamos:** En el [Módulo 1: Lógica y programación](/curso/foundations/1) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Pensamiento computacional y programación**.

@@ -1,51 +1,42 @@
-# Módulo 4: Trazabilidad distribuida con OpenTelemetry y contexto W3C
+# Módulo 4: Trazas distribuidas: TraceId, Spans y propagación W3C traceparent
 
-> **Tu punto de partida real:** Ya dominas logs JSON en Loki y métricas PromQL en Grafana. Cuando una petición de usuario tarda 3,2 segundos atravesando `gateway -> pedidos -> pagos -> postgresql`, las métricas te dicen *que está lento* y los logs dicen *qué pasó adentro*, pero no ves en un mapa temporal qué eslabón exacto consumió los 3 segundos. Aquí entras al tercer pilar (**Trazas distribuidas**) usando el estándar abierto **OpenTelemetry (OTel)**, el encabezado W3C **`traceparent`** y el **OTel Collector** enviando hacia **Grafana Tempo**.
-
-> **De dónde venimos:** En el [Módulo 3: PromQL y Grafana](/curso/observabilidad/3) cerraste *Tablero Grafana RED/USE con consultas PromQL correctas de tasa, error y percentiles p95/p99*. Ahora abres `~/labs/observabilidad/m4` dentro del proyecto **Operar Tienda Aurora con SLO** para dar el siguiente paso lógico: **Trazabilidad distribuida con OpenTelemetry y contexto W3C**.
+> **De dónde venimos:** En el [Módulo 3: Grafana y Loki](/curso/observabilidad/3) dejaste listo en `~/labs/observabilidad/aurora-obs`: *Diseño de dashboard JSON/guía y consultas LogQL para aurora-obs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/observabilidad/aurora-obs`** de **Plataforma Tienda Aurora Obs (aurora-obs)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Trazas distribuidas: TraceId, Spans y propagación W3C traceparent**.
 
 ## Aprende construyendo
 
-### Tema 1: Anatomía de trazas y spans con propagación W3C Trace Context · Intermedio · 35 min
+### Tema 1: Anatomía de una traza: Trace, Root Span, Child Spans y atributos · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir exactamente qué es una **Traza (*Trace*)** frente a cada **Span** individual dentro de un diagrama de cascada (*waterfall*);
-- leer los cuatro campos hexadecimales de la cabecera estándar **`traceparent`** del W3C (`version-trace_id-parent_id-flags`);
-- explicar cómo se reconstruye el árbol padre-hijo cuando una petición salta por HTTP o colas de mensajería entre varios servicios.
+Al terminar este tema sabrás:
+- crear `src/traza.mjs` generando `traceid` (32 hex), `spanid` (16 hex) y midiendo duración con `performance.now()`: Implementación real del estándar W3C
+- añadir atributos semánticos útiles (`http.route`, `db.system`, `aurora.sku`): Filtra trazas por negocio o error
+- marcar spans fallidos con `status: error` y registrar la excepción: Destacan en rojo en la cascada
 
-> **Antes de seguir:** Cada librería propietaria antigua inventaba sus propias cabeceras (`X-B3-TraceId`, `uber-trace-id`, `X-Amzn-Trace-Id`), haciendo que servicios en distintos lenguajes no se entendieran; el estándar universal actual es **W3C Trace Context (`traceparent`)**.
+> **Antes de empezar:** Una traza es un árbol de bloques cronometrados (*spans*) que muestran exactamente cuánto duró cada operación y cuáles corrieron en paralelo o en serie.
 
-> **Problema real:** Un cliente entra al checkout y tarda 4 segundos. El equipo de `gateway` culpa a `pagos`; `pagos` culpa a la base de datos; y la base de datos marca 5 ms por consulta. Sin un diagrama cascada de trazas distribuidas, nadie descubre que `pagos` estaba lanzando 45 consultas secuenciales en bucle (`N+1`) en vez de una sola consulta por lote.
+> **Problema real:** Un endpoint tarda 900 ms y el equipo optimiza el código JavaScript (que solo tardaba 4 ms) sin ver que había 12 consultas SQL secuenciales (N+1) de 70 ms cada una.
 
-> **Modelo mental:**
-> - Una **Traza (`Trace`)** es la **fotografía completa de un viaje** de principio a fin, identificada por un **`trace_id`** único de 32 dígitos hexadecimales (16 bytes).
-> - Cada **Span** es un **segmento cronológico con inicio, duración y atributos** dentro de ese viaje (ej. `HTTP POST /pagos`, `SQL SELECT inventario`), con su propio `span_id` (16 hex) y un **`parent_span_id`** apuntando a quién lo llamó.
-> - Cuando Servicio A llama por HTTP a Servicio B, pega la nota **`traceparent: 00-<trace_id>-<span_id_A>-01`**; Servicio B crea su propio span poniendo `<span_id_A>` como su padre, formando el árbol temporal completo sin que A y B se conozcan entre sí.
+> **Modelo mental:** La vista en cascada (*waterfall*) de una traza revela en 1 segundo problemas N+1, llamadas secuenciales que debían ir en paralelo y timeouts de terceros.
 
 #### Cómo funciona
 
 ```mermaid
-sequenceDiagram
-  Client->>Gateway: GET /checkout
-  Note right of Gateway: Crea Trace ID (32 hex) + Span A (16 hex)
-  Gateway->>Pagos: POST /cobrar (Header traceparent: 00-traceId-spanA-01)
-  Note right of Pagos: Crea Span B (parent=spanA)
-  Pagos->>DB: SELECT saldo (Span C, parent=spanB)
-  DB-->>Pagos: 4ms
-  Pagos-->>Gateway: 200 OK (1800ms -> N+1 detectado en waterfall!)
+flowchart LR
+  Root["Root Span: POST /pedidos (420ms)"] --> S1["Child 1: validar (5ms)"]
+  Root --> S2["Child 2: SQL INSERT (35ms)"]
+  Root --> S3["Child 3: HTTP pagos (375ms)"]
 ```
 
-1. **Estándar W3C `traceparent`:** Tiene formato fijo `00-<32 hex trace_id>-<16 hex parent_id>-<2 hex flags>` (donde `01` significa muestreado/*sampled* y `00` no muestreado).
-2. **Atributos y Eventos dentro de un Span:** Añade etiquetas útiles (`db.system="postgresql"`, `order.id="ord-55"`) y eventos puntuales (`span.addEvent("cache_miss")`) para enriquecer el diagnóstico sin contaminar métricas Prometheus.
-3. **Propagación en colas asíncronas:** En Kafka, RabbitMQ o SQS no hay petición HTTP síncrona, así que el productor inyecta `traceparent` dentro de los *Message Headers/Attributes* y el consumidor lo extrae al procesar el mensaje.
+1. **Crear `src/traza.mjs` generando `traceId` (32 hex), `spanId` (16 hex) y midiendo duración con `performance.now()`:** Implementación real del estándar W3C.
+2. **Añadir atributos semánticos útiles (`http.route`, `db.system`, `aurora.sku`):** Filtra trazas por negocio o error.
+3. **Marcar spans fallidos con `status: ERROR` y registrar la excepción:** Destacan en rojo en la cascada.
 
 #### Glosario del tema
-- **Trace y Span:** Una *Trace* representa el recorrido completo de una petición distribuida bajo un `trace_id`; cada *Span* es una operación individual cronometrada con `span_id`, `parent_span_id`, marcas de tiempo y estado.
-- **W3C `traceparent`:** Cabecera HTTP estándar (`00-<trace_id>-<parent_id>-<flags>`) adoptada por OpenTelemetry para propagar el contexto de trazabilidad entre microservicios heterogéneos.
+- **Span:** Unidad individual de trabajo cronometrada dentro de una traza, con `spanId`, `parentSpanId`, inicio, fin y atributos.
+- **`traceparent` (W3C):** Cabecera HTTP estándar `00-<32-hex-traceId>-<16-hex-spanId>-01` para continuar la misma traza entre servicios.
 
 </details>
 
@@ -54,96 +45,88 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m4` · Archivo/entorno terminal en `~/labs/observabilidad/m4` · Estado previo: arrancas limpio en `~/labs/observabilidad/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/obs-lab-m4 && cd ~/obs-lab-m4`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/traza.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `package.json` · Comando para probarlo: `node src/traza.mjs`.
 
-Escribe una herramienta rápida de inspección y propagación W3C `traceparent` en Node.js estándar generando `trace_id` de 16 bytes (`32 hex`) y `span_id` de 8 bytes (`16 hex`), simulando la herencia `parent_span_id` entre dos servicios:
+Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `src/traza.mjs`:
 
-```bash
-mkdir -p ~/obs-lab-m4 && cd ~/obs-lab-m4
-cat <<'EOF' > w3c-traceparent.mjs
+```js
 import crypto from 'node:crypto';
 
-function newTraceId() { return crypto.randomBytes(16).toString('hex'); }
-function newSpanId() { return crypto.randomBytes(8).toString('hex'); }
-
-function parseTraceparent(header) {
-  const match = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/.exec(header || '');
-  if (!match) return null;
-  return { traceId: match[1], parentSpanId: match[2], sampled: match[3] === '01' };
+export function crearTraceparent(traceIdExistente) {
+  const traceId = traceIdExistente ?? crypto.randomBytes(16).toString('hex');
+  const spanId = crypto.randomBytes(8).toString('hex');
+  return { traceId, spanId, header: `00-${traceId}-${spanId}-01` };
 }
 
-// 1. Gateway inicia traza nueva
-const traceId = newTraceId();
-const spanGateway = newSpanId();
-const headerEnviado = `00-${traceId}-${spanGateway}-01`;
-console.log('Cabecera W3C enviada al Servicio Pagos:', headerEnviado);
+export async function medirSpan(nombre, traceId, fn) {
+  const inicio = performance.now();
+  const res = await fn();
+  const duracionMs = Number((performance.now() - inicio).toFixed(2));
+  return { nombre, traceId, duracionMs, res };
+}
 
-// 2. Pagos extrae contexto y crea su span hijo enlazado
-const ctx = parseTraceparent(headerEnviado);
-const spanPagos = {
-  trace_id: ctx.traceId,
-  span_id: newSpanId(),
-  parent_span_id: ctx.parentSpanId,
-  name: 'POST /pagos',
-  sampled: ctx.sampled,
-};
-console.log('Span hijo generado en Pagos:', JSON.stringify(spanPagos));
-EOF
-
-node w3c-traceparent.mjs
+const tp = crearTraceparent();
+console.log(tp.header, await medirSpan('consulta_catalogo', tp.traceId, async () => 'OK'));
 ```
 
-> **Salida esperada:** Imprime una cabecera válida de 55 caracteres `00-<32hex>-<16hex>-01` y muestra cómo el Span de `pagos` conserva el mismo `trace_id` global enlazando `parent_span_id` hacia el `span_id` de `gateway`.
+Ejecuta en tu terminal dentro de `~/labs/observabilidad/aurora-obs`:
 
-> **Trampa común:** Generar un `trace_id` o `span_id` compuesto únicamente de ceros (`0000...0000`) en tests o mocks manuales: la especificación W3C declara inválidos los IDs todo-ceros y OpenTelemetry los descarta silenciosamente.
+```bash
+node src/traza.mjs
+```
+
+Acabas de construir una cabecera `traceparent` 100 % conforme al estándar W3C y medir un span real.
+
+> **Salida esperada:**
+> ```text
+> 00-<32hex>-<16hex>-01 { nombre: consulta_catalogo, ... }
+> ```
+
+> **Trampa común:** Crear un span por cada iteración de un bucle de 50 000 elementos en memoria: destruye CPU y genera trazas gigantes ilegibles.
 
 > **Si algo falla:**
-> - **Al pasar por un proxy o balanceador intermedio desaparece la relación padre-hijo:** Verifica que tu API Gateway o Ingress (como NGINX/Envoy) no esté filtrando ni reescribiendo la cabecera `traceparent` (y configura propagación explícita si el proxy crea un span propio).
+> - **Regla:** Crea spans en fronteras de red, BD, colas y casos de uso principales (5–30 spans por traza típica).
 
 > **Dudas frecuentes:**
-> - *¿Qué ocurre si el servicio origen no enviaba `traceparent`?* El primer servicio crea un `trace_id` nuevo limpio y propaga ese desde allí hacia adelante.
+> - *¿Cómo se propaga en Kafka o RabbitMQ?* Exactamente igual: poniendo `traceparent` en los headers del mensaje.
 
 #### Ejercicio verificable 1
-En la cabecera estándar W3C `traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`, ¿qué indica exactamente la cuarta parte (`01`) al final de la cadena?
+¿Cuál es el formato estándar de la cabecera HTTP W3C `traceparent`?
 
-**Respuesta esperada:** Que la traza está marcada como muestreada (sampled = true)
+**Respuesta esperada:** 00-<traceId de 32 hex>-<spanId de 16 hex>-<flags de 2 hex>
+
 </details>
 
-### Tema 2: Instrumentación automática y manual con SDK de OpenTelemetry · Intermedio · 35 min
+### Tema 2: Propagación de contexto en asíncrono (AsyncLocalStorage) y colas de mensajes · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diferenciar la **instrumentación automática** (HTTP, Express, PostgreSQL, Redis sin tocar lógica de negocio) de los **spans manuales** de dominio;
-- registrar excepciones reales (`span.recordException(err)` + `SpanStatusCode.ERROR`) y garantizar siempre `span.end()` dentro de **`try { ... } finally { span.end(); }`**;
-- evitar el acoplamiento a proveedores propietarios exportando siempre mediante protocolo estándar **OTLP** (*OpenTelemetry Protocol*).
+Al terminar este tema sabrás:
+- inyectar `traceparent` en cada cliente http saliente y cada mensaje de broker: Trazabilidad sin cortes
+- extraer `traceparent` entrante en el middleware/consumidor: Continúa el mismo `traceId`
+- usar *span links* en procesos batch que agrupan varios pedidos: Relaciona sin crear árboles gigantes
 
-> **Antes de seguir:** **OpenTelemetry (OTel)** es un estándar neutro CNCF (la fusión de OpenTracing y OpenCensus): instrumentas tu código **una sola vez** con el SDK de OTel y mañana puedes cambiar de Jaeger a Grafana Tempo o Datadog cambiando solo dos líneas de configuración sin reescribir tu app.
+> **Antes de empezar:** En un servicio real no quieres pasar `traceId` como argumento a 15 funciones internas ni perder la traza cuando un evento pasa por Kafka.
 
-> **Problema real:** Un desarrollador crea un span manual `const span = tracer.startSpan('validar-tarjeta')`. Lanza una excepción dentro del bloque de validación y hace `return` temprano antes de llegar al `span.end()` al final de la función. Ese span queda colgado abierto en memoria para siempre (fuga de RAM y traza incompleta), y la traza aparece en verde falso porque nadie marcó el código de error.
+> **Problema real:** La traza se corta en `pedidos-service` y `pagos-service` abre una traza nueva desconectada al leer Kafka.
 
-> **Modelo mental:**
-> - **Auto-instrumentación** instala "sensores en las puertas y enchufes" automáticamente al arrancar la app (`--require @opentelemetry/auto-instrumentations-node/register` o `opentelemetry-instrument python app.py`): captura cada ruta HTTP entrante, cada `fetch` saliente y cada query SQL en cero líneas de código de negocio.
-> - **Instrumentación manual** añade sensores quirúrgicos dentro de tus funciones críticas de negocio (`procesar_fraude`, `generar_pdf`), usando siempre el patrón blindado **`try { ... } catch (err) { span.recordException(err); span.setStatus({ code: ERROR }); throw err; } finally { span.end(); }`** para no filtrar jamás spans abiertos.
+> **Modelo mental:** En Node usa `AsyncLocalStorage` (en Java MDC/Observation, en Go `context.Context`) para mantener el contexto activo automáticamente, y usa **Span Links** cuando un consumidor por lotes procesa eventos de múltiples trazas.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Auto["Auto-instrumentación (HTTP / SQL / Redis)"] --> SDK["OTel TracerProvider + BatchSpanProcessor"]
-  Manual["Spans manuales (try / catch / finally span.end)"] --> SDK
-  SDK -->|"Exporta OTLP (gRPC :4317 o HTTP :4318)"| Col["OpenTelemetry Collector"]
+  P["Productor inyecta traceparent en header Kafka"] --> K["Kafka"] --> C["Consumidor extrae traceparent -> Span hijo/link"]
 ```
 
-1. **`BatchSpanProcessor` vs `SimpleSpanProcessor`:** Usa siempre `BatchSpanProcessor` en producción para agrupar spans y enviarlos en lotes asíncronos sin frenar la respuesta al usuario.
-2. **Cerrar en `finally` es ley:** Garantiza que, pase lo que pase (éxito, `return` temprano o excepción), el span registre su duración real y libere la memoria.
-3. **Atributos semánticos estándar (*Semantic Conventions*):** Usa nombres estándar de OpenTelemetry (`service.name`, `http.response.status_code`, `db.system`) para que cualquier visor como Grafana o Jaeger los entienda de forma automática.
+1. **Inyectar `traceparent` en cada cliente HTTP saliente y cada mensaje de broker:** Trazabilidad sin cortes.
+2. **Extraer `traceparent` entrante en el middleware/consumidor:** Continúa el mismo `traceId`.
+3. **Usar *Span Links* en procesos batch que agrupan varios pedidos:** Relaciona sin crear árboles gigantes.
 
 #### Glosario del tema
-- **OpenTelemetry (OTel):** Estándar CNCF abierto y agnóstico de proveedor que unifica SDKs, APIs y protocolos (**OTLP**) para generar y recolectar trazas, métricas y logs.
-- **OTLP (*OpenTelemetry Protocol*):** Protocolo binario/JSON estándar de transporte de telemetría sobre gRPC (puerto `4317`) o HTTP (puerto `4318`).
+- **Span Link:** Enlace en OpenTelemetry que conecta un span con una o más trazas relacionadas sin relación estricta padre-hijo (ideal para batches y colas).
 
 </details>
 
@@ -152,108 +135,75 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m4` · Archivo/entorno terminal en `~/labs/observabilidad/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/observabilidad/m4` · Ejecución: `cd ~/obs-lab-m4`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/propagacion-contexto.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `src/traza.mjs` · Comando para probarlo: `test -f docs/propagacion-contexto.md && echo "Guia propagacion lista"`.
 
-Escribe el patrón canónico seguro de instrumentación manual con **OpenTelemetry** (en Node.js o equivalente Python) garantizando registro de excepción, estado `ERROR` y cierre obligatorio en `finally`, verificando su estructura y sintaxis:
+Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/propagacion-contexto.md`:
 
-```bash
-cd ~/obs-lab-m4
-cat <<'EOF' > span-seguro-patron.mjs
-// Patrón oficial seguro OpenTelemetry para spans manuales alrededor de operaciones críticas
-const SpanStatusCode = { OK: 1, ERROR: 2 };
-
-export async function ejecutarConSpan(tracer, nombreOperacion, atributos, fn) {
-  return tracer.startActiveSpan(nombreOperacion, { attributes: atributos }, async (span) => {
-    try {
-      const resultado = await fn(span);
-      span.setStatus({ code: SpanStatusCode.OK });
-      return resultado;
-    } catch (err) {
-      span.recordException(err);
-      span.setStatus({ code: SpanStatusCode.ERROR, message: err.message });
-      throw err;
-    } finally {
-      span.end();
-    }
-  });
-}
-
-// Simulación verificable sin necesitar backend externo encendido
-const mockTracer = {
-  startActiveSpan: async (name, opts, cb) => {
-    const events = [];
-    const mockSpan = {
-      recordException: (e) => events.push(`exception:${e.message}`),
-      setStatus: (s) => events.push(`status:${s.code}`),
-      end: () => events.push('ended:true'),
-    };
-    try { return await cb(mockSpan); } finally { console.log(name, opts.attributes, events); }
-  }
-};
-
-await ejecutarConSpan(mockTracer, 'validar-pago', { 'order.id': 'ord-77' }, async () => 'OK');
-await ejecutarConSpan(mockTracer, 'cobrar-tarjeta', { 'order.id': 'ord-77' }, async () => {
-  throw new Error('Fondos insuficientes');
-}).catch(() => {});
-EOF
-
-node span-seguro-patron.mjs
+```markdown
+# Propagación de contexto sin cortes
+- **HTTP:** cabecera `traceparent` en middleware entrante y cliente saliente.
+- **Kafka / RabbitMQ:** inyectar `traceparent` en headers del mensaje al publicar y extraerlo en el consumidor.
+- **Batches:** usar Span Links para unir múltiples trazas productoras.
 ```
 
-> **Salida esperada:** Para el caso exitoso registra `['status:1', 'ended:true']`; para el caso fallido registra `['exception:Fondos insuficientes', 'status:2', 'ended:true']` garantizando cierre en `finally` incluso al relanzar el error.
+Ejecuta en tu terminal dentro de `~/labs/observabilidad/aurora-obs`:
 
-> **Trampa común:** Olvidar propagar el error (`throw err`) después de `span.recordException(err)` dentro del bloque `catch`: tragas la excepción silenciosamente haciendo creer al código llamador que el pago funcionó mientras solo lo anotaste en el span.
+```bash
+test -f docs/propagacion-contexto.md && echo "Guia propagacion lista"
+```
+
+Con esto tus trazas atraviesan tanto llamadas HTTP síncronas como eventos asíncronos.
+
+> **Salida esperada:**
+> ```text
+> Guia propagacion lista
+> ```
+
+> **Trampa común:** Crear un cliente HTTP nuevo a mano saltándose el wrapper/SDK instrumentado: corta el `traceparent` silenciosamente.
 
 > **Si algo falla:**
-> - **Tus spans manuales aparecen sueltos como trazas separadas en vez de hijos dentro del span HTTP de Express/Fastify:** Usaste `tracer.startSpan(...)` en lugar de **`tracer.startActiveSpan(...)`**, que es el que actualiza el contexto activo para que los hijos automáticos se aniden debajo.
+> - **Nota:** Las librerías de auto-instrumentación de OpenTelemetry ya inyectan y extraen `traceparent` automáticamente en HTTP, Express, Spring, pg y Kafka.
 
 > **Dudas frecuentes:**
-> - *¿Qué variables de entorno estándar entiende cualquier SDK oficial de OpenTelemetry sin tocar código?* `OTEL_SERVICE_NAME=pagos-api`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317` y `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` (o `http/protobuf`).
+> - *¿Puedo pasar datos de negocio como `tenantId` entre servicios con OTel?* Sí, con **W3C Baggage** (pero nunca metas datos secretos porque viaja en cabeceras HTTP).
 
 #### Ejercicio verificable 2
-Al instrumentar manualmente una función crítica con OpenTelemetry, ¿en qué bloque de control de flujo debes llamar siempre a `span.end()` y qué método registra la traza del error cuando falla?
+¿Qué mecanismo de OpenTelemetry se recomienda cuando un worker procesa un lote de 20 eventos provenientes de 20 trazas distintas?
 
-**Respuesta esperada:** En finally { span.end(); } y con span.recordException(err) más setStatus(ERROR)
+**Respuesta esperada:** Span Links
+
 </details>
 
-### Tema 3: `OpenTelemetry Collector` y almacenamiento de trazas en `Grafana Tempo` · Intermedio · 35 min
+### Tema 3: Atributos semánticos de OpenTelemetry y detección de N+1 en trazas · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar la arquitectura en tres etapas del **OpenTelemetry Collector** (**`receivers` -> `processors` -> `exporters`** unidos en `service.pipelines`);
-- desplegar el Collector recibiendo OTLP (`4317`/`4318`) y enviando trazas hacia **Grafana Tempo**;
-- proteger la memoria del Collector añadiendo obligatoriamente el procesador **`memory_limiter`** + **`batch`**.
+Al terminar este tema sabrás:
+- seguir las convenciones semánticas oficiales de otel para http, bd y mensajería: Interoperabilidad total
+- añadir atributos propios de negocio con prefijo de tu empresa (`aurora.sku`, `aurora.tier`): Sin colisionar con el estándar
+- usar las trazas en staging para cazar consultas sql n+1 antes de producción: Optimización visual instantánea
 
-> **Antes de seguir:** Enviar trazas directamente desde cien microservicios hacia la base de datos de trazas obliga a configurar credenciales, lotes, reintentos y filtros dentro de cada lenguaje por separado.
+> **Antes de empezar:** Usar nombres de atributos estándar (`http.request.method`, `db.system`, `url.path`) permite que Grafana, Datadog y Jaeger entiendan automáticamente tus trazas y dibujen mapas de dependencias.
 
-> **Problema real:** Tienes servicios en Node, Go y Python enviando trazas directamente a Jaeger. Cuando decides añadir un atributo común (`deployment.environment = prod`), redactar cabeceras sensibles o cambiar de almacenamiento hacia Grafana Tempo, tienes que modificar, recompilar y redesplegar los veinte servicios uno por uno.
+> **Problema real:** Un equipo llama `ruta`, otro `endpoint` y otro `path`, rompiendo los mapas automáticos de servicios.
 
-> **Modelo mental:** El **OpenTelemetry Collector** es la **centralita telefónica y depuradora central** de toda tu telemetría:
-> - **`receivers:`** Las puertas de entrada (por ejemplo `otlp` escuchando gRPC en `:4317` y HTTP en `:4318`).
-> - **`processors:`** Los filtros en cadena por donde pasa cada dato en orden exacto (`memory_limiter` primero para no morir por OOM bajo avalanchas, luego filtros o redactado de secretos, y `batch` para comprimir envíos).
-> - **`exporters:`** Las salidas finales (`otlp/tempo`, `prometheusremotewrite`, `debug`), conectadas limpiamente en `service.pipelines.traces`.
+> **Modelo mental:** Al seguir las **OpenTelemetry Semantic Conventions**, cualquier backend dibuja solo el mapa de arquitectura (`gateway -> pedidos -> postgresql`) y detecta errores y N+1 visualmente.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Apps["Apps Node / Python / Go (OTLP :4317 / :4318)"] --> Rec["Collector Receiver: otlp"]
-  Rec --> Mem["Processor: memory_limiter (primero!)"]
-  Mem --> Batch["Processor: batch"]
-  Batch --> Exp["Exporter: otlp -> Grafana Tempo (:4317)"]
-  Tempo["Grafana Tempo (storage barato sin índices pesados)"] --> Graf["Grafana UI"]
+  Sem["Semantic Conventions (http.*, db.*, messaging.*)"] --> Map["Mapa automático de servicios + alertas N+1"]
 ```
 
-1. **Orden estricto de procesadores (`memory_limiter` primero):** `memory_limiter` va siempre el primero en `processors: [memory_limiter, batch]` para rechazar tráfico sobrante con contrapresión antes de llenar la RAM del Collector.
-2. **Desacoplamiento total:** Si mañana cambias Tempo por Honeycomb o Datadog, cambias 5 líneas en `otel-collector-config.yaml` sin tocar ni recompilar ninguna aplicación.
-3. **Grafana Tempo:** Igual que Loki no indexa todo el texto de los logs, **Tempo** almacena bloques Parquet/OTLP en disco o S3/Floci buscando al instante por `trace_id` y con soporte TraceQL.
+1. **Seguir las convenciones semánticas oficiales de OTel para HTTP, BD y mensajería:** Interoperabilidad total.
+2. **Añadir atributos propios de negocio con prefijo de tu empresa (`aurora.sku`, `aurora.tier`):** Sin colisionar con el estándar.
+3. **Usar las trazas en staging para cazar consultas SQL N+1 antes de producción:** Optimización visual instantánea.
 
 #### Glosario del tema
-- **OpenTelemetry Collector:** Agente o servicio independiente encargado de recibir (`receivers`), transformar/filtrar (`processors`) y exportar (`exporters`) métricas, logs y trazas de múltiples lenguajes hacia cualquier backend.
-- **Grafana Tempo:** Sistema distribuido de almacenamiento de trazas de bajo coste diseñado para escalar con almacenamiento de objetos (S3/local) e integrarse nativamente con Grafana, Loki y Prometheus.
+- **Semantic Conventions:** Diccionario oficial de nombres estándar de atributos y métricas de OpenTelemetry (`http.*`, `db.*`, `service.name`).
 
 </details>
 
@@ -262,88 +212,42 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m4` · Archivo/entorno `otel-collector-config.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/observabilidad/m4` · Ejecución: `mkdir -p ~/obs-lab-m4/collector-stack && cd ~/obs-lab-m4/collector-stack`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/semantica-otel.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `docs/propagacion-contexto.md` · Comando para probarlo: `test -f docs/semantica-otel.md && echo "Semantica OTel lista"`.
 
-Escribe la configuración completa y validada del Collector (`otel-collector-config.yaml`) + `tempo.yaml` + `compose.yaml` y valídala con la imagen oficial `otel/opentelemetry-collector-contrib`:
+Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/semantica-otel.md`:
 
-```bash
-mkdir -p ~/obs-lab-m4/collector-stack && cd ~/obs-lab-m4/collector-stack
-cat <<'EOF' > otel-collector-config.yaml
-receivers:
-  otlp:
-    protocols:
-      grpc:
-        endpoint: 0.0.0.0:4317
-      http:
-        endpoint: 0.0.0.0:4318
-
-processors:
-  memory_limiter:
-    check_interval: 1s
-    limit_mib: 400
-    spike_limit_mib: 100
-  batch:
-    timeout: 2s
-    send_batch_size: 512
-
-exporters:
-  otlp/tempo:
-    endpoint: tempo:4317
-    tls:
-      insecure: true
-
-service:
-  pipelines:
-    traces:
-      receivers: [otlp]
-      processors: [memory_limiter, batch]
-      exporters: [otlp/tempo]
-EOF
-
-cat <<'EOF' > tempo.yaml
-server:
-  http_listen_port: 3200
-distributor:
-  receivers:
-    otlp:
-      protocols:
-        grpc:
-          endpoint: 0.0.0.0:4317
-storage:
-  trace:
-    backend: local
-    local:
-      path: /var/tempo/traces
-EOF
-
-docker run --rm -v "$PWD":/etc/otelcol-contrib \
-  otel/opentelemetry-collector-contrib:0.114.0 \
-  validate --config=/etc/otelcol-contrib/otel-collector-config.yaml
+```markdown
+# Atributos estándar recomendados (OTel Semantic Conventions)
+- Recurso: `service.name`, `service.version`, `deployment.environment.name`.
+- Negocio propio: `aurora.sku`, `aurora.cliente_tier` (sin PII).
 ```
 
-> **Salida esperada:** El comando `otelcol-contrib validate` valida `otel-collector-config.yaml` devolviendo código `0` sin errores de esquema, confirmando `receivers -> processors [memory_limiter, batch] -> exporters [otlp/tempo]`.
+Ejecuta en tu terminal dentro de `~/labs/observabilidad/aurora-obs`:
 
-> **Trampa común:** Declarar un procesador o exportador arriba en el archivo YAML (por ejemplo `batch:`) pero olvidar incluirlo en la lista debajo de `service.pipelines.traces.processors`: en OpenTelemetry Collector, cualquier componente declarado arriba que no figure explícitamente en `service.pipelines` **no se ejecuta nunca**.
+```bash
+test -f docs/semantica-otel.md && echo "Semantica OTel lista"
+```
+
+Etiquetar `service.version` permite ver inmediatamente tras un despliegue Canary si la nueva versión empeoró la latencia.
+
+> **Salida esperada:**
+> ```text
+> Semantica OTel lista
+> ```
+
+> **Trampa común:** Poner consultas SQL completas con datos literales de usuarios sin sanitizar dentro de `db.statement`: expone PII en las trazas.
 
 > **Si algo falla:**
-> - **Las aplicaciones reciben `Connection refused` al enviar a `otel-collector:4317`:** Desde OpenTelemetry Collector v0.95+, los receptores `otlp` enlazan por seguridad únicamente en `localhost` si no especificas `endpoint: 0.0.0.0:4317` y `0.0.0.0:4318` dentro de Docker/Kubernetes como hicimos arriba.
+> - **Nota:** Los SDKs de OTel sanitizan parámetros SQL (`SELECT * FROM pedidos WHERE id = ?`) automáticamente si lo mantienes habilitado.
 
 > **Dudas frecuentes:**
-> - *¿Puedo emitir logs, métricas y trazas todo junto por el mismo puerto OTLP `4317`?* Sí: el protocolo OTLP transporta las tres señales, y dentro de `service.pipelines` simplemente añades `metrics:` y `logs:` apuntando respectivamente a Prometheus/Mimir y Loki.
+> - *¿Para qué sirve `service.version` en OTel?* Permite comparar latencia y errores entre v1 y v2 durante despliegues.
 
 #### Ejercicio verificable 3
-Dentro de la sección `processors:` de `service.pipelines.traces` en `otel-collector-config.yaml`, ¿qué procesador debe colocarse **siempre en primer lugar** para proteger al Collector contra picos de tráfico y evitar caídas por falta de RAM?
+¿Por qué debes usar el atributo estándar `service.version` y prefijos propios (`aurora.*`) en tus spans de OpenTelemetry?
 
-**Respuesta esperada:** memory_limiter
+**Respuesta esperada:** Porque permite a los backends agrupar y comparar versiones automáticamente sin colisionar con las convenciones estándar de OTel
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el módulo verificando la cadena completa de trazabilidad:
-1. Comprueba con `node w3c-traceparent.mjs` el formato exacto de `traceparent` y la relación `parent_span_id`.
-2. Verifica en `span-seguro-patron.mjs` el patrón `try / catch (recordException) / finally (span.end)`.
-3. Valida con `otelcol-contrib validate` tu `otel-collector-config.yaml` conectando OTLP `:4317/:4318` con `memory_limiter`, `batch` y `otlp/tempo`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Trazas distribuidas de extremo a extremo propagando W3C traceparent vía OTel Collector a Tempo* en `~/labs/observabilidad/m4`. En el [Módulo 5: Tail Sampling y MELT](/curso/observabilidad/5) tomarás exactamente esta base para construir **Tail Sampling, Exemplars y correlación MELT completa**.
+> **Hacia dónde vamos:** Ya tienes listo *Propagador real de trazas W3C traceparent y spans cronometrados en src/traza.mjs* dentro de `~/labs/observabilidad/aurora-obs`. En el [Módulo 5: OpenTelemetry y Collector](/curso/observabilidad/5) continuaremos sobre estos mismos archivos para avanzar a **OpenTelemetry SDK y Collector: arquitectura neutral de vendedor**.

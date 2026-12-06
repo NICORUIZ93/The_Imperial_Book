@@ -1,6 +1,6 @@
 # Módulo 22: Ruta Spring · Sagas, compensaciones y evolución de contratos
 
-> **De dónde venimos:** En el [Módulo 21: Spring · Outbox e idempotencia](/curso/microservicios/21) dejaste funcionando *Flujo completo Outbox en pedidos-service + conector Debezium + consumidor idempotente en pagos-service*. Ahora abres `~/labs/microservicios/aurora-ms/m22` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Sagas, compensaciones y evolución de contratos**.
+> **De dónde venimos:** En el [Módulo 21: Spring · Outbox e idempotencia](/curso/microservicios/21) dejaste listo en `~/labs/microservicios/aurora-ms`: *Flujo completo Outbox en pedidos-service + conector Debezium + consumidor idempotente en pagos-service*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Sagas, compensaciones y evolución de contratos**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- coordinar un flujo que cruza `pedidos`, `inventario` y `pagos` mediante transacciones locales encadenadas (Saga);
-- implementar la acción compensatoria (`liberarStock` + `cancelarPedido`) cuando el paso de pago falla;
-- elegir entre coreografía (flujos de 2–3 pasos simples) y orquestación (flujos de 4+ pasos con trazabilidad central);
+Al terminar este tema sabrás:
+- coordinar un flujo que cruza `pedidos`, `inventario` y `pagos` mediante transacciones locales encadenadas (Saga)
+- implementar la acción compensatoria (`liberarStock` + `cancelarPedido`) cuando el paso de pago falla
+- elegir entre coreografía (flujos de 2–3 pasos simples) y orquestación (flujos de 4+ pasos con trazabilidad central)
 
-> **Antes de seguir:** Si `pedidos-service` reserva stock y luego `pagos-service` rechaza la tarjeta, ya hiciste commit del stock en otro servicio: no existe `ROLLBACK` mágico, necesitas una **transacción compensatoria** explícita.
+> **Antes de empezar:** Si `pedidos-service` reserva stock y luego `pagos-service` rechaza la tarjeta, ya hiciste commit del stock en otro servicio: no existe `ROLLBACK` mágico, necesitas una **transacción compensatoria** explícita.
 
 > **Problema real:** Un pago falla tras reservar 5 unidades en inventario; sin compensación el stock queda retenido para siempre y nadie más puede comprar.
 
@@ -46,9 +46,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m22` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PedidoSagaOrquestador.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m22` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PedidoSagaOrquestador.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/microservicios/aurora-ms/m22`, crea `PedidoSagaOrquestador.java` modelando las transiciones y compensación de la Saga:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PedidoSagaOrquestador.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -69,7 +75,7 @@ public class PedidoSagaOrquestador {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m22`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -103,12 +109,12 @@ En una Saga `Pedido -> Reservar Stock -> Cobrar Pago`, ¿qué acción compensato
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- aplicar el patrón **Expand & Contract** en 3 fases para renombrar campos en APIs o eventos Kafka sin despliegues coordinados;
-- garantizar compatibilidad hacia atrás (*backward*) y hacia adelante (*forward*) durante rolling updates;
-- configurar `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false` para tolerar nuevos campos opcionales;
+Al terminar este tema sabrás:
+- aplicar el patrón **Expand & Contract** en 3 fases para renombrar campos en APIs o eventos Kafka sin despliegues coordinados
+- garantizar compatibilidad hacia atrás (*backward*) y hacia adelante (*forward*) durante rolling updates
+- configurar `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false` para tolerar nuevos campos opcionales
 
-> **Antes de seguir:** En microservicios dos versiones distintas de `pedidos-service` y `pagos-service` SIEMPRE conviven en producción durante un despliegue rodante.
+> **Antes de empezar:** En microservicios dos versiones distintas de `pedidos-service` y `pagos-service` SIEMPRE conviven en producción durante un despliegue rodante.
 
 > **Problema real:** Renombras `montoCentavos` a `importeCentavos` en `PedidoCreadoEvent` en un solo commit: `pagos-service` falla al deserializar los eventos nuevos y pierde cobros.
 
@@ -137,9 +143,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m22` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PedidoEventoV2.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m22` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PedidoEventoV2.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Ejemplo de fase **Expand** en `PedidoEventoV2.java` soportando tanto el campo antiguo como el nuevo sin romper consumidores:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PedidoEventoV2.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -161,7 +173,7 @@ public record PedidoEventoV2(
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m22`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -195,12 +207,12 @@ Durante toda la fase Expand, los consumidores viejos leen `montoCentavos` y los 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diseñar un procedimiento operativo seguro para reprocesar eventos fallidos desde un Dead Letter Topic (DLT);
-- evitar que un replay reenvíe correos masivos o cobre dos veces apoyándote en el patrón Inbox;
-- separar errores transitorios reprocesables de errores permanentes de negocio;
+Al terminar este tema sabrás:
+- diseñar un procedimiento operativo seguro para reprocesar eventos fallidos desde un Dead Letter Topic (DLT)
+- evitar que un replay reenvíe correos masivos o cobre dos veces apoyándote en el patrón Inbox
+- separar errores transitorios reprocesables de errores permanentes de negocio
 
-> **Antes de seguir:** Tener un Dead Letter Topic (DLT) no sirve de nada si nadie sabe cómo inspeccionarlo y reprocesar los eventos una vez corregido el bug.
+> **Antes de empezar:** Tener un Dead Letter Topic (DLT) no sirve de nada si nadie sabe cómo inspeccionarlo y reprocesar los eventos una vez corregido el bug.
 
 > **Problema real:** Se corrige un bug en `pagos-service`, se reprocesan los últimos 1,000 eventos de Kafka y se envían 900 correos duplicados a pedidos que ya habían funcionado bien.
 
@@ -230,9 +242,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m22` · Archivo `pagos-service/src/main/java/com/aurora/pagos/DltAuditor.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m22` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pagos-service/src/main/java/com/aurora/pagos/DltAuditor.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `DltAuditor.java` leyendo los encabezados de diagnóstico de Spring Kafka al recibir un evento en DLT:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pagos-service/src/main/java/com/aurora/pagos
+```
+
+**Paso 2 — Escribe `pagos-service/src/main/java/com/aurora/pagos/DltAuditor.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pagos;
@@ -256,7 +274,7 @@ public class DltAuditor {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m22`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -284,4 +302,4 @@ Capturar `DLT_ORIGINAL_TOPIC` y `DLT_EXCEPTION_MESSAGE` te dice al instante qué
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Máquina de estados de Saga Pedido -> Stock -> Pago con compensación automática ante rechazo de pago* en `~/labs/microservicios/aurora-ms/m22`. En el [Módulo 23: Spring · K8s y entrega](/curso/microservicios/23) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Contenedores multi-stage, Kubernetes, Helm y Canary**.
+> **Hacia dónde vamos:** Ya tienes listo *Máquina de estados de Saga Pedido -> Stock -> Pago con compensación automática ante rechazo de pago* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 23: Spring · K8s y entrega](/curso/microservicios/23) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Contenedores multi-stage, Kubernetes, Helm y Canary**.

@@ -1,10 +1,8 @@
 # Módulo 17: Infraestructura como código con CloudFormation
 
-
-> **De dónde venimos:** En el [Módulo 16: ECR / ECS](/curso/cloud/16) cerraste *Imagen Docker publicada en ECR y ejecutándose como task en ECS*. Ahora abres `~/labs/cloud/m17` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Infraestructura como código con CloudFormation**.
+> **De dónde venimos:** En el [Módulo 16: ECR / ECS](/curso/cloud/16) cerraste *Práctica verificable de ECR / ECS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Infraestructura como código con CloudFormation**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Stack, Template y por qué no crear recursos manualmente con la CLI · Avanzado · 45 min
 
@@ -30,8 +28,7 @@ Al finalizar este tema podrás: declarar infraestructura AWS desde cero mediante
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m17` · Archivo/entorno `plantilla.yaml` · Estado previo: arrancas limpio en `~/labs/cloud/m17` tras completar la preparación inicial del capítulo · Ejecución: `aws cloudformation deploy --template-file stack-basico.yaml --stack-name mi-stack`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Fijar nombres físicos estáticos sin parametrizar (`BucketName: rutaflow-evidencias`) en recursos globales como S3: al desplegar el mismo template en otra región, cuenta o entorno (`prod`), el despliegue falla con `BucketAlreadyExists` o impide que CloudFormation realice reemplazos sin colisión de nombres. Asimismo, usar `aws cloudformation delete-stack` sobre un stack con un bucket no vacío fallará hasta vaciar los objetos o configurar `DeletionPolicy: Retain`.
 
@@ -115,8 +112,7 @@ Al finalizar este tema podrás: revisar un plan de cambios de infraestructura an
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m17` · Archivo/entorno terminal en `~/labs/cloud/m17` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m17` · Ejecución: `aws cloudformation describe-change-set --stack-name mi-stack --change-set-name cambio-001`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `aws cloudformation deploy` directamente en entornos críticos sin pasar por `--no-execute-changeset` o `create-change-set`: aunque el comando muestra un resumen si se pide, automatizar sin revisar el campo `Replacement` puede causar recreaciones destructivas en bases de datos o buckets. Además, olvidar esperar a que el Change Set alcance `CREATE_COMPLETE` antes de invocar `execute-change-set` falla porque el plan aún está en estado `CREATE_IN_PROGRESS`.
 
@@ -189,8 +185,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m17` · Archivo/entorno terminal en `~/labs/cloud/m17` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m17` · Ejecución: `aws cloudformation detect-stack-drift --stack-name rutaflow-evidencias`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Creer que `detect-stack-drift` corrige automáticamente la desviación detectada: este comando únicamente reporta el estado (`MODIFIED`, `DELETED`, `IN_SYNC`). Para reconciliar el drift, debes actualizar la plantilla para aceptar el cambio o revertir el recurso mediante un Change Set/reemplazo (y tener presente que si un parámetro no cambia en la plantilla respecto a la última versión desplegada, CloudFormation puede reportar "No updates are to be performed" si intentas re-aplicarla tal cual).
 
@@ -208,4 +203,4 @@ Después de suspender el versionado con `put-bucket-versioning` y detectar el dr
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Stack YAML que despliega S3 + SQS + DynamoDB + Lambda con un solo aws cloudformation deploy* en `~/labs/cloud/m17`. En el [Módulo 18: Step Functions](/curso/cloud/18) tomarás exactamente esta base para construir **Orquestación de flujos con Step Functions**.
+> **Hacia dónde vamos:** En el [Módulo 18: Step Functions](/curso/cloud/18) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Orquestación de flujos con Step Functions**.

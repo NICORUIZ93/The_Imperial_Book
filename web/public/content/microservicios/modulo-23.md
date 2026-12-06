@@ -1,6 +1,6 @@
 # Módulo 23: Ruta Spring · Contenedores multi-stage, Kubernetes, Helm y Canary
 
-> **De dónde venimos:** En el [Módulo 22: Spring · Sagas y contratos](/curso/microservicios/22) dejaste funcionando *Máquina de estados de Saga Pedido -> Stock -> Pago con compensación automática ante rechazo de pago*. Ahora abres `~/labs/microservicios/aurora-ms/m23` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Contenedores multi-stage, Kubernetes, Helm y Canary**.
+> **De dónde venimos:** En el [Módulo 22: Spring · Sagas y contratos](/curso/microservicios/22) dejaste listo en `~/labs/microservicios/aurora-ms`: *Máquina de estados de Saga Pedido -> Stock -> Pago con compensación automática ante rechazo de pago*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Contenedores multi-stage, Kubernetes, Helm y Canary**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir un `Deployment` y `Service` real para `pedidos-service` con `readinessProbe`, `livenessProbe` y `startupProbe`;
-- configurar `resources.requests` y `limits` coherentes con `-XX:MaxRAMPercentage=75.0`;
-- endurecer el pod con `runAsNonRoot: true` y `readOnlyRootFilesystem: true`;
+Al terminar este tema sabrás:
+- escribir un `Deployment` y `Service` real para `pedidos-service` con `readinessProbe`, `livenessProbe` y `startupProbe`
+- configurar `resources.requests` y `limits` coherentes con `-XX:MaxRAMPercentage=75.0`
+- endurecer el pod con `runAsNonRoot: true` y `readOnlyRootFilesystem: true`
 
-> **Antes de seguir:** Kubernetes gestiona el ciclo de vida de cada microservicio basándose en lo que declares en el YAML: si faltan probes, envía tráfico a un pod Spring Boot que aún está arrancando.
+> **Antes de empezar:** Kubernetes gestiona el ciclo de vida de cada microservicio basándose en lo que declares en el YAML: si faltan probes, envía tráfico a un pod Spring Boot que aún está arrancando.
 
 > **Problema real:** Al desplegar una nueva versión de `pedidos-service`, durante 15 segundos los usuarios reciben `502 Bad Gateway` porque Kubernetes envió tráfico antes de que Tomcat terminara de arrancar.
 
@@ -45,9 +45,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m23` · Archivo `k8s/pedidos-deployment.yaml` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m23` con tu entorno verificado · Ejecución: `kubectl apply --dry-run=client -f k8s/pedidos-deployment.yaml`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `k8s/pedidos-deployment.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `kubectl apply --dry-run=client -f k8s/pedidos-deployment.yaml`.
 
-En `~/labs/microservicios/aurora-ms/m23`, crea `k8s/pedidos-deployment.yaml` listo para producción:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p k8s
+```
+
+**Paso 2 — Escribe `k8s/pedidos-deployment.yaml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 apiVersion: apps/v1
@@ -88,7 +94,7 @@ spec:
             periodSeconds: 10
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m23`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 kubectl apply --dry-run=client -f k8s/pedidos-deployment.yaml
@@ -122,12 +128,12 @@ Fíjate en la coherencia: `memory: 512Mi` + `MaxRAMPercentage=75.0` deja ~384 Mi
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- evitar copiar y pegar YAML entre `dev`, `staging` y `prod` usando un chart Helm parametrizado;
-- separar `values.yaml` base de `values-prod.yaml` (réplicas, recursos, hosts);
-- validar el YAML generado antes de aplicar con `helm template` y `helm upgrade --atomic`;
+Al terminar este tema sabrás:
+- evitar copiar y pegar YAML entre `dev`, `staging` y `prod` usando un chart Helm parametrizado
+- separar `values.yaml` base de `values-prod.yaml` (réplicas, recursos, hosts)
+- validar el YAML generado antes de aplicar con `helm template` y `helm upgrade --atomic`
 
-> **Antes de seguir:** Mantener 12 archivos YAML casi idénticos por cada microservicio y entorno acaba provocando que un cambio de seguridad en `staging` nunca llegue a `prod`.
+> **Antes de empezar:** Mantener 12 archivos YAML casi idénticos por cada microservicio y entorno acaba provocando que un cambio de seguridad en `staging` nunca llegue a `prod`.
 
 > **Problema real:** Un ingeniero copia el `Deployment` de `dev` a `prod` y olvida cambiar `replicas: 1` y el nivel de log `DEBUG`.
 
@@ -157,9 +163,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m23` · Archivo `helm/pedidos/values-prod.yaml` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m23` · Ejecución: `cat helm/pedidos/values-prod.yaml`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `helm/pedidos/values-prod.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat helm/pedidos/values-prod.yaml`.
 
-Ejemplo conciso de `helm/pedidos/values-prod.yaml` para producción:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p helm/pedidos
+```
+
+**Paso 2 — Escribe `helm/pedidos/values-prod.yaml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 replicaCount: 3
@@ -176,7 +188,7 @@ autoscaling:
   targetCPUUtilizationPercentage: 70
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m23`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat helm/pedidos/values-prod.yaml
@@ -210,12 +222,12 @@ Todas las diferencias de producción (3 réplicas mínimas, HPA hasta 10, tag in
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar un `HorizontalPodAutoscaler` (HPA) con `requests` definidos para escalar bajo picos;
-- reducir el radio de impacto de un bug liberando la v2 primero al 10 % del tráfico (Canary);
-- automatizar el rollback si la tasa de errores `5xx` del Canary supera el umbral SLO;
+Al terminar este tema sabrás:
+- configurar un `HorizontalPodAutoscaler` (HPA) con `requests` definidos para escalar bajo picos
+- reducir el radio de impacto de un bug liberando la v2 primero al 10 % del tráfico (Canary)
+- automatizar el rollback si la tasa de errores `5xx` del Canary supera el umbral SLO
 
-> **Antes de seguir:** En un Rolling Update estándar, si v2 tiene un bug sutil de lógica que pasa `readiness`, llega al 100 % de los clientes en un minuto.
+> **Antes de empezar:** En un Rolling Update estándar, si v2 tiene un bug sutil de lógica que pasa `readiness`, llega al 100 % de los clientes en un minuto.
 
 > **Problema real:** Se despliega v2 de `pedidos-service` con un bug en descuentos de cupones y afecta al 100 % de las ventas antes de que nadie reaccione.
 
@@ -247,9 +259,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m23` · Archivo `k8s/pedidos-hpa.yaml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m23` · Ejecución: `kubectl apply --dry-run=client -f k8s/pedidos-hpa.yaml`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `k8s/pedidos-hpa.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `kubectl apply --dry-run=client -f k8s/pedidos-hpa.yaml`.
 
-Crea `k8s/pedidos-hpa.yaml` escalando automáticamente `pedidos-service` de 2 a 8 réplicas:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p k8s
+```
+
+**Paso 2 — Escribe `k8s/pedidos-hpa.yaml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 apiVersion: autoscaling/v2
@@ -272,7 +290,7 @@ spec:
           averageUtilization: 70
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m23`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 kubectl apply --dry-run=client -f k8s/pedidos-hpa.yaml
@@ -300,4 +318,4 @@ Cuando el consumo medio de CPU supera el 70 % de los `250m` solicitados en `requ
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Manifiestos Kubernetes completos para pedidos-service con probes Actuator, PDB y estrategia Canary* en `~/labs/microservicios/aurora-ms/m23`. En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**.
+> **Hacia dónde vamos:** Ya tienes listo *Manifiestos Kubernetes completos para pedidos-service con probes Actuator, PDB y estrategia Canary* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**.

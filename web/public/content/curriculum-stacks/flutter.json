@@ -9,34 +9,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Instalar Flutter/Dart y ejecutar tu primer programa con void main()",
+     "title": "Tu primer programa en Dart en 3 líneas (sin pantallas todavía)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-instalar-flutter-dart-y-ejecutar-tu-primer-programa-con-void-main"
+      "fragment": "tema-1-tu-primer-programa-en-dart-en-3-lineas-sin-pantallas-todavia"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Control de flujo, listas, mapas y funciones con parámetros nombrados",
+     "title": "Cajas de datos (final, var), listas y funciones con etiquetas",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-control-de-flujo-listas-mapas-y-funciones-con-parametros-nombrados"
+      "fragment": "tema-2-cajas-de-datos-final-var-listas-y-funciones-con-etiquetas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Null safety sin sustos: ?, ??, ?. y por qué evitar !",
+     "title": "Evitar sorpresas con datos vacíos: Null Safety explicado fácil",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-null-safety-sin-sustos-y-por-que-evitar"
+      "fragment": "tema-3-evitar-sorpresas-con-datos-vacios-null-safety-explicado-facil"
      },
      "sources": [],
      "courseSources": []

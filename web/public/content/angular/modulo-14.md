@@ -1,12 +1,10 @@
 # Módulo 14: Pruebas de signals, E2E, animación y TransferState
 
-
-> **De dónde venimos:** En el [Módulo 13: Producción frontend](/curso/angular/13) cerraste *Aplicación Angular auditada con flujo accesible, CSP y Trusted Types, dos locales, RTL, budgets de build, estrategia de actualización y evidencia de rendimiento real*. Ahora abres `~/labs/angular/m14` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Pruebas de signals, E2E, animación y TransferState**.
-
-## Aprende construyendo
-
 Este módulo reúne cuatro técnicas que no aparecen antes en el curso, cada una verificada con la herramienta real (Vitest, Playwright, transiciones CSS con `prefers-reduced-motion` y `TransferState`). `TestBed` y `ComponentFixture` se enseñan en el Módulo 10, Tema 1; SSR, hidratación e `isPlatformBrowser`, en el Módulo 11, Temas 1 y 2.
 
+> **De dónde venimos:** En el [Módulo 13: Producción frontend](/curso/angular/13) cerraste *Práctica verificable de Producción frontend*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Pruebas de signals, E2E, animación y TransferState**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
+
+## Aprende construyendo
 
 ### Tema 1: Pruebas de Signals · Avanzado · 45 min
 
@@ -62,8 +60,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m14` · Archivo/entorno `carrito.signals.spec.ts` · Estado previo: arrancas limpio en `~/labs/angular/m14` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p src/app`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -165,7 +162,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m14` · Archivo/entorno `e2e/confirmar-entrega.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m14` · Ejecución: `npm install -D @playwright/test`.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Selector CSS frágil ────────────┐  .btn-confirm-3 — se rompe con refactors de estilo
@@ -257,8 +254,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m14` · Archivo/entorno `src/app/notificacion-animada.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m14` · Ejecución: `mkdir -p src/app`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -381,8 +377,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m14` · Archivo/entorno `entregas-transfer-state.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m14` · Ejecución: `mkdir -p src/app`.
-
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -440,4 +435,4 @@ En `entregas-transfer-state.spec.ts`, ¿qué método completa `state.____(ENTREG
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación Angular con pruebas de signals y E2E, animación accesible y datos transferidos del servidor sin doble petición* en `~/labs/angular/m14`. En el [Módulo 15: Angular Native (opcional)](/curso/angular/15) tomarás exactamente esta base para construir **Opcional: Angular Native, componentes Angular como vistas nativas reales**.
+> **Hacia dónde vamos:** En el [Módulo 15: Angular Native (opcional)](/curso/angular/15) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Opcional: Angular Native, componentes Angular como vistas nativas reales**.

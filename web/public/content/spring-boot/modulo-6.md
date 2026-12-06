@@ -1,6 +1,6 @@
 # Módulo 6: Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF
 
-> **De dónde venimos:** En el [Módulo 5: Testing en Spring Boot](/curso/spring-boot/5) dejaste funcionando *Suite de pruebas por capas (@WebMvcTest, @DataJpaTest y Testcontainers PostgreSQL) ejecutándose en verde*. Ahora abres `~/labs/spring-boot/aurora-api/m06` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF**.
+> **De dónde venimos:** En el [Módulo 5: Testing en Spring Boot](/curso/spring-boot/5) dejaste listo en `~/labs/spring-boot/aurora-api`: *Suite de pruebas por capas (@WebMvcTest, @DataJpaTest y Testcontainers PostgreSQL) ejecutándose en verde*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar seguridad declarando un `@Bean SecurityFilterChain` con sintaxis lambda DSL de Spring Security 6;
-- aplicar el principio *deny-by-default* (`.anyRequest().authenticated()`) abriendo solo rutas explícitas como `/api/health`;
-- diferenciar `401 Unauthorized` (sin identidad) de `403 Forbidden` (identidad sin permiso);
+Al terminar este tema sabrás:
+- configurar seguridad declarando un `@Bean SecurityFilterChain` con sintaxis lambda DSL de Spring Security 6
+- aplicar el principio *deny-by-default* (`.anyRequest().authenticated()`) abriendo solo rutas explícitas como `/api/health`
+- diferenciar `401 Unauthorized` (sin identidad) de `403 Forbidden` (identidad sin permiso)
 
-> **Antes de seguir:** Al añadir `spring-boot-starter-security`, Spring coloca una cadena de filtros **delante** de `DispatcherServlet` bloqueando todo por defecto hasta que declares tus reglas.
+> **Antes de empezar:** Al añadir `spring-boot-starter-security`, Spring coloca una cadena de filtros **delante** de `DispatcherServlet` bloqueando todo por defecto hasta que declares tus reglas.
 
 > **Problema real:** Un desarrollador copia un snippet viejo que termina en `.anyRequest().permitAll()` y deja expuestos sin autenticación todos los endpoints administrativos nuevos que se agreguen en el futuro.
 
@@ -48,9 +48,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m06` · Archivo `src/main/java/com/aurora/api/security/SecurityConfig.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m06` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/security/SecurityConfig.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m06`, crea `SecurityConfig.java` con `SecurityFilterChain` *stateless*:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/security
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/security/SecurityConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.security;
@@ -88,7 +94,7 @@ public class SecurityConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m06`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -122,12 +128,12 @@ Nota el orden: primero `/api/health` público, luego `/api/admin/**` restringido
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- validar tokens JWT firmados automáticamente mediante `oauth2ResourceServer(o -> o.jwt(...))`;
-- verificar firma criptográfica (clave pública JWKS), expiración (`exp`) y emisor (`iss`);
-- mapear claims (`scope`/`roles`) a `GrantedAuthority` de Spring Security;
+Al terminar este tema sabrás:
+- validar tokens JWT firmados automáticamente mediante `oauth2ResourceServer(o -> o.jwt(...))`
+- verificar firma criptográfica (clave pública JWKS), expiración (`exp`) y emisor (`iss`)
+- mapear claims (`scope`/`roles`) a `GrantedAuthority` de Spring Security
 
-> **Antes de seguir:** Un JWT (*JSON Web Token*) NO cifra tus datos (cualquiera puede decodificar el Base64): su poder está en la **firma criptográfica** verificable sin consultar la base de datos en cada petición.
+> **Antes de empezar:** Un JWT (*JSON Web Token*) NO cifra tus datos (cualquiera puede decodificar el Base64): su poder está en la **firma criptográfica** verificable sin consultar la base de datos en cada petición.
 
 > **Problema real:** Un desarrollador parsea el Base64 del payload JWT a mano sin verificar la firma ni `exp`; cualquier atacante cambia `"role":"USER"` por `"role":"ADMIN"` y toma control del sistema.
 
@@ -157,9 +163,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m06` · Archivo `src/main/java/com/aurora/api/web/PerfilController.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m06` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/PerfilController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Ejemplo de controlador leyendo la identidad verificada desde el `Jwt` (requiere `spring-boot-starter-oauth2-resource-server`):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/web
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/web/PerfilController.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.web;
@@ -182,7 +194,7 @@ public class PerfilController {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m06`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -216,12 +228,12 @@ El identificador del usuario proviene de `jwt.getSubject()` verificado criptogr�
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- configurar orígenes permitidos explícitos con `CorsConfigurationSource` para frontends Angular/React;
-- entender por qué `allowedOrigins("*")` falla al combinarlo con `allowCredentials(true)`;
-- decidir con criterio técnico cuándo desactivar CSRF (solo Bearer token sin cookies) y cuándo mantenerlo activo (sesiones por cookie);
+Al terminar este tema sabrás:
+- configurar orígenes permitidos explícitos con `CorsConfigurationSource` para frontends Angular/React
+- entender por qué `allowedOrigins("*")` falla al combinarlo con `allowCredentials(true)`
+- decidir con criterio técnico cuándo desactivar CSRF (solo Bearer token sin cookies) y cuándo mantenerlo activo (sesiones por cookie)
 
-> **Antes de seguir:** CORS es una protección del navegador que bloquea llamadas desde `http://localhost:4200` hacia `http://localhost:8080` a menos que tu backend autorice explícitamente ese origen.
+> **Antes de empezar:** CORS es una protección del navegador que bloquea llamadas desde `http://localhost:4200` hacia `http://localhost:8080` a menos que tu backend autorice explícitamente ese origen.
 
 > **Problema real:** Un desarrollador desactiva CSRF en una aplicación que autentica con cookies de sesión y abre `allowedOrigins("*")` permitiendo peticiones maliciosas desde sitios externos.
 
@@ -251,9 +263,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m06` · Archivo `src/main/java/com/aurora/api/security/CorsConfig.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m06` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/security/CorsConfig.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `CorsConfig.java` autorizando explícitamente tu frontend local sin comodines inseguros:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/security
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/security/CorsConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.security;
@@ -281,7 +299,7 @@ public class CorsConfig {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m06`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -309,4 +327,4 @@ Solo `http://localhost:4200` queda autorizado para `/api/**` con cabeceras `Auth
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Configuración SecurityFilterChain stateless con JWT, roles explícitos y pruebas de acceso 401/403/200* en `~/labs/spring-boot/aurora-api/m06`. En el [Módulo 7: Actuator y observabilidad](/curso/spring-boot/7) reutilizarás exactamente estos conceptos para construir **Configuración tipada (@ConfigurationProperties), Actuator y observabilidad**.
+> **Hacia dónde vamos:** Ya tienes listo *Configuración SecurityFilterChain stateless con JWT, roles explícitos y pruebas de acceso 401/403/200* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 7: Actuator y observabilidad](/curso/spring-boot/7) continuaremos sobre estos mismos archivos para avanzar a **Configuración tipada (@ConfigurationProperties), Actuator y observabilidad**.

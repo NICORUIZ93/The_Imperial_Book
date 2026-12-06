@@ -1,14 +1,16 @@
 # Módulo 0: Arquitectura de un proyecto KMP
 
-> **Antes de seguir:** Kotlin Multiplatform (KMP) te permite compartir código Kotlin puro (modelos de datos, reglas de negocio y red) entre Android, iOS, escritorio y servidor. Puedes generar un proyecto base limpio desde [kmp.jetbrains.com](https://kmp.jetbrains.com) o el asistente **Kotlin Multiplatform** de Android Studio sin configuración manual compleja.
+> **En palabras sencillas (desde cero absoluto):** Imagina que tienes una tienda con app en Android y app en iOS: sin multiplataforma escribirías dos veces las mismas reglas de negocio, modelos y llamadas de red. **Kotlin Multiplatform (KMP)** te deja escribir esa lógica común **una sola vez** en una sala compartida (`commonMain`) y conectar solo las piezas específicas de cada teléfono (`androidMain` e `iosMain`).
 
-Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria — source sets, `expect`/`actual`, targets de Gradle y jerarquías intermedias son la estructura sobre la que se apoya todo el resto del track.
+## Antes de comenzar (sin requisitos ocultos)
 
+- Instala **Android Studio** (con plugin Kotlin Multiplatform) y JDK 17+. Para compilar el target iOS necesitarás además macOS con Xcode.
+- Genera la plantilla base gratuita en [kmp.jetbrains.com](https://kmp.jetbrains.com) (nombre `aurora-kmp`, paquete `com.academia.kmp`, targets Android + iOS con librería compartida `shared`) y descomprímela en `~/labs/kotlin-multiplatform/aurora-kmp`.
+- En la Capa 2 del Tema 1 verificaremos juntos `./gradlew :shared:compileKotlinMetadata` dentro de esa carpeta viva.
 
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Núcleo móvil compartido**. Crea tu espacio de trabajo con `mkdir -p ~/labs/kotlin-multiplatform/m0 && cd ~/labs/kotlin-multiplatform/m0` (herramientas base: Kotlin Multiplatform); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** dentro de una única carpeta viva: `~/labs/kotlin-multiplatform/aurora-kmp`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Source sets · Intermedio · 25 min
 
@@ -62,8 +64,16 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/Tarea.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
+#### Paso 0 — Sitúate en tu proyecto KMP en tu carpeta viva
+
+```bash
+cd ~/labs/kotlin-multiplatform/aurora-kmp
+test -f gradlew && echo "Proyecto KMP listo en $(pwd)"
+```
+
+> **Si aún no lo descargaste:** Ve a [kmp.jetbrains.com](https://kmp.jetbrains.com), genera el proyecto con módulo `shared` y descomprímelo en `~/labs/kotlin-multiplatform/aurora-kmp` antes de correr `./gradlew`.
 
 ```kotlin
 // shared/src/commonMain/kotlin/com/academia/kmp/Tarea.kt
@@ -83,10 +93,10 @@ actual fun nombrePlataforma(): String = "Android ${Build.VERSION.SDK_INT}"
 
 ```bash
 # crea la estructura de source sets y compila el módulo compartido con Gradle
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-mkdir -p academia-kmp/shared/src/androidMain/kotlin/com/academia/kmp
-mkdir -p academia-kmp/shared/src/iosMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+mkdir -p aurora-kmp/shared/src/androidMain/kotlin/com/academia/kmp
+mkdir -p aurora-kmp/shared/src/iosMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ./gradlew :shared:compileKotlinMetadata
 ```
 
@@ -161,8 +171,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/Plataforma.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 // shared/src/commonMain/kotlin/com/academia/kmp/Plataforma.kt
@@ -182,9 +191,9 @@ actual fun idUnicoDispositivo(): String = "android-id-simulado"
 
 ```bash
 # crea la estructura de source sets y compila el módulo compartido con Gradle
-mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
-mkdir -p academia-kmp/shared/src/androidMain/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
+mkdir -p aurora-kmp/shared/src/androidMain/kotlin/com/academia/kmp
+cd aurora-kmp
 ./gradlew :shared:compileKotlinMetadata :shared:compileDebugKotlinAndroid
 ```
 
@@ -251,7 +260,7 @@ En `build.gradle.kts`, cada target declarado crea automáticamente sus source se
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `mkdir -p academia-kmp`.
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 kotlin {
@@ -288,8 +297,8 @@ kotlin {
 
 ```bash
 # lista los proyectos y confirma que la configuración de Gradle es válida
-mkdir -p academia-kmp
-cd academia-kmp
+mkdir -p aurora-kmp
+cd aurora-kmp
 ./gradlew projects
 ```
 
@@ -304,7 +313,7 @@ fun crearCliente(): HttpClient = HttpClient()
 
 ```bash
 # compila el módulo compartido, confirmando que ve la dependencia de commonMain.dependencies
-cd academia-kmp
+cd aurora-kmp
 ./gradlew :shared:compileKotlinMetadata
 ```
 
@@ -373,8 +382,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/JerarquiaSourceSets.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `cd academia-kmp`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 // jerarquía intermedia: iosMain y macosMain dependen de appleMain, no directamente de commonMain
@@ -387,8 +395,8 @@ sourceSets {
 
 ```bash
 # crea la estructura de source sets y compila el target iOS con Gradle
-mkdir -p academia-kmp/shared/src/{commonMain,appleMain,iosMain,macosMain,androidMain}/kotlin/com/academia/kmp
-cd academia-kmp
+mkdir -p aurora-kmp/shared/src/{commonMain,appleMain,iosMain,macosMain,androidMain}/kotlin/com/academia/kmp
+cd aurora-kmp
 ./gradlew :shared:compileKotlinIosX64
 ```
 
@@ -441,7 +449,7 @@ class JerarquiaSourceSetsTest {
 
 ```bash
 # ejecuta el test Kotlin del módulo compartido
-cd academia-kmp
+cd aurora-kmp
 ./gradlew :shared:allTests
 ```
 
@@ -510,8 +518,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `gradle/libs.versions.toml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `ejecuta el bloque práctico dentro de ~/labs/kotlin-multiplatform/m0`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```toml
 [versions]
@@ -632,8 +639,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `kotlinc shared/src/commonMain/kotlin/App.kt -include-runtime -d app.jar && java -jar app.jar`.
-
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 pluginManagement { includeBuild("build-logic") }
@@ -699,4 +705,4 @@ Avanzado. ¿Qué anotación necesitas añadir sobre una función en `commonMain`
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto KMP con un módulo compartido que compila para Android e iOS* en `~/labs/kotlin-multiplatform/m0`. En el [Módulo 1: Lógica compartida](/curso/kotlin-multiplatform/1) tomarás exactamente esta base para construir **Lógica de negocio compartida**.
+> **Hacia dónde vamos:** En el [Módulo 1: Lógica compartida](/curso/kotlin-multiplatform/1) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Lógica de negocio compartida**.

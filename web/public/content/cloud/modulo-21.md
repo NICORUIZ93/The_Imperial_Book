@@ -1,6 +1,6 @@
 # Módulo 21: Streaming e integración avanzada — Firehose y EventBridge Pipes
 
-> **De dónde venimos:** En el [Módulo 20: Kinesis / MSK / Kafka](/curso/cloud/20) cerraste *Pipeline de streaming que ingiere eventos de Kinesis, los procesa con Lambda y los almacena en S3*. Ahora abres `~/labs/cloud/m21` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Streaming e integración avanzada — Firehose y EventBridge Pipes**.
+> **De dónde venimos:** En el [Módulo 20: Kinesis / MSK / Kafka](/curso/cloud/20) cerraste *Práctica verificable de Kinesis / MSK / Kafka*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Streaming e integración avanzada — Firehose y EventBridge Pipes**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -28,8 +28,7 @@ Al finalizar este tema podrás: acumular eventos reales de `"entregado"` en un s
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m21` · Archivo/entorno `src/labs/modulo-26/tema-1-firehose.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m21` tras completar la preparación inicial del capítulo · Ejecución: `aws firehose create-delivery-stream --delivery-stream-name demo-eventos`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Esperar que cada `put-record` aparezca al instante como un objeto en S3 en producción sin considerar el intervalo de búfer (por defecto 60–300 s en AWS real), o configurar un rol IAM sin permisos `s3:PutObject`, `s3:GetBucketLocation` y `s3:AbortMultipartUpload` sobre el bucket destino.
 ```bash
@@ -124,8 +123,7 @@ aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m21` · Archivo/entorno `src/labs/modulo-26/tema-2-comparar-firehose-kinesis.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m21` · Ejecución: `aws firehose describe-delivery-stream --delivery-stream-name demo-eventos \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar llamar operaciones de Kinesis (`get-shard-iterator` o `get-records`) sobre un delivery stream de Firehose, o crear un stream Kinesis con un único shard y superar su cuota de escritura de 1 MB/s o 1 000 registros/s provocando errores `ProvisionedThroughputExceededException`.
 ```bash
@@ -178,8 +176,7 @@ Al finalizar este tema podrás: conectar una cola SQS de notificaciones directam
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m21` · Archivo/entorno `src/labs/modulo-26/tema-3-pipe.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m21` · Ejecución: `aws sqs create-queue --queue-name demo-cola`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Configurar un `--role-arn` en el pipe sin permisos duales (`sqs:ReceiveMessage`/`sqs:DeleteMessage`/`sqs:GetQueueAttributes` en el origen y `lambda:InvokeFunction` en el destino), o definir el patrón de `FilterCriteria` buscando campos en la raíz del evento cuando en mensajes SQS el JSON del usuario llega encapsulado dentro de la propiedad `"body"`.
 ```bash
@@ -243,8 +240,7 @@ Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cu�
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m21` · Archivo/entorno `src/labs/modulo-26/tema-4-cuando-cada-uno.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m21` · Ejecución: `aws pipes describe-pipe --name demo-pipe --query 'Source'`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Omitir `--event-bus-name` al ejecutar `aws events list-rules` (consultando por defecto el bus `default` en lugar del bus personalizado `rutaflow-eventos` y asumiendo por error que no existen reglas), o asumir que una regla de EventBridge Event Bus puede hacer polling nativo de una cola SQS sin un Pipe intermedio.
 ```bash
@@ -292,4 +288,4 @@ aws pipes create-pipe --name pipe-entregas-prioritarias \
   --target arn:aws:lambda:us-east-1:000000000000:function:validar-envio
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Un stream Firehose entregando registros automáticamente a S3, y un pipe conectando una cola SQS con una Lambda sin código intermedio* en `~/labs/cloud/m21`. En el [Módulo 22: AppSync y SES](/curso/cloud/22) tomarás exactamente esta base para construir **APIs GraphQL con AppSync y correo transaccional con SES**.
+> **Hacia dónde vamos:** En el [Módulo 22: AppSync y SES](/curso/cloud/22) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **APIs GraphQL con AppSync y correo transaccional con SES**.

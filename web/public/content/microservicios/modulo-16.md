@@ -1,6 +1,6 @@
 # Módulo 16: Ruta Spring · Observabilidad distribuida: métricas, trazas y logs
 
-> **De dónde venimos:** En el [Módulo 14: Spring · Seguridad](/curso/microservicios/14) dejaste funcionando *Resource Server JWT configurado en pedidos-service propagando Bearer token y validando propiedad del pedido*. Ahora abres `~/labs/microservicios/aurora-ms/m16` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Observabilidad distribuida: métricas, trazas y logs**.
+> **De dónde venimos:** En el [Módulo 14: Spring · Seguridad](/curso/microservicios/14) dejaste listo en `~/labs/microservicios/aurora-ms`: *Resource Server JWT configurado en pedidos-service propagando Bearer token y validando propiedad del pedido*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Observabilidad distribuida: métricas, trazas y logs**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- instrumentar automáticamente HTTP entrante y `RestClient` saliente con `micrometer-tracing-bridge-otel`;
-- ver cómo un único `traceId` viaja en la cabecera estándar W3C `traceparent` desde `gateway` hasta `catalogo`;
-- identificar en segundos qué microservicio causó un pico de latencia de 2 segundos;
+Al terminar este tema sabrás:
+- instrumentar automáticamente HTTP entrante y `RestClient` saliente con `micrometer-tracing-bridge-otel`
+- ver cómo un único `traceId` viaja en la cabecera estándar W3C `traceparent` desde `gateway` hasta `catalogo`
+- identificar en segundos qué microservicio causó un pico de latencia de 2 segundos
 
-> **Antes de seguir:** Cuando una compra tarda 3 segundos y pasa por 4 microservicios, los logs individuales no te dicen dónde se perdió el tiempo. Una **traza distribuida** dibuja la línea temporal exacta de cada salto (*span*).
+> **Antes de empezar:** Cuando una compra tarda 3 segundos y pasa por 4 microservicios, los logs individuales no te dicen dónde se perdió el tiempo. Una **traza distribuida** dibuja la línea temporal exacta de cada salto (*span*).
 
 > **Problema real:** Los usuarios se quejan de lentitud en checkout; cada equipo mira sus gráficas y dice «mi servicio responde en 50 ms», pero nadie ve el salto intermedio que espera 2.8 segundos.
 
@@ -44,9 +44,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m16` · Archivo `pedidos-service/src/main/resources/application-observabilidad.yml` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m16` con tu entorno verificado · Ejecución: `cat pedidos-service/src/main/resources/application-observabilidad.yml`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/resources/application-observabilidad.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat pedidos-service/src/main/resources/application-observabilidad.yml`.
 
-Configura trazas OpenTelemetry y logs con `traceId`/`spanId` en `application-observabilidad.yml`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/resources
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/resources/application-observabilidad.yml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 management:
@@ -61,7 +67,7 @@ logging:
     level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m16`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat pedidos-service/src/main/resources/application-observabilidad.yml
@@ -95,12 +101,12 @@ cat pedidos-service/src/main/resources/application-observabilidad.yml
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- exponer métricas listas para Prometheus añadiendo `micrometer-registry-prometheus`;
-- medir las 3 señales RED (**Rate**, **Errors**, **Duration p95/p99**) por servicio y ruta;
-- habilitar histogramas para calcular percentiles reales (p95/p99) en lugar de promedios engañosos;
+Al terminar este tema sabrás:
+- exponer métricas listas para Prometheus añadiendo `micrometer-registry-prometheus`
+- medir las 3 señales RED (**Rate**, **Errors**, **Duration p95/p99**) por servicio y ruta
+- habilitar histogramas para calcular percentiles reales (p95/p99) en lugar de promedios engañosos
 
-> **Antes de seguir:** El promedio de latencia miente: si 99 peticiones tardan 20 ms y 1 tarda 10 segundos, el promedio dice 120 ms mientras 1 de cada 100 clientes abandona furioso.
+> **Antes de empezar:** El promedio de latencia miente: si 99 peticiones tardan 20 ms y 1 tarda 10 segundos, el promedio dice 120 ms mientras 1 de cada 100 clientes abandona furioso.
 
 > **Problema real:** El dashboard muestra «latencia media 85 ms — todo verde», pero soporte recibe decenas de quejas de pantallas lentas (p99 en 4.2 segundos).
 
@@ -129,9 +135,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m16` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/ObservacionPedidoService.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m16` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/ObservacionPedidoService.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Usa `@Observed` de Micrometer para generar métrica + span de traza automáticamente sobre un caso de uso:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/ObservacionPedidoService.java`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```java
 package com.aurora.pedidos;
@@ -148,7 +160,7 @@ public class ObservacionPedidoService {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m16`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 ./gradlew compileJava
@@ -182,12 +194,12 @@ Una única anotación `@Observed` registra tanto el temporizador Prometheus `aur
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- activar formato estructurado JSON nativo en Spring Boot 3.4+ (`logging.structured.format.console: ecs`);
-- correlacionar logs con `traceId` sin volcar datos personales sensibles (PII);
-- definir alertas basadas en síntomas de usuario (SLO / burn rate) en lugar de alertas ruidosas de CPU;
+Al terminar este tema sabrás:
+- activar formato estructurado JSON nativo en Spring Boot 3.4+ (`logging.structured.format.console: ecs`)
+- correlacionar logs con `traceId` sin volcar datos personales sensibles (PII)
+- definir alertas basadas en síntomas de usuario (SLO / burn rate) en lugar de alertas ruidosas de CPU
 
-> **Antes de seguir:** Recibir 40 alertas al día por «CPU > 80 % durante 1 minuto» hace que el equipo silencie el canal y no vea el incidente real cuando se caen las ventas.
+> **Antes de empezar:** Recibir 40 alertas al día por «CPU > 80 % durante 1 minuto» hace que el equipo silencie el canal y no vea el incidente real cuando se caen las ventas.
 
 > **Problema real:** A las 2 a. m. suena el teléfono porque un pod tuvo un pico de CPU al arrancar, aunque el 100 % de las peticiones respondieron en 40 ms.
 
@@ -216,9 +228,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m16` · Archivo `pedidos-service/src/main/resources/application-jsonlogs.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m16` · Ejecución: `cat pedidos-service/src/main/resources/application-jsonlogs.yml`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/resources/application-jsonlogs.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat pedidos-service/src/main/resources/application-jsonlogs.yml`.
 
-Activa logs estructurados ECS/JSON nativos de Spring Boot 3.4+ en `application-jsonlogs.yml`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p pedidos-service/src/main/resources
+```
+
+**Paso 2 — Escribe `pedidos-service/src/main/resources/application-jsonlogs.yml`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```yaml
 logging:
@@ -230,7 +248,7 @@ logging:
     com.aurora: INFO
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m16`:
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
 ```bash
 cat pedidos-service/src/main/resources/application-jsonlogs.yml
@@ -258,4 +276,4 @@ Cada evento sale en una sola línea JSON lista para ingestar en Loki, Elasticsea
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Propagación automática de traceId/spanId entre gateway, pedidos y catalogo con logs JSON y métricas RED* en `~/labs/microservicios/aurora-ms/m16`. En el [Módulo 18: Spring · API Gateway y BFF](/curso/microservicios/18) reutilizarás exactamente estos conceptos para construir **Ruta Spring · API Gateway, patrón BFF y rate limiting de borde**.
+> **Hacia dónde vamos:** Ya tienes listo *Propagación automática de traceId/spanId entre gateway, pedidos y catalogo con logs JSON y métricas RED* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 18: Spring · API Gateway y BFF](/curso/microservicios/18) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · API Gateway, patrón BFF y rate limiting de borde**.

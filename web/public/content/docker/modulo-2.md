@@ -1,47 +1,39 @@
-# Módulo 2: Persistencia real: Volúmenes nombrados, Bind Mounts, `tmpfs` y permisos
+# Módulo 2: Capas, caché inteligente y builds multi-stage ultracompactos
 
-> **Tu punto de partida real:** Ya sabes crear tus propias imágenes Docker. Ahora resolverás uno de los dolores más frecuentes al empezar: por qué los datos de una base en contenedor se pierden al actualizar o recrear el contenedor, cómo elegir entre **Volumen nombrado**, **Bind Mount** y **`tmpfs`**, cómo evitar problemas de permisos de archivos (`root` vs UID local) y cómo respaldar volúmenes.
-
-> **De dónde venimos:** En el [Módulo 1: Imágenes y Dockerfile](/curso/docker/1) cerraste *Imagen propia compilada en dos iteraciones con caché conservada y .dockerignore protector*. Ahora abres `~/labs/docker/m2` dentro del proyecto **Pila contenerizada de Tienda Aurora** para dar el siguiente paso lógico: **Persistencia real: Volúmenes nombrados, Bind Mounts, tmpfs y permisos**.
+> **De dónde venimos:** En el [Módulo 1: Tu primer Dockerfile](/curso/docker/1) dejaste listo en `~/labs/docker/aurora-ops`: *API aurora-api/server.mjs y su Dockerfile compilado en la imagen aurora/api:1.0*. Seguimos trabajando dentro de **la misma carpeta `~/labs/docker/aurora-ops`** de **Tienda Aurora Ops (aurora-ops)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Capas, caché inteligente y builds multi-stage ultracompactos**.
 
 ## Aprende construyendo
 
-### Tema 1: Por qué mueren los datos dentro del contenedor y tipos de montaje · Aplicación · 35 min
+### Tema 1: Cómo funciona el caché de capas e inspeccionar tamaños con docker history · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir exactamente los tres mecanismos de montaje en Docker: **Volumen nombrado (`-v nombre:/ruta`)**, **Bind mount (`-v ./ruta:/ruta`)** y **`tmpfs`**;
-- decidir cuál usar según sea desarrollo con *hot reload*, persistencia de base de datos o secretos/caché en RAM;
-- comprobar que borrar un contenedor no borra un volumen nombrado explícitamente.
+Al terminar este tema sabrás:
+- inspeccionar el peso de cada capa con `docker history`: Detecta al instante qué instrucción infló tu imagen
+- encadenar limpieza en el mismo `run` (`apk add ... && rm -rf /var/cache/apk/*`): Borrar archivos en un `RUN` posterior NO reduce el tamaño de la capa anterior
+- verificar `aurora/api:1.0`: Comprueba sus capas reales
 
-> **Antes de seguir:** La capa superior escribible donde corre un contenedor está ligada a la vida de ese contenedor; apenas haces `docker rm`, esos archivos desaparecen para siempre salvo que esa ruta apunte a un montaje externo.
+> **Antes de empezar:** Cada instrucción `RUN`, `COPY` o `ADD` crea una capa. Si una capa cambia, todas las capas debajo se recalculan desde cero.
 
-> **Problema real:** Levantas PostgreSQL en Docker para trabajar todo el viernes, cargan 200 registros de prueba; el lunes actualizas la imagen de Postgres haciendo `docker stop && docker rm && docker run`, y toda la base de datos arranca completamente vacía desde cero porque nunca montaste el directorio `/var/lib/postgresql/data` en un volumen.
+> **Problema real:** Un equipo coloca `COPY . .` en la línea 3 antes de instalar dependencias y cada build tarda 8 minutos en vez de 5 segundos.
 
-> **Modelo mental:**
-> - **Volumen nombrado:** Almacén administrado por Docker ideal para **datos persistentes** de bases de datos (Postgres, Redis, uploads) — rápido, portable y seguro.
-> - **Bind mount:** Espejo directo hacia una carpeta exacta de tu proyecto local (ej. `./src:/app/src`) ideal únicamente en **desarrollo** para ver tus ediciones en vivo sin recompilar la imagen.
-> - **`tmpfs`:** Carpeta temporal alojada exclusivamente en **RAM**, ideal para `/tmp` o secretos que jamás deben tocar el disco.
+> **En palabras sencillas:** Ordena tu Dockerfile de lo que **menos cambia** arriba (sistema base, dependencias) a lo que **más cambia** abajo (tu código fuente).
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  Cont["Contenedor /datos"] -->|"Volumen: -v datos_db:/var/lib/..."| Vol["Área gestionada por Docker (sobrevive a docker rm)"]
-  Cont -->|"Bind mount: -v $(pwd)/src:/app/src"| Host["Tu carpeta local exacta (hot reload dev)"]
-  Cont -->|"tmpfs: --tmpfs /tmp"| RAM["Memoria RAM volátil (cero escritura en disco)"]
+flowchart TD
+  L1["1. FROM (cambia cada mes)"] --> L2["2. COPY package.json + npm ci (cambia cada semana)"] --> L3["3. COPY src/ (cambia cada hora)"]
 ```
 
-1. **Desacoplamiento contenedor-estado:** Borras el contenedor viejo v1, arrancas el contenedor nuevo v2 apuntando al **mismo volumen nombrado**, y el estado sigue intacto.
-2. **Separación por caso de uso:** Nunca uses *bind mounts* de carpetas enteras de host para bases de datos en macOS/Windows (además de permisos distintos, el puente virtual suele ser lento comparado con un volumen Linux nativo dentro de la VM).
-3. **Limpieza explícita:** Los volúmenes nombrados **no** se eliminan con `docker rm`; solo se borran con `docker volume rm` (o `docker rm -v` si fue anónimo).
+1. **Inspeccionar el peso de cada capa con `docker history`:** Detecta al instante qué instrucción infló tu imagen.
+2. **Encadenar limpieza en el mismo `RUN` (`apk add ... && rm -rf /var/cache/apk/*`):** Borrar archivos en un `RUN` posterior NO reduce el tamaño de la capa anterior.
+3. **Verificar `aurora/api:1.0`:** Comprueba sus capas reales.
 
 #### Glosario del tema
-- **Volumen nombrado (`docker volume`):** Unidad de almacenamiento persistente gestionada íntegramente por Docker fuera del ciclo de vida del contenedor.
-- **Bind mount:** Mapeo directo entre una ruta absoluta del host (`./src`) y una ruta dentro del contenedor (`/app/src`).
+- **Invalidación de caché:** Reconstrucción automática de una capa y todas las posteriores cuando cambia alguno de sus archivos o comandos.
 
 </details>
 
@@ -50,68 +42,74 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m2` · Archivo/entorno terminal en `~/labs/docker/m2` · Estado previo: arrancas limpio en `~/labs/docker/m2` tras completar la preparación inicial del capítulo · Ejecución: `docker volume create datos-lab`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `04_inspeccionar_capas.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile` · Comando para probarlo: `bash 04_inspeccionar_capas.sh`.
 
-Demuestra la supervivencia de datos tras destruir un contenedor usando un volumen nombrado y prueba `tmpfs` en memoria:
+Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `04_inspeccionar_capas.sh`:
 
 ```bash
-docker volume create datos-lab
-docker run --rm -v datos-lab:/datos alpine:3.20 sh -c 'echo "persistido-ok" > /datos/nota.txt'
-
-# El contenedor anterior ya murió (--rm), pero leemos el archivo desde uno NUEVO:
-docker run --rm -v datos-lab:/datos alpine:3.20 cat /datos/nota.txt
-
-# Limpiar el volumen de práctica al terminar
-docker volume rm datos-lab
+#!/usr/bin/env bash
+set -euo pipefail
+docker history aurora/api:1.0 --format "table {{.Size}}\t{{.CreatedBy}}"
 ```
 
-> **Salida esperada:** El segundo contenedor imprime `persistido-ok`, demostrando que los datos sobrevivieron a la destrucción completa del primer contenedor.
+Ejecuta en tu terminal dentro de `~/labs/docker/aurora-ops`:
 
-> **Trampa común:** Montar un bind mount sobre la ruta donde instalaste `node_modules` dentro de la imagen (`-v "$(pwd):/app"`), tapando las dependencias Linux recién compiladas de `/app/node_modules` con tu carpeta vacía o con binarios de macOS/Windows del host! Añade un volumen anónimo protector `-v /app/node_modules` o monta únicamente `./src:/app/src`.
+```bash
+bash 04_inspeccionar_capas.sh
+```
+
+Verás exactamente cuántos bytes aporta cada línea de tu Dockerfile.
+
+> **Salida esperada:**
+> ```text
+> Lista de capas y tamaños de aurora/api:1.0
+> ```
+
+> **Trampa común:** Instalar herramientas en un `RUN` y borrarlas en otro `RUN`: el archivo borrado sigue ocupando espacio en la capa previa.
 
 > **Si algo falla:**
-> - **`Error response from daemon: volume is in use`:** Hay algún contenedor (incluso detenido!) todavía montando ese volumen; encuéntralo con `docker ps -a --filter volume=datos-lab` y elimínalo primero con `docker rm`.
+> - **Caché obsoleta al instalar paquetes del sistema:** Reconstruye con `docker build --no-cache ...` cuando necesites actualizar índices de seguridad.
 
 > **Dudas frecuentes:**
-> - *¿Qué pasa si un `VOLUME` o un volumen nuevo apunta a una carpeta vacía vs ya poblada en la imagen?* En volúmenes nombrados vacíos, Docker **copia inicialmente** el contenido que ya traía la imagen en esa carpeta; en cambio, un **bind mount** del host **tapa por completo** el contenido que tuviera la imagen en esa ruta.
+> - *¿Qué son los bind/cache mounts de BuildKit?* `RUN --mount=type=cache,target=/root/.npm npm ci` conserva la caché de paquetes entre compilaciones sin incluirla en la imagen.
 
 #### Ejercicio verificable 1
-Si montas un **bind mount** `./codigo:/app` sobre una carpeta `/app` donde la imagen ya tenía archivos precompilados, ¿qué ve el contenedor dentro de `/app`: los archivos de la imagen o los de tu carpeta `./codigo`?
+¿Por qué borrar un archivo grande en un segundo `RUN rm ...` NO reduce el tamaño total de una imagen Docker?
 
-**Respuesta esperada:** Los de ./codigo|los del host|./codigo
+**Respuesta esperada:** Porque las capas son inmutables y el archivo sigue guardado dentro de la capa anterior; debe crearse y borrarse en el mismo RUN
+
 </details>
 
-### Tema 2: Permisos de usuario (`UID/GID`) en volúmenes y bind mounts · Aplicación · 35 min
+### Tema 2: Builds multi-stage: compilar en grande, publicar en pequeño · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- diagnosticar por qué un contenedor crea archivos propiedad de `root` dentro de tu carpeta de proyecto en Linux;
-- ejecutar contenedores mapeando tu `UID` y `GID` real mediante `--user "$(id -u):$(id -g)"`;
-- preparar ownership (`chown`) correctamente en imágenes con usuarios no privilegiados.
+Al terminar este tema sabrás:
+- definir `from node:22-alpine as builder` y `from node:22-alpine as runtime`: Separa compilación de ejecución
+- copiar solo los artefactos finales con `copy --from=builder`: Cero herramientas de build en producción
+- compilar con `docker build -f app/dockerfile.multistage -t aurora/api:2.0 ./app`: Verifica la imagen limpia
 
-> **Antes de seguir:** En Linux los permisos de archivos no se validan por el nombre del usuario (`"ana"`), sino por su número entero **UID** (ej. `1000` para tu usuario normal, `0` para `root`).
+> **Antes de empezar:** Para compilar TypeScript, Java o Go necesitas SDKs de 600 MB, pero para ejecutar en producción solo necesitas el binario o JS compilado.
 
-> **Problema real:** Ejecutas en Linux un contenedor generador de código con bind mount `-v "$(pwd):/work"`; el contenedor corre por defecto como `root` (`UID 0`) y crea la carpeta `dist/` propiedad de `root`. Luego intentas borrarla desde tu editor o git sin `sudo` y el sistema te bloquea con `Permission denied`.
+> **Problema real:** Una imagen de producción incluye compiladores, `git`, `curl` y código fuente de pruebas pesando 900 MB.
 
-> **Modelo mental:** El kernel del host y el kernel que ve el contenedor comparten el **mismo sistema numérico de UID/GID**. Si el proceso dentro del contenedor corre con `UID 0`, todo lo que escribe en tu bind mount queda firmado con `UID 0` en tu host. Pasando **`--user "$(id -u):$(id -g)"`**, el contenedor escribe exactamente con tus propios números `1000:1000`.
+> **En palabras sencillas:** Un **multi-stage build** usa dos etapas `FROM ... AS builder` y `FROM ... AS runtime`: cocinas en la cocina industrial y sirves solo el plato limpio en un contenedor diminuto.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Bad["Container UID 0 (root)"] -->|"Escribe en bind mount ./out"| Lock["Archivos quedan como root en host (Permission denied al editar)"]
-  Good["Container --user 1000:1000"] -->|"Escribe en bind mount ./out"| Match["Archivos pertenecen a tu usuario local 1000"]
+  B["Stage 1: builder (SDK + build)"] -->|"COPY --from=builder"| R["Stage 2: runtime limpio y pequeño"]
 ```
 
-1. **Paridad numérica:** `id -u` devuelve tu UID numérico y `id -g` tu grupo; al pasarlo con `--user`, los archivos generados coinciden 1:1 con tu usuario host.
-2. **Volúmenes nombrados:** Si creas una imagen con `USER appuser` (`UID 10001`) y montas un volumen nuevo vacío, asegúrate de crear y asignar el directorio dentro del `Dockerfile` (`mkdir -p /data && chown 10001:10001 /data`) *antes* de cambiar a `USER 10001`.
+1. **Definir `FROM node:22-alpine AS builder` y `FROM node:22-alpine AS runtime`:** Separa compilación de ejecución.
+2. **Copiar solo los artefactos finales con `COPY --from=builder`:** Cero herramientas de build en producción.
+3. **Compilar con `docker build -f app/Dockerfile.multistage -t aurora/api:2.0 ./app`:** Verifica la imagen limpia.
 
 #### Glosario del tema
-- **UID / GID:** Identificadores numéricos de usuario y grupo primario usados por el kernel Linux para autorizar lectura, escritura y ejecución en archivos.
-- **`--user`:** Bandera de `docker run` que fuerza al proceso del contenedor a correr bajo un UID:GID específico en vez de `root`.
+- **Multi-stage build:** Dockerfile con múltiples `FROM` donde la etapa final copia únicamente los artefactos necesarios de etapas previas.
 
 </details>
 
@@ -120,65 +118,84 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m2` · Archivo/entorno `Dockerfile` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/docker/m2` · Ejecución: `mkdir -p lab-perms && cd lab-perms`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `app/Dockerfile.multistage` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/server.mjs`, `app/package.json` · Comando para probarlo: `docker build -f app/Dockerfile.multistage -t aurora/api:2.0 ./app`.
 
-Compara la propiedad de un archivo generado desde bind mount con tu `UID:GID` frente al usuario por defecto:
+Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `app/Dockerfile.multistage`:
 
-```bash
-mkdir -p lab-perms && cd lab-perms
-docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/work" -w /work alpine:3.20 touch creado-sin-root.txt
-ls -ln creado-sin-root.txt
+```dockerfile
+FROM node:22-alpine AS builder
+WORKDIR /build
+COPY package.json server.mjs ./
+RUN node --check server.mjs
+
+FROM node:22-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=builder /build/package.json /build/server.mjs ./
+USER node
+EXPOSE 3000
+CMD ["node", "server.mjs"]
 ```
 
-> **Salida esperada:** La tercera y cuarta columna numérica de `ls -ln` muestran exactamente tu propio `UID` y `GID` (por ejemplo `1000 1000` o `501 20` en macOS), nunca `0 0`.
+Ejecuta en tu terminal dentro de `~/labs/docker/aurora-ops`:
 
-> **Trampa común:** Añadir `--user 10001:10001` a una imagen que exige escribir su caché en `/root/.cache` o abrir `/var/run/app.sock` propiedad de `root`, haciendo que falle al arrancar con `Permission denied` en un directorio interno. Usa `WORKDIR /app`, establece `ENV HOME=/tmp` si el proceso necesita escribir temporales en `$HOME` o concede permisos a `/app/data` en build.
+```bash
+docker build -f app/Dockerfile.multistage -t aurora/api:2.0 ./app
+```
+
+Además de validar sintaxis en `builder`, la etapa `runtime` corre ya con `USER node` (sin privilegios de administrador).
+
+> **Salida esperada:**
+> ```text
+> naming to docker.io/aurora/api:2.0 done
+> ```
+
+> **Trampa común:** Olvidar `--chown=node:node` cuando la app necesita escribir en una carpeta temporal: `USER node` no tendrá permiso sobre archivos propiedad de `root`.
 
 > **Si algo falla:**
-> - **Al pasar `--user "$(id -u):$(id -g)"` una herramienta dice `I have no name!` o falla mirando `/etc/passwd`:** Algunos programas viejos buscan el UID en `/etc/passwd`; en ese caso define un usuario real en el `Dockerfile` con `adduser -u 10001 -D appuser` o pasa `-e HOME=/tmp`.
+> - **Compilar solo una etapa para depurar:** Usa `docker build --target builder -f app/Dockerfile.multistage ./app`.
 
 > **Dudas frecuentes:**
-> - *¿Docker Desktop en macOS sufre lo mismo?* Docker Desktop mapea permisos de forma más flexible mediante VirtioFS, pero en CI Linux (GitHub Actions) o servidores Linux reales este conflicto de `UID 0` es un clásico real que conviene dominar desde hoy.
+> - *¿Qué son las imágenes Distroless?* Imágenes aún más mínimas de Google (`gcr.io/distroless/...`) sin shell (`/bin/sh`) ni gestor de paquetes para máxima seguridad.
 
 #### Ejercicio verificable 2
-En un servidor Linux, si ejecutas `docker run --rm -v "$(pwd):/work" alpine touch /work/salida.txt` **sin** la bandera `-u` / `--user`, ¿con qué `UID` numérico queda creado `salida.txt`?
+¿Qué instrucción de un Dockerfile multi-stage copia únicamente los artefactos compilados desde la etapa `builder` hacia la imagen final?
 
-**Respuesta esperada:** 0
+**Respuesta esperada:** COPY --from=builder
+
 </details>
 
-### Tema 3: Respaldo, restauración y migración portátil de volúmenes · Aplicación · 30 min
+### Tema 3: Variables de entorno y configuración limpia en tiempo de ejecución · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- empaquetar todo el contenido de cualquier volumen nombrado en un archivo `.tar.gz` sin detener Docker Desktop ni hurgar en `/var/lib/docker`;
-- restaurar ese archivo `.tar.gz` hacia un volumen limpio verificando que los datos reaparecen íntegros;
-- aplicar la regla de oro de backups en bases de datos (`dump lógico` vs `copia en frío`).
+Al terminar este tema sabrás:
+- pasar configuración con `-e` o `--env-file`: Mantiene los secretos fuera de la imagen
+- definir valores por defecto seguros en el código: Facilita el arranque local sin configuración compleja
+- probar `aurora/api:2.0` con `port=4000`: Confirmas que obedece la variable sin reconstruir
 
-> **Antes de seguir:** Nunca copies archivos directamente entrando como `root` al directorio interno de volúmenes dentro de `/var/lib/docker` (además en macOS/Windows ese directorio vive oculto dentro de la VM). Docker resuelve esto usando un pequeño contenedor efímero temporal con acceso al volumen.
+> **Antes de empezar:** La misma imagen `aurora/api:2.0` debe correr en tu portátil, en pruebas y en producción cambiando solo variables de entorno (`-e PORT=...`), nunca recompilando una imagen por entorno.
 
-> **Problema real:** Necesitas migrar una base de datos de prueba o archivos subidos en un volumen Docker desde un portátil a un servidor de staging, o quieres probar un cambio destructivo pudiendo volver atrás en 5 segundos.
+> **Problema real:** Un equipo construye `api-dev`, `api-qa` y `api-prod` distintas y un bug de producción jamás se reproduce igual en QA.
 
-> **Modelo mental:** Para respaldar o restaurar cualquier volumen Docker usas un **contenedor mensajero desechable (`alpine`)** que monta **dos rutas**: el volumen en `/origen` (de solo lectura `:ro` para no alterarlo) y tu carpeta actual en `/backup`. Corre `tar -czf`, termina y se autodestruye (`--rm`), dejándote un `.tar.gz` limpio y portable.
+> **En palabras sencillas:** Una imagen inmutable es como un electrodoméstico universal: lo enchufas con distintos ajustes (`-e` o `--env-file`) sin abrirlo ni soldarle cables nuevos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Vol["Volumen nombrado datos-app (:ro)"] -->|"tar -czf /backup/datos.tar.gz -C /origen ."| Tar["Contenedor mensajero alpine --rm"]
-  Tar --> HostFile["./datos.tar.gz portable en tu host"]
-  HostFile -->|"tar -xzf /backup/datos.tar.gz -C /destino"| NewVol["Nuevo volumen limpio datos-app-v2"]
+  Img["Misma imagen aurora/api:2.0"] --> Dev["-e PORT=3001 (Dev)"]
+  Img --> Prod["-e PORT=8080 (Prod)"]
 ```
 
-1. **Snapshot lógico vs crudo:** Para PostgreSQL/MySQL en movimiento, **primero** haz dump lógico (`pg_dump`) o detén brevemente el contenedor de BD antes de empaquetar sus binarios físicos en `.tar.gz`, evitando copias inconsistentes a mitad de escritura.
-2. **Montaje de solo lectura (`:ro`):** Protege el volumen original contra errores de escritura durante el respaldo.
-3. **Verificación obligatoria:** Restaura en un volumen de prueba y comprueba el contenido antes de dar el backup por bueno.
+1. **Pasar configuración con `-e` o `--env-file`:** Mantiene los secretos fuera de la imagen.
+2. **Definir valores por defecto seguros en el código:** Facilita el arranque local sin configuración compleja.
+3. **Probar `aurora/api:2.0` con `PORT=4000`:** Confirmas que obedece la variable sin reconstruir.
 
 #### Glosario del tema
-- **Montaje `:ro` (*Read-Only*):** Bandera al final de `-v volumen:/ruta:ro` que impide al contenedor modificar archivos en ese volumen durante copias o inspecciones.
-- **Copia lógica (`pg_dump`) vs copia de archivos:** La copia lógica exporta sentencias SQL consistentes mientras la base sigue encendida; empaquetar archivos crudos requiere detener la base de datos primero.
+- **Imagen inmutable:** Artefacto único promovido idéntico de desarrollo a producción cambiando únicamente su configuración externa.
 
 </details>
 
@@ -187,51 +204,41 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m2` · Archivo/entorno terminal en `~/labs/docker/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/docker/m2` · Ejecución: `docker volume create vol-origen`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `05_config_runtime.env` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.multistage` · Comando para probarlo: `docker run --rm --env-file 05_config_runtime.env aurora/api:2.0 node -e "console.log('PORT='+process.env.PORT)"`.
 
-Respalda un volumen nombrado a `.tar.gz`, borra el original, crea uno nuevo y restaura los archivos verificando su integridad:
+Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `05_config_runtime.env`:
 
-```bash
-docker volume create vol-origen
-docker run --rm -v vol-origen:/data alpine:3.20 sh -c 'echo "factura-2026" > /data/registro.txt'
-
-# 1. Respaldar el volumen a backup-vol.tar.gz en tu carpeta actual
-docker run --rm -v vol-origen:/origen:ro -v "$(pwd):/backup" alpine:3.20 \
-  tar -czf /backup/backup-vol.tar.gz -C /origen .
-
-# 2. Restaurar en un volumen limpio distinto y verificar contenido
-docker volume create vol-restaurado
-docker run --rm -v vol-restaurado:/destino -v "$(pwd):/backup:ro" alpine:3.20 \
-  tar -xzf /backup/backup-vol.tar.gz -C /destino
-docker run --rm -v vol-restaurado:/data alpine:3.20 cat /data/registro.txt
-
-# 3. Limpiar volúmenes de práctica
-docker volume rm vol-origen vol-restaurado
+```dotenv
+PORT=4000
+NODE_ENV=production
 ```
 
-> **Salida esperada:** Tras restaurar, la lectura sobre `vol-restaurado` imprime exactamente `factura-2026`.
+Ejecuta en tu terminal dentro de `~/labs/docker/aurora-ops`:
 
-> **Trampa común:** Copiar con `tar` los archivos internos físicos de `/var/lib/postgresql/data` **mientras PostgreSQL está encendido recibiendo escrituras**: sin punto de chequeo coordinado ni WAL completo, al restaurar el archivo puedes obtener páginas corruptas. Detén primero el contenedor (`docker stop db`) o usa `docker exec db pg_dump`.
+```bash
+docker run --rm --env-file 05_config_runtime.env aurora/api:2.0 node -e "console.log('PORT='+process.env.PORT)"
+```
+
+La imagen lee `PORT=4000` inyectado desde fuera sin tocar una línea del `Dockerfile`.
+
+> **Salida esperada:**
+> ```text
+> PORT=4000
+> ```
+
+> **Trampa común:** Hornear contraseñas de base de datos dentro de `ENV DB_PASS=secreto` en el Dockerfile: cualquiera las lee con `docker inspect` o `docker history`.
 
 > **Si algo falla:**
-> - **Al comprimir `tar` empaqueta la ruta `/origen/registro.txt` en lugar de `./registro.txt`:** Asegúrate de usar `-C /origen .` (con espacio y punto al final) para guardar rutas relativas desde la raíz del volumen.
+> - **Archivo `.env` no encontrado:** Asegúrate de ejecutar desde `~/labs/docker/aurora-ops`.
 
 > **Dudas frecuentes:**
-> - *¿Cómo veo el listado de archivos dentro de un volumen sin borrar nada?* Lanza `docker run --rm -v mi-vol:/v:ro alpine ls -la /v`.
+> - *¿Cómo paso un secreto en Compose o Swarm/K8s?* Mediante `secrets:` montados en memoria (`/run/secrets/...`), no en `Dockerfile`.
 
 #### Ejercicio verificable 3
-Al montar un volumen origen en un contenedor temporal de backup (`-v datos:/origen:...`), ¿qué sufijo de dos letras tras los dos puntos asegura que ese contenedor no pueda alterar ni borrar accidentalmente los datos originales?
+¿Por qué nunca debes escribir contraseñas reales en una instrucción `ENV` dentro del `Dockerfile`?
 
-**Respuesta esperada:** ro|:ro
+**Respuesta esperada:** Porque quedan grabadas en texto claro dentro de las capas de la imagen y cualquiera puede verlas con docker inspect o docker history
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Completa en tu terminal:
-1. Crea un volumen nombrado `tienda-data`, escribe dos archivos dentro y confirma que sobreviven tras eliminar el contenedor que los creó.
-2. Usa `-u "$(id -u):$(id -g)"` con un bind mount local comprobando con `ls -ln` que los archivos creados pertenecen a tu usuario y no a `root`.
-3. Exporta `tienda-data` a `tienda-data.tar.gz`, restaura en `tienda-data-test` y verifica los archivos antes de limpiar ambos volúmenes.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Estrategia de persistencia, corrección de ownership UID/GID y respaldo restaurable verificado* en `~/labs/docker/m2`. En el [Módulo 3: Redes y DNS interno](/curso/docker/3) tomarás exactamente esta base para construir **Redes en Docker: Bridge, DNS embebido, aislamiento y diagnóstico**.
+> **Hacia dónde vamos:** Ya tienes listo *Dockerfile multi-stage optimizado en app/Dockerfile.multistage con imagen final mínima* dentro de `~/labs/docker/aurora-ops`. En el [Módulo 3: Volúmenes y persistencia](/curso/docker/3) continuaremos sobre estos mismos archivos para avanzar a **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs**.

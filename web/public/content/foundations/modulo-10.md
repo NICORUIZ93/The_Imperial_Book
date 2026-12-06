@@ -1,11 +1,5 @@
 # Módulo 10: Ciencias de la Computación: mapa de especializaciones
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, con la base de datos H2
-2.3.232 (el mismo jar del Módulo 5) para el Tema 3. No se usó ninguna otra biblioteca externa. Todas las salidas son
-literales de esa ejecución, en la carpeta de práctica `/home/estudiante/labs/especializaciones` (tu
-`~/labs/especializaciones`). Los valores aleatorios usan una semilla fija, así que deben coincidir con los tuyos. Los
-comandos para Windows no se ejecutaron.
-
 ## Apertura del módulo
 
 #### Objetivos del módulo
@@ -25,26 +19,9 @@ Al terminar este módulo podrás:
 6. Redes, seguridad, web e ingeniería profesional.
 7. Proyecto 11: portafolio de orientación.
 
-#### Qué necesitas saber antes
-Los Módulos 0, 1 y 2 completos: procesos, métodos, clases, listas, mapas, colas, árboles y complejidad. El
-Módulo 3 para redes y HTTP, el Módulo 4 para SQL con H2 y JDBC, y el Módulo 5 para depurar con evidencia. Cada
-término nuevo se define en el tema donde aparece por primera vez.
-
-Este módulo es un **mapa**, no un curso de cada área. Un experimento de veinte líneas te muestra la idea central de
-una especialización; dominarla exige meses de estudio. Ese límite se repite en cada tema a propósito.
-
-> **De dónde venimos:** En el [Módulo 9: Razonamiento cuantitativo](/curso/foundations/9) cerraste *Cuaderno reproducible del inventario con especificaciones lógicas, pruebas generativas, análisis de grafos y experimento probabilístico con conclusiones limitadas por evidencia*. Ahora abres `~/labs/foundations/m10` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Ciencias de la Computación: mapa de especializaciones**.
+> **De dónde venimos:** En el [Módulo 9: Razonamiento cuantitativo](/curso/foundations/9) cerraste *Práctica verificable de Razonamiento cuantitativo*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Ciencias de la Computación: mapa de especializaciones**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
 
 ## Aprende construyendo
-
-Crea la carpeta de práctica una sola vez y trabaja dentro de ella en los seis temas:
-
-```text
-$ mkdir -p ~/labs/especializaciones
-$ cd ~/labs/especializaciones
-$ java --version | head -1
-openjdk 25.0.5.1 2026-11-17
-```
 
 ### Tema 1: Sistemas, arquitectura y sistemas operativos · Avanzado · 60 min
 
@@ -314,11 +291,19 @@ Respuesta: 7 unidades. Su tiempo de retorno es 11 y necesitaba 4 de CPU: `11 - 4
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m10` · Archivo/entorno `Planificador.java` · Estado previo: arrancas limpio en `~/labs/foundations/m10` tras completar la preparación inicial del capítulo · Ejecución: `javac Planificador.java && java Planificador`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/foundations/aurora-base/especializaciones
+$ cd ~/labs/foundations/aurora-base/especializaciones
+$ java --version | head -1
+openjdk 25.0.5.1 2026-11-17
+```
 
 #### Paso 1 · Simula el planificador
-En `~/labs/especializaciones`, escribe `Planificador.java` y ejecútalo con `java Planificador.java`. Compara tu salida
+En `~/labs/foundations/aurora-base/especializaciones`, escribe `Planificador.java` y ejecútalo con `java Planificador.java`. Compara tu salida
 con la del Problema resuelto 1.1 línea por línea.
 
 #### Paso 2 · Cambia el quantum
@@ -771,8 +756,7 @@ hija de la multiplicación.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m10` · Archivo/entorno `Automata.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m10` · Ejecución: `javac Automata.java && java Automata`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Dibuja y programa el autómata
 Dibuja en papel los cuatro estados de `Automata.java` con flechas etiquetadas. Luego escribe el archivo y ejecútalo.
@@ -1088,8 +1072,7 @@ del sur con lluvia: `3 / 10 = 0.30` y `3 / 4 = 0.75`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m10` · Archivo/entorno `Mineria.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m10` · Ejecución: `javac Mineria.java && java Mineria`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Agrega por zona
 Copia en `~/herramientas` el jar de H2 del Módulo 5, escribe `Entregas.java` y ejecútalo con
@@ -1419,8 +1402,7 @@ está fuera del rango de entrenamiento (2 a 8 km): el modelo nunca vio una entre
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m10` · Archivo/entorno `Modelo.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m10` · Ejecución: `javac Modelo.java && java Modelo`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Mide la línea base
 Escribe `Modelo.java` hasta la línea 21, cierra `main` con un `IO.println(mae(minPrueba, base));` y ejecútalo. Debe
@@ -1748,8 +1730,7 @@ Respuesta: unos `0.000081`, la cuarta parte de `0.000326`. Al ejecutarlo, la dis
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m10` · Archivo/entorno `Transformar.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m10` · Ejecución: `javac Transformar.java && java Transformar`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Rota y mide
 Escribe `Transformar.java` y ejecútalo. Comprueba con papel cuadriculado que la parada 2 pasa de `(2, 1)` a `(-1, 2)`.
@@ -2097,8 +2078,7 @@ delata la cola y el promedio la diluye.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m10` · Archivo/entorno `Registrar.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/foundations/m10` · Ejecución: `javac Registrar.java && java Registrar`.
-
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Mide y registra
 Escribe `Hallazgo.java` y `Registrar.java`, y ejecuta `java Registrar.java` dos veces. Comprueba que el sello
@@ -2169,7 +2149,7 @@ donde se explicó. El objetivo es elegir qué especialización estudiar después
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Entregables
-1. **Seis experimentos.** Los programas de los Temas 1 a 6 en `~/labs/especializaciones`, cada uno con su archivo `evidencia-temaN.txt`.
+1. **Seis experimentos.** Los programas de los Temas 1 a 6 en `~/labs/foundations/aurora-base/especializaciones`, cada uno con su archivo `evidencia-temaN.txt`.
 2. **Una variación propia por tema.** Un cambio que no esté en los ejercicios, con la salida antes y después.
 3. **Mapa de prerrequisitos.** Una tabla con una fila por especialización: matemáticas que exige, módulos de este curso que la preparan y un rol de «En el trabajo».
 4. **Dos respuestas escritas.** ¿Qué diferencia existe entre usar una herramienta y comprender su fundamento? ¿Qué especializaciones requieren matemáticas adicionales antes de profundizar? Usa un experimento como ejemplo en cada respuesta.
@@ -2181,4 +2161,4 @@ de evidencia, incluido el sello del hallazgo de elección.
 
 </details>
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Portafolio de orientación con seis experimentos, mapa de prerrequisitos y una especialización elegida mediante evidencia* cierras el proyecto integral **Kit de diagnóstico y automatización CLI** en `~/labs/foundations`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **Kit de diagnóstico y automatización CLI (aurora-base)** dentro de `~/labs/foundations/aurora-base`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

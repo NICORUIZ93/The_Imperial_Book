@@ -1,253 +1,255 @@
-# Módulo 30 · Capstone final: plataforma de microservicios en Node.js
+# Módulo 30: Ruta Node · Proyecto final: capstone microservicios Node/TypeScript
 
-El proyecto final integra todo el recorrido avanzado en Node.js sobre **RutaFlow** (`orders`, `catalog`, `billing`, `notifications`): pasar de prototipos en Express/NestJS a una arquitectura productiva coherente y defendible ante un **ARB**. En este capstone combinas límites claros por Bounded Context, contratos e idempotencia ante entregas duplicadas, observabilidad W3C con resiliencia y seguridad, y optimización cuantitativa de latencia, error rate y coste bajo restricciones cambiantes.
-
-## Objetivos del módulo
-
-- Definir límites claros para `orders`, `catalog`, `billing` y `notifications` documentando ADRs, contexto C4 y ownership de datos exclusivo.
-- Garantizar tolerancia a duplicados y entregas **at-least-once** combinando `Idempotency-Key`, Outbox SQL y consumidores idempotentes.
-- Integrar controles productivos transversales: sondas `readiness`/`liveness` diferenciadas, Circuit Breaker + timeouts (`AbortSignal.timeout`), JWT criptográfico y trazabilidad OpenTelemetry.
-- Justificar recortes de costo (**-30%**) y adaptaciones regionales/regulatorias ante el comité **ARB** apoyado en pruebas de carga y métricas DORA/SLO.
-
-> **De dónde venimos:** En el [Módulo 29: Spring · Capstone Spring](/curso/microservicios/29) cerraste *Capstone con evidencia operativa y defensa arquitectónica*. Ahora abres `~/labs/microservicios/m30` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Proyecto final: capstone Node microservicios**.
+> **De dónde venimos:** En el [Módulo 27: Node · Gobernanza Node](/curso/microservicios/27) dejaste listo en `~/labs/microservicios/aurora-ms`: *ADR versionado, definición de SLOs y runbook operativo para la ruta Node de aurora-ms*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · Proyecto final: capstone microservicios Node/TypeScript**.
 
 ## Aprende construyendo
 
-### Tema 1: Alcance arquitectónico y Bounded Contexts en `RutaFlow` · Avanzado · 240 min
+### Tema 1: Orquestación completa de la Ruta Node con Docker Compose · Avanzado · 60 min
 
-> **Problema real:** Para demostrar experiencia técnica, un equipo divide una app Node en 12 microservicios minúsculos conectados síncronamente: los cambios simples tocan 4 repositorios a la vez y la coordinación consume más horas que el desarrollo.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** Divide únicamente donde existan límites claros de negocio, datos y escalado independiente (`orders`, `catalog`, `billing`, `notifications`), dibujando explícitamente en `arch.mjs` y diagramas C4 qué flujos son síncronos en pantalla vs eventos asíncronos desacoplados.
+#### Objetivos
+Al terminar este tema sabrás:
+- conectar servicios por nombre dns interno: `CATALOGO_URL=http://node-catalogo:3001`
+- añadir `healthcheck` a postgresql y servicios: Asegura arranque ordenado
+- exponer solo el borde (`3000`) en producción: En local puedes mapear los puertos para depurar
 
-<details>
-<summary>Capa 1: Versión esencial — Definición verificable de fronteras del sistema</summary>
+> **Antes de empezar:** Llegaste al cierre de la Ruta Node habiendo construido paso a paso `node-catalogo`, `node-pedidos` y `node-bff` dentro de `~/labs/microservicios/aurora-ms`. Ahora los levantamos juntos con un solo comando.
 
+> **Problema real:** Probar 3 servicios y PostgreSQL abriendo 5 terminales manuales hace que nadie reproduzca el sistema completo.
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m30` · Archivo/entorno `arch.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m30` tras completar la preparación inicial del capítulo · Ejecución: `node arch.mjs`.
+> **Modelo mental:** `compose-node-ms.yaml` es la partitura de orquesta: arranca PostgreSQL, `node-catalogo`, `node-pedidos` y `node-bff` en la misma red privada con sus variables de entorno y chequeos de salud.
 
-```js
-// arch.mjs
-const rutaFlowSystem = {
-  services: [
-    { name: 'catalog', db: 'catalog_db', owner: 'team-catalog' },
-    { name: 'orders', db: 'orders_db', owner: 'team-orders' },
-    { name: 'billing', db: 'billing_db', owner: 'team-billing' },
-    { name: 'notifications', db: 'notifications_db', owner: 'team-comms' },
-  ],
-  asyncEvents: ['OrderCreated', 'PaymentCaptured', 'OrderCancelled'],
-  syncContracts: ['GET /catalog/items/:id', 'POST /orders'],
-};
+#### Cómo funciona
 
-const uniqueDbs = new Set(rutaFlowSystem.services.map(s => s.db)).size;
-console.log('services:', rutaFlowSystem.services.length, 'isolated-dbs:', uniqueDbs === rutaFlowSystem.services.length);
+```mermaid
+flowchart LR
+  BFF["node-bff :3000"] --> Cat["node-catalogo :3001"]
+  BFF --> Ped["node-pedidos :3002"]
+  Ped --> PG["PostgreSQL"]
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — ADRs e invariantes de CI desde el día 1</summary>
-
-Cada servicio del capstone mantiene su propio `Dockerfile` multi-stage, migraciones propias y reglas **`dependency-cruiser`** bloqueando dependencias circulares o imports desde `domain/` hacia infraestructura. Las decisiones clave viven versionadas en `docs/adr/`.
-
-</details>
-
-> **Trampa común:** Diseñar arquitectura de microservicios sin esquema de propiedad de datos (*database-per-service*) o multiplicando servicios sin equipos independientes que los operen.
+1. **Conectar servicios por nombre DNS interno:** `CATALOGO_URL=http://node-catalogo:3001`.
+2. **Añadir `healthcheck` a PostgreSQL y servicios:** Asegura arranque ordenado.
+3. **Exponer solo el borde (`3000`) en producción:** En local puedes mapear los puertos para depurar.
 
 #### Glosario del tema
-
-- **Context Map de RutaFlow**: especificación de qué contextos emiten eventos de dominio, qué endpoints síncronos exponen y qué base de datos pertenece a cada servicio.
-- **Autonomía de despliegue**: capacidad de liberar una nueva versión de `billing` sin coordinar reinicios ni migraciones en `orders` o `catalog`.
-
-#### Ejercicio verificable
-
-¿Por qué `POST /orders` consulta `GET /catalog/items/:id` síncronamente con timeout/caché en lugar de esperar una respuesta de ida y vuelta por Kafka solo para mostrar el precio inicial?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque validar precio/disponibilidad inicial para confirmar el checkout necesita respuesta inmediata dentro de la experiencia del usuario (`sync` acotado con Redis/timeout), mientras que cobrar, facturar y notificar por correo ocurren asíncronamente desacoplados del navegador.
+- **Orquestación local:** Levantamiento reproducible de todos los servicios y dependencias con un solo archivo Compose.
 
 </details>
 
----
-
-### Tema 2: Contratos evolutivos, Idempotencia y Mensajería · Avanzado · 240 min
-
-> **Problema real:** Un timeout en pasarela o rebalanceo KafkaJS entrega dos veces `OrderCreated`: `billing` intenta cobrar dos veces y `notifications` envía correos duplicados; además un cambio en el JSON de evento rompe al consumidor sin tests de contrato.
-
-> **Modelo mental:** Todo mensaje o comando crítico en Node.js exige **contrato validado (Zod / Pact)** + **Deduplicación atómica (`SET NX EX` o clave única SQL en Inbox)** + **Outbox transaccional** al publicar desde `orders`, desviando payloads irrecuperables hacia una **DLQ** observable.
-
 <details>
-<summary>Capa 1: Versión esencial — Consumidor Node con validación e idempotencia</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m30` · Archivo/entorno `consumer.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m30` · Ejecución: `node consumer.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `compose-node-ms.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-catalogo/Dockerfile`, `node-pedidos/config.mjs`, `node-bff/ficha-producto.mjs` · Comando para probarlo: `test -f compose-node-ms.yaml && echo "Compose Ruta Node listo"`.
 
-```js
-// consumer.mjs
-const processed = new Set();
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `compose-node-ms.yaml`:
 
-function consumeOrderEvent(event) {
-  if (!event?.id || !event?.type) return { status: 'dlq-invalid' };
-  if (processed.has(event.id)) return { status: 'duplicate-ignored' };
-  processed.add(event.id);
-  return { status: 'processed', orderId: event.orderId };
-}
-
-console.log(consumeOrderEvent({ id: 'e1', type: 'OrderCreated', orderId: 'o1' }));
-console.log(consumeOrderEvent({ id: 'e1', type: 'OrderCreated', orderId: 'o1' }));
-console.log(consumeOrderEvent({ type: 'OrderCreated' }));
+```yaml
+services:
+  postgres-pedidos:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aurora
+      POSTGRES_PASSWORD: aurora
+      POSTGRES_DB: node_pedidos
+  node-catalogo:
+    build: ./node-catalogo
+    ports: ["3001:3001"]
 ```
 
-</details>
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
-<details>
-<summary>Capa 2: Profundización profesional — Convivencia cero-downtime entre versiones</summary>
-
-Aplica cambios aditivos en eventos y APIs (`status` + `state` temporalmente en transición), valida expectativas entre consumidor `orders` y proveedor `catalog` mediante **Pact**, y relega a una Saga persistente únicamente los flujos distribuidos que requieren compensación semántica real (`RefundPayment` / `ReleaseStock`).
-
-</details>
-
-> **Trampa común:** Posponer Outbox, `Idempotency-Key` y DLQ "hasta después del MVP": el primer incidente real con duplicación financiera cuesta más de corregir que haberlo diseñado limpio desde el inicio.
-
-#### Glosario del tema
-
-- **Dead Letter Queue (DLQ)**: cola de aislamiento donde aterrizan eventos malformados o que agotan reintentos para investigación sin atascar al resto de mensajes sanos.
-- **Tolerant Reader**: consumidor que valida únicamente los campos mínimos requeridos ignorando adiciones futuras opcionales.
-
-#### Ejercicio verificable
-
-¿Qué diferencia práctica existe entre ignorar silenciosamente un evento duplicado (`duplicate-ignored`) y mandarlo a la `DLQ` (`dlq-invalid`)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Un duplicado con `eventId` ya procesado es un comportamiento normal de entrega *at-least-once*: se confirma ACK y se ignora sin error ni alarma. Un evento sin `id`, esquema corrupto o error de negocio permanente no debe reintentarse ni descartarse en silencio: va a la DLQ con alerta para inspeccionar su origen.
-
-</details>
-
----
-
-### Tema 3: Operabilidad: Observabilidad, Resiliencia y Seguridad · Avanzado · 180 min
-
-> **Problema real:** RutaFlow corre perfecto en `docker compose up` local, pero en Kubernetes un deploy corta peticiones con `502`, una caída temporal de PostgreSQL hace reiniciar todos los pods en bucle y una traza muere al cruzar de HTTP hacia RabbitMQ.
-
-> **Modelo mental:** Tres escudos combinados aseguran operación 24/7: **Resiliencia** (`AbortSignal.timeout`, Circuit Breaker con fallback degradado para catálogo, `SIGTERM` graceful shutdown), **Seguridad** (JWT verificado criptográficamente, `BOLA`/ownership en datos, Helmet/CORS estricto, secretos en Vault/Secret Manager) y **Observabilidad** (Pino JSON con redacción, OpenTelemetry + propagación `traceparent` W3C en colas y métricas `prom-client` incl. Event Loop Lag).
-
-<details>
-<summary>Capa 1: Versión esencial — Verificación de probes separadas y auth</summary>
-
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m30` · Archivo/entorno `ops.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m30` · Ejecución: `node ops.mjs`.
-
-```js
-// ops.mjs
-function readinessStatus({ dbUp, brokerUp }) { return dbUp && brokerUp ? 200 : 503; }
-function livenessStatus({ eventLoopResponsive }) { return eventLoopResponsive ? 200 : 500; }
-function authorizeOrderAccess(user, orderOwnerId) {
-  return Boolean(user) && (user.role === 'ADMIN' || user.id === orderOwnerId);
-}
-
-console.log('ready-broker-down:', readinessStatus({ dbUp: true, brokerUp: false }));
-console.log('live-broker-down:', livenessStatus({ eventLoopResponsive: true }));
-console.log('idor-blocked:', authorizeOrderAccess({ id: 'u1', role: 'USER' }, 'u2'));
+```bash
+test -f compose-node-ms.yaml && echo "Compose Ruta Node listo"
 ```
 
-</details>
+Este archivo une el `Dockerfile` de `node-catalogo` y PostgreSQL en una sola red privada reproducible.
 
-<details>
-<summary>Capa 2: Profundización profesional — Orden del shutdown en Node + K8s</summary>
+> **Salida esperada:**
+> ```text
+> Compose Ruta Node listo
+> ```
 
-Al recibir `SIGTERM`: marca `readiness` como `503` (o deja que el Endpoint controller retire el pod tras un breve margen), deja de aceptar nuevas conexiones con `server.close()`, termina las peticiones en vuelo y cierra ordenadamente pools de PostgreSQL, Redis y consumidores Kafka/AMQP.
+> **Trampa común:** Dejar contraseñas de desarrollo en un Compose usado en producción: en producción se inyectan desde un gestor de secretos.
 
-</details>
+> **Si algo falla:**
+> - **Puerto `3001` ocupado en local:** Cambia el mapeo del host a `"3101:3001"` sin tocar el código del contenedor.
 
-> **Trampa común:** Mezclar dependencias externas en el `livenessProbe` o imprimir cabeceras `Authorization` / contraseñas en los logs JSON de Pino al depurar errores `401`.
+> **Dudas frecuentes:**
+> - *¿Puedo mezclar servicios Spring y Node en el mismo Compose?* ¡Sí! Esa es una de las mayores fortalezas reales de los microservicios políglotas.
 
-#### Glosario del tema
+#### Ejercicio verificable 1
+¿Cómo se comunican `node-pedidos` y `node-catalogo` dentro de una red de Docker Compose sin conocer sus direcciones IP?
 
-- **Event Loop Health**: vigilancia explícita de retardos del hilo principal JavaScript (`nodejs_eventloop_lag_seconds`) para distinguir saturación síncrona de caídas de red.
-- **Graceful Shutdown ordenado**: secuencia inversa en `SIGTERM` -> retirar tráfico -> drenar HTTP -> cerrar consumidores broker -> cerrar pool SQL.
-
-#### Ejercicio verificable
-
-¿Por qué en Node.js al llegar `SIGTERM` debes cerrar primero los consumidores de colas / servidor HTTP y **al final** el pool de PostgreSQL y cliente Redis?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque las peticiones HTTP o mensajes de cola que todavía están a mitad de procesarse en vuelo necesitan escribir su confirmación final en PostgreSQL/Redis antes de cerrarse; si apagas las bases primero, abortarás trabajos activos dejando datos inconsistentes.
+**Respuesta esperada:** Mediante el nombre del servicio en compose.yaml resuelto automáticamente por el DNS interno de Docker
 
 </details>
 
----
+### Tema 2: Prueba integral de resiliencia: caída controlada y degradación limpia · Avanzado · 60 min
 
-### Tema 4: Pruebas de carga, restricción sobrevenida y defensa ARB · Experto · 240 min
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** El comité técnico plantea justo antes de producción: *"Debemos reducir la factura de cómputo/telemetría en un 30% manteniendo `p95 < 300 ms` y `error rate < 1%`, y aislar datos personales en región EU"*.
+#### Objetivos
+Al terminar este tema sabrás:
+- probar `armarfichamovil` con un servicio de reseñas que rechaza la promesa: Confirma que el producto sigue entregándose íntegro
+- probar `circuitbreakersimple` abriendo tras 3 fallos: Confirma fallo rápido y ejecución del fallback
+- ejecutar toda la suite de golpe con `node --test`: Valida todos los módulos construidos en la Ruta Node
 
-> **Modelo mental:** El ingeniero sénior defiende con números de prueba de carga (**k6 / Autocannon**), métricas reales antes/después y trade-offs escritos en ADRs: aplica **Redis Cache-Aside** para absorber lecturas sin escalar BD, **Load Leveling** por colas para aplanar picos, recorta el **Observability Tax** con Tail Sampling y baja cardinalidad, y separa el Bounded Context `billing` hacia infraestructura regional UE gracias a `database-per-service`.
+> **Antes de empezar:** Un sistema distribuido solo es resiliente si probaste qué ocurre cuando falla una pieza clave.
 
-<details>
-<summary>Capa 1: Versión esencial — Evaluador cuantitativo de criterios ARB</summary>
+> **Problema real:** El equipo asume que el Circuit Breaker y el BFF funcionan, pero nunca apagó un servicio para verificarlo.
 
+> **Modelo mental:** Simular la caída de reseñas o catálogo en una prueba automatizada demuestra con evidencia real que tu degradación parcial y tus fallbacks responden sin romper la app.
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m30` · Archivo/entorno `arch.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m30` · Ejecución: `node arch.mjs`.
+#### Cómo funciona
 
-```js
-// arb.mjs
-function evaluateArb({ p95Ms, errorRate, costDelta }) {
-  const latencyOk = p95Ms < 300;
-  const errorsOk = errorRate < 0.01;
-  const costOk = costDelta <= -0.30;
-  return {
-    approved: latencyOk && errorsOk && costOk,
-    latencyOk,
-    errorsOk,
-    costOk,
-  };
-}
-
-console.log(evaluateArb({ p95Ms: 185, errorRate: 0.002, costDelta: -0.32 }));
-console.log(evaluateArb({ p95Ms: 360, errorRate: 0.002, costDelta: -0.35 }));
+```mermaid
+flowchart LR
+  Sim["Simular caída de reseñas"] --> BFF["armarFichaMovil()"]
+  BFF --> Res["Producto OK + resenas: [] (sin 500)"]
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Estructura de defensa ante un ARB</summary>
-
-Prepara siempre cinco evidencias objetivas:
-1. **Diagrama C4 actualizado + límites de datos** (`arch.mjs` + `dependency-cruiser` en verde).
-2. **Resultados baseline vs optimizado** bajo k6 (`p50`, `p95`, `p99`, `req/s`, consumo RAM/CPU).
-3. **Desglose FinOps** (qué ahorra cada medida sin romper el Error Budget).
-4. **Plan de fallo y rollback** (cómo degradas elegante y cómo reviertes en < 2 min con ArgoCD/Canary).
-5. **ADRs firmados** documentando explícitamente qué riesgos remanentes acepta el negocio.
-
-</details>
-
-> **Trampa común:** Defender decisiones ante un ARB diciendo *"creo que aguanta bastante"* sin benchmarks p95 medidos ni estrategia explícita ante degradación de dependencias o recortes de presupuesto.
+1. **Probar `armarFichaMovil` con un servicio de reseñas que rechaza la promesa:** Confirma que el producto sigue entregándose íntegro.
+2. **Probar `CircuitBreakerSimple` abriendo tras 3 fallos:** Confirma fallo rápido y ejecución del fallback.
+3. **Ejecutar toda la suite de golpe con `node --test`:** Valida todos los módulos construidos en la Ruta Node.
 
 #### Glosario del tema
-
-- **Test de carga (k6 / Autocannon)**: simulación controlada de usuarios y rampas de tráfico recurrentes para descubrir cuellos de botella (pool SQL, Event Loop lag, p99) antes que el tráfico real.
-- **Trade-off explícito**: balance consciente y documentado en ADR donde cada ventaja obtenida (latencia, coste, autonomía) enumera exactamente qué complejidad o limitación asume a cambio.
-
-#### Ejercicio verificable
-
-Durante una prueba de carga k6 en RutaFlow descubres que los pods de `orders` tienen solo 20% de CPU usada pero el `p95` salta de 60 ms a 1.800 ms bajo 400 req/s: ¿qué dos métricas debes revisar inmediatamente antes de subir réplicas?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Primero **`nodejs_eventloop_lag_seconds`** (para comprobar si algún parsing/validación/JSON pesado congela el hilo JS en un único núcleo) y segundo **latencia y cola de espera del pool PostgreSQL (`pg.Pool` waitingCount / slow queries)**, ya que añadir réplicas Node cuando el cuello está en locks SQL solo agravará la latencia.
+- **Prueba de caos controlada:** Experimento seguro para verificar que el sistema degrada correctamente ante un fallo real de dependencia.
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-Con este capstone cierras el dominio completo de microservicios modernos en Node.js: diseño estricto por Bounded Contexts y `database-per-service`, mensajería resiliente con Outbox, Sagas e idempotencia real, observabilidad OpenTelemetry + Pino + `prom-client`, seguridad multicapa y defensa técnica cuantitativa basada en métricas SLO, FinOps y ADRs.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-bff/ficha-producto.test.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-bff/ficha-producto.mjs`, `node-pedidos/validador-pedido.test.mjs` · Comando para probarlo: `node --test node-pedidos/*.test.mjs node-bff/*.test.mjs`.
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Capstone con defensa arquitectónica* cierras el proyecto integral **Tienda Aurora distribuida** en `~/labs/microservicios`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `node-bff/ficha-producto.test.mjs`:
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { armarFichaMovil } from './ficha-producto.mjs';
+
+test('degrada limpiamente si falla el servicio de resenas', async () => {
+  const ficha = await armarFichaMovil({
+    obtenerProducto: async () => ({ sku: 'CAF-001', nombre: 'Cafe Origen', precioCentavos: 1490 }),
+    obtenerResenas: async () => { throw new Error('Servicio resenas caido'); },
+  });
+  assert.equal(ficha.sku, 'CAF-001');
+  assert.deepEqual(ficha.resenas, []);
+});
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+node --test node-pedidos/*.test.mjs node-bff/*.test.mjs
+```
+
+Acabas de verificar en una sola corrida todos los contratos, validaciones, errores y la degradación resiliente del BFF.
+
+> **Salida esperada:**
+> ```text
+> All tests passed (4/4 tests en verde)
+> ```
+
+> **Trampa común:** Hacer pruebas de caos directamente en producción sin haber probado primero en pruebas automatizadas y staging.
+
+> **Si algo falla:**
+> - **Un test falla por ruta relativa:** Ejecuta el comando desde la raíz `~/labs/microservicios/aurora-ms`.
+
+> **Dudas frecuentes:**
+> - *¿Cómo ejecuto pruebas de carga reales?* Con `k6` o `autocannon` midiendo p95, tasa de error y Event Loop lag bajo tráfico sostenido.
+
+#### Ejercicio verificable 2
+¿Qué verifica la prueba `degrada limpiamente si falla el servicio de resenas`?
+
+**Respuesta esperada:** Que el BFF sigue devolviendo la ficha del producto con una lista vacía de reseñas en vez de responder error 500
+
+</details>
+
+### Tema 3: Defensa arquitectónica ante comité (ARB) y cierre de portafolio · Avanzado · 60 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- mostrar el mapa de servicios y propiedad de datos: Cada servicio posee su esquema; cero tablas compartidas
+- explicar los modos de fallo y compensaciones: Outbox + consumidor idempotente + Saga + Circuit Breaker
+- documentar en `readme-node.md` los comandos exactos de verificación: Reproducible por cualquier evaluador en 2 minutos
+
+> **Antes de empezar:** En un rol senior/master no basta con escribir código: debes saber explicar con criterio cuándo NO usar microservicios, qué compromisos aceptaste y cómo evolucionaría el sistema.
+
+> **Problema real:** Un ingeniero propone 12 microservicios en una entrevista y no sabe defender el coste operativo ni la consistencia de datos.
+
+> **Modelo mental:** Una defensa arquitectónica sólida responde 4 preguntas con evidencia: límites de datos, modo de fallo, observabilidad y retorno real frente a un monolito modular.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Ev["Código + Tests + SLOs + ADRs"] --> ARB["Defensa ante Architecture Review Board"]
+```
+
+1. **Mostrar el mapa de servicios y propiedad de datos:** Cada servicio posee su esquema; cero tablas compartidas.
+2. **Explicar los modos de fallo y compensaciones:** Outbox + consumidor idempotente + Saga + Circuit Breaker.
+3. **Documentar en `README-NODE.md` los comandos exactos de verificación:** Reproducible por cualquier evaluador en 2 minutos.
+
+#### Glosario del tema
+- **ARB (Architecture Review Board):** Revisión técnica donde se evalúan riesgos, trade-offs y sostenibilidad de una arquitectura antes de invertir en ella.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `docs/README-NODE.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `docs/slo-node-pedidos.md`, `docs/adr-node-strangler.md`, `compose-node-ms.yaml` · Comando para probarlo: `test -f docs/README-NODE.md && echo "Portafolio Ruta Node completo"`.
+
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `docs/README-NODE.md`:
+
+```markdown
+# Tienda Aurora Microservicios — Ruta Node
+1. Servicios independientes en `~/labs/microservicios/aurora-ms`: `node-catalogo`, `node-pedidos`, `node-bff`.
+2. Pruebas automatizadas: `node --test node-pedidos/*.test.mjs node-bff/*.test.mjs`.
+3. Decisiones y operación documentadas en `docs/slo-node-pedidos.md` y `docs/adr-node-strangler.md`.
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+test -f docs/README-NODE.md && echo "Portafolio Ruta Node completo"
+```
+
+Cierras la Ruta Node con código real, pruebas verificables, SLOs, ADR y criterio claro de arquitecto.
+
+> **Salida esperada:**
+> ```text
+> Portafolio Ruta Node completo
+> ```
+
+> **Trampa común:** Defender una arquitectura por moda tecnológica en lugar de por restricciones reales de negocio, equipo y escala.
+
+> **Si algo falla:**
+> - **¿Qué sigue ahora?** Puedes combinar esta ruta con [Kubernetes](/curso/kubernetes/0), [Observabilidad](/curso/observabilidad/0) o [Seguridad](/curso/seguridad/0).
+
+> **Dudas frecuentes:**
+> - *¿Puedo usar este mismo proyecto en entrevistas técnicas?* Sí: explica los trade-offs del Outbox, el BFF y por qué empezaste separando catálogo y pedidos.
+
+#### Ejercicio verificable 3
+¿Qué evidencia concreta fortalece una defensa ante un Architecture Review Board (ARB)?
+
+**Respuesta esperada:** Límites claros de datos, análisis de modos de fallo, pruebas de resiliencia, SLOs medibles y ADRs con compromisos explícitos
+
+</details>
+
+> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Microservicios (aurora-ms)** dentro de `~/labs/microservicios/aurora-ms` con *Stack integrado aurora-ms Ruta Node verificable con pruebas automatizadas, Docker Compose y defensa de arquitectura* verificado y listo para portafolio o producción.

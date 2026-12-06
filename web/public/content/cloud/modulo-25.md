@@ -1,10 +1,8 @@
 # Módulo 25: IA y servicios especializados: Bedrock, Textract y Transcribe
 
-
-> **De dónde venimos:** En el [Módulo 24: Neptune y OpenSearch](/curso/cloud/24) cerraste *Un grafo de relaciones consultado con Gremlin, y un dominio OpenSearch en modo real con un documento indexado y buscado por texto completo*. Ahora abres `~/labs/cloud/m25` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **IA y servicios especializados: Bedrock, Textract y Transcribe**.
+> **De dónde venimos:** En el [Módulo 24: Neptune y OpenSearch](/curso/cloud/24) cerraste *Práctica verificable de Neptune y OpenSearch*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **IA y servicios especializados: Bedrock, Textract y Transcribe**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Bedrock Runtime y respuestas stub deterministas · Avanzado · 40 min
 
@@ -38,7 +36,7 @@ Al finalizar este tema podrás:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m25` · Archivo/entorno terminal en `~/labs/cloud/m25` · Estado previo: arrancas limpio en `~/labs/cloud/m25` tras completar la preparación inicial del capítulo · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 --body '{"prompt":"Hola","max_tokens":100}' --cli-binary-format raw-in-base64-out output.json
@@ -113,7 +111,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m25` · Archivo/entorno terminal en `~/labs/cloud/m25` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m25` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws textract analyze-document --document '{"S3Object":{"Bucket":"mi-bucket","Name":"documento.jpg"}}' --feature-types TABLES FORMS
@@ -186,8 +184,7 @@ Usa el stub local para todo lo que sea estructura de la llamada (request/respons
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m25` · Archivo/entorno terminal en `~/labs/cloud/m25` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m25` · Ejecución: `aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # Lo que SÍ confirma el stub de Floci (estructura del contrato):
@@ -254,8 +251,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m25` · Archivo/entorno `ficha.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m25` · Ejecución: `jq -r '`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 La ficha del modelo que el equipo quiere publicar va en `ficha.json` (en la vida real viene del registro de modelos):
 
@@ -312,4 +308,4 @@ Con `ficha.json` y `puerta_modelo.sh`, ¿por qué el modelo `estimador-tiempo-en
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *API que procesa documentos con Textract, guarda el texto en DynamoDB y genera un resumen con Bedrock* en `~/labs/cloud/m25`. En el [Módulo 26: CodeBuild y CodeDeploy](/curso/cloud/26) tomarás exactamente esta base para construir **CI/CD nativo de AWS con CodeBuild y CodeDeploy**.
+> **Hacia dónde vamos:** En el [Módulo 26: CodeBuild y CodeDeploy](/curso/cloud/26) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **CI/CD nativo de AWS con CodeBuild y CodeDeploy**.

@@ -1,45 +1,39 @@
-# Módulo 2: GitHub Actions y GitLab CI en profundidad
+# Módulo 2: Puertas automáticas de calidad: formato, linter, tipos y tests rápidos
 
-> **Tu punto de partida real:** Ya sabes escribir workflows rápidos para un repositorio pequeño. Al crecer a diez o veinte servicios, copiar el mismo YAML de 80 líneas en cada proyecto o ejecutar todo el monorepo tras tocar un solo archivo vuelve insostenible el mantenimiento. Aquí dominas **Composite Actions y Reusable Workflows** en GitHub Actions, **pipelines DAG declarativos (`stages`, `rules`, `needs`)** en GitLab CI, y **filtros inteligentes de rutas para monorepos**.
-
-> **De dónde venimos:** En el [Módulo 1: Caché y artefactos](/curso/cicd/1) cerraste *Pipeline optimizado con caché por hash de lockfile, matriz paralela y artefacto único*. Ahora abres `~/labs/cicd/m2` dentro del proyecto **Pipeline de la API** para dar el siguiente paso lógico: **GitHub Actions y GitLab CI en profundidad**.
+> **De dónde venimos:** En el [Módulo 1: Triggers, Matrices y Caché](/curso/cicd/1) dejaste listo en `~/labs/cicd/aurora-ci`: *Workflow con matriz Node 20/22, filtro por rutas y guía de caché rápida*. Seguimos trabajando dentro de **la misma carpeta `~/labs/cicd/aurora-ci`** de **Pipeline Tienda Aurora (aurora-ci)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Puertas automáticas de calidad: formato, linter, tipos y tests rápidos**.
 
 ## Aprende construyendo
 
-### Tema 1: Reutilización en GitHub Actions: Composite Actions y Reusable Workflows · Intermedio · 35 min
+### Tema 1: Fail-Fast: ordenar los checks de más rápido a más lento · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir exactamente cuándo crear una **Composite Action** (reutilizar *steps* dentro de un mismo job) frente a un **Reusable Workflow** (`workflow_call`, reutilizar *jobs* completos);
-- declarar entradas (`inputs`), salidas (`outputs`) y secretos (`secrets`) de forma limpia en ambos formatos;
-- centralizar la lógica común de CI de toda una organización sin duplicar archivos YAML.
+Al terminar este tema sabrás:
+- unificar la puerta local en `scripts/puerta_calidad.sh`: Ejecutable antes de cada push
+- fijar `--set-exit-if-changed` / `--check` en formateadores en ci: CI nunca debe modificar archivos silenciosamente, solo reportar
+- correr la puerta completa localmente ahora mismo: Confirmación verde real
 
-> **Antes de seguir:** Copiar y pegar los mismos 15 pasos de setup de Node/Python, caché y escaneo en veinte archivos `.yml` distintos provoca que actualizar una versión implique veinte Pull Requests manuales.
+> **Antes de empezar:** No tiene sentido correr pruebas de integración con Docker durante 6 minutos si el código tiene un error de sintaxis que tarda 2 segundos en detectarse.
 
-> **Problema real:** Mantienes quince microservicios en GitHub. Un día cambias el formato del linter o actualizas la versión de Node en CI; tienes que editar manualmente los quince repositorios, y tres equipos siguen usando la configuración vieja rota durante meses.
+> **Problema real:** Un desarrollador espera 10 minutos por un fallo de linter que corrió al final del pipeline.
 
-> **Modelo mental:** Piensa en dos niveles de modularización iguales a funciones frente a pipelines enteros:
-> - Una **Composite Action** (`action.yml` con `using: "composite"`) empaqueta una secuencia repetitiva de **`steps`** (por ejemplo: *instalar Node + cachear + correr `npm ci`*) para llamarla como un solo paso `uses: ./.github/actions/setup-app` dentro de un job existente.
-> - Un **Reusable Workflow** (`on: workflow_call`) empaqueta **uno o varios `jobs` completos** (con sus propios runners, `needs:`, entornos y secretos) para invocarlo desde otro workflow con `jobs: mi_ci: uses: org/repo/.github/workflows/ci-base.yml@v1`.
+> **En palabras sencillas:** Coloca formato, linter y verificación de tipos al principio (o en jobs paralelos livianos) para dar feedback inmediato en <30 segundos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Caller["Workflow llamador (ci.yml)"] -->|"uses: ./.github/actions/setup-node-cached"| Comp["Composite Action (steps dentro del mismo job)"]
-  Caller2["Workflow llamador (deploy.yml)"] -->|"jobs: release: uses: ...@v1"| Reus["Reusable Workflow (on: workflow_call -> jobs completos)"]
+  F["1. Formato + Lint (10s)"] --> U["2. Unit Tests (20s)"] --> I["3. Integración + Build (2m)"]
 ```
 
-1. **Regla en Composite Actions:** Todo step `run:` dentro de una Composite Action **exige** especificar `shell: bash` explícitamente (a diferencia de los workflows normales donde es opcional).
-2. **Paso de secretos a Reusable Workflows:** Usa `secrets: inherit` (dentro de la misma organización) o pasa secretos nombrados explícitamente; los Reusable Workflows no leen automáticamente los `secrets` del repo llamador si no se los pasas.
-3. **Versionado central:** Al colocar tus Reusable Workflows en un repositorio central `mi-org/ci-templates`, cada proyecto apunta a un tag estable `@v1.2.0` o commit SHA.
+1. **Unificar la puerta local en `scripts/puerta_calidad.sh`:** Ejecutable antes de cada push.
+2. **Fijar `--set-exit-if-changed` / `--check` en formateadores en CI:** CI nunca debe modificar archivos silenciosamente, solo reportar.
+3. **Correr la puerta completa localmente ahora mismo:** Confirmación verde real.
 
 #### Glosario del tema
-- **Composite Action:** Acción personalizada declarada en un archivo `action.yml` que agrupa múltiples pasos shell o `uses` para ejecutarse dentro de un mismo job llamador.
-- **Reusable Workflow (`workflow_call`):** Workflow completo parametrizable invocado a nivel de `job` desde otro workflow padre mediante `uses:` y el disparador `on: workflow_call`.
+- **Fail-Fast:** Ordenar validaciones baratas y rápidas al inicio del pipeline para detectar fallos en segundos.
 
 </details>
 
@@ -48,122 +42,76 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m2` · Archivo/entorno `action.yml` · Estado previo: arrancas limpio en `~/labs/cicd/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/cicd-lab-m2/.github/actions/preparar-node ~/cicd-lab-m2/.github/workflows`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/puerta_calidad.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs`, `scripts/` · Comando para probarlo: `bash scripts/puerta_calidad.sh`.
 
-Crea una **Composite Action** local reutilizable con un input `node-version` y un **Reusable Workflow** parametrizado por `workflow_call`, e invócalos desde un workflow principal limpio:
+Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `scripts/puerta_calidad.sh`:
 
 ```bash
-mkdir -p ~/cicd-lab-m2/.github/actions/preparar-node ~/cicd-lab-m2/.github/workflows
-cd ~/cicd-lab-m2
-
-cat <<'EOF' > .github/actions/preparar-node/action.yml
-name: Preparar Node con Cache
-description: Instala Node.js cacheado y dependencias limpias
-inputs:
-  node-version:
-    description: Version de Node.js
-    required: false
-    default: "22"
-runs:
-  using: "composite"
-  steps:
-    - uses: actions/setup-node@v4
-      with:
-        node-version: ${{ inputs.node-version }}
-        cache: "npm"
-    - name: Instalar dependencias limpias
-      shell: bash
-      run: npm ci
-EOF
-
-cat <<'EOF' > .github/workflows/reusable-test.yml
-name: Plantilla Reusable de Pruebas
-on:
-  workflow_call:
-    inputs:
-      node-version:
-        type: string
-        default: "22"
-
-jobs:
-  test-suite:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/preparar-node
-        with:
-          node-version: ${{ inputs.node-version }}
-      - run: npm test
-EOF
-
-cat <<'EOF' > .github/workflows/ci-principal.yml
-name: CI Principal Limpio
-on: [pull_request]
-permissions:
-  contents: read
-
-jobs:
-  ci:
-    uses: ./.github/workflows/reusable-test.yml
-    with:
-      node-version: "22"
-EOF
-
-grep -nE "using:|shell:|workflow_call:|uses:" .github/actions/preparar-node/action.yml .github/workflows/*.yml
+#!/usr/bin/env bash
+set -euo pipefail
+npm run lint
+npm test
+echo "Puerta de calidad local/CI: VERDE"
 ```
 
-> **Salida esperada:** Quedan listos ambos niveles de abstracción: el workflow `ci-principal.yml` mide apenas 12 líneas limpias llamando al Reusable Workflow, el cual a su vez encapsula el setup común dentro de la Composite Action con `shell: bash`.
+Ejecuta en tu terminal dentro de `~/labs/cicd/aurora-ci`:
 
-> **Trampa común:** Olvidar `shell: bash` dentro de un step `run:` en `action.yml` (`using: "composite"`), obteniendo un error de validación inmediato al ejecutarse en GitHub; o intentar definir `needs:` dentro de un step de Composite Action cuando `needs:` solo existe entre `jobs`.
+```bash
+bash scripts/puerta_calidad.sh
+```
+
+Tanto tu portátil como el runner de CI ejecutan exactamente esta misma puerta de calidad.
+
+> **Salida esperada:**
+> ```text
+> Puerta de calidad local/CI: VERDE
+> ```
+
+> **Trampa común:** Permitir warnings de linter ilimitados en CI: en un mes habrá 400 advertencias y nadie volverá a leerlas.
 
 > **Si algo falla:**
-> - **El workflow llamador falla al invocar una Composite Action local `./.github/actions/...`:** Asegúrate de haber ejecutado `actions/checkout` primero dentro del job antes de usar cualquier acción relativa con `./`.
+> - **Buena práctica:** Activa `--max-warnings 0` (ESLint) o `--fatal-infos` (Dart) en proyectos nuevos.
 
 > **Dudas frecuentes:**
-> - *¿Cómo devuelvo un valor calculado desde una Composite Action al resto del job?* Declara `outputs:` en `action.yml` con `value: ${{ steps.<id>.outputs.<nombre> }}` y escribe al archivo `$GITHUB_OUTPUT` dentro del step bash.
+> - *¿Debo auto-formatear en el editor al guardar?* Sí: así el check de formato en CI siempre pasa a la primera.
 
 #### Ejercicio verificable 1
-Al crear una Composite Action en `action.yml` (`using: "composite"`), ¿qué propiedad obligatoria debes añadir a cada step `run:` que no era obligatoria en un workflow normal?
+¿Por qué en CI los formateadores deben ejecutarse en modo verificación (`--check`) en vez de modificar archivos?
 
-**Respuesta esperada:** shell
+**Respuesta esperada:** Porque CI debe reportar y bloquear código sin formatear para que el autor lo corrija en su rama de forma transparente
+
 </details>
 
-### Tema 2: GitLab CI declarativo: `stages`, `rules`, `needs` y pipelines DAG · Intermedio · 35 min
+### Tema 2: Pirámide de pruebas en CI: unitarias, integración y E2E equilibradas · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- leer y escribir un `.gitlab-ci.yml` estándar usando **`stages`**, **`image`**, **`cache`**, **`artifacts`** y **`rules`**;
-- acelerar pipelines secuenciales rompiendo barreras artificiales de etapa mediante **`needs:` (Directed Acyclic Graph — DAG)**;
-- sustituir la sintaxis heredada `only/except` por reglas modernas **`rules:`** con condiciones claras (`$CI_PIPELINE_SOURCE`, `$CI_COMMIT_BRANCH`).
+Al terminar este tema sabrás:
+- tratar un test *flaky* (falla al azar) como un bug prioritario: Si el equipo se acostumbra a pulsar «Re-run jobs», pierde la confianza en CI
+- publicar resúmenes de pruebas y cobertura visibles en el pr: Feedback inmediato para revisores
+- aislar dependencias con testcontainers o dobles deterministas: Cero dependencia de entornos compartidos inestables
 
-> **Antes de seguir:** En GitLab CI todo el pipeline vive en un único archivo raíz `.gitlab-ci.yml` y cada job arranca por defecto dentro de la imagen Docker especificada en `image:`.
+> **Antes de empezar:** Un pipeline sano ejecuta muchas pruebas unitarias rápidas en cada PR, pruebas de integración con contenedores efímeros y solo unos pocos flujos E2E críticos.
 
-> **Problema real:** Tienes un pipeline clásico de GitLab con cuatro `stages`: `build -> test -> scan -> deploy`. El frontend tarda 4 minutos en compilar y sus tests dependen solo del frontend; mientras tanto, los tests del backend ya podrían correr desde el minuto 0, pero quedan bloqueados esperando a que termine todo el stage `build` entero del frontend por culpa del modelo rígido por etapas.
+> **Problema real:** Un equipo depende de 200 pruebas E2E de navegador en cada PR que tardan 40 minutos y fallan aleatoriamente (*flaky tests*).
 
-> **Modelo mental:**
-> - Un pipeline clásico por **`stages:`** es una **carrera de relevos rígida**: nadie del equipo `test` puede salir hasta que **todos** los corredores de `build` hayan cruzado la meta.
-> - Añadir **`needs: ["build_backend"]`** transforma el pipeline en un **Grafo Acíclico Dirigido (DAG)**: en el segundo exacto en que termina `build_backend`, `test_backend` arranca de inmediato sin esperar a `build_frontend`, recortando drásticamente la duración total del pipeline.
+> **En palabras sencillas:** Cada nivel tiene su momento: **Unitarias** (cada PR, segundos), **Integración/Contrato** (cada PR o merge, 1–3 min) y **E2E** (post-deploy en staging o nocturno).
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  BF["build_frontend (4 min)"] -->|"needs: [build_frontend]"| TF["test_frontend"]
-  BB["build_backend (30 s)"] -->|"needs: [build_backend]"| TB["test_backend (arranca al seg 30)"]
-  TF --> Dep["deploy_staging (needs: [test_frontend, test_backend])"]
-  TB --> Dep
+flowchart TD
+  E2E["E2E (3-5 flujos críticos · staging)"] --> Int["Integración / Contratos (PR)"] --> Unit["Unitarias (PR · milisegundos)"]
 ```
 
-1. **Imágenes nativas por job:** En GitLab CI especificas `image: node:22-alpine` globalmente o por job, corriendo directamente tus comandos en ese contenedor.
-2. **`rules:` en lugar de `only/except`:** Te permite decidir exactamente cuándo corre un job (por ejemplo en Merge Requests, en `main` o con `when: manual` para aprobación humana).
-3. **`needs:` + `artifacts:`:** Al usar `needs: ["build_backend"]`, el job consumidor descarga automáticamente los `artifacts:` declarados por los jobs que necesita.
+1. **Tratar un test *flaky* (falla al azar) como un bug prioritario:** Si el equipo se acostumbra a pulsar «Re-run jobs», pierde la confianza en CI.
+2. **Publicar resúmenes de pruebas y cobertura visibles en el PR:** Feedback inmediato para revisores.
+3. **Aislar dependencias con Testcontainers o dobles deterministas:** Cero dependencia de entornos compartidos inestables.
 
 #### Glosario del tema
-- **DAG (*Directed Acyclic Graph*) con `needs:`:** Modo de ejecución en GitLab CI donde un job inicia tan pronto terminan sus dependencias directas declaradas en `needs:`, saltando la espera estricta por `stages`.
-- **`rules:`:** Bloque condicional moderno en `.gitlab-ci.yml` que evalúa expresiones (`if:`, `changes:`, `exists:`, `when:`) de arriba abajo para incluir o excluir cada job.
+- **Flaky test:** Prueba no determinista que a veces pasa y a veces falla sin cambios en el código, destruyendo la confianza en CI.
 
 </details>
 
@@ -172,127 +120,75 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m2` · Archivo/entorno `.gitlab-ci.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cicd/m2` · Ejecución: `cd ~/cicd-lab-m2`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/piramide-ci.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh` · Comando para probarlo: `test -f docs/piramide-ci.md && echo "Piramide CI documentada"`.
 
-Escribe un `.gitlab-ci.yml` profesional aplicando pipeline DAG (`needs:`), caché por `package-lock.json`, artefactos con `expire_in` y aprobación manual en producción mediante `rules:`:
+Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/piramide-ci.md`:
 
-```bash
-cd ~/cicd-lab-m2
-cat <<'EOF' > .gitlab-ci.yml
-stages:
-  - build
-  - test
-  - deploy
-
-default:
-  image: node:22-alpine
-
-variables:
-  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
-
-cache:
-  key:
-    files:
-      - package-lock.json
-  paths:
-    - .npm/
-
-build_backend:
-  stage: build
-  script:
-    - mkdir -p build-api && echo "api-ok" > build-api/bin.txt
-  artifacts:
-    paths:
-      - build-api/
-    expire_in: 1 day
-
-build_frontend:
-  stage: build
-  script:
-    - mkdir -p build-web && echo "web-ok" > build-web/bundle.txt
-  artifacts:
-    paths:
-      - build-web/
-    expire_in: 1 day
-
-test_backend:
-  stage: test
-  needs: ["build_backend"]
-  script:
-    - cat build-api/bin.txt
-
-test_frontend:
-  stage: test
-  needs: ["build_frontend"]
-  script:
-    - cat build-web/bundle.txt
-
-deploy_produccion:
-  stage: deploy
-  needs: ["test_backend", "test_frontend"]
-  script:
-    - echo "Desplegando commit $CI_COMMIT_SHORT_SHA"
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual
-EOF
-
-grep -nE "^stages:|needs:|rules:|expire_in:" .gitlab-ci.yml
+```markdown
+# Pirámide de pruebas en CI
+- **PR (<3 min):** formato + lint + tipos + unitarias + contratos.
+- **Merge a main (<8 min):** integración (Testcontainers) + empaquetado + smoke test.
+- **Staging:** 3–5 flujos E2E críticos y pruebas de carga periódicas.
 ```
 
-> **Salida esperada:** `test_backend` corre inmediatamente tras `build_backend` sin esperar a `build_frontend`, hereda únicamente `build-api/` gracias a `needs:`, y `deploy_produccion` solo aparece en la rama por defecto esperando confirmación manual (`when: manual`).
+Ejecuta en tu terminal dentro de `~/labs/cicd/aurora-ci`:
 
-> **Trampa común:** Mezclar reglas `if:` en `rules:` pensando que añadir un job con `rules:` hace que siga corriendo en Merge Requests si no incluiste una regla para `$CI_PIPELINE_SOURCE == "merge_request_event"`: cuando añades un bloque `rules:`, reemplazas el comportamiento por defecto de GitLab y todo lo que no coincida con ninguna regla se omite silenciosamente.
+```bash
+test -f docs/piramide-ci.md && echo "Piramide CI documentada"
+```
+
+Esta distribución mantiene PRs ultrarrápidos sin sacrificar confianza real antes de producción.
+
+> **Salida esperada:**
+> ```text
+> Piramide CI documentada
+> ```
+
+> **Trampa común:** Añadir `retry: 5` a ciegas para esconder tests *flaky* sin arreglar su causa (timers, orden de BD o red real).
 
 > **Si algo falla:**
-> - **El job de GitLab falla intentando escribir caché fuera de `$CI_PROJECT_DIR`:** GitLab Runner por seguridad solo puede cachear directorios que vivan **dentro** de `$CI_PROJECT_DIR` (por eso reubicamos la caché de npm con `NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"`).
+> - **Causa #1 de tests flaky:** Depender de `sleep()`, puertos fijos o estado compartido entre pruebas.
 
 > **Dudas frecuentes:**
-> - *¿Puedo validar un `.gitlab-ci.yml` antes de hacer push?* Sí, la propia interfaz de GitLab incluye **Pipeline Editor -> Validate (CI Lint)** o vía API `POST /api/v4/ci/lint`.
+> - *¿Qué porcentaje de cobertura debo exigir?* Mejor exigir pruebas obligatorias sobre toda lógica crítica y nueva feature que obsesionarse con un 100 % artificial.
 
 #### Ejercicio verificable 2
-En GitLab CI, ¿qué palabra clave añades dentro de un job para convertir el pipeline en un grafo DAG y hacer que arranque en cuanto terminen sus dependencias directas sin esperar al resto del `stage` anterior?
+¿Por qué los *flaky tests* (pruebas intermitentes) son tan dañinos para la cultura de CI/CD?
 
-**Respuesta esperada:** needs
+**Respuesta esperada:** Porque entrenan al equipo a ignorar fallos y re-ejecutar pipelines a ciegas, dejando pasar bugs reales
+
 </details>
 
-### Tema 3: Monorepos inteligentes con `path filters` y detección de cambios · Intermedio · 30 min
+### Tema 3: Cobertura de código y reportes trazables sin burocracia · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- detectar qué carpetas de un monorepo cambiaron en un Pull Request o Push usando filtros de ruta (`paths:` o `dorny/paths-filter` / `rules: changes:`);
-- generar trabajos condicionales por servicio para no compilar ni desplegar servicios intactos;
-- evitar el peligro de bloquear un PR cuando **Required Status Checks** espera un check que fue saltado por un filtro.
+Al terminar este tema sabrás:
+- ejecutar cobertura nativa sobre `app/precio.mjs`: Ves al instante % de líneas, ramas y funciones
+- revisar cobertura de **código nuevo del pr** (diff coverage): Más útil que exigir subir de golpe todo el código legado
+- guardar reportes solo con retención corta (`retention-days: 7`): Ahorra espacio de artefactos
 
-> **Antes de seguir:** Un monorepo reúne múltiples servicios (`apps/api`, `apps/web`, `packages/shared`) en un único repositorio Git. Si cada cambio de documentación dispara diez builds completos, el CI se atasca en colas interminables.
+> **Antes de empezar:** Medir cobertura te ayuda a descubrir ramas críticas sin probar (como manejo de errores de pago), sin convertirla en una métrica vanidosa.
 
-> **Problema real:** Un desarrollador corrige un error ortográfico dentro de `docs/README.md` en un monorepo con 12 microservicios. El pipeline compila los 12 servicios Docker durante 25 minutos sin necesidad. Para arreglarlo añaden `on: pull_request: paths: ['apps/api/**']`, y de repente todos los PRs que no tocan `apps/api` quedan bloqueados para siempre porque `main` exige el check `test-api` que nunca arrancó.
+> **Problema real:** Un equipo logra 95 % de cobertura escribiendo tests sin aserciones que solo invocan getters.
 
-> **Modelo mental:** Para acelerar un monorepo **sin romper las protecciones de rama**, necesitas una **garita de entrada (job detector)** + un **resumen final obligatorio**:
-> 1. **Job `detectar`:** Se ejecuta *siempre* en cada PR, inspecciona qué rutas cambiaron (`api: true`, `web: false`, `shared: false`).
-> 2. **Jobs por servicio:** Cada job incluye `if: needs.detectar.outputs.api == 'true'` (si no cambió ni él ni `packages/shared`, se marca `Skipped`).
-> 3. **Job `ci-ok` final (`if: always()`):** Este único check es el que pones como obligatorio en GitHub Branch Protection; comprueba que ningún job anterior haya fallado (`failure`/`cancelled`), aceptando tanto `success` como `skipped`.
+> **En palabras sencillas:** Node 22 incluye cobertura nativa (`node --test --experimental-test-coverage`), y en cualquier lenguaje puedes generar `lcov.info` para revisar qué líneas nuevas de tu PR quedaron sin probar.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Det["Job 1: detectar cambios (siempre corre)"] -->|"api=true"| API["Job api (corre tests)"]
-  Det -->|"web=false"| Web["Job web (Skipped rápido)"]
-  API --> Gate["Job final ci-ok (if: always() -> único check obligatorio en main)"]
-  Web --> Gate
+  Run["node --test --experimental-test-coverage"] --> Rep["Tabla real de líneas y ramas cubiertas"]
 ```
 
-1. **Dependencias compartidas (`packages/shared`):** Si cambia una librería compartida `packages/shared/**`, el detector debe marcar `true` tanto en `api` como en `web` para probar ambos consumidores.
-2. **GitLab `rules: changes:`:** En GitLab CI puedes declarar directamente `rules: - changes: ["apps/api/**/*", "packages/shared/**/*"]` por job.
-3. **Patrón Aggregator Gate (`ci-ok`):** En GitHub Actions, evita poner diez checks individuales saltables como requeridos en `main`; protege `main` con un único job agregador que valida `!(contains(needs.*.result, 'failure')) && !(contains(needs.*.result, 'cancelled'))`.
+1. **Ejecutar cobertura nativa sobre `app/precio.mjs`:** Ves al instante % de líneas, ramas y funciones.
+2. **Revisar cobertura de **código nuevo del PR** (diff coverage):** Más útil que exigir subir de golpe todo el código legado.
+3. **Guardar reportes solo con retención corta (`retention-days: 7`):** Ahorra espacio de artefactos.
 
 #### Glosario del tema
-- **Monorepo:** Estrategia de control de versiones donde múltiples servicios, librerías y aplicaciones coexisten en un único repositorio Git compartiendo herramientas y contratos.
-- **Job agregador (Merge Gate):** Job final ligero en CI que evalúa los resultados de múltiples jobs condicionales (`success` o `skipped`) para exponer un único Status Check estable hacia la protección de rama.
+- **Diff coverage:** Porcentaje de líneas nuevas o modificadas en un Pull Request que están cubiertas por pruebas.
 
 </details>
 
@@ -301,95 +197,42 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m2` · Archivo/entorno `docs/README.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cicd/m2` · Ejecución: `cd ~/cicd-lab-m2`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/cobertura.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs` · Comando para probarlo: `bash scripts/cobertura.sh`.
 
-Construye un workflow completo de monorepo en GitHub Actions con detección de cambios por servicio + dependencia compartida y job agregador `merge-gate` seguro para *Branch Protection*:
+Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `scripts/cobertura.sh`:
 
 ```bash
-cd ~/cicd-lab-m2
-cat <<'EOF' > .github/workflows/monorepo-ci.yml
-name: Monorepo Inteligente
-on:
-  pull_request:
-    branches: [main]
-
-permissions:
-  contents: read
-
-jobs:
-  detectar:
-    runs-on: ubuntu-latest
-    outputs:
-      api: ${{ steps.cambios.outputs.api }}
-      web: ${{ steps.cambios.outputs.web }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - id: cambios
-        run: |
-          BASE="origin/${GITHUB_BASE_REF:-main}"
-          FILES=$(git diff --name-only "$BASE"...HEAD || true)
-          API="false"; WEB="false"
-          echo "$FILES" | grep -qE '^(apps/api|packages/shared)/' && API="true"
-          echo "$FILES" | grep -qE '^(apps/web|packages/shared)/' && WEB="true"
-          echo "api=$API" >> "$GITHUB_OUTPUT"
-          echo "web=$WEB" >> "$GITHUB_OUTPUT"
-
-  test_api:
-    needs: [detectar]
-    if: needs.detectar.outputs.api == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Probando apps/api"
-
-  test_web:
-    needs: [detectar]
-    if: needs.detectar.outputs.web == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Probando apps/web"
-
-  merge_gate:
-    needs: [test_api, test_web]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Verificar que ningun servicio requerido fallo
-        run: |
-          if [[ "${{ contains(needs.*.result, 'failure') }}" == "true" ]] || [[ "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
-            echo "Algun job requerido fallo o fue cancelado"
-            exit 1
-          fi
-          echo "Monorepo Gate OK"
-EOF
-
-grep -nE "outputs:|git diff|merge_gate:|contains\\(needs" .github/workflows/monorepo-ci.yml
+#!/usr/bin/env bash
+set -euo pipefail
+node --test --experimental-test-coverage app/*.test.mjs
 ```
 
-> **Salida esperada:** Si un PR toca únicamente `apps/web/index.html`, `test_web` corre, `test_api` queda `Skipped` y `merge_gate` termina en verde (`exit 0`) desbloqueando el merge; si `test_web` falla, `merge_gate` devuelve `exit 1` bloqueando el PR.
+Ejecuta en tu terminal dentro de `~/labs/cicd/aurora-ci`:
 
-> **Trampa común:** Hacer `actions/checkout@v4` sin `fetch-depth: 0` (por defecto baja solo `1` commit superficial) y correr `git diff origin/main...HEAD`: el comando fallará con `fatal: no merge base` porque no tiene el historial común entre ambas ramas.
+```bash
+bash scripts/cobertura.sh
+```
+
+Verificas la cobertura real de `app/precio.mjs` sin instalar una sola dependencia externa.
+
+> **Salida esperada:**
+> ```text
+> all files | line % | branch % | funcs % (tests 2 pass)
+> ```
+
+> **Trampa común:** Medir solo cobertura de líneas ignorando cobertura de ramas (`if`/`else` y casos de error).
 
 > **Si algo falla:**
-> - **En un PR que modifica archivos dentro de `packages/shared/`, no corre `test_api`:** Revisa que incluiste la carpeta compartida en la expresión `grep` o en la definición del filtro de cada servicio consumidor.
+> - **Nota:** En Vitest/Jest/JaCoCo/Flutter se usa `--coverage` de forma equivalente.
 
 > **Dudas frecuentes:**
-> - *¿Qué ocurre cuando un monorepo escala a cientos de paquetes con dependencias internas complejas?* Herramientas especializadas como **Turborepo**, **Nx** o **Bazel** calculan el grafo de dependencias automáticamente y comparten caché remota de builds entre el equipo y CI.
+> - *¿Puedo subir cobertura a comentarios de PR?* Sí, usando `$GITHUB_STEP_SUMMARY` en Markdown directo desde el workflow.
 
 #### Ejercicio verificable 3
-Si usas `git diff origin/main...HEAD` en GitHub Actions para detectar qué carpetas de un monorepo cambiaron en un PR, ¿qué parámetro debes pasar a `actions/checkout` para descargar el historial necesario y evitar `no merge base`?
+¿Por qué la métrica *diff coverage* (cobertura del código nuevo en un PR) suele ser más práctica que exigir 90 % global en un proyecto legado?
 
-**Respuesta esperada:** fetch-depth: 0
+**Respuesta esperada:** Porque garantiza calidad en cada cambio nuevo sin bloquear al equipo obligándolo a reescribir todo el código antiguo de una sola vez
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra el módulo verificando tus diseños multi-plataforma:
-1. Comprueba tu Composite Action con `shell: bash` y el Reusable Workflow invocado vía `workflow_call`.
-2. Revisa tu `.gitlab-ci.yml` confirmando el uso de `needs:` (DAG), `rules:` y caché dentro de `$CI_PROJECT_DIR`.
-3. Verifica en tu workflow de monorepo el uso de `fetch-depth: 0` y el job agregador `merge_gate` con `if: always()`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Arquitectura DRY de workflows reutilizables, DAG en GitLab CI y filtros de monorepo* en `~/labs/cicd/m2`. En el [Módulo 3: QA, Newman y Jenkins](/curso/cicd/3) tomarás exactamente esta base para construir **Pruebas automatizadas de API y pipelines en Jenkins**.
+> **Hacia dónde vamos:** Ya tienes listo *Script scripts/puerta_calidad.sh verificando formato, sintaxis y pruebas* dentro de `~/labs/cicd/aurora-ci`. En el [Módulo 3: Artefactos y Contenedores](/curso/cicd/3) continuaremos sobre estos mismos archivos para avanzar a **Artefactos reproducibles, versionado SemVer y empaquetado de contenedores**.

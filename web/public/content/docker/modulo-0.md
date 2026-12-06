@@ -1,44 +1,41 @@
-# Módulo 0: ¿Qué es un contenedor? Ciclo de vida desde cero
+# Módulo 0: Qué es un contenedor y tu primer comando Docker desde cero
 
-> **Tu punto de partida real:** Empiezas desde cero absoluto sin asumir experiencia previa en infraestructura. Aquí entiendes qué problema real resuelven los contenedores frente a las máquinas virtuales, instalas Docker y controlas el ciclo completo de un contenedor (`pull`, `run`, `ps`, `logs`, `exec`, `stop`, `rm`).
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Pila contenerizada de Tienda Aurora**. Crea tu espacio de trabajo con `mkdir -p ~/labs/docker/m0 && cd ~/labs/docker/m0` (herramientas base: Docker, Docker CLI); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/docker/aurora-ops` construyendo paso a paso **Tienda Aurora Ops (aurora-ops)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
 
 ## Aprende construyendo
 
-### Tema 1: Virtualización frente a contenedores (namespaces y cgroups) · Básico · 30 min
+### Tema 1: Qué es Docker explicado simple: imagen vs contenedor · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar por qué un contenedor arranca en milisegundos y ocupa megabytes frente a los gigabytes de una máquina virtual;
-- nombrar las dos primitivas reales del kernel Linux que hacen posible un contenedor (**namespaces** y **cgroups**);
-- distinguir **imagen** (plantilla inmutable en disco) de **contenedor** (proceso vivo ejecutándose).
+Al terminar este tema sabrás:
+- comprobar que docker responde: Ejecuta `docker --version` para confirmar que el motor está activo
+- correr un contenedor mínimo de prueba: `docker run --rm alpine echo "Hola desde Tienda Aurora"` descarga Alpine (8 MB), imprime y se borra solo
+- guardar tus comandos iniciales en `01_verificar.sh`: Todo el curso vivirá en la misma carpeta `~/labs/docker/aurora-ops`
 
-> **Antes de seguir:** Tu computadora corre un **sistema operativo** cuyo núcleo se llama **kernel**; él reparte CPU, memoria y red entre todos los programas abiertos.
+> **Antes de empezar:** ¿Alguna vez escuchaste «en mi computadora sí funciona, pero en la tuya no»? Docker nació exactamente para terminar con ese problema.
 
-> **Problema real:** *"En mi máquina sí funciona"* — instalas Node 22 y Python 3.12 en tu portátil, subes el proyecto al servidor que tiene Node 18 y librerías viejas, y toda la aplicación falla al arrancar el viernes por la tarde.
+> **Problema real:** Un equipo pierde dos días instalando versiones distintas de Node, Java o PostgreSQL en cada portátil.
 
-> **Modelo mental:** Una **máquina virtual (VM)** construye una casa completa nueva con fontanería y electricidad propias (emula otro sistema operativo entero encima del tuyo). Un **contenedor** alquila un apartamento dentro del mismo edificio: **comparte el kernel del anfitrión**, pero mantiene su propia puerta cerrada (**namespaces** para procesos, archivos y red) y sus propios contadores de luz y agua (**cgroups** para limitar CPU y RAM).
+> **En palabras sencillas:** Una **imagen Docker** es una lonchera sellada con la comida exacta y los cubiertos dentro; un **contenedor** es esa lonchera abierta y lista para comer en tu mesa (y puedes abrir 5 iguales sin que se mezclen).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Host["Host Linux (o Docker Desktop VM en macOS/Windows)"] --> Kernel["Kernel Linux único compartido"]
-  Kernel -->|"Namespaces (aislamiento) + Cgroups (límites)"| C1["Contenedor A: Node 22 + App"]
-  Kernel -->|"Namespaces + Cgroups"| C2["Contenedor B: PostgreSQL 16"]
+  Img["Imagen (receta inmutable)"] -->|"docker run"| C1["Contenedor #1 (vivo)"]
+  Img -->|"docker run"| C2["Contenedor #2 (aislado)"]
 ```
 
-1. **Aislamiento por Namespaces:** Cada contenedor ve únicamente su propia lista de procesos (`PID`), su árbol de archivos y sus tarjetas de red, aunque por debajo todo corra sobre el mismo kernel.
-2. **Cuotas por Cgroups:** Limitas que un contenedor no consuma más de `512 MB` de RAM o `1 CPU`, evitando que un bug tire al resto.
-3. **Imagen vs Contenedor:** La **imagen** es una fotografía inmutable solo-lectura de sistema + tu app; un **contenedor** es la instancia en ejecución nacida desde esa foto más una fina capa escribible arriba.
+1. **Comprobar que Docker responde:** Ejecuta `docker --version` para confirmar que el motor está activo.
+2. **Correr un contenedor mínimo de prueba:** `docker run --rm alpine echo "Hola desde Tienda Aurora"` descarga Alpine (8 MB), imprime y se borra solo.
+3. **Guardar tus comandos iniciales en `01_verificar.sh`:** Todo el curso vivirá en la misma carpeta `~/labs/docker/aurora-ops`.
 
 #### Glosario del tema
-- **Contenedor:** Proceso estándar del sistema operativo aislado mediante *namespaces* y acotado en recursos con *cgroups*, empaquetado junto a sus dependencias.
-- **Imagen Docker:** Plantilla inmutable compuesta por capas de solo lectura desde la cual puedes crear decenas de contenedores idénticos.
+- **Imagen:** Plantilla inmutable de solo lectura con el sistema mínimo, librerías y tu app.
+- **Contenedor:** Instancia en ejecución creada a partir de una imagen, con su propio proceso y sistema de archivos aislado.
 
 </details>
 
@@ -47,66 +44,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m0` · Archivo/entorno terminal en `~/labs/docker/m0` · Estado previo: arrancas limpio en `~/labs/docker/m0` tras completar la preparación inicial del capítulo · Ejecución: `docker version`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `01_verificar.sh` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/docker/aurora-ops` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `bash 01_verificar.sh`.
 
-Verifica tu instalación de Docker y ejecuta tu primer contenedor de comprobación observando cliente y demonio:
+**Paso 1 — Crea la carpeta del proyecto** (solo la primera vez):
 
 ```bash
-docker version
-docker run --rm hello-world
+mkdir -p ~/labs/docker/aurora-ops && cd ~/labs/docker/aurora-ops
 ```
 
-> **Salida esperada:** Muestra versión de Cliente y Server (`Engine`) y un mensaje `Hello from Docker!` explicando que descargó `hello-world`, creó el contenedor, imprimió la salida estándar y salió limpio.
+**Paso 2 — Crea el archivo `01_verificar.sh`** dentro de `~/labs/docker/aurora-ops`:
 
-> **Trampa común:** En Linux o macOS pensar que instalar el binario CLI `docker` basta cuando el demonio (`Docker Engine` / `Docker Desktop` / `Colima`) no está encendido, obteniendo `Cannot connect to the Docker daemon`.
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+docker --version
+docker run --rm alpine:3.20 echo "Hola desde Tienda Aurora en Docker"
+```
+
+Ejecuta en tu terminal dentro de `~/labs/docker/aurora-ops`:
+
+```bash
+bash 01_verificar.sh
+```
+
+La bandera `--rm` borra el contenedor apenas termina de imprimir, manteniendo tu computadora limpia.
+
+> **Salida esperada:**
+> ```text
+> Docker version 27.x
+> Hola desde Tienda Aurora en Docker
+> ```
+
+> **Trampa común:** Olvidar `--rm` en contenedores de prueba rápidos: deja decenas de contenedores detenidos ocupando espacio.
 
 > **Si algo falla:**
-> - **`Cannot connect to the Docker daemon at unix:///...docker.sock`:** Abre **Docker Desktop** (Windows/macOS) o arranca el servicio en Linux (`sudo systemctl enable --now docker`) y en Colima ejecuta `colima start`.
-> - **`permission denied while trying to connect to Docker daemon` (Linux):** Añade tu usuario al grupo docker (`sudo usermod -aG docker $USER`) y reinicia sesión.
+> - **`Cannot connect to the Docker daemon`:** Abre Docker Desktop (o inicia Colima / `sudo systemctl start docker` en Linux) y reintenta.
 
 > **Dudas frecuentes:**
-> - *¿Docker corre nativo en macOS y Windows?* Como macOS (XNU) y Windows (NT) no tienen kernel Linux, Docker Desktop / Colima ejecutan silenciosamente una micro-VM Linux liviana transparente donde corren todos los contenedores Linux.
+> - *¿Un contenedor es una máquina virtual?* No: comparte el kernel del sistema anfitrión, por eso arranca en menos de 1 segundo y pesa megabytes en vez de gigabytes.
 
 #### Ejercicio verificable 1
-¿Qué dos mecanismos del kernel Linux permiten aislar lo que ve un contenedor (procesos/archivos/red) y acotar cuánta RAM o CPU puede consumir?
+¿Qué diferencia hay entre una imagen Docker y un contenedor Docker?
 
-**Respuesta esperada:** namespaces y cgroups
+**Respuesta esperada:** La imagen es la plantilla inmutable de solo lectura y el contenedor es una instancia viva ejecutándose a partir de esa imagen
+
 </details>
 
-### Tema 2: Ciclo de vida práctico: `run`, `ps`, `logs`, `exec`, `stop` y `rm` · Básico · 35 min
+### Tema 2: Ciclo de vida de un contenedor: run, ps, logs, exec y rm · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- lanzar contenedores en primer plano o segundo plano (`-d` *detached*) con nombre (`--name`) y puertos (`-p`);
-- inspeccionar salida en vivo (`docker logs -f`) y entrar a depurar por dentro (`docker exec -it ... sh`);
-- detener y limpiar contenedores e imágenes sin llenar tu disco de basura.
+Al terminar este tema sabrás:
+- ejecutar en segundo plano con `-d` y publicar puerto `-p 8088:80`: Mapea tu puerto local `8088` al puerto `80` interno de Nginx
+- listar vivos (`docker ps`) y todos (`docker ps -a`): Sabes siempre qué está corriendo
+- inspeccionar logs y limpiar con `docker rm -f`: Deja cero contenedores huérfanos
 
-> **Antes de seguir:** Un contenedor vive **únicamente mientras siga vivo su proceso principal (PID 1)**. Si arrancas un contenedor `ubuntu` sin darle un trabajo continuo, termina en medio segundo y queda detenido (`Exited (0)`).
+> **Antes de empezar:** Ahora que corriste un contenedor efímero, veamos uno que se queda encendido en segundo plano (como un servidor web real) y cómo inspeccionarlo.
 
-> **Problema real:** Ejecutas `docker run nginx` sin `-d`; tu terminal queda secuestrada mostrando peticiones HTTP, pulsas `Ctrl+C` y apagas el servidor; o lanzas cinco pruebas distintas y olvidaste borrarlas dejando puertos ocupados y errores `Conflict. The container name is already in use`.
+> **Problema real:** Principiantes lanzan contenedores en primer plano y creen que su terminal se trabó, o no saben cómo ver los mensajes de error dentro.
 
-> **Modelo mental:** Cada comando del ciclo de vida responde a una pregunta simple: **`run`** crea y enciende (como comprar coche y arrancarlo); **`ps -a`** lista vivos y apagados; **`logs`** mira el espejo de lo que escribió la app; **`exec`** abre la puerta del coche en marcha para asomarte adentro sin parar el motor; **`stop`** envía `SIGTERM` limpio; y **`rm`** desguaza el contenedor parado.
+> **En palabras sencillas:** Piensa en `-d` (detached) como encender la radio en la sala y seguir haciendo tus cosas; `docker logs` es acercar el oído y `docker exec` es abrir la tapa para revisar.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Img["Imagen nginx:alpine"] -->|"docker run -d --name web -p 8080:80"| Up["Estado: Up (corriendo PID 1)"]
-  Up -->|"docker logs / docker exec -it"| Inspect["Inspeccionar sin detener"]
-  Up -->|"docker stop web"| Exited["Estado: Exited (conserva disco temporal)"]
-  Exited -->|"docker rm web"| Gone["Eliminado limpio"]
+  Run["docker run -d -p 8088:80 nginx"] --> Ps["docker ps"] --> Logs["docker logs"] --> Rm["docker rm -f"]
 ```
 
-1. **`-d` vs `--rm`:** Usa `-d` para servidores largos (`nginx`, `postgres`), y `--rm` para comandos puntuales que deben autodestruirse apenas terminen.
-2. **Mapeo `-p HOST:CONTENEDOR`:** El primer puerto pertenece a **tu PC** (`localhost:8080`), el segundo puerto es donde escucha el proceso **dentro del contenedor** (`80`).
-3. **Limpieza controlada:** `docker container prune` borra únicamente contenedores detenidos sin tocar nada que esté corriendo.
+1. **Ejecutar en segundo plano con `-d` y publicar puerto `-p 8088:80`:** Mapea tu puerto local `8088` al puerto `80` interno de Nginx.
+2. **Listar vivos (`docker ps`) y todos (`docker ps -a`):** Sabes siempre qué está corriendo.
+3. **Inspeccionar logs y limpiar con `docker rm -f`:** Deja cero contenedores huérfanos.
 
 #### Glosario del tema
-- **Modo detached (`-d`):** Ejecuta el contenedor en segundo plano liberando tu terminal inmediatamente y mostrando el ID del contenedor.
-- **`docker exec -it`:** Lanza un proceso interactivo temporal (como `/bin/sh` o `psql`) dentro de un contenedor que **ya está en marcha**.
+- **`-p HOST:CONTENEDOR`:** Conecta un puerto de tu computadora con el puerto donde escucha el programa dentro del contenedor.
+- **`docker logs`:** Muestra la salida estándar (`stdout/stderr`) del proceso principal del contenedor.
 
 </details>
 
@@ -115,69 +129,79 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m0` · Archivo/entorno terminal en `~/labs/docker/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/docker/m0` · Ejecución: `docker run -d --name mi-web -p 127.0.0.1:8080:80 nginx:alpine`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `02_ciclo_vida.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 02_ciclo_vida.sh`.
 
-Levanta un servidor NGINX en segundo plano, verifica HTTP, entra adentro con `exec` y limpia todo:
+Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `02_ciclo_vida.sh`:
 
 ```bash
-docker run -d --name mi-web -p 127.0.0.1:8080:80 nginx:alpine
-docker ps
-curl -sI http://127.0.0.1:8080 | head -n 3
-docker logs --tail 5 mi-web
-docker exec mi-web nginx -v
-docker stop mi-web && docker rm mi-web
+#!/usr/bin/env bash
+set -euo pipefail
+docker rm -f aurora-web >/dev/null 2>&1 || true
+docker run -d --name aurora-web -p 8088:80 nginx:1.27-alpine
+docker ps --filter "name=aurora-web" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+docker rm -f aurora-web
 ```
 
-> **Salida esperada:** `docker ps` muestra `mi-web` en estado `Up`; `curl` imprime `HTTP/1.1 200 OK`; `exec` devuelve `nginx version: ...`; al final `mi-web` desaparece de `docker ps -a`.
+Ejecuta en tu terminal dentro de `~/labs/docker/aurora-ops`:
 
-> **Trampa común:** Ejecutar `docker run` de nuevo cuando el contenedor falló pensando que "reinicia" el existente; `docker run` siempre crea un contenedor **nuevo**, mientras `docker start <nombre>` arranca uno ya existente detenido.
+```bash
+bash 02_ciclo_vida.sh
+```
+
+En 4 líneas levantas un servidor Nginx real, compruebas que está vivo en el puerto `8088` y lo eliminas limpiamente.
+
+> **Salida esperada:**
+> ```text
+> NAMES       STATUS         PORTS
+> aurora-web  Up 1 second    0.0.0.0:8088->80/tcp
+> ```
+
+> **Trampa común:** Invertir los puertos en `-p 80:8088`: el lado izquierdo SIEMPRE es tu computadora y el derecho SIEMPRE es el contenedor.
 
 > **Si algo falla:**
-> - **`Bind for 0.0.0.0:8080 failed: port is already allocated`:** Ya tienes otra app o contenedor usando el puerto `8080` en tu host; cámbialo al primer puerto (`-p 127.0.0.1:8081:80`).
-> - **`exec` dice `bash: executable file not found`:** Las imágenes livianas `alpine` no traen `bash`, usan `sh` (`docker exec -it mi-web sh`).
+> - **`Bind for 0.0.0.0:8088 failed: port is already allocated`:** Cambia `8088` por otro puerto libre como `8089`.
 
 > **Dudas frecuentes:**
-> - *Si modifico un archivo dentro del contenedor con `docker exec` y lo borro con `docker rm`, ¿sobrevive?* No; el sistema de archivos propio del contenedor muere con `docker rm`. Los datos que deben persistir van en **Volúmenes** (Módulo 2).
+> - *¿Cómo entro a una terminal dentro de un contenedor vivo?* Con `docker exec -it aurora-web sh`.
 
 #### Ejercicio verificable 2
-En la bandera `-p 9090:3000` de `docker run`, ¿a qué lado pertenece el puerto `3000`: a tu computadora (host) o al proceso dentro del contenedor?
+En `-p 8088:80`, ¿cuál número corresponde al puerto de tu computadora y cuál al del contenedor?
 
-**Respuesta esperada:** Al contenedor|dentro del contenedor|contenedor
+**Respuesta esperada:** 8088 es el puerto de tu computadora (host) y 80 es el puerto interno del contenedor
+
 </details>
 
-### Tema 3: Inspección de recursos, variables de entorno y limpieza del sistema · Básico · 30 min
+### Tema 3: Imágenes, etiquetas (tags) y registros (Docker Hub / GHCR) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- pasar configuración dinámica sin reconstruir imágenes usando `-e VAR=valor` o `--env-file`;
-- explorar metadatos internos (IP, variables, estado de salida, montaje) con `docker inspect`;
-- liberar gigabytes de caché de build e imágenes huérfanas con `docker system df` y `prune`.
+Al terminar este tema sabrás:
+- descargar y listar imágenes locales con `docker images`: Comprueba el tamaño real en MB (Alpine vs imágenes completas)
+- fijar siempre versiones explícitas (`:22-alpine`): Builds reproducibles hoy y dentro de 6 meses
+- limpiar imágenes viejas con `docker image prune`: Recupera espacio en disco de forma segura
 
-> **Antes de seguir:** Nunca compiles una imagen diferente por cada entorno (`imagen-dev`, `imagen-prod`) cambiando únicamente una URL o puerto; la **misma imagen exacta** recibe sus variables al momento de arrancarla (`docker run -e`).
+> **Antes de empezar:** Habrás notado que escribimos `alpine:3.20` y `nginx:1.27-alpine` en vez de `:latest`. Aprenderás por qué fijar versiones te salva de sorpresas.
 
-> **Problema real:** Después de un mes usando Docker ves que te quedaste con 0 MB libres en el disco duro del portátil aunque borraste tus contenedores; acumulas decenas de imágenes intermedias (`<none>`) y caché vieja de compilación ocupando 35 GB ocultos.
+> **Problema real:** Usar `:latest` hace que un lunes todo funcione y el martes tu app se rompa sola porque el autor publicó una versión nueva con cambios incompatibles.
 
-> **Modelo mental:** `docker inspect` es la radiografía JSON completa de cualquier contenedor o imagen; y `docker system df` te muestra el desglose exacto de cuánto ocupan tus **imágenes**, **contenedores**, **volúmenes** y **build cache** antes de limpiar.
+> **En palabras sencillas:** Un **tag** (`node:22-alpine`) es la edición exacta de un libro; un **registry** (Docker Hub, GitHub Container Registry) es la biblioteca pública donde se guardan todas las ediciones.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Img["Misma Imagen v1.0"] -->|"run -e PORT=3000 -e LOG_LEVEL=debug"| Dev["Contenedor Dev"]
-  Img -->|"run --env-file .env.prod"| Prod["Contenedor Prod"]
-  Inspect["docker system df"] -->|"¿Caché viejo o dangling?"| Prune["docker system prune (libera espacio sin romper activos)"]
+  Reg["Registry (Docker Hub / GHCR)"] -->|"docker pull node:22-alpine"| Loc["Caché local de imágenes"]
 ```
 
-1. **Inyección de entorno:** `-e CLAVE=valor` o `--env-file archivo.env` configura el proceso sin tocar los archivos de la imagen.
-2. **Radiografía exacta (`inspect`):** Usa `--format '{{...}}'` para consultar IP, `ExitCode` o variables al instante sin leer 300 líneas JSON.
-3. **Auditoría de disco:** `docker system df` diagnostica primero qué ocupa espacio; `docker image prune` limpia capas huérfanas (`dangling`) con seguridad.
+1. **Descargar y listar imágenes locales con `docker images`:** Comprueba el tamaño real en MB (Alpine vs imágenes completas).
+2. **Fijar siempre versiones explícitas (`:22-alpine`):** Builds reproducibles hoy y dentro de 6 meses.
+3. **Limpiar imágenes viejas con `docker image prune`:** Recupera espacio en disco de forma segura.
 
 #### Glosario del tema
-- **Imágenes dangling (`<none>`):** Capas o imágenes antiguas sin etiqueta que quedaron huérfanas tras reconstruir una nueva versión con el mismo tag.
-- **`--env-file`:** Bandera que carga pares `CLAVE=VALOR` desde un archivo externo hacia las variables de entorno del contenedor al arrancar.
+- **Tag:** Etiqueta de versión de una imagen (ej. `postgres:16-alpine`).
+- **Registry:** Servidor que almacena y distribuye imágenes Docker (Docker Hub, GHCR, ECR, GAR).
 
 </details>
 
@@ -186,38 +210,43 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m0` · Archivo/entorno terminal en `~/labs/docker/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/docker/m0` · Ejecución: `docker system df`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `03_imagenes_tags.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 03_imagenes_tags.sh`.
 
-Inyecta variables en un contenedor efímero, inspecciona su entorno y mide el uso actual de disco de Docker:
+Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `03_imagenes_tags.sh`:
 
 ```bash
-docker run --rm -e APP_ENV=staging -e PORT=4000 alpine:3.20 sh -c 'echo "Entorno=$APP_ENV Puerto=$PORT"'
-docker system df
+#!/usr/bin/env bash
+set -euo pipefail
+docker pull -q alpine:3.20
+docker images alpine:3.20 --format "{{.Repository}}:{{.Tag}} -> {{.Size}}"
 ```
 
-> **Salida esperada:** Imprime `Entorno=staging Puerto=4000` y una tabla con 4 filas (`Images`, `Containers`, `Local Volumes`, `Build Cache`) mostrando tamaño total y cuánto es `RECLAIMABLE` (recuperable).
+Ejecuta en tu terminal dentro de `~/labs/docker/aurora-ops`:
 
-> **Trampa común:** Ejecutar `docker system prune -a --volumes` a ciegas en caliente: la bandera **`--volumes`** destruirá volúmenes de bases de datos locales que no estén asociados a un contenedor encendido en ese instante! Usa `docker image prune` o `docker builder prune` por separado y reserva `--volumes` solo cuando quieras borrar datos de verdad.
+```bash
+bash 03_imagenes_tags.sh
+```
+
+Observa que `alpine:3.20` pesa menos de 10 MB completos, lo que acelera descargas y reduce la superficie de ataque.
+
+> **Salida esperada:**
+> ```text
+> alpine:3.20 -> ~8MB
+> ```
+
+> **Trampa común:** Dejar `:latest` en archivos de producción o CI: dos servidores desplegados con 1 día de diferencia pueden terminar corriendo versiones distintas.
 
 > **Si algo falla:**
-> - **Variables con `$` o espacios se rompen al pasar `-e`:** Envuelve entre comillas simples `'...'` o guárdalas en un `.env` pasado con `--env-file .env`.
+> - **Poco espacio en disco tras semanas de práctica:** Revisa con `docker system df` y limpia cachés con `docker builder prune`.
 
 > **Dudas frecuentes:**
-> - *¿Cuánto espacio suele ocupar `alpine:3.20` comparado con `ubuntu:24.04`?* `alpine` ronda los `7–8 MB` comprimidos; `ubuntu` ronda `75–80 MB`, y una imagen base completa de lenguaje como `node:22` puede superar `1 GB` si no usas variantes ligeras.
+> - *¿Qué es un digest `sha256:...`?* La huella criptográfica inmutable de una imagen exacta, todavía más estricta que un tag.
 
 #### Ejercicio verificable 3
-¿Qué comando muestra el desglose exacto de cuánto espacio en disco ocupan tus imágenes, contenedores, volúmenes y caché de build de Docker?
+¿Por qué debes fijar una versión concreta como `nginx:1.27-alpine` en lugar de usar `:latest`?
 
-**Respuesta esperada:** docker system df
+**Respuesta esperada:** Para garantizar compilaciones y despliegues reproducibles sin cambios inesperados cuando el autor actualiza latest
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra tu arranque en Docker desde cero ejecutando y comprobando:
-1. Levanta un contenedor `nginx:alpine` con nombre `lab-m0` en segundo plano mapeando el puerto `127.0.0.1:8085:80`.
-2. Comprueba con `curl -sI http://127.0.0.1:8085` que responde `200 OK` y mira ese acceso reflejado con `docker logs lab-m0`.
-3. Detén y elimina el contenedor (`docker stop lab-m0 && docker rm lab-m0`) verificando con `docker system df` tu estado de disco limpio.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Contenedor web levantado, inspeccionado en vivo con logs/exec y limpiado sin dejar basura en disco* en `~/labs/docker/m0`. En el [Módulo 1: Imágenes y Dockerfile](/curso/docker/1) tomarás exactamente esta base para construir **Imágenes, capas (UnionFS) y tu primer Dockerfile desde cero**.
+> **Hacia dónde vamos:** Ya tienes listo *Tu carpeta viva ~/labs/docker/aurora-ops creada y tu primer contenedor ejecutado y limpiado* dentro de `~/labs/docker/aurora-ops`. En el [Módulo 1: Tu primer Dockerfile](/curso/docker/1) continuaremos sobre estos mismos archivos para avanzar a **Tu propia imagen con Dockerfile y la aplicación Tienda Aurora**.

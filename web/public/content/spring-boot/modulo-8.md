@@ -1,6 +1,6 @@
 # Módulo 8: AOP, proxies en acción, eventos locales y tareas programadas
 
-> **De dónde venimos:** En el [Módulo 7: Actuator y observabilidad](/curso/spring-boot/7) dejaste funcionando *Record @ConfigurationProperties validado fail-fast y endpoints /actuator/health y métricas Micrometer activos*. Ahora abres `~/labs/spring-boot/aurora-api/m08` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **AOP, proxies en acción, eventos locales y tareas programadas**.
+> **De dónde venimos:** En el [Módulo 7: Actuator y observabilidad](/curso/spring-boot/7) dejaste listo en `~/labs/spring-boot/aurora-api`: *Record @ConfigurationProperties validado fail-fast y endpoints /actuator/health y métricas Micrometer activos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **AOP, proxies en acción, eventos locales y tareas programadas**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender cómo Spring aplica AOP mediante proxies dinámicos (mismo mecanismo de `@Transactional`);
-- escribir un aspecto `@Around` limpio que mida latencia de servicios anotados con una anotación propia;
-- evitar la trampa de autoinvocación (`this.`) que también afecta a AOP;
+Al terminar este tema sabrás:
+- entender cómo Spring aplica AOP mediante proxies dinámicos (mismo mecanismo de `@Transactional`)
+- escribir un aspecto `@Around` limpio que mida latencia de servicios anotados con una anotación propia
+- evitar la trampa de autoinvocación (`this.`) que también afecta a AOP
 
-> **Antes de seguir:** Ya viste proxies al usar `@Transactional` (Módulo 3). **AOP (Programación Orientada a Aspectos)** te permite escribir tus propios interceptores para auditoría o medición sin repetir código en 20 servicios.
+> **Antes de empezar:** Ya viste proxies al usar `@Transactional` (Módulo 3). **AOP (Programación Orientada a Aspectos)** te permite escribir tus propios interceptores para auditoría o medición sin repetir código en 20 servicios.
 
 > **Problema real:** Pegas `long t0 = System.nanoTime(); ... log.info(...)` al principio y final de 30 métodos de servicio contaminando la lógica de negocio.
 
@@ -46,9 +46,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m08` · Archivo `src/main/java/com/aurora/api/aop/AuditoriaTiempoAspect.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m08` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/aop/AuditoriaTiempoAspect.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-En `~/labs/spring-boot/aurora-api/m08` (con `spring-boot-starter-aop`), crea `AuditoriaTiempoAspect.java`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/aop
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/aop/AuditoriaTiempoAspect.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.aop;
@@ -83,7 +89,7 @@ public class AuditoriaTiempoAspect {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m08`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -117,12 +123,12 @@ Usar `try { return pjp.proceed(); } finally { ... }` garantiza no perder el valo
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- publicar eventos de dominio inmutables (`record PedidoConfirmado`) con `ApplicationEventPublisher`;
-- reaccionar únicamente cuando la transacción realmente confirmó usando `@TransactionalEventListener(phase = AFTER_COMMIT)`;
-- evitar enviar correos o notificaciones de pedidos que luego hicieron rollback;
+Al terminar este tema sabrás:
+- publicar eventos de dominio inmutables (`record PedidoConfirmado`) con `ApplicationEventPublisher`
+- reaccionar únicamente cuando la transacción realmente confirmó usando `@TransactionalEventListener(phase = AFTER_COMMIT)`
+- evitar enviar correos o notificaciones de pedidos que luego hicieron rollback
 
-> **Antes de seguir:** Cuando se confirma un pedido hay que enviar correo, sumar puntos y avisar al almacén. Si metes todo eso en `PedidoService`, el servicio se acopla a cinco módulos.
+> **Antes de empezar:** Cuando se confirma un pedido hay que enviar correo, sumar puntos y avisar al almacén. Si metes todo eso en `PedidoService`, el servicio se acopla a cinco módulos.
 
 > **Problema real:** Un listener normal `@EventListener` envía el correo «¡Tu pedido fue confirmado!» en medio de la transacción; dos milisegundos después la BD hace rollback por un error de constraint y el cliente recibe un correo falso.
 
@@ -153,9 +159,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m08` · Archivo `src/main/java/com/aurora/api/eventos/NotificadorPedidoListener.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m08` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/eventos/NotificadorPedidoListener.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `NotificadorPedidoListener.java` reaccionando de forma segura tras el commit:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/eventos
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/eventos/NotificadorPedidoListener.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.eventos;
@@ -178,7 +190,7 @@ public class NotificadorPedidoListener {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m08`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -212,12 +224,12 @@ Si el servicio que publicó `PedidoConfirmado` lanza una excepción antes del co
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- habilitar planificación con `@EnableScheduling` y elegir entre `fixedDelay` y `cron`;
-- evitar que tareas lentas bloqueen otras tareas configurando un pool de scheduling;
-- entender por qué con 3 réplicas en producción necesitas un lock distribuido (como ShedLock) para no ejecutar el job 3 veces;
+Al terminar este tema sabrás:
+- habilitar planificación con `@EnableScheduling` y elegir entre `fixedDelay` y `cron`
+- evitar que tareas lentas bloqueen otras tareas configurando un pool de scheduling
+- entender por qué con 3 réplicas en producción necesitas un lock distribuido (como ShedLock) para no ejecutar el job 3 veces
 
-> **Antes de seguir:** Activar `@EnableScheduling` permite ejecutar tareas periódicas (como limpiar carritos abandonados) directamente en Spring Boot.
+> **Antes de empezar:** Activar `@EnableScheduling` permite ejecutar tareas periódicas (como limpiar carritos abandonados) directamente en Spring Boot.
 
 > **Problema real:** Despliegas 4 instancias de `aurora-api` en Kubernetes y una tarea `@Scheduled(cron = "0 0 9 * * *")` envía el resumen diario 4 veces repetidas a cada cliente.
 
@@ -247,9 +259,15 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m08` · Archivo `src/main/java/com/aurora/api/tareas/LimpiezaCarritosJob.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m08` · Ejecución: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/tareas/LimpiezaCarritosJob.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
-Crea `LimpiezaCarritosJob.java` con intervalo externalizado en `application.yml`:
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+
+```bash
+mkdir -p src/main/java/com/aurora/api/tareas
+```
+
+**Paso 2 — Escribe `src/main/java/com/aurora/api/tareas/LimpiezaCarritosJob.java`** dentro de `~/labs/spring-boot/aurora-api`:
 
 ```java
 package com.aurora.api.tareas;
@@ -270,7 +288,7 @@ public class LimpiezaCarritosJob {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m08`:
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
 ./gradlew compileJava
@@ -298,4 +316,4 @@ Al usar `${aurora.limpieza.delay-ms:60000}`, el valor por defecto es 60 segundos
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Aspecto @Around de latencia, evento PedidoCreado publicado tras commit y tarea @Scheduled sin solapamientos* en `~/labs/spring-boot/aurora-api/m08`. En el [Módulo 9: RestClient y caché Redis](/curso/spring-boot/9) reutilizarás exactamente estos conceptos para construir **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis**.
+> **Hacia dónde vamos:** Ya tienes listo *Aspecto @Around de latencia, evento PedidoCreado publicado tras commit y tarea @Scheduled sin solapamientos* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 9: RestClient y caché Redis](/curso/spring-boot/9) continuaremos sobre estos mismos archivos para avanzar a **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis**.

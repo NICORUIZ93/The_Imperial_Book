@@ -1,249 +1,252 @@
-# Módulo 27 · Operación, Postmortems y evolución experta en Node.js
+# Módulo 27: Ruta Node · Gobernanza, DDD, Strangler Fig y operación sostenible
 
-El verdadero reto de un sistema distribuido empieza tras el primer release en producción: definir qué anomalías despiertan a un ingeniero de guardia (**SLOs y Runbooks**), aprender sistémicamente de caídas sin cazas de brujas (**Postmortems blameless**), controlar la factura de nube y proteger la cadena de suministro (**FinOps y SBOM/CVE pinning**), y retirar versiones o campos de API sin romper integraciones externas (**Contratos y ventanas de deprecación**).
-
-## Objetivos del módulo
-
-- Diseñar alertas accionables basadas en **SLIs, SLOs y Burn Rate** vinculadas siempre a un **Runbook** operativo claro.
-- Conducir **Postmortems blameless** orientados a corregir fallos del sistema y guardrails automáticos en vez de culpar a personas.
-- Implementar controles de costes (**FinOps / Cardinalidad**) y seguridad continua de artefactos (**Digests pinneados, SBOM, cero CVEs críticos**).
-- Planificar evolución retrocompatible y retiro controlado de endpoints mediante cabeceras `Deprecation` / `Sunset` y telemetría de consumidores.
-
-> **De dónde venimos:** En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) cerraste *Decisiones y organización para sostener microservicios*. Ahora abres `~/labs/microservicios/m27` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Gobernanza, operación y evolución experta en Node**.
+> **De dónde venimos:** En el [Módulo 25: Node · Performance Node](/curso/microservicios/25) dejaste listo en `~/labs/microservicios/aurora-ms`: *Monitor de Event Loop delay en perf_hooks y estrategia Cache-Aside segura para node-catalogo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · Gobernanza, DDD, Strangler Fig y operación sostenible**.
 
 ## Aprende construyendo
 
-### Tema 1: SLIs, SLOs, alertas sin ruido y Runbooks · Avanzado · 120 min
+### Tema 1: SLIs, SLOs, Error Budgets y alertas que sí merecen despertar a alguien · Avanzado · 45 min
 
-> **Problema real:** Un microservicio lanza 80 alertas diarias de "CPU > 80%" durante tareas legítimas de fondo sin que ningún usuario falle; a fuerza de ignorar alertas falsas, nadie responde cuando de verdad empieza a fallar el pago con 500s.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** Alertar por síntomas que amenazan al usuario (**Error Rate > 1% o p99 > 300 ms** quemando el **Error Budget** del SLO), nunca por métricas internas intermedias sin impacto; y adjunta a toda alerta crítica un enlace al **Runbook** con pasos concretos de diagnóstico y mitigación rápida.
+#### Objetivos
+Al terminar este tema sabrás:
+- medir slis desde la perspectiva del usuario: Disponibilidad de `/api/v1/pedidos` y latencia p95 < 300 ms
+- alertar por tasa de quemado (*burn rate*) del error budget: Reduce ruido en más de un 80 %
+- enlazar cada alerta a un runbook claro: Quien atiende sabe qué comprobar en los primeros 2 minutos
 
-<details>
-<summary>Capa 1: Versión esencial — Evaluador de SLO y disparador de alerta</summary>
+> **Antes de empezar:** Alertar cada vez que la CPU sube al 85 % durante 1 minuto quema al equipo y hace que ignoren las alertas reales.
 
+> **Problema real:** Un equipo recibe 90 alertas falsas por semana y no ve la única alerta que indicaba fallos en el checkout.
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m27` · Archivo/entorno `slo.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m27` tras completar la preparación inicial del capítulo · Ejecución: `node slo.mjs`.
+> **Modelo mental:** Un **SLO** (ej. 99,9 % de peticiones exitosas en 30 días) te da un **Error Budget** (0,1 % de margen): si el presupuesto se consume rápido, alertas y frenas despliegues riesgosos; si sobra, innovas con velocidad.
 
-```js
-// slo.mjs
-function evaluateSlo({ p99Ms, errorRate }) {
-  const p99Ok = p99Ms <= 300;
-  const errorsOk = errorRate <= 0.01;
-  return { p99Ok, errorsOk, pageOnCall: !p99Ok || !errorsOk };
-}
+#### Cómo funciona
 
-console.log('healthy:', evaluateSlo({ p99Ms: 220, errorRate: 0.002 }));
-console.log('breach:', evaluateSlo({ p99Ms: 480, errorRate: 0.002 }));
+```mermaid
+flowchart LR
+  SLI["SLI real: % éxito + latencia p95"] --> SLO["Objetivo SLO: 99.9%"]
+  SLO --> EB["Error Budget decide velocidad vs estabilidad"]
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Runbook mínimo útil</summary>
-
-Un Runbook útil a las 3 AM no es una tesis: cabe en media pantalla con 4 bloques:
-1. **Impacto esperado** ("Checkout lento / fallos al crear pedido").
-2. **Enlaces directos** (Dashboard Grafana filtrado por servicio, vista logs Loki `level=error`).
-3. **Verificación rápida de causa común** (¿acaba de haber deploy? -> rollback GitOps / revert Canary; ¿subió `hikari`/pool Postgres?).
-4. **Acción de mitigación segura y contacto de escalado**.
-
-</details>
-
-> **Trampa común:** Configurar alertas PagerDuty/Slack sin enlace a dashboard ni Runbook, o enviar avisos informativos a canales críticos nocturnos provocando *alert fatigue*.
+1. **Medir SLIs desde la perspectiva del usuario:** Disponibilidad de `/api/v1/pedidos` y latencia p95 < 300 ms.
+2. **Alertar por tasa de quemado (*burn rate*) del Error Budget:** Reduce ruido en más de un 80 %.
+3. **Enlazar cada alerta a un Runbook claro:** Quien atiende sabe qué comprobar en los primeros 2 minutos.
 
 #### Glosario del tema
-
-- **SLI / SLO**: métrica cuantitativa observada (*Service Level Indicator*, ej. % respuestas < 300 ms) frente al umbral objetivo acordado (*Service Level Objective*).
-- **Runbook**: guía operativa concisa paso a paso enlazada a una alerta para diagnosticar y mitigar incidentes sin improvisar bajo estrés.
-
-#### Ejercicio verificable
-
-¿Por qué una alerta de página inmediata requiere demostrar impacto directo hacia usuarios (latencia o errores) mientras un aviso de disco al 80% o saturación tendencial debe ir a ticket diario sin despertar de madrugada?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque las páginas nocturnas (*paging*) destruyen la sostenibilidad del equipo y generan fatiga; deben reservarse para degradación activa o inminente del SLO usuario, mientras el mantenimiento previsible (ampliar disco en días/horas) pertenece al trabajo diurno planificado.
+- **SLO (Service Level Objective):** Meta cuantitativa de confiabilidad acordada entre ingeniería y negocio.
+- **Error Budget:** Margen aceptable de fallo (`100% - SLO`) que equilibra velocidad de entrega y estabilidad.
 
 </details>
 
----
-
-### Tema 2: Postmortems blameless y guardrails sistémicos · Intermedio · 90 min
-
-> **Problema real:** Un desarrollador ejecuta mal un comando manual o introduce un retry sin jitter causando una caída de 40 minutos; la dirección concluye "falta de atención individual" sin tocar el sistema, y tres meses después otra persona repite exactamente el mismo accidente.
-
-> **Modelo mental:** El **Postmortem blameless** parte de que ingenieros competentes actuaron de buena fe con la información y herramientas disponibles en ese momento: jamás señala culpables humanos como "causa raíz"; analiza **línea de tiempo objetiva, fallos sistémicos de diseño** y genera **acciones correctivas preventivas concretas con responsable y fecha**.
-
 <details>
-<summary>Capa 1: Versión esencial — Modelo de acciones preventivas rastreables</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m27` · Archivo/entorno `postmortem.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m27` · Ejecución: `node postmortem.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `docs/slo-node-pedidos.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-pedidos/package.json` · Comando para probarlo: `test -f docs/slo-node-pedidos.md && echo "SLO documentado"`.
 
-```js
-// postmortem.mjs
-const postmortem = {
-  incidentId: 'INC-204',
-  userImpact: '12% de errores 5xx durante 18 minutos en checkout',
-  contributingRootCause: 'Cliente HTTP reintentó 5 veces sin backoff ni jitter provocando tormenta tras microcorte',
-  preventiveActions: [
-    { id: 'ACT-1', owner: 'orders-team', task: 'Imponer Exponential Backoff + Full Jitter en cliente centralizado' },
-    { id: 'ACT-2', owner: 'platform-team', task: 'Añadir prueba de caos con latencia inyectada en staging' },
-  ],
-};
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
-console.log(postmortem.incidentId, 'actions:', postmortem.preventiveActions.length);
+```bash
+mkdir -p docs
 ```
 
-</details>
+**Paso 2 — Escribe `docs/slo-node-pedidos.md`** dentro de `~/labs/microservicios/aurora-ms`:
 
-<details>
-<summary>Capa 2: Profundización profesional — De recomendaciones en papel a guardrails automáticos</summary>
-
-Si la conclusión de tu postmortem es "recordar a la gente que revise mejor los PRs", no corregiste nada. Transforma siempre las lecciones en **guardrails automatizados**: chequeo en linter/CI, bloqueo por test de arquitectura, límite duro de conexión o alerta temprana de burn rate.
-
-</details>
-
-> **Trampa común:** Cerrar un postmortem diciendo "error humano" sin automatizar ningún mecanismo que haga ese error imposible o inocuo en el futuro.
-
-#### Glosario del tema
-
-- **Postmortem Blameless**: revisión retrospectiva objetiva sin culpabilización personal enfocada en entender fallos sistémicos y fortalecer defensas técnicas.
-- **Near Miss**: incidente potencial o degradación contenida antes de afectar clientes que merece investigarse igual que un outage real para prevenir futuras caídas.
-
-#### Ejercicio verificable
-
-Si un despliegue accidental sin revisar rompió producción el viernes por error manual en consola, ¿cuál es una acción correctiva sistémica real frente a "pedir más cuidado"?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Deshabilitar permisos manuales de escritura en el clúster productivo (`RBAC read-only` humano salvo break-glass auditado) y canalizar todo cambio vía GitOps con Pull Request revisado y Canary automático.
-
-</details>
-
----
-
-### Tema 3: FinOps, Supply Chain y Hardening operativo · Avanzado · 120 min
-
-> **Problema real:** Un contenedor usa imagen flotante `node:24-alpine` sin digest SHA ni escaneo CVE en CI, y las métricas Prometheus crecen un 200% al mes por etiquetas sin acotar duplicando la factura cloud.
-
-> **Modelo mental:** Combina higiene de costos (**presupuestos de series temporales y right-sizing**) con seguridad verificable de cadena de suministro: **digests inmutables**, generación de **SBOM**, escaneo automático **bloqueante ante CVEs críticos con fix disponible** y principio de **menor privilegio en runtime**.
-
-<details>
-<summary>Capa 1: Versión esencial — Gate automático de Supply Chain y presupuesto</summary>
-
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m27` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m27` · Ejecución: `node package-lock.json`.
-
-```js
-// supply-and-finops.mjs
-function auditRelease({ imagePinnedByDigest, hasSbom, criticalCves, activeSeries, seriesBudget }) {
-  return {
-    supplyChainPass: imagePinnedByDigest && hasSbom && criticalCves === 0,
-    finOpsPass: activeSeries <= seriesBudget,
-  };
-}
-
-console.log(auditRelease({
-  imagePinnedByDigest: true,
-  hasSbom: true,
-  criticalCves: 0,
-  activeSeries: 8500,
-  seriesBudget: 10000,
-}));
+```markdown
+# SLO de node-pedidos (Tienda Aurora)
+- **SLI Disponibilidad:** porcentaje de peticiones no-5xx en `/api/v1/pedidos`.
+- **SLO:** 99.9 % mensual (Error Budget: ~43 min de caída equivalente al mes).
+- **SLI Latencia:** 95 % de peticiones completadas en < 300 ms.
+- **Acción si se agota el Error Budget:** pausar nuevas features y priorizar estabilidad.
 ```
 
-</details>
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
 
-<details>
-<summary>Capa 2: Profundización profesional — Pinning reproducible y alertas de coste temprano</summary>
-
-1. Fija imágenes base sensibles con **SHA256 digest** (`FROM node:24-alpine@sha256:...`) gestionado por bots automáticos como **Renovate / Dependabot** para recibir parches de seguridad puntuales por PR verificable.
-2. Configura alertas de **anomalía de presupuesto diario** en AWS/GCP y métricas de cardinalidad de Prometheus (`topk(10, count by (__name__)({__name__=~".+"}))`) para detectar explosiones de costos el primer día, no al llegar la factura mensual.
-
-</details>
-
-> **Trampa común:** Usar `FROM node:latest` o `:24` flotante sin digest ni lockfile `package-lock.json` estricto: un build el martes funciona y otro el miércoles rompe o inyecta regresiones externas sin cambiar código propio.
-
-#### Glosario del tema
-
-- **Image Digest Pinning**: referenciar imágenes OCI por su hash criptográfico SHA256 inmutable evitando mutaciones silenciosas en tags flotantes.
-- **Supply Chain Security**: conjunto de controles (`npm ci`, lockfiles, SBOM, firma Cosign, escaneo CVE) sobre dependencias y pipeline de entrega.
-
-#### Ejercicio verificable
-
-¿Por qué herramientas como **Renovate** ayudan simultáneamente a mantener seguridad alta (`CVEs`) y reproducibilidad estricta al fijar digests SHA256?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque aunque fijes versiones exactas y digests SHA256 para builds 100% reproducibles, Renovate abre automáticamente Pull Requests periódicos pasando tus tests en CI cada vez que la imagen base oficial o dependencia publica un parche de seguridad.
-
-</details>
-
----
-
-### Tema 4: Evolución de contratos y ventanas de deprecación · Avanzado · 120 min
-
-> **Problema real:** Para limpiar código viejo, un backend elimina de golpe el campo `status` en JSON sustituyéndolo por `state` en un solo deploy; cinco integraciones de partners y versiones viejas de la app móvil caen al instante.
-
-> **Modelo mental:** Evolucionar APIs y eventos públicos sigue una danza segura en cuatro pasos: **(1) Cambio aditivo** (emite ambos `status` + `state` en transición), **(2) Marca como deprecado** con cabeceras estándar (`Deprecation`, `Sunset`) y métricas de quién sigue consumiendo `v1`, **(3) Migra y notifica consumidores restantes** con tiempo real, y **(4) Retira `v1`** únicamente cuando las métricas confirmen uso nulo o cero impacto acordado.
-
-<details>
-<summary>Capa 1: Versión esencial — Convivencia segura de versiones</summary>
-
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m27` · Archivo/entorno `compat.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m27` · Ejecución: `node compat.mjs`.
-
-```js
-// compat.mjs
-const orderDomain = { id: 'o1', state: 'paid' };
-
-function serializeV1(order) { return { id: order.id, status: order.state }; }
-function serializeV2(order) { return { id: order.id, state: order.state }; }
-function serializeAdditiveTransition(order) {
-  return { id: order.id, status: order.state, state: order.state };
-}
-
-console.log('v1:', serializeV1(orderDomain));
-console.log('v2:', serializeV2(orderDomain));
-console.log('additive:', serializeAdditiveTransition(orderDomain));
+```bash
+test -f docs/slo-node-pedidos.md && echo "SLO documentado"
 ```
 
+Documentar SLOs medibles evita discusiones subjetivas sobre «si el servicio va lento o bien».
+
+> **Salida esperada:**
+> ```text
+> SLO documentado
+> ```
+
+> **Trampa común:** Prometer 100 % de disponibilidad: es físicamente imposible y paraliza cualquier despliegue o mejora.
+
+> **Si algo falla:**
+> - **¿Cuántos SLOs por servicio?** Entre 2 y 3 centrados en los recorridos críticos del usuario.
+
+> **Dudas frecuentes:**
+> - *¿Qué es un postmortem blameless?* Analizar fallos buscando mejoras de proceso y sistema, nunca culpables personales.
+
+#### Ejercicio verificable 1
+¿Qué ventaja tiene alertar por consumo acelerado de Error Budget (SLO) frente a alertar por picos puntuales de CPU?
+
+**Respuesta esperada:** Avisa solo cuando el usuario real está sufriendo impacto sostenido, eliminando falsas alarmas y fatiga operativa
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Medir consumidores reales antes de apagar `v1`</summary>
+### Tema 2: DDD, Bounded Contexts y migración segura con Strangler Fig · Avanzado · 50 min
 
-Antes de borrar un endpoint antiguo o campo legado, instrumenta una métrica (`deprecated_endpoint_hits_total{endpoint="/v1/orders", client="mobile-2.1"}`) y devuelve cabeceras RFC 8594 / Deprecation (`Deprecation: true`, `Sunset: Sat, 01 Aug 2026 00:00:00 GMT`). Así apagas versiones obsoletas con certeza basada en tráfico observado, nunca adivinando.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al terminar este tema sabrás:
+- elegir un bounded context con pocas dependencias primero: Catálogo suele ser mejor primer candidato que Facturación
+- mantener un solo dueño de escritura por tabla: Evita conflictos imposibles de sincronización bidireccional
+- conservar rollback inmediato en el gateway: Si sube la tasa de error, vuelves al monolito en 10 segundos
 
-> **Trampa común:** Renombrar o cambiar el tipo de un campo JSON directamente en producción sin fase aditiva ni observabilidad de consumidores activos.
+> **Antes de empezar:** Nunca reescribas un sistema en producción con un «Big Bang» de 12 meses: extrae una capacidad pequeña a la vez con Strangler Fig.
+
+> **Problema real:** Un equipo pasa un año reescribiendo el monolito entero y al cambiar el tráfico el día del lanzamiento todo colapsa.
+
+> **Modelo mental:** El patrón **Strangler Fig** desvía primero una sola ruta (`/api/v1/productos`) del monolito hacia `node-catalogo`, valida en producción real con rollback en segundos y solo después pasa a la siguiente pieza.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  GW["Gateway"] -->|"/api/v1/productos"| New["node-catalogo (nuevo)"]
+  GW -->|"resto de rutas"| Old["Monolito legado"]
+```
+
+1. **Elegir un Bounded Context con pocas dependencias primero:** Catálogo suele ser mejor primer candidato que Facturación.
+2. **Mantener un solo dueño de escritura por tabla:** Evita conflictos imposibles de sincronización bidireccional.
+3. **Conservar rollback inmediato en el Gateway:** Si sube la tasa de error, vuelves al monolito en 10 segundos.
 
 #### Glosario del tema
-
-- **Cambio Aditivo**: evolución retrocompatible que agrega campos nuevos manteniendo intactos los existentes durante la transición.
-- **Sunset Window**: plazo comunicado formalmente mediante cabecera HTTP `Sunset` y changelog durante el cual coexisten versión antigua y nueva antes del retiro definitivo.
-
-#### Ejercicio verificable
-
-¿Por qué instrumentar tráfico por `User-Agent` / `client-version` sobre rutas marcadas `Deprecation` es esencial antes de apagar la `v1` de una API?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque te indica con exactitud qué porcentaje de llamadas y qué aplicaciones concretas siguen dependiendo de la ruta antigua para avisarles o ayudarles a migrar antes de desconectarla, evitando sorpresas el día del corte.
+- **Strangler Fig:** Estrategia de migración gradual que reemplaza un sistema legado ruta por ruta sin apagarlo de golpe.
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-Operar sistemas Node.js en madurez profesional cierra el círculo completo tras el lanzamiento: alertas orientadas al usuario vinculadas a runbooks claros, postmortems blameless convertidos en guardrails automáticos, vigilancia económica y de cadena de suministro con digests/SBOM, y evolución controlada de contratos sin rupturas sorpresa.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `docs/adr-node-strangler.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `docs/slo-node-pedidos.md` · Comando para probarlo: `test -f docs/adr-node-strangler.md && echo "ADR Strangler Fig listo"`.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Operación y evolución sostenible* en `~/labs/microservicios/m27`. En el [Módulo 28: Spring · Anti-patrones y migración](/curso/microservicios/28) tomarás exactamente esta base para construir **Ruta Spring · Anti-patrones, migración y evolución**.
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `docs/adr-node-strangler.md`:
+
+```markdown
+# ADR-002: Extracción incremental de catálogo hacia node-catalogo
+- **Estado:** Aceptado
+- **Contexto:** El catálogo recibe 10x más lecturas que los pedidos y sufre contención en el monolito.
+- **Decisión:** Extraer `/api/v1/productos` usando Strangler Fig detrás del Gateway con caché Redis.
+- **Consecuencias:** Escalado independiente del catálogo; requiere mantener contrato OpenAPI estable.
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+test -f docs/adr-node-strangler.md && echo "ADR Strangler Fig listo"
+```
+
+Un ADR de 6 líneas deja documentado para futuros ingenieros por qué se tomó la decisión y qué compromisos acepta.
+
+> **Salida esperada:**
+> ```text
+> ADR Strangler Fig listo
+> ```
+
+> **Trampa común:** Dividir un monolito en 15 microservicios a la vez sin tener todavía CI/CD ni observabilidad madura.
+
+> **Si algo falla:**
+> - **¿Cuándo NO usar microservicios?** Con equipos pequeños (<6 personas) o dominio aún inmaduro: un monolito modular bien estructurado entrega valor mucho más rápido.
+
+> **Dudas frecuentes:**
+> - *¿Qué miden las métricas DORA?* Frecuencia de despliegue, lead time, tasa de fallos en cambios y tiempo de recuperación (MTTR).
+
+#### Ejercicio verificable 2
+¿Por qué el patrón Strangler Fig es mucho más seguro que reescribir todo un monolito de golpe (*Big Bang*)?
+
+**Respuesta esperada:** Porque migra una capacidad a la vez con tráfico real, feedback temprano y posibilidad de rollback inmediato
+
+</details>
+
+### Tema 3: Seguridad de cadena de suministro (SBOM, npm audit) y FinOps · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- usar siempre `npm ci` en ci/docker (nunca `npm install`): Instala exactamente el árbol verificado en `package-lock.json`
+- ejecutar `npm audit --audit-level=high` en el pipeline: Detecta vulnerabilidades conocidas antes de publicar
+- ajustar `requests` de cpu/ram a uso real (right-sizing): Evita pagar por memoria reservada que nunca se usa
+
+> **Antes de empezar:** En el ecosistema npm, una sola dependencia transitiva comprometida puede afectar a toda tu flota.
+
+> **Problema real:** Un paquete de utilidad desactualizado introduce una vulnerabilidad crítica y nadie sabe en qué microservicios está instalado.
+
+> **Modelo mental:** Generar un **SBOM** (lista completa de ingredientes de software) y fijar versiones con `package-lock.json` te permite auditar y parchar en minutos, mientras FinOps evita pagar por CPU y logs ociosos.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Lock["package-lock.json + npm ci"] --> Audit["npm audit + SBOM"]
+  Audit --> Fin["FinOps: right-sizing pods y logs"]
+```
+
+1. **Usar siempre `npm ci` en CI/Docker (nunca `npm install`):** Instala exactamente el árbol verificado en `package-lock.json`.
+2. **Ejecutar `npm audit --audit-level=high` en el pipeline:** Detecta vulnerabilidades conocidas antes de publicar.
+3. **Ajustar `requests` de CPU/RAM a uso real (Right-Sizing):** Evita pagar por memoria reservada que nunca se usa.
+
+#### Glosario del tema
+- **SBOM (Software Bill of Materials):** Inventario formal de todas las librerías directas y transitivas incluidas en un servicio.
+- **FinOps:** Práctica de medir y optimizar el coste en nube de cómputo, red y observabilidad.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `docs/checklist-operacion-node.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `docs/adr-node-strangler.md` · Comando para probarlo: `test -f docs/checklist-operacion-node.md && echo "Checklist operativo listo"`.
+
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `docs/checklist-operacion-node.md`:
+
+```markdown
+# Checklist de producción — Ruta Node (aurora-ms)
+- [x] `node --test` y auditoría de dependencias en verde
+- [x] Graceful shutdown (`SIGTERM`) y `readinessProbe` activos
+- [x] Logs JSON con `traceId` y métricas RED sin alta cardinalidad
+- [x] Secretos fuera de Git y validación de propiedad BOLA verificada
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+test -f docs/checklist-operacion-node.md && echo "Checklist operativo listo"
+```
+
+Convertir las buenas prácticas en una checklist corta y verificable eleva el piso de calidad de todo el equipo.
+
+> **Salida esperada:**
+> ```text
+> Checklist operativo listo
+> ```
+
+> **Trampa común:** Instalar una librería de npm de 40 dependencias solo para hacer una validación de 5 líneas.
+
+> **Si algo falla:**
+> - **¿Cómo reducir costes de observabilidad?** Muestrea el 100 % de errores y peticiones lentas, y solo un porcentaje pequeño (ej. 5 %) de peticiones sanas rápidas.
+
+> **Dudas frecuentes:**
+> - *¿Qué herramienta escanea imágenes Docker?* `trivy image aurora/node-catalogo:1.0.0`.
+
+#### Ejercicio verificable 3
+¿Por qué en CI y Docker debes ejecutar `npm ci` en lugar de `npm install`?
+
+**Respuesta esperada:** Porque npm ci instala las versiones exactas bloqueadas en package-lock.json de forma determinista y sin modificarlo
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *ADR versionado, definición de SLOs y runbook operativo para la ruta Node de aurora-ms* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 30: Node · Capstone Node](/curso/microservicios/30) continuaremos sobre estos mismos archivos para avanzar a **Ruta Node · Proyecto final: capstone microservicios Node/TypeScript**.

@@ -1,10 +1,8 @@
 # Módulo 20: Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado
 
-
-> **De dónde venimos:** En el [Módulo 19: Cognito / Auth](/curso/cloud/19) cerraste *API REST protegida con Cognito Authorizer donde solo usuarios autenticados pueden crear tareas*. Ahora abres `~/labs/cloud/m20` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado**.
+> **De dónde venimos:** En el [Módulo 19: Cognito / Auth](/curso/cloud/19) cerraste *Práctica verificable de Cognito / Auth*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Streams vs colas · Avanzado · 45 min
 
@@ -44,8 +42,7 @@ Si solo un consumidor debe procesar cada mensaje y luego puede descartarse, usa 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m20` · Archivo/entorno terminal en `~/labs/cloud/m20` · Estado previo: arrancas limpio en `~/labs/cloud/m20` tras completar la preparación inicial del capítulo · Ejecución: `aws kinesis create-stream --stream-name mi-stream --shard-count 2`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar una `partition-key` constante o de muy baja cardinalidad (como `"todos"` o `"ruta-unica"`) cuando el stream tiene varios shards: todo el tráfico caerá en un único shard causando *hot partition* y errores `ProvisionedThroughputExceededException`, mientras los demás shards quedan ociosos. Además, usar `LATEST` al iniciar una prueba CLI después de haber ejecutado `put-record` devolverá cero registros; para leer eventos ya escritos, debes usar `TRIM_HORIZON`.
 
@@ -112,8 +109,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m20` · Archivo/entorno terminal en `~/labs/cloud/m20` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m20` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear un topic con 1 sola partición (`--partitions 1`, el valor por defecto en muchos setups) y luego desplegar 4 réplicas del microservicio en el mismo consumer group esperando multiplicar por 4 el rendimiento: 3 de las 4 instancias permanecerán completamente inactivas porque una partición solo puede asignarse a un único consumidor dentro del mismo grupo. Otra trampa en AWS MSK real es olvidar configurar subredes privadas y Security Groups para el puerto `9092`/`9094` (TLS), dejando a los productores sin conectividad al bootstrap broker.
 
@@ -175,8 +171,7 @@ Si solo necesitas entregar los datos a un destino fijo (S3, un warehouse) sin pr
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m20` · Archivo/entorno terminal en `~/labs/cloud/m20` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m20` · Ejecución: `aws s3 mb s3://rutaflow-ubicaciones-historico`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Esperar visibilidad instantánea en S3 tras ejecutar `aws firehose put-record` y asumir que falló cuando el bucket aparece vacío a los 5 segundos: Firehose retiene los datos en memoria hasta alcanzar el umbral de buffer configurado (por defecto 5 MB o 300 segundos, mínimo 60 s en AWS real). Otra trampa frecuente es olvidar el rol IAM con permisos `s3:PutObject` y `s3:AbortMultipartUpload` sobre el bucket destino, haciendo que los registros queden atascados en el buffer y reintenten indefinidamente.
 
@@ -194,4 +189,4 @@ Envía tres ubicaciones distintas mediante `aws firehose put-record` hacia `ubic
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline de streaming que ingiere eventos de Kinesis, los procesa con Lambda y los almacena en S3* en `~/labs/cloud/m20`. En el [Módulo 21: Firehose y Pipes](/curso/cloud/21) tomarás exactamente esta base para construir **Streaming e integración avanzada — Firehose y EventBridge Pipes**.
+> **Hacia dónde vamos:** En el [Módulo 21: Firehose y Pipes](/curso/cloud/21) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Streaming e integración avanzada — Firehose y EventBridge Pipes**.

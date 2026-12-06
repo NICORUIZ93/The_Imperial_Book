@@ -1,6 +1,6 @@
 # Módulo 3: Colecciones (List, Set, Map) y manejo seguro de excepciones
 
-> **De dónde venimos:** En el [Módulo 2: POO, records e interfaces](/curso/java/2) dejaste funcionando *Modelo de dominio de Tienda Aurora con clase Producto encapsulada, record LineaPedido e interfaz PoliticaDescuento*. Ahora abres `~/labs/java/aurora-java/m03` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Colecciones (List, Set, Map) y manejo seguro de excepciones**.
+> **De dónde venimos:** En el [Módulo 2: POO, records e interfaces](/curso/java/2) dejaste listo en `~/labs/java/tienda-aurora`: *Modelo de dominio de Tienda Aurora con clase Producto encapsulada, record LineaPedido e interfaz PoliticaDescuento*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Colecciones (List, Set, Map) y manejo seguro de excepciones**.
 
 ## Aprende construyendo
 
@@ -10,16 +10,16 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir cuándo usar `List` (orden y duplicados), `Set` (unicidad) y `Map` (búsqueda clave -> valor);
-- programar contra la interfaz (`List<String>`) en lugar de la implementación (`ArrayList<String>`);
-- evitar listas mutables expuestas usando `List.of(...)` o `List.copyOf(...)`;
+Al terminar este tema sabrás:
+- distinguir cuándo usar `List` (orden y duplicados), `Set` (unicidad) y `Map` (búsqueda clave -> valor)
+- programar contra la interfaz (`List<String>`) en lugar de la implementación (`ArrayList<String>`)
+- evitar listas mutables expuestas usando `List.of(...)` o `List.copyOf(...)`
 
-> **Antes de seguir:** Las colecciones de Java (`java.util`) reemplazan a los arreglos cuando el tamaño cambia dinámicamente. Usan genéricos (`<String>`) para asegurar en compilación qué tipo de elementos guardan.
+> **Antes de empezar:** Las colecciones de Java (`java.util`) reemplazan a los arreglos cuando el tamaño cambia dinámicamente. Usan genéricos (`<String>`) para asegurar en compilación qué tipo de elementos guardan.
 
 > **Problema real:** Guardar 50,000 productos en un `ArrayList` y buscar por SKU con un bucle `for` en cada petición hace que cada consulta recorra miles de filas innecesarias en lugar de ir directo en $O(1)$.
 
-> **Modelo mental:** `List` es una fila numerada (permite repetidos), `Set` es una lista de invitados sin duplicados y `Map` es un casillero con etiquetas (`"CAF-001" -> Producto`) donde vas directo a la llave.
+> **En palabras sencillas:** `List` es una fila numerada (permite repetidos), `Set` es una lista de invitados sin duplicados y `Map` es un casillero con etiquetas (`"CAF-001" -> Producto`) donde vas directo a la llave.
 
 #### Cómo funciona
 
@@ -45,9 +45,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m03` · Archivo `InventarioColecciones.java` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m03` con tu entorno verificado · Ejecución: `javac InventarioColecciones.java && java InventarioColecciones`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `InventarioColecciones.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoProducto.java`, `DemoRecord.java`, `DemoPolimorfismo.java`) · Comando para probarlo: `javac InventarioColecciones.java && java InventarioColecciones`.
 
-Crea `InventarioColecciones.java` en `~/labs/java/aurora-java/m03` usando `List`, `Set` y `Map` en conjunto:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `InventarioColecciones.java` en `~/labs/java/tienda-aurora` usando `List`, `Set` y `Map` en conjunto:
 
 ```java
 import java.util.*;
@@ -69,7 +69,7 @@ public class InventarioColecciones {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m03`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac InventarioColecciones.java && java InventarioColecciones
@@ -106,16 +106,16 @@ javac InventarioColecciones.java && java InventarioColecciones
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- explicar la regla obligatoria entre `equals` y `hashCode` en tablas hash;
-- demostrar por qué mutar un campo usado en `hashCode` hace "desaparecer" una clave dentro de un `HashMap`;
-- usar objetos inmutables (`String`, `record`) como claves seguras de `Map` y `Set`;
+Al terminar este tema sabrás:
+- explicar la regla obligatoria entre `equals` y `hashCode` en tablas hash
+- demostrar por qué mutar un campo usado en `hashCode` hace "desaparecer" una clave dentro de un `HashMap`
+- usar objetos inmutables (`String`, `record`) como claves seguras de `Map` y `Set`
 
-> **Antes de seguir:** `HashMap` y `HashSet` calculan primero `clave.hashCode()` para elegir la cubeta (*bucket*) donde guardar o buscar, y luego confirman la coincidencia con `equals()`.
+> **Antes de empezar:** `HashMap` y `HashSet` calculan primero `clave.hashCode()` para elegir la cubeta (*bucket*) donde guardar o buscar, y luego confirman la coincidencia con `equals()`.
 
 > **Problema real:** Guardas un objeto cliente en un `HashMap`, cambias su campo `email` después de insertarlo y al buscarlo `map.get(cliente)` devuelve `null` aunque el objeto siga atrapado dentro del mapa.
 
-> **Modelo mental:** Un `HashMap` es un archivador alfabético: si guardas la carpeta de «Ana» en el cajón A y luego le cambias el nombre a «Zoe» sin moverla, cuando busques en el cajón Z nunca la encontrarás.
+> **En palabras sencillas:** Un `HashMap` es un archivador alfabético: si guardas la carpeta de «Ana» en el cajón A y luego le cambias el nombre a «Zoe» sin moverla, cuando busques en el cajón Z nunca la encontrarás.
 
 #### Cómo funciona
 
@@ -140,9 +140,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m03` · Archivo `ContratoHash.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m03` · Ejecución: `javac ContratoHash.java && java ContratoHash`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ContratoHash.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoRecord.java`, `DemoPolimorfismo.java`, `InventarioColecciones.java`) · Comando para probarlo: `javac ContratoHash.java && java ContratoHash`.
 
-Crea `ContratoHash.java` para comprobar cómo un `record` funciona como clave segura en `HashMap`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ContratoHash.java` para comprobar cómo un `record` funciona como clave segura en `HashMap`:
 
 ```java
 import java.util.*;
@@ -162,7 +162,7 @@ public class ContratoHash {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m03`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ContratoHash.java && java ContratoHash
@@ -197,16 +197,16 @@ Si `a.equals(b)` devuelve `true`, ¿qué relación debe cumplirse obligatoriamen
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- distinguir excepciones verificadas (*checked*, como `IOException`) de no verificadas (*unchecked*, `RuntimeException`);
-- cerrar recursos automáticamente con `try-with-resources` sin fugas de descriptores;
-- crear una excepción de negocio clara sin tragar errores con `catch` vacíos;
+Al terminar este tema sabrás:
+- distinguir excepciones verificadas (*checked*, como `IOException`) de no verificadas (*unchecked*, `RuntimeException`)
+- cerrar recursos automáticamente con `try-with-resources` sin fugas de descriptores
+- crear una excepción de negocio clara sin tragar errores con `catch` vacíos
 
-> **Antes de seguir:** Una **excepción** interrumpe el flujo normal cuando ocurre una condición excepcional (archivo ausente, saldo insuficiente) y propaga el contexto hacia quien sabe recuperarse.
+> **Antes de empezar:** Una **excepción** interrumpe el flujo normal cuando ocurre una condición excepcional (archivo ausente, saldo insuficiente) y propaga el contexto hacia quien sabe recuperarse.
 
 > **Problema real:** Un `catch (Exception e) {}` vacío oculta un fallo de escritura en disco y el sistema responde «Pedido guardado» mientras pierde los datos del cliente.
 
-> **Modelo mental:** `try-with-resources` es como una puerta con cierre automático hidráulico: salgas normalmente o salgas disparado por una excepción, el recurso (`BufferedReader`, conexión BD) siempre queda cerrado detrás de ti.
+> **En palabras sencillas:** `try-with-resources` es como una puerta con cierre automático hidráulico: salgas normalmente o salgas disparado por una excepción, el recurso (`BufferedReader`, conexión BD) siempre queda cerrado detrás de ti.
 
 #### Cómo funciona
 
@@ -232,9 +232,9 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m03` · Archivo `ManejoExcepciones.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m03` · Ejecución: `javac ManejoExcepciones.java && java ManejoExcepciones`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ManejoExcepciones.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoPolimorfismo.java`, `InventarioColecciones.java`, `ContratoHash.java`) · Comando para probarlo: `javac ManejoExcepciones.java && java ManejoExcepciones`.
 
-Crea `ManejoExcepciones.java` para practicar una excepción de negocio y el cierre automático con `try-with-resources`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ManejoExcepciones.java` para practicar una excepción de negocio y el cierre automático con `try-with-resources`:
 
 ```java
 import java.io.BufferedReader;
@@ -270,7 +270,7 @@ TAZ-002,2"))) {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m03`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ManejoExcepciones.java && java ManejoExcepciones
@@ -300,4 +300,4 @@ javac ManejoExcepciones.java && java ManejoExcepciones
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Inventario dinámico con búsqueda O(1) en Map, control de duplicados en Set y lectura segura con try-with-resources* en `~/labs/java/aurora-java/m03`. En el [Módulo 4: Genéricos y Java funcional](/curso/java/4) reutilizarás exactamente estos conceptos para construir **Genéricos y programación funcional en Java**.
+> **Hacia dónde vamos:** Ya tienes listo *Inventario dinámico con búsqueda O(1) en Map, control de duplicados en Set y lectura segura con try-with-resources* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 4: Genéricos y Java funcional](/curso/java/4) continuaremos sobre estos mismos archivos para avanzar a **Genéricos y programación funcional en Java**.

@@ -1,6 +1,6 @@
 # Módulo 11: APIs con API Gateway
 
-> **De dónde venimos:** En el [Módulo 10: Lambda](/curso/cloud/10) cerraste *Función Lambda desplegada, invocada y actualizada al menos una vez con un cambio de código real*. Ahora abres `~/labs/cloud/m11` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **APIs con API Gateway**.
+> **De dónde venimos:** En el [Módulo 10: Lambda](/curso/cloud/10) cerraste *Práctica verificable de Lambda*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **APIs con API Gateway**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -28,7 +28,7 @@ Al finalizar este tema podrás: diferenciar APIs REST, HTTP y WebSocket en API G
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno terminal en `~/labs/cloud/m11` · Estado previo: arrancas limpio en `~/labs/cloud/m11` tras completar la preparación inicial del capítulo · Ejecución: `API_ID=$(aws apigateway create-rest-api --name "API RutaFlow" --query id --output text)`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Confundir los comandos de `aws apigateway` (para REST API v1) con `aws apigatewayv2` (para HTTP y WebSocket APIs); los IDs generados no son intercambiables entre ambos CLI subcommands.
 
@@ -79,7 +79,7 @@ Al finalizar este tema podrás: estructurar recursos y métodos HTTP en API Gate
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m11` · Ejecución: `aws apigateway put-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar el método `OPTIONS` y las cabeceras `Access-Control-Allow-*` cuando un frontend web en navegador llama al endpoint (fallo CORS preflight), o definir mal el `source-arn` en `add-permission` bloqueando la invocación en otro stage o método.
 
@@ -184,7 +184,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno terminal en `~/labs/cloud/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m11` · Ejecución: `--type AWS_PROXY --integration-http-method POST \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Configurar `--integration-http-method GET` en una ruta pública `GET` hacia Lambda; la API de invocación de AWS Lambda siempre exige `POST`, así que cualquier otro valor falla al desplegar o invocar la integración.
 
@@ -241,7 +241,7 @@ Al finalizar este tema podrás: definir un modelo JSON Schema en API Gateway, as
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno terminal en `~/labs/cloud/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m11` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear el modelo y el `RequestValidator` pero olvidar asociar ambos al método (`requestModels` + `requestValidatorId`) o no volver a ejecutar `create-deployment` después del cambio, haciendo que la API siga aceptando cuerpos inválidos.
 
@@ -297,7 +297,7 @@ Al finalizar este tema podrás: publicar una instantánea de tu API REST en un s
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno terminal en `~/labs/cloud/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m11` · Ejecución: `aws apigateway create-deployment --rest-api-id "$API_ID" --stage-name dev`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Editar un método o modelo y olvidar ejecutar `aws apigateway create-deployment --stage-name dev` de nuevo; en REST APIs los cambios quedan en borrador y nunca llegan al endpoint publicado sin un nuevo despliegue explícito.
 
@@ -343,4 +343,4 @@ curl -i -X POST "$AWS_ENDPOINT_URL/restapis/$API_ID/local/_user_request_/entrega
   -H "Content-Type: application/json" -d '{"envioId":"RF-601"}'
 ```
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Endpoint HTTP público (local) que invoca la Lambda del módulo anterior y responde con datos reales* en `~/labs/cloud/m11`. En el [Módulo 12: RDS](/curso/cloud/12) tomarás exactamente esta base para construir **Bases de datos relacionales con RDS (PostgreSQL real)**.
+> **Hacia dónde vamos:** En el [Módulo 12: RDS](/curso/cloud/12) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Bases de datos relacionales con RDS (PostgreSQL real)**.

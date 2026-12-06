@@ -9,34 +9,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Integración continua, entrega continua y despliegue continuo",
+     "title": "Qué es CI/CD (la línea de ensamblaje automática de tu software)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-integracion-continua-entrega-continua-y-despliegue-continuo"
+      "fragment": "tema-1-que-es-ci-cd-la-linea-de-ensamblaje-automatica-de-tu-software"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Anatomía de un workflow YAML: `triggers`, `jobs`, `runners` y `steps`",
+     "title": "Escribir tu primera prueba automática en app/precio.test.mjs",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-anatomia-de-un-workflow-yaml-triggers-jobs-runners-y-steps"
+      "fragment": "tema-2-escribir-tu-primera-prueba-automatica-en-app-precio-test-mjs"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu primer pipeline con lint, pruebas y bloqueo de Pull Requests",
+     "title": "Tu primer workflow .github/workflows/ci.yml paso a paso",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-tu-primer-pipeline-con-lint-pruebas-y-bloqueo-de-pull-requests"
+      "fragment": "tema-3-tu-primer-workflow-github-workflows-ci-yml-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -50,34 +50,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Estrategias de caché de dependencias sin invalidaciones rotas",
+     "title": "Disparadores exactos: push, pull_request, paths, schedule y workflow_dispatch",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-estrategias-de-cache-de-dependencias-sin-invalidaciones-rotas"
+      "fragment": "tema-1-disparadores-exactos-push-pull-request-paths-schedule-y-workflow-dispatch"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Matrices de ejecución paralela por versión y sistema operativo",
+     "title": "Matrices de pruebas (strategy.matrix) y fail-fast",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-matrices-de-ejecucion-paralela-por-version-y-sistema-operativo"
+      "fragment": "tema-2-matrices-de-pruebas-strategy-matrix-y-fail-fast"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Artefactos entre jobs, reportes de cobertura y promoción única",
+     "title": "Caché de dependencias (hashFiles) para bajar pipelines de 8 min a 45 s",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-artefactos-entre-jobs-reportes-de-cobertura-y-promocion-unica"
+      "fragment": "tema-3-cache-de-dependencias-hashfiles-para-bajar-pipelines-de-8-min-a-45-s"
      },
      "sources": [],
      "courseSources": []
@@ -91,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Reutilización en GitHub Actions: Composite Actions y Reusable Workflows",
+     "title": "Fail-Fast: ordenar los checks de más rápido a más lento",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-reutilizacion-en-github-actions-composite-actions-y-reusable-workflows"
+      "fragment": "tema-1-fail-fast-ordenar-los-checks-de-mas-rapido-a-mas-lento"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "GitLab CI declarativo: `stages`, `rules`, `needs` y pipelines DAG",
+     "title": "Pirámide de pruebas en CI: unitarias, integración y E2E equilibradas",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-gitlab-ci-declarativo-stages-rules-needs-y-pipelines-dag"
+      "fragment": "tema-2-piramide-de-pruebas-en-ci-unitarias-integracion-y-e2e-equilibradas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Monorepos inteligentes con `path filters` y detección de cambios",
+     "title": "Cobertura de código y reportes trazables sin burocracia",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-monorepos-inteligentes-con-path-filters-y-deteccion-de-cambios"
+      "fragment": "tema-3-cobertura-de-codigo-y-reportes-trazables-sin-burocracia"
      },
      "sources": [],
      "courseSources": []
@@ -132,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Pruebas de contrato API con colecciones Postman y Newman CLI",
+     "title": "Empaquetar artefactos deterministas con huella SHA-256",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-pruebas-de-contrato-api-con-colecciones-postman-y-newman-cli"
+      "fragment": "tema-1-empaquetar-artefactos-deterministas-con-huella-sha-256"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Jenkins Declarative Pipeline: `Jenkinsfile`, `stages` y agente Docker",
+     "title": "Publicar imágenes Docker en GHCR con tags SHA + SemVer y caché BuildKit",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-jenkins-declarative-pipeline-jenkinsfile-stages-y-agente-docker"
+      "fragment": "tema-2-publicar-imagenes-docker-en-ghcr-con-tags-sha-semver-y-cache-buildkit"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Reportes JUnit, códigos de salida y quality gates que bloquean fallos",
+     "title": "Versionado SemVer y Releases automáticos desde Conventional Commits",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-reportes-junit-codigos-de-salida-y-quality-gates-que-bloquean-fallos"
+      "fragment": "tema-3-versionado-semver-y-releases-automaticos-desde-conventional-commits"
      },
      "sources": [],
      "courseSources": []
@@ -173,34 +173,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "BuildKit en CI con caché remota y etiquetas semánticas inmutables",
+     "title": "Secret Scanning (Gitleaks) y Push Protection antes de llegar al historial",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-buildkit-en-ci-con-cache-remota-y-etiquetas-semanticas-inmutables"
+      "fragment": "tema-1-secret-scanning-gitleaks-y-push-protection-antes-de-llegar-al-historial"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Publicación multi-arquitectura con `buildx` hacia registros privados",
+     "title": "SCA (dependencias), SAST (código) y generación de SBOM",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-publicacion-multi-arquitectura-con-buildx-hacia-registros-privados"
+      "fragment": "tema-2-sca-dependencias-sast-codigo-y-generacion-de-sbom"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Entornos efímeros por Pull Request y limpieza automática al cerrar",
+     "title": "Endurecer tus propios workflows CI (inyección de scripts y pinning por SHA)",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-entornos-efimeros-por-pull-request-y-limpieza-automatica-al-cerrar"
+      "fragment": "tema-3-endurecer-tus-propios-workflows-ci-inyeccion-de-scripts-y-pinning-por-sha"
      },
      "sources": [],
      "courseSources": []
@@ -214,34 +214,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "`Rolling Update` frente a `Blue-Green` para cero tiempo de caída",
+     "title": "GitHub Environments: secretos por entorno, revisores obligatorios y reglas de rama",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-rolling-update-frente-a-blue-green-para-cero-tiempo-de-caida"
+      "fragment": "tema-1-github-environments-secretos-por-entorno-revisores-obligatorios-y-reglas-de-rama"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`Canary releases` progresivos y validación con tráfico real",
+     "title": "OIDC (OpenID Connect) con AWS, GCP y Azure: cero llaves permanentes",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-canary-releases-progresivos-y-validacion-con-trafico-real"
+      "fragment": "tema-2-oidc-openid-connect-con-aws-gcp-y-azure-cero-llaves-permanentes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`Feature flags` y `trunk-based development` para desacoplar release de deploy",
+     "title": "Gestión de secretos en despliegues y enmascaramiento automático",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-feature-flags-y-trunk-based-development-para-desacoplar-release-de-deploy"
+      "fragment": "tema-3-gestion-de-secretos-en-despliegues-y-enmascaramiento-automatico"
      },
      "sources": [],
      "courseSources": []
@@ -255,34 +255,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Separar CI (artefacto) de CD (reconciliación GitOps Pull)",
+     "title": "Comparativa práctica: Recreate, Rolling, Blue-Green y Canary",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-separar-ci-artefacto-de-cd-reconciliacion-gitops-pull"
+      "fragment": "tema-1-comparativa-practica-recreate-rolling-blue-green-y-canary"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Entregas progresivas con `Argo Rollouts` y análisis de métricas",
+     "title": "Smoke tests post-despliegue y rollback automático ante fallos",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-entregas-progresivas-con-argo-rollouts-y-analisis-de-metricas"
+      "fragment": "tema-2-smoke-tests-post-despliegue-y-rollback-automatico-ante-fallos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Instrumentación real de las 4 métricas DORA sobre tu pipeline",
+     "title": "Feature Flags y migraciones de base de datos sin cortes en CD",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-instrumentacion-real-de-las-4-metricas-dora-sobre-tu-pipeline"
+      "fragment": "tema-3-feature-flags-y-migraciones-de-base-de-datos-sin-cortes-en-cd"
      },
      "sources": [],
      "courseSources": []
@@ -296,34 +296,116 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Federación OIDC sin secretos estáticos y Actions fijadas por SHA",
+     "title": "Workflows reutilizables (workflow_call) y Composite Actions",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-federacion-oidc-sin-secretos-estaticos-y-actions-fijadas-por-sha"
+      "fragment": "tema-1-workflows-reutilizables-workflow-call-y-composite-actions"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "SBOM CycloneDX, escaneo de vulnerabilidades y firma SLSA con `Cosign`",
+     "title": "CI rápido en Monorepos: pruebas afectadas (affected) y caché compartida",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-sbom-cyclonedx-escaneo-de-vulnerabilidades-y-firma-slsa-con-cosign"
+      "fragment": "tema-2-ci-rapido-en-monorepos-pruebas-afectadas-affected-y-cache-compartida"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Canary/Blue-Green verificado con rollback automático por tasa de error",
+     "title": "Runners gestionados vs Self-Hosted Runners seguros (efímeros)",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-canary-blue-green-verificado-con-rollback-automatico-por-tasa-de-error"
+      "fragment": "tema-3-runners-gestionados-vs-self-hosted-runners-seguros-efimeros"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Las 4 métricas DORA: velocidad y estabilidad como sistema único",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-las-4-metricas-dora-velocidad-y-estabilidad-como-sistema-unico"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Identificar cuellos de botella y optimizar tiempos de ejecución de CI",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-identificar-cuellos-de-botella-y-optimizar-tiempos-de-ejecucion-de-ci"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Auditoría continua de pipelines y limpieza de deuda CI",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-auditoria-continua-de-pipelines-y-limpieza-de-deuda-ci"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Ejecutar la tubería local completa de extremo a extremo (calidad -> secretos -> empaquetado -> smoke)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-ejecutar-la-tuberia-local-completa-de-extremo-a-extremo-calidad-secretos-empaquetado-smoke"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Documentación de portafolio README.md y mapa de workflows",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-documentacion-de-portafolio-readme-md-y-mapa-de-workflows"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cierre y prueba mental de incidente en producción (Rollback + Postmortem)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-cierre-y-prueba-mental-de-incidente-en-produccion-rollback-postmortem"
      },
      "sources": [],
      "courseSources": []

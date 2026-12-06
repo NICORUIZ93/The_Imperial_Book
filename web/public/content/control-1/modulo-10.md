@@ -9,10 +9,9 @@ La función de transferencia describe la relación entre una entrada y una salid
 - Obtener la función de transferencia con \(G(s)=C(sI-A)^{-1}B+D\).
 - Comprobar que los valores propios de \(A\) son los polos del sistema.
 
-> **De dónde venimos:** En el [Módulo 9: Linealización](/curso/control-1/9) cerraste *Modelo lineal de un sistema no lineal con su rango de validez*. Ahora abres `~/labs/control-1/m10` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Introducción al espacio de estados**.
+> **De dónde venimos:** En el [Módulo 9: Linealización](/curso/control-1/9) cerraste *Práctica verificable de Linealización*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Introducción al espacio de estados**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: La forma de espacio de estados · Aplicación · 45 min
 
@@ -256,8 +255,7 @@ Respuesta: necesita cuatro, porque la ecuación es de orden cuatro. Conocer \(y\
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m10` · Archivo/entorno `estados_primer_orden.py` · Estado previo: arrancas limpio en `~/labs/control-1/m10` tras completar la preparación inicial del capítulo · Ejecución: `python3 estados_primer_orden.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Pasar una ecuación de tercer orden a estados
 Toma \(y'''+6y''+11y'+6y=u\). Define \(x_1=y\), \(x_2=\dot y\), \(x_3=\ddot y\). Las derivadas quedan:
@@ -336,7 +334,6 @@ En simulación y control, el modelo de estados es el formato estándar. Las herr
 La elección de estados también es una decisión de ingeniería. Variables físicas facilitan la interpretación; formas canónicas facilitan el cálculo. Muchas veces se construye primero el modelo físico y después se transforma a una base numéricamente favorable.
 
 </details>
-
 
 ### Tema 2: De estados a función de transferencia · Aplicación · 45 min
 
@@ -570,8 +567,7 @@ Respuesta: no necesariamente. El polo pudo cancelarse porque ese modo no es obse
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m10` · Archivo/entorno `estados_a_funcion_transferencia.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m10` · Ejecución: `python3 estados_a_funcion_transferencia.py`.
-
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Construir una realización desde G(s)
 Para \(G(s)=4/(s^2+3s+2)\), la forma canónica controlable se lee directamente de los coeficientes: \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=[0,\ 4]^T\), \(C=[1,\ 0]\), \(D=0\). El coeficiente del numerador ocupa la entrada y los coeficientes del denominador, con signo cambiado, la última fila de \(A\).
@@ -636,4 +632,4 @@ La fórmula también se usa para detectar modos ocultos. Si un modelo de simulac
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Modelo en estados equivalente a una G(s) conocida* en `~/labs/control-1/m10`. En el [Módulo 11: Primer orden](/curso/control-1/11) tomarás exactamente esta base para construir **Sistemas de primer orden y retardo**.
+> **Hacia dónde vamos:** En el [Módulo 11: Primer orden](/curso/control-1/11) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Sistemas de primer orden y retardo**.

@@ -1,44 +1,40 @@
-# Módulo 3: Modelado de dominio: uniones discriminadas y branded types
+# Módulo 3: Genéricos desde cero: funciones, restricciones extends y keyof
 
-> **Tu punto de partida real:** Ya dominas genéricos y tipos utilitarios. Ahora elevas el diseño de software: utilizas el sistema de tipos para **hacer imposibles los estados inválidos** en tiempo de compilación mediante uniones discriminadas, exhaustividad con `assertNever` e identificadores nominales (*branded types*).
-
-> **De dónde venimos:** En el [Módulo 2: Genéricos y utilitarios](/curso/typescript/2) cerraste *Biblioteca de utilidades genéricas y DTOs derivados con Omit/Pick/Partial/Record sin duplicación*. Ahora abres `~/labs/typescript/m3` dentro del proyecto **Migración a TypeScript** para dar el siguiente paso lógico: **Modelado de dominio: uniones discriminadas y branded types**.
+> **De dónde venimos:** En el [Módulo 2: Clases e interfaces](/curso/typescript/2) dejaste listo en `~/labs/typescript/aurora-ts`: *Repositorio en memoria implementando interfaz CatalogoRepo en src/07_clases.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Genéricos desde cero: funciones, restricciones extends y keyof**.
 
 ## Aprende construyendo
 
-### Tema 1: Uniones discriminadas para hacer imposibles los estados inválidos · Intermedio · 40 min
+### Tema 1: Funciones y estructuras genéricas (<T>) con inferencia automática · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- detectar diseños frágiles llenos de booleanos y propiedades opcionales (`loading`, `error?`, `data?`);
-- modelar máquinas de estado limpias usando **uniones discriminadas** (*discriminated unions* / *tagged unions*);
-- aprovechar el narrowing automático de TypeScript dentro de bloques `if` o `switch` sobre el campo discriminador.
+Al terminar este tema sabrás:
+- crear `respuestapaginada<t>` reutilizable para cualquier entidad: Un solo contrato para toda la API
+- dejar que typescript infiera `t` al invocar la función: Código igual de corto que JS, pero 100 % tipado
+- probar con tus `producto` reales: Verificado con `tsc --noEmit`
 
-> **Antes de seguir:** Si tu modelo permite representar en memoria un estado absurdo como `{ cargando: true, exito: true, error: "Falló", datos: null }`, tarde o temprano algún código acabará produciendo ese estado imposible.
+> **Antes de empezar:** Un genérico `<T>` es una variable pero para **tipos**: en vez de escribir `primeroNumero` y `primeroTexto`, escribes `primero<T>(lista: readonly T[]): T | undefined`.
 
-> **Problema real:** Modelas un pago o petición con una única `interface EstadoPago { estado: string; txId?: string; motivoError?: string }`. En cada pantalla tienes que poner `estado.txId!` o `estado.txId ?? ""` porque TypeScript no sabe que cuando `estado === "aprobado"`, `txId` existe **siempre** sin falta!
+> **Problema real:** Usar `any[]` para una función utilitaria destruye el autocompletado del resultado devuelto.
 
-> **Modelo mental:** En lugar de construir una sola caja enorme llena de bolsillos opcionales vacíos, crea **una caja distinta y exacta para cada estado posible**, todas etiquetadas con un mismo campo literal compartido llamado **discriminador** (por ejemplo `estado` o `tipo`). Al consultar `if (pago.estado === "aprobado")`, TypeScript abre la caja correcta y **garantiza** que `pago.txId` es `string` obligatorio y que `motivoError` ni siquiera existe en esa rama!
+> **Modelo mental:** Cuando llamas `primero(["CAF-001", "TAZ-002"])`, TypeScript rellena `T = string` automáticamente y sabe que el retorno es `string | undefined`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Union["type EstadoPago = Pendiente | Aprobado | Rechazado"] -->|"switch (p.estado)"| P["'pendiente' -> sin txId ni motivo"]
-  Union -->|"switch (p.estado)"| A["'aprobado' -> txId: string obligatorio"]
-  Union -->|"switch (p.estado)"| R["'rechazado' -> motivo: string obligatorio"]
+  Fn["primero<T>(readonly T[]): T | undefined"] -->|"pasas Producto[]"| Out["Producto | undefined"]
 ```
 
-1. **Propiedad discriminadora común:** Cada miembro de la unión comparte la misma clave literal (como `tipo: "exito"` vs `tipo: "error"` o `estado: "pendiente"`).
-2. **Cero propiedades imposibles:** Cada variante declara únicamente los datos que tienen sentido en ese estado exacto.
-3. **Narrowing sin casts:** Un simple `switch (evento.tipo)` o `if (res.ok)` entrega automáticamente todos los campos específicos de esa variante con seguridad total.
+1. **Crear `RespuestaPaginada<T>` reutilizable para cualquier entidad:** Un solo contrato para toda la API.
+2. **Dejar que TypeScript infiera `T` al invocar la función:** Código igual de corto que JS, pero 100 % tipado.
+3. **Probar con tus `Producto` reales:** Verificado con `tsc --noEmit`.
 
 #### Glosario del tema
-- **Unión discriminada (Discriminated union):** Unión de tipos objeto que comparten una propiedad literal común (*discriminant*) que permite a TypeScript distinguir de forma inequívoca qué variante está activa en cada rama.
-- **Invariante de dominio:** Regla que siempre debe cumplirse en datos válidos (por ejemplo, un pago rechazado siempre tiene motivo y nunca tiene recibo emitido).
+- **Parámetro de tipo (`<T>`):** Marcador de tipo que se concreta al invocar la función o instanciar la interfaz.
+- **Inferencia genérica:** Capacidad de TypeScript de deducir `T` a partir de los argumentos pasados.
 
 </details>
 
@@ -47,84 +43,94 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m3` · Archivo/entorno `src/index.ts` · Estado previo: arrancas limpio en `~/labs/typescript/m3` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx src/index.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/10_genericos.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/10_genericos.ts`.
 
-Refactoriza un modelo frágil con campos opcionales hacia una unión discriminada limpia de estado de carga/pago y comprueba el narrowing automático:
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/10_genericos.ts`:
 
 ```ts
-type EstadoCarga<T> =
-  | { estado: "inactivo" }
-  | { estado: "cargando" }
-  | { estado: "exito"; datos: T }
-  | { estado: "error"; mensaje: string; reintentable: boolean };
-
-function renderizarUsuarios(estado: EstadoCarga<string[]>): string {
-  switch (estado.estado) {
-    case "inactivo":
-      return "Pulsa cargar para comenzar";
-    case "cargando":
-      return "Cargando lista...";
-    case "exito":
-      // Aquí estado.datos es string[] obligatorio (ni undefined ni null)
-      return `Usuarios (${estado.datos.length}): ${estado.datos.join(", ")}`;
-    case "error":
-      // Aquí estado.mensaje y estado.reintentable existen con certeza
-      return `Error: ${estado.mensaje} (reintentar=${estado.reintentable})`;
-  }
+export interface Pagina<T> {
+  readonly items: readonly T[];
+  readonly total: number;
 }
 
-console.log(renderizarUsuarios({ estado: "exito", datos: ["Ana", "Marco"] }));
-console.log(renderizarUsuarios({ estado: "error", mensaje: "Timeout", reintentable: true }));
+export function agruparPor<T, K extends string | number>(
+  items: readonly T[],
+  clave: (item: T) => K
+): Record<K, T[]> {
+  const acc = {} as Record<K, T[]>;
+  for (const item of items) {
+    const k = clave(item);
+    (acc[k] ??= []).push(item);
+  }
+  return acc;
+}
+
+const agrupados = agruparPor(
+  [{ sku: 'CAF-001', cat: 'Bebidas' }, { sku: 'TEC-003', cat: 'Tech' }],
+  (p) => p.cat
+);
+console.log(Object.keys(agrupados));
 ```
 
-> **Salida esperada:** Imprime `Usuarios (2): Ana, Marco` y `Error: Timeout (reintentar=true)`, sin un solo operador `!`, `?.` ni cast `as` en toda la función.
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
 
-> **Trampa común:** Desestructurar antes del `switch` (`const { estado, datos } = res;`) en versiones antiguas o romper el enlace entre discriminador y payload: mantén el acceso sobre `res.estado` y `res.datos` (TypeScript 4.6+ soporta también desestructuración directa en `const { estado, datos }`, aunque `switch (res.estado)` es siempre cristalino).
+```bash
+npx tsc --noEmit && node src/10_genericos.ts
+```
+
+`agruparPor` infiere tanto `T` (el tipo del objeto) como `K` (`string`) automáticamente al pasar el arreglo y la función selector.
+
+> **Salida esperada:**
+> ```text
+> [ 'Bebidas', 'Tech' ]
+> ```
+
+> **Trampa común:** Añadir un genérico `<T>` que solo se usa una vez en un parámetro y no aparece en el retorno ni relaciona dos parámetros: es complejidad innecesaria.
 
 > **Si algo falla:**
-> - **Olvidaste una propiedad literal única en dos miembros de la unión:** Si dos variantes tienen `estado: "error"`, TypeScript no podrá separarlas al evaluar `"error"`; asegúrate de que cada variante tenga un valor discriminador distinto (o un segundo discriminador).
+> - **Nota:** `K extends string | number` restringe las claves a tipos válidos de objeto en JavaScript.
 
 > **Dudas frecuentes:**
-> - *¿Las uniones discriminadas añaden costo en memoria en JavaScript?* Cero: son objetos JSON planos normales (`{ estado: "cargando" }`), ideales incluso para enviar directo por HTTP o guardar en estado de React/Angular.
+> - *¿Puedo dar un tipo genérico por defecto?* Sí: `interface Respuesta<T = unknown> { ... }`.
 
 #### Ejercicio verificable 1
-En una unión discriminada `type Respuesta = { ok: true; valor: number } | { ok: false; error: string }`, ¿qué propiedad actúa como discriminador para que TypeScript distinga ambas variantes?
+En `agruparPor<T, K extends string | number>`, ¿qué papel cumple `extends string | number`?
 
-**Respuesta esperada:** ok
+**Respuesta esperada:** Restringe el tipo genérico K para aceptar únicamente claves válidas de propiedades de objeto (cadenas o números)
+
 </details>
 
-### Tema 2: Exhaustividad garantizada en compilación con `assertNever` · Intermedio · 35 min
+### Tema 2: Acceso seguro a propiedades con <T, K extends keyof T> · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- escribir una función auxiliar **`assertNever(x: never): never`** reutilizable en todo proyecto;
-- proteger bloques `switch` e `if/else` sobre uniones discriminadas para que **fallen al compilar** si agregas una nueva variante en el futuro;
-- entender por qué el tipo **`never`** representa el conjunto vacío en TypeScript.
+Al terminar este tema sabrás:
+- escribir `obtenercampo<t, k extends keyof t>(obj: t, key: k): t[k]`: Si pasas `"preico"`, TypeScript marca error en compilación
+- extraer columnas de una lista de objetos con `pluck` tipado: 100 % seguro en compilación
+- probar sobre `producto`: Autocompletado perfecto
 
-> **Antes de seguir:** Crear una unión discriminada hermosa no te protege al 100 % si dentro de tu `switch` pones `default: return "desconocido"` o no pones nada: cuando mañana agregues un quinto estado `"reembolsado"`, el código compilará en silencio y caerá en el `default`.
+> **Antes de empezar:** ¿Cómo escribes una función `obtenerCampo(objeto, nombreCampo)` donde TypeScript te autocompleta SOLO los nombres de campo reales de `objeto` y conoce el tipo exacto del valor devuelto?
 
-> **Problema real:** Un equipo añade un nuevo tipo de evento `"suscripcion_pausada"` a la unión `EventoFacturacion`. Tres archivos tenían un `switch (evento.tipo)` sin retorno tipado o con un `default: break;`, compilando sin advertencias y dejando silenciosamente sin procesar las suscripciones pausadas en producción.
+> **Problema real:** Escribir `objeto[clave]` con `clave: string` devuelve `any` o falla en modo estricto.
 
-> **Modelo mental:** Cuando cubres **todas** las ramas de una unión en un `switch`, en el bloque `default:` ya no queda ninguna variante posible: el tipo de la variable se reduce al conjunto vacío **`never`**. Si colocas **`return assertNever(evento)`** en ese `default:`, el compilador verifica que `evento` realmente sea `never`. El día que agregues un caso nuevo al tipo unión y olvides cubrirlo en el `switch`, `evento` llega al `default` con ese tipo nuevo, que **no** es asignable a `never` — ¡y TypeScript rompe la compilación exactamente en cada archivo que olvidaste actualizar!
+> **Modelo mental:** `K extends keyof T` significa «`K` solo puede ser una clave real de `T`», y el tipo de retorno `T[K]` (Indexed Access Type) devuelve el tipo exacto de esa propiedad.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Switch["switch (ev.tipo)"] -->|"Todos los casos cubiertos"| Never["En default: ev tiene tipo never -> assertNever(ev) compila OK"]
-  Switch -->|"Agregas caso nuevo sin cubrir"| NotNever["En default: ev tiene tipo NuevoCaso -> Error en tsc!"]
+  In["obtenerCampo(producto, 'precioCentavos')"] -->|"K extends keyof Producto"| Out["Tipo exacto: number"]
 ```
 
-1. **Helper estándar `assertNever`:** `function assertNever(valor: never): never { throw new Error(\`Caso no manejado: \${JSON.stringify(valor)}\`); }` actúa tanto en compilación (exige tipo `never`) como en runtime si llegaran datos corruptos desde fuera.
-2. **Alternativa con tipo de retorno explícito:** A veces poner `: string` en el retorno de la función también avisa si falta un `return`, pero cuando un `switch` solo ejecuta efectos secundarios (sin `return`), **`assertNever` en el `default`** sigue protegiéndote igualmente!
-3. **Uso con `satisfies never`:** También puedes escribir `default: { const _check: never = ev; return _check; }`, aunque `assertNever(ev)` es más expresivo y da un error claro si llegara a ejecutarse.
+1. **Escribir `obtenerCampo<T, K extends keyof T>(obj: T, key: K): T[K]`:** Si pasas `"preico"`, TypeScript marca error en compilación.
+2. **Extraer columnas de una lista de objetos con `pluck` tipado:** 100 % seguro en compilación.
+3. **Probar sobre `Producto`:** Autocompletado perfecto.
 
 #### Glosario del tema
-- **Tipo `never`:** Tipo inferior (*bottom type*) de TypeScript que representa la ausencia imposible de valores; ninguna expresión normal puede asignarse a `never`.
-- **Chequeo exhaustivo (`assertNever`):** Patrón que pasa el valor residual del bloque `default` a una función que espera `never` para forzar un error de compilación ante variantes no cubiertas.
+- **`keyof T`:** Operador de tipos que produce la unión de todas las claves públicas de `T` (ej. `"sku" | "nombre" | "precioCentavos"`).
+- **Indexed Access Type (`T[K]`):** Obtiene el tipo exacto de la propiedad `K` dentro del tipo `T`.
 
 </details>
 
@@ -133,153 +139,142 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m3` · Archivo/entorno `src/index.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/typescript/m3` · Ejecución: `npx tsx src/index.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/11_keyof.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/11_keyof.ts`.
 
-Implementa `assertNever` y comprueba cómo protege tanto funciones con valor de retorno como manejadores imperativos de eventos:
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/11_keyof.ts`:
 
 ```ts
-function assertNever(valor: never): never {
-  throw new Error(`Variante inesperada no manejada: ${JSON.stringify(valor)}`);
+import type { Producto } from './03_modelos.ts';
+
+export function extraerColumna<T, K extends keyof T>(items: readonly T[], clave: K): T[K][] {
+  return items.map((item) => item[clave]);
 }
 
-type AccionCarrito =
-  | { tipo: "agregar"; sku: string; cantidad: number }
-  | { tipo: "vaciar" }
-  | { tipo: "aplicar_cupon"; codigo: string };
+const lista: Producto[] = [
+  { sku: 'CAF-001', nombre: 'Cafe', precioCentavos: 1490 },
+  { sku: 'TAZ-002', nombre: 'Taza', precioCentavos: 2990 },
+];
+const precios: number[] = extraerColumna(lista, 'precioCentavos');
+console.log('Precios tipados como number[]:', precios);
+```
 
-function aplicarAccion(totalItems: number, accion: AccionCarrito): number {
-  switch (accion.tipo) {
-    case "agregar":
-      return totalItems + accion.cantidad;
-    case "vaciar":
-      return 0;
-    case "aplicar_cupon":
-      return totalItems;
-    default:
-      return assertNever(accion);
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
+
+```bash
+npx tsc --noEmit && node src/11_keyof.ts
+```
+
+Observa que `extraerColumna(lista, "precioCentavos")` devuelve `number[]`, mientras `extraerColumna(lista, "sku")` devuelve `string[]` automáticamente.
+
+> **Salida esperada:**
+> ```text
+> Precios tipados como number[]: [ 1490, 2990 ]
+> ```
+
+> **Trampa común:** Escribir `clave: string` en vez de `K extends keyof T`: pierdes validación de nombres de campo y el tipo de retorno.
+
+> **Si algo falla:**
+> - **Nota:** Si intentas pasar `"precioMalEscrito"`, `npx tsc --noEmit` lo rechaza al instante.
+
+> **Dudas frecuentes:**
+> - *¿Cómo obtengo la unión de todos los valores de un objeto?* `type Valores = T[keyof T]`.
+
+#### Ejercicio verificable 2
+Dado `interface Producto { sku: string; precioCentavos: number }`, ¿qué tipo produce `Producto["precioCentavos"]`?
+
+**Respuesta esperada:** number
+
+</details>
+
+### Tema 3: Caché genérica tipada con límites y expiración · Intermedio · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- parametrizar clave `k` y valor `v`: Reutilizable para catálogo, sesiones o configuraciones
+- devolver `v | undefined` en `get(k)`: Obliga a manejar fallos de caché (*cache miss*)
+- verificar compilación y ejecución real: Componente listo para tu librería
+
+> **Antes de empezar:** Apliquemos genéricos a un componente real de Tienda Aurora: una `CacheTipada<K, V>` con TTL.
+
+> **Problema real:** Una caché hecha con `Map<string, any>` mezcla tipos distintos y provoca bugs difíciles de rastrear.
+
+> **Modelo mental:** `CacheTipada<string, Producto>` garantiza que solo entran y salen `Producto`, nunca un `Pedido` por equivocación.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Cache["CacheTipada<string, Producto>"] -->|"get('CAF-001')"| Out["Producto | undefined"]
+```
+
+1. **Parametrizar clave `K` y valor `V`:** Reutilizable para catálogo, sesiones o configuraciones.
+2. **Devolver `V | undefined` en `get(k)`:** Obliga a manejar fallos de caché (*cache miss*).
+3. **Verificar compilación y ejecución real:** Componente listo para tu librería.
+
+#### Glosario del tema
+- **Genéricos múltiples (`<K, V>`):** Clase parametrizada por dos tipos independientes (clave y valor).
+- **Cache miss:** Situación donde una clave no existe o expiró, representada explícitamente como `undefined`.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/12_cache_generica.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/12_cache_generica.ts`.
+
+Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/12_cache_generica.ts`:
+
+```ts
+import type { Producto } from './03_modelos.ts';
+
+export class CacheTipada<K, V> {
+  readonly #mapa = new Map<K, { valor: V; expiraEn: number }>();
+  set(clave: K, valor: V, ttlMs: number, ahora = Date.now()): void {
+    this.#mapa.set(clave, { valor, expiraEn: ahora + ttlMs });
+  }
+  get(clave: K, ahora = Date.now()): V | undefined {
+    const entrada = this.#mapa.get(clave);
+    if (!entrada || ahora > entrada.expiraEn) { this.#mapa.delete(clave); return undefined; }
+    return entrada.valor;
   }
 }
 
-console.log(aplicarAccion(2, { tipo: "agregar", sku: "A1", cantidad: 3 }));
-console.log(aplicarAccion(5, { tipo: "vaciar" }));
+const cache = new CacheTipada<string, Producto>();
+cache.set('CAF-001', { sku: 'CAF-001', nombre: 'Cafe Origen', precioCentavos: 1490 }, 5000);
+console.log('Desde cache:', cache.get('CAF-001')?.nombre);
 ```
 
-> **Salida esperada:** Compila con `strict: true` e imprime `5` y `0`. Si añadieras `| { tipo: "eliminar"; sku: string }` a `AccionCarrito` sin escribir su `case "eliminar":`, `tsc` marcaría inmediatamente error en `assertNever(accion)` indicando que `{ tipo: "eliminar"; sku: string }` no es asignable a `never`.
+Ejecuta en tu terminal dentro de `~/labs/typescript/aurora-ts`:
 
-> **Trampa común:** Escribir `default: return assertNever(accion as never)` para silenciar el error del compilador: poner `as never` anula por completo la utilidad del chequeo exhaustivo! Jamás pongas `as never` en la llamada a `assertNever`.
+```bash
+npx tsc --noEmit && node src/12_cache_generica.ts
+```
+
+Inyectar `ahora = Date.now()` hace la expiración 100 % determinista para pruebas unitarias sin `setTimeout`.
+
+> **Salida esperada:**
+> ```text
+> Desde cache: Cafe Origen
+> ```
+
+> **Trampa común:** Olvidar eliminar la entrada expirada del `Map` cuando caduca: la memoria crece innecesariamente.
 
 > **Si algo falla:**
-> - **El compilador dice `Argument of type '...' is not assignable to parameter of type 'never'`:** ¡Funcionó exactamente como debía! Lee qué variante te indica el mensaje de error y agrégale su `case` correspondiente.
+> - **Nota:** En producción añade además un tamaño máximo (`maxSize`) para acotar RAM.
 
 > **Dudas frecuentes:**
-> - *¿Funciona `assertNever` si también hay casos repetidos o ramas `if / else if`?* Sí: en una cadena `if (x.tipo === "a") ... else if (x.tipo === "b") ... else { assertNever(x); }`, el último `else` reduce exactamente igual a `never`.
-
-#### Ejercicio verificable 2
-Si añades un nuevo miembro a una unión discriminada y usas `default: return assertNever(evento)` dentro de tu `switch`, ¿qué sucede al ejecutar `tsc --noEmit` antes de agregar el `case` nuevo?
-
-**Respuesta esperada:** Falla la compilación porque el nuevo miembro no es asignable a never
-</details>
-
-### Tema 3: Branded types (nominales) y `as const` para evitar mezclar IDs · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- entender el punto débil del tipado estructural cuando dos conceptos distintos comparten el tipo `string` (como `UsuarioId` y `FacturaId`);
-- implementar **branded types** (*opaque / nominal types*) mediante propiedades fantasma con `unique symbol` o marca literal sin costo en runtime;
-- usar **`as const`** y listas constantes para derivar uniones literales automáticamente desde un solo arreglo fuente.
-
-> **Antes de seguir:** En TypeScript si escribes `type ClienteId = string; type FacturaId = string;`, para el compilador ambos son **idénticos**. Si llamas `asignarFactura(facturaId, clienteId)` con los dos argumentos invertidos al revés, compila feliz y corrompes datos reales en la base!
-
-> **Problema real:** Tienes funciones con varios IDs o unidades (`transferir(origenId, destinoId, centavos)` o `conectar(puerto, timeoutMs)`). Al ser todos `string` o `number` simples, intercambiar dos argumentos por descuido pasa todas las comprobaciones de `tsc`.
-
-> **Modelo mental:** Como TypeScript es estructural, añadimos una **marca fantasma invisible en compilación** (*brand*) usando una intersección con una propiedad única (`string & { readonly __brand: "ClienteId" }`). En JavaScript real, ese valor sigue siendo un simple `string` plano sin objetos extra ni sobrecarga en memoria; pero en TypeScript, `ClienteId` y `FacturaId` ahora llevan etiquetas incompatibles y solo pueden fabricarse pasando por sus funciones constructoras/validadoras!
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Raw["'usr_123' (string normal)"] -->|"crearUsuarioId('usr_123')"| BrandU["UsuarioId (string & brand Usuario)"]
-  Raw2["'fac_999' (string normal)"] -->|"crearFacturaId('fac_999')"| BrandF["FacturaId (string & brand Factura)"]
-  Fn["buscarFactura(id: FacturaId)"] -->|"Pasas UsuarioId por error"| Err["Rechazado por tsc al instante"]
-```
-
-1. **Cero costo en runtime:** Una función constructora `function aUsuarioId(id: string): UsuarioId { return id as UsuarioId; }` (idealmente validando formato como prefijo `usr_` o UUID) devuelve exactamente el mismo `string` en JS.
-2. **Mayor seguridad con `unique symbol`:** Usar `declare const usuarioBrand: unique symbol; type UsuarioId = string & { readonly [usuarioBrand]: true }` evita incluso que alguien invente una propiedad `__brand` manual accidentalmente, y ni siquiera aparece en el autocompletado de propiedades del string!
-3. **`as const` como fuente única:** `const ROLES = ["admin", "editor", "lector"] as const; type Rol = (typeof ROLES)[number];` mantiene alineados tu arreglo runtime (para iterar o validar) y tu tipo unión estático sin repetir nada.
-
-#### Glosario del tema
-- **Branded type (tipo marcado/nominal):** Intersección entre un tipo primitivo y una marca de tipo fantasma en tiempo de compilación para distinguir conceptos incompatibles (como `UsuarioId` vs `PedidoId`) con cero costo en runtime.
-- **`(typeof ARR)[number]`:** Patrón de TypeScript que extrae la unión literal de todos los elementos de una tupla constante declarada con `as const`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Migración a TypeScript** · Carpeta `~/labs/typescript/m3` · Archivo/entorno `pagos-dominio.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/typescript/m3` · Ejecución: `npx tsx pagos-dominio.ts`.
-
-Implementa dos *branded types* incompatibles usando `unique symbol` con constructores que validan formato en runtime, y deriva una unión desde un arreglo `as const`:
-
-```ts
-declare const clienteSym: unique symbol;
-declare const facturaSym: unique symbol;
-
-type ClienteId = string & { readonly [clienteSym]: true };
-type FacturaId = string & { readonly [facturaSym]: true };
-
-function parsearClienteId(valor: string): ClienteId {
-  if (!valor.startsWith("cli_")) throw new Error(`ClienteId inválido: ${valor}`);
-  return valor as ClienteId;
-}
-
-function parsearFacturaId(valor: string): FacturaId {
-  if (!valor.startsWith("fac_")) throw new Error(`FacturaId inválido: ${valor}`);
-  return valor as FacturaId;
-}
-
-function emitirRecibo(cliente: ClienteId, factura: FacturaId) {
-  console.log(`Recibo emitido: cliente=${cliente}, factura=${factura}`);
-}
-
-const MONEDAS = ["USD", "EUR", "MXN"] as const;
-type Moneda = (typeof MONEDAS)[number]; // "USD" | "EUR" | "MXN"
-
-const cId = parsearClienteId("cli_101");
-const fId = parsearFacturaId("fac_509");
-const divisa: Moneda = "EUR";
-emitirRecibo(cId, fId);
-console.log("Divisa:", divisa);
-// emitirRecibo(fId, cId); // Error: FacturaId no es asignable a ClienteId!
-```
-
-> **Salida esperada:** Imprime `Recibo emitido: cliente=cli_101, factura=fac_509` y `Divisa: EUR`. Además, intercambiar `fId` y `cId` en la llamada falla inmediatamente al compilar, y pasar `"123"` crudo sin validar también falla.
-
-> **Trampa común:** Exportar atajos inseguros `valor as ClienteId` esparcidos por todo el código: concentra el único `as ClienteId` dentro de la función validadora (`parsearClienteId` o un parser Zod `.brand()`), para tener garantía real tanto en compilación como en ejecución.
-
-> **Si algo falla:**
-> - **`unique symbol` da error si lo pones sobre `let` en lugar de `const` o fuera del nivel de módulo:** `declare const miSym: unique symbol;` debe declararse con `const` a nivel superior del módulo (o `static readonly` en clase).
-
-> **Dudas frecuentes:**
-> - *¿Un `ClienteId` branded sigue pudiendo usarse donde esperan un `string` normal (como `console.log`, `startsWith`, template strings)?* ¡Sí! Porque es un subtipo de `string` (`string & { ... }`), así que conserva todos los métodos de lectura de `string` pero impide aceptar cualquier `string` suelto donde esperan específicamente un `ClienteId`.
+> - *¿Puedo restringir `V` para que nunca sea `undefined`?* Sí: `<K, V extends {}>` o `NonNullable<V>`.
 
 #### Ejercicio verificable 3
-Si tienes `const ESTADOS = ["abierto", "cerrado"] as const;`, ¿qué expresión de tipo de TypeScript extrae automáticamente la unión `"abierto" | "cerrado"` directamente desde ese arreglo?
+¿Por qué inyectar `ahora = Date.now()` como parámetro opcional en `set` y `get` mejora las pruebas de `CacheTipada`?
 
-**Respuesta esperada:** (typeof ESTADOS)[number]|typeof ESTADOS[number]
+**Respuesta esperada:** Porque permite simular el paso del tiempo de forma determinista y en milisegundos sin usar setTimeout reales
+
 </details>
 
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Cierra tu modelado de dominio imposible de corromper en `pagos-dominio.ts`:
-1. Crea `UsuarioId` y `PagoId` como *branded types* validados por sus funciones `crearUsuarioId` / `crearPagoId`.
-2. Modela `EstadoPago` como unión discriminada con variantes `"pendiente"`, `"completado"` (con `pagadoEn: Date`) y `"fallido"` (con `codigoError: string`).
-3. Escribe `describirPago(p: EstadoPago): string` cubriendo todos los casos y protegiendo el bloque `default` con `assertNever(p)`.
-
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Módulo de dominio con máquina de estados exhaustiva mediante assertNever e identificadores branded* en `~/labs/typescript/m3`. En el [Módulo 4: Result y asincronía](/curso/typescript/4) tomarás exactamente esta base para construir **Asincronía tipada, patrón Result<T, E> y cancelación**.
+> **Hacia dónde vamos:** Ya tienes listo *Utilidades genéricas de indexación y extracción segura por clave en src/10_genericos.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 4: Utility y Mapped Types](/curso/typescript/4) continuaremos sobre estos mismos archivos para avanzar a **Utility Types y Mapped Types: transformar tipos sin repetir código**.

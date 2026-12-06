@@ -1,10 +1,8 @@
 # Módulo 4: Identidad y acceso con IAM
 
-
-> **De dónde venimos:** En el [Módulo 3: Secretos](/curso/cloud/3) cerraste *Aplicación que lee todos sus secretos y configuración desde la nube, sin nada hardcodeado*. Ahora abres `~/labs/cloud/m4` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Identidad y acceso con IAM**.
+> **De dónde venimos:** En el [Módulo 3: Secretos](/curso/cloud/3) cerraste *Práctica verificable de Secretos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Identidad y acceso con IAM**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Principio de mínimo privilegio · Avanzado · 30 min
 
@@ -30,8 +28,7 @@ Al finalizar este tema podrás: escribir la política real de mínimo privilegio
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m4` · Archivo/entorno `politica-minima.json` · Estado previo: arrancas limpio en `~/labs/cloud/m4` tras completar la preparación inicial del capítulo · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar `"Action": "sqs:*"` o `"Resource": "*"` "para que funcione rápido" o olvidar incluir `sqs:DeleteMessage` junto a `sqs:ReceiveMessage` (lo que provoca que el mensaje vuelva a aparecer tras el `VisibilityTimeout` y se procese en bucle infinito).
 
@@ -94,8 +91,7 @@ Al finalizar este tema podrás: comprobar, mediante un error real provocado a pr
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m4` · Archivo/entorno `politica-excesiva.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m4` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Confiar en que un entorno administrado impedirá `DeleteTable` o la exposición pública de datos por defecto; si la política IAM del cliente autoriza `dynamodb:*` sobre `*`, la API aceptará la destrucción inmediata de la tabla sin confirmación adicional.
 
@@ -157,8 +153,7 @@ Al finalizar este tema podrás: crear el rol IAM real que `confirmar-entrega` de
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m4` · Archivo/entorno `trust-lambda.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m4` · Ejecución: `aws iam attach-role-policy --role-name RutaFlowConfirmarEntregaRole --policy-arn "$POLICY_ARN"`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Confundir la política de confianza (`--assume-role-policy-document`) con la política de permisos: si intentas poner acciones de DynamoDB dentro de `trust-lambda.json`, `create-role` falla o el servicio Lambda no podrá asumir el rol porque falta `"Principal": {"Service": "lambda.amazonaws.com"}` con `"Action": "sts:AssumeRole"`.
 
@@ -216,8 +211,7 @@ Al finalizar este tema podrás: leer, interpretar y evaluar desde cero la estruc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m4` · Archivo/entorno `src/policy.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m4` · Ejecución: `mkdir -p ejemplo-policy/src && cd ejemplo-policy`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar el sufijo `/*` al escribir el ARN de objetos S3 (`arn:aws:s3:::mi-bucket` en lugar de `arn:aws:s3:::mi-bucket/*`): el ARN sin barra apunta al bucket en sí (operaciones como `s3:ListBucket`), mientras que las operaciones sobre objetos como `s3:GetObject` requieren `/*` para coincidir con las claves internas.
 
@@ -297,8 +291,7 @@ Al finalizar este tema podrás: rotar de forma controlada las credenciales de ac
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m4` · Archivo/entorno terminal en `~/labs/cloud/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m4` · Ejecución: `aws iam list-access-keys --user-name usuario-de-prueba`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar crear una tercera Access Key sin haber eliminado una de las dos existentes: IAM impone un límite estricto de 2 Access Keys por usuario y rechazará la solicitud con `LimitExceeded`. Además, dejar claves en estado `Inactive` sin limpiarlas luego impide futuras rotaciones automáticas.
 
@@ -329,4 +322,4 @@ Tras comprobar que `$OLD_KEY` figura con `Status: Inactive` y `$NEW_KEY` con `St
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Usuario con permisos mínimos (solo lectura sobre un bucket) verificados con simulate-principal-policy* en `~/labs/cloud/m4`. En el [Módulo 5: S3](/curso/cloud/5) tomarás exactamente esta base para construir **Almacenamiento en la nube con S3**.
+> **Hacia dónde vamos:** En el [Módulo 5: S3](/curso/cloud/5) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Almacenamiento en la nube con S3**.

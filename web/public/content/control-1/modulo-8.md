@@ -9,7 +9,7 @@ Sistemas mecánicos, motores, hornos y tanques se describen con las mismas ecuac
 - Modelar sistemas térmicos e hidráulicos de primer orden.
 - Usar las analogías entre dominios.
 
-> **De dónde venimos:** En el [Módulo 7: Circuitos y op-amps](/curso/control-1/7) cerraste *Función de transferencia del circuito del Parcial 1 resuelta*. Ahora abres `~/labs/control-1/m8` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Modelado de sistemas físicos**.
+> **De dónde venimos:** En el [Módulo 7: Circuitos y op-amps](/curso/control-1/7) cerraste *Práctica verificable de Circuitos y op-amps*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Modelado de sistemas físicos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -58,7 +58,7 @@ En estado estacionario (\(s \to 0\)), la masa queda quieta (\(\dot x = \ddot x =
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m8` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -152,7 +152,7 @@ Si la variable controlada es la **velocidad angular** \(\omega(t) = \dot\theta(t
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m8` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -239,7 +239,7 @@ Y la de posición angular añade un integrador puro: \(\frac{\Theta(s)}{V_a(s)} 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m8` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -325,7 +325,7 @@ En ambos casos, el sistema no oscila por sí solo: responde exponencialmente con
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m8` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -409,7 +409,7 @@ Así, en un RLC serie, \(\omega_n = \sqrt{\frac{1/C}{L}} = \frac{1}{\sqrt{LC}}\)
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/control-1/m8` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -522,7 +522,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `rlc_dos_fuentes.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/control-1/m8` · Ejecución: `python3 rlc_dos_fuentes.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 **Archivo:** `rlc_dos_fuentes.py`
 
@@ -574,4 +574,4 @@ Como \(0 < \zeta < 1\), el sistema es **subamortiguado**.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Modelo de un sistema físico con su G(s) y su respuesta* en `~/labs/control-1/m8`. En el [Módulo 9: Linealización](/curso/control-1/9) tomarás exactamente esta base para construir **Linealización**.
+> **Hacia dónde vamos:** En el [Módulo 9: Linealización](/curso/control-1/9) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Linealización**.

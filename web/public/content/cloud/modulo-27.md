@@ -1,6 +1,6 @@
 # Módulo 27: Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup
 
-> **De dónde venimos:** En el [Módulo 26: CodeBuild y CodeDeploy](/curso/cloud/26) cerraste *Una compilación real con artefacto en S3, y un despliegue canary de Lambda completado exitosamente con CodeDeploy*. Ahora abres `~/labs/cloud/m27` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup**.
+> **De dónde venimos:** En el [Módulo 26: CodeBuild y CodeDeploy](/curso/cloud/26) cerraste *Práctica verificable de CodeBuild y CodeDeploy*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
 
@@ -71,7 +71,7 @@ aws configservice describe-compliance-by-config-rule --config-rule-names demo-s3
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m27` · Archivo/entorno `src/labs/modulo-25/tema-1-config-rule.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m27` tras completar la preparación inicial del capítulo · Ejecución: `aws configservice describe-compliance-by-config-rule --config-rule-names demo-s3-versionado`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-1-config-rule.sh — ejecutar con: bash tema-1-config-rule.sh
@@ -165,7 +165,7 @@ aws appconfig create-hosted-configuration-version --application-id "$APP_ID" \
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m27` · Archivo/entorno `src/labs/modulo-25/tema-2-appconfig.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m27` · Ejecución: `APP_ID=$(aws appconfig create-application --name demo-config --query 'Id' --output text)`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-2-appconfig.sh — ejecutar con: bash tema-2-appconfig.sh
@@ -270,7 +270,7 @@ aws appconfigdata get-latest-configuration --configuration-token "$TOKEN"
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m27` · Archivo/entorno `src/labs/modulo-25/tema-3-appconfigdata.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m27` · Ejecución: `PROFILE_ID=$(aws appconfig list-configuration-profiles --application-id "$APP_ID" \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-3-appconfigdata.sh — ejecutar con: bash tema-3-appconfigdata.sh
@@ -377,7 +377,7 @@ aws backup create-backup-selection --backup-plan-id "$PLAN_ID" --backup-selectio
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m27` · Archivo/entorno `src/labs/modulo-25/tema-4-backup-plan.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m27` · Ejecución: `aws backup create-backup-vault --backup-vault-name demo-boveda`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-4-backup-plan.sh — ejecutar con: bash tema-4-backup-plan.sh
@@ -480,7 +480,7 @@ aws backup describe-backup-vault --backup-vault-name demo-boveda --query 'Number
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m27` · Archivo/entorno `src/labs/modulo-25/tema-5-ciclo-de-vida.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m27` · Ejecución: `JOB_ID=$(aws backup start-backup-job --backup-vault-name demo-boveda \`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-5-ciclo-de-vida.sh — ejecutar con: bash tema-5-ciclo-de-vida.sh
@@ -558,7 +558,7 @@ Prerrequisitos: archivos, JSON, terminal y `jq`. Es un ejemplo independiente loc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m27` · Archivo/entorno `restaurado.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m27` · Ejecución: `mkdir simulacro-backup`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir simulacro-backup
@@ -608,4 +608,4 @@ En `restaurar.sh`, ¿por qué el script copia `envios.backup.json` hacia `restau
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Una configuración desplegada y leída dinámicamente con AppConfig, y un plan de respaldo funcionando con un punto de recuperación real para una tabla DynamoDB* en `~/labs/cloud/m27`. En el [Módulo 28: Transfer Family](/curso/cloud/28) tomarás exactamente esta base para construir **Transferencia de archivos gestionada con Transfer Family**.
+> **Hacia dónde vamos:** En el [Módulo 28: Transfer Family](/curso/cloud/28) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Transferencia de archivos gestionada con Transfer Family**.

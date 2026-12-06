@@ -1,15 +1,5 @@
 # Módulo 8: Arquitectura MVVM y capas
 
-**Entorno comprobado para esta edición (2026-11-25):** los view models, el dominio, la capa de datos y la prueba de
-arquitectura se escribieron en Swift 6.4.3 (modo de lenguaje Swift 6) y se probaron en Linux x86_64 con Swift
-Testing 6.4.3, en `/home/estudiante/labs/ios/ios8` (tu `~/labs/ios/ios8`): `@Observable` y
-`withObservationTracking` vienen con Swift (el módulo `Observation`), así que los view models se prueban sin
-ninguna vista y sin la Mac. Las vistas de SwiftUI y la app real se compilaron y ejecutaron en una Mac con macOS
-27.2, Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17 con iOS 27.2, donde también se repitieron las 11
-pruebas del paquete con `swift test`. Límites honestos: en la Mac, las capas se copian a la app como carpetas de un
-solo módulo (el laboratorio no agrega el paquete local al proyecto de Xcode); lo que eso cambia se explica en el
-Tema 3.
-
 En los módulos anteriores, cada pantalla hacía todo: pedía los datos, decidía las reglas y dibujaba. Funciona
 hasta que hay que probar una regla sin abrir el simulador, reutilizarla en otra pantalla o cambiar de dónde salen
 los datos. Este módulo separa la app en capas con responsabilidades claras, prueba cada una por su lado y, lo más
@@ -24,69 +14,9 @@ importante, comprueba con una prueba que nadie rompa la separación.
 **Esquema del módulo:** Tema 1 (el view model probado sin vista) → Tema 2 (dominio: casos de uso y repositorios) →
 Tema 3 (capas como módulos y prueba de arquitectura) → Tema 4 (composición y vistas, en el simulador) → Proyecto 45.
 
-**Qué necesitas saber antes:** del Módulo 2, **`@State` y `@Observable`** (Temas 1 y 3); del Módulo 4, **`actor`,
-`@MainActor` y `Sendable`** (Temas 3 y 4); del Módulo 5, **los errores tipados** (Tema 2); del Módulo 0, **los
-protocolos** (Tema 3).
-
-**Qué no se repite:** cómo funciona `@Observable` por dentro (Módulo 2), la red (Módulo 5) ni SwiftData (Módulo 6).
-La capa de datos de este módulo usa un archivo JSON para que todo se pueda ejecutar en cualquier sistema; cambiarla
-por la red o por SwiftData es justo lo que la arquitectura permite sin tocar lo demás.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios8 && cd ~/labs/ios/ios8
-$ mkdir nucleo && cd nucleo
-$ swift package init --type library --name Nucleo
-```
-
-Reemplaza `Package.swift` por este, con un módulo por capa:
-
-```swift
-// swift-tools-version: 6.0
-import PackageDescription
-
-// Una capa por módulo: el compilador hace cumplir quién puede importar a quién.
-let package = Package(
-    name: "Nucleo",
-    platforms: [.macOS(.v15), .iOS(.v18)],
-    products: [
-        .library(name: "Dominio", targets: ["Dominio"]),
-        .library(name: "Datos", targets: ["Datos"]),
-        .library(name: "Presentacion", targets: ["Presentacion"]),
-    ],
-    targets: [
-        .target(name: "Dominio"),  // modelos, reglas, contratos: no depende de nadie
-        .target(name: "Datos", dependencies: ["Dominio"]),  // implementa los contratos
-        .target(name: "Presentacion", dependencies: ["Dominio"]),  // view models: no conoce Datos
-        .testTarget(name: "DominioTests", dependencies: ["Dominio", "Datos"]),
-        .testTarget(name: "PresentacionTests", dependencies: ["Presentacion", "Dominio"]),
-        .testTarget(name: "ArquitecturaTests"),
-    ]
-)
-```
-
-La estructura final:
-
-```text
-ios8/
-├── nucleo/
-│   ├── Sources/Dominio/          Envio, RepositorioEnvios (protocolo), MarcarEntregado (caso de uso)
-│   ├── Sources/Datos/            EnvioDTO, RepositorioEnviosJSON
-│   ├── Sources/Presentacion/     ListaEnviosViewModel, DetalleEnvioViewModel, mensajes
-│   └── Tests/                    PresentacionTests, DominioTests, ArquitecturaTests
-├── ejemplos_que_fallan/          una violación de capas, para el Tema 3
-└── app/                          proyecto de Xcode EnviosApp
-    ├── App/Vistas/               PantallaEnvios, DetalleEnvio (solo SwiftUI)
-    ├── App/Composicion/          EnviosApp (raíz de composición), Muestras
-    └── Pruebas/                  capturas
-```
-
-
-> **De dónde venimos:** En el [Módulo 7: Combine](/curso/ios/7) cerraste *Buscador con debounce implementado con Combine*. Ahora abres `~/labs/ios/m8` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Arquitectura MVVM**.
+> **De dónde venimos:** En el [Módulo 7: Combine](/curso/ios/7) cerraste *Práctica verificable de Combine*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-8`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Arquitectura MVVM**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: El view model @Observable, probado sin vista · Intermedio · 45 min
 
@@ -583,8 +513,39 @@ cuando `marcar` cambia `envios`, Observation avisa. La prueba lo muestra: 1 avis
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m8` · Archivo/entorno `MensajesError.swift` · Estado previo: arrancas limpio en `~/labs/ios/m8` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-8 && cd ~/labs/ios/aurora-ios/mod-8
+$ mkdir nucleo && cd nucleo
+$ swift package init --type library --name Nucleo
+```
+
+```swift
+// swift-tools-version: 6.0
+import PackageDescription
+
+// Una capa por módulo: el compilador hace cumplir quién puede importar a quién.
+let package = Package(
+    name: "Nucleo",
+    platforms: [.macOS(.v15), .iOS(.v18)],
+    products: [
+        .library(name: "Dominio", targets: ["Dominio"]),
+        .library(name: "Datos", targets: ["Datos"]),
+        .library(name: "Presentacion", targets: ["Presentacion"]),
+    ],
+    targets: [
+        .target(name: "Dominio"),  // modelos, reglas, contratos: no depende de nadie
+        .target(name: "Datos", dependencies: ["Dominio"]),  // implementa los contratos
+        .target(name: "Presentacion", dependencies: ["Dominio"]),  // view models: no conoce Datos
+        .testTarget(name: "DominioTests", dependencies: ["Dominio", "Datos"]),
+        .testTarget(name: "PresentacionTests", dependencies: ["Presentacion", "Dominio"]),
+        .testTarget(name: "ArquitecturaTests"),
+    ]
+)
+```
 
 #### Paso 1 · Crea el paquete y el dominio mínimo
 Crea `Package.swift`, `Envio.swift` y `RepositorioEnvios.swift`.
@@ -1131,8 +1092,7 @@ pantalla, pero no dice dónde van las reglas compartidas; para eso se agregó la
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m8` · Archivo/entorno `MensajesError.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m8` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Extrae la regla
 Crea `MarcarEntregado.swift` en `Dominio` y cambia `marcar` del view model para usarlo.
@@ -1621,11 +1581,11 @@ Al compilar también las pruebas:
 $ swift build --build-tests 2>&1 | grep -E 'error:|Build'
 Building for debugging...
 error: link command failed with exit code 1 (use -v to see invocation)
-/home/estudiante/labs/ios/ios8/nucleo/Package.swift: PresentacionTests-test-runner: /home/estudiante/labs/ios/ios8/nucleo/.build/out/Products/Debug-linux-x86_64/PresentacionTests.so: error: undefined reference to '$s5Datos21RepositorioEnviosJSONC7Dominio0bC0AAWP'
-/home/estudiante/labs/ios/ios8/nucleo/Package.swift: PresentacionTests-test-runner: /home/estudiante/labs/ios/ios8/nucleo/.build/out/Products/Debug-linux-x86_64/PresentacionTests.so: error: undefined reference to '$s5Datos21RepositorioEnviosJSONC7archivoAC20FoundationEssentials3URLV_tcfC'
-/home/estudiante/labs/ios/ios8/nucleo/Package.swift: PresentacionTests-test-runner: /home/estudiante/labs/ios/ios8/nucleo/.build/out/Products/Debug-linux-x86_64/PresentacionTests.so: error: undefined reference to '$s5Datos21RepositorioEnviosJSONCMa'
-/home/estudiante/labs/ios/ios8/nucleo/Package.swift: PresentacionTests-test-runner: clang: error: linker command failed with exit code 1 (use -v to see invocation)
-error: Ld /home/estudiante/labs/ios/ios8/nucleo/.build/out/Products/Debug-linux-x86_64/PresentacionTests-test-runner normal failed with a nonzero exit code. Command line:     cd /home/estudiante/labs/ios/ios8/nucleo
+~/labs/ios/aurora-ios/mod-8/nucleo/Package.swift: PresentacionTests-test-runner: ~/labs/ios/aurora-ios/mod-8/nucleo/.build/out/Products/Debug-linux-x86_64/PresentacionTests.so: error: undefined reference to '$s5Datos21RepositorioEnviosJSONC7Dominio0bC0AAWP'
+~/labs/ios/aurora-ios/mod-8/nucleo/Package.swift: PresentacionTests-test-runner: ~/labs/ios/aurora-ios/mod-8/nucleo/.build/out/Products/Debug-linux-x86_64/PresentacionTests.so: error: undefined reference to '$s5Datos21RepositorioEnviosJSONC7archivoAC20FoundationEssentials3URLV_tcfC'
+~/labs/ios/aurora-ios/mod-8/nucleo/Package.swift: PresentacionTests-test-runner: ~/labs/ios/aurora-ios/mod-8/nucleo/.build/out/Products/Debug-linux-x86_64/PresentacionTests.so: error: undefined reference to '$s5Datos21RepositorioEnviosJSONCMa'
+~/labs/ios/aurora-ios/mod-8/nucleo/Package.swift: PresentacionTests-test-runner: clang: error: linker command failed with exit code 1 (use -v to see invocation)
+error: Ld ~/labs/ios/aurora-ios/mod-8/nucleo/.build/out/Products/Debug-linux-x86_64/PresentacionTests-test-runner normal failed with a nonzero exit code. Command line:     cd ~/labs/ios/aurora-ios/mod-8/nucleo
 error: Build failed
 ```
 
@@ -1634,8 +1594,8 @@ Y desde cero, sin la carpeta `.build`:
 ```text
 $ rm -rf .build && swift build 2>&1 | grep -E 'error:|Build'
 Building for debugging...
-error: SwiftCompile normal x86_64 failed with a nonzero exit code. Command line:     cd /home/estudiante/labs/ios/ios8
-/home/estudiante/labs/ios/ios8/nucleo/Sources/Presentacion/ListaEnviosViewModel.swift:2:8: error: no such module 'Datos'
+error: SwiftCompile normal x86_64 failed with a nonzero exit code. Command line:     cd ~/labs/ios/aurora-ios/mod-8
+~/labs/ios/aurora-ios/mod-8/nucleo/Sources/Presentacion/ListaEnviosViewModel.swift:2:8: error: no such module 'Datos'
    |        `- error: no such module 'Datos'
 error: Build failed
 ```
@@ -1811,8 +1771,7 @@ ejecute en Linux, donde ese código ni siquiera compilaría, y revisa las vistas
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m8` · Archivo/entorno `Package.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m8` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe la prueba
 Crea `ArquitecturaTests.swift` y ejecuta `swift test --filter ArquitecturaTests`.
@@ -2369,8 +2328,7 @@ cambian, y la prueba de arquitectura vigila que el cambio no se filtre a otra ca
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m8` · Archivo/entorno `URL.applicationSupportDirectory/envios.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m8` · Ejecución: `set -u`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la app
 En Xcode, `EnviosApp` (iOS 18, SwiftUI, Swift Testing). Agrega las carpetas `Dominio`, `Datos` y `Presentacion`
@@ -2463,4 +2421,4 @@ reglas y una línea por cada caso de uso (qué regla tiene y qué pantallas lo u
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App reestructurada en capas (vista/viewmodel/datos) con dependencias inyectadas* en `~/labs/ios/m8`. En el [Módulo 9: Testing](/curso/ios/9) tomarás exactamente esta base para construir **Testing en iOS**.
+> **Hacia dónde vamos:** En el [Módulo 9: Testing](/curso/ios/9) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing en iOS**.

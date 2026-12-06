@@ -1,257 +1,257 @@
-# Módulo 19 · API Gateway, BFF y políticas de edge en Node.js
+# Módulo 19: Ruta Node · API Gateway, patrón BFF y políticas de borde en Node
 
-Cuando múltiples clientes (móvil, web, socios externos) consumen decenas de microservicios internos, exponer cada servicio directamente multiplica problemas de CORS, tokens JWT duplicados, rate limiting disperso y chats de red lentos. Este módulo enseña a diseñar la frontera **edge** con criterio: **API Gateway** delgado para políticas transversales, **BFF (Backend for Frontend)** adaptado por canal sin duplicar dominio, **Auth + Rate Limit + Request Shaping** en el borde y **Agregación resiliente con timeouts parciales**.
-
-## Objetivos del módulo
-
-- Diferenciar las responsabilidades exactas de un **API Gateway** (infraestructura transversal) frente a un **BFF** (adaptación de UX).
-- Proteger el clúster en la frontera mediante validación JWT, **rate limiting (`429`)** y límites de tamaño/payload (`413`).
-- Evitar la suplantación de cabeceras internas (`X-User-Id`) mediante fronteras de confianza explícitas (**trust boundary**).
-- Orquestar agregaciones paralelas en edge con `Promise.allSettled` y degradación parcial para no tumbar toda la pantalla ante un fallo secundario.
-
-> **De dónde venimos:** En el [Módulo 18: Spring · Cloud avanzado](/curso/microservicios/18) cerraste *Conjunto de servicios con gateway, resiliencia, comunicación HTTP/gRPC, trazas y contratos verificables*. Ahora abres `~/labs/microservicios/m19` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · API Gateway, BFF y edge en Node**.
+> **De dónde venimos:** En el [Módulo 17: Node · Observabilidad Node](/curso/microservicios/17) dejaste listo en `~/labs/microservicios/aurora-ms`: *Logger estructurado JSON con correlación traceId y contador de métricas RED en node-pedidos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/microservicios/aurora-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · API Gateway, patrón BFF y políticas de borde en Node**.
 
 ## Aprende construyendo
 
-### Tema 1: Patrón API Gateway sin lógica de dominio · Intermedio · 120 min
+### Tema 1: Qué pertenece al API Gateway y qué pertenece a un BFF · Avanzado · 45 min
 
-> **Problema real:** La aplicación móvil conoce 12 URLs de microservicios internos, y cuando el equipo mueve un módulo o cambia la verificación de JWT tiene que coordinar cambios en cada cliente y microservicio a la vez.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** El **API Gateway** (Kong, Envoy, Nginx o Node Edge Proxy) actúa como la puerta de control única de entrada: autentica, limita abusos, inyecta `X-Request-Id` y enruta al microservicio correspondiente — jamás calcula precios ni aplica reglas de negocio.
+#### Objetivos
+Al terminar este tema sabrás:
+- mantener el borde delgado (*thin edge*): Cero acceso directo a bases de datos desde el Gateway o BFF
+- adaptar y comprimir payloads por canal: Ahorra batería y datos en móvil
+- establecer timeouts estrictos por llamada agregada: Ningún servicio lento debe colgar toda la vista
 
-<details>
-<summary>Capa 1: Versión esencial — Tabla de enrutamiento limpia en borde</summary>
+> **Antes de empezar:** Una app móvil necesita un JSON compacto con 4 campos; un panel web de administración necesita 20 campos y métricas. Un BFF adapta la respuesta para cada cliente.
 
+> **Problema real:** Un equipo mete reglas de cálculo de impuestos dentro del Gateway y termina creando un monolito gigante en el borde.
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m19` · Archivo/entorno `gateway.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m19` tras completar la preparación inicial del capítulo · Ejecución: `node gateway.mjs`.
+> **Modelo mental:** El **Gateway** es el control de seguridad del aeropuerto (TLS, enrutamiento, rate limit); el **BFF** es un recepcionista dedicado que arma la bandeja exacta para móvil o para web, sin cocinar las reglas de negocio.
 
-```js
-// gateway.mjs
-const routes = {
-  '/orders': 'http://orders:3001',
-  '/catalog': 'http://catalog:3002',
-};
+#### Cómo funciona
 
-function resolveTarget(path) {
-  return routes[path] ?? null;
-}
-
-console.log(resolveTarget('/orders'));
-console.log(resolveTarget('/unknown') === null);
+```mermaid
+flowchart LR
+  Mob["aurora-app móvil"] --> BFF["node-bff-movil (:3000)"]
+  BFF --> Cat["node-catalogo (:3001)"]
+  BFF --> Ped["node-pedidos (:3002)"]
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Separar routing de negocio</summary>
-
-Señal clara de mala arquitectura: cada vez que el equipo de producto pide una regla nueva de checkout o descuentos hay que abrir un Pull Request en el repositorio del API Gateway. Mantén en el edge solo políticas transversales (TLS, AuthN, Rate Limiting, CORS, logging de acceso, routing por versión/path).
-
-</details>
-
-> **Trampa común:** Meter lógica condicional de negocio o transformaciones pesadas de entidad dentro del gateway central convirtiéndolo en un monolito cuello de botella compartido por toda la empresa.
+1. **Mantener el borde delgado (*thin edge*):** Cero acceso directo a bases de datos desde el Gateway o BFF.
+2. **Adaptar y comprimir payloads por canal:** Ahorra batería y datos en móvil.
+3. **Establecer timeouts estrictos por llamada agregada:** Ningún servicio lento debe colgar toda la vista.
 
 #### Glosario del tema
-
-- **API Gateway**: punto único de entrada HTTP que centraliza políticas transversales (routing, TLS, auth, rate limiting, observabilidad) hacia backends internos.
-- **Cross-cutting concern**: preocupación técnica compartida por todos los servicios (autorización, logs, throttling) mejor gestionada de manera uniforme en infraestructura.
-
-#### Ejercicio verificable
-
-¿Por qué un bug en una regla de validación de facturas jamás debería vivir dentro del código del API Gateway?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque mezcla dominio de negocio (`billing`) con infraestructura de tráfico compartida por todos los equipos, impidiendo despliegues independientes de facturación y aumentando el riesgo de tumbar el acceso completo del resto de la tienda.
+- **BFF (Backend for Frontend):** Servicio de borde dedicado a adaptar y agregar llamadas para un tipo de interfaz concreta (móvil o web).
 
 </details>
 
----
-
-### Tema 2: Patrón BFF (Backend for Frontend) · Intermedio · 120 min
-
-> **Problema real:** Un mismo endpoint `GET /orders/123` devuelve un objeto gigante de 45 campos pensado para un panel admin web, penalizando ancho de banda y batería en la app móvil, mientras el equipo duplica cálculos de totales en el BFF web y móvil.
-
-> **Modelo mental:** Un **BFF** es un adaptador dedicado a un tipo de experiencia (móvil, web pública, partners) que consulta servicios internos en paralelo, proyecta solo los campos necesarios y traduce formatos — mientras la **fuente única de verdad de reglas de negocio sigue en los microservicios**.
-
 <details>
-<summary>Capa 1: Versión esencial — Proyección por canal</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m19` · Archivo/entorno `bff.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m19` · Ejecución: `node bff.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-bff/ficha-producto.mjs` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/microservicios/aurora-ms` (ya tienes `node-pedidos/logger.mjs`, `node-pedidos/traza-contexto.mjs`, `node-pedidos/metricas-red.mjs`) · Comando para probarlo: `node --check node-bff/ficha-producto.mjs`.
 
-```js
-// bff.mjs
-const order = { id: 'o1', total: 100, items: [{ sku: 'A1' }], internalNote: 'auditoria-interna' };
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
-const toMobileDto = ({ id, total }) => ({ id, total });
-const toWebDto = ({ id, total, items }) => ({ id, total, items });
-
-console.log('mobile-keys:', Object.keys(toMobileDto(order)));
-console.log('web-has-items:', Object.keys(toWebDto(order)).includes('items'));
+```bash
+mkdir -p node-bff && echo '{"name":"node-bff","type":"module"}' > node-bff/package.json
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Evitar BFF por cada pantalla</summary>
-
-Construye BFFs por **canal o experiencia diferenciada** (p. ej. `mobile-bff`, `web-bff`), propiedad directa del equipo frontend/producto de ese canal. Evita crear un micro-BFF por cada vista o pantalla, ya que multiplica infraestructura y despliegues sin beneficio.
-
-</details>
-
-> **Trampa común:** Corregir un cálculo de impuestos solo en el `mobile-bff` olvidando el `web-bff`, provocando que al usuario le cobren cifras distintas según desde qué dispositivo compre.
-
-#### Glosario del tema
-
-- **Over-fetching**: enviar decenas de atributos innecesarios al cliente desperdiciando red y tiempo de deserialización móvil.
-- **BFF (Backend for Frontend)**: capa adaptadora específica por canal cliente mantenida junto a su cliente para agregar y simplificar llamadas.
-
-#### Ejercicio verificable
-
-¿Quién debe ser dueño del repositorio de un `mobile-bff` en equipos multidisciplinares?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-El equipo que construye el cliente móvil (con soporte de backend para estándares), ya que el BFF existe precisamente para evolucionar rápido al ritmo de las pantallas y necesidades del cliente móvil sin bloquear APIs de dominio compartidas.
-
-</details>
-
----
-
-### Tema 3: Autenticación en edge, Rate Limiting y Request Shaping · Avanzado · 120 min
-
-![Rate limiter en el borde: Redis cuenta las peticiones por ventana y el limitador responde 429 sin tocar la API](content/figures/animados/limitador-de-peticiones.svg)
-
-*Figura animada. La segunda petición desborda la ventana y se rechaza antes de llegar a los servidores.*
-
-> **Problema real:** Un scraper o ataque envía 10.000 peticiones/segundo con payloads JSON de 50 MB contra tus endpoints de cálculo, o falsifica la cabecera `X-User-Id: admin` llamando directo a una ruta mal protegida detrás del borde.
-
-> **Modelo mental:** El edge actúa como escudo triple: **Autentica** credenciales en la puerta (`401`), limita caudal por cliente/IP en Redis devolviendo **`429 Too Many Requests`** + `Retry-After` (**Rate Limiting**), y recorta tamaño máximo de body (`413`) o cabeceras (**Request Shaping**). Además, los servicios internos solo confían en cabeceras `X-User-Id` cuando vienen firmadas o vía red privada **mTLS**.
-
-<details>
-<summary>Capa 1: Versión esencial — Pipeline defensivo de entrada</summary>
-
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m19` · Archivo/entorno `edge.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m19` · Ejecución: `node edge.mjs`.
+**Paso 2 — Escribe `node-bff/ficha-producto.mjs`** dentro de `~/labs/microservicios/aurora-ms`:
 
 ```js
-// edge.mjs
-function evaluateEdgePolicy(req) {
-  if (!req.authValid) return { status: 401 };
-  if (req.rateExceeded) return { status: 429, headers: { 'Retry-After': '30' } };
-  if (req.bodyBytes > 1024 * 64) return { status: 413 };
+export async function armarFichaMovil({ obtenerProducto, obtenerResenas }) {
+  const [prodRes, resenasRes] = await Promise.allSettled([obtenerProducto(), obtenerResenas()]);
+  if (prodRes.status !== 'fulfilled' || !prodRes.value) return null;
   return {
-    status: 200,
-    forwardedHeaders: { 'x-authenticated-user': req.userId },
-    targetPath: req.path,
+    sku: prodRes.value.sku,
+    nombre: prodRes.value.nombre,
+    precioCentavos: prodRes.value.precioCentavos,
+    resenas: resenasRes.status === 'fulfilled' ? resenasRes.value : [],
   };
 }
-
-console.log(evaluateEdgePolicy({ authValid: false }).status);
-console.log(evaluateEdgePolicy({ authValid: true, rateExceeded: true }).status);
-console.log(evaluateEdgePolicy({ authValid: true, rateExceeded: false, bodyBytes: 120, userId: 'u1', path: '/orders' }).status);
 ```
 
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+node --check node-bff/ficha-producto.mjs
+```
+
+Usando `Promise.allSettled`, si el servicio de reseñas cae o da timeout, el cliente móvil sigue viendo el producto y puede comprar normalmente.
+
+> **Salida esperada:**
+> ```text
+> Sintaxis válida en ficha-producto.mjs
+> ```
+
+> **Trampa común:** Usar `Promise.all` para combinar datos críticos (producto) con datos opcionales (reseñas): si fallan las reseñas, falla toda la pantalla.
+
+> **Si algo falla:**
+> - **El BFF crece sin control:** Si ves lógica de negocio (`if (cliente.esOro) descuento = ...`) dentro del BFF, muévela al microservicio de dominio correspondiente.
+
+> **Dudas frecuentes:**
+> - *¿Todo proyecto necesita un BFF?* No: incorpóralo cuando las necesidades de móvil, web y terceros divergen claramente.
+
+#### Ejercicio verificable 1
+¿Por qué `Promise.allSettled` es mejor que `Promise.all` en un BFF al combinar un dato crítico (producto) con uno opcional (reseñas)?
+
+**Respuesta esperada:** Porque permite devolver el producto con lista vacía de reseñas si el servicio opcional falla, logrando degradación parcial limpia
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Trust Boundary y autorización fina</summary>
+### Tema 2: Enrutamiento por versión y límites de payload en el borde · Avanzado · 45 min
 
-1. **Sanitizar cabeceras entrantes**: en el Gateway externo **elimina o sobrescribe siempre** cualquier cabecera `X-User-Id` / `X-Roles` enviada por el cliente de Internet antes de inyectar la verificada desde el JWT.
-2. **Autorización de recurso siempre en el servicio dueño**: validar en el edge que el JWT es válido (AuthN) **no reemplaza** comprobar dentro de `orders-service` que el usuario `u1` realmente es dueño del pedido `ord-99` (AuthZ / BOLA protection).
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al terminar este tema sabrás:
+- anunciar deprecación con cabeceras estándar `deprecation` y `sunset`: Avisa con meses de antelación a clientes integrados
+- medir uso real por versión en métricas: Nunca apagues `v1` sin confirmar que el tráfico es casi cero
+- aplicar límites de tamaño de payload en el borde: Detiene abusos antes de que lleguen a los servicios internos
 
-> **Trampa común:** Aceptar la cabecera HTTP `X-User-Id` dentro de un microservicio interno sin verificar mTLS/JWT ni limpiar esa cabecera en la puerta externa: cualquier atacante puede suplantar a cualquier usuario inyectando `X-User-Id`.
+> **Antes de empezar:** Al evolucionar APIs necesitas convivir con versiones `/v1/` y `/v2/` mientras las apps móviles antiguas se actualizan.
+
+> **Problema real:** Despliegas cambios incompatibles en `/api/productos` y todas las apps instaladas en teléfonos dejan de funcionar el mismo día.
+
+> **Modelo mental:** El enrutamiento por versión en el borde dirige `/api/v1/*` a la ruta compatible y `/api/v2/*` a la nueva, midiendo cuándo baja a cero el uso de `v1` para retirarla con seguridad.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Edge["Gateway / BFF"] -->|"/v1/"| V1["Contrato v1 (deprecado con Sunset)"]
+  Edge -->|"/v2/"| V2["Contrato v2"]
+```
+
+1. **Anunciar deprecación con cabeceras estándar `Deprecation` y `Sunset`:** Avisa con meses de antelación a clientes integrados.
+2. **Medir uso real por versión en métricas:** Nunca apagues `v1` sin confirmar que el tráfico es casi cero.
+3. **Aplicar límites de tamaño de payload en el borde:** Detiene abusos antes de que lleguen a los servicios internos.
 
 #### Glosario del tema
-
-- **Trust Boundary**: límite arquitectónico que separa tráfico público no confiable de comunicación interna verificada.
-- **Rate Limiting (`429`)**: restricción distribuida (usualmente Token Bucket / Sliding Window sobre Redis) para proteger servicios contra picos abusivos o DoS.
-
-#### Ejercicio verificable
-
-¿Por qué validar el JWT únicamente en el API Gateway no basta para evitar vulnerabilidades BOLA/IDOR (`GET /orders/otro-usuario`)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque el JWT solo certifica *quién* eres (`sub = u1`), no si el registro `ord-99` te pertenece. El Gateway desconoce las relaciones entre entidades; esa verificación de propiedad debe ejecutarse en `orders-service`.
+- **Cabecera `Sunset`:** Cabecera HTTP estándar (RFC 8594) que indica la fecha prevista de retiro de un endpoint.
 
 </details>
 
----
-
-### Tema 4: Agregación resiliente, Version Routing y degradación parcial · Avanzado · 120 min
-
-> **Problema real:** El endpoint agregado del BFF usa `await Promise.all([orders, catalog, recommendations])`; cuando el servicio secundario `recommendations` falla o tarda 10 segundos, el checkout completo devuelve error `500` aunque el usuario podía comprar perfectamente sin recomendaciones.
-
-> **Modelo mental:** Agrega llamadas paralelas con `Promise.allSettled` + **timeouts individuales por dependencia**: si falla lo esencial (`orders`), fallas; si falla lo accesorio (`recommendations`), devuelves **respuesta parcial degradada** (`recommendations: []`) y sigues operando. El Version Routing (`/v1/`, `/v2/` o cabecera) dirige gradualmente clientes sin romper integraciones antiguas.
-
 <details>
-<summary>Capa 1: Versión esencial — Agregación con fallback y enrutamiento por versión</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m19` · Archivo/entorno `agg.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m19` · Ejecución: `node agg.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-bff/versionado.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-bff/package.json` · Comando para probarlo: `node --check node-bff/versionado.mjs`.
+
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `node-bff/versionado.mjs`:
 
 ```js
-// agg.mjs
-async function aggregateWithFallback() {
-  const [orderRes, recoRes] = await Promise.allSettled([
-    Promise.resolve({ id: 'o1', sku: 'A1' }),
-    Promise.reject(new Error('recommendations timeout')),
-  ]);
-
-  if (orderRes.status !== 'fulfilled') throw orderRes.reason;
-
-  return {
-    ...orderRes.value,
-    recommendations: recoRes.status === 'fulfilled' ? recoRes.value : [],
-  };
+export function marcarDeprecacion(res, fechaRetiroIso) {
+  res.setHeader('Deprecation', 'true');
+  res.setHeader('Sunset', fechaRetiroIso);
 }
-
-function routeVersion(v) {
-  return v === '2' ? 'orders-v2' : 'orders-v1';
-}
-
-console.log(await aggregateWithFallback());
-console.log(routeVersion('1'), routeVersion('2'));
 ```
 
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+node --check node-bff/versionado.mjs
+```
+
+Comunicar retiros por cabeceras estándar y métricas evita sorpresas a equipos integradores.
+
+> **Salida esperada:**
+> ```text
+> Sintaxis válida en versionado.mjs
+> ```
+
+> **Trampa común:** Mantener 5 versiones vivas simultáneamente durante años por no tener una política clara de retiro.
+
+> **Si algo falla:**
+> - **Versionado en URL vs cabeceras:** El prefijo `/api/v1/` es el más explícito, fácil de cachear y enrutar en gateways.
+
+> **Dudas frecuentes:**
+> - *¿Cuándo NO hace falta crear `/v2/`?* Cuando solo añades campos nuevos opcionales (cambio compatible hacia atrás).
+
+#### Ejercicio verificable 2
+¿Qué cabecera HTTP estándar anuncia a los clientes la fecha programada en que se retirará una versión antigua de un endpoint?
+
+**Respuesta esperada:** Sunset
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Presupuesto de latencia del BFF</summary>
+### Tema 3: Frontera de confianza (Trust Boundary) y propagación de identidad · Avanzado · 45 min
 
-En agregaciones de BFF la latencia del endpoint equivale al **servicio más lento** del grupo paralelo (`max(latencia_i)`). Aplica timeouts individuales estrictos a cada subllamada (`AbortSignal.timeout(300)`) para que un downstream degradado corte a los 300 ms y no arrastre la experiencia de toda la pantalla.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al terminar este tema sabrás:
+- eliminar cabeceras internas no confiables al entrar por el borde: Limpia cualquier `x-internal-*` que venga de internet
+- propagar el jwt original o emitir un token interno firmado de vida corta: Evita cabeceras planas falsificables
+- exponer solo el borde a internet; mantener `node-catalogo` y `node-pedidos` en red privada: Reduce drásticamente la superficie de ataque
 
-> **Trampa común:** Usar `Promise.all(...)` sin `Promise.allSettled` ni timeouts individuales sobre servicios secundarios opcionales: convierte cualquier servicio periférico no crítico en un punto único de fallo para toda la aplicación.
+> **Antes de empezar:** El Gateway valida el tráfico externo, pero los servicios internos tampoco deben confiar ciegamente en cabeceras manipulables.
+
+> **Problema real:** Un atacante dentro de la red interna envía `X-User-Role: ADMIN` directamente al puerto interno y el servicio obedece.
+
+> **Modelo mental:** En arquitectura Zero-Trust, el borde frena ataques externos y reenvía el token firmado (`Authorization: Bearer ...`) para que cada microservicio verifique la firma criptográfica real.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Ext["Cliente externo"] -->|"HTTPS + JWT"| Edge["Gateway / BFF"]
+  Edge -->|"Propaga Bearer JWT"| Int["node-pedidos verifica firma"]
+```
+
+1. **Eliminar cabeceras internas no confiables al entrar por el borde:** Limpia cualquier `x-internal-*` que venga de internet.
+2. **Propagar el JWT original o emitir un token interno firmado de vida corta:** Evita cabeceras planas falsificables.
+3. **Exponer solo el borde a internet; mantener `node-catalogo` y `node-pedidos` en red privada:** Reduce drásticamente la superficie de ataque.
 
 #### Glosario del tema
-
-- **Degradación elegante (Graceful Degradation)**: capacidad del sistema para continuar sirviendo su funcionalidad esencial devolviendo datos por defecto u omitiendo secciones secundarias cuando falla una dependencia no crítica.
-- **`Promise.allSettled`**: primitiva estándar de JavaScript que espera todas las promesas indicando individualmente `fulfilled` o `rejected` sin abortar el lote ante el primer rechazo.
-
-#### Ejercicio verificable
-
-¿Por qué `Promise.allSettled` es casi siempre superior a `Promise.all` dentro de un endpoint BFF de inicio o ficha de producto?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque en pantallas compuestas (datos de producto + stock + reseñas + recomendaciones personalizadas), la indisponibilidad de reseñas o recomendaciones jamás debería impedir que la ficha de producto cargue con `200 OK` degradando solo el bloque caído.
+- **Trust Boundary:** Frontera donde cambia el nivel de confianza de los datos y deben validarse identidad y entradas.
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-Un borde sólido en microservicios Node.js mantiene un **API Gateway** delgado (auth, rate limit `429`, límites de cuerpo `413`, sanitización de cabeceras), **BFFs** por experiencia sin duplicar lógica de dominio y **agregaciones paralelas** protegidas por timeouts individuales y degradación elegante (`Promise.allSettled`).
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/microservicios/aurora-ms` · Archivo que creas o editas ahora: `node-bff/limpiar-cabeceras.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/microservicios/aurora-ms`: `node-bff/package.json` · Comando para probarlo: `node --check node-bff/limpiar-cabeceras.mjs`.
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Edge fino, observable y resiliente* en `~/labs/microservicios/m19`. En el [Módulo 20: Node · Mensajería y datos Node](/curso/microservicios/20) tomarás exactamente esta base para construir **Ruta Node · Mensajería y patrones de datos en Node**.
+Asegúrate de estar dentro de `~/labs/microservicios/aurora-ms` y crea o actualiza `node-bff/limpiar-cabeceras.mjs`:
+
+```js
+export function limpiarCabecerasEntrada(headers = {}) {
+  const resultado = {};
+  for (const [k, v] of Object.entries(headers)) {
+    if (!k.toLowerCase().startsWith('x-internal-')) resultado[k] = v;
+  }
+  return resultado;
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms`:
+
+```bash
+node --check node-bff/limpiar-cabeceras.mjs
+```
+
+Descartar cabeceras `x-internal-*` en la frontera evita inyecciones de identidad desde clientes externos.
+
+> **Salida esperada:**
+> ```text
+> Sintaxis válida en limpiar-cabeceras.mjs
+> ```
+
+> **Trampa común:** Publicar los puertos internos (`3001`, `3002`, `5432`) en `0.0.0.0` directo a internet saltándose el Gateway.
+
+> **Si algo falla:**
+> - **¿mTLS entre BFF y servicios?** En Kubernetes con service mesh o certificados internos, mTLS añade autenticación mutua automática.
+
+> **Dudas frecuentes:**
+> - *¿El BFF puede cachear respuestas públicas?* Sí, respuestas de catálogo público con TTL corto reducen carga en picos.
+
+#### Ejercicio verificable 3
+¿Por qué el borde (Gateway/BFF) debe eliminar cabeceras internas como `x-internal-*` recibidas desde internet?
+
+**Respuesta esperada:** Para impedir que un atacante externo falsifique cabeceras de confianza dirigidas a servicios internos
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Agregador BFF en Node con degradación parcial vía Promise.allSettled sin bloquear la ficha de producto* dentro de `~/labs/microservicios/aurora-ms`. En el [Módulo 20: Node · Mensajería y datos Node](/curso/microservicios/20) continuaremos sobre estos mismos archivos para avanzar a **Ruta Node · Mensajería avanzada: Outbox, consumidores idempotentes, Sagas y CQRS**.

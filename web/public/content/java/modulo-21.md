@@ -1,6 +1,6 @@
 # Módulo 21: Empaquetado para producción: jlink, CDS/AOT y diagnóstico
 
-> **De dónde venimos:** En el [Módulo 20: JMM y benchmarking JMH](/curso/java/20) dejaste funcionando *Demostración de visibilidad con volatile, contador atómico libre de carreras y guía de microbenchmarks con JMH*. Ahora abres `~/labs/java/aurora-java/m21` dentro de **Tienda Aurora Java (aurora-java)** para dar el siguiente paso natural: **Empaquetado para producción: jlink, CDS/AOT y diagnóstico**.
+> **De dónde venimos:** En el [Módulo 20: JMM y benchmarking JMH](/curso/java/20) dejaste listo en `~/labs/java/tienda-aurora`: *Demostración de visibilidad con volatile, contador atómico libre de carreras y guía de microbenchmarks con JMH*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Empaquetado para producción: jlink, CDS/AOT y diagnóstico**.
 
 ## Aprende construyendo
 
@@ -10,12 +10,12 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- descubrir qué módulos del JDK usa realmente tu JAR mediante `jdeps`;
-- ensamblar un runtime a medida con `jlink` reduciendo de ~300 MB a ~45 MB;
-- integrar `jlink` en una etapa multi-stage de Docker;
+Al terminar este tema sabrás:
+- descubrir qué módulos del JDK usa realmente tu JAR mediante `jdeps`
+- ensamblar un runtime a medida con `jlink` reduciendo de ~300 MB a ~45 MB
+- integrar `jlink` en una etapa multi-stage de Docker
 
-> **Antes de seguir:** Un JDK completo incluye compilador, Swing, sonido, fuentes y decenas de módulos que un servicio backend jamás utiliza.
+> **Antes de empezar:** Un JDK completo incluye compilador, Swing, sonido, fuentes y decenas de módulos que un servicio backend jamás utiliza.
 
 > **Problema real:** Tu imagen Docker de Java pesa 480 MB porque copia todo el JDK entero, ralentizando despliegues y ampliando la superficie de vulnerabilidades CVE.
 
@@ -44,9 +44,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m21` · Archivo `crear-runtime.sh` · Estado previo: arrancas limpio en `~/labs/java/aurora-java/m21` con tu entorno verificado · Ejecución: `rm -rf runtime-min && jlink --add-modules java.base --strip-debug --no-man-pages --no-header-files --output runtime-min && ./runtime-min/bin/java -version && du -sh runtime-min`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `crear-runtime.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `rm -rf runtime-min && jlink --add-modules java.base --strip-debug --no-man-pages --no-header-files --output runtime-min && ./runtime-min/bin/java -version && du -sh runtime-min`.
 
-En `~/labs/java/aurora-java/m21`, genera un runtime mínimo funcional solo con `java.base` usando `jlink` y mide su tamaño:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y En `~/labs/java/tienda-aurora`, genera un runtime mínimo funcional solo con `java.base` usando `jlink` y mide su tamaño:
 
 ```bash
 rm -rf runtime-min
@@ -55,7 +55,7 @@ jlink --add-modules java.base --strip-debug --no-man-pages --no-header-files --o
 du -sh runtime-min
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m21`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 rm -rf runtime-min && jlink --add-modules java.base --strip-debug --no-man-pages --no-header-files --output runtime-min && ./runtime-min/bin/java -version && du -sh runtime-min
@@ -90,12 +90,12 @@ rm -rf runtime-min && jlink --add-modules java.base --strip-debug --no-man-pages
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- entender por qué el arranque de Java dedica tiempo a cargar y verificar miles de clases;
-- generar un archivo compartido `.jsa` con `-XX:ArchiveClassesAtExit`;
-- arrancar más rápido y compartir memoria entre réplicas con `-XX:SharedArchiveFile`;
+Al terminar este tema sabrás:
+- entender por qué el arranque de Java dedica tiempo a cargar y verificar miles de clases
+- generar un archivo compartido `.jsa` con `-XX:ArchiveClassesAtExit`
+- arrancar más rápido y compartir memoria entre réplicas con `-XX:SharedArchiveFile`
 
-> **Antes de seguir:** Cada vez que arranca la JVM, lee archivos `.jar`, parsea bytecode y construye metadatos en Metaspace. **AppCDS** guarda esos metadatos preprocesados en un archivo `.jsa` mapeable directamente a memoria.
+> **Antes de empezar:** Cada vez que arranca la JVM, lee archivos `.jar`, parsea bytecode y construye metadatos en Metaspace. **AppCDS** guarda esos metadatos preprocesados en un archivo `.jsa` mapeable directamente a memoria.
 
 > **Problema real:** Un microservicio autoescalado en Kubernetes tarda 6 segundos en levantar nuevas réplicas bajo un pico de tráfico.
 
@@ -124,9 +124,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m21` · Archivo `DemoCds.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/java/aurora-java/m21` · Ejecución: `javac DemoCds.java && jar cfe demo-cds.jar DemoCds DemoCds.class && java -XX:ArchiveClassesAtExit=demo.jsa -jar demo-cds.jar && java -XX:SharedArchiveFile=demo.jsa -jar demo-cds.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoCds.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoCds.java && jar cfe demo-cds.jar DemoCds DemoCds.class && java -XX:ArchiveClassesAtExit=demo.jsa -jar demo-cds.jar && java -XX:SharedArchiveFile=demo.jsa -jar demo-cds.jar`.
 
-Crea `DemoCds.java`, empaquétalo en `demo-cds.jar` y genera su archivo AppCDS `demo.jsa`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoCds.java`, empaquétalo en `demo-cds.jar` y genera su archivo AppCDS `demo.jsa`:
 
 ```java
 public class DemoCds {
@@ -136,7 +136,7 @@ public class DemoCds {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m21`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac DemoCds.java && jar cfe demo-cds.jar DemoCds DemoCds.class && java -XX:ArchiveClassesAtExit=demo.jsa -jar demo-cds.jar && java -XX:SharedArchiveFile=demo.jsa -jar demo-cds.jar
@@ -171,12 +171,12 @@ La primera ejecución genera `demo.jsa` al salir; la segunda lo carga directamen
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás:
-- capturar un *thread dump* en vivo para localizar deadlocks o hilos bloqueados en E/S;
-- registrar un `ShutdownHook` para cerrar recursos ordenadamente ante `SIGTERM`;
-- aplicar un checklist sistemático ante CPU al 100 % o latencia degradada;
+Al terminar este tema sabrás:
+- capturar un *thread dump* en vivo para localizar deadlocks o hilos bloqueados en E/S
+- registrar un `ShutdownHook` para cerrar recursos ordenadamente ante `SIGTERM`
+- aplicar un checklist sistemático ante CPU al 100 % o latencia degradada
 
-> **Antes de seguir:** En producción rara vez tienes un depurador conectado. Saber leer un *thread dump* y manejar `SIGTERM` distingue a un ingeniero senior.
+> **Antes de empezar:** En producción rara vez tienes un depurador conectado. Saber leer un *thread dump* y manejar `SIGTERM` distingue a un ingeniero senior.
 
 > **Problema real:** Kubernetes reinicia un pod enviando `SIGTERM`; la app muere en seco a mitad de un pago porque no registró cierre ordenado.
 
@@ -206,9 +206,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (aurora-java)** · Carpeta `~/labs/java/aurora-java/m21` · Archivo `ApagadoOrdenado.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/java/aurora-java/m21` · Ejecución: `javac ApagadoOrdenado.java && java ApagadoOrdenado`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ApagadoOrdenado.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac ApagadoOrdenado.java && java ApagadoOrdenado`.
 
-Crea `ApagadoOrdenado.java` demostrando cómo capturar un cierre limpio con `ShutdownHook`:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ApagadoOrdenado.java` demostrando cómo capturar un cierre limpio con `ShutdownHook`:
 
 ```java
 public class ApagadoOrdenado {
@@ -221,7 +221,7 @@ public class ApagadoOrdenado {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/aurora-java/m21`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
 javac ApagadoOrdenado.java && java ApagadoOrdenado
@@ -250,4 +250,4 @@ Al terminar `main` (o al recibir `SIGTERM` / `Ctrl+C`), la JVM dispara automáti
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Runtime Java mínimo generado con jlink y archivo AppCDS verificado para arranque rápido* en `~/labs/java/aurora-java/m21`. En el [Módulo 22: Proyecto final](/curso/java/22) reutilizarás exactamente estos conceptos para construir **Proyecto final integrador: motor aurora-java de cero a producción**.
+> **Hacia dónde vamos:** Ya tienes listo *Runtime Java mínimo generado con jlink y archivo AppCDS verificado para arranque rápido* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 22: Proyecto final](/curso/java/22) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final integrador: motor aurora-java de cero a producción**.

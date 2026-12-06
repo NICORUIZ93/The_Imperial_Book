@@ -1,14 +1,5 @@
 # Módulo 14: Proyecto integrador: app SwiftUI completa
 
-**Entorno comprobado para esta edición (2026-11-25):** las capas puras (dominio, datos y presentación) se
-compilaron y se probaron con Swift 6.4.3 en Linux x86_64 (`swift build`, `swift test` con Swift Testing y
-`FoundationNetworking`), en `/home/estudiante/labs/ios/ios12` (tu `~/labs/ios/ios12`): 21 pruebas, un servidor HTTP
-de desarrollo real en `127.0.0.1:8242` y archivos reales. La interfaz SwiftUI y las pruebas en el simulador se
-ejecutan en una Mac con Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17 con iOS 27.2, con el script
-`mac.sh` del laboratorio. Límites honestos: en Linux no hay SwiftUI, así que todo lo que se ve en pantalla sale de la
-Mac; y en la Mac no hay un servidor aparte, así que las pruebas del simulador arrancan el mismo servidor **dentro de
-la prueba** (es el mismo código Swift, que compila con Glibc y con Darwin).
-
 Los módulos anteriores enseñaron cada pieza por separado: vistas (Módulo 1), estado con `@Observable` (Módulo 2),
 navegación (Módulo 3), concurrencia (Módulo 4), red (Módulo 5), archivos (Módulo 6), MVVM (Módulo 8) y pruebas
 (Módulo 9). Este módulo las une en una app de reparto pequeña pero completa: una lista de guías de Bogotá que se
@@ -26,53 +17,9 @@ sino **dónde va** cada una para que se pueda cambiar y probar sin tocar las dem
 repositorio) → Tema 3 (presentación: el modelo de la pantalla) → Tema 4 (interfaz: cada estado en el simulador) →
 Proyecto 49.
 
-**Qué necesitas saber antes:** del Módulo 2, **`@Observable`**; del Módulo 3, **`NavigationStack` con valores**; del
-Módulo 4, **actores, `@MainActor` y `Sendable`**; del Módulo 5, **`URLSession` con `async`/`await` y errores
-tipados**; del Módulo 6, **dónde guardar archivos en el contenedor de la app**; del Módulo 8, **MVVM e inyección por
-inicializador**; del Módulo 9, **Swift Testing**.
-
-**Qué no se repite:** cómo funciona cada API (eso ya está en su módulo), SwiftData (Módulo 6: aquí la copia local es
-un archivo JSON, para poder probarla en Linux), la firma y la publicación (Módulo 11), ni el llavero, la fijación de
-certificados y la cola de envíos sin conexión (Módulo 13, que continúa esta misma app).
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios12 && cd ~/labs/ios/ios12
-$ mkdir -p nucleo/Sources/Nucleo/{Dominio,Datos,Presentacion} nucleo/Sources/{ServidorLocal,servidor-reparto,demo-ruta}
-$ mkdir -p nucleo/Tests/NucleoTests
-```
-
-En la Mac, crea con Xcode un proyecto **iOS App** llamado `Ruta` (interfaz SwiftUI, pruebas con Swift Testing,
-identificador `com.academia.ruta`, iOS 18 como mínimo) dentro de `~/labs/ios/ios12/app`, con el código en
-`app/App` y las pruebas en `app/Pruebas`. El laboratorio ya trae ese proyecto generado, y su `mac.sh` copia el
-paquete del núcleo a la app antes de compilar.
-
-La estructura final:
-
-```text
-ios12/
-├── nucleo/                         paquete Swift: se prueba en Linux y en la Mac
-│   ├── Sources/Nucleo/Dominio/     Entrega, ResumenRuta, Reglas
-│   ├── Sources/Nucleo/Datos/       ClienteAPI, CopiaLocal, RepositorioEntregas
-│   ├── Sources/Nucleo/Presentacion/ ModeloRuta (@Observable, @MainActor)
-│   ├── Sources/ServidorLocal/      servidor HTTP mínimo (solo desarrollo y pruebas)
-│   ├── Sources/servidor-reparto/   el servidor de desarrollo como programa
-│   ├── Sources/demo-ruta/          la app «sin interfaz», en la terminal
-│   └── Tests/NucleoTests/          21 pruebas
-├── app/                            proyecto de Xcode «Ruta»
-│   ├── App/                        RutaApp, Composicion, UI/, Demo/ (+ Nucleo/ copiado por mac.sh)
-│   ├── Pruebas/                    capturas e integración (+ las pruebas del núcleo, copiadas)
-│   └── Config/Info.plist
-├── demo_ruta.sh
-└── mac.sh
-```
-
-
-> **De dónde venimos:** En el [Módulo 13: SwiftUI Master](/curso/ios/13) cerraste *Feature SwiftUI probada con Combine controlado, transición e interoperabilidad UIKit*. Ahora abres `~/labs/ios/m14` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Proyecto integrador: app SwiftUI completa**.
+> **De dónde venimos:** En el [Módulo 13: SwiftUI Master](/curso/ios/13) cerraste *Práctica verificable de SwiftUI Master*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-14`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Proyecto integrador: app SwiftUI completa**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Arquitectura por capas: el dominio en un paquete Swift · Avanzado · 45 min
 
@@ -472,8 +419,15 @@ cambiara a algo que el texto no ordena bien (por ejemplo, «urgente» primero), 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m14` · Archivo/entorno `Package.swift` · Estado previo: arrancas limpio en `~/labs/ios/m14` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-12 && cd ~/labs/ios/aurora-ios/mod-12
+$ mkdir -p nucleo/Sources/Nucleo/{Dominio,Datos,Presentacion} nucleo/Sources/{ServidorLocal,servidor-reparto,demo-ruta}
+$ mkdir -p nucleo/Tests/NucleoTests
+```
 
 #### Paso 1 · Crea el paquete
 Crea `nucleo/Package.swift` y las carpetas. Ejecuta `swift build` en `nucleo/`: debe compilar aunque los módulos
@@ -1347,7 +1301,7 @@ cat servidor.log && rm servidor.log
 ```
 
 ```text
-$ cd ~/labs/ios/ios12 && ./demo_ruta.sh
+$ cd ~/labs/ios/aurora-ios/mod-12 && ./demo_ruta.sh
 == 1. servidor normal: carga, guarda la copia y marca EN-4472
 estado: lista
 resumen: 4 pendientes, 1 entregadas, 20,6 kg por entregar
@@ -1434,8 +1388,7 @@ de las …».
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m14` · Archivo/entorno `ServidorHTTP.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m14` · Ejecución: `cd "$(dirname "$0")/nucleo" && swift build -q || exit 1`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El servidor de desarrollo
 Crea `ServidorHTTP.swift`, `ServidorReparto.swift` y `servidor-reparto/main.swift`. Arráncalo con
@@ -1929,8 +1882,7 @@ marcar EN-4471. Sin conexión con el servidor.». Es lo que fotografía la prueb
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m14` · Archivo/entorno `main.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m14` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El modelo
 Crea `ModeloRuta.swift` y `ModeloRutaTests.swift`, y ejecuta `swift test --filter ModeloRuta`.
@@ -2835,8 +2787,7 @@ el estado actual.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m14` · Archivo/entorno `Captura.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m14` · Ejecución: `rm -rf app/App/Nucleo app/Pruebas/ServidorLocal app/Pruebas/Nucleo`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La interfaz
 Crea `RutaApp.swift`, `Composicion.swift`, `Demo/FuenteDemo.swift` y los tres archivos de `UI/`. Copia el núcleo
@@ -2888,7 +2839,6 @@ de la App Store (Módulo 11).
 
 </details>
 
-
 ### Proyecto 49: La app de reparto completa, por capas
 
 <details open>
@@ -2929,4 +2879,4 @@ cambiarías para pasar la copia local a SwiftData.
 
 </details>
 
-> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *App iOS con SwiftUI, datos reales, persistencia local y tests* cierras el proyecto integral **Aplicación del repartidor iOS** en `~/labs/ios`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.
+> **Hacia dónde vamos:** Has completado todo el recorrido de **Aplicación del repartidor iOS (aurora-ios)** dentro de `~/labs/ios/aurora-ios`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.

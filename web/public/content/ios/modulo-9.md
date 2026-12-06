@@ -1,13 +1,5 @@
 # Módulo 9: Pruebas en iOS
 
-**Entorno comprobado para esta edición (2026-11-25):** Swift 6.4.3 en Linux x86_64 para la lógica pura: el paquete
-`nucleo` (tarifa, guías, carga de la ruta, cliente HTTP, comparador de píxeles) con Swift Testing y XCTest; todo lo de
-los Temas 1, 2 y 3 se ejecutó ahí con `swift test`, en `/home/estudiante/labs/ios/ios9` (tu `~/labs/ios/ios9`). Lo que
-necesita las bibliotecas de Apple (la app SwiftUI, las pruebas alojadas en la app, las capturas comparadas y XCUITest)
-se compiló y ejecutó con Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17 con iOS 27.2, con el script
-`mac.sh` del laboratorio. Límites honestos: en Linux, XCTest es la versión de código abierto (no hay XCUITest ni
-`measure`), y los tiempos de Linux y del simulador no se comparan entre sí.
-
 Una app que cobra contraentregas no puede equivocarse en un redondeo, ni dejar de mostrar la copia local cuando no hay
 red, ni cambiar de aspecto sin que nadie lo note. Este módulo arma la red de seguridad: pruebas de la lógica con los
 dos marcos de Apple, pruebas con muchos casos y con código asíncrono, dobles para no depender de la red ni del disco,
@@ -22,32 +14,9 @@ capturas que detectan cambios visuales y pruebas que usan la app como una person
 **Esquema del módulo:** Tema 1 (Swift Testing y XCTest) → Tema 2 (pruebas parametrizadas, rasgos y código
 asíncrono) → Tema 3 (dobles de prueba) → Tema 4 (capturas comparadas y XCUITest) → Proyecto 46.
 
-**Qué necesitas saber antes:** del Módulo 0, **protocolos, `enum` con valores asociados y errores** (`throws`); del
-Módulo 2, **`@Observable` y `@State`**; del Módulo 4, **`async`/`await`, `Task`, cancelación, actores y `Sendable`**;
-del Módulo 5, **`URLSession` y `Codable`**; del Módulo 8, **la inyección de dependencias por inicializador**.
-
-**Qué no se repite:** cómo funciona la concurrencia de Swift 6 (Módulo 4) ni la arquitectura en capas (Módulo 8).
-Aquí se usan para que el código se pueda probar. La medición de rendimiento con `measure` y las pruebas de
-accesibilidad están en el Módulo 10.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios9/nucleo && cd ~/labs/ios/ios9/nucleo
-$ swift package init --type library --name Nucleo
-```
-
-Reemplaza `Package.swift` por el del Tema 1. El laboratorio trae además `app/RutaPruebas.xcodeproj` con tres
-objetivos: la app `RutaPruebas` (código en `app/App`), las pruebas alojadas `Pruebas` (en `app/Pruebas`, se ejecutan
-dentro de la app) y las pruebas de interfaz `PruebasUI` (en `app/PruebasUI`). Si lo creas tú en Xcode: *File › New ›
-Project › App* con *Testing System: Swift Testing*, y después *File › New › Target › UI Testing Bundle*. El núcleo se
-copia a `app/App/Nucleo` antes de compilar (lo hace `mac.sh`), así la app no depende de referencias a paquetes.
-
-
-> **De dónde venimos:** En el [Módulo 8: MVVM](/curso/ios/8) cerraste *App reestructurada en capas (vista/viewmodel/datos) con dependencias inyectadas*. Ahora abres `~/labs/ios/m9` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Testing en iOS**.
+> **De dónde venimos:** En el [Módulo 8: MVVM](/curso/ios/8) cerraste *Práctica verificable de MVVM*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-9`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Testing en iOS**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: Swift Testing y XCTest: la misma regla en los dos marcos · Intermedio · 40 min
 
@@ -521,8 +490,14 @@ independiente.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m9` · Archivo/entorno `demo_fallo.sh` · Estado previo: arrancas limpio en `~/labs/ios/m9` tras completar la preparación inicial del capítulo · Ejecución: `copia="${TMPDIR:-/tmp}/nucleo-fallo"`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-9/nucleo && cd ~/labs/ios/aurora-ios/mod-9/nucleo
+$ swift package init --type library --name Nucleo
+```
 
 #### Paso 1 · Crea el paquete
 Crea `Package.swift`, `Entrega.swift` y `Tarifa.swift` en `nucleo`, y ejecuta `swift build`.
@@ -1098,8 +1073,7 @@ Respuesta: 12 (3 × 4) y 3: `zip` se detiene en la colección más corta (las 3 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m9` · Archivo/entorno `AsincronasTests.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m9` · Ejecución: `copia="${TMPDIR:-/tmp}/nucleo-$1"`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La guía y su tabla
 Crea `Guia.swift` y `ParametrizadasTests.swift` y ejecuta `swift test --filter Parametrizadas`.
@@ -1737,8 +1711,7 @@ Respuesta: un stub que falle con `.sinConexion` y un fake vacío; la prueba comp
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m9` · Archivo/entorno `CargadorRuta.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m9` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Protocolos y cargador
 Crea `CargadorRuta.swift` con los dos protocolos y el cargador, y `Dobles.swift` en las pruebas.
@@ -2555,7 +2528,7 @@ golden ios9-tarjeta-entregada-oscura: 0 de 171600 píxeles distintos
 ✔ Test "la primera entrega de ejemplo existe y cuesta 7 500 en el centro" passed after 0.001 seconds.
 ✔ Suite "Tarifa de envío" passed after 0.003 seconds.
 ✔ Test run with 28 tests in 8 suites passed after 1.595 seconds.
-~/labs/ios/ios9/app/PruebasUI/FlujoEntregaUITests.swift:22: error: -[PruebasUI.FlujoEntregaUITests testMarcarEntregaDesdeElDetalle] : XCTAssertEqual failed: ("Estado, Pendiente") is not equal to ("Pendiente")
+~/labs/ios/aurora-ios/mod-9/app/PruebasUI/FlujoEntregaUITests.swift:22: error: -[PruebasUI.FlujoEntregaUITests testMarcarEntregaDesdeElDetalle] : XCTAssertEqual failed: ("Estado, Pendiente") is not equal to ("Pendiente")
 Test Case '-[PruebasUI.FlujoEntregaUITests testMarcarEntregaDesdeElDetalle]' failed (15.819 seconds).
 	 Executed 1 test, with 1 failure (0 unexpected) in 15.819 (15.830) seconds
 	 Executed 1 test, with 1 failure (0 unexpected) in 15.819 (15.833) seconds
@@ -2701,7 +2674,7 @@ golden ios9-tarjeta-entregada-oscura: 0 de 171600 píxeles distintos
 ✔ Test "la primera entrega de ejemplo existe y cuesta 7 500 en el centro" passed after 0.001 seconds.
 ✔ Suite "Tarifa de envío" passed after 0.002 seconds.
 ✔ Test run with 28 tests in 8 suites passed after 1.499 seconds.
-~/labs/ios/ios9/app/PruebasUI/FlujoEntregaUITests.swift:31: error: -[PruebasUI.FlujoEntregaUITests testMarcarEntregaDesdeElDetalle] : XCTAssertEqual failed: ("Pendientes: 3") is not equal to ("Pendientes: 2")
+~/labs/ios/aurora-ios/mod-9/app/PruebasUI/FlujoEntregaUITests.swift:31: error: -[PruebasUI.FlujoEntregaUITests testMarcarEntregaDesdeElDetalle] : XCTAssertEqual failed: ("Pendientes: 3") is not equal to ("Pendientes: 2")
 Test Case '-[PruebasUI.FlujoEntregaUITests testMarcarEntregaDesdeElDetalle]' failed (17.050 seconds).
 	 Executed 1 test, with 1 failure (0 unexpected) in 17.050 (17.055) seconds
 	 Executed 1 test, with 1 failure (0 unexpected) in 17.050 (17.059) seconds
@@ -2848,8 +2821,7 @@ texto visible podría repetirse (en el título del detalle, por ejemplo) o cambi
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m9` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m9` · Ejecución: `rm -rf app/App/Nucleo app/Pruebas/Nucleo app/Referencias`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El comparador
 Crea `ComparadorPixeles.swift` y `ComparadorTests.swift` en el núcleo y ejecuta `swift test --filter Comparador`.
@@ -2902,7 +2874,6 @@ porque son lentas y frágiles.
 
 </details>
 
-
 ### Proyecto 46: la app de la ruta, con red de seguridad
 
 <details open>
@@ -2943,4 +2914,4 @@ prueba, qué dobles usa y cuánto tarda cada grupo.
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de tests sobre la capa de dominio usando Swift Testing* en `~/labs/ios/m9`. En el [Módulo 10: Performance y HIG](/curso/ios/10) tomarás exactamente esta base para construir **Performance, accesibilidad y HIG**.
+> **Hacia dónde vamos:** En el [Módulo 10: Performance y HIG](/curso/ios/10) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Performance, accesibilidad y HIG**.

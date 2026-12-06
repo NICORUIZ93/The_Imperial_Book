@@ -9,7 +9,7 @@ Es el tema más preguntado de los dos parciales. Un RLC, una masa con resorte o 
 - Calcular \(M_p\), \(t_p\), \(t_s\) y \(t_r\), y escribir \(y(t)\).
 - Hacer el camino inverso: de una gráfica o de unas especificaciones a \(G(s)\).
 
-> **De dónde venimos:** En el [Módulo 11: Primer orden](/curso/control-1/11) cerraste *Modelo identificado de primer orden con retardo*. Ahora abres `~/labs/control-1/m12` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Sistemas de segundo orden**.
+> **De dónde venimos:** En el [Módulo 11: Primer orden](/curso/control-1/11) cerraste *Práctica verificable de Primer orden*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Sistemas de segundo orden**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -63,7 +63,7 @@ Los polos del sistema son \(s_{1,2} = -\zeta\omega_n \pm \omega_n\sqrt{\zeta^2 -
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m12` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -144,7 +144,7 @@ En la respuesta al escalón de un sistema subamortiguado (\(0 < \zeta < 1\)), la
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m12` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```anatomy
 control-1-segundo-orden
@@ -234,7 +234,7 @@ Según el valor de \(\zeta \ge 0\), los polos \(s_{1,2} = -\zeta\omega_n \pm \om
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m12` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -316,7 +316,7 @@ Derivando e igualando a cero se obtienen las métricas exactas y aproximadas:
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m12` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -409,7 +409,7 @@ Sustituyendo \(K\), \(\omega_n\) y \(\zeta\) en la forma canónica queda complet
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/control-1/m12` · Ejecución: `python3 verificacion.py`.
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -450,4 +450,4 @@ G(s) = \frac{64}{s^2 + 8s + 64}
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tabla de especificaciones de tres sistemas verificada por simulación* en `~/labs/control-1/m12`. En el [Módulo 13: Polos dominantes](/curso/control-1/13) tomarás exactamente esta base para construir **Polos dominantes, polos adicionales y ceros**.
+> **Hacia dónde vamos:** En el [Módulo 13: Polos dominantes](/curso/control-1/13) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Polos dominantes, polos adicionales y ceros**.

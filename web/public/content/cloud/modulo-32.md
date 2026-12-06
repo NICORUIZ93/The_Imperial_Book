@@ -1,10 +1,8 @@
 # Módulo 32: DevOps y este curso — del laboratorio a la nube
 
-
-> **De dónde venimos:** En el [Módulo 31: Resiliencia cloud](/curso/cloud/31) cerraste *Dossier de arquitectura con threat model, RTO/RPO, restauración probada, experimento de fallo y runbook*. Ahora abres `~/labs/cloud/m32` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **DevOps y este curso — del laboratorio a la nube**.
+> **De dónde venimos:** En el [Módulo 31: Resiliencia cloud](/curso/cloud/31) cerraste *Práctica verificable de Resiliencia cloud*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **DevOps y este curso — del laboratorio a la nube**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
 
 ## Aprende construyendo
-
 
 ### Tema 1: De cloud local a un proveedor cloud real · Avanzado · 20 min
 
@@ -30,8 +28,7 @@ Al finalizar este tema podrás: identificar exactamente las dos piezas de config
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m32` · Archivo/entorno `floci.tf` · Estado previo: arrancas limpio en `~/labs/cloud/m32` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-devops/src/modulo12/floci-a-real`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Dejar `skip_credentials_validation = true` o claves estáticas en los archivos `.tf` compartidos de producción en lugar de aislar las diferencias en archivos `.tfvars` o perfiles de entorno separados.
 ```
@@ -122,8 +119,7 @@ Al finalizar este tema podrás: implementar el ciclo completo de gestión de sec
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m32` · Archivo/entorno terminal en `~/labs/cloud/m32` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m32` · Ejecución: `mkdir -p academia-devops/src/modulo12/secretos-cloud-native`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Recuperar un secreto en el pipeline y volcarlo en un archivo `.env` dentro del artefacto o imprimir su valor completo en los logs de CI (`echo "$SECRETO"`), exponiéndolo en el historial de builds.
 ```
@@ -185,8 +181,7 @@ Al finalizar este tema podrás: diferenciar entre soporte sintáctico multi-prov
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m32` · Archivo/entorno `modulos/almacenamiento-proveedor-a/main.tf` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m32` · Ejecución: `mkdir -p academia-devops/src/modulo12/iac-multi-nube/modulos/almacenamiento-proveedor-a`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar crear una mega-abstracción genérica que oculte características esenciales de cada proveedor (como políticas IAM o clases de almacenamiento específicas), terminando en un "mínimo común denominador" rígido lleno de condicionales frágiles.
 ```
@@ -287,8 +282,7 @@ Al finalizar este tema podrás: construir y ejecutar una checklist automatizada 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m32` · Archivo/entorno `verificar-checklist.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m32` · Ejecución: `mkdir -p academia-devops/src/modulo12/checklist-produccion`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Mantener una checklist extensa en un documento estático que nadie actualiza ni ejecuta antes de los despliegues, o marcar como cumplida la resiliencia sin haber probado realmente el procedimiento de rollback.
 ```
@@ -376,8 +370,7 @@ Al finalizar este tema podrás: explicar el modelo de reconciliación continua *
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m32` · Archivo/entorno `reconciliar.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m32` · Ejecución: `mkdir -p academia-devops/src/modulo12/gitops-reconciliacion`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Permitir acceso manual `kubectl apply` a producción junto con ArgoCD/FluxCD con auto-sync habilitado sin educar al equipo: el agente revertirá el parche de emergencia en segundos si el cambio no se hizo primero mediante commit en Git.
 ```
@@ -459,8 +452,7 @@ Al finalizar este tema podrás: diseñar una interfaz mínima de autoservicio pr
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m32` · Archivo/entorno `crear-servicio.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m32` · Ejecución: `mkdir -p academia-devops/src/modulo12/idp-minima`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Construir una IDP tan rígida que bloquee necesidades legítimas de los equipos sin ofrecer puntos de extensión, o tan compleja de usar que los desarrolladores prefieran esquivarla copiando scripts viejos.
 ```
@@ -574,8 +566,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m32` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/cloud/m32` · Ejecución: `cd infra`.
-
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear etiquetas en Terraform con nombres inconsistentes (`Env` vs `entorno`) o olvidar activar las etiquetas definidas por el usuario como *Cost Allocation Tags* en la consola de facturación, haciendo que `cost_filter` o `group-by` devuelvan grupos vacíos.
 
@@ -636,4 +627,4 @@ Ejecuta `terraform plan -var entorno=produccion` comparando el cambio en `limit_
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *Documento de checklist de producción aplicado a un proyecto propio* en `~/labs/cloud/m32`. En el [Módulo 33: Cloud Master](/curso/cloud/33) tomarás exactamente esta base para construir **Cloud Master: plataforma, seguridad, datos y FinOps**.
+> **Hacia dónde vamos:** En el [Módulo 33: Cloud Master](/curso/cloud/33) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Cloud Master: plataforma, seguridad, datos y FinOps**.

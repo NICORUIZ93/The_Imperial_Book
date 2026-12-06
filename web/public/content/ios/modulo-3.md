@@ -1,17 +1,5 @@
 # Módulo 3: Navegación
 
-**Entorno comprobado para esta edición (2026-11-25):** dos máquinas. En Linux, Swift 6.4.3 compiló y probó el núcleo
-de la navegación: los destinos, el intérprete de enlaces profundos, la restauración de la pila en JSON y el
-`Navegador` (un modelo `@Observable` con todo el estado de navegación, que en Linux funciona porque Observation es
-parte de Swift). En una Mac con macOS 27.2, Xcode 27.2 (27B52) y Swift 6.4.2 se compiló la app `Navegacion`, se
-ejecutaron sus pruebas en el simulador del iPhone 17 con iOS 27.2 (entre ellas, una que cambia la pila desde el
-código y otra que retrocede como el botón «Atrás») y se fotografió **cada estado** de la app real: lista, detalle,
-firma, hoja, alerta, pestañas y diálogo, y los enlaces abiertos con `xcrun simctl openurl` (iOS pidió
-confirmación antes de abrirlos; lo verás en el Tema 4). Los errores de compilación
-se provocaron con el SDK del simulador y los avisos de SwiftUI en tiempo de ejecución se capturaron de la consola de
-la app. Límite honesto: los enlaces universales (`https://` con un dominio propio) necesitan un dominio y un archivo
-de asociación publicados; aquí se usa un esquema propio (`envios://`), que no los necesita.
-
 Una app de reparto tiene pantallas que se apilan (lista, detalle, firma), cosas que aparecen encima (una novedad, una
 confirmación), secciones paralelas (ruta, historial, ajustes) y entradas desde fuera (una notificación o un enlace
 que lleva directo a una guía). Este módulo enseña a modelar toda esa navegación como **datos**: un arreglo de
@@ -28,31 +16,9 @@ pantalla, guardar y restaurar.
 **Esquema del módulo:** Tema 1 (`NavigationStack` con camino tipado) → Tema 2 (hojas, alertas y diálogos) → Tema 3
 (`TabView`) → Tema 4 (enlaces profundos y restauración) → Proyecto 40.
 
-**Qué necesitas saber antes:** el Módulo 2 completo, sobre todo **`@Observable` y `@Bindable`** (Tema 3) y **el
-entorno** (Tema 4); del Módulo 1, **la composición** (Tema 1); del Módulo 0, **`enum` con valores asociados** y
-**`Hashable`/`Codable`** (Tema 3).
-
-**Qué no se repite:** maquetación (Módulo 1) y el reparto del estado (Módulo 2). La arquitectura completa de la app,
-con un coordinador de navegación por funcionalidad, es el Módulo 8; las pruebas de interfaz que tocan la pantalla son
-el Módulo 9.
-
-**Prepara el proyecto:**
-
-```text
-$ mkdir -p ~/labs/ios/ios3 && cd ~/labs/ios/ios3
-$ mkdir nucleo && cd nucleo && swift package init --type library --name Nucleo
-```
-
-Como en los módulos anteriores: `nucleo/` (sin SwiftUI, con un ejecutable `Enlaces`), `app/` con el proyecto de Xcode
-`Navegacion` (código en `App/`, pruebas en `Pruebas/`, iOS 18 como mínimo) y `errores/`. Una diferencia: la app
-declara el esquema de URL `envios` en `app/Info.plist` (Tema 4), fuera de la carpeta `App/` para que Xcode no lo copie
-como recurso. Copia `nucleo/Sources/Nucleo` a `app/App/Nucleo` y `Captura.swift` a `app/Pruebas/`.
-
-
-> **De dónde venimos:** En el [Módulo 2: Estado](/curso/ios/2) cerraste *Formulario con estado compartido entre vistas padre/hijo usando @Binding*. Ahora abres `~/labs/ios/m3` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Navegación**.
+> **De dónde venimos:** En el [Módulo 2: Estado](/curso/ios/2) cerraste *Práctica verificable de Estado*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-3`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Navegación**.
 
 ## Aprende construyendo
-
 
 ### Tema 1: NavigationStack con un camino tipado · Intermedio · 50 min
 
@@ -811,8 +777,14 @@ negocio (EN-4471 es de Chapinero): validar eso es trabajo tuyo.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m3` · Archivo/entorno `errores/t1-no-hashable.swift` · Estado previo: arrancas limpio en `~/labs/ios/m3` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
+#### Preparación del módulo en tu carpeta viva
+
+```text
+$ mkdir -p ~/labs/ios/aurora-ios/mod-3 && cd ~/labs/ios/aurora-ios/mod-3
+$ mkdir nucleo && cd nucleo && swift package init --type library --name Nucleo
+```
 
 #### Paso 1 · Destinos y navegador
 Crea `Destino.swift` y `Navegador.swift` en el núcleo y ejecuta `swift test`.
@@ -1208,8 +1180,7 @@ Respuesta: la cierra (`hoja = nil`) antes de cambiar la pila. Es una decisión d
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m3` · Archivo/entorno `errores/t2-alerta-sin-enlace.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m3` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El formulario
 Crea `Presentaciones.swift` y prueba la hoja en la app con `-escena hoja`. Arrástrala a pantalla completa.
@@ -1571,8 +1542,7 @@ Respuesta: la firma de EN-4472: la pila de Ruta (`rutaEnvios`) no cambió al cam
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m3` · Archivo/entorno `Raiz.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m3` · Ejecución: `swift run`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Las pestañas
 Crea `Raiz.swift` y abre la app sin escena: tres pestañas, insignia 3.
@@ -2117,8 +2087,7 @@ Respuesta: la rechaza con «El enlace tiene partes de más: firma/extra.»: desp
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m3` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m3` · Ejecución: `PASOS="${PASOS:-app consola enlaces}"`.
-
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El intérprete
 Crea `EnlaceProfundo.swift`, `Enlaces/main.swift` y las pruebas; ejecuta `.build/debug/Enlaces` y `swift test`.
@@ -2172,7 +2141,6 @@ tabla de URL en las pruebas unitarias y con `xcrun simctl openurl` en la integra
 entrada no confiable en las revisiones de seguridad (la guía MASVS de OWASP tiene una sección sobre ellos).
 
 </details>
-
 
 ### Proyecto 40: la navegación completa de la app de reparto
 
@@ -2323,4 +2291,4 @@ destinos, hojas y alertas), la tabla de enlaces aceptados y rechazados, y qué s
 
 </details>
 
-> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con navegación tipo stack, una tab bar y al menos un sheet modal* en `~/labs/ios/m3`. En el [Módulo 4: Concurrencia](/curso/ios/4) tomarás exactamente esta base para construir **Concurrencia moderna: async/await**.
+> **Hacia dónde vamos:** En el [Módulo 4: Concurrencia](/curso/ios/4) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Concurrencia moderna: async/await**.
