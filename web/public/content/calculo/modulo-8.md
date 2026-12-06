@@ -11,15 +11,15 @@
 
 #### Objetivos
 Al terminar este tema sabrás:
-- usar la fórmula $\frac{a}{1-r}$ en cálculos de valor presente, amortizaciones y análisis de algoritmos recursivos: Resultado exacto en 1 línea
-- recordar que $\lim a_n = 0$ es condición **necesaria pero no suficiente** para converger (ejemplo: la serie armónica $\sum 1/n$ diverge): Trampa clásica de exámenes y entrevistas
+- usar la fórmula \(\frac{a}{1-r}\) en cálculos de valor presente, amortizaciones y análisis de algoritmos recursivos: Resultado exacto en 1 línea
+- recordar que \(\lim a_n = 0\) es condición **necesaria pero no suficiente** para converger (ejemplo: la serie armónica \(\sum 1/n\) diverge): Trampa clásica de exámenes y entrevistas
 - comprobar la convergencia geométrica en código: Verificación numérica directa
 
 > **Antes de empezar:** ¿Cómo puede una suma de infinitos números positivos dar un resultado finito? Si caminas la mitad de un cuarto (`1/2`), luego la mitad de lo que falta (`1/4`), luego `1/8`... recorres infinitos pasos pero la suma total es exactamente **`1`**!
 
-> **Problema real:** Sumar una serie armónica $1 + 1/2 + 1/3 + 1/4 + \dots$ pensando que converge solo porque los términos tienden a cero (¡en realidad diverge a infinito!).
+> **Problema real:** Sumar una serie armónica \(1 + 1/2 + 1/3 + 1/4 + \dots\) pensando que converge solo porque los términos tienden a cero (¡en realidad diverge a infinito!).
 
-> **Modelo mental:** Una **serie geométrica** $\sum_{n=0}^{\infty} a r^n$ converge a $\frac{a}{1 - r}$ si y solo si **$|r| < 1$** (fundamental en finanzas: valor presente neto y perpetuidades, y en filtros digitales IIR).
+> **Modelo mental:** Una **serie geométrica** \(\sum_{n=0}^{\infty} a r^n\) converge a \(\frac{a}{1 - r}\) si y solo si **\(|r| < 1\)** (fundamental en finanzas: valor presente neto y perpetuidades, y en filtros digitales IIR).
 
 #### Cómo funciona
 
@@ -30,12 +30,12 @@ flowchart LR
   Chk -->|"No"| Div["Diverge"]
 ```
 
-1. **Usar la fórmula $\frac{a}{1-r}$ en cálculos de valor presente, amortizaciones y análisis de algoritmos recursivos:** Resultado exacto en 1 línea.
-2. **Recordar que $\lim a_n = 0$ es condición **necesaria pero NO suficiente** para converger (ejemplo: la serie armónica $\sum 1/n$ diverge):** Trampa clásica de exámenes y entrevistas.
+1. **Usar la fórmula \(\frac{a}{1-r}\) en cálculos de valor presente, amortizaciones y análisis de algoritmos recursivos:** Resultado exacto en 1 línea.
+2. **Recordar que \(\lim a_n = 0\) es condición **necesaria pero NO suficiente** para converger (ejemplo: la serie armónica \(\sum 1/n\) diverge):** Trampa clásica de exámenes y entrevistas.
 3. **Comprobar la convergencia geométrica en código:** Verificación numérica directa.
 
 #### Glosario del tema
-- **Serie geométrica:** Suma infinita donde cada término se obtiene multiplicando el anterior por una razón fija $r$; converge a $a/(1-r)$ cuando $|r| < 1$.
+- **Serie geométrica:** Suma infinita donde cada término se obtiene multiplicando el anterior por una razón fija \(r\); converge a \(a/(1-r)\) cuando \(|r| < 1\).
 
 </details>
 
@@ -67,16 +67,16 @@ Dominas el criterio que separa procesos convergentes estables de sumas divergent
 > Guia series lista
 > ```
 
-> **Trampa común:** Asumir que porque el término $n$-ésimo tiende a 0 la suma infinita será finita: siempre recuerda el contraejemplo $\sum 1/n = \infty$.
+> **Trampa común:** Asumir que porque el término \(n\)-ésimo tiende a 0 la suma infinita será finita: siempre recuerda el contraejemplo \(\sum 1/n = \infty\).
 
 > **Si algo falla:**
-> - **Conexión con programación:** El costo total de redimensionar un arreglo dinámico (`ArrayList` / `Vec`) duplicando capacidad es una serie geométrica que suma $2n$, demostrando costo amortizado $O(1)$!
+> - **Conexión con programación:** El costo total de redimensionar un arreglo dinámico (`ArrayList` / `Vec`) duplicando capacidad es una serie geométrica que suma \(2n\), demostrando costo amortizado \(O(1)\)!
 
 > **Dudas frecuentes:**
 > - *¿Por qué `1 + 1/2 + 1/4 + ... = 2` explica los arrays dinámicos?* Porque aunque las copias crecen, el trabajo acumulado de todas las copias previas juntas nunca supera al de la última copia.
 
 #### Ejercicio verificable 1
-¿Para qué valores de la razón $r$ converge la serie geométrica $\sum_{n=0}^{\infty} a r^n$, y cuál es su suma exacta?
+¿Para qué valores de la razón \(r\) converge la serie geométrica \(\sum_{n=0}^{\infty} a r^n\), y cuál es su suma exacta?
 
 **Respuesta esperada:** Converge cuando |r| < 1, y su suma exacta es a / (1 - r)
 
@@ -89,15 +89,15 @@ Dominas el criterio que separa procesos convergentes estables de sumas divergent
 
 #### Objetivos
 Al terminar este tema sabrás:
-- calcular la probabilidad $p(-1 \le z \le 1) \approx 68.27\%$ de la campana normal integrando con simpson: Comprobarás la famosa regla empírica 68-95-99.7 por ti mismo
+- calcular la probabilidad \(p(-1 \le z \le 1) \approx 68.27\%\) de la campana normal integrando con simpson: Comprobarás la famosa regla empírica 68-95-99.7 por ti mismo
 - detectar una frecuencia exacta (`3 hz`) oculta dentro de una señal usando una dft real en `src/19_fourier_prob.mjs`: Fourier en 10 líneas sin cajas negras
 - ejecutar `node src/19_fourier_prob.mjs`: Dos pilares de ingeniería verificados en vivo
 
 > **Antes de empezar:** Dos pilares de la ciencia de datos y el procesamiento de señales nacen directo de la integral: **probabilidad continua** y **análisis de frecuencias de Fourier**.
 
-> **Problema real:** Creer que $f(x)$ en una distribución normal es «la probabilidad de sacar exactamente $x$» (en variables continuas la probabilidad en un punto exacto es `0`; solo tienen probabilidad los **intervalos** $\int_a^b f(x)\,dx$).
+> **Problema real:** Creer que \(f(x)\) en una distribución normal es «la probabilidad de sacar exactamente \(x\)» (en variables continuas la probabilidad en un punto exacto es `0`; solo tienen probabilidad los **intervalos** \(\int_a^b f(x)\,dx\)).
 
-> **Modelo mental:** La **PDF** es la curva de densidad (cuya integral total vale `1`); la **CDF** es su integral acumulada $P(X \le x)$. Y la **Transformada de Fourier** proyecta una señal temporal contra ondas seno/coseno para revelar exactamente **qué frecuencias viven dentro de la señal** (como un ecualizador de audio).
+> **Modelo mental:** La **PDF** es la curva de densidad (cuya integral total vale `1`); la **CDF** es su integral acumulada \(P(X \le x)\). Y la **Transformada de Fourier** proyecta una señal temporal contra ondas seno/coseno para revelar exactamente **qué frecuencias viven dentro de la señal** (como un ecualizador de audio).
 
 #### Cómo funciona
 
@@ -106,12 +106,12 @@ flowchart LR
   Sig["Señal en el tiempo x(t)"] -->|"Fourier (FFT / DFT)"| Freq["Espectro de frecuencias (Hz)"]
 ```
 
-1. **Calcular la probabilidad $P(-1 \le Z \le 1) \approx 68.27\%$ de la campana normal integrando con Simpson:** Comprobarás la famosa regla empírica 68-95-99.7 por ti mismo.
+1. **Calcular la probabilidad \(P(-1 \le Z \le 1) \approx 68.27\%\) de la campana normal integrando con Simpson:** Comprobarás la famosa regla empírica 68-95-99.7 por ti mismo.
 2. **Detectar una frecuencia exacta (`3 Hz`) oculta dentro de una señal usando una DFT real en `src/19_fourier_prob.mjs`:** Fourier en 10 líneas sin cajas negras.
 3. **Ejecutar `node src/19_fourier_prob.mjs`:** Dos pilares de ingeniería verificados en vivo.
 
 #### Glosario del tema
-- **PDF y CDF:** Función de Densidad de Probabilidad (cuya área sobre $[a,b]$ da $P(a \le X \le b)$) y Función de Distribución Acumulada ($F(x) = \int_{-\infty}^x f(t)\,dt$).
+- **PDF y CDF:** Función de Densidad de Probabilidad (cuya área sobre \([a,b]\) da \(P(a \le X \le b)\)) y Función de Distribución Acumulada (\(F(x) = \int_{-\infty}^x f(t)\,dt\)).
 - **Transformada de Fourier (DFT/FFT):** Operación que descompone una señal temporal en las frecuencias sinusoidales que la componen.
 
 </details>
@@ -151,23 +151,23 @@ Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 node src/19_fourier_prob.mjs
 ```
 
-Verificaste que $\pm 1\sigma$ contiene el `68.27%` del área normal y que la DFT detecta `Mag 3Hz = 1.00` y `Mag 1Hz = 0.00`!
+Verificaste que \(\pm 1\sigma\) contiene el `68.27%` del área normal y que la DFT detecta `Mag 3Hz = 1.00` y `Mag 1Hz = 0.00`!
 
 > **Salida esperada:**
 > ```text
 > P(-1<=Z<=1): 68.27% | Mag 1Hz: 0.00 | Mag 3Hz: 1.00
 > ```
 
-> **Trampa común:** Confundir el valor de la densidad $f(x)$ con una probabilidad: la densidad puede incluso superar `1.0` en intervalos estrechos siempre que el área total $\int f(x)\,dx = 1$.
+> **Trampa común:** Confundir el valor de la densidad \(f(x)\) con una probabilidad: la densidad puede incluso superar `1.0` en intervalos estrechos siempre que el área total \(\int f(x)\,dx = 1\).
 
 > **Si algo falla:**
-> - **Algoritmo FFT (Fast Fourier Transform):** Calcula exactamente la misma DFT en $O(N \log N)$ en vez de $O(N^2)$, haciendo posibles MP3, JPEG, 5G, Wi-Fi y resonancias magnéticas.
+> - **Algoritmo FFT (Fast Fourier Transform):** Calcula exactamente la misma DFT en \(O(N \log N)\) en vez de \(O(N^2)\), haciendo posibles MP3, JPEG, 5G, Wi-Fi y resonancias magnéticas.
 
 > **Dudas frecuentes:**
 > - *¿Cómo se relaciona la PDF con la CDF?* Exactamente por el Teorema Fundamental del Cálculo: la PDF es la **derivada** de la CDF, y la CDF es la **integral** de la PDF!
 
 #### Ejercicio verificable 2
-En probabilidad continua, ¿cómo se calcula la probabilidad de que una variable aleatoria $X$ caiga entre $a$ y $b$ a partir de su función de densidad (PDF) $f(x)$?
+En probabilidad continua, ¿cómo se calcula la probabilidad de que una variable aleatoria \(X\) caiga entre \(a\) y \(b\) a partir de su función de densidad (PDF) \(f(x)\)?
 
 **Respuesta esperada:** Calculando la integral definida (el área bajo la curva de densidad) entre a y b: ∫ₐᵇ f(x) dx
 
@@ -184,11 +184,11 @@ Al terminar este tema sabrás:
 - saber que los teoremas de green, stokes y gauss (divergencia) son versiones multidimensionales del teorema fundamental del cálculo: Toda la matemática encaja en una sola gran idea
 - guardar la guía resumen en `docs/calculo-vectorial.md`: Cierre teórico completo de nivel universitario Master
 
-> **Antes de empezar:** En 3D (fluidos, electromagnetismo, simulaciones gráficas) los campos asignan un vector a cada punto del espacio; el operador $\nabla$ resume toda su física en 3 conceptos intuitivos.
+> **Antes de empezar:** En 3D (fluidos, electromagnetismo, simulaciones gráficas) los campos asignan un vector a cada punto del espacio; el operador \(\nabla\) resume toda su física en 3 conceptos intuitivos.
 
 > **Problema real:** Memorizar fórmulas de divergencia y rotacional sin ninguna intuición física de qué miden.
 
-> **Modelo mental:** Piensa en agua fluyendo por un río: **Gradiente ($\nabla f$)** indica hacia dónde sube más una altura/temperatura; **Divergencia ($\nabla \cdot \vec{F}$)** mide si un punto es un **grifo** (sale agua, positivo) o un **desagüe** (entra agua, negativo); **Rotacional ($\nabla \times \vec{F}$)** mide si un pequeño molinete puesto en el agua **gira** (remolinos).
+> **Modelo mental:** Piensa en agua fluyendo por un río: **Gradiente (\(\nabla f\))** indica hacia dónde sube más una altura/temperatura; **Divergencia (\(\nabla \cdot \vec{F}\))** mide si un punto es un **grifo** (sale agua, positivo) o un **desagüe** (entra agua, negativo); **Rotacional (\(\nabla \times \vec{F}\))** mide si un pequeño molinete puesto en el agua **gira** (remolinos).
 
 #### Cómo funciona
 

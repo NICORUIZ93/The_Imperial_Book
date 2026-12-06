@@ -15,11 +15,11 @@ Al terminar este tema sabrás:
 - escribir tu primera función matemática en `src/01_funciones.mjs`: Verás la tabla de valores `(x, f(x))` al instante
 - ejecutar `node src/01_funciones.mjs`: Comprobarás que el cálculo y la programación hablan exactamente el mismo idioma
 
-> **Antes de empezar:** Mucha gente le teme a $f(x)$ solo por las letras, pero una función es simplemente una **máquina con una regla fija**: metes un número `x` por arriba y siempre sale un único resultado por abajo.
+> **Antes de empezar:** Mucha gente le teme a \(f(x)\) solo por las letras, pero una función es simplemente una **máquina con una regla fija**: metes un número `x` por arriba y siempre sale un único resultado por abajo.
 
 > **Problema real:** Memorizar fórmulas sin entender qué entra y qué sale hace que el cálculo parezca magia incomprensible.
 
-> **En palabras sencillas:** Imagina una máquina de jugo: si metes `x` naranjas y la regla es «cada naranja da 2 vasos», entonces $f(x) = 2x$. Metes `3` -> salen `6`; metes `5` -> salen `10`. Nunca metes `3` y un día sale `6` y otro día sale `99`: esa consistencia es lo que define una función.
+> **En palabras sencillas:** Imagina una máquina de jugo: si metes `x` naranjas y la regla es «cada naranja da 2 vasos», entonces \(f(x) = 2x\). Metes `3` -> salen `6`; metes `5` -> salen `10`. Nunca metes `3` y un día sale `6` y otro día sale `99`: esa consistencia es lo que define una función.
 
 #### Cómo funciona
 
@@ -33,7 +33,7 @@ flowchart LR
 3. **Ejecutar `node src/01_funciones.mjs`:** Comprobarás que el cálculo y la programación hablan exactamente el mismo idioma.
 
 #### Glosario del tema
-- **Función $f(x)$:** Regla que asigna a cada valor de entrada $x$ (en el dominio) exactamente un único valor de salida $y = f(x)$.
+- **Función \(f(x)\):** Regla que asigna a cada valor de entrada \(x\) (en el dominio) exactamente un único valor de salida \(y = f(x)\).
 - **Dominio y Rango:** Dominio es el conjunto de entradas permitidas (ej. no dividir entre 0); Rango es el conjunto de salidas posibles.
 
 </details>
@@ -77,7 +77,7 @@ Cada vez que `x` aumenta en `1`, la salida `f(x)` sube exactamente `2` (esa es l
 > x=4 -> f(x)=9
 > ```
 
-> **Trampa común:** Confundir $f(x)$ con una multiplicación «`f` por `x`»: $f(x)$ se lee «`f` evaluada en `x`».
+> **Trampa común:** Confundir \(f(x)\) con una multiplicación «`f` por `x`»: \(f(x)\) se lee «`f` evaluada en `x`».
 
 > **Si algo falla:**
 > - **Truco visual:** En una gráfica, si una línea vertical corta la curva en 2 puntos distintos, NO es una función (una entrada tendría dos salidas).
@@ -86,7 +86,7 @@ Cada vez que `x` aumenta en `1`, la salida `f(x)` sube exactamente `2` (esa es l
 > - *¿Por qué programar ayuda tanto a aprender Cálculo?* Porque puedes probar números reales, comprobar límites y verificar derivadas e integrales al instante sin adivinar.
 
 #### Ejercicio verificable 1
-¿Qué condición fundamental debe cumplir una regla matemática para ser considerada una función $f(x)$?
+¿Qué condición fundamental debe cumplir una regla matemática para ser considerada una función \(f(x)\)?
 
 **Respuesta esperada:** Que a cada valor válido de entrada x le corresponda exactamente un único valor de salida f(x)
 
@@ -107,7 +107,7 @@ Al terminar este tema sabrás:
 
 > **Problema real:** Un modelo o script explota con `Infinity` o `NaN` porque nadie revisó el dominio permitido de la fórmula.
 
-> **En palabras sencillas:** El **Dominio** te dice qué `x` son legales: para $1/(x-2)$ se prohíbe $x = 2$; para $\sqrt{x}$ exigimos $x \ge 0$. Y **componer funciones** $g(f(x))$ es encadenar dos máquinas: la salida de la primera entra en la segunda.
+> **En palabras sencillas:** El **Dominio** te dice qué `x` son legales: para \(1/(x-2)\) se prohíbe \(x = 2\); para \(\sqrt{x}\) exigimos \(x \ge 0\). Y **componer funciones** \(g(f(x))\) es encadenar dos máquinas: la salida de la primera entra en la segunda.
 
 #### Cómo funciona
 
@@ -121,7 +121,7 @@ flowchart LR
 3. **Ejecutar `src/02_dominio_composicion.mjs`:** Comprobación numérica inmediata.
 
 #### Glosario del tema
-- **Composición $(g \circ f)(x)$:** Aplicar primero $f$ a $x$ y luego aplicar $g$ al resultado: $g(f(x))$.
+- **Composición \((g \circ f)(x)\):** Aplicar primero \(f\) a \(x\) y luego aplicar \(g\) al resultado: \(g(f(x))\).
 
 </details>
 
@@ -157,16 +157,16 @@ Ves claramente que `g(f(4)) = 25` mientras `f(g(4)) = 17` (el orden importa) y q
 > g(f(4)): 25 | f(g(4)): 17 | inv(2): FUERA_DE_DOMINIO
 > ```
 
-> **Trampa común:** Asumir que $g(f(x))$ siempre da lo mismo que $f(g(x))$: casi nunca son iguales.
+> **Trampa común:** Asumir que \(g(f(x))\) siempre da lo mismo que \(f(g(x))\): casi nunca son iguales.
 
 > **Si algo falla:**
 > - **Conexión con programación:** En JavaScript/Kotlin/Java encadenar `.map(f).map(g)` es literalmente composición de funciones.
 
 > **Dudas frecuentes:**
-> - *¿Qué es una función inversa $f^{-1}(x)$?* La máquina al revés: si $f(x) = 2x + 1$ convierte `3 -> 7`, entonces $f^{-1}(y) = (y - 1)/2$ convierte `7 -> 3`.
+> - *¿Qué es una función inversa \(f^{-1}(x)\)?* La máquina al revés: si \(f(x) = 2x + 1\) convierte `3 -> 7`, entonces \(f^{-1}(y) = (y - 1)/2\) convierte `7 -> 3`.
 
 #### Ejercicio verificable 2
-Para la función $h(x) = \frac{1}{x - 5}$, ¿qué valor de $x$ queda excluido de su dominio real?
+Para la función \(h(x) = \frac{1}{x - 5}\), ¿qué valor de \(x\) queda excluido de su dominio real?
 
 **Respuesta esperada:** x = 5, porque anula el denominador provocando una división por cero
 
@@ -180,14 +180,14 @@ Para la función $h(x) = \frac{1}{x - 5}$, ¿qué valor de $x$ queda excluido de
 #### Objetivos
 Al terminar este tema sabrás:
 - calcular tasas de cambio promedio en rectas (constante) y curvas (cambia en cada tramo): Entenderás por qué en curvas necesitamos el límite
-- probar la tasa de cambio de $f(t) = t^2$ en intervalos cada vez más pequeños: Primer guiño intuitivo a la derivada
+- probar la tasa de cambio de \(f(t) = t^2\) en intervalos cada vez más pequeños: Primer guiño intuitivo a la derivada
 - ejecutar `src/03_tasa_cambio.mjs`: Verás la convergencia en vivo
 
 > **Antes de empezar:** Imagina un viaje en auto: si recorriste `120 km` en `2 horas`, tu velocidad promedio fue `60 km/h`. Acabas de calcular una **tasa de cambio promedio**.
 
 > **Problema real:** Creer que el Cálculo es algo desconectado de la vida cotidiana cuando nace precisamente de medir velocidades y pendientes.
 
-> **En palabras sencillas:** La tasa de cambio promedio entre dos puntos $a$ y $b$ es simplemente «cuánto subió `y` dividido entre cuánto avanzó `x`»: $\frac{f(b) - f(a)}{b - a}$.
+> **En palabras sencillas:** La tasa de cambio promedio entre dos puntos \(a\) y \(b\) es simplemente «cuánto subió `y` dividido entre cuánto avanzó `x`»: \(\frac{f(b) - f(a)}{b - a}\).
 
 #### Cómo funciona
 
@@ -197,11 +197,11 @@ flowchart LR
 ```
 
 1. **Calcular tasas de cambio promedio en rectas (constante) y curvas (cambia en cada tramo):** Entenderás por qué en curvas necesitamos el límite.
-2. **Probar la tasa de cambio de $f(t) = t^2$ en intervalos cada vez más pequeños:** Primer guiño intuitivo a la derivada.
+2. **Probar la tasa de cambio de \(f(t) = t^2\) en intervalos cada vez más pequeños:** Primer guiño intuitivo a la derivada.
 3. **Ejecutar `src/03_tasa_cambio.mjs`:** Verás la convergencia en vivo.
 
 #### Glosario del tema
-- **Tasa de cambio promedio:** Cociente $\frac{f(b)-f(a)}{b-a}$ que mide cuánto cambia en promedio la salida por cada unidad de avance en la entrada.
+- **Tasa de cambio promedio:** Cociente \(\frac{f(b)-f(a)}{b-a}\) que mide cuánto cambia en promedio la salida por cada unidad de avance en la entrada.
 
 </details>
 
@@ -246,7 +246,7 @@ Observa la magia: al achicar el intervalo alrededor de `t = 2`, la tasa promedio
 > - *¿Por qué es distinta la velocidad promedio de la velocidad instantánea?* Si promedias `60 km/h` en un viaje, en semáforos ibas a `0 km/h` y en autopista a `100 km/h`; la velocidad instantánea es lo que marca el velocímetro en ese preciso segundo.
 
 #### Ejercicio verificable 3
-En el ejemplo $f(t) = t^2$, al calcular la tasa de cambio promedio entre $t = 2$ y $t = 2 + h$ haciendo $h$ cada vez más pequeño, ¿hacia qué valor exacto se acerca?
+En el ejemplo \(f(t) = t^2\), al calcular la tasa de cambio promedio entre \(t = 2\) y \(t = 2 + h\) haciendo \(h\) cada vez más pequeño, ¿hacia qué valor exacto se acerca?
 
 **Respuesta esperada:** Hacia 4 (que es precisamente la derivada 2t evaluada en t = 2)
 

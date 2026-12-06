@@ -33,15 +33,24 @@ export function highlightCodeLine(line: string): string {
   };
   let out = escapeHtml(line);
 
-  // 1) Comentarios de línea: '//' en cualquier parte, o '#' al inicio o tras
-  //    espacio. El '#' pegado a texto (p. ej. la entidad &#39; de una comilla
-  //    simple ya escapada) NO abre comentario.
-  out = out.replace(/(\/\/[^\n]*)/g, m => stash(`<span class="tok-comment">${m}</span>`));
-  out = out.replace(/(^|\s)(#[^\n]*)/g, (_m, pre, comment) => `${pre}${stash(`<span class="tok-comment">${comment}</span>`)}`);
-  // 2) Cadenas: "...", '...', `...`. Las comillas ya vienen escapadas (&quot; / &#39;).
-  out = out.replace(/(&quot;[^]*?&quot;|&#39;[^]*?&#39;|`[^`]*`)/g, m => stash(`<span class="tok-string">${m}</span>`));
-  // 3) Números.
-  out = out.replace(/\b(\d[\d_.]*)\b/g, m => stash(`<span class="tok-number">${m}</span>`));
+  // 1) Comentarios de línea y cadenas en una sola pasada de izquierda a derecha:
+  //    así un '#' o '//' dentro de una cadena ('Calle 10 # 5-20', 'https://...')
+  //    nunca corta la cadena ni abre un comentario falso.
+  out = out.replace(
+    /(&quot;[^]*?&quot;|&#39;[^]*?&#39;|`[^`]*`)|(\/\/[^\n]*)|((?:^|\s)#[^\n]*)/g,
+    (_m, str: string | undefined, slashComment: string | undefined, hashComment: string | undefined) => {
+      if (str !== undefined) return stash(`<span class="tok-string">${str}</span>`);
+      if (slashComment !== undefined) return stash(`<span class="tok-comment">${slashComment}</span>`);
+      if (hashComment !== undefined) {
+        const lead = hashComment.startsWith('#') ? '' : hashComment[0];
+        const body = hashComment.slice(lead.length);
+        return `${lead}${stash(`<span class="tok-comment">${body}</span>`)}`;
+      }
+      return _m;
+    },
+  );
+  // 2) Números (sin tocar entidades HTML numéricas como &#39; de apóstrofes sueltos).
+  out = out.replace(/(?<!&#)\b(\d[\d_.]*)\b/g, m => stash(`<span class="tok-number">${m}</span>`));
   // 4) Palabras clave (antes que funciones: 'if (' es palabra clave, no función).
   out = out.replace(/\b([A-Za-z_]\w*)\b/g, m => CODE_KEYWORDS.has(m) ? stash(`<span class="tok-keyword">${m}</span>`) : m);
   // 5) Llamadas a función: identificador restante seguido de '('.

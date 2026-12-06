@@ -11,15 +11,15 @@
 
 #### Objetivos
 Al terminar este tema sabrás:
-- evaluar el acercamiento por izquierda ($a - h$) y derecha ($a + h$): Si ambos lados van al mismo número $L$, el límite existe y vale $L$
+- evaluar el acercamiento por izquierda (\(a - h\)) y derecha (\(a + h\)): Si ambos lados van al mismo número \(L\), el límite existe y vale \(L\)
 - resolver indeterminaciones `0/0` factorizando o simplificando: Destapa el valor real escondido bajo el hueco
-- verificar el límite de $(x^2 - 4)/(x - 2)$ y $(\sin x)/x$ en `src/07_limites.mjs`: Verás la convergencia exacta a `4` y `1`
+- verificar el límite de \((x^2 - 4)/(x - 2)\) y \((\sin x)/x\) en `src/07_limites.mjs`: Verás la convergencia exacta a `4` y `1`
 
-> **Antes de empezar:** Un límite NO pregunta cuánto vale la función exactamente en el punto $x = a$ (a veces ahí hay un hueco); pregunta **a qué altura se acercan los pasos cuando caminas hacia $a$ por la izquierda y por la derecha**.
+> **Antes de empezar:** Un límite NO pregunta cuánto vale la función exactamente en el punto \(x = a\) (a veces ahí hay un hueco); pregunta **a qué altura se acercan los pasos cuando caminas hacia \(a\) por la izquierda y por la derecha**.
 
-> **Problema real:** Ver `0 / 0` en $\frac{x^2 - 4}{x - 2}$ cuando $x = 2$ y pensar que «no tiene respuesta» sin simplificar.
+> **Problema real:** Ver `0 / 0` en \(\frac{x^2 - 4}{x - 2}\) cuando \(x = 2\) y pensar que «no tiene respuesta» sin simplificar.
 
-> **En palabras sencillas:** Si caminas hacia un puente al que le falta una sola tablita en $x = 2$, sabes exactamente a qué altura está el puente aunque no puedas pisar la tablita faltante: $\frac{x^2 - 4}{x - 2} = \frac{(x-2)(x+2)}{x-2} = x + 2 \to 4$.
+> **En palabras sencillas:** Si caminas hacia un puente al que le falta una sola tablita en \(x = 2\), sabes exactamente a qué altura está el puente aunque no puedas pisar la tablita faltante: \(\frac{x^2 - 4}{x - 2} = \frac{(x-2)(x+2)}{x-2} = x + 2 \to 4\).
 
 #### Cómo funciona
 
@@ -29,12 +29,12 @@ flowchart LR
   Der["x = 2.001 -> 4.001"] --> Lim
 ```
 
-1. **Evaluar el acercamiento por izquierda ($a - h$) y derecha ($a + h$):** Si ambos lados van al mismo número $L$, el límite existe y vale $L$.
+1. **Evaluar el acercamiento por izquierda (\(a - h\)) y derecha (\(a + h\)):** Si ambos lados van al mismo número \(L\), el límite existe y vale \(L\).
 2. **Resolver indeterminaciones `0/0` factorizando o simplificando:** Destapa el valor real escondido bajo el hueco.
-3. **Verificar el límite de $(x^2 - 4)/(x - 2)$ y $(\sin x)/x$ en `src/07_limites.mjs`:** Verás la convergencia exacta a `4` y `1`.
+3. **Verificar el límite de \((x^2 - 4)/(x - 2)\) y \((\sin x)/x\) en `src/07_limites.mjs`:** Verás la convergencia exacta a `4` y `1`.
 
 #### Glosario del tema
-- **Límite $\lim_{x \to a} f(x) = L$:** Valor $L$ al que se aproxima $f(x)$ arbitrariamente cuando $x$ se acerca a $a$ desde ambos lados, sin importar si $f(a)$ está definido.
+- **Límite \(\lim_{x \to a} f(x) = L\):** Valor \(L\) al que se aproxima \(f(x)\) arbitrariamente cuando \(x\) se acerca a \(a\) desde ambos lados, sin importar si \(f(a)\) está definido.
 
 </details>
 
@@ -70,16 +70,16 @@ Por ambos lados `g(x)` converge exactamente a `4.00000` y `sin(h)/h` converge a 
 > h=0.00001 | g(2-h)=3.99999 | g(2+h)=4.00001 | sin(h)/h=1.000000
 > ```
 
-> **Trampa común:** Creer que si $f(a)$ existe, el límite siempre coincide con $f(a)$: en funciones a trozos con saltos, el límite lateral izquierdo y derecho pueden ser distintos (entonces el límite global NO existe).
+> **Trampa común:** Creer que si \(f(a)\) existe, el límite siempre coincide con \(f(a)\): en funciones a trozos con saltos, el límite lateral izquierdo y derecho pueden ser distintos (entonces el límite global NO existe).
 
 > **Si algo falla:**
 > - **Regla de oro:** El límite existe si y solo si el límite por la izquierda y el límite por la derecha existen y son iguales.
 
 > **Dudas frecuentes:**
-> - *¿Qué significa un límite al infinito ($x \to \infty$)?* Describe el comportamiento a largo plazo (asíntota horizontal), clave para estabilidad de sistemas y complejidad Big-O.
+> - *¿Qué significa un límite al infinito (\(x \to \infty\))?* Describe el comportamiento a largo plazo (asíntota horizontal), clave para estabilidad de sistemas y complejidad Big-O.
 
 #### Ejercicio verificable 1
-¿Cuándo existe el límite bilateral $\lim_{x \to a} f(x)$?
+¿Cuándo existe el límite bilateral \(\lim_{x \to a} f(x)\)?
 
 **Respuesta esperada:** Cuando tanto el límite por la izquierda como el límite por la derecha existen y se aproximan al mismo valor finito L
 
@@ -94,13 +94,13 @@ Por ambos lados `g(x)` converge exactamente a `4.00000` y `sin(h)/h` converge a 
 Al terminar este tema sabrás:
 - comprobar las 3 condiciones de continuidad en funciones a trozos: Sencillo y sin memorización vacía
 - usar el teorema del valor intermedio para encontrar raíces numéricamente (bisección): Así hallan raíces las calculadoras científicas
-- ejecutar el buscador de raíz $\sqrt{2}$ por bisección en `src/08_biseccion.mjs`: Verás la continuidad resolviendo $x^2 - 2 = 0$
+- ejecutar el buscador de raíz \(\sqrt{2}\) por bisección en `src/08_biseccion.mjs`: Verás la continuidad resolviendo \(x^2 - 2 = 0\)
 
 > **Antes de empezar:** Una función es **continua** en un punto si no tiene huecos, saltos ni disparos al infinito: puedes recorrerla sin levantar el lápiz del papel.
 
 > **Problema real:** Un algoritmo de búsqueda de raíz (*Bisección*) falla si la función salta bruscamente de `-1` a `+1` sin cruzar jamás por `0`.
 
-> **En palabras sencillas:** Formalmente, $f$ es continua en $a$ si se cumplen 3 cosas simples: 1) $f(a)$ existe, 2) el límite en $a$ existe y 3) **ambos son iguales**. Si $f$ es continua y cambia de signo entre $a$ y $b$, el **Teorema del Valor Intermedio** garantiza que cruza por cero en algún punto intermedio (base del método de Bisección).
+> **En palabras sencillas:** Formalmente, \(f\) es continua en \(a\) si se cumplen 3 cosas simples: 1) \(f(a)\) existe, 2) el límite en \(a\) existe y 3) **ambos son iguales**. Si \(f\) es continua y cambia de signo entre \(a\) y \(b\), el **Teorema del Valor Intermedio** garantiza que cruza por cero en algún punto intermedio (base del método de Bisección).
 
 #### Cómo funciona
 
@@ -111,11 +111,11 @@ flowchart LR
 
 1. **Comprobar las 3 condiciones de continuidad en funciones a trozos:** Sencillo y sin memorización vacía.
 2. **Usar el Teorema del Valor Intermedio para encontrar raíces numéricamente (Bisección):** Así hallan raíces las calculadoras científicas.
-3. **Ejecutar el buscador de raíz $\sqrt{2}$ por bisección en `src/08_biseccion.mjs`:** Verás la continuidad resolviendo $x^2 - 2 = 0$.
+3. **Ejecutar el buscador de raíz \(\sqrt{2}\) por bisección en `src/08_biseccion.mjs`:** Verás la continuidad resolviendo \(x^2 - 2 = 0\).
 
 #### Glosario del tema
 - **Continuidad:** Propiedad de una función donde el valor en el punto coincide exactamente con el límite al acercarse al punto (sin huecos ni saltos).
-- **Teorema del Valor Intermedio (TVI):** Si una función continua toma valores de signo opuesto en los extremos de $[a,b]$, garantiza que existe al menos un punto $c$ donde $f(c) = 0$.
+- **Teorema del Valor Intermedio (TVI):** Si una función continua toma valores de signo opuesto en los extremos de \([a,b]\), garantiza que existe al menos un punto \(c\) donde \(f(c) = 0\).
 
 </details>
 
@@ -146,23 +146,23 @@ Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
 node src/08_biseccion.mjs
 ```
 
-En apenas 30 divisiones a la mitad, el Teorema del Valor Intermedio calcula $\sqrt{2} = 1.414214$ con 6 decimales exactos.
+En apenas 30 divisiones a la mitad, el Teorema del Valor Intermedio calcula \(\sqrt{2} = 1.414214\) con 6 decimales exactos.
 
 > **Salida esperada:**
 > ```text
 > Raiz de 2 por TVI/Biseccion: 1.414214 | Math.SQRT2: 1.414214
 > ```
 
-> **Trampa común:** Aplicar bisección en un intervalo donde $f(a)$ y $f(b)$ tienen el mismo signo o donde hay una asíntota vertical en medio.
+> **Trampa común:** Aplicar bisección en un intervalo donde \(f(a)\) y \(f(b)\) tienen el mismo signo o donde hay una asíntota vertical en medio.
 
 > **Si algo falla:**
 > - **Nota:** Bisección es literalmente **Binary Search** aplicado a funciones continuas reales.
 
 > **Dudas frecuentes:**
-> - *¿Toda función continua es derivable?* ¡No! Por ejemplo $f(x) = |x|$ es continua en `0` (no levantas el lápiz), pero tiene una esquina puntiaguda en `0` donde la pendiente cambia de golpe de `-1` a `+1`.
+> - *¿Toda función continua es derivable?* ¡No! Por ejemplo \(f(x) = |x|\) es continua en `0` (no levantas el lápiz), pero tiene una esquina puntiaguda en `0` donde la pendiente cambia de golpe de `-1` a `+1`.
 
 #### Ejercicio verificable 2
-¿Qué garantiza el *Teorema del Valor Intermedio* para una función continua $f(x)$ en $[a, b]$ si $f(a) < 0$ y $f(b) > 0$?
+¿Qué garantiza el *Teorema del Valor Intermedio* para una función continua \(f(x)\) en \([a, b]\) si \(f(a) < 0\) y \(f(b) > 0\)?
 
 **Respuesta esperada:** Garantiza que existe al menos un punto c entre a y b donde f(c) = 0
 
@@ -179,11 +179,11 @@ Al terminar este tema sabrás:
 - memorizar la jerarquía de crecimiento: logarítmico < polinomial < exponencial: Útil tanto en Cálculo como en algoritmos
 - documentar la tabla de límites clave en `docs/limites-clave.md`: Referencia rápida del curso
 
-> **Antes de empezar:** Cuando analizas qué pasa a largo plazo ($t \to \infty$ en un circuito o $n \to \infty$ en un algoritmo), los términos pequeños se vuelven despreciables frente al término dominante.
+> **Antes de empezar:** Cuando analizas qué pasa a largo plazo (\(t \to \infty\) en un circuito o \(n \to \infty\) en un algoritmo), los términos pequeños se vuelven despreciables frente al término dominante.
 
-> **Problema real:** Creer que $500n + 10000$ es más lento que $0.01 n^2$ para entradas grandes.
+> **Problema real:** Creer que \(500n + 10000\) es más lento que \(0.01 n^2\) para entradas grandes.
 
-> **En palabras sencillas:** Al calcular $\lim_{n \to \infty} \frac{500n + 10000}{0.01 n^2} = 0$, demuestras que el término $n^2$ siempre termina aplastando al lineal: exactamente por eso en informática descartamos constantes y nos quedamos con $O(n^2)$ vs $O(n)$.
+> **En palabras sencillas:** Al calcular \(\lim_{n \to \infty} \frac{500n + 10000}{0.01 n^2} = 0\), demuestras que el término \(n^2\) siempre termina aplastando al lineal: exactamente por eso en informática descartamos constantes y nos quedamos con \(O(n^2)\) vs \(O(n)\).
 
 #### Cómo funciona
 
@@ -197,7 +197,7 @@ flowchart LR
 3. **Documentar la tabla de límites clave en `docs/limites-clave.md`:** Referencia rápida del curso.
 
 #### Glosario del tema
-- **Asíntota horizontal:** Línea horizontal $y = L$ a la que una función se acerca cada vez más cuando $x \to \infty$ o $x \to -\infty$.
+- **Asíntota horizontal:** Línea horizontal \(y = L\) a la que una función se acerca cada vez más cuando \(x \to \infty\) o \(x \to -\infty\).
 
 </details>
 
@@ -230,16 +230,16 @@ Con estos 3 límites dominas la base teórica de toda la derivación e integraci
 > Limites fundamentales listos
 > ```
 
-> **Trampa común:** Pensar que $\infty - \infty = 0$ o $\infty / \infty = 1$: son formas indeterminadas que dependen de qué infinito crece más rápido.
+> **Trampa común:** Pensar que \(\infty - \infty = 0\) o \(\infty / \infty = 1\): son formas indeterminadas que dependen de qué infinito crece más rápido.
 
 > **Si algo falla:**
 > - **Adelanto:** Cuando veamos derivadas aprenderás la **Regla de L’Hôpital**, que resuelve `0/0` e `∞/∞` en 1 paso.
 
 > **Dudas frecuentes:**
-> - *¿Por qué es importante el límite al infinito en Ingeniería de Control?* Porque el valor final en estado estacionario de un sistema es $\lim_{t \to \infty} y(t)$.
+> - *¿Por qué es importante el límite al infinito en Ingeniería de Control?* Porque el valor final en estado estacionario de un sistema es \(\lim_{t \to \infty} y(t)\).
 
 #### Ejercicio verificable 3
-Si $\lim_{n \to \infty} \frac{f(n)}{g(n)} = 0$, ¿qué nos dice eso sobre la velocidad de crecimiento de $f(n)$ frente a $g(n)$?
+Si \(\lim_{n \to \infty} \frac{f(n)}{g(n)} = 0\), ¿qué nos dice eso sobre la velocidad de crecimiento de \(f(n)\) frente a \(g(n)\)?
 
 **Respuesta esperada:** Que g(n) crece estrictamente más rápido que f(n) a medida que n tiende a infinito
 

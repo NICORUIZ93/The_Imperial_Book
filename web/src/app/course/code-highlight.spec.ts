@@ -44,4 +44,14 @@ describe('highlightCodeLine', () => {
     expect(out).toContain('<span class="tok-keyword">import</span>');
     expect(out).toContain('<span class="tok-keyword">from</span>');
   });
+
+  it('no parte cadenas con # ni corrompe apóstrofes sueltos (&#39;)', () => {
+    const withHash = highlightCodeLine("{ id: 'RF-4471', direccion: 'Calle 10 # 5-20' },");
+    expect(withHash).toContain('<span class="tok-string">&#39;Calle 10 # 5-20&#39;</span>');
+    expect(withHash).not.toContain('&#<span');
+
+    const singleApostrophe = highlightCodeLine("donde F'(x) = f(x)");
+    expect(singleApostrophe).toContain('F&#39;(x)');
+    expect(singleApostrophe).not.toContain('&#<span');
+  });
 });

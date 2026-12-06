@@ -474,10 +474,16 @@ h1 span {
 }
 @media (max-width: 680px) {
   .topbar { padding: 8px 10px 0; }
-  .topbar-shell { padding: 0 12px; gap: 10px; }
+  .topbar-shell { padding: 0 10px; gap: 8px; min-height: 54px; }
+  .brand { gap: 8px; flex-shrink: 1; min-width: 0; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0; }
+  .brand-text { min-width: 0; }
+  .brand-text strong { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-text small { display: none; }
+  .top-actions { gap: 6px; flex-shrink: 0; }
   .global-search span, .global-search kbd { display: none; }
-  .global-search { width: 36px; padding: 0; justify-content: center; }
-  .theme-switcher button { padding: 0 8px; font-size: 11px; }
+  .global-search { width: 34px; min-height: 34px; padding: 0; justify-content: center; flex-shrink: 0; }
+  .theme-switcher button { padding: 0 7px; font-size: 11px; min-height: 28px; }
   .quick-launch-grid, .hero-stats, .grid, .resume-list { grid-template-columns: 1fr; }
   .category-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
   .category-tabs button { white-space: nowrap; }

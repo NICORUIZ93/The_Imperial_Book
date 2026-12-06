@@ -5,16 +5,30 @@ import { parseYouTubeEmbed } from './lesson-text';
 export function prepareMermaidDiagrams(container: HTMLElement): void {
   container.querySelectorAll<HTMLElement>('pre.mermaid').forEach((diagram, index) => {
     if (diagram.parentElement?.classList.contains('visual-diagram')) return;
-    let previous: Element | null = diagram.previousElementSibling;
-    while (previous && previous.tagName !== 'H3' && previous.tagName !== 'H2') previous = previous.previousElementSibling;
-    const context = diagram.closest('.topic-card')?.querySelector('.topic-heading')?.textContent?.trim()
-      ?? previous?.textContent?.trim()
-      ?? `Diagrama ${index + 1}`;
+    let cursor: Element | null = diagram;
+    let headingText = '';
+    while (cursor && cursor !== container && !headingText) {
+      let previous: Element | null = cursor.previousElementSibling;
+      while (previous) {
+        if (previous.tagName === 'H3' || previous.tagName === 'H2') {
+          headingText = previous.textContent?.trim() ?? '';
+          break;
+        }
+        previous = previous.previousElementSibling;
+      }
+      cursor = cursor.parentElement;
+    }
+    const rawContext = diagram.closest('.topic-card')?.querySelector('.topic-heading')?.textContent?.trim()
+      ?? (headingText || `Diagrama ${index + 1}`);
+    const context = rawContext
+      .replace(/^Tema\s+\d+\s*:\s*/i, '')
+      .replace(/\s+·\s+(?:Básico|Intermedio|Avanzado|Experto)\s+·\s+.*$/i, '')
+      .trim() || `Diagrama ${index + 1}`;
     const figure = document.createElement('figure');
     figure.className = 'visual-diagram';
     figure.setAttribute('aria-label', `Diagrama técnico: ${context}`);
     const caption = document.createElement('figcaption');
-    caption.innerHTML = `<span aria-hidden="true">◇</span><div><small>Diagrama</small><strong>${escapeHtml(context.replace(/^Tema\s+\d+\s*:\s*/i, ''))}</strong></div>`;
+    caption.innerHTML = `<span aria-hidden="true">◇</span><div><small>Diagrama</small><strong>${escapeHtml(context)}</strong></div>`;
     diagram.parentNode?.insertBefore(figure, diagram);
     figure.append(caption, diagram);
     diagram.setAttribute('role', 'img');

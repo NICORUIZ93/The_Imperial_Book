@@ -518,8 +518,8 @@ export class LessonViewerComponent implements OnDestroy {
       mermaid.initialize({
         startOnLoad: false,
         securityLevel: 'strict',
-        fontFamily: 'Inter, "Helvetica Neue", Arial, sans-serif',
-        flowchart: { htmlLabels: true, curve: 'basis', padding: 10, nodeSpacing: 28, rankSpacing: 34 },
+        fontFamily: '"Plus Jakarta Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif',
+        flowchart: { htmlLabels: true, curve: 'basis', padding: 16, nodeSpacing: 32, rankSpacing: 40, wrappingWidth: 260 },
         sequence: { diagramMarginX: 24, diagramMarginY: 18, actorMargin: 48 },
         theme: 'base',
         themeVariables: { ...vars, fontSize: '12px' },
@@ -527,6 +527,9 @@ export class LessonViewerComponent implements OnDestroy {
       this.lastMermaidTheme = theme;
     }
     try {
+      if (typeof document !== 'undefined' && 'fonts' in document && document.fonts?.ready) {
+        await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 400))]);
+      }
       await mermaid.run({ nodes: Array.from(diagrams) });
       if (container.querySelector('[transform*="NaN"], [transform*="undefined"]')) {
         throw new Error('Un diagrama produjo coordenadas no válidas.');
@@ -765,7 +768,7 @@ export class LessonViewerComponent implements OnDestroy {
     // En terminal, JSON, YAML, texto plano, etc. colorear "keywords" confunde,
     // así que ahí solo escapamos.
     const language = (pre.parentElement?.dataset['language'] ?? '').toLowerCase();
-    const highlight = !/^(bash|sh|shell|console|powershell|zsh|text|txt|plaintext|json|yaml|yml|código|codigo|diff|log|mermaid|anatomy)$/.test(language);
+    const highlight = !/^(bash|sh|shell|console|powershell|zsh|text|txt|plaintext|markdown|md|json|yaml|yml|código|codigo|diff|log|mermaid|anatomy)$/.test(language);
     const render = (line: string): string => (highlight ? highlightCodeLine(line) : escapeHtml(line)) || ' ';
     code.innerHTML = raw.split('\n').map((line, index) =>
       `<span class="code-line"><span class="code-line-number" aria-hidden="true">${index + 1}</span><span class="code-line-text">${render(line)}</span></span>`

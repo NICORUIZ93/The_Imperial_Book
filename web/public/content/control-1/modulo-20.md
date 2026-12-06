@@ -205,7 +205,7 @@ Al finalizar este tema podrás:
 
 > **Problema real:** Antes de simular o al interpretar una medición en un analizador de espectro, un ingeniero de control debe leer en segundos dónde están los polos, ceros e integradores de una planta simplemente mirando los quiebres de pendiente (\(\pm 20\ \text{dB/déc}\)) de su Bode.
 
-> **Modelo mental:** Todo diagrama de Bode es un Lego de cuatro piezas: una **ganancia \(K\)** (sube o baja toda la curva en horizontal), un **integrador \(1/s\)** (recta con pendiente \(-20\ \text{dB/déc}\) y fase fija \(-90^\circ$), un **polo real** (dobla hacia abajo \(-20\ \text{dB/déc}\) en \(\omega_p$) y un **cero real** (dobla hacia arriba \(+20\ \text{dB/déc}\) en \(\omega_z\)).
+> **Modelo mental:** Todo diagrama de Bode es un Lego de cuatro piezas: una **ganancia \(K\)** (sube o baja toda la curva en horizontal), un **integrador \(1/s\)** (recta con pendiente \(-20\ \text{dB/déc}\) y fase fija \(-90^\circ\(), un **polo real** (dobla hacia abajo \(-20\ \text{dB/déc}\) en \(\omega_p\)) y un **cero real** (dobla hacia arriba \(+20\ \text{dB/déc}\) en \(\omega_z\)).
 
 #### CÓMO FUNCIONA
 El primer paso indispensable es escribir \(G(s)\) en **forma de Bode**, donde cada factor de primer orden tiene término independiente igual a \(1\):

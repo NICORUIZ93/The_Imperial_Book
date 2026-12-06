@@ -4,7 +4,7 @@
 
 ## Aprende construyendo
 
-### Tema 1: Funciones de varias variables y Derivadas Parciales ($\partial f / \partial x$) · Intermedio · 40 min
+### Tema 1: Funciones de varias variables y Derivadas Parciales (∂f/∂x) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -12,14 +12,14 @@
 #### Objetivos
 Al terminar este tema sabrás:
 - practicar derivadas parciales congelando el resto de variables: Las mismas reglas de 1 variable funcionan sin cambios
-- interpretar geométricamente $\partial f / \partial x$ como la pendiente al caminar hacia el este en una montaña 3d, y $\partial f / \partial y$ hacia el norte: Imagen mental inolvidable
-- unir todas las derivadas parciales en el vector **gradiente** $\nabla f = (\partial f/\partial x, \partial f/\partial y)$: La brújula del Cálculo Multivariable
+- interpretar geométricamente \(\partial f / \partial x\) como la pendiente al caminar hacia el este en una montaña 3d, y \(\partial f / \partial y\) hacia el norte: Imagen mental inolvidable
+- unir todas las derivadas parciales en el vector **gradiente** \(\nabla f = (\partial f/\partial x, \partial f/\partial y)\): La brújula del Cálculo Multivariable
 
-> **Antes de empezar:** En la vida real casi nada depende de una sola variable: el precio de una casa depende de `metros`, `habitaciones` y `ubicación`; una red neuronal depende de millones de pesos $w_1, w_2, \dots, w_n$.
+> **Antes de empezar:** En la vida real casi nada depende de una sola variable: el precio de una casa depende de `metros`, `habitaciones` y `ubicación`; una red neuronal depende de millones de pesos \(w_1, w_2, \dots, w_n\).
 
-> **Problema real:** Asustarse con el símbolo $\partial$ pensando que es una derivada totalmente nueva y complicada.
+> **Problema real:** Asustarse con el símbolo \(\partial\) pensando que es una derivada totalmente nueva y complicada.
 
-> **Modelo mental:** Una **derivada parcial** $\frac{\partial f}{\partial x}$ es facilísima: **derivas respecto a `x` tratando a todas las demás variables (`y`, `z`) como si fueran números constantes congelados**.
+> **Modelo mental:** Una **derivada parcial** \(\frac{\partial f}{\partial x}\) es facilísima: **derivas respecto a `x` tratando a todas las demás variables (`y`, `z`) como si fueran números constantes congelados**.
 
 #### Cómo funciona
 
@@ -30,12 +30,12 @@ flowchart LR
 ```
 
 1. **Practicar derivadas parciales congelando el resto de variables:** Las mismas reglas de 1 variable funcionan sin cambios.
-2. **Interpretar geométricamente $\partial f / \partial x$ como la pendiente al caminar hacia el Este en una montaña 3D, y $\partial f / \partial y$ hacia el Norte:** Imagen mental inolvidable.
-3. **Unir todas las derivadas parciales en el vector **Gradiente** $\nabla f = (\partial f/\partial x, \partial f/\partial y)$:** La brújula del Cálculo Multivariable.
+2. **Interpretar geométricamente \(\partial f / \partial x\) como la pendiente al caminar hacia el Este en una montaña 3D, y \(\partial f / \partial y\) hacia el Norte:** Imagen mental inolvidable.
+3. **Unir todas las derivadas parciales en el vector **Gradiente** \(\nabla f = (\partial f/\partial x, \partial f/\partial y)\):** La brújula del Cálculo Multivariable.
 
 #### Glosario del tema
-- **Derivada parcial $\frac{\partial f}{\partial x}$:** Tasa de cambio de una función multivariable respecto a una sola variable mientras todas las demás se mantienen constantes.
-- **Gradiente $\nabla f$:** Vector formado por todas las derivadas parciales de $f$; siempre apunta en la dirección de **máximo ascenso** de la superficie.
+- **Derivada parcial \(\frac{\partial f}{\partial x}\):** Tasa de cambio de una función multivariable respecto a una sola variable mientras todas las demás se mantienen constantes.
+- **Gradiente \(\nabla f\):** Vector formado por todas las derivadas parciales de \(f\); siempre apunta en la dirección de **máximo ascenso** de la superficie.
 
 </details>
 
@@ -70,13 +70,13 @@ Ya conoces la brújula exacta que guía a todos los algoritmos modernos de Intel
 > **Trampa común:** Confundir el Gradiente (un **vector** con dirección) con una derivada simple (un número escalar).
 
 > **Si algo falla:**
-> - **Dato extra:** Si quieres saber la pendiente en cualquier dirección unitaria $\vec{u}$, calculas la **derivada direccional** como el producto punto $\nabla f \cdot \vec{u}$.
+> - **Dato extra:** Si quieres saber la pendiente en cualquier dirección unitaria \(\vec{u}\), calculas la **derivada direccional** como el producto punto \(\nabla f \cdot \vec{u}\).
 
 > **Dudas frecuentes:**
 > - *¿Qué son el Jacobiano y el Hessiano?* El **Jacobiano** es la matriz de primeras derivadas parciales para funciones vectoriales; el **Hessiano** es la matriz de segundas derivadas parciales (curvatura multivariable).
 
 #### Ejercicio verificable 1
-Geométricamente, ¿en qué dirección exacta apunta el vector negativo del gradiente ($-\nabla f$) en una superficie de error?
+Geométricamente, ¿en qué dirección exacta apunta el vector negativo del gradiente (\(-\nabla f\)) en una superficie de error?
 
 **Respuesta esperada:** En la dirección de descenso más empinado (máxima disminución local de la función)
 
@@ -93,9 +93,9 @@ Al terminar este tema sabrás:
 - programar descenso de gradiente desde cero en `src/17_gradient_descent.mjs` (0 librerías!): Verás cómo aprende `w ≈ 2` y `b ≈ 1` por sí solo desde `0`
 - ejecutar `node src/17_gradient_descent.mjs`: Tu primer modelo de Machine Learning puramente con Cálculo
 
-> **Antes de empezar:** Imagina que estás en una montaña con niebla espesa buscando el punto más bajo del valle: miras bajo tus pies hacia dónde baja más empinado ($-\nabla f$) y das un paso de tamaño $\eta$ (**learning rate**).
+> **Antes de empezar:** Imagina que estás en una montaña con niebla espesa buscando el punto más bajo del valle: miras bajo tus pies hacia dónde baja más empinado (\(-\nabla f\)) y das un paso de tamaño \(\eta\) (**learning rate**).
 
-> **Problema real:** Elegir un *learning rate* $\eta$ demasiado grande hace que saltes de un lado a otro del valle y explotes a infinito; uno demasiado diminuto tarda horas en avanzar.
+> **Problema real:** Elegir un *learning rate* \(\eta\) demasiado grande hace que saltes de un lado a otro del valle y explotes a infinito; uno demasiado diminuto tarda horas en avanzar.
 
 > **Modelo mental:** La fórmula más famosa de la IA moderna es una sola línea: **`w = w - learningRate * gradiente`**. Repites ese paso y el algoritmo converge automáticamente al mínimo error sin despejar ecuaciones gigantes.
 
@@ -112,7 +112,7 @@ flowchart LR
 
 #### Glosario del tema
 - **Descenso de Gradiente:** Algoritmo iterativo de optimización que actualiza parámetros en dirección opuesta al gradiente para minimizar una función de costo.
-- **Learning Rate ($\eta$):** Hiperparámetro que controla el tamaño de cada paso durante el descenso de gradiente.
+- **Learning Rate (\(\eta\)):** Hiperparámetro que controla el tamaño de cada paso durante el descenso de gradiente.
 
 </details>
 
@@ -165,7 +165,7 @@ Partiendo de cero absoluto (`w=0, b=0`), el cálculo multivariable descubrió po
 > - *¿Por qué normalizamos las entradas `x` antes de entrenar?* Porque si una variable va de `0..1` y otra de `0..100000`, el valle queda muy alargado y el gradiente zigzaguea lentamente.
 
 #### Ejercicio verificable 2
-¿Qué sucede durante el Descenso de Gradiente si el *learning rate* ($\eta$) es demasiado grande?
+¿Qué sucede durante el Descenso de Gradiente si el *learning rate* (\(\eta\)) es demasiado grande?
 
 **Respuesta esperada:** Los pasos saltan más allá del mínimo de un lado al otro del valle provocando oscilaciones violentas o divergencia hacia infinito
 
@@ -179,14 +179,14 @@ Partiendo de cero absoluto (`w=0, b=0`), el cálculo multivariable descubrió po
 #### Objetivos
 Al terminar este tema sabrás:
 - entender una integral doble como el volumen bajo una superficie 3d (o probabilidad conjunta 2d): Generalización directa de 1D
-- interpretar el multiplicador $\lambda$ como el «precio sombra»: cuánto mejora tu objetivo si te dan `$1` más de presupuesto: Oro puro en economía e ingeniería de operaciones
+- interpretar el multiplicador \(\lambda\) como el «precio sombra»: cuánto mejora tu objetivo si te dan `$1` más de presupuesto: Oro puro en economía e ingeniería de operaciones
 - documentar ambos conceptos en `docs/multivariable-avanzado.md`: Referencia limpia
 
 > **Antes de empezar:** Dos extensiones clave en ingeniería: calcular volúmenes/masas sobre áreas 2D (**integrales dobles**) y optimizar una función **respetando un presupuesto máximo** (**Lagrange**).
 
 > **Problema real:** Optimizar ganancia sin respetar la restricción de presupuesto o capacidad de producción.
 
-> **Modelo mental:** En una **integral doble** $\iint f(x, y)\,dx\,dy$ integras primero una variable (congelando la otra) y luego la segunda. En **Multiplicadores de Lagrange**, el óptimo restringido ocurre exactamente donde los contornos de tu objetivo y tu restricción son tangentes: $\nabla f = \lambda \nabla g$.
+> **Modelo mental:** En una **integral doble** \(\iint f(x, y)\,dx\,dy\) integras primero una variable (congelando la otra) y luego la segunda. En **Multiplicadores de Lagrange**, el óptimo restringido ocurre exactamente donde los contornos de tu objetivo y tu restricción son tangentes: \(\nabla f = \lambda \nabla g\).
 
 #### Cómo funciona
 
@@ -196,11 +196,11 @@ flowchart LR
 ```
 
 1. **Entender una integral doble como el volumen bajo una superficie 3D (o probabilidad conjunta 2D):** Generalización directa de 1D.
-2. **Interpretar el multiplicador $\lambda$ como el «precio sombra»: cuánto mejora tu objetivo si te dan `$1` más de presupuesto:** Oro puro en economía e ingeniería de operaciones.
+2. **Interpretar el multiplicador \(\lambda\) como el «precio sombra»: cuánto mejora tu objetivo si te dan `$1` más de presupuesto:** Oro puro en economía e ingeniería de operaciones.
 3. **Documentar ambos conceptos en `docs/multivariable-avanzado.md`:** Referencia limpia.
 
 #### Glosario del tema
-- **Multiplicador de Lagrange $\lambda$:** Escalar que relaciona el gradiente de la función objetivo con el de la restricción ($\nabla f = \lambda \nabla g$) e indica la sensibilidad del óptimo ante relajar la restricción.
+- **Multiplicador de Lagrange \(\lambda\):** Escalar que relaciona el gradiente de la función objetivo con el de la restricción (\(\nabla f = \lambda \nabla g\)) e indica la sensibilidad del óptimo ante relajar la restricción.
 
 </details>
 
@@ -232,16 +232,16 @@ Ya tienes el mapa completo del Cálculo Multivariable usado en ciencia, finanzas
 > Guia multivariable avanzada lista
 > ```
 
-> **Trampa común:** Intentar optimizar un problema con restricciones igualando $\nabla f = 0$ e ignorando la restricción $g(x,y) = c$: el óptimo suele estar pegado a la frontera de la restricción.
+> **Trampa común:** Intentar optimizar un problema con restricciones igualando \(\nabla f = 0\) e ignorando la restricción \(g(x,y) = c\): el óptimo suele estar pegado a la frontera de la restricción.
 
 > **Si algo falla:**
-> - **Nota:** Para restricciones con desigualdades ($g(x) \le c$) el estándar avanzado son las condiciones **KKT (Karush-Kuhn-Tucker)**.
+> - **Nota:** Para restricciones con desigualdades (\(g(x) \le c\)) el estándar avanzado son las condiciones **KKT (Karush-Kuhn-Tucker)**.
 
 > **Dudas frecuentes:**
 > - *¿Dónde se usan las integrales dobles en gráficos 3D?* En *Physically Based Rendering (PBR)* para integrar la luz incidente sobre toda una semiesfera (ecuación de renderizado).
 
 #### Ejercicio verificable 3
-En el método de Multiplicadores de Lagrange, ¿qué condición geométrica cumplen los gradientes $\nabla f$ y $\nabla g$ en el punto óptimo restringido?
+En el método de Multiplicadores de Lagrange, ¿qué condición geométrica cumplen los gradientes \(\nabla f\) y \(\nabla g\) en el punto óptimo restringido?
 
 **Respuesta esperada:** Son paralelos (∇f = λ∇g), lo que significa que la curva de nivel del objetivo es tangente a la curva de la restricción
 

@@ -11,15 +11,15 @@
 
 #### Objetivos
 Al terminar este tema sabrás:
-- resolver un problema real de tienda aurora: hallar el precio óptimo que maximiza la ganancia $g(p) = (p - 20)(100 - p)$: Ganancia = margen unitario × unidades vendidas
-- confirmar con $g''(p) = -2 < 0$ que es un máximo verdadero: Verificación rigurosa
+- resolver un problema real de tienda aurora: hallar el precio óptimo que maximiza la ganancia \(g(p) = (p - 20)(100 - p)\): Ganancia = margen unitario × unidades vendidas
+- confirmar con \(g''(p) = -2 < 0\) que es un máximo verdadero: Verificación rigurosa
 - comprobar numéricamente el precio óptimo en `src/12_optimizacion.mjs`: Verás que `p = 60` maximiza la utilidad
 
-> **Antes de empezar:** Cuando una curva llega a la cima de una montaña (máximo) o al fondo de un valle (mínimo), por un instante la pendiente es completamente plana: **$f'(x) = 0$**.
+> **Antes de empezar:** Cuando una curva llega a la cima de una montaña (máximo) o al fondo de un valle (mínimo), por un instante la pendiente es completamente plana: **\(f'(x) = 0\)**.
 
-> **Problema real:** Encontrar un punto donde $f'(x) = 0$ y asumir que es un máximo cuando en realidad era un mínimo (o un punto silla como $x^3$ en `0`).
+> **Problema real:** Encontrar un punto donde \(f'(x) = 0\) y asumir que es un máximo cuando en realidad era un mínimo (o un punto silla como \(x^3\) en `0`).
 
-> **Modelo mental:** Usa la **segunda derivada $f''(x)$** para confirmar: si $f''(x) > 0$ la curva sonríe (cóncava hacia arriba -> **mínimo**); si $f''(x) < 0$ la curva está triste (cóncava hacia abajo -> **máximo**). Las funciones **convexas** tienen un único mínimo global: el sueño de todo optimizador.
+> **Modelo mental:** Usa la **segunda derivada \(f''(x)\)** para confirmar: si \(f''(x) > 0\) la curva sonríe (cóncava hacia arriba -> **mínimo**); si \(f''(x) < 0\) la curva está triste (cóncava hacia abajo -> **máximo**). Las funciones **convexas** tienen un único mínimo global: el sueño de todo optimizador.
 
 #### Cómo funciona
 
@@ -30,13 +30,13 @@ flowchart LR
   C2 -->|"< 0 (cima)"| Max["Máximo local"]
 ```
 
-1. **Resolver un problema real de Tienda Aurora: hallar el precio óptimo que maximiza la ganancia $G(p) = (p - 20)(100 - p)$:** Ganancia = margen unitario × unidades vendidas.
-2. **Confirmar con $G''(p) = -2 < 0$ que es un máximo verdadero:** Verificación rigurosa.
+1. **Resolver un problema real de Tienda Aurora: hallar el precio óptimo que maximiza la ganancia \(G(p) = (p - 20)(100 - p)\):** Ganancia = margen unitario × unidades vendidas.
+2. **Confirmar con \(G''(p) = -2 < 0\) que es un máximo verdadero:** Verificación rigurosa.
 3. **Comprobar numéricamente el precio óptimo en `src/12_optimizacion.mjs`:** Verás que `p = 60` maximiza la utilidad.
 
 #### Glosario del tema
-- **Punto crítico:** Valor de $x$ donde $f'(x) = 0$ o la derivada no existe; todo extremo interior de una función ocurre en un punto crítico.
-- **Función convexa:** Función con forma de cuenco ($f''(x) \ge 0$ en todo su dominio) que garantiza que cualquier mínimo local es también el mínimo global.
+- **Punto crítico:** Valor de \(x\) donde \(f'(x) = 0\) o la derivada no existe; todo extremo interior de una función ocurre en un punto crítico.
+- **Función convexa:** Función con forma de cuenco (\(f''(x) \ge 0\) en todo su dominio) que garantiza que cualquier mínimo local es también el mínimo global.
 
 </details>
 
@@ -74,16 +74,16 @@ Exactamente en `p = 60` (donde `G'(60) = 0`) la ganancia alcanza su máximo de `
 > Precio $80 -> Ganancia: $1200
 > ```
 
-> **Trampa común:** Olvidar revisar los **extremos del intervalo** $[a, b]$: a veces el máximo absoluto está en la frontera (ej. capacidad máxima de fábrica) y no en un punto plano interior.
+> **Trampa común:** Olvidar revisar los **extremos del intervalo** \([a, b]\): a veces el máximo absoluto está en la frontera (ej. capacidad máxima de fábrica) y no en un punto plano interior.
 
 > **Si algo falla:**
-> - **Nota:** Si $f''(x_0) = 0$, la prueba de la segunda derivada no decide (ej. $x^3$ tiene punto silla y $x^4$ tiene mínimo): revisa el cambio de signo de $f'(x)$ antes y después.
+> - **Nota:** Si \(f''(x_0) = 0\), la prueba de la segunda derivada no decide (ej. \(x^3\) tiene punto silla y \(x^4\) tiene mínimo): revisa el cambio de signo de \(f'(x)\) antes y después.
 
 > **Dudas frecuentes:**
 > - *¿Por qué en Machine Learning nos encantan las funciones de pérdida convexas?* Porque garantizan que el descenso de gradiente siempre encuentra la mejor solución global sin quedarse atrapado en valles falsos.
 
 #### Ejercicio verificable 1
-Si en un punto crítico $x_0$ se cumple $f'(x_0) = 0$ y $f''(x_0) > 0$, ¿qué tipo de extremo es $x_0$?
+Si en un punto crítico \(x_0\) se cumple \(f'(x_0) = 0\) y \(f''(x_0) > 0\), ¿qué tipo de extremo es \(x_0\)?
 
 **Respuesta esperada:** Un mínimo local (la gráfica es cóncava hacia arriba como un valle)
 
@@ -96,15 +96,15 @@ Si en un punto crítico $x_0$ se cumple $f'(x_0) = 0$ y $f''(x_0) > 0$, ¿qué t
 
 #### Objetivos
 Al terminar este tema sabrás:
-- implementar newton-raphson para $f(x) = x^2 - 2$ en `src/13_newton.mjs`: Verás 15 decimales en 5 iteraciones
-- conocer sus límites: falla si $f'(x_n) = 0$ (tangente horizontal) o con mal punto inicial: Por eso las librerías combinan Newton + respaldo de Bisección
+- implementar newton-raphson para \(f(x) = x^2 - 2\) en `src/13_newton.mjs`: Verás 15 decimales en 5 iteraciones
+- conocer sus límites: falla si \(f'(x_n) = 0\) (tangente horizontal) o con mal punto inicial: Por eso las librerías combinan Newton + respaldo de Bisección
 - ejecutar `node src/13_newton.mjs`: Confirmación directa
 
-> **Antes de empezar:** Con Bisección (Módulo 2) tardamos 30 pasos en sacar 6 decimales de $\sqrt{2}$; usando la derivada podemos lograr **15 decimales exactos en apenas 5 pasos**.
+> **Antes de empezar:** Con Bisección (Módulo 2) tardamos 30 pasos en sacar 6 decimales de \(\sqrt{2}\); usando la derivada podemos lograr **15 decimales exactos en apenas 5 pasos**.
 
-> **Problema real:** Resolver ecuaciones no lineales complejas (tasas internas de retorno TIR, intersecciones, física) donde despejar $x$ a mano es imposible.
+> **Problema real:** Resolver ecuaciones no lineales complejas (tasas internas de retorno TIR, intersecciones, física) donde despejar \(x\) a mano es imposible.
 
-> **Modelo mental:** **Newton-Raphson** traza la recta tangente en tu estimación actual $x_n$ y salta justo a donde esa tangente corta el eje X: $x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$. Cada paso duplica aproximadamente los dígitos exactos!
+> **Modelo mental:** **Newton-Raphson** traza la recta tangente en tu estimación actual \(x_n\) y salta justo a donde esa tangente corta el eje X: \(x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}\). Cada paso duplica aproximadamente los dígitos exactos!
 
 #### Cómo funciona
 
@@ -113,12 +113,12 @@ flowchart LR
   Xn["Estimación xₙ"] -->|"xₙ₊₁ = xₙ - f(xₙ)/f'(xₙ)"| Next["Salto guiado por la tangente (convergencia cuadrática)"]
 ```
 
-1. **Implementar Newton-Raphson para $f(x) = x^2 - 2$ en `src/13_newton.mjs`:** Verás 15 decimales en 5 iteraciones.
-2. **Conocer sus límites: falla si $f'(x_n) = 0$ (tangente horizontal) o con mal punto inicial:** Por eso las librerías combinan Newton + respaldo de Bisección.
+1. **Implementar Newton-Raphson para \(f(x) = x^2 - 2\) en `src/13_newton.mjs`:** Verás 15 decimales en 5 iteraciones.
+2. **Conocer sus límites: falla si \(f'(x_n) = 0\) (tangente horizontal) o con mal punto inicial:** Por eso las librerías combinan Newton + respaldo de Bisección.
 3. **Ejecutar `node src/13_newton.mjs`:** Confirmación directa.
 
 #### Glosario del tema
-- **Método de Newton-Raphson:** Algoritmo iterativo que usa la derivada para aproximar raíces de $f(x)=0$ con convergencia cuadrática mediante $x_{n+1} = x_n - f(x_n)/f'(x_n)$.
+- **Método de Newton-Raphson:** Algoritmo iterativo que usa la derivada para aproximar raíces de \(f(x)=0\) con convergencia cuadrática mediante \(x_{n+1} = x_n - f(x_n)/f'(x_n)\).
 
 </details>
 
@@ -156,13 +156,13 @@ En el paso 4 ya tiene las 12 cifras decimales idénticas a `Math.SQRT2`!
 > Paso 5: 1.414213562373
 > ```
 
-> **Trampa común:** Arrancar Newton-Raphson justo en un punto donde $f'(x_0) = 0$: produce división entre cero.
+> **Trampa común:** Arrancar Newton-Raphson justo en un punto donde \(f'(x_0) = 0\): produce división entre cero.
 
 > **Si algo falla:**
 > - **Dato curioso:** Así es exactamente como las CPUs y librerías matemáticas calculan raíces cuadradas e inversas a altísima velocidad.
 
 > **Dudas frecuentes:**
-> - *¿Puedo usar Newton para encontrar mínimos en vez de raíces?* ¡Sí! Aplicas Newton a $f'(x) = 0$, lo que da $x_{n+1} = x_n - f'(x_n)/f''(x_n)$ (método de Newton para optimización).
+> - *¿Puedo usar Newton para encontrar mínimos en vez de raíces?* ¡Sí! Aplicas Newton a \(f'(x) = 0\), lo que da \(x_{n+1} = x_n - f'(x_n)/f''(x_n)\) (método de Newton para optimización).
 
 #### Ejercicio verificable 2
 ¿Por qué el método de Newton-Raphson converge muchísimo más rápido que el método de Bisección cerca de una raíz?
@@ -178,15 +178,15 @@ En el paso 4 ya tiene las 12 cifras decimales idénticas a `Math.SQRT2`!
 
 #### Objetivos
 Al terminar este tema sabrás:
-- entender la aproximación lineal $f(a+h) \approx f(a) + f'(a)h$ como el primer orden de taylor: Recta tangente local
-- programar la serie de taylor de $e^x$ en `src/14_taylor.mjs` y compararla con `math.exp(1)`: Verás la magia del análisis matemático
-- saber que en física e ingeniería $\sin(\theta) \approx \theta$ para ángulos pequeños viene directo de taylor orden 1: Conexión inmediata con Control y Física
+- entender la aproximación lineal \(f(a+h) \approx f(a) + f'(a)h\) como el primer orden de taylor: Recta tangente local
+- programar la serie de taylor de \(e^x\) en `src/14_taylor.mjs` y compararla con `math.exp(1)`: Verás la magia del análisis matemático
+- saber que en física e ingeniería \(\sin(\theta) \approx \theta\) para ángulos pequeños viene directo de taylor orden 1: Conexión inmediata con Control y Física
 
 > **Antes de empezar:** Una CPU solo sabe sumar, restar, multiplicar y dividir. Entonces, ¿cómo diablos calcula `Math.sin(0.5)` o `Math.exp(1)` con 16 decimales?
 
 > **Problema real:** Pensar que `sin(x)` o `e^x` son tablas mágicas imposibles de calcular a mano.
 
-> **Modelo mental:** La **Serie de Taylor** aproxima cualquier función suave cerca de un punto usando un polinomio hecho con sus derivadas: $e^x \approx 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots$. Con apenas 8 términos obtienes una precisión asombrosa.
+> **Modelo mental:** La **Serie de Taylor** aproxima cualquier función suave cerca de un punto usando un polinomio hecho con sus derivadas: \(e^x \approx 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots\). Con apenas 8 términos obtienes una precisión asombrosa.
 
 #### Cómo funciona
 
@@ -195,9 +195,9 @@ flowchart LR
   Curva["Función compleja (eˣ, sin x)"] -->|"Polinomio de Taylor"| Poly["1 + x + x²/2! + x³/3! + ... (solo sumas y productos)"]
 ```
 
-1. **Entender la aproximación lineal $f(a+h) \approx f(a) + f'(a)h$ como el primer orden de Taylor:** Recta tangente local.
-2. **Programar la serie de Taylor de $e^x$ en `src/14_taylor.mjs` y compararla con `Math.exp(1)`:** Verás la magia del análisis matemático.
-3. **Saber que en física e ingeniería $\sin(\theta) \approx \theta$ para ángulos pequeños viene directo de Taylor orden 1:** Conexión inmediata con Control y Física.
+1. **Entender la aproximación lineal \(f(a+h) \approx f(a) + f'(a)h\) como el primer orden de Taylor:** Recta tangente local.
+2. **Programar la serie de Taylor de \(e^x\) en `src/14_taylor.mjs` y compararla con `Math.exp(1)`:** Verás la magia del análisis matemático.
+3. **Saber que en física e ingeniería \(\sin(\theta) \approx \theta\) para ángulos pequeños viene directo de Taylor orden 1:** Conexión inmediata con Control y Física.
 
 #### Glosario del tema
 - **Serie de Taylor:** Representación de una función suave como suma infinita de potencias construida a partir de sus derivadas sucesivas en un punto.
@@ -244,7 +244,7 @@ Con solo 10 sumas y multiplicaciones elementales igualas a `Math.exp(1)` hasta e
 > - **Nota:** En física y control, linealizar un sistema no lineal alrededor de un punto de equilibrio significa tomar su serie de Taylor de primer orden.
 
 > **Dudas frecuentes:**
-> - *¿Qué es la Serie de Maclaurin?* Simplemente el nombre que recibe la Serie de Taylor cuando se centra en $a = 0$.
+> - *¿Qué es la Serie de Maclaurin?* Simplemente el nombre que recibe la Serie de Taylor cuando se centra en \(a = 0\).
 
 #### Ejercicio verificable 3
 ¿Para qué sirve la *Serie de Taylor* en computación científica e ingeniería?

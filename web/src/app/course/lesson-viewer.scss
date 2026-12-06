@@ -968,10 +968,12 @@
 }
 .lesson-markdown ::ng-deep .visual-diagram figcaption > span,
 .lesson-markdown ::ng-deep .archify-visual figcaption > span { display: none; }
+.lesson-markdown ::ng-deep .visual-diagram figcaption > div,
+.lesson-markdown ::ng-deep .archify-visual figcaption > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lesson-markdown ::ng-deep .visual-diagram figcaption small,
-.lesson-markdown ::ng-deep .archify-visual figcaption small { color: $p; font: 700 11px/1.3 $mono; text-transform: uppercase; }
+.lesson-markdown ::ng-deep .archify-visual figcaption small { display: block; color: $p; font: 700 11px/1.3 $mono; text-transform: uppercase; }
 .lesson-markdown ::ng-deep .visual-diagram figcaption strong,
-.lesson-markdown ::ng-deep .archify-visual figcaption strong { color: $ink; font: 600 13.5px/1.4 $sans; }
+.lesson-markdown ::ng-deep .archify-visual figcaption strong { display: block; color: $ink; font: 600 13.5px/1.4 $sans; }
 .lesson-markdown ::ng-deep .visual-diagram figcaption p,
 .lesson-markdown ::ng-deep .archify-visual figcaption p { margin: 2px 0 0; color: $i3; font: 400 13px/1.5 $sans; }
 .lesson-markdown ::ng-deep .diagram-motion-toggle,
@@ -997,8 +999,11 @@
   overflow: auto;
   background: none;
 }
-.lesson-markdown ::ng-deep pre.mermaid svg { width: min(100%, 680px); max-height: 360px; height: auto; }
-.lesson-markdown ::ng-deep pre.mermaid svg text { font-family: $sans !important; font-size: 12px !important; }
+.lesson-markdown ::ng-deep pre.mermaid svg { width: min(100%, 720px); max-height: 440px; height: auto; overflow: visible; }
+.lesson-markdown ::ng-deep pre.mermaid svg foreignObject { overflow: visible; }
+.lesson-markdown ::ng-deep pre.mermaid svg text,
+.lesson-markdown ::ng-deep pre.mermaid svg .nodeLabel,
+.lesson-markdown ::ng-deep pre.mermaid svg .edgeLabel { font-family: $sans !important; font-size: 12px !important; line-height: 1.35; }
 .lesson-markdown ::ng-deep .archify-visual-frame,
 .lesson-markdown ::ng-deep .anatomy-figure-frame {
   display: block;

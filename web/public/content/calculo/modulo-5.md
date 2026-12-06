@@ -11,15 +11,15 @@
 
 #### Objetivos
 Al terminar este tema sabrás:
-- visualizar la integral definida $\int_a^b f(x)\,dx$ como **área con signo** (positiva arriba del eje x, negativa abajo): Intuición geométrica limpia
-- aproximar $\int_0^1 x^2\,dx$ con la regla del trapecio en `src/15_integral.mjs`: Verás la convergencia exacta hacia `1/3 = 0.333333`
+- visualizar la integral definida \(\int_a^b f(x)\,dx\) como **área con signo** (positiva arriba del eje x, negativa abajo): Intuición geométrica limpia
+- aproximar \(\int_0^1 x^2\,dx\) con la regla del trapecio en `src/15_integral.mjs`: Verás la convergencia exacta hacia `1/3 = 0.333333`
 - relacionar integración con energía total (integral de potencia), ingresos acumulados y probabilidad (área bajo la campana): Aplicaciones reales en todas las ciencias
 
 > **Antes de empezar:** Si la derivada te dice «qué tan rápido está entrando agua a un tanque en cada segundo», la **integral** responde lo contrario: **«¿cuánta agua total se acumuló en el tanque entre las 2:00 y las 4:00?»**.
 
 > **Problema real:** Creer que integrar es solo «buscar antiderivadas raras en una tabla» sin entender qué mide físicamente.
 
-> **Modelo mental:** Si la curva es irregular, partimos el intervalo $[a, b]$ en $N$ rectángulos finitos de ancho $\Delta x$ (**Suma de Riemann**) y sumamos sus áreas. Al hacer $N \to \infty$, la suma se convierte en la integral exacta $\int_a^b f(x)\,dx$.
+> **Modelo mental:** Si la curva es irregular, partimos el intervalo \([a, b]\) en \(N\) rectángulos finitos de ancho \(\Delta x\) (**Suma de Riemann**) y sumamos sus áreas. Al hacer \(N \to \infty\), la suma se convierte en la integral exacta \(\int_a^b f(x)\,dx\).
 
 #### Cómo funciona
 
@@ -28,13 +28,13 @@ flowchart LR
   Vel["Velocidad v(t) en cada instante"] -->|"Integrar ∫ v(t) dt"| Dist["Distancia total acumulada (Área bajo la curva)"]
 ```
 
-1. **Visualizar la integral definida $\int_a^b f(x)\,dx$ como **área con signo** (positiva arriba del eje X, negativa abajo):** Intuición geométrica limpia.
-2. **Aproximar $\int_0^1 x^2\,dx$ con la Regla del Trapecio en `src/15_integral.mjs`:** Verás la convergencia exacta hacia `1/3 = 0.333333`.
+1. **Visualizar la integral definida \(\int_a^b f(x)\,dx\) como **área con signo** (positiva arriba del eje X, negativa abajo):** Intuición geométrica limpia.
+2. **Aproximar \(\int_0^1 x^2\,dx\) con la Regla del Trapecio en `src/15_integral.mjs`:** Verás la convergencia exacta hacia `1/3 = 0.333333`.
 3. **Relacionar integración con energía total (integral de potencia), ingresos acumulados y probabilidad (área bajo la campana):** Aplicaciones reales en todas las ciencias.
 
 #### Glosario del tema
-- **Integral definida $\int_a^b f(x)\,dx$:** Límite de la suma de infinitos rectángulos infinitesimales que mide la acumulación total (área con signo) de $f(x)$ desde $a$ hasta $b$.
-- **Suma de Riemann:** Aproximación de una integral definida sumando el área de $N$ rectángulos de ancho $\Delta x = (b-a)/N$.
+- **Integral definida \(\int_a^b f(x)\,dx\):** Límite de la suma de infinitos rectángulos infinitesimales que mide la acumulación total (área con signo) de \(f(x)\) desde \(a\) hasta \(b\).
+- **Suma de Riemann:** Aproximación de una integral definida sumando el área de \(N\) rectángulos de ancho \(\Delta x = (b-a)/N\).
 
 </details>
 
@@ -70,16 +70,16 @@ Sumando 1 000 pequeños trapecios obtienes `0.333334`, casi idéntico al valor e
 > ∫_0^1 x² dx -> Trapecio: 0.333334 | Exacta 1/3: 0.333333
 > ```
 
-> **Trampa común:** Olvidar que el área debajo del eje X resta: $\int_0^{2\pi} \sin(x)\,dx = 0$ porque la loma positiva y la loma negativa se cancelan exactamente.
+> **Trampa común:** Olvidar que el área debajo del eje X resta: \(\int_0^{2\pi} \sin(x)\,dx = 0\) porque la loma positiva y la loma negativa se cancelan exactamente.
 
 > **Si algo falla:**
-> - **Nota:** Si quieres el área física total sin cancelaciones, integra el valor absoluto $\int_a^b |f(x)|\,dx$.
+> - **Nota:** Si quieres el área física total sin cancelaciones, integra el valor absoluto \(\int_a^b |f(x)|\,dx\).
 
 > **Dudas frecuentes:**
 > - *¿Cómo funciona la Regla de Simpson?* En vez de unir puntos con techos rectos (trapecios), los une con pequeñas parábolas, logrando precisión brutal con muy pocos pasos.
 
 #### Ejercicio verificable 1
-Físicamente, si conoces la función de velocidad $v(t)$ de un vehículo, ¿qué representa la integral definida $\int_0^{10} v(t)\,dt$?
+Físicamente, si conoces la función de velocidad \(v(t)\) de un vehículo, ¿qué representa la integral definida \(\int_0^{10} v(t)\,dt\)?
 
 **Respuesta esperada:** El desplazamiento total acumulado del vehículo entre t = 0 y t = 10
 
@@ -92,7 +92,7 @@ Físicamente, si conoces la función de velocidad $v(t)$ de un vehículo, ¿qué
 
 #### Objetivos
 Al terminar este tema sabrás:
-- dominar las antiderivadas básicas: $\int x^n dx = \frac{x^{n+1}}{n+1} + c$ ($n \ne -1$), $\int \frac{1}{x} dx = \ln|x| + c$, $\int e^x dx = e^x + c$: Cubre la mayoría de integrales prácticas
+- dominar las antiderivadas básicas: \(\int x^n dx = \frac{x^{n+1}}{n+1} + c\) (\(n \ne -1\)), \(\int \frac{1}{x} dx = \ln|x| + c\), \(\int e^x dx = e^x + c\): Cubre la mayoría de integrales prácticas
 - recordar siempre la constante de integración `+ c` en integrales indefinidas: Porque la derivada de cualquier constante es 0
 - verificar el tfc en `docs/teorema-fundamental.md`: Síntesis cristalina
 
@@ -100,7 +100,7 @@ Al terminar este tema sabrás:
 
 > **Problema real:** Intentar calcular a mano límites de sumas de Riemann para cada integral.
 
-> **Modelo mental:** El **Teorema Fundamental del Cálculo** dice: si $F'(x) = f(x)$ ($F$ es una **antiderivada / primitiva**), entonces $\int_a^b f(x)\,dx = F(b) - F(a)$. Para integrar $x^2$ de `0` a `1`, solo necesitas saber que $(x^3/3)' = x^2$, y evalúas $1^3/3 - 0^3/3 = 1/3$ en 2 segundos!
+> **Modelo mental:** El **Teorema Fundamental del Cálculo** dice: si \(F'(x) = f(x)\) (\(F\) es una **antiderivada / primitiva**), entonces \(\int_a^b f(x)\,dx = F(b) - F(a)\). Para integrar \(x^2\) de `0` a `1`, solo necesitas saber que \((x^3/3)' = x^2\), y evalúas \(1^3/3 - 0^3/3 = 1/3\) en 2 segundos!
 
 #### Cómo funciona
 
@@ -110,13 +110,13 @@ flowchart LR
   f -->|"Integrar de a a b"| Res["F(b) - F(a)"]
 ```
 
-1. **Dominar las antiderivadas básicas: $\int x^n dx = \frac{x^{n+1}}{n+1} + C$ ($n \ne -1$), $\int \frac{1}{x} dx = \ln|x| + C$, $\int e^x dx = e^x + C$:** Cubre la mayoría de integrales prácticas.
+1. **Dominar las antiderivadas básicas: \(\int x^n dx = \frac{x^{n+1}}{n+1} + C\) (\(n \ne -1\)), \(\int \frac{1}{x} dx = \ln|x| + C\), \(\int e^x dx = e^x + C\):** Cubre la mayoría de integrales prácticas.
 2. **Recordar siempre la constante de integración `+ C` en integrales indefinidas:** Porque la derivada de cualquier constante es 0.
 3. **Verificar el TFC en `docs/teorema-fundamental.md`:** Síntesis cristalina.
 
 #### Glosario del tema
-- **Teorema Fundamental del Cálculo:** Teorema central que establece que derivación e integración son procesos inversos y permite evaluar integrales definidas mediante $F(b) - F(a)$.
-- **Antiderivada (Primitiva):** Función $F(x)$ cuya derivada devuelve exactamente la función original $f(x)$.
+- **Teorema Fundamental del Cálculo:** Teorema central que establece que derivación e integración son procesos inversos y permite evaluar integrales definidas mediante \(F(b) - F(a)\).
+- **Antiderivada (Primitiva):** Función \(F(x)\) cuya derivada devuelve exactamente la función original \(f(x)\).
 
 </details>
 
@@ -149,16 +149,16 @@ Comprendes el resultado más poderoso de toda la matemática aplicada moderna.
 > TFC documentado
 > ```
 
-> **Trampa común:** Usar la regla de potencia en $\int x^{-1}\,dx$ obteniendo $x^0 / 0$: el caso $n = -1$ ($\frac{1}{x}$) es el único caso especial y su integral es $\ln|x| + C$.
+> **Trampa común:** Usar la regla de potencia en \(\int x^{-1}\,dx\) obteniendo \(x^0 / 0\): el caso \(n = -1\) (\(\frac{1}{x}\)) es el único caso especial y su integral es \(\ln|x| + C\).
 
 > **Si algo falla:**
 > - **Comprobación infalible:** Si dudas de una integral indefinida que calculaste, **deriva tu respuesta**: si regresa a la función original, es 100 % correcta.
 
 > **Dudas frecuentes:**
-> - *¿Todas las funciones continuas tienen una antiderivada elemental simple?* No: por ejemplo $e^{-x^2}$ (la campana de Gauss!) no tiene primitiva elemental; por eso los métodos numéricos (Trapecio/Simpson/Monte Carlo) son tan importantes.
+> - *¿Todas las funciones continuas tienen una antiderivada elemental simple?* No: por ejemplo \(e^{-x^2}\) (la campana de Gauss!) no tiene primitiva elemental; por eso los métodos numéricos (Trapecio/Simpson/Monte Carlo) son tan importantes.
 
 #### Ejercicio verificable 2
-Según el Teorema Fundamental del Cálculo, si $F'(x) = f(x)$, ¿cómo se calcula el valor exacto de $\int_a^b f(x)\,dx$?
+Según el Teorema Fundamental del Cálculo, si \(F'(x) = f(x)\), ¿cómo se calcula el valor exacto de \(\int_a^b f(x)\,dx\)?
 
 **Respuesta esperada:** Restando la primitiva evaluada en los límites: F(b) - F(a)
 
@@ -171,15 +171,15 @@ Según el Teorema Fundamental del Cálculo, si $F'(x) = f(x)$, ¿cómo se calcul
 
 #### Objetivos
 Al terminar este tema sabrás:
-- aplicar sustitución $u$ cuando ves una función interna junto a su derivada: Simplifica al instante
-- usar la regla de simpson 1/3 para integrar la campana de gauss $e^{-x^2}$ en `src/16_simpson.mjs`: Verás el poder de la integración numérica real
-- ejecutar `node src/16_simpson.mjs`: Comprobación contra $\sqrt{\pi}/2$
+- aplicar sustitución \(u\) cuando ves una función interna junto a su derivada: Simplifica al instante
+- usar la regla de simpson 1/3 para integrar la campana de gauss \(e^{-x^2}\) en `src/16_simpson.mjs`: Verás el poder de la integración numérica real
+- ejecutar `node src/16_simpson.mjs`: Comprobación contra \(\sqrt{\pi}/2\)
 
 > **Antes de empezar:** Cuando una integral no es inmediata, dos técnicas analíticas (inversas de la Cadena y del Producto) y un método numérico (Simpson) cubren casi todo.
 
-> **Problema real:** Quedarse atascado ante integrales como $\int 2x \cos(x^2)\,dx$ o $\int x e^x\,dx$ sin reconocer qué técnica aplica.
+> **Problema real:** Quedarse atascado ante integrales como \(\int 2x \cos(x^2)\,dx\) o \(\int x e^x\,dx\) sin reconocer qué técnica aplica.
 
-> **Modelo mental:** **Sustitución ($u$-sub)** deshace la Regla de la Cadena (tomas $u = x^2$, $du = 2x\,dx$). **Integración por partes** ($\int u\,dv = uv - \int v\,du$) deshace la Regla del Producto. Y cuando no hay fórmula cerrada (como la campana normal $e^{-x^2}$), **Simpson** te da 10 decimales al instante.
+> **Modelo mental:** **Sustitución (\(u\)-sub)** deshace la Regla de la Cadena (tomas \(u = x^2\), \(du = 2x\,dx\)). **Integración por partes** (\(\int u\,dv = uv - \int v\,du\)) deshace la Regla del Producto. Y cuando no hay fórmula cerrada (como la campana normal \(e^{-x^2}\)), **Simpson** te da 10 decimales al instante.
 
 #### Cómo funciona
 
@@ -188,12 +188,12 @@ flowchart LR
   Int["Integral difícil"] --> T1["¿Compuesta? -> Sustitución u"] & T2["¿Producto? -> Por partes"] & T3["¿Sin primitiva? -> Simpson numérico"]
 ```
 
-1. **Aplicar Sustitución $u$ cuando ves una función interna junto a su derivada:** Simplifica al instante.
-2. **Usar la Regla de Simpson 1/3 para integrar la campana de Gauss $e^{-x^2}$ en `src/16_simpson.mjs`:** Verás el poder de la integración numérica real.
-3. **Ejecutar `node src/16_simpson.mjs`:** Comprobación contra $\sqrt{\pi}/2$.
+1. **Aplicar Sustitución \(u\) cuando ves una función interna junto a su derivada:** Simplifica al instante.
+2. **Usar la Regla de Simpson 1/3 para integrar la campana de Gauss \(e^{-x^2}\) en `src/16_simpson.mjs`:** Verás el poder de la integración numérica real.
+3. **Ejecutar `node src/16_simpson.mjs`:** Comprobación contra \(\sqrt{\pi}/2\).
 
 #### Glosario del tema
-- **Regla de Simpson 1/3:** Método de integración numérica que aproxima cada pareja de subintervalos con arcos parabólicos logrando precisión de orden $O(h^4)$.
+- **Regla de Simpson 1/3:** Método de integración numérica que aproxima cada pareja de subintervalos con arcos parabólicos logrando precisión de orden \(O(h^4)\).
 
 </details>
 
@@ -239,7 +239,7 @@ Simpson calcula la famosa integral gaussiana (imposible de expresar con funcione
 > - *¿Qué es la integración por Monte Carlo?* En 100 dimensiones los rectángulos/Simpson explotan exponencialmente; Monte Carlo muestrea puntos aleatorios y estima el volumen/integral incluso en dimensiones altísimas.
 
 #### Ejercicio verificable 3
-¿De qué regla de derivación proviene exactamente la técnica de *Integración por Partes* ($\int u\,dv = uv - \int v\,du$)?
+¿De qué regla de derivación proviene exactamente la técnica de *Integración por Partes* (\(\int u\,dv = uv - \int v\,du\))?
 
 **Respuesta esperada:** De la Regla del Producto para derivadas: (u·v)' = u'v + uv'
 

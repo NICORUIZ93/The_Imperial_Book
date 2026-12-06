@@ -11,15 +11,15 @@
 
 #### Objetivos
 Al terminar este tema sabrás:
-- reconocer la edo fundamental $y' = k y$ cuya solución es $y(t) = y_0 e^{kt}$: Modela interés compuesto, desintegración radiactiva y descarga de capacitores
-- entender la diferencia entre **solución general** (familia infinita con `c`) y **problema de valor inicial (pvi)** (una única curva fijada por $y(0) = y_0$): Clave para simular
+- reconocer la edo fundamental \(y' = k y\) cuya solución es \(y(t) = y_0 e^{kt}\): Modela interés compuesto, desintegración radiactiva y descarga de capacitores
+- entender la diferencia entre **solución general** (familia infinita con `c`) y **problema de valor inicial (pvi)** (una única curva fijada por \(y(0) = y_0\)): Clave para simular
 - preparar el terreno para simular cualquier edo numéricamente aunque no tenga solución analítica: Base de videojuegos, robótica y clima
 
-> **Antes de empezar:** Hasta ahora conocías la función $y(t)$ y calculabas su derivada. En física, biología y control casi siempre conoces la **regla de cambio** ($y'(t) = k \cdot y(t)$) y quieres descubrir cómo evoluciona $y(t)$ en el tiempo.
+> **Antes de empezar:** Hasta ahora conocías la función \(y(t)\) y calculabas su derivada. En física, biología y control casi siempre conoces la **regla de cambio** (\(y'(t) = k \cdot y(t)\)) y quieres descubrir cómo evoluciona \(y(t)\) en el tiempo.
 
-> **Problema real:** Ver $dy/dt = -k(y - T_{amb})$ y no saber traducirlo a una simulación real.
+> **Problema real:** Ver \(dy/dt = -k(y - T_{amb})\) y no saber traducirlo a una simulación real.
 
-> **Modelo mental:** La ley de enfriamiento de Newton dice: «un café caliente se enfría más rápido cuanto mayor sea la diferencia entre su temperatura y la habitación»: $\frac{dT}{dt} = -k(T - T_{amb})$. Su solución exacta es $T(t) = T_{amb} + (T_0 - T_{amb})e^{-kt}$.
+> **Modelo mental:** La ley de enfriamiento de Newton dice: «un café caliente se enfría más rápido cuanto mayor sea la diferencia entre su temperatura y la habitación»: \(\frac{dT}{dt} = -k(T - T_{amb})\). Su solución exacta es \(T(t) = T_{amb} + (T_0 - T_{amb})e^{-kt}\).
 
 #### Cómo funciona
 
@@ -28,12 +28,12 @@ flowchart LR
   Regla["Ley física: dy/dt = f(t, y)"] -->|"Integrar en el tiempo"| Evol["Trayectoria futura y(t)"]
 ```
 
-1. **Reconocer la EDO fundamental $y' = k y$ cuya solución es $y(t) = y_0 e^{kt}$:** Modela interés compuesto, desintegración radiactiva y descarga de capacitores.
-2. **Entender la diferencia entre **solución general** (familia infinita con `C`) y **Problema de Valor Inicial (PVI)** (una única curva fijada por $y(0) = y_0$):** Clave para simular.
+1. **Reconocer la EDO fundamental \(y' = k y\) cuya solución es \(y(t) = y_0 e^{kt}\):** Modela interés compuesto, desintegración radiactiva y descarga de capacitores.
+2. **Entender la diferencia entre **solución general** (familia infinita con `C`) y **Problema de Valor Inicial (PVI)** (una única curva fijada por \(y(0) = y_0\)):** Clave para simular.
 3. **Preparar el terreno para simular cualquier EDO numéricamente aunque no tenga solución analítica:** Base de videojuegos, robótica y clima.
 
 #### Glosario del tema
-- **Ecuación Diferencial Ordinaria (EDO):** Ecuación que relaciona una función desconocida de una variable (como el tiempo $t$) con una o más de sus derivadas.
+- **Ecuación Diferencial Ordinaria (EDO):** Ecuación que relaciona una función desconocida de una variable (como el tiempo \(t\)) con una o más de sus derivadas.
 
 </details>
 
@@ -66,16 +66,16 @@ Entiendes cómo el Cálculo describe el mundo físico y dinámico.
 > Guia EDOs lista
 > ```
 
-> **Trampa común:** Olvidar la condición inicial $y(0) = y_0$: sin saber desde dónde partes, hay infinitas curvas que cumplen la misma ecuación diferencial.
+> **Trampa común:** Olvidar la condición inicial \(y(0) = y_0\): sin saber desde dónde partes, hay infinitas curvas que cumplen la misma ecuación diferencial.
 
 > **Si algo falla:**
 > - **Conexión con el curso de Control:** Todos los sistemas de primer y segundo orden en Ingeniería de Control son EDOs lineales analizadas con Transformada de Laplace.
 
 > **Dudas frecuentes:**
-> - *¿Por qué la ecuación logística es más realista que la exponencial?* Porque incorpora un techo de capacidad $K$ (mercado saturado, recursos finitos) frenando el crecimiento en forma de curva en «S».
+> - *¿Por qué la ecuación logística es más realista que la exponencial?* Porque incorpora un techo de capacidad \(K\) (mercado saturado, recursos finitos) frenando el crecimiento en forma de curva en «S».
 
 #### Ejercicio verificable 1
-¿Qué papel cumple la condición inicial $y(0) = y_0$ en un Problema de Valor Inicial (PVI) de una ecuación diferencial?
+¿Qué papel cumple la condición inicial \(y(0) = y_0\) en un Problema de Valor Inicial (PVI) de una ecuación diferencial?
 
 **Respuesta esperada:** Fija el punto de partida exacto permitiendo determinar la constante C y obtener una única trayectoria solución
 
@@ -88,7 +88,7 @@ Entiendes cómo el Cálculo describe el mundo físico y dinámico.
 
 #### Objetivos
 Al terminar este tema sabrás:
-- simular $y' = y$ con $y(0) = 1$ hasta $t = 1$ (exacto $= e$) comparando euler vs rk4 en `src/18_edo_rk4.mjs`: Verás la diferencia abismal de precisión con el mismo `h = 0.2`
+- simular \(y' = y\) con \(y(0) = 1\) hasta \(t = 1\) (exacto \(= e\)) comparando euler vs rk4 en `src/18_edo_rk4.mjs`: Verás la diferencia abismal de precisión con el mismo `h = 0.2`
 - ejecutar `node src/18_edo_rk4.mjs`: Evidencia numérica contundente
 - saber cuándo usar rk4 (estándar general de física/robótica/simuladores): Herramienta universal
 
@@ -96,7 +96,7 @@ Al terminar este tema sabrás:
 
 > **Problema real:** Usar el método simple de **Euler** con un paso `dt` moderado acumula error rápidamente y hace que un planeta salga disparado de su órbita.
 
-> **Modelo mental:** **Euler** usa solo la pendiente al inicio del paso ($y_{n+1} = y_n + h \cdot f(t_n, y_n)$). **Runge-Kutta 4 (RK4)** sondea 4 pendientes inteligentes (inicio, dos en el medio y final) y hace un promedio ponderado $(k_1 + 2k_2 + 2k_3 + k_4)/6$, siendo **miles de veces más preciso** con el mismo paso `h`!
+> **Modelo mental:** **Euler** usa solo la pendiente al inicio del paso (\(y_{n+1} = y_n + h \cdot f(t_n, y_n)\)). **Runge-Kutta 4 (RK4)** sondea 4 pendientes inteligentes (inicio, dos en el medio y final) y hace un promedio ponderado \((k_1 + 2k_2 + 2k_3 + k_4)/6\), siendo **miles de veces más preciso** con el mismo paso `h`!
 
 #### Cómo funciona
 
@@ -105,12 +105,12 @@ flowchart LR
   Eul["Euler: 1 pendiente (error O(h))"] --- RK["RK4: 4 pendientes ponderadas (error O(h⁴), estándar industrial)"]
 ```
 
-1. **Simular $y' = y$ con $y(0) = 1$ hasta $t = 1$ (exacto $= e$) comparando Euler vs RK4 en `src/18_edo_rk4.mjs`:** Verás la diferencia abismal de precisión con el mismo `h = 0.2`.
+1. **Simular \(y' = y\) con \(y(0) = 1\) hasta \(t = 1\) (exacto \(= e\)) comparando Euler vs RK4 en `src/18_edo_rk4.mjs`:** Verás la diferencia abismal de precisión con el mismo `h = 0.2`.
 2. **Ejecutar `node src/18_edo_rk4.mjs`:** Evidencia numérica contundente.
 3. **Saber cuándo usar RK4 (estándar general de física/robótica/simuladores):** Herramienta universal.
 
 #### Glosario del tema
-- **Runge-Kutta 4 (RK4):** Integrador numérico de 4 etapas y orden $O(h^4)$ que combina pendientes al inicio, punto medio y final de cada paso temporal con altísima precisión.
+- **Runge-Kutta 4 (RK4):** Integrador numérico de 4 etapas y orden \(O(h^4)\) que combina pendientes al inicio, punto medio y final de cada paso temporal con altísima precisión.
 
 </details>
 
@@ -161,10 +161,10 @@ Con solo 5 pasos (`h=0.2`), Euler se equivoca por `0.23` mientras **RK4 clava 5 
 > - **Dato real:** `scipy.integrate.solve_ivp` en Python usa por defecto **RK45** (Runge-Kutta adaptativo que achica o agranda el paso `h` automáticamente).
 
 > **Dudas frecuentes:**
-> - *¿Puedo simular una EDO de segundo orden ($y'' = -y$) con RK4?* ¡Sí! La conviertes en un sistema de dos ecuaciones de primer orden: $v = y'$ y $v' = -y$.
+> - *¿Puedo simular una EDO de segundo orden (\(y'' = -y\)) con RK4?* ¡Sí! La conviertes en un sistema de dos ecuaciones de primer orden: \(v = y'\) y \(v' = -y\).
 
 #### Ejercicio verificable 2
-¿Por qué el método **Runge-Kutta 4 (RK4)** es muchísimo más preciso que el método de Euler para el mismo tamaño de paso $h$?
+¿Por qué el método **Runge-Kutta 4 (RK4)** es muchísimo más preciso que el método de Euler para el mismo tamaño de paso \(h\)?
 
 **Respuesta esperada:** Porque RK4 evalúa un promedio ponderado de cuatro pendientes a lo largo del intervalo (inicio, dos puntos medios y final), logrando un error global de orden O(h⁴) frente a O(h) de Euler
 
@@ -177,15 +177,15 @@ Con solo 5 pasos (`h=0.2`), Euler se equivoca por `0.23` mientras **RK4 clava 5 
 
 #### Objetivos
 Al terminar este tema sabrás:
-- analizar el crecimiento logístico $y' = r y (1 - y/k)$: $y^*=0$ es inestable y $y^*=k$ es estable: Análisis cualitativo poderoso sin resolver integrales
-- conectar directamente con polos en el semiplano izquierdo ($\text{re}(s) < 0$) del curso de ingeniería de control: Misma matemática profunda
+- analizar el crecimiento logístico \(y' = r y (1 - y/k)\): \(y^*=0\) es inestable y \(y^*=k\) es estable: Análisis cualitativo poderoso sin resolver integrales
+- conectar directamente con polos en el semiplano izquierdo (\(\text{re}(s) < 0\)) del curso de ingeniería de control: Misma matemática profunda
 - documentar la guía de estabilidad en `docs/estabilidad-dinamica.md`: Puente directo a sistemas avanzados
 
-> **Antes de empezar:** En un sistema dinámico $y' = f(y)$, un **punto de equilibrio** es un estado donde nada cambia ($f(y^*) = 0$). Pero un péndulo apuntando hacia arriba y uno hacia abajo son equilibrios muy distintos.
+> **Antes de empezar:** En un sistema dinámico \(y' = f(y)\), un **punto de equilibrio** es un estado donde nada cambia (\(f(y^*) = 0\)). Pero un péndulo apuntando hacia arriba y uno hacia abajo son equilibrios muy distintos.
 
 > **Problema real:** Diseñar un sistema (biológico, económico o de control) sin analizar si una pequeña perturbación lo hace volver al equilibrio o salirse de control.
 
-> **Modelo mental:** Mira el signo de la derivada $f'(y^*)$ en el equilibrio: si **$f'(y^*) < 0$** es **estable** (como una canica en el fondo de un tazón: la empujas y vuelve sola); si **$f'(y^*) > 0$** es **inestable** (como una canica en la punta de una colina).
+> **Modelo mental:** Mira el signo de la derivada \(f'(y^*)\) en el equilibrio: si **\(f'(y^*) < 0\)** es **estable** (como una canica en el fondo de un tazón: la empujas y vuelve sola); si **\(f'(y^*) > 0\)** es **inestable** (como una canica en la punta de una colina).
 
 #### Cómo funciona
 
@@ -196,8 +196,8 @@ flowchart LR
   S -->|"> 0"| Inest["Inestable (diverge tras perturbación)"]
 ```
 
-1. **Analizar el crecimiento logístico $y' = r y (1 - y/K)$: $y^*=0$ es inestable y $y^*=K$ es estable:** Análisis cualitativo poderoso sin resolver integrales.
-2. **Conectar directamente con polos en el semiplano izquierdo ($\text{Re}(s) < 0$) del curso de Ingeniería de Control:** Misma matemática profunda.
+1. **Analizar el crecimiento logístico \(y' = r y (1 - y/K)\): \(y^*=0\) es inestable y \(y^*=K\) es estable:** Análisis cualitativo poderoso sin resolver integrales.
+2. **Conectar directamente con polos en el semiplano izquierdo (\(\text{Re}(s) < 0\)) del curso de Ingeniería de Control:** Misma matemática profunda.
 3. **Documentar la guía de estabilidad en `docs/estabilidad-dinamica.md`:** Puente directo a sistemas avanzados.
 
 #### Glosario del tema
@@ -243,7 +243,7 @@ Puedes predecir el destino final de un sistema dinámico en segundos mirando su 
 > - *¿Qué curso continúa exactamente esta línea?* [Ingeniería de Control](/curso/control-1/0).
 
 #### Ejercicio verificable 3
-Para un sistema dinámico 1D $y' = f(y)$ con equilibrio en $y^*$, ¿qué indica que $f'(y^*) < 0$?
+Para un sistema dinámico 1D \(y' = f(y)\) con equilibrio en \(y^*\), ¿qué indica que \(f'(y^*) < 0\)?
 
 **Respuesta esperada:** Que el equilibrio y* es localmente estable: ante pequeñas perturbaciones, el sistema tiende a regresar hacia y*
 

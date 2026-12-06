@@ -842,7 +842,7 @@
         "fragment": "tema-1-lineales-vs-cuadraticas-vs-polinomios-entender-forma-vertice-y-raices"
       },
       {
-        "title": "Exponenciales ($e^x$) y Logaritmos ($\\ln x$): interés compuesto, decaimiento e IA",
+        "title": "Exponenciales (e^x) y Logaritmos (ln(x)): interés compuesto, decaimiento e IA",
         "fragment": "tema-2-exponenciales-ex-y-logaritmos-ln-x-interes-compuesto-decaimiento-e-ia"
       },
       {
@@ -866,7 +866,7 @@
     ],
     "3": [
       {
-        "title": "Qué es la derivada $f'(x)$: el velocímetro instantáneo y la recta tangente",
+        "title": "Qué es la derivada f'(x): el velocímetro instantáneo y la recta tangente",
         "fragment": "tema-1-que-es-la-derivada-f-x-el-velocimetro-instantaneo-y-la-recta-tangente"
       },
       {
@@ -908,8 +908,8 @@
     ],
     "6": [
       {
-        "title": "Funciones de varias variables y Derivadas Parciales ($\\partial f / \\partial x$)",
-        "fragment": "tema-1-funciones-de-varias-variables-y-derivadas-parciales-partial-f-partial-x"
+        "title": "Funciones de varias variables y Derivadas Parciales (∂f/∂x)",
+        "fragment": "tema-1-funciones-de-varias-variables-y-derivadas-parciales-f-x"
       },
       {
         "title": "Descenso de Gradiente (Gradient Descent): bajar la montaña del error paso a paso",

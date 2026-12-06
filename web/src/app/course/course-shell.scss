@@ -64,7 +64,7 @@
 .shell-track-logo img { width: 20px; height: 20px; object-fit: contain; }
 
 .shell-title { flex: 1; min-width: 0; max-width: 340px; }
-.shell-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.shell-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; overflow: hidden; }
 .shell-title strong {
   color: $ink;
   font: 700 15px/1.25 $display;
@@ -240,8 +240,17 @@
     z-index: 35;
   }
   .shell.book-shell .shell-body .shell-scrim { display: block; }
+  .shell-topbar { gap: 8px; padding: 0 10px; }
   .shell-track-logo { display: none; }
   .search-trigger span, .search-trigger kbd { display: none; }
-  .search-trigger { width: 36px; justify-content: center; padding: 0; }
-  .shell-themes button { padding: 0 8px; font-size: 11px; }
+  .search-trigger { width: 34px; min-height: 34px; justify-content: center; padding: 0; flex-shrink: 0; }
+  .shell-themes button { padding: 0 7px; font-size: 11px; min-height: 28px; }
+}
+
+@media (max-width: 640px) {
+  .icon-button { width: 34px; height: 34px; }
+  .back-link span { display: none; }
+  .back-link { width: 34px; min-height: 34px; padding: 0; justify-content: center; }
+  .shell-title strong { font-size: 13.5px; }
+  .shell-progress-text { font-size: 11px; }
 }

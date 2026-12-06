@@ -11,15 +11,15 @@
 
 #### Objetivos
 Al terminar este tema sabrás:
-- reconocer pendiente `m` e intercepto `b` en $y = mx + b$: Base de la regresión lineal
+- reconocer pendiente `m` e intercepto `b` en \(y = mx + b\): Base de la regresión lineal
 - encontrar el vértice de una parábola para saber dónde alcanza su mínimo o máximo: Primer contacto con optimización
 - comparar crecimiento real en `src/04_familias_funciones.mjs`: Verás la brecha explosiva entre funciones
 
-> **Antes de empezar:** Una **lineal** ($mx + b$) crece siempre igual; una **cuadrática** ($ax^2 + bx + c$) dibuja una parábola con un punto más alto o más bajo (**vértice**) y cruces con el eje X (**raíces**).
+> **Antes de empezar:** Una **lineal** (\(mx + b\)) crece siempre igual; una **cuadrática** (\(ax^2 + bx + c\)) dibuja una parábola con un punto más alto o más bajo (**vértice**) y cruces con el eje X (**raíces**).
 
-> **Problema real:** No reconocer cuándo un costo o tiempo de ejecución es lineal $O(n)$ vs cuadrático $O(n^2)$ lleva a elegir algoritmos que se congelan al crecer los datos.
+> **Problema real:** No reconocer cuándo un costo o tiempo de ejecución es lineal \(O(n)\) vs cuadrático \(O(n^2)\) lleva a elegir algoritmos que se congelan al crecer los datos.
 
-> **En palabras sencillas:** Si duplicas los datos (`n -> 2n`): una función lineal tarda el **doble** (`2×`), mientras una cuadrática tarda **4 veces más** (`4×`). El vértice de $ax^2 + bx + c$ siempre está en $x = -b/(2a)$.
+> **En palabras sencillas:** Si duplicas los datos (`n -> 2n`): una función lineal tarda el **doble** (`2×`), mientras una cuadrática tarda **4 veces más** (`4×`). El vértice de \(ax^2 + bx + c\) siempre está en \(x = -b/(2a)\).
 
 #### Cómo funciona
 
@@ -28,12 +28,12 @@ flowchart LR
   Lin["Lineal: 2x (crecimiento constante)"] --- Cuad["Cuadrática: x² (acelera y tiene vértice)"]
 ```
 
-1. **Reconocer pendiente `m` e intercepto `b` en $y = mx + b$:** Base de la regresión lineal.
+1. **Reconocer pendiente `m` e intercepto `b` en \(y = mx + b\):** Base de la regresión lineal.
 2. **Encontrar el vértice de una parábola para saber dónde alcanza su mínimo o máximo:** Primer contacto con optimización.
 3. **Comparar crecimiento real en `src/04_familias_funciones.mjs`:** Verás la brecha explosiva entre funciones.
 
 #### Glosario del tema
-- **Vértice:** Punto más bajo (si $a > 0$) o más alto (si $a < 0$) de una parábola cuadrática.
+- **Vértice:** Punto más bajo (si \(a > 0\)) o más alto (si \(a < 0\)) de una parábola cuadrática.
 
 </details>
 
@@ -67,37 +67,37 @@ Con `n = 1000`, `log2(n)` es apenas `10`, lineal es `1 000` y cuadrática explot
 > n=1000 | log2=10.0 | lineal=1000 | cuadratica=1000000
 > ```
 
-> **Trampa común:** Confundir $2^x$ (exponencial, donde la variable está arriba) con $x^2$ (cuadrática, donde la variable es la base).
+> **Trampa común:** Confundir \(2^x\) (exponencial, donde la variable está arriba) con \(x^2\) (cuadrática, donde la variable es la base).
 
 > **Si algo falla:**
-> - **En ingeniería de software:** Esta tabla explica exactamente por qué la búsqueda binaria ($O(\log n)$) es millones de veces más rápida que un doble bucle ($O(n^2)$).
+> - **En ingeniería de software:** Esta tabla explica exactamente por qué la búsqueda binaria (\(O(\log n)\)) es millones de veces más rápida que un doble bucle (\(O(n^2)\)).
 
 > **Dudas frecuentes:**
-> - *¿Cómo sé si una parábola abre hacia arriba o hacia abajo?* Mira el signo de $a$ en $ax^2$: si $a > 0$ sonríe (tiene mínimo); si $a < 0$ está triste (tiene máximo).
+> - *¿Cómo sé si una parábola abre hacia arriba o hacia abajo?* Mira el signo de \(a\) en \(ax^2\): si \(a > 0\) sonríe (tiene mínimo); si \(a < 0\) está triste (tiene máximo).
 
 #### Ejercicio verificable 1
-Si duplicas el tamaño de entrada $n$ en un proceso con costo cuadrático $f(n) = n^2$, ¿por cuánto se multiplica el costo?
+Si duplicas el tamaño de entrada \(n\) en un proceso con costo cuadrático \(f(n) = n^2\), ¿por cuánto se multiplica el costo?
 
 **Respuesta esperada:** Se multiplica por 4 (2² = 4)
 
 </details>
 
-### Tema 2: Exponenciales ($e^x$) y Logaritmos ($\ln x$): interés compuesto, decaimiento e IA · Básico · 40 min
+### Tema 2: Exponenciales (e^x) y Logaritmos (ln(x)): interés compuesto, decaimiento e IA · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema sabrás:
-- calcular el número $e$ como límite de $(1 + 1/n)^n$ cuando $n$ crece: Entenderás de dónde sale `2.71828...` de verdad
+- calcular el número \(e\) como límite de \((1 + 1/n)^n\) cuando \(n\) crece: Entenderás de dónde sale `2.71828...` de verdad
 - usar propiedades de logaritmos para despejar exponentes y trabajar en escalas logarítmicas: Vital en Machine Learning (entropía cruzada / *log-loss*)
-- probar la aproximación de $e$ y la inversión $\ln(e^x) = x$ en `src/05_exp_log.mjs`: Verificación numérica directa
+- probar la aproximación de \(e\) y la inversión \(\ln(e^x) = x\) en `src/05_exp_log.mjs`: Verificación numérica directa
 
-> **Antes de empezar:** Un logaritmo no es un monstruo misterioso: simplemente responde **«¿a qué exponente elevo la base para obtener este número?»** ($\log_2(8) = 3$ porque $2^3 = 8$).
+> **Antes de empezar:** Un logaritmo no es un monstruo misterioso: simplemente responde **«¿a qué exponente elevo la base para obtener este número?»** (\(\log_2(8) = 3\) porque \(2^3 = 8\)).
 
-> **Problema real:** Muchos estudiantes memorizan propiedades de logaritmos sin entender que $\ln(x)$ es simplemente la función inversa de $e^x$.
+> **Problema real:** Muchos estudiantes memorizan propiedades de logaritmos sin entender que \(\ln(x)\) es simplemente la función inversa de \(e^x\).
 
-> **En palabras sencillas:** El número **$e \approx 2.71828$** aparece en toda la naturaleza y finanzas cuando algo crece de forma continua proporcional a su tamaño actual (interés compuesto continuo, bacterias, radiación). Y $\ln(x)$ convierte multiplicaciones enormes en sumas manejables: $\ln(a \cdot b) = \ln a + \ln b$.
+> **En palabras sencillas:** El número **\(e \approx 2.71828\)** aparece en toda la naturaleza y finanzas cuando algo crece de forma continua proporcional a su tamaño actual (interés compuesto continuo, bacterias, radiación). Y \(\ln(x)\) convierte multiplicaciones enormes en sumas manejables: \(\ln(a \cdot b) = \ln a + \ln b\).
 
 #### Cómo funciona
 
@@ -106,13 +106,13 @@ flowchart LR
   Exp["eˣ (crece explosivo)"] <-->|"Son inversas exactas"| Log["ln(x) (comprime escalas gigantes)"]
 ```
 
-1. **Calcular el número $e$ como límite de $(1 + 1/n)^n$ cuando $n$ crece:** Entenderás de dónde sale `2.71828...` de verdad.
+1. **Calcular el número \(e\) como límite de \((1 + 1/n)^n\) cuando \(n\) crece:** Entenderás de dónde sale `2.71828...` de verdad.
 2. **Usar propiedades de logaritmos para despejar exponentes y trabajar en escalas logarítmicas:** Vital en Machine Learning (entropía cruzada / *log-loss*).
-3. **Probar la aproximación de $e$ y la inversión $\ln(e^x) = x$ en `src/05_exp_log.mjs`:** Verificación numérica directa.
+3. **Probar la aproximación de \(e\) y la inversión \(\ln(e^x) = x\) en `src/05_exp_log.mjs`:** Verificación numérica directa.
 
 #### Glosario del tema
-- **Número de Euler $e$:** Constante matemática $\approx 2.71828$ que surge del crecimiento continuo al 100 % y tiene la propiedad única de que la derivada de $e^x$ es ella misma.
-- **Logaritmo natural $\ln(x)$:** Logaritmo en base $e$; responde a qué potencia hay que elevar $e$ para obtener $x$.
+- **Número de Euler \(e\):** Constante matemática \(\approx 2.71828\) que surge del crecimiento continuo al 100 % y tiene la propiedad única de que la derivada de \(e^x\) es ella misma.
+- **Logaritmo natural \(\ln(x)\):** Logaritmo en base \(e\); responde a qué potencia hay que elevar \(e\) para obtener \(x\).
 
 </details>
 
@@ -145,16 +145,16 @@ Al aumentar el número de capitalizaciones por año de 100 a 100 000, `(1 + 1/n)
 > ln(e^3.5): 3.5
 > ```
 
-> **Trampa común:** Intentar calcular $\ln(0)$ o $\ln(-5)$: el logaritmo real solo existe para números estrictamente positivos ($x > 0$).
+> **Trampa común:** Intentar calcular \(\ln(0)\) o \(\ln(-5)\): el logaritmo real solo existe para números estrictamente positivos (\(x > 0\)).
 
 > **Si algo falla:**
-> - **Dato IA:** La función sigmoide $\sigma(z) = \frac{1}{1 + e^{-z}}$ usa $e^x$ para aplastar cualquier número real en una probabilidad entre `0` y `1`.
+> - **Dato IA:** La función sigmoide \(\sigma(z) = \frac{1}{1 + e^{-z}}\) usa \(e^x\) para aplastar cualquier número real en una probabilidad entre `0` y `1`.
 
 > **Dudas frecuentes:**
 > - *¿Por qué en ML sumamos log-probabilidades en vez de multiplicar probabilidades?* Multiplicar 1000 probabilidades pequeñas (`0.1^1000`) produce *underflow* (`0.0`) en la computadora; sumar sus logaritmos mantiene precisión perfecta.
 
 #### Ejercicio verificable 2
-¿Qué significa matemáticamente que $\log_2(32) = 5$?
+¿Qué significa matemáticamente que \(\log_2(32) = 5\)?
 
 **Respuesta esperada:** Que la base 2 elevada al exponente 5 da como resultado 32 (2⁵ = 32)
 
@@ -167,15 +167,15 @@ Al aumentar el número de capitalizaciones por año de 100 a 100 000, `(1 + 1/n)
 
 #### Objetivos
 Al terminar este tema sabrás:
-- trabajar siempre en **radianes** en cálculo y programación ($\text{rad} = \text{grados} \cdot \pi / 180$): Todas las derivadas trigonométricas simples requieren radianes
-- comprobar $\sin^2(\theta) + \cos^2(\theta) = 1$ numéricamente: Identidad pitagórica fundamental
+- trabajar siempre en **radianes** en cálculo y programación (\(\text{rad} = \text{grados} \cdot \pi / 180\)): Todas las derivadas trigonométricas simples requieren radianes
+- comprobar \(\sin^2(\theta) + \cos^2(\theta) = 1\) numéricamente: Identidad pitagórica fundamental
 - explorar valores clave (`0`, `π/2`, `π`) en `src/06_trigonometria.mjs`: Confirmación directa
 
 > **Antes de empezar:** El seno y el coseno no son solo para triángulos del colegio: describen cualquier movimiento circular, señal de audio, onda Wi-Fi, péndulo o rotación 3D en videojuegos.
 
 > **Problema real:** Un programa mezcla grados (`90`) en una función `Math.sin` que espera **radianes** (`Math.PI / 2`) y obtiene resultados erróneos.
 
-> **En palabras sencillas:** En un círculo de radio `1`, para cualquier ángulo $\theta$ (en **radianes**, donde una vuelta completa $360^\circ = 2\pi$), **`cos(θ)` es la coordenada horizontal `x`** y **`sin(θ)` es la altura vertical `y`**. Por Pitágoras siempre se cumple $\sin^2(\theta) + \cos^2(\theta) = 1$.
+> **En palabras sencillas:** En un círculo de radio `1`, para cualquier ángulo \(\theta\) (en **radianes**, donde una vuelta completa \(360^\circ = 2\pi\)), **`cos(θ)` es la coordenada horizontal `x`** y **`sin(θ)` es la altura vertical `y`**. Por Pitágoras siempre se cumple \(\sin^2(\theta) + \cos^2(\theta) = 1\).
 
 #### Cómo funciona
 
@@ -184,12 +184,12 @@ flowchart LR
   Ang["Ángulo θ (radianes)"] --> Circ["Círculo unitario"] --> XY["x = cos(θ), y = sin(θ)"]
 ```
 
-1. **Trabajar siempre en **radianes** en Cálculo y programación ($\text{rad} = \text{grados} \cdot \pi / 180$):** Todas las derivadas trigonométricas simples requieren radianes.
-2. **Comprobar $\sin^2(\theta) + \cos^2(\theta) = 1$ numéricamente:** Identidad pitagórica fundamental.
+1. **Trabajar siempre en **radianes** en Cálculo y programación (\(\text{rad} = \text{grados} \cdot \pi / 180\)):** Todas las derivadas trigonométricas simples requieren radianes.
+2. **Comprobar \(\sin^2(\theta) + \cos^2(\theta) = 1\) numéricamente:** Identidad pitagórica fundamental.
 3. **Explorar valores clave (`0`, `π/2`, `π`) en `src/06_trigonometria.mjs`:** Confirmación directa.
 
 #### Glosario del tema
-- **Radián:** Unidad natural de ángulo en Cálculo donde un círculo completo mide $2\pi$ radianes ($180^\circ = \pi$ rad).
+- **Radián:** Unidad natural de ángulo en Cálculo donde un círculo completo mide \(2\pi\) radianes (\(180^\circ = \pi\) rad).
 
 </details>
 
@@ -232,10 +232,10 @@ Para todos los ángulos, `sin² + cos²` resulta siempre exactamente `1.000`.
 > - **Conexión con Control e Ingeniería:** Las Series de Fourier descomponen cualquier señal compleja (música, sensores, control PID) en sumas de senos y cosenos.
 
 > **Dudas frecuentes:**
-> - *¿Por qué el Cálculo exige radianes?* Porque solo en radianes el límite fundamental $\lim_{x \to 0} \frac{\sin x}{x} = 1$ (y por eso la derivada de $\sin x$ es limpiamente $\cos x$ sin factores extraños de $\pi/180$).
+> - *¿Por qué el Cálculo exige radianes?* Porque solo en radianes el límite fundamental \(\lim_{x \to 0} \frac{\sin x}{x} = 1\) (y por eso la derivada de \(\sin x\) es limpiamente \(\cos x\) sin factores extraños de \(\pi/180\)).
 
 #### Ejercicio verificable 3
-En el círculo unitario de radio 1, ¿qué coordenadas representan $\cos(\theta)$ y $\sin(\theta)$?
+En el círculo unitario de radio 1, ¿qué coordenadas representan \(\cos(\theta)\) y \(\sin(\theta)\)?
 
 **Respuesta esperada:** cos(θ) representa la coordenada horizontal x, y sin(θ) representa la coordenada vertical y
 

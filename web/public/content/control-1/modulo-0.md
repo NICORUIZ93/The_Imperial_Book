@@ -128,8 +128,8 @@ Al terminar este tema podrás:
 
 #### Glosario del tema
 
-- **Referencia ($r$):** El valor objetivo que deseas alcanzar (por ejemplo, `22 °C` en una habitación o `1.5 m` de nivel en un tanque).
-- **Error ($e = r - y$):** La diferencia entre lo que quieres ($r$) y lo que mide el sensor en este instante ($y$).
+- **Referencia (\(r\)):** El valor objetivo que deseas alcanzar (por ejemplo, `22 °C` en una habitación o `1.5 m` de nivel en un tanque).
+- **Error (\(e = r - y\)):** La diferencia entre lo que quieres (\(r\)) y lo que mide el sensor en este instante (\(y\)).
 - **Retroalimentación negativa:** Restar la salida medida a la referencia para corregir el rumbo en sentido opuesto a la desviación.
 
 #### CÓMO FUNCIONA
@@ -143,9 +143,9 @@ flowchart LR
   Y -->|"Sensor (retroalimentación negativa)"| Sum
 ```
 
-1. **Medición continua:** El sensor lee el valor real de la salida $y(t)$ (por ejemplo, nivel actual de agua en el tanque).
-2. **Cálculo del error:** El comparador calcula $e(t) = r(t) - y(t)$; si el tanque está por debajo de la meta, el error es positivo.
-3. **Acción correctiva:** El controlador traduce ese error en una orden $u(t)$ sobre la válvula o motor hasta que $e(t)$ tiende a cero.
+1. **Medición continua:** El sensor lee el valor real de la salida \(y(t)\) (por ejemplo, nivel actual de agua en el tanque).
+2. **Cálculo del error:** El comparador calcula \(e(t) = r(t) - y(t)\); si el tanque está por debajo de la meta, el error es positivo.
+3. **Acción correctiva:** El controlador traduce ese error en una orden \(u(t)\) sobre la válvula o motor hasta que \(e(t)\) tiende a cero.
 
 </details>
 
@@ -182,7 +182,7 @@ Básico. ¿Por qué un sistema en lazo cerrado con retroalimentación negativa t
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque el sensor detecta inmediatamente la caída de temperatura, aumenta el error $e = r - y$ y el controlador incrementa la acción calefactora para compensar la perturbación, mientras el lazo abierto jamás se entera de que cambió la temperatura.
+Porque el sensor detecta inmediatamente la caída de temperatura, aumenta el error \(e = r - y\) y el controlador incrementa la acción calefactora para compensar la perturbación, mientras el lazo abierto jamás se entera de que cambió la temperatura.
 
 </details>
 
