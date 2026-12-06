@@ -58,6 +58,18 @@ flowchart LR
 2. **Salida y liberación (`onPause` → `onStop` → `onDestroy`):** Cuando otra ventana cubre la pantalla o el usuario navega fuera, Android pausa la interacción en `onPause`, oculta la vista en `onStop` (momento ideal para soltar cámara, sensores o listeners costosos) y destruye la instancia en `onDestroy`.
 3. **Efecto de la rotación:** Ante un cambio de configuración, el sistema ejecuta `onPause` → `onStop` → `onDestroy` sobre la instancia saliente y vuelve a entrar por `onCreate` en una instancia nueva; como consecuencia, cualquier propiedad mutable declarada dentro de `MainActivity` vuelve a su valor inicial si no se movió a un `ViewModel`.
 
+
+> **En 60 segundos:** **Qué resuelve:** crear apps nativas Android modernas con Kotlin, Jetpack Compose y arquitectura reactiva resistente al ciclo de vida del sistema. **Úsalo** separando UI declarativa (`@Composable`) de estado (`ViewModel` + `StateFlow`). **Evita** guardar datos de pantalla dentro de la `Activity`.
+
+> **Sí vs No:**
+> - Sí — Aplica *state hoisting*, usa `ViewModel` + `StateFlow` para sobrevivir a rotaciones y ejecuta trabajo de red/BD en `viewModelScope`.
+> - No — Bloquear orientación vertical para ocultar bugs de pérdida de estado ni ejecutar consultas de red en el hilo principal (`Main`).
+
+> **Predice antes de ejecutar:** Si guardas un contador como `var clics = 0` directamente en `MainActivity` y el usuario gira el teléfono, ¿qué valor muestra al girar?
+>
+> Respuesta: **Vuelve a `0`.** Android destruye y recrea la instancia de `Activity` ante cambios de configuración; el estado de pantalla debe vivir en `ViewModel` o `rememberSaveable`.
+
+> **Consejo de comunidad y producción:** En `r/androiddev` y los cursos de **MoureDev**, la regla más valiosa para empezar con buen pie es aprender Compose con estado unidireccional (UDF) desde el día 1 en lugar de mezclar vistas XML antiguas con Compose.
 </details>
 
 <details>

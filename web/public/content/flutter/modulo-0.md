@@ -36,6 +36,21 @@ flowchart LR
 - **Dart:** Lenguaje de programación moderno y claro en el que se escriben todas las apps de Flutter.
 - **`void main()`:** Puerta de entrada donde Dart empieza a leer tus instrucciones.
 
+
+[Laboratorio visual interactivo: Árbol de Widgets y Layout Row/Column en vivo](/visuals/temas/flutter/widgets-estado-layout.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** compilar una sola base de código Dart a apps nativas fluidas (60/120 fps) para iOS, Android, web y escritorio. **Úsalo** cuando buscas velocidad de equipo y UI consistente multiplataforma. **Evita** meter toda una pantalla en un único `Widget` gigante de 600 líneas.
+
+> **Sí vs No:**
+> - Sí — Divide la UI en widgets pequeños con `const`, separa lógica/estado fuera del `build()` y usa `flutter pub add` en vez de editar versiones a ciegas.
+> - No — Ejecutar llamadas HTTP o cálculos pesados dentro de `build()` (se dispara en cada frame/reconstrucción).
+
+> **Predice antes de ejecutar:** ¿Qué ocurre si llamas a `setState(() {})` repetidamente en el widget raíz de toda tu app 60 veces por segundo?
+>
+> Respuesta: Fuerza la reconstrucción innecesaria de todo el subárbol descendiente. La regla profesional es **bajar el estado** lo más cerca posible del widget que realmente cambia y marcar los demás como `const`.
+
+> **Consejo de comunidad y producción:** En comunidades de Flutter y los cursos de **Fernando Herrera** y **MoureDev**, el salto de principiante a profesional ocurre cuando dejas de pelear con `setState` global, dominas `const` + composición de widgets pequeños y entiendes el ciclo de vida del `BuildContext`. Referente en YouTube: [Fernando Herrera](https://www.youtube.com/@fernandoherrera).
 </details>
 
 <details>

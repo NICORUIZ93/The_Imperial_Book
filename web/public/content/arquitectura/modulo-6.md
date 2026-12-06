@@ -37,6 +37,9 @@ flowchart LR
 #### Glosario del tema
 - **Stateless:** Diseño en el que una instancia de aplicación no conserva estado de usuario entre peticiones en su memoria o disco local, permitiendo que cualquier réplica atienda cualquier solicitud.
 
+
+![Flujo animado de limitador de peticiones (Rate Limiter)](content/figures/animados/limitador-de-peticiones.svg)
+
 </details>
 
 <details>

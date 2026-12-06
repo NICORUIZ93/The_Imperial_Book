@@ -36,6 +36,9 @@ flowchart LR
 - **`grep`:** Herramienta estándar para filtrar líneas que coinciden con un texto o expresión regular.
 - **Bandera `-C N`:** Muestra `N` líneas de contexto antes y después de cada coincidencia encontrada.
 
+
+[Laboratorio visual interactivo: Permisos chmod 755, 644 y 600 en tiempo real](/visuals/temas/linux/permisos-chmod-pipes.html)
+
 </details>
 
 <details>

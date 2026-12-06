@@ -36,6 +36,18 @@ flowchart LR
 - **`fun main()`:** Punto de entrada de un programa Kotlin.
 - **JVM:** Máquina virtual donde corre el código compilado de Kotlin y Java.
 
+
+> **En 60 segundos:** **Qué resuelve:** escribir código conciso, expresivo y seguro frente a `NullPointerException` tanto en Android/KMP como en servidores JVM. **Úsalo** aprovechando `val`, `data class`, `sealed interface` y Coroutines. **Evita** escribir «Java con sintaxis de Kotlin» usando `!!` por todas partes.
+
+> **Sí vs No:**
+> - Sí — Prefiere `val` (inmutable), usa `?.` / `?:` / `let` para nulos y modela estados cerrados con `sealed interface`.
+> - No — Abusar del operador `!!` (anula toda la seguridad contra nulos) ni usar `GlobalScope.launch` en coroutines.
+
+> **Predice antes de ejecutar:** Si tienes `val nombre: String? = null`, ¿qué ocurre al evaluar `nombre?.length ?: 0` frente a `nombre!!.length`?
+>
+> Respuesta: `nombre?.length ?: 0` devuelve de forma segura `0`, mientras que `nombre!!.length` lanza inmediatamente un `NullPointerException` y tumba la aplicación.
+
+> **Consejo de comunidad y producción:** Los desarrolladores senior en **MoureDev** y `r/Kotlin` coinciden: el día que sustituyes `if/else` de banderas booleanas por `sealed class`/`sealed interface` + `when` exhaustivo, una clase entera de bugs desaparece en compilación.
 </details>
 
 <details>

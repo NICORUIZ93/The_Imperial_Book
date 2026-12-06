@@ -38,6 +38,9 @@ flowchart LR
 - **`FOREIGN KEY`:** Regla que exige que el ID guardado en una tabla exista realmente en la tabla padre.
 - **Tabla puente (`items_pedido`):** Tabla intermedia que resuelve una relación muchos-a-muchos (un pedido tiene muchos productos y un producto está en muchos pedidos).
 
+
+[Laboratorio visual interactivo: Explorador de INNER, LEFT, RIGHT y FULL JOIN](/visuals/temas/sql/joins-e-indices.html)
+
 </details>
 
 <details>

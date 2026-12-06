@@ -35,6 +35,11 @@ flowchart LR
 #### Glosario del tema
 - **Schema Registry:** Servicio centralizado que almacena, versiona y valida la compatibilidad de los esquemas de eventos entre productores y consumidores.
 
+
+```anatomy
+outbox-transaccional
+```
+
 </details>
 
 <details>

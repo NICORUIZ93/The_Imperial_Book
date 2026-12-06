@@ -36,6 +36,21 @@ flowchart LR
 - **Arquitectura de software:** Conjunto de decisiones estructurales sobre cómo se organiza un sistema, sus módulos y fronteras para que pueda evolucionar sin colapsar.
 - **Lógica de dominio:** Las reglas reales del negocio (descuentos, impuestos, estados de un pedido) independientes de frameworks o bases de datos.
 
+
+[Laboratorio visual interactivo: Arquitectura Hexagonal + Máquina Circuit Breaker](/visuals/temas/arquitectura/hexagonal-circuit-breaker.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** mantener tu software fácil de entender, probar y evolucionar durante años eligiendo fronteras claras y trade-offs honestos. **Úsalo** proporcionalmente al tamaño de tu equipo y dominio. **Evita** la sobreingeniería prematura (*Arquitectura Astronauta*).
+
+> **Sí vs No:**
+> - Sí — Protege las reglas de negocio con alta cohesión, bajo acoplamiento, ADRs breves en Git y Fitness Functions automatizadas en CI.
+> - No — Copiar la arquitectura de una empresa de 500 ingenieros en un equipo de 4 personas ni crear 5 capas de mapeo vacías para un CRUD trivial.
+
+> **Predice antes de ejecutar:** ¿Cuál es la prueba más rápida para saber si tu aplicación realmente sigue Arquitectura Hexagonal?
+>
+> Respuesta: Intentar ejecutar todos tus casos de uso de negocio en tests unitarios **sin levantar base de datos, servidor HTTP ni Docker**; si el núcleo lo permite usando adaptadores en memoria, es Hexagonal real.
+
+> **Consejo de comunidad y producción:** Consejo de **HolaMundo** y referentes de ingeniería como Mark Richards y Neal Ford: toda decisión arquitectónica es un **trade-off**; si alguien te vende una arquitectura sin mencionar sus desventajas, desconfía. Referente en YouTube: [HolaMundo](https://www.youtube.com/@HolaMundoDev).
 </details>
 
 <details>

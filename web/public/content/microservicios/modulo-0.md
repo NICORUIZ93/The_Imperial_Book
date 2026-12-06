@@ -36,6 +36,21 @@ flowchart LR
 - **Bounded Context:** Límite explícito dentro del cual un modelo de dominio (ej. «Producto» en Catálogo vs en Logística) tiene significado y propietario único.
 - **Database per Service:** Regla arquitectónica donde ningún microservicio lee ni escribe directamente las tablas SQL de otro servicio.
 
+
+[Laboratorio visual interactivo: Fronteras Hexagonales y Circuit Breaker entre servicios](/visuals/temas/arquitectura/hexagonal-circuit-breaker.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** permitir que varios equipos desplieguen, escalen y evolucionen dominios independientes sin pisarse. **Úsalo** cuando la escala organizativa o técnica realmente lo exige. **Evita** empezar un proyecto de 2 personas con 10 microservicios (crea un Monolito Modular primero).
+
+> **Sí vs No:**
+> - Sí — Cada servicio es dueño exclusivo de su base de datos, protege llamadas con timeouts + Circuit Breaker y propaga `traceparent`.
+> - No — Compartir la misma base de datos SQL entre 5 servicios ni hacer cadenas síncronas de 6 llamadas HTTP sin timeouts.
+
+> **Predice antes de ejecutar:** Si el servicio A llama por HTTP a B, B a C y C a D, y cada servicio tiene 99 % de disponibilidad independiente, ¿la disponibilidad total de la cadena sube o baja de 99 %?
+>
+> Respuesta: **Baja a ~96 %** (`0.99⁴ = 0.9606`), y si cualquiera falla sin timeout/fallback tumba toda la petición. Por eso las arquitecturas maduras reducen saltos síncronos y usan eventos + Outbox.
+
+> **Consejo de comunidad y producción:** El consenso unánime en charlas de arquitectura, **Fireship** y `r/ExperiencedDevs` es claro: «Si no puedes construir un Monolito Modular limpio, los microservicios solo convertirán tu desorden en un Monolito Distribuido con latencia de red». Domina primero fronteras, contratos y observabilidad.
 </details>
 
 <details>

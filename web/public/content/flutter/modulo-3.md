@@ -38,6 +38,9 @@ flowchart LR
 - **`setState`:** Método de `State` que marca el widget como sucio para que Flutter ejecute `build()` en el siguiente cuadro.
 - **`mounted`:** Bandera booleana de `State` que indica si el widget sigue en el árbol; compruébala tras un `await` antes de usar `setState` o `context`.
 
+
+[Laboratorio visual interactivo: Prueba MainAxisAlignment y composición Flutter](/visuals/temas/flutter/widgets-estado-layout.html)
+
 </details>
 
 <details>

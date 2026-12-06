@@ -414,6 +414,7 @@ export class LessonViewerComponent implements OnDestroy {
         if (!container) return;
         prepareAnatomyFigures(container, isDark);
         prepareAnimatedFigures(container, isDark);
+        prepareArchifyVisuals(container, window.location.origin, theme);
         void this.renderMermaidDiagrams(container, theme, true);
       }, { injector: this.injector });
     });
@@ -472,7 +473,7 @@ export class LessonViewerComponent implements OnDestroy {
     await renderMathInContainer(container);
     prepareAnatomyFigures(container, isDark);
     prepareAnimatedFigures(container, isDark);
-    prepareArchifyVisuals(container);
+    prepareArchifyVisuals(container, window.location.origin, theme);
     prepareLazyVideos(container);
     this.enhanceEducationalContent(container);
     const hasPractice = this.markChapterPractice(container);
@@ -956,7 +957,10 @@ export class LessonViewerComponent implements OnDestroy {
       'Problema real': 'problem', 'Modelo mental': 'mental', 'Trampa común': 'trap',
       'Regla práctica': 'good', 'En resumen': 'engineering', 'Por qué importa': 'performance',
       'Antes de seguir': 'prevent', 'Salida esperada': 'good', 'Si algo falla': 'trap',
-      'Dudas frecuentes': 'mental',
+      'Dudas frecuentes': 'mental', 'En palabras sencillas': 'mental',
+      'En 60 segundos': 'quick60', 'Consejo de comunidad y producción': 'community',
+      'Consejo de comunidad': 'community', 'Predice antes de ejecutar': 'predict',
+      'Sí vs No': 'compare',
       'De dónde venimos': 'bridge-prev', 'Origen del ejemplo': 'origin', 'Hacia dónde vamos': 'bridge-next',
     };
     container.querySelectorAll<HTMLQuoteElement>('blockquote').forEach(quote => {
@@ -973,6 +977,28 @@ export class LessonViewerComponent implements OnDestroy {
       const first = quote.querySelector(':scope > p:first-child');
       if (first?.firstChild?.nodeType === Node.TEXT_NODE) first.firstChild.textContent = (first.firstChild.textContent ?? '').replace(/^\s+/, '');
       quote.prepend(head);
+      if (kind === 'predict') {
+        const answerP = Array.from(quote.querySelectorAll('p')).find(p => /^Respuesta:/i.test(p.textContent?.trim() ?? ''));
+        if (answerP && !quote.querySelector('[data-reveal-answer]')) {
+          answerP.classList.add('checkpoint-answer');
+          answerP.hidden = true;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'checkpoint-reveal';
+          btn.dataset['revealAnswer'] = '';
+          btn.textContent = 'Revelar predicción';
+          answerP.insertAdjacentElement('beforebegin', btn);
+        }
+      }
+      if (kind === 'compare') {
+        const items = Array.from(quote.querySelectorAll('li'));
+        const goodItem = items.find(li => /^S[íi]\b|^✓|^Haz esto/i.test(li.textContent?.trim() ?? ''));
+        const badItem = items.find(li => /^No\b|^✗|^Evita/i.test(li.textContent?.trim() ?? ''));
+        if (goodItem && badItem) {
+          goodItem.classList.add('compare-good');
+          badItem.classList.add('compare-bad');
+        }
+      }
     });
 
     const blocks: Record<string, string> = {
@@ -1843,6 +1869,9 @@ export class LessonViewerComponent implements OnDestroy {
         input.disabled = true;
         verifyButton.disabled = true;
         verifyButton.textContent = 'Completado';
+      } else if (!correct && card && response) {
+        const title = `${this.track()?.shortName ?? this.trackId()} · M${this.moduleId()} (${card.querySelector('h4')?.textContent?.trim() ?? 'Ejercicio'})`;
+        this.progressService.recordFailedExercise(this.trackId(), this.moduleId(), card.dataset['exerciseId'] ?? 'ejercicio', title);
       }
       return;
     }

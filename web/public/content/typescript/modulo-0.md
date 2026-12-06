@@ -36,6 +36,18 @@ flowchart LR
 - **TypeScript:** Lenguaje que extiende JavaScript añadiendo tipos estáticos verificados antes de ejecutar el código.
 - **`tsc --noEmit`:** Ejecuta el compilador de TypeScript solo para verificar errores de tipos sin ensuciar con archivos `.js`.
 
+
+> **En 60 segundos:** **Qué resuelve:** atrapar errores de tipos, propiedades inexistentes y contratos rotos **antes** de ejecutar tu JavaScript en el navegador o servidor. **Úsalo** siempre en modo `strict: true`. **Evita** silenciar al compilador llenando el proyecto de `any`.
+
+> **Sí vs No:**
+> - Sí — Activa `"strict": true`, usa `unknown` + *type guards*/Zod en fronteras externas (APIs/JSON) y uniones discriminadas.
+> - No — Poner `: any` o `as MiTipo` sobre respuestas JSON de red asumiendo que TypeScript valida en tiempo de ejecución (los tipos se borran al compilar!).
+
+> **Predice antes de ejecutar:** Si declaras `const user = (await res.json()) as Usuario;` y el servidor devuelve `{}` vacío, ¿TypeScript detiene la ejecución o deja pasar el objeto vacío?
+>
+> Respuesta: **Lo deja pasar.** Los tipos de TypeScript solo existen en compilación; en runtime necesitas un validador real (como Zod o comprobaciones explícitas) sobre `unknown`.
+
+> **Consejo de comunidad y producción:** **Midudev** y **Matt Pocock** repiten esta regla de oro: deja que TypeScript **infiera** los tipos locales simples y escribe tipos explícitos en las fronteras (parámetros de función, retornos públicos y contratos API). Referente en YouTube: [Midudev](https://www.youtube.com/@midudev).
 </details>
 
 <details>

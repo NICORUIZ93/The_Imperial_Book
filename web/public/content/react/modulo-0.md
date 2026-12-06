@@ -52,6 +52,21 @@ graph TD
 2. **Construcción del elemento en memoria:** Al ejecutarse en runtime, esa llamada no crea nodos HTML aún: devuelve un objeto plano liviano `{ type, props, key, ref }` que describe qué debería verse; por eso un nombre en minúscula se trata como etiqueta HTML y no como función componente.
 3. **Materialización en el DOM:** React reconcilia ese árbol de descripciones y solo entonces crea o actualiza el elemento `<button>` real en el navegador.
 
+
+[Laboratorio visual interactivo: Cola de estado (valor vs función) y Render vs Commit](/visuals/temas/react/ciclo-render-estado.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** construir interfaces reactivas componibles como piezas de Lego donde la UI es función del estado (`UI = f(state)`). **Úsalo** con componentes pequeños y flujo de datos claro. **Evita** abusar de `useEffect` para sincronizar datos que puedes calcular directamente en el render.
+
+> **Sí vs No:**
+> - Sí — Calcula valores derivados directo en el render, usa `prev => ...` al actualizar estado dependiente del anterior y usa IDs estables en `key`.
+> - No — Usar el índice del array como `key` en listas reordenables ni duplicar en `useState` datos que ya vienen por `props`.
+
+> **Predice antes de ejecutar:** Si tienes `const [items, setItems] = useState([...])` y necesitas mostrar el total de elementos filtrados, ¿debes guardar `filteredCount` en otro `useState` con un `useEffect`?
+>
+> Respuesta: **No.** Es estado derivado: basta una variable normal `const filteredCount = items.filter(...).length;` calculada en el render, evitando un re-render extra y bugs de desincronización.
+
+> **Consejo de comunidad y producción:** El artículo más recomendado en `r/reactjs`, **Josh Comeau** y **Midudev** es *«You Might Not Need an Effect»* de la doc oficial de React: aprender cuándo **NO** usar `useEffect` marca el salto a React profesional. Referentes en YouTube: [Midudev](https://www.youtube.com/@midudev) · [Fernando Herrera](https://www.youtube.com/@fernandoherrera).
 </details>
 
 <details>

@@ -37,6 +37,21 @@ flowchart LR
 - **Tabla SQL:** Estructura de filas y columnas con reglas claras de qué dato entra en cada columna.
 - **`PRIMARY KEY`:** Identificador único de cada fila (como el número de documento de una persona).
 
+
+[Laboratorio visual interactivo: SQL JOINs en vivo + Índice B-Tree vs Seq Scan](/visuals/temas/sql/joins-e-indices.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** guardar, relacionar y consultar datos estructurados con integridad ACID. **Úsalo** como base por defecto en el 90 % de aplicaciones de negocio. **Evita** elegir NoSQL «por moda» cuando tus datos tienen relaciones claras (clientes → pedidos → pagos).
+
+> **Sí vs No:**
+> - Sí — Usa `IS NULL`, consultas parametrizadas (`?` / `$1`), `INTEGER` en centavos para dinero y revisa `EXPLAIN QUERY PLAN`.
+> - No — Comparar `WHERE col = NULL` (siempre falso), guardar precios en `FLOAT` o concatenar texto del usuario dentro del SQL.
+
+> **Predice antes de ejecutar:** Si una tabla `clientes` tiene 3 filas y uno de ellos tiene `telefono = NULL`, ¿cuántas filas devuelve `SELECT * FROM clientes WHERE telefono = NULL`?
+>
+> Respuesta: **0 filas.** En SQL, `NULL` representa «valor desconocido» y `NULL = NULL` evalúa a `UNKNOWN`, nunca a verdadero. Siempre debes escribir `WHERE telefono IS NULL`.
+
+> **Consejo de comunidad y producción:** Consejo clásico de entrevistas y producción (destacado por **Fazt**, **Fireship** y DBAs en Stack Overflow): el 80 % de problemas de lentitud en apps backend no es culpa del lenguaje, sino de consultas sin índice o del patrón `N+1`. Aprende a leer `EXPLAIN ANALYZE` y evitarás el mayor cuello de botella en backend. Referentes en YouTube: [Fireship (SQL in 100 Seconds)](https://www.youtube.com/@Fireship) · [Fazt](https://www.youtube.com/@FaztTech).
 </details>
 
 <details>

@@ -37,6 +37,21 @@ flowchart LR
 - **Servidor web / API:** Programa que permanece encendido escuchando peticiones por red (como `http://localhost:8080/...`) y devolviendo datos.
 - **`localhost:8080`:** Dirección de tu propia computadora (`localhost`) en la puerta número `8080`.
 
+
+[Laboratorio visual interactivo: Contenedor IoC e Inyección de Dependencias en Spring Boot](/visuals/temas/spring-boot/modulo-0-tema-1-ioc.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** levantar APIs y servicios empresariales productivos en minutos con inyección de dependencias, seguridad, datos y observabilidad integrados. **Úsalo** para backends escalables en equipo. **Evita** poner lógica de negocio y entidades JPA directamente en el `@RestController`.
+
+> **Sí vs No:**
+> - Sí — Usa inyección por constructor (`final`), DTOs `record` en entrada/salida, Flyway para migraciones y `spring.jpa.open-in-view=false`.
+> - No — Usar `@Autowired` sobre campos privados, dejar `ddl-auto=update` en producción o devolver entidades `@Entity` crudas en tus endpoints JSON.
+
+> **Predice antes de ejecutar:** Si llamas a un método anotado con `@Transactional` desde **otro método dentro de la misma clase** (`this.guardar()`), ¿Spring abre realmente una transacción nueva?
+>
+> Respuesta: **No.** Spring aplica `@Transactional` mediante un proxy externo; una autollamada `this.metodo()` esquiva el proxy y la transacción se ignora silenciosamente.
+
+> **Consejo de comunidad y producción:** Es una de las preguntas #1 de entrevistas Java/Spring y uno de los bugs más frecuentes en foros: inyección por constructor + pruebas con Testcontainers + desactivar `OSIV` te colocan inmediatamente por encima del promedio junior. Referente en YouTube: [Amigoscode (Spring Boot)](https://www.youtube.com/@amigoscode).
 </details>
 
 <details>

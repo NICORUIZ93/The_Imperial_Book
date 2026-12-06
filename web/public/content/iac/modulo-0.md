@@ -36,6 +36,21 @@ flowchart LR
 - **IaC (Infraestructura como Código):** Práctica de definir y aprovisionar redes, servidores y bases de datos mediante archivos declarativos versionados.
 - **HCL:** Lenguaje declarativo legible de Terraform y OpenTofu.
 
+
+[Laboratorio visual interactivo: Estado deseado declarativo y reconciliación en vivo](/visuals/temas/kubernetes/cluster-replicas-selfheal.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** definir redes, servidores, bases de datos y permisos como código versionado y reproducible en Git. **Úsalo** para evitar configuración manual («ClickOps») imposible de replicar. **Evita** editar recursos a mano en la consola cloud después de gestionarlos con Terraform/OpenTofu.
+
+> **Sí vs No:**
+> - Sí — Ejecuta siempre `plan` antes de `apply`, guarda el `state` en backend remoto cifrado con bloqueo (*locking*) y nunca guardes secretos en texto claro.
+> - No — Subir `terraform.tfstate` a Git (contiene secretos sensibles) ni aplicar cambios sin revisar qué recursos dicen `destroy/replace`.
+
+> **Predice antes de ejecutar:** En la salida de `terraform plan`, ¿qué significa el símbolo `-/+` junto a una base de datos RDS?
+>
+> Respuesta: Significa **destruir y volver a crear desde cero (*replace*)** —lo cual borraría los datos si no tienes protección `prevent_destroy` y snapshot previo!
+
+> **Consejo de comunidad y producción:** Regla de supervivencia en DevOps y **TechWorld with Nana**: separa el estado por entorno (`dev`, `staging`, `prod`) y mantén módulos pequeños; un solo `state` gigante para toda la empresa se vuelve lento y peligroso.
 </details>
 
 <details>

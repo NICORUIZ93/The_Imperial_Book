@@ -52,6 +52,18 @@ Cada módulo combina tres niveles de comprobación para no memorizar a ciegas:
 
 Respuesta: El Módulo 20 (Respuesta en frecuencia y diagramas de Bode).
 
+
+> **En 60 segundos:** **Qué resuelve:** modelar sistemas físicos dinámicos y diseñar controladores (PID, compensadores, espacio de estados) que respondan rápido, sin oscilaciones peligrosas y con error nulo. **Úsalo** conectando siempre la matemática del plano \(s\) con la respuesta física real. **Evita** memorizar fórmulas de Bode/Nyquist sin saber leer polos.
+
+> **Sí vs No:**
+> - Sí — Verifica la estabilidad (parte real de todos los polos estrictamente negativa) y contrasta cada derivación a mano con Python (`sympy` / `control`).
+> - No — Subir la ganancia proporcional \(K_p\) sin revisar el lugar de las raíces ni aplicar Laplace a sistemas no lineales sin linealizar primero.
+
+> **Predice antes de ejecutar:** Si un sistema LTI en lazo cerrado tiene un polo ubicado en el semiplano derecho del plano `s` (parte real positiva, ej. `s = +2`), ¿es estable o inestable?
+>
+> Respuesta: **Inestable.** Su respuesta temporal incluye un término exponencial creciente \(e^{+2t}\) que diverge hacia infinito ante cualquier perturbación.
+
+> **Consejo de comunidad y producción:** El consejo #1 de estudiantes y profesores de Control: dibuja siempre primero la ubicación de los polos en el plano `s` (izquierda = amortiguado/estable, eje imaginario = oscila, derecha = explota) y comprueba tus ejercicios con `python-control`. Referente visual recomendado: [3Blue1Brown (Differential Equations)](https://www.youtube.com/@3blue1brown).
 </details>
 
 <details>

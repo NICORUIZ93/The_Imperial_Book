@@ -472,6 +472,40 @@
 }
 .lesson-markdown ::ng-deep .callout-bridge-prev .callout-label,
 .lesson-markdown ::ng-deep .callout-bridge-next .callout-label { color: var(--accent-2); }
+.lesson-markdown ::ng-deep .callout-quick60 {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
+  border-left: 4px solid $p;
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg-elevated));
+}
+.lesson-markdown ::ng-deep .callout-quick60 .callout-label { color: $p; }
+.lesson-markdown ::ng-deep .callout-community {
+  border-color: color-mix(in srgb, var(--accent-2) 38%, var(--border));
+  border-left: 4px solid var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 9%, var(--bg-elevated));
+}
+.lesson-markdown ::ng-deep .callout-community .callout-label { color: var(--accent-2); }
+.lesson-markdown ::ng-deep .callout-predict {
+  border-color: color-mix(in srgb, var(--warning) 44%, var(--border));
+  border-left: 4px solid var(--warning);
+  background: var(--warning-soft);
+}
+.lesson-markdown ::ng-deep .callout-predict .callout-label { color: var(--warning); }
+.lesson-markdown ::ng-deep .callout-compare ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.lesson-markdown ::ng-deep .callout-compare li.compare-good {
+  padding: 10px 12px; border-radius: $rs; border: 1px solid color-mix(in srgb, var(--success) 45%, var(--border));
+  background: var(--success-soft); margin: 0;
+}
+.lesson-markdown ::ng-deep .callout-compare li.compare-bad {
+  padding: 10px 12px; border-radius: $rs; border: 1px solid color-mix(in srgb, var(--error) 45%, var(--border));
+  background: var(--error-soft); margin: 0;
+}
 
 .lesson-methodology-strip {
   display: flex;
@@ -1004,11 +1038,18 @@
 .lesson-markdown ::ng-deep pre.mermaid svg text,
 .lesson-markdown ::ng-deep pre.mermaid svg .nodeLabel,
 .lesson-markdown ::ng-deep pre.mermaid svg .edgeLabel { font-family: $sans !important; font-size: 12px !important; line-height: 1.35; }
-.lesson-markdown ::ng-deep .archify-visual-frame,
+.lesson-markdown ::ng-deep .archify-visual-frame {
+  display: block;
+  width: 100%;
+  height: 490px;
+  border: 1px solid $bd;
+  border-radius: $rs;
+  background: $wh;
+}
 .lesson-markdown ::ng-deep .anatomy-figure-frame {
   display: block;
   width: 100%;
-  height: 700px;
+  height: 620px;
   border: 1px solid $bd;
   border-radius: $rs;
   background: $wh;

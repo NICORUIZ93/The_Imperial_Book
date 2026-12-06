@@ -51,6 +51,9 @@ graph TD
 2. **Encadenamiento sobre el estado pendiente en la forma funcional:** Al pasar `setIntentos(i => i + 1)` dos veces, React encola dos funciones actualizadoras; al procesar la cola, la primera recibe `0` y devuelve `1`, y la segunda recibe ese `1` pendiente y devuelve `2`.
 3. **Regla práctica:** Siempre que el nuevo valor dependa del valor anterior (contadores, toggles, listas), usa la forma funcional `prev => ...` para evitar sobrescrituras por estado obsoleto.
 
+
+[Laboratorio visual interactivo: Simula setState estático vs funcional y bailout](/visuals/temas/react/ciclo-render-estado.html)
+
 </details>
 
 <details>

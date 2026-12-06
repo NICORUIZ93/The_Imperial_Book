@@ -37,6 +37,9 @@ flowchart LR
 - **Derivada parcial \(\frac{\partial f}{\partial x}\):** Tasa de cambio de una función multivariable respecto a una sola variable mientras todas las demás se mantienen constantes.
 - **Gradiente \(\nabla f\):** Vector formado por todas las derivadas parciales de \(f\); siempre apunta en la dirección de **máximo ascenso** de la superficie.
 
+
+[Laboratorio visual interactivo: Descenso de Gradiente y Learning Rate en vivo](/visuals/temas/calculo/derivada-integral-gradiente.html)
+
 </details>
 
 <details>

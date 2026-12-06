@@ -39,6 +39,9 @@ flowchart LR
 - **Partición (Partition):** Sub-log ordenado e inmutable dentro de un tópico Kafka que permite paralelizar lectura y escritura.
 - **Offset:** Número entero secuencial único que identifica la posición exacta de cada evento dentro de su partición.
 
+
+[Laboratorio visual interactivo: Publica claves y prueba Consumer Groups en vivo](/visuals/temas/mensajeria/kafka-particiones-lag.html)
+
 </details>
 
 <details>

@@ -46,6 +46,18 @@ flowchart LR
 - **Proceso:** Instancia activa de un programa ejecutándose en memoria RAM con su propio `PID`.
 - **PID (Process ID):** Número entero único que el sistema operativo asigna a cada proceso mientras vive.
 
+
+> **En 60 segundos:** **Qué resuelve:** entender cómo piensa un computador (archivos, procesos, algoritmos y redes) antes de pelearte con un framework. **Úsalo** como cimiento universal. **Evita** memorizar comandos sin comprender qué entra y qué sale.
+
+> **Sí vs No:**
+> - Sí — Verifica primero tu carpeta actual (`pwd`) y entiende el error exacto que imprime la terminal antes de cambiar código al azar.
+> - No — Copiar y pegar soluciones de foros sin leer el mensaje de error ni reproducir el fallo paso a paso.
+
+> **Predice antes de ejecutar:** Si ejecutas un programa en terminal y devuelve código de salida `0`, ¿significa que imprimió texto vacío o que terminó sin errores?
+>
+> Respuesta: Significa que terminó **sin errores** (en Unix/Linux/macOS/Windows, `0` = éxito y cualquier número distinto de `0` = fallo), sin importar cuánto texto imprimió.
+
+> **Consejo de comunidad y producción:** En comunidades como `r/learnprogramming` y canales como **MoureDev** y **HolaMundo**, el consejo #1 para principiantes es salir rápido del *Tutorial Hell*: después de cada lección, cierra la guía y escribe una variación mínima desde cero aunque te equivoques; depurar tus propios errores es donde realmente se fija el aprendizaje. Referentes recomendados en YouTube: [MoureDev](https://www.youtube.com/@mouredev) · [HolaMundo](https://www.youtube.com/@HolaMundoDev).
 </details>
 
 <details>

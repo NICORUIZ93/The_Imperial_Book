@@ -36,6 +36,9 @@ flowchart LR
 - **Integral definida \(\int_a^b f(x)\,dx\):** Límite de la suma de infinitos rectángulos infinitesimales que mide la acumulación total (área con signo) de \(f(x)\) desde \(a\) hasta \(b\).
 - **Suma de Riemann:** Aproximación de una integral definida sumando el área de \(N\) rectángulos de ancho \(\Delta x = (b-a)/N\).
 
+
+[Laboratorio visual interactivo: Sumas de Riemann e Integral bajo la curva](/visuals/temas/calculo/derivada-integral-gradiente.html)
+
 </details>
 
 <details>

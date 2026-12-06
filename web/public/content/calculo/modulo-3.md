@@ -36,6 +36,9 @@ flowchart LR
 - **Derivada \(f'(x)\):** Tasa de cambio instantánea de \(f\) respecto a \(x\), igual a la pendiente de la recta tangente en ese punto.
 - **Segunda derivada \(f''(x)\):** Derivada de la derivada: mide la aceleración o curvatura (concavidad) de la gráfica.
 
+
+[Laboratorio visual interactivo: De la recta secante a la tangente (Derivada en vivo)](/visuals/temas/calculo/derivada-integral-gradiente.html)
+
 </details>
 
 <details>

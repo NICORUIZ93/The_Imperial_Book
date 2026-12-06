@@ -39,6 +39,9 @@ flowchart LR
 - **Evaluación perezosa (*lazy*):** Las operaciones intermedias de un Stream no ejecutan nada hasta que se invoca una operación terminal.
 - **Operación terminal:** Paso final que consume el Stream y produce un resultado (`toList`, `count`, `reduce`, `collect`).
 
+
+[Laboratorio visual interactivo: List, Set y Map por dentro](/visuals/temas/java/modulo-2-colecciones.html)
+
 </details>
 
 <details>

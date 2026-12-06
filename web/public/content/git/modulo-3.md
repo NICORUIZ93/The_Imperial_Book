@@ -36,6 +36,9 @@ flowchart LR
 - **Fast-Forward:** Fusión sin commit extra cuando la rama destino no tiene commits nuevos desde que nació la rama fuente.
 - **3-way Merge:** Fusión que combina dos ramas divergentes usando su ancestro común y genera un nuevo merge commit.
 
+
+[Laboratorio visual interactivo: Practica Merge vs Rebase en el grafo DAG](/visuals/temas/git/grafo-ramas-rebase.html)
+
 </details>
 
 <details>

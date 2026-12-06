@@ -37,6 +37,9 @@ flowchart LR
 - **`Instant`:** Instante exacto en la escala UTC independiente de husos horarios, ideal para marcas de tiempo en BD.
 - **`LocalDate`:** Fecha de calendario (año-mes-día) sin hora ni zona horaria.
 
+
+[Laboratorio visual interactivo: Concurrencia, hilos y sincronización en Java](/visuals/temas/java/modulo-5-concurrencia.html)
+
 </details>
 
 <details>

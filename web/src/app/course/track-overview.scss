@@ -93,7 +93,7 @@
 
 .mastery-ladder {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
   margin: 20px 0 0;
 }
@@ -104,11 +104,24 @@
   background: $wh;
   box-shadow: $sh;
   display: grid;
-  gap: 4px;
+  gap: 9px;
 }
+.ladder-step.stage-done { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
+.ladder-step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ladder-step small { color: $p; font: 700 10.5px $sans; letter-spacing: 0.06em; text-transform: uppercase; }
-.ladder-step strong { color: $ink; font: 700 15.5px $sans; }
-.ladder-step span { color: $mu; font: 500 12px $mono; }
+.ladder-pct { color: $ink; font: 700 11px $mono; }
+.ladder-bar { height: 5px; border-radius: $rpill; background: $bg2; overflow: hidden; }
+.ladder-bar span { display: block; height: 100%; border-radius: inherit; background: $grad; transition: width 0.25s ease; }
+.roadmap-nodes { display: flex; flex-wrap: wrap; gap: 5px; }
+.roadmap-node {
+  width: 28px; height: 28px; display: grid; place-items: center;
+  border-radius: 7px; border: 1px solid $bd; background: $bg2; color: $i3;
+  font: 700 10.5px/1 $mono; text-decoration: none; transition: all $transition;
+}
+.roadmap-node:hover { border-color: $p; color: $p; transform: translateY(-1px); }
+.roadmap-node.node-done { border-color: $g; background: var(--success-soft); color: $g; }
+.roadmap-node.node-next { border-color: $p; background: $p; color: var(--accent-contrast); box-shadow: 0 0 0 3px $pl; }
+.ladder-hours { color: $mu; font: 500 11px $mono; }
 
 .orientation-grid {
   display: grid;

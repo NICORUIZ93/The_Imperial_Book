@@ -21,11 +21,24 @@
       </dl>
     </header>
 
-    <section class="mastery-ladder" *ngIf="groups().length > 1" aria-label="Progresión de cero a máster">
-      <div class="ladder-step" *ngFor="let group of groups()">
-        <small>{{ levelLabel(group.level) }}</small>
-        <strong>{{ group.modules.length }} {{ group.modules.length === 1 ? 'módulo' : 'módulos' }}</strong>
-        <span>{{ moduleHours(group.modules) }}</span>
+    <section class="mastery-ladder" *ngIf="groups().length > 1" aria-label="Mapa visual de progreso de cero a máster">
+      <div class="ladder-step" *ngFor="let group of groups(); let gi = index" [class.stage-done]="groupPercent(group.modules) === 100">
+        <div class="ladder-step-head">
+          <small>{{ gi + 1 }}. {{ levelLabel(group.level) }}</small>
+          <span class="ladder-pct">{{ groupCompletedCount(group.modules) }}/{{ group.modules.length }} · {{ groupPercent(group.modules) }}%</span>
+        </div>
+        <div class="ladder-bar" aria-hidden="true"><span [style.width.%]="groupPercent(group.modules)"></span></div>
+        <div class="roadmap-nodes" role="list" [attr.aria-label]="'Módulos de ' + levelLabel(group.level)">
+          <a
+            *ngFor="let mod of group.modules"
+            class="roadmap-node"
+            [class.node-done]="status(mod.id) === 'done'"
+            [class.node-next]="status(mod.id) === 'next'"
+            [routerLink]="['/curso', t.id, mod.id]"
+            [title]="'Módulo ' + mod.id + ': ' + mod.shortTitle"
+          >{{ mod.id.toString().padStart(2, '0') }}</a>
+        </div>
+        <span class="ladder-hours">{{ moduleHours(group.modules) }} estimadas</span>
       </div>
     </section>
 

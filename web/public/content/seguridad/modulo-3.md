@@ -35,6 +35,9 @@ flowchart LR
 #### Glosario del tema
 - **Refresh Token Rotation:** Emisión de un refresh token nuevo e invalidación del anterior en cada renovación, permitiendo detectar robos si el viejo se vuelve a usar.
 
+
+[Laboratorio visual interactivo: Genera un par PKCE real y bloquea al atacante](/visuals/temas/seguridad/oauth2-pkce-hmac.html)
+
 </details>
 
 <details>

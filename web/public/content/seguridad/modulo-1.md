@@ -35,6 +35,9 @@ flowchart LR
 #### Glosario del tema
 - **HMAC:** Código de autenticación de mensaje basado en hash + clave secreta que garantiza integridad y origen.
 
+
+![Flujo animado OAuth 2.0 + PKCE](content/figures/animados/oauth2-pkce.svg)
+
 </details>
 
 <details>

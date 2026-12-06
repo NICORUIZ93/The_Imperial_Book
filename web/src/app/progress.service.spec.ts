@@ -164,4 +164,18 @@ describe('ProgressService', () => {
     expect(service.isExerciseComplete('linux', 0, 'ejercicio-1')).toBe(true);
     expect(service.isModuleComplete('microservicios', 0)).toBe(true);
   });
+
+  it('tracks study activity streak and review queue for failed exercises', () => {
+    const service = TestBed.inject(ProgressService);
+    expect(service.currentStreak()).toBe(0);
+    expect(service.activityDays(56).length).toBe(56);
+
+    service.recordFailedExercise('sql', 0, 'ejercicio-1', 'SQL · M0 (Ejercicio 1)');
+    expect(service.pendingReviews().length).toBe(1);
+
+    service.completeExercise('sql', 0, 'ejercicio-1');
+    expect(service.pendingReviews().length).toBe(0);
+    expect(service.currentStreak()).toBe(1);
+    expect(service.totalCompletedExercises()).toBe(1);
+  });
 });

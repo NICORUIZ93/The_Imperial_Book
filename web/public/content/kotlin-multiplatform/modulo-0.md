@@ -57,6 +57,18 @@ flowchart TB
 2. **Extensiones aisladas por plataforma:** `androidMain` e `iosMain` heredan la visibilidad de `commonMain` para consumir sus clases y añadir implementaciones apoyadas en `android.*` o frameworks de Apple (`Foundation`, `UIKit`).
 3. **Efecto en compilación:** Como la flecha va de `commonMain` hacia cada plataforma y nunca al revés, un cambio en `androidMain` no contamina `iosMain`, pero importar una clase de Android en `commonMain` rompe de inmediato la compilación de iOS.
 
+
+> **En 60 segundos:** **Qué resuelve:** compartir lógica de negocio, modelos, red (Ktor) y persistencia entre Android e iOS sin renunciar a UI 100 % nativa cuando la necesitas. **Úsalo** para eliminar bugs duplicados entre equipos móviles. **Evita** meter imports de Android (`android.*`) dentro de `commonMain`.
+
+> **Sí vs No:**
+> - Sí — Mantén `commonMain` 100 % puro Kotlin multiplataforma y aísla APIs de plataforma detrás de `expect`/`actual` o interfaces limpias.
+> - No — Acoplar `Context` de Android en modelos compartidos ni saltar la verificación `./gradlew :shared:compileKotlinMetadata`.
+
+> **Predice antes de ejecutar:** ¿Por qué `commonMain` puede ser visto desde `androidMain` e `iosMain`, pero `commonMain` jamás puede importar código de `androidMain`?
+>
+> Respuesta: Porque `commonMain` debe compilar para **todas** las plataformas destino; depender de una API exclusiva de Android rompería de inmediato la compilación de iOS.
+
+> **Consejo de comunidad y producción:** El consejo más repetido por equipos que usan KMP en producción (Netflix, Cash App, Mercado Libre): empieza compartiendo **red + serialización + reglas de negocio** y deja la capa más acoplada al sistema detrás de puertos pequeños.
 </details>
 
 <details>

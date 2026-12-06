@@ -38,6 +38,21 @@ flowchart LR
 - **Tríada CIA:** Los tres pilares de la seguridad de la información: Confidencialidad, Integridad y Disponibilidad.
 - **CSPRNG:** Generador de números aleatorios criptográficamente seguro (`crypto.randomBytes`), impredecible para atacantes.
 
+
+[Laboratorio visual interactivo: OAuth 2.0 + PKCE contra robo de código](/visuals/temas/seguridad/oauth2-pkce-hmac.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** proteger confidencialidad, integridad y disponibilidad desde el diseño (criptografía aplicada, auth moderna, OWASP Top 10 y Zero Trust). **Úsalo** en cada endpoint desde el primer día. **Evita** «añadir seguridad la última semana antes de lanzar».
+
+> **Sí vs No:**
+> - Sí — Valida TODO en el servidor, verifica propiedad del recurso (anti-BOLA), hashea contraseñas con Argon2id/scrypt y parametriza el 100 % de consultas.
+> - No — Confiar en validaciones solo del frontend, guardar contraseñas con SHA-256 sin sal ni comparar firmas HMAC con `===`.
+
+> **Predice antes de ejecutar:** Si un usuario autenticado con JWT válido cambia `/api/facturas/104` a `/api/facturas/105` y puede ver la factura de otro cliente, ¿falló la Autenticación o la Autorización?
+>
+> Respuesta: Falló la **Autorización** (vulnerabilidad **BOLA/IDOR**, #1 del OWASP API Top 10): el servidor comprobó quién era, pero olvidó comprobar si esa factura le pertenece.
+
+> **Consejo de comunidad y producción:** Consejo clave de OWASP y especialistas AppSec: escribe **pruebas negativas** en CI (un usuario ajeno intentando leer/borrar un recurso que no es suyo debe recibir `403`/`404`). Eso blinda tu API frente a futuros refactors.
 </details>
 
 <details>

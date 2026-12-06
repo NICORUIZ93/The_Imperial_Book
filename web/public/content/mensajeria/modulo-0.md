@@ -38,6 +38,21 @@ flowchart LR
 - **Consumidor (Consumer):** Trabajador que lee mensajes de la cola y ejecuta la tarea real (enviar correo, cobrar, despachar).
 - **Cola (Queue):** Lista ordenada de mensajes esperando ser procesados, normalmente primero en entrar, primero en salir (FIFO).
 
+
+[Laboratorio visual interactivo: Particiones Kafka por clave, Offsets y Consumer Groups](/visuals/temas/mensajeria/kafka-particiones-lag.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** desacoplar servicios, absorber picos de tráfico y procesar trabajo asíncrono sin perder pedidos usando colas (RabbitMQ/SQS) o logs de eventos (Kafka). **Úsalo** para trabajos pesados y eventos entre dominios. **Evita** olvidar la idempotencia (en red real los duplicados SIEMPRE ocurren).
+
+> **Sí vs No:**
+> - Sí — Usa `Manual ACK`, consumidores idempotentes (Inbox), backoff exponencial con jitter + DLQ y patrón Transactional Outbox.
+> - No — Hacer `auto-ack` al recibir el mensaje, reencolar infinitamente mensajes corruptos (*Poison Pill*) ni guardar en BD y publicar al broker sin Outbox.
+
+> **Predice antes de ejecutar:** Si tu consumidor procesa un cobro en PostgreSQL y la red se corta justo antes de enviar `ACK` al broker, ¿qué hará el broker?
+>
+> Respuesta: Reenviará el mismo mensaje otra vez (*at-least-once*). Si tu consumidor no es **idempotente** (por `messageId`), ¡le cobrarás dos veces al cliente!
+
+> **Consejo de comunidad y producción:** La fórmula más recomendada por arquitectos backend en foros y producción: **Transactional Outbox + Consumidor Idempotente + Alertas en DLQ** resuelve el 95 % de fallos distribuidos.
 </details>
 
 <details>

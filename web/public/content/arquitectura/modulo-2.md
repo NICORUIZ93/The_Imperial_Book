@@ -35,6 +35,9 @@ flowchart TB
 #### Glosario del tema
 - **Arquitectura en Capas (N-Tier):** Organización horizontal donde cada capa solo habla con la capa inmediatamente inferior (Presentación -> Servicio -> Repositorio).
 
+
+[Laboratorio visual interactivo: Intercambia adaptadores sin tocar el dominio](/visuals/temas/arquitectura/hexagonal-circuit-breaker.html)
+
 </details>
 
 <details>

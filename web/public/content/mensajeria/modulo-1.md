@@ -38,6 +38,9 @@ flowchart LR
 - **Competing Consumers:** Patrón donde múltiples instancias del mismo servicio leen de una misma cola para repartirse la carga en paralelo.
 - **ACK (Acknowledgement):** Confirmación que envía el consumidor al broker indicando que ya procesó el mensaje y puede eliminarse o avanzar el puntero.
 
+
+![Flujo animado de procesamiento asíncrono con colas](content/figures/animados/procesamiento-asincrono.svg)
+
 </details>
 
 <details>

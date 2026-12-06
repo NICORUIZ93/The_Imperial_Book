@@ -47,6 +47,23 @@ flowchart LR
 - **Alcance de bloque:** Visibilidad restringida al par de llaves `{ ... }` donde se declaran `let` y `const`.
 - **Mutación vs. reasignación:** Cambiar una propiedad interna (`envio.pesoKg = 2.5`) frente a apuntar la variable a otro valor (`estado = 'en-ruta'`).
 
+
+```anatomy
+event-loop-dispatcher
+```
+
+
+> **En 60 segundos:** **Qué resuelve:** programar interactividad en el navegador y servidores Node.js con un solo lenguaje asíncrono y omnipresente. **Úsalo** dominando `const`/`let`, closures, promesas y el Event Loop. **Evita** arrastrar patrones obsoletos (`var`, callback hell).
+
+> **Sí vs No:**
+> - Sí — Usa `const` por defecto, `===` estricto, `async/await` con `try/catch` y manipula arrays de forma inmutable (`map`, `filter`, `reduce`).
+> - No — Usar `==` (coerción impredecible como `"" == 0` -> `true`) ni mutar objetos compartidos sin darte cuenta.
+
+> **Predice antes de ejecutar:** En JavaScript, ¿en qué orden imprime `console.log("A"); setTimeout(() => console.log("B"), 0); Promise.resolve().then(() => console.log("C")); console.log("D");`?
+>
+> Respuesta: **`A`, `D`, `C`, `B`.** Primero corre el código síncrono (`A`, `D`), luego la cola de **microtareas** (`Promise` -> `C`) y al final la cola de **macrotareas** (`setTimeout` -> `B`).
+
+> **Consejo de comunidad y producción:** **Midudev** y **Fazt** recomiendan dominar el Event Loop, closures y `fetch` + `async/await` antes de tocar React o Angular: el 80 % de bugs en frameworks son en realidad dudas de JavaScript puro. Referentes en YouTube: [Midudev](https://www.youtube.com/@midudev) · [Fazt](https://www.youtube.com/@FaztTech).
 </details>
 
 <details>

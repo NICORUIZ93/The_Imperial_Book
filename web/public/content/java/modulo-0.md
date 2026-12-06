@@ -37,6 +37,21 @@ flowchart LR
 - **Programa:** Lista ordenada de instrucciones escritas en un archivo de texto que la computadora ejecuta paso a paso.
 - **`System.out.println(...)`:** La instrucción de Java que significa simplemente «escribe este mensaje en la pantalla y pasa a la siguiente línea».
 
+
+[Laboratorio visual interactivo: Pipeline de compilación y ejecución en la JVM](/visuals/temas/java/modulo-0-jvm-pipeline.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** construir sistemas backend robustos, tipados y de altísimo rendimiento sobre la JVM. **Úsalo** en banca, e-commerce, APIs críticas y microservicios. **Evita** aprender Java copiando boilerplate viejo de Java 8 cuando Java 21+ tiene `record`, pattern matching y Virtual Threads.
+
+> **Sí vs No:**
+> - Sí — Empieza con programas mínimos de 5 líneas, usa `record` para datos inmutables, `BigDecimal`/centavos para dinero y `equals()` para comparar `String`.
+> - No — Comparar textos con `==` (`"hola" == input`), tragar excepciones con `catch (Exception e) {}` vacío o mezclar 10 librerías antes de dominar POO.
+
+> **Predice antes de ejecutar:** En Java, si haces `String a = new String("aurora"); String b = new String("aurora");`, ¿qué imprime `System.out.println(a == b)`?
+>
+> Respuesta: `false`. Porque `==` compara si apuntan a la **misma dirección de memoria**, no si tienen el mismo texto. Para contenido usa siempre `a.equals(b)`.
+
+> **Consejo de comunidad y producción:** Creadores como **Amigoscode** y seniors de Java en Reddit insisten en dos hábitos de oro desde el día 1: escribe pruebas pequeñas con JUnit apenas aprendas métodos, y domina colecciones (`List`, `Map`, `Set`) + `Optional` antes de saltar a Spring Boot. Referentes en YouTube: [Amigoscode](https://www.youtube.com/@amigoscode) · [MoureDev](https://www.youtube.com/@mouredev).
 </details>
 
 <details>

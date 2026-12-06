@@ -38,6 +38,9 @@ flowchart LR
 - **`HashMap`:** Implementación de `Map` respaldada por tabla hash con inserción y búsqueda promedio en tiempo constante O(1).
 - **`HashSet`:** Implementación de `Set` que impide elementos duplicados usando `hashCode()` y `equals()`.
 
+
+[Laboratorio visual interactivo: Clases, objetos y referencias en memoria](/visuals/temas/java/modulo-1-poo.html)
+
 </details>
 
 <details>

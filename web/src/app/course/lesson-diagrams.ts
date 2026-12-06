@@ -134,7 +134,18 @@ export function prepareAnatomyFigures(container: HTMLElement, isDark: boolean): 
   });
 }
 
-export function prepareArchifyVisuals(container: HTMLElement, origin: string = window.location.origin): void {
+export function prepareArchifyVisuals(container: HTMLElement, origin: string = window.location.origin, theme: 'light' | 'sepia' | 'dark' = 'dark'): void {
+  container.querySelectorAll<HTMLIFrameElement>('iframe.archify-visual-frame').forEach(frame => {
+    try {
+      const url = new URL(frame.src, origin);
+      if (url.searchParams.get('theme') !== theme) {
+        url.searchParams.set('theme', theme);
+        frame.src = url.toString();
+      }
+    } catch {
+      // ignore invalid URLs
+    }
+  });
   container.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(link => {
     const paragraph = link.closest('p');
     if (!paragraph || paragraph.querySelectorAll('a').length !== 1) return;
@@ -153,7 +164,7 @@ export function prepareArchifyVisuals(container: HTMLElement, origin: string = w
 
     const figure = document.createElement('figure');
     figure.className = 'archify-visual';
-    figure.setAttribute('aria-label', `Diagrama interactivo: ${title}`);
+    figure.setAttribute('aria-label', `Laboratorio visual interactivo: ${title}`);
 
     const caption = document.createElement('figcaption');
     const icon = document.createElement('span');
@@ -161,7 +172,7 @@ export function prepareArchifyVisuals(container: HTMLElement, origin: string = w
     icon.textContent = '◇';
     const heading = document.createElement('div');
     const label = document.createElement('small');
-    label.textContent = 'Diagrama interactivo';
+    label.textContent = 'Laboratorio visual interactivo';
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     const strong = document.createElement('strong');
@@ -172,10 +183,11 @@ export function prepareArchifyVisuals(container: HTMLElement, origin: string = w
 
     const frame = document.createElement('iframe');
     visualUrl.searchParams.set('embed', '1');
+    visualUrl.searchParams.set('theme', theme);
     frame.src = visualUrl.toString();
     frame.className = 'archify-visual-frame';
     frame.loading = 'lazy';
-    frame.title = `Diagrama interactivo: ${title}`;
+    frame.title = `Laboratorio visual interactivo: ${title}`;
     frame.setAttribute('sandbox', 'allow-scripts');
 
     figure.append(caption, frame);

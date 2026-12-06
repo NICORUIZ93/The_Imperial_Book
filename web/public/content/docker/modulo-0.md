@@ -37,6 +37,21 @@ flowchart LR
 - **Imagen:** Plantilla inmutable de solo lectura con el sistema mínimo, librerías y tu app.
 - **Contenedor:** Instancia en ejecución creada a partir de una imagen, con su propio proceso y sistema de archivos aislado.
 
+
+[Laboratorio visual interactivo: Caché de capas Docker y persistencia de volúmenes](/visuals/temas/docker/capas-cache-volumenes.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** empaquetar tu aplicación con sus dependencias exactas para eliminar para siempre el «en mi máquina sí funciona». **Úsalo** en desarrollo, CI y despliegue. **Evita** meter secretos en `ENV` o correr producción como `root`.
+
+> **Sí vs No:**
+> - Sí — Copia `package.json`/`build.gradle` antes que `src/` (caché veloz), usa builds *multi-stage*, `.dockerignore` y `USER nonroot`.
+> - No — Usar imágenes `:latest` sin versión fija, olvidar `.dockerignore` (copiando `node_modules` y `.git`) o guardar datos de BD sin volúmenes.
+
+> **Predice antes de ejecutar:** En un `Dockerfile`, si pones `COPY . .` **antes** de `RUN npm ci`, ¿qué pasa cada vez que cambias una sola línea de tu código?
+>
+> Respuesta: Se invalida la caché de `RUN npm ci` y Docker vuelve a descargar e instalar todas las dependencias desde cero en cada build, multiplicando el tiempo por 10×.
+
+> **Consejo de comunidad y producción:** **TechWorld with Nana** y ingenieros DevOps en Reddit destacan siempre las mismas 3 reglas de oro: usa imágenes `slim`/`alpine`, añade siempre `.dockerignore` y ejecuta `docker stats` + escaneo Trivy antes de subir a producción. Referente en YouTube: [TechWorld with Nana](https://www.youtube.com/@TechWorldwithNana).
 </details>
 
 <details>

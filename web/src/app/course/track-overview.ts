@@ -124,4 +124,15 @@ export class TrackOverviewComponent {
     const hours = modules.reduce((total, module) => total + this.durationValue(module.duration), 0);
     return `${Math.round(hours)} h`;
   }
+
+  groupCompletedCount(modules: CourseModule[]): number {
+    const track = this.track();
+    if (!track) return 0;
+    return modules.filter(m => this.progressService.isModuleComplete(track.id, m.id)).length;
+  }
+
+  groupPercent(modules: CourseModule[]): number {
+    if (!modules.length) return 0;
+    return Math.round((this.groupCompletedCount(modules) / modules.length) * 100);
+  }
 }

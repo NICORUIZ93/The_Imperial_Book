@@ -431,6 +431,18 @@ La línea `vamos a forzar…` tampoco aparece en la Mac: el búfer se pierde igu
 Respuesta: `Int?`. El encadenamiento opcional vuelve opcional el resultado aunque `count` sea `Int`. Para `EN-4472`
 vale `nil`, porque el teléfono está vacío; por eso la demostración usa `?? 0`.
 
+
+> **En 60 segundos:** **Qué resuelve:** construir apps nativas para iPhone/iPad/macOS con Swift 6 y SwiftUI combinando seguridad de memoria, tipado estricto y animaciones fluidas. **Úsalo** apoyándote en `struct`, opcionales seguros y `@Observable`. **Evita** forzar opcionales con `!`.
+
+> **Sí vs No:**
+> - Sí — Usa `struct` por defecto para modelos, desenvuelve opcionales con `if let` / `guard let` / `??` y usa `async/await` + `@MainActor` para UI.
+> - No — Escribir `valor!` asumiendo que nunca llegará `nil` desde la red ni mutar vistas SwiftUI fuera del hilo principal.
+
+> **Predice antes de ejecutar:** En Swift, ¿qué diferencia práctica hay entre pasar una `struct` y pasar una `class` como argumento a una función?
+>
+> Respuesta: Una `struct` es **tipo por valor** (cada variable conserva su copia independiente, evitando mutaciones accidentales compartidas), mientras una `class` es **tipo por referencia**.
+
+> **Consejo de comunidad y producción:** **MoureDev** y la comunidad Swift insisten en aprender bien los fundamentos de Swift puro (opcionales, enums con valores asociados y protocolos) antes de obsesionarse con pantallas SwiftUI. Referente en YouTube: [MoureDev](https://www.youtube.com/@mouredev).
 </details>
 
 <details>

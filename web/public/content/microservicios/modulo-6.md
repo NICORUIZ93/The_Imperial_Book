@@ -38,6 +38,11 @@ flowchart LR
 - **WireMock:** Servidor HTTP simulado programable para probar respuestas exitosas, errores `5xx` y latencias de servicios vecinos en CI.
 - **Despliegue independiente:** Capacidad de liberar un microservicio validado sin coordinar despliegues sincronizados con otros equipos.
 
+
+```anatomy
+outbox-transaccional
+```
+
 </details>
 
 <details>

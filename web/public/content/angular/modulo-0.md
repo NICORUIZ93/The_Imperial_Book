@@ -84,6 +84,21 @@ CREATE aurora-angular/src/app/app.ts
 
 Respuesta: En `src/app/app.config.ts`, dentro del arreglo `providers` de `appConfig`.
 
+
+[Laboratorio visual interactivo: Estado inmutable, actualizaciones en cola y commits DOM](/visuals/temas/react/ciclo-render-estado.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** desarrollar aplicaciones web empresariales completas con arquitectura consistente, TypeScript estricto, Signals y componentes `standalone`. **Úsalo** cuando valoras estructura, formularios potentes y rendimiento predecible. **Evita** seguir tutoriales viejos con `NgModules` en proyectos nuevos.
+
+> **Sí vs No:**
+> - Sí — Usa componentes `standalone`, `signal()` / `computed()` para estado local síncrono, RxJS para flujos asíncronos complejos y `OnPush`.
+> - No — Olvidar desuscribir observables manuales (`takeUntilDestroyed()` / `async` pipe) ni llamar funciones pesadas sin memoizar en plantillas.
+
+> **Predice antes de ejecutar:** En Angular moderno (19/20/21+), ¿necesitas crear un archivo `app.module.ts` con `@NgModule` para que funcione un componente nuevo?
+>
+> Respuesta: **No.** Los componentes son `standalone` por defecto y el arranque global vive limpio en `bootstrapApplication` + `src/app/app.config.ts`.
+
+> **Consejo de comunidad y producción:** **Fernando Herrera** y la comunidad de Angular en español insisten en adoptar Signals + control flow nativo (`@if`, `@for` con `track`) desde el primer proyecto: simplifican radicalmente la curva de aprendizaje. Referente en YouTube: [Fernando Herrera](https://www.youtube.com/@fernandoherrera).
 </details>
 
 <details>

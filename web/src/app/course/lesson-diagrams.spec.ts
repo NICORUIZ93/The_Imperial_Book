@@ -45,14 +45,18 @@ describe('lesson-diagrams', () => {
     expect(iframe.getAttribute('src')).toBe('/content/figures/jvm-memoria/figure-light.html');
   });
 
-  it('convierte enlaces locales de /visuals/temas/ en figuras interactivas embebidas', () => {
+  it('convierte enlaces locales de /visuals/temas/ en figuras interactivas embebidas y sincroniza el tema', () => {
     const container = document.createElement('div');
     container.innerHTML = '<p><a href="http://localhost/visuals/temas/java/jvm.html">Memoria JVM</a></p>';
-    prepareArchifyVisuals(container, 'http://localhost');
+    prepareArchifyVisuals(container, 'http://localhost', 'light');
     const figure = container.querySelector('figure.archify-visual');
     const iframe = figure?.querySelector('iframe.archify-visual-frame') as HTMLIFrameElement;
     expect(figure).not.toBeNull();
     expect(iframe.src).toContain('embed=1');
+    expect(iframe.src).toContain('theme=light');
+
+    prepareArchifyVisuals(container, 'http://localhost', 'dark');
+    expect(iframe.src).toContain('theme=dark');
   });
 
   it('numera figuras y listados de código por capítulo sin duplicar', () => {

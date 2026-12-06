@@ -29,6 +29,21 @@ Al finalizar este tema podrás: navegar entre directorios desde la línea de com
 - **Directorio de trabajo (`pwd`):** Carpeta exacta en la que está posicionada tu sesión de terminal y desde donde se resuelven las rutas relativas.
 - **Redirección de salida (`>`):** Operador que toma el texto generado por un comando y lo guarda en un archivo nuevo o sobrescribe uno existente.
 
+
+![Arquitectura animada Serverless y servicios cloud](content/figures/animados/serverless-aws.svg)
+
+
+> **En 60 segundos:** **Qué resuelve:** operar almacenamiento, bases de datos, colas, funciones serverless y redes escalables bajo demanda en AWS/Azure/GCP, practicando 100 % gratis en local con Floci. **Úsalo** aplicando mínimo privilegio IAM y control de costos desde el primer recurso. **Evita** dejar buckets públicos o llaves raíz sin MFA.
+
+> **Sí vs No:**
+> - Sí — Practica en local con Floci sin riesgo de factura, usa IAM de mínimo privilegio, etiqueta recursos y define alertas de presupuesto en nube real.
+> - No — Usar la cuenta `root` de AWS para el día a día ni subir `AWS_SECRET_ACCESS_KEY` a un repositorio Git.
+
+> **Predice antes de ejecutar:** En AWS IAM, si una política permite `s3:GetObject` y otra política explícita tiene `Deny` sobre el mismo bucket, ¿gana el `Allow` o el `Deny`?
+>
+> Respuesta: **Siempre gana el `Deny` explícito.** En IAM el orden es: Deny explícito > Allow explícito > Deny implícito por defecto.
+
+> **Consejo de comunidad y producción:** **TechWorld with Nana** y arquitectos cloud en Reddit recalcan que probar en local (Floci/LocalStack) acelera 5× tu aprendizaje de IAM, S3, SQS y Lambda antes de tocar cuentas reales. Referente en YouTube: [TechWorld with Nana](https://www.youtube.com/@TechWorldwithNana).
 </details>
 
 <details>

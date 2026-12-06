@@ -57,6 +57,23 @@ flowchart LR
   - **Ejemplo:** `const lecturaPendiente = readFile(...)` devuelve una `Promise` al instante y permite que `console.log("1. ...")` se ejecute antes de leer el disco.
   - **Error típico:** Confundir concurrencia no bloqueante con paralelismo de CPU; un bucle `while` infinito igual congelará todo el servidor.
 
+
+```anatomy
+event-loop-dispatcher
+```
+
+
+> **En 60 segundos:** **Qué resuelve:** crear APIs rápidas, herramientas CLI y servicios de red I/O-intensivos usando JavaScript/TypeScript sobre V8 y `libuv`. **Úsalo** para APIs JSON, BFFs, WebSockets y automatización. **Evita** bloquear el Event Loop con cálculos síncronos pesados de CPU.
+
+> **Sí vs No:**
+> - Sí — Usa APIs asíncronas (`fs/promises`), streams para archivos grandes, validación de entrada en servidor y cierre limpio (`SIGTERM`).
+> - No — Usar `fs.readFileSync` dentro de una ruta HTTP de producción ni dejar promesas rechazadas sin manejo global.
+
+> **Predice antes de ejecutar:** Si un endpoint HTTP de Node.js ejecuta un bucle síncrono que tarda 3 segundos en calcular un hash gigante, ¿pueden las otras 200 peticiones simultáneas avanzar mientras tanto?
+>
+> Respuesta: **No: todas se congelan durante 3 segundos** porque el hilo JavaScript de V8 es único. Tareas pesadas de CPU se delegan a `Worker Threads`, `crypto` asíncrono o colas.
+
+> **Consejo de comunidad y producción:** **Midudev** y **Fazt** destacan que dominar los módulos nativos (`node:fs/promises`, `node:http`, `node:crypto`, `node:test`) te ahorra decenas de dependencias innecesarias y mejora tu seguridad. Referentes en YouTube: [Midudev](https://www.youtube.com/@midudev) · [Fazt](https://www.youtube.com/@FaztTech).
 </details>
 
 <details>

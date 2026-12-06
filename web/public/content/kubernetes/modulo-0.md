@@ -36,6 +36,21 @@ flowchart LR
 - **Control Plane:** Conjunto de componentes maestros (`kube-apiserver`, `etcd`, `scheduler`, `controller-manager`) que gobiernan el clúster.
 - **`kubectl`:** Herramienta de línea de comandos para hablar con la API de Kubernetes.
 
+
+[Laboratorio visual interactivo: Simulador de Clúster Kubernetes, Service y Self-Healing](/visuals/temas/kubernetes/cluster-replicas-selfheal.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** orquestar contenedores en múltiples nodos con auto-recuperación, despliegues sin caídas y autoescalado declarativo. **Úsalo** cuando operas varios servicios en producción. **Evita** usarlo para un sitio estático o una sola app pequeña donde Docker Compose o Cloud Run bastan.
+
+> **Sí vs No:**
+> - Sí — Define siempre `requests` y `limits` de CPU/RAM, `readinessProbe` + `livenessProbe` y diagnostica con `kubectl describe pod` + `kubectl logs --previous`.
+> - No — Desplegar Pods sueltos sin `Deployment`, usar `:latest` o correr sin `readinessProbe` (envía tráfico a Pods que aún están arrancando).
+
+> **Predice antes de ejecutar:** Si un Pod entra en `CrashLoopBackOff`, ¿cuál es el comando exacto para ver los logs del intento que acaba de morir antes del reinicio?
+>
+> Respuesta: `kubectl logs <pod> --previous` (junto con `kubectl describe pod <pod>` para ver si fue `OOMKilled` por falta de memoria).
+
+> **Consejo de comunidad y producción:** **TechWorld with Nana** y la comunidad CNCF subrayan que Kubernetes deja de intimidar en el instante en que entiendes el **bucle de reconciliación** (*estado deseado en YAML vs estado actual del clúster*). Referente en YouTube: [TechWorld with Nana](https://www.youtube.com/@TechWorldwithNana).
 </details>
 
 <details>

@@ -38,6 +38,9 @@ flowchart TD
 - **Tipo sellado (`sealed`):** Clase o interfaz que restringe explícitamente qué subtipos pueden extenderla o implementarla.
 - **Tipo suma (*sum type*):** Modelo algebraico donde un valor pertenece exactamente a una de varias variantes finitas.
 
+
+[Laboratorio visual interactivo: Pipeline funcional de Java Streams](/visuals/temas/java/modulo-4-streams.html)
+
 </details>
 
 <details>

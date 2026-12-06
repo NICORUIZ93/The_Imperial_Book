@@ -36,6 +36,21 @@ flowchart TD
 - **Shell (Bash/Zsh):** Programa intérprete que lee tus comandos escritos en terminal y se los pide al sistema operativo.
 - **Ruta absoluta vs relativa:** Absoluta empieza desde `/` (ej. `/etc/hosts`); relativa parte de tu carpeta actual (ej. `./datos`).
 
+
+[Laboratorio visual interactivo: Calculadora visual de permisos chmod (rwx y octal)](/visuals/temas/linux/permisos-chmod-pipes.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** controlar servidores, contenedores, procesos, permisos y automatización donde corre el 95 % de internet. **Úsalo** a diario en terminal, Docker y Cloud. **Evita** aplicar `chmod 777` cuando algo da *Permission Denied*.
+
+> **Sí vs No:**
+> - Sí — Encadena herramientas simples con pipes (`|`), usa `chmod 600` para llaves SSH, `set -euo pipefail` en scripts Bash y revisa `journalctl`.
+> - No — Usar `chmod 777` para «arreglar permisos» ni correr comandos `rm -rf` con variables sin comillas (`rm -rf $DIR/`).
+
+> **Predice antes de ejecutar:** ¿Por qué un script con `rm -rf $TEMP_DIR/*` puede ser catastrófico si `$TEMP_DIR` está vacía?
+>
+> Respuesta: Porque se expande a `rm -rf /*` (la raíz del sistema). Por eso todo script profesional arranca con `set -euo pipefail` (falla si una variable no existe) y usa siempre comillas `"${TEMP_DIR:?}"`.
+
+> **Consejo de comunidad y producción:** Consejo de oro de sysadmins y DevOps en foros: dominar apenas 15 comandos bien combinados (`ls`, `find`, `grep`, `awk`, `sed`, `ps`, `ss`, `curl`, `systemctl`, `journalctl`, `chmod`, `ssh`) resuelve el 90 % de incidentes reales en servidores.
 </details>
 
 <details>

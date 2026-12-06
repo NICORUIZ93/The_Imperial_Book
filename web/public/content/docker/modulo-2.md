@@ -35,6 +35,9 @@ flowchart TD
 #### Glosario del tema
 - **Invalidación de caché:** Reconstrucción automática de una capa y todas las posteriores cuando cambia alguno de sus archivos o comandos.
 
+
+[Laboratorio visual interactivo: Optimiza el orden de capas y prueba volúmenes](/visuals/temas/docker/capas-cache-volumenes.html)
+
 </details>
 
 <details>

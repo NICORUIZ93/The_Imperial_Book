@@ -36,6 +36,21 @@ flowchart LR
 - **CI:** Ejecución automática de validaciones y pruebas en cada push o Pull Request.
 - **CD:** Automatización del empaquetado, staging y liberación a producción.
 
+
+[Laboratorio visual interactivo: Cómo el caché de capas acelera tus builds en CI/CD](/visuals/temas/docker/capas-cache-volumenes.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** automatizar compilación, pruebas, escaneos de seguridad y despliegues en cada Pull Request para liberar cambios pequeños y seguros todos los días. **Úsalo** desde el primer repositorio de equipo. **Evita** pipelines lentos de 40 minutos que nadie espera.
+
+> **Sí vs No:**
+> - Sí — Falla rápido (lint + unit tests primero), usa caché de dependencias, despliega el mismo artefacto probado y autentica a Cloud con OIDC sin llaves estáticas.
+> - No — Recompilar una imagen nueva diferente para producción después de probar en staging ni guardar tokens de administrador permanentes en secretos.
+
+> **Predice antes de ejecutar:** ¿Por qué un buen pipeline construye la imagen Docker **una sola vez** y promociona ese mismo digest (`@sha256:...`) de staging a producción?
+>
+> Respuesta: Porque garantiza que el binario exacto que pasó todas las pruebas en staging es bit-a-bit idéntico al que llega a producción, evitando sorpresas por cambios en dependencias externas.
+
+> **Consejo de comunidad y producción:** Consejo real de equipos de alto rendimiento (métricas DORA): despliegues frecuentes y pequeños con rollback automatizado fallan mucho menos que mega-despliegues trimestrales manuales.
 </details>
 
 <details>

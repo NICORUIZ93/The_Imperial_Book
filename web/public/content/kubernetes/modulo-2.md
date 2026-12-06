@@ -38,6 +38,9 @@ flowchart LR
 - **`ClusterIP`:** Tipo de Service por defecto que asigna una IP estable privada dentro del clúster.
 - **CoreDNS:** Servidor DNS interno de Kubernetes que resuelve nombres de Services a sus IPs virtuales.
 
+
+[Laboratorio visual interactivo: Escala réplicas y simula caídas de Pods en vivo](/visuals/temas/kubernetes/cluster-replicas-selfheal.html)
+
 </details>
 
 <details>

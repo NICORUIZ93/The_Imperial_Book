@@ -8,6 +8,20 @@ export interface TrackProgress {
   completedTopics: string[];
 }
 
+export interface ReviewItem {
+  trackId: string;
+  moduleId: number;
+  exerciseId: string;
+  label: string;
+  recordedAt: string;
+}
+
+export interface ActivityDay {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3;
+}
+
 type ProgressState = Record<string, TrackProgress>;
 
 const EMPTY_TRACK_PROGRESS: TrackProgress = {
@@ -16,6 +30,8 @@ const EMPTY_TRACK_PROGRESS: TrackProgress = {
   completedTopics: [],
 };
 const STORAGE_KEY = 'academia-progress-v2';
+const ACTIVITY_KEY = 'academia-activity-v1';
+const REVIEW_KEY = 'academia-review-v1';
 const LEGACY_CLOUD_KEY = 'cloud-local-academy-progress';
 const BACKUP_FORMAT = 'imperial-book-progress';
 /** Formato de las copias exportadas antes del cambio de nombre: se siguen aceptando. */
@@ -26,6 +42,42 @@ const MAX_BACKUP_BYTES = 1_000_000;
 @Injectable({ providedIn: 'root' })
 export class ProgressService {
   private state = signal<ProgressState>(this.loadInitialState());
+  private activity = signal<Record<string, number>>(this.loadActivity());
+  private reviews = signal<ReviewItem[]>(this.loadReviews());
+
+  private loadActivity(): Record<string, number> {
+    try {
+      const raw = localStorage.getItem(ACTIVITY_KEY);
+      if (raw) return JSON.parse(raw) as Record<string, number>;
+    } catch { /* ignore */ }
+    return {};
+  }
+
+  private loadReviews(): ReviewItem[] {
+    try {
+      const raw = localStorage.getItem(REVIEW_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed as ReviewItem[];
+      }
+    } catch { /* ignore */ }
+    return [];
+  }
+
+  private todayKey(offsetDays = 0): string {
+    const d = new Date();
+    d.setDate(d.getDate() - offsetDays);
+    return d.toISOString().slice(0, 10);
+  }
+
+  private bumpActivity(): void {
+    const key = this.todayKey(0);
+    this.activity.update(map => {
+      const next = { ...map, [key]: (map[key] ?? 0) + 1 };
+      this.safeWriteStorage(ACTIVITY_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
 
   private loadInitialState(): ProgressState {
     try {
@@ -221,10 +273,12 @@ export class ProgressService {
 
   toggleModuleComplete(trackId: string, moduleId: number): void {
     const current = this.trackProgress(trackId);
-    const completedModules = current.completedModules.includes(moduleId)
-      ? current.completedModules.filter(id => id !== moduleId)
-      : [...current.completedModules, moduleId];
+    const adding = !current.completedModules.includes(moduleId);
+    const completedModules = adding
+      ? [...current.completedModules, moduleId]
+      : current.completedModules.filter(id => id !== moduleId);
     this.state.update(s => ({ ...s, [trackId]: { ...current, completedModules } }));
+    if (adding) this.bumpActivity();
     this.persist();
   }
 
@@ -235,11 +289,13 @@ export class ProgressService {
   completeExercise(trackId: string, moduleId: number, exerciseId: string): void {
     const current = this.trackProgress(trackId);
     const key = `${moduleId}:${exerciseId}`;
+    this.dismissReview(trackId, moduleId, exerciseId);
     if (current.completedExercises.includes(key)) return;
     this.state.update(state => ({
       ...state,
       [trackId]: { ...current, completedExercises: [...current.completedExercises, key] },
     }));
+    this.bumpActivity();
     this.persist();
   }
 
@@ -250,11 +306,69 @@ export class ProgressService {
   toggleTopicComplete(trackId: string, moduleId: number, topicKey: string): void {
     const current = this.trackProgress(trackId);
     const key = `${moduleId}:${topicKey}`;
-    const completedTopics = current.completedTopics.includes(key)
-      ? current.completedTopics.filter(item => item !== key)
-      : [...current.completedTopics, key];
+    const adding = !current.completedTopics.includes(key);
+    const completedTopics = adding
+      ? [...current.completedTopics, key]
+      : current.completedTopics.filter(item => item !== key);
     this.state.update(state => ({ ...state, [trackId]: { ...current, completedTopics } }));
+    if (adding) this.bumpActivity();
     this.persist();
+  }
+
+  recordFailedExercise(trackId: string, moduleId: number, exerciseId: string, label: string): void {
+    this.reviews.update(list => {
+      const filtered = list.filter(
+        item => !(item.trackId === trackId && item.moduleId === moduleId && item.exerciseId === exerciseId),
+      );
+      const next = [{ trackId, moduleId, exerciseId, label, recordedAt: new Date().toISOString() }, ...filtered].slice(0, 12);
+      this.safeWriteStorage(REVIEW_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  dismissReview(trackId: string, moduleId: number, exerciseId: string): void {
+    this.reviews.update(list => {
+      const next = list.filter(
+        item => !(item.trackId === trackId && item.moduleId === moduleId && item.exerciseId === exerciseId),
+      );
+      if (next.length !== list.length) this.safeWriteStorage(REVIEW_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  pendingReviews(): ReviewItem[] {
+    return this.reviews();
+  }
+
+  activityDays(days = 56): ActivityDay[] {
+    const map = this.activity();
+    const result: ActivityDay[] = [];
+    for (let i = days - 1; i >= 0; i -= 1) {
+      const date = this.todayKey(i);
+      const count = map[date] ?? 0;
+      const level: 0 | 1 | 2 | 3 = count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : 3;
+      result.push({ date, count, level });
+    }
+    return result;
+  }
+
+  currentStreak(): number {
+    const map = this.activity();
+    let streak = 0;
+    const startOffset = (map[this.todayKey(0)] ?? 0) > 0 ? 0 : 1;
+    for (let i = startOffset; i < 365; i += 1) {
+      if ((map[this.todayKey(i)] ?? 0) > 0) streak += 1;
+      else break;
+    }
+    return streak;
+  }
+
+  totalCompletedTopics(): number {
+    return Object.values(this.state()).reduce((sum, item) => sum + (item.completedTopics?.length ?? 0), 0);
+  }
+
+  totalCompletedExercises(): number {
+    return Object.values(this.state()).reduce((sum, item) => sum + (item.completedExercises?.length ?? 0), 0);
   }
 
   /**

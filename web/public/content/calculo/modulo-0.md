@@ -36,6 +36,21 @@ flowchart LR
 - **Función \(f(x)\):** Regla que asigna a cada valor de entrada \(x\) (en el dominio) exactamente un único valor de salida \(y = f(x)\).
 - **Dominio y Rango:** Dominio es el conjunto de entradas permitidas (ej. no dividir entre 0); Rango es el conjunto de salidas posibles.
 
+
+[Laboratorio visual interactivo: Derivada tangente, Integral de Riemann y Descenso de Gradiente](/visuals/temas/calculo/derivada-integral-gradiente.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** entender matemáticamente cómo cambian las cosas (derivadas), cómo se acumulan (integrales) y cómo optimizar sistemas reales e IA (gradientes y EDOs). **Úsalo** visualizando gráficas antes de memorizar fórmulas. **Evita** hacer derivadas mecánicas sin saber qué miden.
+
+> **Sí vs No:**
+> - Sí — Traduce cada concepto a una imagen geométrica (derivada = pendiente tangente, integral = área acumulada, \(-\nabla f\) = descenso más empinado) y compruébalo con código.
+> - No — Memorizar tablas de derivadas e integrales sin entender qué representan físicamente ni usar grados en vez de radianes en `sin`/`cos`.
+
+> **Predice antes de ejecutar:** Si en un entrenamiento de Machine Learning el gradiente en tu peso actual `w` es **positivo** (+4), ¿hacia dónde debes mover `w` para reducir el error: sumar o restar?
+>
+> Respuesta: **Restar** (`w = w - lr * gradiente`): si la pendiente sube hacia la derecha (+4), el fondo del valle está hacia la izquierda!
+
+> **Consejo de comunidad y producción:** La serie **Essence of Calculus de 3Blue1Brown** es unánimemente votada como el mejor recurso visual de cálculo en internet: prioriza siempre la intuición geométrica antes del álgebra. Referente en YouTube: [3Blue1Brown (Essence of Calculus)](https://www.youtube.com/@3blue1brown).
 </details>
 
 <details>

@@ -145,6 +145,16 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
       }
     }
 
+    const anatomyRe = /```anatomy\s*\n([a-z0-9-]+)\s*\n```/gi;
+    for (const am of raw.matchAll(anatomyRe)) {
+      const slug = am[1].trim();
+      const darkFig = path.join(contentDir, 'figures', slug, 'figure.html');
+      const lightFig = path.join(contentDir, 'figures', slug, 'figure-light.html');
+      if (!fs.existsSync(darkFig) || !fs.existsSync(lightFig)) {
+        errors.push(`Figura anatomy incompleta (falta figure.html o figure-light.html) para "${slug}" en ${entry.name}/${file}`);
+      }
+    }
+
     if (/<(?:script|iframe)\b/i.test(proseNoInlineCode)) {
       errors.push(`HTML crudo peligroso (<script>/<iframe>) sin comillas invertidas en ${entry.name}/${file}`);
     }

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Seguridad Interactiva · OAuth 2.0 + PKCE contra Robo de Código</title>
+<style>
+:root {
+  --bg: #0c0f1a; --surface: #131827; --card: #182034; --text: #f1f5f9; --muted: #94a3b8;
+  --accent: #22d3ee; --accent-soft: rgba(34,211,238,0.14); --ok: #34d399; --warn: #fbbf24;
+  --err: #fb7185; --border: rgba(148,163,184,0.22); --code: #070911;
+}
+:root[data-theme="light"] {
+  --bg: #f8fafc; --surface: #ffffff; --card: #f1f5f9; --text: #0f172a; --muted: #475569;
+  --accent: #2563eb; --accent-soft: rgba(37,99,235,0.1); --ok: #059669; --warn: #b45309;
+  --err: #dc2626; --border: #cbd5e1; --code: #0f172a;
+}
+:root[data-theme="sepia"] {
+  --bg: #f5eedf; --surface: #fcf7ec; --card: #efe5cf; --text: #271b0e; --muted: #6b5439;
+  --accent: #b45309; --accent-soft: rgba(180,83,9,0.12); --ok: #15803d; --warn: #a16207;
+  --err: #b91c1c; --border: #d4c4a2; --code: #1f170e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 14px 16px; background: var(--bg); color: var(--text);
+  font: 400 13.5px/1.5 -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", sans-serif;
+}
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 12px; }
+.head h1 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; }
+.head p { margin: 0; font-size: 12px; color: var(--muted); }
+.bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+button {
+  cursor: pointer; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: 600 12px/1.2 inherit; transition: all .15s ease;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.active, button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root:not([data-theme="light"]):not([data-theme="sepia"]) button.active,
+:root:not([data-theme="light"]):not([data-theme="sepia"]) button.primary { color: #04131c; }
+.panel {
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  padding: 12px 14px; margin-bottom: 10px;
+}
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font: 700 10.5px/1.3 ui-monospace, monospace; background: var(--accent-soft); color: var(--accent); }
+.badge.ok { background: rgba(52,211,153,0.16); color: var(--ok); }
+.badge.warn { background: rgba(251,191,36,0.16); color: var(--warn); }
+.badge.err { background: rgba(251,113,133,0.16); color: var(--err); }
+pre.code {
+  margin: 8px 0 0; padding: 9px 11px; border-radius: 8px; background: var(--code); color: #e2e8f0;
+  font: 500 12px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+tr.hl { background: var(--accent-soft); }
+tr.dim { opacity: 0.42; }
+.note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+input[type="range"] { accent-color: var(--accent); vertical-align: middle; }
+
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>Seguridad Interactiva · OAuth 2.0 + PKCE contra Robo de Código</h1>
+  <p>Recorre el flujo real y simula un atacante intentando canjear el código interceptado</p>
+</div>
+<div class="bar">
+  <button class="primary" id="bGen">1. Generar par PKCE</button>
+  <button id="bLegit">2. Canje legítimo (App con verifier)</button>
+  <button id="bAttack">3. Simular atacante (sin verifier)</button>
+</div>
+<div class="panel">
+  <div id="pkceState" class="note">Pulsa «1. Generar par PKCE» para crear code_verifier y code_challenge (SHA-256).</div>
+  <pre class="code" id="pkceOut"></pre>
+</div>
+<script>
+(function(){
+  const t = new URLSearchParams(location.search).get('theme');
+  if (t === 'light' || t === 'sepia' || t === 'dark') document.documentElement.dataset.theme = t;
+})();
+let verifier='', challenge='';
+function rnd(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');}
+async function sha(txt){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('').slice(0,28)+'...';
+}
+async function gen(){
+  verifier='ver_'+rnd(); challenge=await sha(verifier);
+  document.getElementById('pkceState').innerHTML='<span class="badge">Par PKCE activo</span> El servidor solo recibió el hash <code>code_challenge</code> (nunca el <code>verifier</code>).';
+  document.getElementById('pkceOut').textContent='code_verifier (secreto en App): '+verifier+'\ncode_challenge (enviado en /authorize): '+challenge;
+}
+document.getElementById('bGen').onclick=gen;
+document.getElementById('bLegit').onclick=async()=>{
+  if(!verifier) await gen();
+  document.getElementById('pkceState').innerHTML='<span class="badge ok">200 OK · TOKEN EMITIDO</span> SHA-256(verifier recibido) === code_challenge guardado.';
+};
+document.getElementById('bAttack').onclick=async()=>{
+  if(!verifier) await gen();
+  document.getElementById('pkceState').innerHTML='<span class="badge err">400 INVALID_GRANT · BLOQUEADO</span> El atacante robó el authorization_code pero NO tiene el code_verifier original.';
+};
+gen();
+</script>
+</body>
+</html>

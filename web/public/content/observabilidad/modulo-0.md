@@ -38,6 +38,21 @@ flowchart LR
 - **Observabilidad:** Capacidad de diagnosticar causas internas desconocidas analizando métricas, logs y trazas externas.
 - **Correlación:** Enlazar logs y trazas de la misma petición mediante `traceId`.
 
+
+[Laboratorio visual interactivo: Waterfall de Traza Distribuida y Calculadora SLO](/visuals/temas/observabilidad/trazas-slo-pipeline.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** saber **por qué** falló o está lento tu sistema en producción usando los 3 pilares (Logs JSON, Métricas RED/USE y Trazas OpenTelemetry) sin adivinar a ciegas. **Úsalo** antes del primer despliegue real. **Evita** crear 200 alertas ruidosas que nadie lee.
+
+> **Sí vs No:**
+> - Sí — Usa logs estructurados JSON con `traceId`, mide latencia con percentiles (`p95`/`p99`) y alerta sobre síntomas de usuario (SLOs), no sobre cada pico puntual de CPU.
+> - No — Confiar en el promedio de latencia (oculta el 5 % de usuarios con 8 s de espera) ni loguear contraseñas, JWT o datos bancarios.
+
+> **Predice antes de ejecutar:** Si 95 peticiones responden en 20 ms y 5 peticiones tardan 4 000 ms, ¿qué métrica revela el dolor real de esos clientes: el promedio o el `p99`?
+>
+> Respuesta: El **`p99` (4 000 ms)**. El promedio (~219 ms) maquilla la tragedia y te hace creer que todo está bien mientras 1 de cada 20 clientes abandona la compra.
+
+> **Consejo de comunidad y producción:** Los equipos SRE coinciden en que un buen `traceId` compartido entre logs, métricas y trazas reduce el tiempo medio de diagnóstico (MTTR) de horas a minutos.
 </details>
 
 <details>

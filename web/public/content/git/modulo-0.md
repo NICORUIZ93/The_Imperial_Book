@@ -36,6 +36,21 @@ flowchart LR
 - **Repositorio (repo):** Carpeta normal que contiene una subcarpeta oculta `.git` donde Git guarda toda la historia.
 - **`git init`:** Comando que convierte una carpeta normal en un repositorio Git nuevo.
 
+
+[Laboratorio visual interactivo: Grafo Git DAG (commit, ramas, merge y rebase)](/visuals/temas/git/grafo-ramas-rebase.html)
+
+
+> **En 60 segundos:** **Qué resuelve:** guardar el historial verificable de tu proyecto, trabajar en paralelo con ramas y recuperar trabajo tras cualquier accidente. **Úsalo** desde el minuto 1 de cualquier proyecto. **Evita** trabajar directamente sobre `main` o hacer un solo commit gigante «cambios finales».
+
+> **Sí vs No:**
+> - Sí — Commits pequeños con mensaje claro del «por qué», ramas cortas por feature y `git reflog` cuando creas que perdiste un commit.
+> - No — Ejecutar `git push --force` sobre ramas compartidas (`main`) ni subir archivos `.env` o `node_modules` al repositorio.
+
+> **Predice antes de ejecutar:** Si ejecutas `git reset --hard HEAD~2` por accidente y ves desaparecer tus dos últimos commits en `git log`, ¿están perdidos para siempre?
+>
+> Respuesta: **No.** Mientras no pase la recolección de basura de Git (semanas), `git reflog` conserva el hash exacto de tus commits anteriores y puedes restaurarlos en 1 comando.
+
+> **Consejo de comunidad y producción:** En `r/learnprogramming` y los talleres de **Midudev** y **MoureDev**, aprender `git status`, `git diff`, `git switch` y `git reflog` quita el 100 % del miedo a Git. Nunca entres en pánico: en Git casi todo lo que ya fue commiteado es recuperable. Referente en YouTube: [MoureDev (Git y GitHub)](https://www.youtube.com/@mouredev).
 </details>
 
 <details>
