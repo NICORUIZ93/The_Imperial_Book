@@ -2,8 +2,6 @@
 
 La app integradora demuestra que el código común compila y funciona. Un producto multiplataforma añade otra responsabilidad: una decisión en `commonMain` se convierte en API para equipos, compiladores y runtimes diferentes. Este módulo enseña a compartir solo lo estable, mantener la frontera consumible y actualizar Android/iOS sin obligarlos a desplegar simultáneamente.
 
-> **De dónde venimos:** En el [Módulo 7: CI/CD](/curso/kotlin-multiplatform/7) cerraste *Práctica verificable de CI/CD*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **KMP en producción — fronteras, compatibilidad y observabilidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
-
 ## Aprende construyendo
 
 ### Tema 1: La mejor frontera compartida es deliberadamente pequeña · Avanzado · 45 min
@@ -18,9 +16,9 @@ Al finalizar este tema podrás:
 - Evitar filtrar dependencias internas (`HttpClient` de Ktor, queries de SQLDelight o repositorios concretos) a los consumidores Android e iOS.
 - Envolver el consumo del cliente compartido en SwiftUI mediante un `ObservableObject` que respete el ciclo de vida y cancele la observación en `deinit`.
 
-> **Problema real:** Un módulo `shared` exporta directamente clases de Ktor y entidades generadas por SQLDelight en su API pública. Cuando el equipo actualiza Ktor o refactoriza una tabla local, rompe la compilación de decenas de pantallas en `iosApp` y `androidApp`, convirtiendo cualquier cambio interno en un *breaking change* que requiere coordinar a ambos equipos.
+**Problema real:** Un módulo `shared` exporta directamente clases de Ktor y entidades generadas por SQLDelight en su API pública. Cuando el equipo actualiza Ktor o refactoriza una tabla local, rompe la compilación de decenas de pantallas en `iosApp` y `androidApp`, convirtiendo cualquier cambio interno en un *breaking change* que requiere coordinar a ambos equipos.
 
-> **Modelo mental:** La frontera de `shared` debe comportarse como un SDK con superficie de ataque mínima: todo es `internal` por defecto y solo se expone una fachada deliberadamente pequeña (`TaskClient`) con tipos de resultado cerrados (`TaskResult`). Así, Android e iOS dependen de un contrato estable y las implementaciones internas (Ktor, SQLDelight, reintentos) pueden evolucionar libremente sin romper consumidores.
+**Modelo mental:** La frontera de `shared` debe comportarse como un SDK con superficie de ataque mínima: todo es `internal` por defecto y solo se expone una fachada deliberadamente pequeña (`TaskClient`) con tipos de resultado cerrados (`TaskResult`). Así, Android e iOS dependen de un contrato estable y las implementaciones internas (Ktor, SQLDelight, reintentos) pueden evolucionar libremente sin romper consumidores.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -36,9 +34,7 @@ flowchart LR
 2. **Encapsulación con visibilidad `internal`:** `TareaRepositoryImpl` queda marcado `internal`, actuando como puente privado entre la fachada y las dependencias técnicas del módulo `shared`.
 3. **Aislamiento frente a cambios de infraestructura:** Como ni `HttpClient` (Ktor) ni SQLDelight aparecen en firmas públicas, puedes actualizar versiones o cambiar tablas locales sin romper la compilación de las pantallas Android ni Swift.
 
-#### Glosario del tema
-
-- **Fachada (*Facade*):** Interfaz pública reducida (como `TaskClient`) que encapsula múltiples repositorios y detalles de infraestructura detrás de operaciones orientadas al consumidor.
+#### Conceptos clave
 - **Superficie de API pública:** Conjunto total de clases, funciones y tipos visibles fuera del módulo `shared`; cuanto menor es, menor es el costo de mantener compatibilidad entre plataformas.
 - **Resultado modelado (`TaskResult`):** `sealed interface` que expresa explícitamente éxito y fallos de negocio (`Found`, `NotFound`, `Unauthorized`, `Unavailable`) sin filtrar excepciones internas de red o base de datos.
 
@@ -48,8 +44,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```swift
 final class TaskScreenModel: ObservableObject {
@@ -113,9 +107,9 @@ Al finalizar este tema podrás:
 - Implementar un handle cancelable (`TaskSubscription : AutoCloseable`) que cancele explícitamente su `Job` de coroutine al invocarse `close()`.
 - Distinguir la liberación de memoria administrada por GC del cierre explícito de recursos externos (sockets, drivers SQLite y suscripciones de `Flow`).
 
-> **Problema real:** Un usuario navega diez veces entre la lista de tareas y el detalle en iOS. Cada pantalla abre una suscripción a `observeTasks()` con un closure que captura `self` fuertemente y nunca cancela el `Job` en `deinit`. Aunque las pantallas ya salieron de navegación, los 10 `ViewModel` y sus 10 coleccionadores de `Flow` siguen vivos en memoria consumiendo CPU, batería y conexiones de red.
+**Problema real:** Un usuario navega diez veces entre la lista de tareas y el detalle en iOS. Cada pantalla abre una suscripción a `observeTasks()` con un closure que captura `self` fuertemente y nunca cancela el `Job` en `deinit`. Aunque las pantallas ya salieron de navegación, los 10 `ViewModel` y sus 10 coleccionadores de `Flow` siguen vivos en memoria consumiendo CPU, batería y conexiones de red.
 
-> **Modelo mental:** El recolector de basura (GC) de Kotlin/Native y el conteo de referencias (ARC) de Swift son dos gestores de memoria distintos que no pueden deshacer por sí solos un ciclo cerrado entre mundos (`Swift ViewModel -> wrapper Kotlin -> closure Swift -> Swift ViewModel`). Además, el GC solo libera RAM, nunca cierra deterministamente un socket ni detiene un `Job` activo: hace falta capturar `[weak self]` y devolver un handle `AutoCloseable` (`TaskSubscription`) cuyo `close()` se invoque en el ciclo de vida de la vista.
+**Modelo mental:** El recolector de basura (GC) de Kotlin/Native y el conteo de referencias (ARC) de Swift son dos gestores de memoria distintos que no pueden deshacer por sí solos un ciclo cerrado entre mundos (`Swift ViewModel -> wrapper Kotlin -> closure Swift -> Swift ViewModel`). Además, el GC solo libera RAM, nunca cierra deterministamente un socket ni detiene un `Job` activo: hace falta capturar `[weak self]` y devolver un handle `AutoCloseable` (`TaskSubscription`) cuyo `close()` se invoque en el ciclo de vida de la vista.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -130,8 +124,7 @@ flowchart LR
 2. **Desacople con captura débil:** Declarar `[weak self]` en el closure evita que la referencia de vuelta incremente el conteo de retención del `ViewModel`, permitiendo que `deinit` pueda ejecutarse al cerrar la pantalla.
 3. **Cierre determinista en `deinit`:** Invocar `subscription.close()` en `deinit` cancela el `Job` de la coroutine en Kotlin y suelta el callback y cualquier socket abierto, rompiendo definitivamente la fuga de memoria.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Ciclo de retención entre runtimes (ARC ↔ GC):** Referencia circular que cruza Swift y Kotlin/Native, impidiendo que ARC reduzca el contador a cero y manteniendo vivos ambos objetos indefinidamente.
 - **Handle cancelable (`TaskSubscription`):** Objeto liviano que envuelve el `Job` de una coroutine e implementa `AutoCloseable` para que el consumidor cancele la recolección de forma explícita y determinista.
 - **Captura débil (`[weak self]`):** Lista de captura en closures de Swift que evita incrementar el contador de referencias del `ViewModel`, permitiendo que `deinit` se ejecute al cerrar la pantalla.
@@ -142,8 +135,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```text
 Swift ViewModel -> Kotlin client -> callback closure -> Swift ViewModel
@@ -192,9 +183,9 @@ Al finalizar este tema podrás:
 - Activar `abiValidation()` en Gradle para generar y verificar dumps de API pública con `./gradlew :shared:checkKotlinAbi`.
 - Proteger datos persistidos y contratos serializados (`SQLDelight` migrations y `@SerialName` en `kotlinx.serialization`) frente a despliegues desfasados entre Android e iOS.
 
-> **Problema real:** Un equipo cambia el orden de dos parámetros `String` o añade un nuevo campo obligatorio sin valor por defecto en una `data class` pública de `shared` y publica una versión menor. Los binarios de Android ya compilados fallan en runtime con `NoSuchMethodError`, o los usuarios que actualizan desde dos versiones atrás sufren crashes al deserializar caché en disco que ya no coincide con el nuevo esquema.
+**Problema real:** Un equipo cambia el orden de dos parámetros `String` o añade un nuevo campo obligatorio sin valor por defecto en una `data class` pública de `shared` y publica una versión menor. Los binarios de Android ya compilados fallan en runtime con `NoSuchMethodError`, o los usuarios que actualizan desde dos versiones atrás sufren crashes al deserializar caché en disco que ya no coincide con el nuevo esquema.
 
-> **Modelo mental:** Publicar un artefacto KMP congela tres contratos distintos: la firma binaria que enlazan compiladores (verificada con `abiValidation`), el comportamiento observable en runtime y el formato de los datos que sobreviven en disco entre versiones. Mantener `internal` por defecto, revisar cada cambio en el dump ABI como código y probar migraciones desde versiones N-2 evita romper apps que no despliegan al mismo tiempo.
+**Modelo mental:** Publicar un artefacto KMP congela tres contratos distintos: la firma binaria que enlazan compiladores (verificada con `abiValidation`), el comportamiento observable en runtime y el formato de los datos que sobreviven en disco entre versiones. Mantener `internal` por defecto, revisar cada cambio en el dump ABI como código y probar migraciones desde versiones N-2 evita romper apps que no despliegan al mismo tiempo.
 
 #### LA ANALOGÍA
 La compatibilidad de fuente significa que el consumidor recompila; la binaria, que un binario ya compilado enlaza; la conductual, que obtiene el significado esperado — podés conservar la firma y romper el comportamiento cambiando orden, threading o un valor default. La analogía es mantener el mismo conector físico sin garantizar el mismo voltaje ni protocolo.
@@ -248,11 +239,9 @@ flowchart TD
 
 Tu proyecto RutaFlow ilustra el mismo riesgo sin `abiValidation`: si el `SyncEngine` que creas en `shared/src/commonMain/kotlin/com/academia/kmp/SyncEngine.kt` cambiara el orden de los parámetros de `drain()` sin que ningún check lo detecte, un consumidor Android que todavía no recompiló contra la nueva versión podría enlazar en runtime contra una firma distinta a la que espera. **Cuándo no conviene** activar `abiValidation` desde el primer commit: en un módulo compartido que todavía no tiene ningún consumidor externo publicado (solo se consume por fuente, dentro del mismo build), el dump de API es puro overhead de mantenimiento sin ningún consumidor al que proteger — conviene activarlo recién cuando el artefacto se publica como dependencia binaria real, no antes.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **ABI (Application Binary Interface):** Contrato binario de firmas de clases, métodos y campos que permite enlazar código ya compilado sin recompilar al consumidor.
 - **API dump:** Archivo de texto versionado en el repositorio que registra exactamente todas las declaraciones públicas del módulo para que CI detecte cambios no aprobados.
-- **Compatibilidad conductual (*behavioral compatibility*):** Garantía de que una función mantiene su semántica (orden, hilos, errores, valores por defecto), incluso cuando su firma binaria no cambia.
 
 </details>
 
@@ -260,8 +249,6 @@ Tu proyecto RutaFlow ilustra el mismo riesgo sin `abiValidation`: si el `SyncEng
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 kotlin {
@@ -301,7 +288,7 @@ kotlin {
 }
 ```
 
-> **Trampa común:** Ejecutar `updateKotlinAbi` mecánicamente cada vez que falla `checkKotlinAbi` sin revisar el diff del archivo dump en el Pull Request. Aprobar un cambio de firma en una `data class` pública (que altera `copy` y `componentN`) rompe la compatibilidad binaria de consumidores que todavía no recompilaron.
+**Trampa común:** Ejecutar `updateKotlinAbi` mecánicamente cada vez que falla `checkKotlinAbi` sin revisar el diff del archivo dump en el Pull Request. Aprobar un cambio de firma en una `data class` pública (que altera `copy` y `componentN`) rompe la compatibilidad binaria de consumidores que todavía no recompilaron.
 
 #### Ejercicio verificable 3
 ¿Por qué agregar una nueva propiedad a una `data class` pública en `shared` rompe la compatibilidad binaria aunque se le asigne un valor por defecto, y cómo ayuda `checkKotlinAbi` a detectarlo antes de publicar?
@@ -322,12 +309,11 @@ Al finalizar este tema podrás:
 - Correlacionar un mismo fallo compartido en producción usando stack traces simbolizados con archivos `mapping` (Android) y `dSYM` (iOS) asociados al mismo *build ID*.
 - Evaluar métricas segmentadas por versión de SDK, app y sistema operativo para decidir si promover, detener o aplicar un *forward fix* en despliegues independientes.
 
-> **Problema real:** Tras publicar una versión de `shared`, aumenta la tasa de fallos de sincronización en iOS, pero los reportes llegan con direcciones de memoria sin simbolizar (`0x0000000104a2b...`) porque el pipeline no archivó los archivos `dSYM` del framework Kotlin/Native, y el código compartido no registra eventos estructurados ni `build ID`. El equipo no puede distinguir si el fallo es exclusivo de iOS o una regresión en `commonMain`.
+**Problema real:** Tras publicar una versión de `shared`, aumenta la tasa de fallos de sincronización en iOS, pero los reportes llegan con direcciones de memoria sin simbolizar (`0x0000000104a2b...`) porque el pipeline no archivó los archivos `dSYM` del framework Kotlin/Native, y el código compartido no registra eventos estructurados ni `build ID`. El equipo no puede distinguir si el fallo es exclusivo de iOS o una regresión en `commonMain`.
 
-> **Modelo mental:** La observabilidad en KMP une dos mitades: telemetría estructurada emitida desde `commonMain` detrás de una interfaz inyectada (`Diagnostics`) y simbolización nativa específica de cada plataforma (`mapping.txt` de R8/ProGuard en Android y `dSYM` en iOS) etiquetada con el mismo *build ID*. Solo cruzando ambas señales se identifica rápido si una caída nace en código común o en un adaptador nativo.
+**Modelo mental:** La observabilidad en KMP une dos mitades: telemetría estructurada emitida desde `commonMain` detrás de una interfaz inyectada (`Diagnostics`) y simbolización nativa específica de cada plataforma (`mapping.txt` de R8/ProGuard en Android y `dSYM` en iOS) etiquetada con el mismo *build ID*. Solo cruzando ambas señales se identifica rápido si una caída nace en código común o en un adaptador nativo.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`dSYM` (Debug Symbols):** Paquete de símbolos de depuración generado al compilar binarios Apple/Kotlin/Native que traduce direcciones de memoria en nombres de funciones y líneas legibles.
 - **Archivo `mapping` (R8/ProGuard):** Mapa de desofuscación de Android necesario para reconstruir stack traces legibles de código Kotlin minificado en builds de release.
 - **Forward fix:** Publicación rápida de una nueva versión correctiva hacia adelante en lugar de revertir binarios móviles ya distribuidos en las tiendas.
@@ -338,8 +324,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 public interface Diagnostics {
@@ -374,7 +358,7 @@ public enum class DiagnosticEvent { SYNC_STARTED, SYNC_CONFLICT, SYNC_FAILED }
 ./gradlew :shared:allTests
 ```
 
-> **Trampa común:** Registrar datos personales (PII como correos, teléfonos o tokens) dentro de `attributes: Map<String, String>` o no subir los archivos `dSYM` y `mapping.txt` en cada build de CI. Lo primero expone información sensible en plataformas de crash reporting; lo segundo deja los crashes de producción ilegibles e imposibles de depurar.
+**Trampa común:** Registrar datos personales (PII como correos, teléfonos o tokens) dentro de `attributes: Map<String, String>` o no subir los archivos `dSYM` y `mapping.txt` en cada build de CI. Lo primero expone información sensible en plataformas de crash reporting; lo segundo deja los crashes de producción ilegibles e imposibles de depurar.
 
 #### Ejercicio verificable 4
 ¿Qué dos artefactos de simbolización distintos debes archivar por cada release de `shared` para poder leer el stack trace de un mismo crash ocurrido en `commonMain` tanto en Android como en iOS?
@@ -398,4 +382,40 @@ Valida que el núcleo compartido compila y ejecuta sus pruebas en cada target so
 2. **Recursos externos cerrados:** todo cliente HTTP, base de datos SQLDelight o flujo `CoroutineScope` expone un método explícito de cierre (`close()` / `cancel()`) probado bajo rotación o baja de memoria.
 3. **Compatibilidad binaria y diagnósticos:** se validan cambios de API pública con compatibilidad binaria y símbolos (`dSYM`/mapping) archivados por versión antes de publicar el `.xcframework` y el artefacto `.aar`.
 
-> **Hacia dónde vamos:** En el [Módulo 9: KMP Master](/curso/kotlin-multiplatform/9) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **KMP Master: Native, Swift Export y publicación**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **KMP en producción — fronteras, compatibilidad y observabilidad** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **KMP en producción — fronteras, compatibilidad y observabilidad** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **KMP en producción — fronteras, compatibilidad y observabilidad** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 4: Arrays y estructuras de datos funcionales
 
-> **De dónde venimos:** En el [Módulo 3: Objetos y clases](/curso/javascript/3) cerraste *Práctica verificable de Objetos y clases*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Arrays y estructuras de datos funcionales**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: map, filter, reduce, find, some/every · Intermedio · 40 min
@@ -17,9 +15,9 @@ Al finalizar este tema podrás:
 - Encadenar pipelines funcionales sobre arrays sin mutar los datos de origen.
 - Evitar iteraciones completas innecesarias usando métodos con cortocircuito como `find` o `some`.
 
-> **Problema real:** Un listado en React utiliza `guias.sort(...)` o `guias.forEach(...)` mutando objetos en sitio antes de calcular un total derivado; la lista original queda alterada en un orden inesperado y los componentes que dependen de la referencia anterior dejan de detectar cambios.
+**Problema real:** Un listado en React utiliza `guias.sort(...)` o `guias.forEach(...)` mutando objetos en sitio antes de calcular un total derivado; la lista original queda alterada en un orden inesperado y los componentes que dependen de la referencia anterior dejan de detectar cambios.
 
-> **Modelo mental:** Los métodos declarativos de `Array.prototype` (`filter`, `map`, `reduce`) operan como etapas puras sobre una secuencia: `filter` selecciona subconjuntos manteniendo la estructura, `map` transforma 1 a 1 preservando la longitud, y `reduce` colapsa la colección en un único acumulador (número, objeto o nuevo array) sin modificar la entrada.
+**Modelo mental:** Los métodos declarativos de `Array.prototype` (`filter`, `map`, `reduce`) operan como etapas puras sobre una secuencia: `filter` selecciona subconjuntos manteniendo la estructura, `map` transforma 1 a 1 preservando la longitud, y `reduce` colapsa la colección en un único acumulador (número, objeto o nuevo array) sin modificar la entrada.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -31,11 +29,45 @@ flowchart LR
 2. **Transformación 1 a 1 (`map`):** Sobre ese subconjunto filtrado, `map` extrae el peso numérico de cada guía manteniendo exactamente la misma longitud.
 3. **Agregación final (`reduce`):** Por último, `reduce` recorre los pesos partiendo de un acumulador inicial (`0`) para sumarlos en un único valor de carga total, logrando un pipeline declarativo, puro y fácil de leer.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Transformación (`map`):** Operación pura que devuelve un array nuevo de igual longitud aplicando una función a cada elemento.
 - **Reducción (`reduce`):** Operación que combina secuencialmente los elementos en un único valor acumulado a partir de un valor inicial explícito.
 - **Cortocircuito (`find` / `some`):** Métodos que detienen el recorrido en cuanto hallan el primer elemento que cumple el predicado.
+
+#### Vista previa visual: Pipeline funcional `filter` + `map` + `reduce` en vivo
+
+```preview
+<style>
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  input { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); margin-bottom: 8px; }
+  ul { list-style: none; padding: 0; margin: 0 0 8px; }
+  li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .sum { font-weight: 700; color: var(--accent); }
+</style>
+<div class="panel">
+  <input id="q" placeholder="Filtrar por ciudad o cliente (ej. Bogotá, Ana)..." />
+  <ul id="lista"></ul>
+  <div class="sum" id="sum"></div>
+</div>
+<script>
+  const pedidos = [
+    { cliente: 'Ana', ciudad: 'Bogotá', monto: 85 },
+    { cliente: 'Luis', ciudad: 'Medellín', monto: 140 },
+    { cliente: 'Sofía', ciudad: 'Bogotá', monto: 210 },
+    { cliente: 'Mateo', ciudad: 'Cali', monto: 65 }
+  ];
+  const q = document.getElementById('q'), lista = document.getElementById('lista'), sum = document.getElementById('sum');
+  function render() {
+    const t = q.value.trim().toLowerCase();
+    const filtrados = pedidos.filter(p => (p.cliente + ' ' + p.ciudad).toLowerCase().includes(t));
+    lista.innerHTML = filtrados.map(p => `<li><span>${p.cliente} (${p.ciudad})</span><strong>$${p.monto}</strong></li>`).join('');
+    const total = filtrados.reduce((acc, p) => acc + p.monto, 0);
+    sum.textContent = `${filtrados.length} pedido(s) · Total: $${total}`;
+  }
+  q.oninput = render;
+  render();
+</script>
+```
 
 </details>
 
@@ -43,8 +75,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-arrays
@@ -89,9 +119,9 @@ Al finalizar este tema podrás:
 - Eliminar duplicados y realizar operaciones de conjuntos (`difference`, `isDisjointFrom`) con `Set`.
 - Evitar colisiones con propiedades heredadas del prototipo usando `Map` para diccionarios dinámicos.
 
-> **Problema real:** Un contador de eventos agrupados por nombre de ruta usa un objeto plano `const conteo = {}` sin `Object.create(null)`; al llegar una clave `'constructor'` o `'toString'` desde datos de usuario, `conteo[clave] + 1` concatena código fuente de función o rompe el servicio.
+**Problema real:** Un contador de eventos agrupados por nombre de ruta usa un objeto plano `const conteo = {}` sin `Object.create(null)`; al llegar una clave `'constructor'` o `'toString'` desde datos de usuario, `conteo[clave] + 1` concatena código fuente de función o rompe el servicio.
 
-> **Modelo mental:** `Array` optimiza secuencias indexadas; `Object` modela registros con esquema fijo; `Set` mantiene una colección única indexada por igualdad `SameValueZero` con búsqueda \(O(1)\); y `Map` implementa un diccionario clave-valor donde cualquier tipo (incluso objetos) puede ser clave, sin cadena prototipal que contamine las búsquedas y preservando orden de inserción.
+**Modelo mental:** `Array` optimiza secuencias indexadas; `Object` modela registros con esquema fijo; `Set` mantiene una colección única indexada por igualdad `SameValueZero` con búsqueda \(O(1)\); y `Map` implementa un diccionario clave-valor donde cualquier tipo (incluso objetos) puede ser clave, sin cadena prototipal que contamine las búsquedas y preservando orden de inserción.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -110,8 +140,7 @@ flowchart TD
 #### REGLA PRÁCTICA
 Si necesitas orden y puedes repetir valores, usa Array; si la forma de los campos es fija y conocida de antemano, usa Object; si solo te importa "¿ya existe esto?" sin duplicados, usa Set; si las claves se generan en tiempo de ejecución (IDs, códigos), usa Map en vez de Object — un Object con claves dinámicas puede chocar con propiedades heredadas del prototipo, un Map no.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`Set`:** Estructura iterable de valores únicos sin duplicados con comprobación rápida mediante `.has(valor)`.
 - **`Map`:** Diccionario ordenado de pares clave-valor que acepta claves de cualquier tipo y expone `.size`, `.get()` y `.set()`.
 - **SameValueZero:** Algoritmo de comparación usado por `Set` y `Map` donde `NaN` es igual a `NaN` y `+0` es igual a `-0`.
@@ -122,8 +151,6 @@ Si necesitas orden y puedes repetir valores, usa Array; si la forma de los campo
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 const enRuta = new Set(['RF-101', 'RF-102', 'RF-103']);
@@ -172,9 +199,9 @@ Al finalizar este tema podrás:
 - Comparar referencias antes y después de una actualización inmutable para validar cambios en estado y UI.
 - Reconocer cuándo normalizar estructuras profundas en tablas planas indexadas por ID.
 
-> **Problema real:** Un reducer o manejador de estado hace `const next = { ...state }; next.destino.ciudad = 'Medellín'`; aunque `next !== state`, `next.destino === state.destino`, por lo que `state.destino.ciudad` también cambió y los selectores memorizados muestran datos inconsistentes o ignoran la actualización.
+**Problema real:** Un reducer o manejador de estado hace `const next = { ...state }; next.destino.ciudad = 'Medellín'`; aunque `next !== state`, `next.destino === state.destino`, por lo que `state.destino.ciudad` también cambió y los selectores memorizados muestran datos inconsistentes o ignoran la actualización.
 
-> **Modelo mental:** La inmutabilidad mediante *structural sharing* no clona todo el árbol desde cero: solo crea nuevos objetos a lo largo de la rama desde la raíz hasta la propiedad modificada, reutilizando las referencias intactas del resto del árbol para mantener comparaciones por referencia (`===`) rápidas y seguras.
+**Modelo mental:** La inmutabilidad mediante *structural sharing* no clona todo el árbol desde cero: solo crea nuevos objetos a lo largo de la rama desde la raíz hasta la propiedad modificada, reutilizando las referencias intactas del resto del árbol para mantener comparaciones por referencia (`===`) rápidas y seguras.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -187,8 +214,7 @@ flowchart LR
 2. **Reutilización de ramas intactas:** Los subobjetos que no cambiaron conservan la misma referencia, evitando el costo de clonar profundamente toda la estructura.
 3. **Trazabilidad y detección eficiente:** Como el estado anterior permanece intacto, comparar referencias (`anterior !== nuevo`) permite auditar cambios, implementar deshacer y avisar a la UI exactamente qué cambió.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Inmutabilidad:** Principio de no alterar un valor u objeto existente, generando en su lugar una nueva versión con los cambios aplicados.
 - **Structural sharing:** Reutilización de subobjetos no modificados entre la versión anterior y la nueva al actualizar un árbol de datos.
 - **Normalización:** Aplanar entidades anidadas en diccionarios por ID (`byId`) evitando duplicación y actualizaciones profundas costosas.
@@ -199,8 +225,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-inmutabilidad
@@ -219,7 +243,7 @@ console.log(anterior.destino.ciudad, siguiente.destino.ciudad);
 console.log(anterior.destino === siguiente.destino);
 ```
 
-> **Trampa común:** Usar `{ ...anterior, destino: { ciudad: 'Medellín' } }` olvidando hacer `...anterior.destino` dentro del subobjeto: eso borra silenciosamente la propiedad `pais: 'CO'` del nuevo objeto `siguiente.destino`.
+**Trampa común:** Usar `{ ...anterior, destino: { ciudad: 'Medellín' } }` olvidando hacer `...anterior.destino` dentro del subobjeto: eso borra silenciosamente la propiedad `pais: 'CO'` del nuevo objeto `siguiente.destino`.
 
 #### Ejercicio verificable 3
 
@@ -242,9 +266,9 @@ Al finalizar este tema podrás:
 - Sustituir el patrón manual `[...arr].sort(...)` por alternativas declarativas seguras por defecto.
 - Verificar la compatibilidad del entorno de ejecución (Node 20+ y navegadores modernos) antes de desplegar estos métodos.
 
-> **Problema real:** Un componente ordena una prop `paradas.sort()` directamente durante el renderizado; `Array.prototype.sort()` muta el array original en sitio, desordenando la vista padre y causando errores difíciles de reproducir entre renderizados en `StrictMode`.
+**Problema real:** Un componente ordena una prop `paradas.sort()` directamente durante el renderizado; `Array.prototype.sort()` muta el array original en sitio, desordenando la vista padre y causando errores difíciles de reproducir entre renderizados en `StrictMode`.
 
-> **Modelo mental:** Los métodos clásicos `sort()`, `reverse()` y `splice()` mutan el array receptor y devuelven la misma referencia alterada. Sus equivalentes modernos de cambio por copia (`toSorted()`, `toReversed()`, `toSpliced()`, `with()`) asignan siempre un nuevo `Array` con los elementos transformados dejando el receptor original intacto.
+**Modelo mental:** Los métodos clásicos `sort()`, `reverse()` y `splice()` mutan el array receptor y devuelven la misma referencia alterada. Sus equivalentes modernos de cambio por copia (`toSorted()`, `toReversed()`, `toSpliced()`, `with()`) asignan siempre un nuevo `Array` con los elementos transformados dejando el receptor original intacto.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -258,8 +282,7 @@ flowchart LR
 2. **Reemplazo puntual con `with()`:** `arr.with(indice, valor)` (al igual que `toReversed()` y `toSpliced()`) construye una copia con el elemento sustituido sin tocar el original.
 3. **Verificación de inmutabilidad:** El array original conserva exactamente su orden y contenido previo, previniendo bugs silenciosos al renderizar props o compartir estado entre vistas.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`toSorted()` / `toReversed()`:** Variantes inmutables de `sort()` y `reverse()` que devuelven un array nuevo sin modificar el original.
 - **`toSpliced(inicio, borrar, ...items)`:** Variante inmutable de `splice()` que devuelve un array nuevo con inserciones o eliminaciones aplicadas.
 - **`arr.with(indice, valor)`:** Método ES2023 que devuelve una copia del array reemplazando únicamente el elemento en `indice` (soporta índices negativos).
@@ -270,8 +293,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-metodos-inmutables
@@ -294,7 +315,7 @@ console.log({ paradas, ordenadas, invertidas, sinCali, corregidas });
 node src/copias.js
 ```
 
-> **Trampa común:** Asumir que `toSorted()` sin comparador ordena números de menor a mayor: al igual que `sort()`, sin función `(a, b) => a - b` convierte los elementos a texto y ordena `'10'` antes que `'2'`.
+**Trampa común:** Asumir que `toSorted()` sin comparador ordena números de menor a mayor: al igual que `sort()`, sin función `(a, b) => a - b` convierte los elementos a texto y ordena `'10'` antes que `'2'`.
 
 #### Ejercicio verificable 4
 
@@ -317,9 +338,9 @@ Al finalizar este tema podrás:
 - Explicar por qué `WeakMap` y `WeakSet` prohíben claves primitivas y carecen de `.size` o iteración.
 - Evitar fugas de memoria (*memory leaks*) al cachéar resultados o marcar objetos efímeros del DOM o de negocio.
 
-> **Problema real:** Un módulo guarda un `Map` global `procesados.set(nodoDom, datos)` para asociar estado auxiliar a elementos dinámicos de una lista; cuando el usuario elimina filas del DOM, ese `Map` mantiene referencias fuertes a los nodos borrados e impide que el *Garbage Collector* libere la memoria jamás.
+**Problema real:** Un módulo guarda un `Map` global `procesados.set(nodoDom, datos)` para asociar estado auxiliar a elementos dinámicos de una lista; cuando el usuario elimina filas del DOM, ese `Map` mantiene referencias fuertes a los nodos borrados e impide que el *Garbage Collector* libere la memoria jamás.
 
-> **Modelo mental:** Una referencia normal (`Map`, `Set`, array) mantiene vivo el objeto mientras la colección exista. En un `WeakMap` o `WeakSet`, la referencia hacia la clave es débil (*weak reference*): el *Garbage Collector* la ignora al contar accesibilidad, de modo que cuando ningún otro lugar del programa apunta al objeto clave, su entrada desaparece automáticamente. Como la recolección ocurre de manera no determinista, el motor prohíbe iterar o consultar `.size` para no exponer estados inconsistentes de memoria.
+**Modelo mental:** Una referencia normal (`Map`, `Set`, array) mantiene vivo el objeto mientras la colección exista. En un `WeakMap` o `WeakSet`, la referencia hacia la clave es débil (*weak reference*): el *Garbage Collector* la ignora al contar accesibilidad, de modo que cuando ningún otro lugar del programa apunta al objeto clave, su entrada desaparece automáticamente. Como la recolección ocurre de manera no determinista, el motor prohíbe iterar o consultar `.size` para no exponer estados inconsistentes de memoria.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -334,8 +355,7 @@ flowchart LR
 2. **Eliminación de la referencia principal:** Cuando la aplicación deja de referenciar el objeto (por ejemplo al eliminar la fila del DOM), la única referencia restante es la clave débil del `WeakMap`.
 3. **Recolección automática sin fugas:** Como el *Garbage Collector* ignora las referencias débiles, el objeto y su entrada en el `WeakMap` se liberan automáticamente (razón por la cual `WeakMap` no es enumerable ni tiene `.size`).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Referencia débil:** Enlace que permite acceder a un objeto mientras esté vivo en el resto del programa, pero no evita que el *Garbage Collector* lo libere.
 - **`WeakMap`:** Diccionario de claves estrictamente objeto (o `Symbol` no registrado) cuyos metadatos se liberan automáticamente al destruirse la clave.
 - **No enumerable:** Propiedad de `WeakMap` y `WeakSet` que impide usar `for...of`, `.keys()` o `.size` porque su contenido depende del momento de recolección.
@@ -346,8 +366,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-weak
@@ -364,7 +382,7 @@ console.log(diagnosticos.get(guia));
 console.log(diagnosticos.has(guia));
 ```
 
-> **Trampa común:** Intentar usar un string `'RF-101'` como clave en `diagnosticos.set('RF-101', true)` esperando cachear por ID de texto: `WeakMap` lanza inmediatamente `TypeError: Invalid value used as weak map key` porque los primitivos no tienen ciclo de vida de recolección por referencia.
+**Trampa común:** Intentar usar un string `'RF-101'` como clave en `diagnosticos.set('RF-101', true)` esperando cachear por ID de texto: `WeakMap` lanza inmediatamente `TypeError: Invalid value used as weak map key` porque los primitivos no tienen ciclo de vida de recolección por referencia.
 
 #### Ejercicio verificable 5
 
@@ -374,4 +392,40 @@ console.log(diagnosticos.has(guia));
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 5: DOM y eventos](/curso/javascript/5) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **El DOM y eventos del navegador**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Arrays y estructuras de datos funcionales** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Arrays y estructuras de datos funcionales** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Arrays y estructuras de datos funcionales** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

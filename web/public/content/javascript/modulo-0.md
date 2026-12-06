@@ -1,14 +1,10 @@
 # Módulo 0: Fundamentos de JavaScript con ejemplos independientes
 
-> **En palabras sencillas (desde cero absoluto):** JavaScript es el lenguaje que le da vida a todo lo que ocurre en un navegador web (y también en servidores con Node.js). Si empiezas desde cero, piensa en una variable como una **caja con etiqueta** donde guardas un dato (un nombre, un precio o un estado) y en una función como una **receta reutilizable** que transforma esos datos.
-
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Node.js LTS** (`nodejs.org`), **Git** (`git-scm.com`) y **Visual Studio Code**.
 - Abre la terminal integrada en VS Code (o Terminal / PowerShell).
 - En la Capa 2 del Tema 1 crearemos juntos tu carpeta viva única `~/labs/javascript/aurora-js` y su `package.json`; todos los módulos siguientes crecerán ahí mismo sin carpetas sueltas.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Seguimiento público Tienda Aurora (aurora-js)** dentro de una única carpeta viva: `~/labs/javascript/aurora-js`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -25,9 +21,9 @@ Al finalizar este tema podrás:
 - Distinguir la inmutabilidad del enlace (`const`) de la mutación interna de un objeto.
 - Explicar por qué `var` ignora el alcance de bloque y provoca fugas silenciosas en bucles y condicionales.
 
-> **Problema real:** Un carrito o tablero de envíos declara `var i` dentro de un bucle `for` que registra listeners de clic; al hacer clic en cualquier botón, todos leen el valor final de `i` en lugar de la fila correspondiente porque `var` comparte una única vinculación para toda la función.
+**Problema real:** Un carrito o tablero de envíos declara `var i` dentro de un bucle `for` que registra listeners de clic; al hacer clic en cualquier botón, todos leen el valor final de `i` en lugar de la fila correspondiente porque `var` comparte una única vinculación para toda la función.
 
-> **Modelo mental:** El motor JS crea vinculaciones (*bindings*) en el entorno léxico del bloque para `let` y `const`. `const` bloquea la reasignación de esa referencia en la tabla de símbolos, pero no congela las propiedades del objeto en el *heap* al que apunta.
+**Modelo mental:** El motor JS crea vinculaciones (*bindings*) en el entorno léxico del bloque para `let` y `const`. `const` bloquea la reasignación de esa referencia en la tabla de símbolos, pero no congela las propiedades del objeto en el *heap* al que apunta.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -41,29 +37,10 @@ flowchart LR
 2. **Reasignación controlada con `let`:** Cuando el identificador sí debe reasignarse (como un contador o un acumulador dentro de un bucle), `let` crea una vinculación independiente en cada bloque `{ ... }`, evitando que los callbacks compartan una sola variable como ocurría con `var`.
 3. **Matiz importante sobre objetos y `var`:** `const` impide reasignar la variable pero permite mutar propiedades internas de un objeto; `var` queda relegado únicamente a comprender código legado por su alcance de función y *hoisting* propenso a errores.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Binding (vinculación):** Asociación entre un identificador y una dirección o valor en el entorno léxico actual.
 - **Alcance de bloque:** Visibilidad restringida al par de llaves `{ ... }` donde se declaran `let` y `const`.
 - **Mutación vs. reasignación:** Cambiar una propiedad interna (`envio.pesoKg = 2.5`) frente a apuntar la variable a otro valor (`estado = 'en-ruta'`).
-
-
-```anatomy
-event-loop-dispatcher
-```
-
-
-> **En 60 segundos:** **Qué resuelve:** programar interactividad en el navegador y servidores Node.js con un solo lenguaje asíncrono y omnipresente. **Úsalo** dominando `const`/`let`, closures, promesas y el Event Loop. **Evita** arrastrar patrones obsoletos (`var`, callback hell).
-
-> **Sí vs No:**
-> - Sí — Usa `const` por defecto, `===` estricto, `async/await` con `try/catch` y manipula arrays de forma inmutable (`map`, `filter`, `reduce`).
-> - No — Usar `==` (coerción impredecible como `"" == 0` -> `true`) ni mutar objetos compartidos sin darte cuenta.
-
-> **Predice antes de ejecutar:** En JavaScript, ¿en qué orden imprime `console.log("A"); setTimeout(() => console.log("B"), 0); Promise.resolve().then(() => console.log("C")); console.log("D");`?
->
-> Respuesta: **`A`, `D`, `C`, `B`.** Primero corre el código síncrono (`A`, `D`), luego la cola de **microtareas** (`Promise` -> `C`) y al final la cola de **macrotareas** (`setTimeout` -> `B`).
-
-> **Consejo de comunidad y producción:** **Midudev** y **Fazt** recomiendan dominar el Event Loop, closures y `fetch` + `async/await` antes de tocar React o Angular: el 80 % de bugs en frameworks son en realidad dudas de JavaScript puro. Referentes en YouTube: [Midudev](https://www.youtube.com/@midudev) · [Fazt](https://www.youtube.com/@FaztTech).
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -80,10 +57,7 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LT
 node -v && npm -v
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
-
-
-[Laboratorio visual interactivo: Event Loop, Call Stack, Microtasks y Promesas](/visuals/temas/javascript/event-loop-promesas-lab.html)
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
 
 [Laboratorio visual interactivo: Maquetación CSS (Box Model, Flexbox y CSS Grid)](/visuals/temas/frontend/maquetacion-css-lab.html)
 
@@ -93,14 +67,51 @@ node -v && npm -v
 3. **Flexbox para 1 dimensión, CSS Grid para 2 dimensiones:** usa `display: flex` en barras/alineaciones y `grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))` para grillas *mobile-first* sin media queries frágiles.
 4. **Tokens CSS y accesibilidad (WCAG/ARIA):** centraliza colores/espaciados en variables `:root`, respeta contraste ≥ 4.5:1 y conserva siempre el foco visible (`:focus-visible`) para teclado.
 
+#### Vista previa visual: `const`, `let` y Template Literals en acción
+
+Observa cómo `const` fija el precio unitario (no cambia), `let` lleva la cantidad editable y un *template literal* (`\`...\``) actualiza el resumen sin concatenar cadenas a mano:
+
+```preview
+<style>
+  .card { max-width: 320px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
+  button { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; font-weight: 700; }
+  .total { font-size: 15px; font-weight: 700; color: var(--accent); margin-top: 8px; }
+</style>
+<div class="card">
+  <strong>Envío Express · Tienda Aurora</strong>
+  <div class="row">
+    <span>Paquetes (<code id="qty">1</code> × $12.50)</span>
+    <div>
+      <button id="menos" aria-label="Restar">−</button>
+      <button id="mas" aria-label="Sumar">+</button>
+    </div>
+  </div>
+  <div class="total" id="resumen"></div>
+</div>
+<script>
+  const PRECIO_UNITARIO = 12.5; // const: nunca se reasigna
+  let cantidad = 1;             // let: cambia con cada clic
+
+  const qtyEl = document.getElementById('qty');
+  const resumenEl = document.getElementById('resumen');
+
+  function pintar() {
+    qtyEl.textContent = cantidad;
+    resumenEl.textContent = `Total por ${cantidad} paquete(s): $${(PRECIO_UNITARIO * cantidad).toFixed(2)}`;
+  }
+  document.getElementById('mas').onclick = () => { cantidad += 1; pintar(); };
+  document.getElementById('menos').onclick = () => { if (cantidad > 1) { cantidad -= 1; pintar(); } };
+  pintar();
+</script>
+```
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
 #### Paso 0 — Prepara tu carpeta viva única (solo la primera vez)
 
@@ -110,14 +121,7 @@ mkdir -p ~/labs/javascript/aurora-js/src && cd ~/labs/javascript/aurora-js
 npm init -y
 ```
 
-> **Verificación:** Ya tienes `package.json` y la carpeta `src/` dentro de `~/labs/javascript/aurora-js`. Cada tema siguiente añade archivos aquí sin empezar de cero.
-
-```bash
-mkdir ejemplo-variables
-cd ejemplo-variables
-npm init -y
-mkdir src
-```
+**Verificación:** Ya tienes `package.json` y la carpeta `src/` dentro de `~/labs/javascript/aurora-js`. Cada tema siguiente añade archivos aquí sin empezar de cero.
 
 ```javascript
 // La guía identifica siempre la misma entrega: no se reasigna.
@@ -161,12 +165,11 @@ Al finalizar este tema podrás:
 - Comprobar explícitamente `null`, arrays y valores numéricos inválidos sin confiar solo en `typeof`.
 - Reconocer cuándo usar `Symbol` para claves únicas y `BigInt` para enteros fuera de rango seguro.
 
-> **Problema real:** Un validador de formularios verifica `if (typeof payload.conductor === 'object')` antes de leer `payload.conductor.nombre` y se rompe en producción con `TypeError: Cannot read properties of null` porque `typeof null` devuelve `'object'`.
+**Problema real:** Un validador de formularios verifica `if (typeof payload.conductor === 'object')` antes de leer `payload.conductor.nombre` y se rompe en producción con `TypeError: Cannot read properties of null` porque `typeof null` devuelve `'object'`.
 
-> **Modelo mental:** En la representación histórica de valores del motor, `null` comparte la etiqueta de tipo cero con objetos, por eso `typeof null === 'object'`. Los siete primitivos (`string`, `number`, `boolean`, `null`, `undefined`, `symbol`, `bigint`) son valores inmutables por naturaleza, mientras que `Object` y `Array` comparten la categoría `'object'`.
+**Modelo mental:** En la representación histórica de valores del motor, `null` comparte la etiqueta de tipo cero con objetos, por eso `typeof null === 'object'`. Los siete primitivos (`string`, `number`, `boolean`, `null`, `undefined`, `symbol`, `bigint`) son valores inmutables por naturaleza, mientras que `Object` y `Array` comparten la categoría `'object'`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Primitivo:** Valor atómico e inmutable sin métodos propios (el motor los envuelve temporalmente en objetos al acceder a métodos).
 - **NaN:** Valor especial de tipo `number` resultante de una operación aritmética inválida; se verifica con `Number.isNaN(x)`.
 - **BigInt:** Tipo numérico entero de precisión arbitraria declarado con sufijo `n` para superar `Number.MAX_SAFE_INTEGER`.
@@ -177,8 +180,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-tipos
@@ -231,12 +232,11 @@ Al finalizar este tema podrás:
 - Preferir igualdad estricta (`===`) para impedir coerciones implícitas entre tipos distintos.
 - Prevenir errores silenciosos al comparar strings vacíos, `0`, `false`, `null` y `undefined`.
 
-> **Problema real:** Un filtro de tabla compara `idSeleccionado == idFila` con igualdad flexible; al recibir `""` desde un input vacío, JavaScript lo convierte a `0` y coincide falsamente con el registro cuyo `id` numérico es `0`.
+**Problema real:** Un filtro de tabla compara `idSeleccionado == idFila` con igualdad flexible; al recibir `""` desde un input vacío, JavaScript lo convierte a `0` y coincide falsamente con el registro cuyo `id` numérico es `0`.
 
-> **Modelo mental:** El operador `==` ejecuta el algoritmo abstracto *IsLooselyEqual*, que convierte operandos de distinto tipo hacia números o primitivos antes de comparar. En cambio, `===` exige coincidencia exacta de tipo y valor sin invocar conversiones ocultas.
+**Modelo mental:** El operador `==` ejecuta el algoritmo abstracto *IsLooselyEqual*, que convierte operandos de distinto tipo hacia números o primitivos antes de comparar. En cambio, `===` exige coincidencia exacta de tipo y valor sin invocar conversiones ocultas.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Coerción implícita:** Conversión automática de tipo aplicada por operadores como `==`, `+` o condiciones truthy/falsy.
 - **Conversión explícita:** Transformación intencional mediante `Number(x)`, `String(x)` o `Boolean(x)` seguida de validación.
 - **Number.isInteger:** Comprobación estricta que verifica que el valor sea de tipo `number`, finito y sin parte decimal.
@@ -247,8 +247,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-conversion
@@ -276,7 +274,7 @@ console.log('convertido:', convertirId(idHttp) === idGuardado);
 node src/03-conversion.js
 ```
 
-> **Trampa común:** Usar `Number(texto)` sin rechazar cadenas vacías o espacios en blanco: `Number('   ')` devuelve `0`, por lo que siempre debes verificar `texto.trim() !== ''` o `id > 0` según la regla de negocio.
+**Trampa común:** Usar `Number(texto)` sin rechazar cadenas vacías o espacios en blanco: `Number('   ')` devuelve `0`, por lo que siempre debes verificar `texto.trim() !== ''` o `id > 0` según la regla de negocio.
 
 #### Ejercicio verificable 3
 
@@ -299,12 +297,11 @@ Al finalizar este tema podrás:
 - Aplicar el operador *nullish coalescing* (`??`) para proveer valores por defecto sin pisar `0` ni `""`.
 - Encapsular el formateo de salida en funciones puras fáciles de probar.
 
-> **Problema real:** Una vista de resumen usa `envio.pesoKg || 'sin peso'` para un paquete de muestra con `0` kg; el operador `||` trata `0` como *falsy* y muestra `'sin peso'` en pantalla en lugar de `0 kg`.
+**Problema real:** Una vista de resumen usa `envio.pesoKg || 'sin peso'` para un paquete de muestra con `0` kg; el operador `||` trata `0` como *falsy* y muestra `'sin peso'` en pantalla en lugar de `0 kg`.
 
-> **Modelo mental:** Dentro de un *template literal* (`` `...${expr}` ``), el motor evalúa cada expresión entre llaves, convierte su resultado con `ToString` y ensambla la cadena final; `??` solo activa el valor alternativo cuando el operando izquierdo es exactamente `null` o `undefined`.
+**Modelo mental:** Dentro de un *template literal* (`` `...${expr}` ``), el motor evalúa cada expresión entre llaves, convierte su resultado con `ToString` y ensambla la cadena final; `??` solo activa el valor alternativo cuando el operando izquierdo es exactamente `null` o `undefined`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Template literal:** Cadena delimitada por comillas invertidas (`` ` ``) que soporta saltos de línea reales e interpolación `${...}`.
 - **Nullish coalescing (`??`):** Operador que devuelve el lado derecho únicamente si el lado izquierdo es `null` o `undefined`.
 - **Falsy vs. nullish:** Valores evaluados como `false` en contexto booleano (`0`, `""`, `NaN`, `false`, `null`, `undefined`) frente a solo `null` y `undefined`.
@@ -315,8 +312,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-template
@@ -338,7 +333,7 @@ console.log(resumenEnvio({ guia: 'RF-001', estado: 'en-ruta', pesoKg: 2.5 }));
 node src/04-resumen.js
 ```
 
-> **Trampa común:** Insertar objetos sin formatear dentro de `${envio}` produce literalmente `"[object Object]"` en la interfaz de usuario; extrae siempre las propiedades primitivas o formatea antes de interpolar.
+**Trampa común:** Insertar objetos sin formatear dentro de `${envio}` produce literalmente `"[object Object]"` en la interfaz de usuario; extrae siempre las propiedades primitivas o formatea antes de interpolar.
 
 #### Ejercicio verificable 4
 
@@ -361,9 +356,9 @@ Al finalizar este tema podrás:
 - Compartir un mismo módulo ES (`export`/`import`) entre un script CLI de Node.js y una página web.
 - Diagnosticar fallos causados por invocar `document` o `window` en el servidor o en pruebas sin DOM.
 
-> **Problema real:** Un módulo de validación compartido importa `window.localStorage` en el nivel superior del archivo; al importarlo desde un script de Node.js o durante SSR, la aplicación colapsa inmediatamente con `ReferenceError: window is not defined`.
+**Problema real:** Un módulo de validación compartido importa `window.localStorage` en el nivel superior del archivo; al importarlo desde un script de Node.js o durante SSR, la aplicación colapsa inmediatamente con `ReferenceError: window is not defined`.
 
-> **Modelo mental:** El motor JavaScript (como V8) solo implementa la especificación ECMAScript (objetos, funciones, `Promise`, `Map`). Cada *host* inyecta sus APIs globales encima: el navegador provee `window`, `document` y `fetch`, mientras Node.js provee `process`, `fs` y módulos de sistema.
+**Modelo mental:** El motor JavaScript (como V8) solo implementa la especificación ECMAScript (objetos, funciones, `Promise`, `Map`). Cada *host* inyecta sus APIs globales encima: el navegador provee `window`, `document` y `fetch`, mientras Node.js provee `process`, `fs` y módulos de sistema.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -378,8 +373,7 @@ flowchart TB
 2. **Separación de APIs del *host*:** Solo las capas de entrada/salida consumen objetos propios del entorno: la CLI accede a `process` y al sistema operativo en Node.js, mientras el cliente web manipula `document` y el DOM.
 3. **Beneficio práctico:** Mantener la regla pura libre de `window` o `fs` permite reutilizarla y probarla en cualquier runtime sin chocar con `ReferenceError: window is not defined`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Runtime / Host:** Entorno anfitrión (navegador, Node.js, Deno) que ejecuta el motor JS y expone APIs de E/S.
 - **Lógica pura:** Código que solo depende de sus argumentos y del estándar ECMAScript, sin acoplarse al DOM ni al sistema de archivos.
 - **ES Module (`type="module"`):** Formato estándar de módulos con `import`/`export` compatible de forma nativa con Node.js y navegadores modernos.
@@ -390,8 +384,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-entorno-js
@@ -434,7 +426,7 @@ const salida = document.querySelector('#estado');
 salida.textContent = resumenEnvio({ guia: 'RF-001', estado: 'en-ruta', pesoKg: 2.5 });
 ```
 
-> **Trampa común:** Abrir el HTML directamente con `file://` en el navegador en lugar de servirlo por HTTP (`npx serve` o Vite): los navegadores bloquean `<script type="module">` por política CORS sobre rutas `file://`.
+**Trampa común:** Abrir el HTML directamente con `file://` en el navegador en lugar de servirlo por HTTP (`npx serve` o Vite): los navegadores bloquean `<script type="module">` por política CORS sobre rutas `file://`.
 
 #### Ejercicio verificable 5
 
@@ -444,4 +436,40 @@ salida.textContent = resumenEnvio({ guia: 'RF-001', estado: 'en-ruta', pesoKg: 2
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 1: Funciones](/curso/javascript/1) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Operadores, control de flujo y funciones**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Fundamentos de JavaScript con ejemplos independientes** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Fundamentos de JavaScript con ejemplos independientes** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Fundamentos de JavaScript con ejemplos independientes** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

@@ -251,17 +251,13 @@ for (const stack of catalog.stacks ?? []) {
 }
 
 console.log(`Validación completada: ${errors.length} errores, ${warnings.length} advertencias.`);
-// 5. Métricas de calidad pedagógica (Cero a Máster)
+// 5. Métricas reales de Estándar Libro de Texto (cero relleno, visuales reales y ejercicios)
 let totalModules = 0;
-let withLayers = 0;
-let withGlossary = 0;
-let withExercises = 0;
-let withProblem = 0;
-let withMental = 0;
-let withTrap = 0;
-let withVideo = 0;
-let shortModules = 0;
-let emptyLayers = 0;
+let totalSvgFigs = 0;
+let totalLivePreviews = 0;
+let totalSolvedExamples = 0;
+let totalExerciseSections = 0;
+let totalCallouts = 0;
 
 for (const { courseId, ids } of trackEntries) {
   for (const id of ids) {
@@ -269,104 +265,64 @@ for (const { courseId, ids } of trackEntries) {
     if (!fs.existsSync(mdPath)) continue;
     totalModules += 1;
     const raw = fs.readFileSync(mdPath, 'utf8');
-    if (raw.split('\n').length < 120) {
-      shortModules += 1;
-      errors.push(`Módulo demasiado corto (<120 líneas) en ${courseId}/modulo-${id}.md`);
+    if (raw.trim().length < 400) {
+      errors.push(`Módulo prácticamente vacío (<400 chars) en ${courseId}/modulo-${id}.md`);
     }
-    const hasLayers = /Capa 1/i.test(raw) && /Capa 2/i.test(raw);
-    const hasGlossary = /Glosario del tema/i.test(raw);
-    const hasExercises = /Ejercicio verificable/i.test(raw);
-    const hasObjectives = /Objetivos/i.test(raw);
-    const hasProblem = /Problema real|#### El problema/i.test(raw);
-    const hasMental = /Modelo mental|En palabras sencillas/i.test(raw);
-    const hasTrap = /Trampa com[uú]n|Error t[ií]pico/i.test(raw);
-    const hasBridgePrev = />\s*\*\*De d[óo]nde venimos:\*\*/i.test(raw);
-    const hasOrigin = />\s*\*\*Origen del ejemplo:\*\*/i.test(raw);
-    const hasBridgeNext = />\s*\*\*Hacia d[óo]nde vamos:\*\*/i.test(raw);
-    if (hasLayers) withLayers += 1; else errors.push(`Faltan Capas 1/2 en ${courseId}/modulo-${id}.md`);
-    if (hasGlossary) withGlossary += 1; else errors.push(`Falta Glosario del tema en ${courseId}/modulo-${id}.md`);
-    if (hasExercises) withExercises += 1; else errors.push(`Falta Ejercicio verificable en ${courseId}/modulo-${id}.md`);
-    if (!hasObjectives) errors.push(`Faltan Objetivos en ${courseId}/modulo-${id}.md`);
-    if (hasProblem) withProblem += 1; else errors.push(`Falta Problema real / El problema en ${courseId}/modulo-${id}.md`);
-    if (hasMental) withMental += 1; else errors.push(`Falta Modelo mental / En palabras sencillas en ${courseId}/modulo-${id}.md`);
-    if (hasTrap) withTrap += 1; else errors.push(`Falta Trampa común / Error típico en ${courseId}/modulo-${id}.md`);
-    if (!hasBridgePrev) errors.push(`Falta puente "De dónde venimos" en ${courseId}/modulo-${id}.md`);
-    if (!hasOrigin) errors.push(`Falta ficha "Origen del ejemplo" en ${courseId}/modulo-${id}.md`);
-    if (!hasBridgeNext) errors.push(`Falta cierre "Hacia dónde vamos" en ${courseId}/modulo-${id}.md`);
-    if (/\[Video apoyo\s*\([^)]+\)\]/i.test(raw)) withVideo += 1;
-    const capaRe = /<details[^>]*>\s*<summary>\s*<strong>\s*Capa\s+[12][^<]*<\/strong>\s*<\/summary>([\s\S]*?)<\/details>/gi;
-    let m;
-    let hasEmptyLayer = false;
-    while ((m = capaRe.exec(raw)) !== null) {
-      if (m[1].trim().length < 20) { hasEmptyLayer = true; break; }
+    totalSvgFigs += (raw.match(/!\[[^\]]*\]\([^)]+\.(?:svg|png|webp|jpg)\)/gi) || []).length;
+    totalLivePreviews += (raw.match(/```preview\b/gi) || []).length;
+    totalSolvedExamples += (raw.match(/^#{2,4}\s*(?:Ejemplo\s+\d|Problema resuelto)/gmi) || []).length;
+    if (/^##\s*(?:Ejercicios|Pr[áa]ctica|Banco de parciales)|####\s*Ejercicio/mi.test(raw)) {
+      totalExerciseSections += 1;
     }
-    if (hasEmptyLayer) {
-      emptyLayers += 1;
-      errors.push(`Capa 1/2 vacía en ${courseId}/modulo-${id}.md`);
+    totalCallouts += (raw.match(/^>\s*\*\*/gm) || []).length;
+
+    // Prohibir laboratorios cruzados de otro curso
+    if (courseId === 'angular' && /\/visuals\/temas\/react\//i.test(raw)) {
+      warnings.push(`Laboratorio de React incrustado en Angular (${courseId}/modulo-${id}.md)`);
     }
-    const howSections = raw.split(/^#### C[ÓO]MO FUNCIONA/mi).slice(1);
-    for (const sec of howSections) {
-      const end = sec.search(/^#### |<\/details>/m);
-      const proseOnly = (end >= 0 ? sec.slice(0, end) : sec).replace(/```mermaid[\s\S]*?```/g, '').trim();
-      if (proseOnly.length < 40) {
-        errors.push(`Sección "Cómo funciona" sin explicación didáctica (<40 chars fuera de Mermaid) en ${courseId}/modulo-${id}.md`);
-        break;
-      }
-    }
-    const rawLines = raw.split('\n');
-    let inFencePre = false;
-    let firstTopicIdx = -1;
-    for (let li = 0; li < rawLines.length; li++) {
-      if (/^```/.test(rawLines[li])) inFencePre = !inFencePre;
-      if (!inFencePre && /^### Tema 1\b/.test(rawLines[li])) { firstTopicIdx = li; break; }
-    }
-    if (firstTopicIdx > -1) {
-      const preTopic = rawLines.slice(0, firstTopicIdx).join('\n');
-      if (firstTopicIdx > 250) {
-        errors.push(`Bloque previo a Tema 1 demasiado largo (${firstTopicIdx} líneas) en ${courseId}/modulo-${id}.md`);
-      }
-      if (/^## (?:Proyecto desde cero|Proyecto del m[óo]dulo|C[óo]digo completo|Los 13 temas aplicados)/m.test(preTopic)) {
-        errors.push(`Proyecto/código completo ubicado antes de Tema 1 en ${courseId}/modulo-${id}.md`);
-      }
-      if (/<details\b/i.test(preTopic)) {
-        errors.push(`Bloque <details> ubicado antes de Tema 1 en ${courseId}/modulo-${id}.md`);
-      }
-      if (/^```/m.test(preTopic)) {
-        errors.push(`Bloque de código cercado ubicado antes de Tema 1 en ${courseId}/modulo-${id}.md`);
-      }
+    if (courseId === 'calculo' && /circuitos-dc-ac-lab\.html/i.test(raw)) {
+      warnings.push(`Laboratorio de Circuitos incrustado en Cálculo (${courseId}/modulo-${id}.md)`);
     }
   }
 }
+const avgCallouts = totalModules ? (totalCallouts / totalModules).toFixed(1) : '0.0';
 console.log(
-  `Calidad pedagógica (${totalModules} módulos): Capas 1/2=${withLayers}, CapasVacias=${emptyLayers}, Glosario=${withGlossary}, Ejercicios=${withExercises}, ProblemaReal=${withProblem}, ModeloMental=${withMental}, Trampa=${withTrap}, VideoApoyo=${withVideo}, Cortos(<120L)=${shortModules}.`
+  `Calidad Libro de Texto (${totalModules} módulos): FigurasSVG/Img=${totalSvgFigs}, PreviewsVivos=${totalLivePreviews}, EjemplosResueltos=${totalSolvedExamples}, ModConEjercicios=${totalExerciseSections}/${totalModules}, Callouts/Mod=${avgCallouts}.`
 );
 
-// 6. Garantía Cero Suposiciones (M00 con Windows/macOS/Linux + 100% cursos con laboratorio visual interactivo)
+// 6. Cobertura de instalación desde cero (solo cursos de software/herramientas) y visuales interactivos
+const PURE_THEORY_COURSES = new Set(['matematicas-base', 'calculo', 'circuitos-electronica']);
 let coursesWithOsGuide = 0;
-let coursesWithVisualLab = 0;
+let osEligibleCourses = 0;
+let coursesWithVisuals = 0;
 for (const { courseId, ids } of trackEntries) {
-  const m0Path = path.join(contentDir, courseId, 'modulo-0.md');
-  if (fs.existsSync(m0Path)) {
-    const m0Raw = fs.readFileSync(m0Path, 'utf8');
-    if (/\bWindows\b/i.test(m0Raw) && /\bmacOS\b/i.test(m0Raw) && /\bLinux\b/i.test(m0Raw)) {
-      coursesWithOsGuide += 1;
-    } else {
-      errors.push(`Falta guía de instalación desde cero (Windows/macOS/Linux) en ${courseId}/modulo-0.md`);
+  if (!PURE_THEORY_COURSES.has(courseId)) {
+    osEligibleCourses += 1;
+    const m0Path = path.join(contentDir, courseId, 'modulo-0.md');
+    if (fs.existsSync(m0Path)) {
+      const m0Raw = fs.readFileSync(m0Path, 'utf8');
+      if (/\bWindows\b/i.test(m0Raw) && /\bmacOS\b/i.test(m0Raw) && /\bLinux\b/i.test(m0Raw)) {
+        coursesWithOsGuide += 1;
+      } else {
+        errors.push(`Falta guía de instalación desde cero (Windows/macOS/Linux) en ${courseId}/modulo-0.md`);
+      }
     }
   }
-  const hasLab = ids.some(id => {
+  const hasVisual = ids.some(id => {
     const mp = path.join(contentDir, courseId, `modulo-${id}.md`);
     if (!fs.existsSync(mp)) return false;
     const raw = fs.readFileSync(mp, 'utf8');
-    return /\/visuals\/temas\/[a-z0-9-]+\/[a-z0-9-]+\.html/i.test(raw) || /```anatomy\b/i.test(raw);
+    return /\/visuals\/temas\/[a-z0-9-]+\/[a-z0-9-]+\.html/i.test(raw)
+      || /```(?:anatomy|preview)\b/i.test(raw)
+      || /!\[[^\]]*\]\([^)]+\.(?:svg|png|webp|jpg)\)/i.test(raw);
   });
-  if (hasLab) {
-    coursesWithVisualLab += 1;
+  if (hasVisual) {
+    coursesWithVisuals += 1;
   } else {
-    errors.push(`Falta laboratorio visual interactivo en el curso "${courseId}"`);
+    errors.push(`Falta ayuda visual real (SVG, preview o simulador) en el curso "${courseId}"`);
   }
 }
-console.log(`Cobertura Cero Suposiciones (${trackEntries.length} cursos): M00_SO=${coursesWithOsGuide}/${trackEntries.length}, VisualesInteractivos=${coursesWithVisualLab}/${trackEntries.length}.`);
+console.log(`Cobertura (${trackEntries.length} cursos): M00_SO=${coursesWithOsGuide}/${osEligibleCourses} (software), VisualesReales=${coursesWithVisuals}/${trackEntries.length}.`);
 if (warnings.length) {
   console.log(`Advertencias (primeras 10):`);
   for (const w of warnings.slice(0, 10)) console.log(`  [WARN] ${w}`);

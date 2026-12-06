@@ -1,7 +1,5 @@
 # Módulo 9: Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict
 
-> **De dónde venimos:** En el [Módulo 8: Testing y contratos TS](/curso/typescript/8) dejaste listo en `~/labs/typescript/aurora-ts`: *Suite de pruebas ejecutables sobre validarPedido y reservarStock en src/aurora.test.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict**.
-
 ## Aprende construyendo
 
 ### Tema 1: Ensamblar el punto de entrada maestro src/index.ts uniendo todo el dominio · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - compilar a `dist/` con `npx tsc` verificando 0 errores: Artefacto listo para producción
 - ejecutar tanto el flujo maestro como la suite `node --test`: Verificación integral real
 
-> **Antes de empezar:** Conectamos en `src/index.ts` las piezas reales que fuiste creando paso a paso: `CatalogoEnMemoria`, `validarPedido`, `reservarStock`, `CacheTipada`, `describirPago` y `etiquetar`.
+**Problema real:** Tener archivos sueltos de ejercicios sin probar cómo cooperan juntos como una librería coherente.
 
-> **Problema real:** Tener archivos sueltos de ejercicios sin probar cómo cooperan juntos como una librería coherente.
-
-> **Modelo mental:** `src/index.ts` actúa como la fachada pública (*barrel* limpio) y ejecuta un flujo completo de compra tipado de principio a fin.
+**Modelo mental:** `src/index.ts` actúa como la fachada pública (*barrel* limpio) y ejecuta un flujo completo de compra tipado de principio a fin.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Compilar a `dist/` con `npx tsc` verificando 0 errores:** Artefacto listo para producción.
 3. **Ejecutar tanto el flujo maestro como la suite `node --test`:** Verificación integral real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Fachada pública (`src/index.ts`):** Punto de entrada único y documentado que expone la API pública tipada de una librería.
 - **Compilación limpia:** Salida de `tsc` con cero errores y cero `any` implícitos.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/index.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/07_clases.ts`, `src/19_validacion_frontera.ts`, `src/20_async_result.ts`, `src/04_uniones.ts`, `src/06_satisfies.ts`, `src/aurora.test.ts` · Comando para probarlo: `npx tsc --noEmit && node src/index.ts && node --test src/aurora.test.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/index.ts`:
 
@@ -80,19 +74,16 @@ npx tsc --noEmit && node src/index.ts && node --test src/aurora.test.ts
 
 Cada paso (validación runtime -> búsqueda tipada -> reserva Result -> pago discriminado -> formato) funciona junto con cero `any`.
 
-> **Salida esperada:**
-> ```text
-> Pedido OK: Cafe Origen x2 = $29.80 | Aprobado ref=AUR-FINAL
-> tests 2 | pass 2 | fail 0
-> ```
+**Salida esperada:**
+```text
+Pedido OK: Cafe Origen x2 = $29.80 | Aprobado ref=AUR-FINAL
+tests 2 | pass 2 | fail 0
+```
 
 > **Trampa común:** Olvidar ejecutar `npx tsc --noEmit` después del último refactor.
 
-> **Si algo falla:**
-> - **Nota:** Si quieres compilar a `dist/` en JS estándar, ejecuta `npx tsc`.
-
-> **Dudas frecuentes:**
-> - *¿Qué curso aprovecha inmediatamente este nivel de TypeScript?* [React](/curso/react/0), [Angular](/curso/angular/0) o [Node.js](/curso/node/0).
+**Si algo falla:**
+- **Nota:** Si quieres compilar a `dist/` en JS estándar, ejecuta `npx tsc`.
 
 #### Ejercicio verificable 1
 En `src/index.ts`, ¿qué papel cumple `validarPedido` antes de consultar el catálogo y reservar stock?
@@ -112,11 +103,9 @@ Al terminar este tema sabrás:
 - crear `readme.md` describiendo la arquitectura del dominio: Cierre profesional
 - ejecutar `npm run typecheck && npm test`: Todo en verde
 
-> **Antes de empezar:** Documenta los scripts de `package.json` (`typecheck`, `test`, `start`) y el `README.md` para que cualquier persona verifique tu proyecto en 2 comandos.
+**Problema real:** Un proyecto sin scripts claros en `package.json` obliga a adivinar cómo probarlo.
 
-> **Problema real:** Un proyecto sin scripts claros en `package.json` obliga a adivinar cómo probarlo.
-
-> **Modelo mental:** Añadir `"typecheck": "tsc --noEmit"` y `"test": "node --test src/*.test.ts"` convierte la verificación en estándar del proyecto.
+**Modelo mental:** Añadir `"typecheck": "tsc --noEmit"` y `"test": "node --test src/*.test.ts"` convierte la verificación en estándar del proyecto.
 
 #### Cómo funciona
 
@@ -129,7 +118,7 @@ flowchart LR
 2. **Crear `README.md` describiendo la arquitectura del dominio:** Cierre profesional.
 3. **Ejecutar `npm run typecheck && npm test`:** Todo en verde.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Script `typecheck`:** Comando estándar (`tsc --noEmit`) usado en CI y desarrollo para validar tipos sin emitir archivos.
 - **Portafolio reproducible:** Repositorio con scripts claros y cero dependencias ocultas.
 
@@ -139,8 +128,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/index.ts`, `package.json` · Comando para probarlo: `npm pkg set scripts.typecheck="tsc --noEmit" scripts.test="node --test src/*.test.ts" && npm run typecheck && npm test`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `README.md`:
 
@@ -159,18 +146,15 @@ npm pkg set scripts.typecheck="tsc --noEmit" scripts.test="node --test src/*.tes
 
 Confirmas con los propios scripts de `package.json` que el proyecto entero pasa verificación estricta y pruebas.
 
-> **Salida esperada:**
-> ```text
-> tests 2 | pass 2 | fail 0
-> ```
+**Salida esperada:**
+```text
+tests 2 | pass 2 | fail 0
+```
 
 > **Trampa común:** Olvidar incluir `node_modules/` y `dist/` en `.gitignore`.
 
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** [React](/curso/react/0), [Angular](/curso/angular/0) y [Node.js](/curso/node/0).
-
-> **Dudas frecuentes:**
-> - *¿Ya dominas TypeScript a nivel profesional?* Sí: cubriste fundamentos, uniones discriminadas, narrowing, genéricos, utility/mapped/conditional types, validación runtime, asincronía Result y testing.
+**Si algo falla:**
+- **Siguientes cursos recomendados:** [React](/curso/react/0), [Angular](/curso/angular/0) y [Node.js](/curso/node/0).
 
 #### Ejercicio verificable 2
 ¿Qué dos comandos estándar en `package.json` garantizan en CI tanto la corrección de tipos como el comportamiento funcional?
@@ -190,11 +174,9 @@ Al terminar este tema sabrás:
 - correr `npm run typecheck && npm test` una última vez: Evidencia real
 - cerrar el curso listo para construir frontends y backends tipados a escala: Nivel master alcanzado
 
-> **Antes de empezar:** Verificamos objetivamente que en todo `src/` no se coló ningún `: any` ni `as any` y que todas las pruebas y chequeos pasan limpio.
+**Problema real:** Muchos proyectos se dicen «strict» pero esconden docenas de `as any` por debajo.
 
-> **Problema real:** Muchos proyectos se dicen «strict» pero esconden docenas de `as any` por debajo.
-
-> **Modelo mental:** Una auditoría automática buscando `: any` / `as any` en `src/` demuestra disciplina real de TypeScript.
+**Modelo mental:** Una auditoría automática buscando `: any` / `as any` en `src/` demuestra disciplina real de TypeScript.
 
 #### Cómo funciona
 
@@ -207,7 +189,7 @@ flowchart LR
 2. **Correr `npm run typecheck && npm test` una última vez:** Evidencia real.
 3. **Cerrar el curso listo para construir frontends y backends tipados a escala:** Nivel master alcanzado.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Disciplina de tipos:** Evitar atajos (`any`, `@ts-ignore`) resolviendo siempre la causa raíz con narrowing o tipos precisos.
 - **`@ts-expect-error` vs `@ts-ignore`:** Si algún test requiere suprimir un error a propósito, `@ts-expect-error` falla si el error desaparece, evitando comentarios muertos.
 
@@ -217,8 +199,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `scripts_auditoria.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `README.md`, `src/index.ts` · Comando para probarlo: `bash scripts_auditoria.sh`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `scripts_auditoria.sh`:
 
@@ -241,18 +221,15 @@ bash scripts_auditoria.sh
 
 Cero `any`, cero errores de compilación estricta y todas las pruebas unitarias aprobadas.
 
-> **Salida esperada:**
-> ```text
-> Auditoria TypeScript: 0 any, 0 errores, tests en verde
-> ```
+**Salida esperada:**
+```text
+Auditoria TypeScript: 0 any, 0 errores, tests en verde
+```
 
-> **Trampa común:** Usar `// @ts-ignore` para esconder un error real de tipos: oculta bugs futuros en esa línea para siempre.
+**Trampa común:** Usar `// @ts-ignore` para esconder un error real de tipos: oculta bugs futuros en esa línea para siempre.
 
-> **Si algo falla:**
-> - **Nota:** Usa `unknown` + type guards (o Zod) siempre que recibas datos sin forma garantizada.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo es aceptable `any`?* Prácticamente solo en firmas internas de utilidades genéricas muy bajas (como `(...args: any[]) => unknown`) o migraciones temporales controladas.
+**Si algo falla:**
+- **Nota:** Usa `unknown` + type guards (o Zod) siempre que recibas datos sin forma garantizada.
 
 #### Ejercicio verificable 3
 ¿Por qué `// @ts-expect-error` es preferible a `// @ts-ignore` cuando necesitas suprimir un error intencional en un test de tipos?
@@ -261,4 +238,40 @@ Cero `any`, cero errores de compilación estricta y todas las pruebas unitarias 
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora TypeScript (aurora-ts)** dentro de `~/labs/typescript/aurora-ts` con *Módulo integrador src/index.ts + build limpio + suite completa verificada en ~/labs/typescript/aurora-ts* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 12: Bases de datos relacionales con RDS (PostgreSQL real)
 
-> **De dónde venimos:** En el [Módulo 11: API Gateway](/curso/cloud/11) cerraste *Práctica verificable de API Gateway*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Bases de datos relacionales con RDS (PostgreSQL real)**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: RDS Instance y cuándo elegir SQL sobre NoSQL · Avanzado · 45 min
@@ -19,9 +17,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Módulo 4 completo.*
 
-> **Problema real:** El equipo de finanzas de RutaFlow necesita conciliar pagos parciales contra facturas y cruzar montos por cliente en reportes mensuales ad hoc. Intentar modelar esto en DynamoDB obligaría a duplicar datos manualmente, hacer múltiples escaneos costosos y arriesgar inconsistencias si un pago se registra sin actualizar el saldo de su factura.
+**Problema real:** El equipo de finanzas de RutaFlow necesita conciliar pagos parciales contra facturas y cruzar montos por cliente en reportes mensuales ad hoc. Intentar modelar esto en DynamoDB obligaría a duplicar datos manualmente, hacer múltiples escaneos costosos y arriesgar inconsistencias si un pago se registra sin actualizar el saldo de su factura.
 
-> **Modelo mental:** DynamoDB es un casillero ultrarrápido donde siempre sabes exactamente en qué cajón buscar; RDS (PostgreSQL) es una contabilidad relacional con reglas estrictas donde el motor impide registrar una factura de un cliente inexistente y te permite cruzar tablas con total flexibilidad.
+**Modelo mental:** DynamoDB es un casillero ultrarrápido donde siempre sabes exactamente en qué cajón buscar; RDS (PostgreSQL) es una contabilidad relacional con reglas estrictas donde el motor impide registrar una factura de un cliente inexistente y te permite cruzar tablas con total flexibilidad.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -34,8 +32,7 @@ flowchart LR
 2. **DynamoDB (NoSQL) para escala predecible:** Elige NoSQL cuando conoces de antemano tus patrones de acceso por clave y necesitas latencia constante de un dígito de milisegundo con escalado horizontal prácticamente ilimitado.
 3. **Criterio arquitectónico:** No es una guerra de tecnologías sino de patrones de acceso; muchos sistemas reales combinan DynamoDB para eventos de alto tráfico y RDS para contabilidad.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Amazon RDS:** Servicio gestionado de bases de datos relacionales (como PostgreSQL o MySQL) que automatiza aprovisionamiento, parches, respaldos y recuperación.
 - **Integridad referencial (`REFERENCES`):** Restricción declarada mediante llaves foráneas que impide insertar registros huérfanos (por ejemplo, una factura sin un cliente válido en `clientes`).
 - **Transacción ACID:** Conjunto de operaciones que se ejecutan de forma atómica, consistente, aislada y durable, garantizando que cambios multi-tabla (como registrar un pago y actualizar una factura) se completen juntos o se reviertan por completo.
@@ -46,8 +43,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws rds create-db-instance --db-instance-identifier mi-postgres --db-instance-class db.t3.micro --engine postgres --master-username admin --master-user-password admin123 --allocated-storage 20
@@ -90,9 +85,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Tema 1 de este módulo.*
 
-> **Problema real:** Durante una tarea de soporte, un operador ejecuta un `DELETE FROM facturas` olvidando la cláusula `WHERE` en producción. Sin un snapshot reciente y un procedimiento ensayado de restore, el equipo no puede recuperar el histórico de facturación ni aislar los datos borrados sin arriesgarse a sobrescribir transacciones legítimas posteriores.
+**Problema real:** Durante una tarea de soporte, un operador ejecuta un `DELETE FROM facturas` olvidando la cláusula `WHERE` en producción. Sin un snapshot reciente y un procedimiento ensayado de restore, el equipo no puede recuperar el histórico de facturación ni aislar los datos borrados sin arriesgarse a sobrescribir transacciones legítimas posteriores.
 
-> **Modelo mental:** Un snapshot de RDS es una fotografía inmutable del volumen de la base de datos en un instante preciso; restaurarlo nunca "rebobina" la base original en sitio, sino que levanta un clon independiente donde puedes inspeccionar, rescatar filas o promoverlo como nueva instancia principal.
+**Modelo mental:** Un snapshot de RDS es una fotografía inmutable del volumen de la base de datos en un instante preciso; restaurarlo nunca "rebobina" la base original en sitio, sino que levanta un clon independiente donde puedes inspeccionar, rescatar filas o promoverlo como nueva instancia principal.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -106,8 +101,7 @@ flowchart LR
 2. **Restauración no destructiva:** Al ejecutar `restore-db-instance-from-db-snapshot`, RDS no sobrescribe la base en producción; crea una instancia completamente nueva e independiente (`rutaflow-facturacion-restaurada`).
 3. **Seguridad operativa:** Porque la instancia original nunca se toca durante el restore, puedes verificar datos, auditar incidentes o probar migraciones sobre la copia antes de decidir si conmutas la aplicación al nuevo endpoint.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **DB Snapshot:** Copia puntual e inmutable del almacenamiento completo de una instancia RDS, conservada de forma independiente del ciclo de vida de la instancia si se crea manualmente.
 - **Restore fuera de sitio (out-of-place):** Mecanismo de RDS por el cual `restore-db-instance-from-db-snapshot` siempre crea una instancia nueva con un identificador y endpoint propios, dejando intacta la instancia original.
 - **RPO (Recovery Point Objective):** Cantidad máxima de datos (medida en tiempo) que una organización tolera perder entre el último respaldo válido y el momento de un incidente.
@@ -118,8 +112,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws rds create-db-snapshot --db-instance-identifier mi-postgres --db-snapshot-identifier snap-001
@@ -165,9 +157,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Tema 1 de este módulo.*
 
-> **Problema real:** Un desarrollador ejecuta un `ALTER TABLE` manual en su entorno local y en staging, pero olvida correrlo en producción antes del despliegue. Al subir la nueva versión de RutaFlow, todas las consultas de facturación fallan con `column "estado_pago" does not exist`, provocando una caída inmediata del servicio.
+**Problema real:** Un desarrollador ejecuta un `ALTER TABLE` manual en su entorno local y en staging, pero olvida correrlo en producción antes del despliegue. Al subir la nueva versión de RutaFlow, todas las consultas de facturación fallan con `column "estado_pago" does not exist`, provocando una caída inmediata del servicio.
 
-> **Modelo mental:** Las migraciones son el historial de commits de tu esquema de base de datos: cada archivo numerado (`V1`, `V2`, ...) se aplica una sola vez en orden estricto y queda anotado en una tabla de auditoría para que dev, staging y producción tengan exactamente la misma estructura.
+**Modelo mental:** Las migraciones son el historial de commits de tu esquema de base de datos: cada archivo numerado (`V1`, `V2`, ...) se aplica una sola vez en orden estricto y queda anotado en una tabla de auditoría para que dev, staging y producción tengan exactamente la misma estructura.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -180,8 +172,7 @@ flowchart LR
 2. **Ejecución idéntica en todos los entornos:** `V1` se ejecuta exactamente igual en `dev`, `staging` y `producción`, y `V2` siempre corre después de `V1`, eliminando columnas faltantes por cambios hechos a mano en consola.
 3. **Causa y efecto en despliegues:** Automatizar las migraciones garantiza que el código desplegado y el esquema de la base de datos evolucionen sincronizados y sean reproducibles desde cero.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Migración de esquema:** Script SQL versionado e inmutable que describe una transición incremental de la estructura de la base de datos (tablas, columnas, índices o restricciones).
 - **Tabla de control de migraciones:** Tabla interna (como `migraciones_aplicadas`, o `flyway_schema_history` en Flyway) que registra qué versiones ya se ejecutaron en ese entorno para no repetirlas.
 - **Idempotencia (en migraciones):** Propiedad que garantiza que ejecutar el proceso de migración múltiples veces produce el mismo estado final sin fallar ni corromper datos.
@@ -192,8 +183,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```sql
 -- V1__agregar_estado_pago.sql
@@ -219,7 +208,7 @@ END \$\$;
 "
 ```
 
-> **Trampa común:** Editar un archivo de migración ya aplicado en producción (`V1__...`) en lugar de crear una nueva versión (`V2__...`). En entornos donde `V1` ya figura en la tabla de control, los cambios editados nunca se aplican, generando divergencia silenciosa entre entornos (schema drift).
+**Trampa común:** Editar un archivo de migración ya aplicado en producción (`V1__...`) en lugar de crear una nueva versión (`V2__...`). En entornos donde `V1` ya figura en la tabla de control, los cambios editados nunca se aplican, generando divergencia silenciosa entre entornos (schema drift).
 
 #### Ejercicio verificable 3
 
@@ -229,4 +218,40 @@ END \$\$;
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 13: EC2 y Auto Scaling](/curso/cloud/13) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Cómputo elástico con EC2 y Auto Scaling**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Bases de datos relacionales con RDS (PostgreSQL real)** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Bases de datos relacionales con RDS (PostgreSQL real)** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Bases de datos relacionales con RDS (PostgreSQL real)** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

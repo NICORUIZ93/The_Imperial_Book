@@ -1,142 +1,125 @@
 # Módulo 11: Semiconductores, diodos, rectificadores y regulador Zener
 
-> **De dónde venimos:** Dominas circuitos pasivos DC/AC. Ahora inicias la electrónica activa con el semiconductor fundamental: el diodo de unión PN.
+Pasarás de componentes pasivos a semiconductores activos analizando diodos de silicio, puentes rectificadores y regulación Zener.
 
-## Objetivos de aprendizaje
-- Analizar circuitos con diodos de silicio usando el modelo práctico de caída \(0.7\text{ V}\).
-- Comprender la conversión AC → DC con puente rectificador de 4 diodos y capacitor de filtro.
-- Diseñar un regulador de tensión básico con diodo Zener y resistencia limitadora.
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Diodo silicio (0.7 V), puente rectificador y regulador Zener · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Todos los circuitos digitales y microcontroladores necesitan DC estable (5 V o 3.3 V), pero la pared entrega AC alterna; el diodo es el primer eslabón que lo resuelve.
-
-> **Modelo mental:** Un diodo es una **válvula antirretorno** con un resorte de \(0.7\text{ V}\): en sentido directo abre al superar \(0.7\text{ V}\); en sentido inverso bloquea. El **Zener** es una válvula de alivio diseñada para operar en inversa fijando un voltaje exacto \(V_Z\).
-
-#### Cómo funciona
-
-Para calcular la resistencia serie de un LED o diodo: \(R = \frac{V_s - V_D}{I_D}\) (silicio \(0.7\text{ V}\), LED rojo \(\approx 2.0\text{ V}\)). En un puente rectificador de onda completa, dos diodos conducen en cada semiciclo (\(V_{p,out} = V_{p,in} - 1.4\text{ V}\)) y el capacitor reduce el rizado \(V_r \approx \frac{I_{carga}}{2 f C}\).
+Un diodo de silicio conduce en polarización directa al superar \(V_D \approx 0.7\,\text{V}\) y bloquea en inversa. Un **puente de 4 diodos** convierte AC en DC pulsante de onda completa (frecuencia \(2f\)) con caída \(2 \times 0.7 = 1.4\,\text{V}\). Un **diodo Zener** trabaja en ruptura inversa manteniendo constante la tensión \(V_Z\) sobre una carga \(R_L\).
 
 \[
-I_D = \frac{V_s - V_D}{R}, \qquad V_r \approx \frac{I_L}{2 f C}
+I_D = \frac{V_s - 0.7\,\text{V}}{R}, \qquad V_r \approx \frac{I_L}{2 f C}, \qquad I_Z = I_s - I_L = \frac{V_s - V_Z}{R_s} - \frac{V_Z}{R_L}
 \]
 
-```mermaid
-flowchart LR
-  AC["AC 12 Vrms"] --> Br["Puente 4 diodos (onda completa)"]
-  Br --> Cap["Capacitor filtro (reduce rizado)"]
-  Cap --> Zen["Regulador Zener -> DC estable 5.1 V"]
-```
+![Esquema de regulador de voltaje con diodo Zener y carga RL](/content/figures/circuitos/m11-diodo-zener.svg)
 
-[Simulador Interactivo: Diodo de Silicio en vivo (Pestaña 3)](/visuals/temas/ingenieria/electronica-lab.html)
+[Simulador interactivo: Diodo de Silicio en vivo (Pestaña 3)](/visuals/temas/ingenieria/electronica-lab.html)
 
-> **En 60 segundos:** Diodo silicio = 0.7 V en directa, abierto en inversa. LED siempre lleva resistencia serie. Zener trabaja en inversa fijando \(V_Z\).
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Verificar tanto la corriente mínima \(I_{Z,min}\) como la potencia máxima \(P_Z = V_Z I_Z\) de un diodo Zener.
-> - **No:** Conectar un LED directamente a una batería de 5 V o 9 V sin resistencia limitadora.
+#### Ejemplo 1: Análisis completo de un regulador Zener con carga
 
-> **Predice antes de ejecutar:** Quieres encender un LED rojo (\(V_F = 2.0\text{ V}\)) a \(15\text{ mA}\) desde una fuente de \(5\text{ V}\). ¿Qué resistencia necesitas?
->
-> **Respuesta:** \(R = \frac{5 - 2}{0.015} = 200\,\Omega\) (valor comercial estándar: \(220\,\Omega\)).
+En el esquema superior (\(V_s = 12\,\text{V}\), \(R_s = 220\,\Omega\), \(V_Z = 5.1\,\text{V}\), \(R_L = 510\,\Omega\)), calcula \(I_s\), \(I_L\), \(I_Z\) y la potencia \(P_Z\) con carga y sin carga.
 
-> **Trampa común:** Conectar un diodo Zener en polarización directa esperando que regule a 5.1 V: en directa se comporta como un diodo normal de 0.7 V.
+**Desarrollo paso a paso:**
 
-#### Glosario del tema
-- **Tensión umbral (Vf):** Caída mínima necesaria para que un diodo conduzca (\(\approx 0.7\text{ V}\) en silicio).
-- **Voltaje de rizado (Vr):** Pequeña ondulación residual sobre el voltaje DC tras rectificar y filtrar.
+\[
+\begin{aligned}
+I_s &= \frac{12 - 5.1}{220} = \frac{6.9}{220} = 31.36\,\text{mA} \\
+I_L &= \frac{5.1}{510} = 10.0\,\text{mA} \implies I_Z = 31.36 - 10.0 = 21.36\,\text{mA} \\
+P_Z &= (5.1\,\text{V})(21.36\,\text{mA}) = 109\,\text{mW} \\
+\text{Sin carga } (I_L = 0): \quad P_{Z,\max} &= (5.1\,\text{V})(31.36\,\text{mA}) = 160\,\text{mW}
+\end{aligned}
+\]
 
-</details>
+#### Ejemplo 2: Capacitor de filtro en puente rectificador
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Un puente rectificador alimentado a \(60\,\text{Hz}\) entrega \(I_L = 0.24\,\text{A}\). Halla \(C\) para mantener un rizado \(V_r \le 0.5\,\text{V}\).
 
-#### Implementación paso a paso
+**Desarrollo paso a paso:**
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/12_diodos.py` · Comando de verificación: `python3 src/12_diodos.py`.
+\[
+\begin{aligned}
+C &= \frac{I_L}{2 f V_r} = \frac{0.24}{2(60)(0.5)} = \frac{0.24}{60} = 4\times 10^{-3}\,\text{F} = 4000\,\mu\text{F} \;(\text{comercial: } 4700\,\mu\text{F})
+\end{aligned}
+\]
 
-**Paso 1 — Crea y ejecuta `src/12_diodos.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/12_diodos.py
-Vs, Vz, R, RL = 12.0, 5.1, 220.0, 510.0
-Is = (Vs - Vz) / R
-IL = Vz / RL
-Iz = Is - IL
-print(f"Regulador Zener 5.1V -> Is={Is*1e3:.1f} mA, IL={IL*1e3:.1f} mA, Iz={Iz*1e3:.1f} mA, Pz={Vz*Iz*1e3:.1f} mW")
-EOF
-python3 src/12_diodos.py
-```
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio verificable 1
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-Ejecuta `src/12_diodos.py`. ¿Qué sucede con \(I_Z\) y \(P_Z\) si se desconecta la carga (\(R_L \to \infty\))?
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-**Respuesta esperada:** Toda la corriente \(I_s = 31.4\text{ mA}\) pasa por el Zener, disipando \(P_Z = 160\text{ mW}\) (debe soportarlo sin quemarse).
-
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | LED \(V_F=2\text{ V}, I=10\text{ mA}\) desde \(12\text{ V} \implies R\) | \(1\text{ k}\Omega\) |
-| **2** | Diodo silicio en directa con \(V_s=5\text{ V}, R=430\,\Omega \implies I_D\) | \(10\text{ mA}\) |
-| **3** | Diodo conectado al revés con \(5\text{ V} \implies I_D\) | \(0\text{ mA}\) |
-| **4** | Caída total de diodos en un puente de 4 diodos por semiciclo | \(2 \times 0.7 = 1.4\text{ V}\) |
-| **5** | Frecuencia del rizado en onda completa con red de 60 Hz | \(120\text{ Hz}\) |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Un diodo de silicio está en serie con \(R = 430\,\Omega\) y una fuente de \(5\,\text{V}\). Calcula \(I_D\) en directa y en inversa.
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 11] %s | Script: src/12_diodos.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Por qué un puente de onda completa requiere un capacitor la mitad de grande que un rectificador de media onda para el mismo rizado?
-
-**Respuesta esperada:** Porque recarga el capacitor dos veces por ciclo (120 Hz en lugar de 60 Hz), reduciendo a la mitad el tiempo de descarga.
+\[
+\begin{aligned}
+\text{Directa: } I_D = \frac{5 - 0.7}{430} = 10\,\text{mA}; \qquad \text{Inversa: } I_D = 0\,\text{mA}
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Principios de Electrónica (7ª ed.)** — Albert Malvino & David Bates, Cap. 3–5.
-- **Dispositivos Electrónicos (8ª ed.)** — Thomas L. Floyd, Cap. 2–3.
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora llega el corazón de la amplificación con tus 4 ejercicios reales resueltos: [Módulo 12: Transistor BJT y Punto Q](/curso/circuitos-electronica/12).
+Calcula el voltaje pico de salida de un puente de 4 diodos alimentado con secundario de \(12\,\text{V}_{\text{rms}}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+V_{p,\text{in}} &= 12\sqrt{2} = 16.97\,\text{V} \implies V_{p,\text{out}} = 16.97 - 1.4 = 15.57\,\text{V}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Dos diodos de silicio en serie con \(R = 1\,\text{k}\Omega\) se conectan a \(10\,\text{V}\). Halla \(I\) y \(V_R\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+V_R &= 10 - 2(0.7) = 8.6\,\text{V}, \qquad I = \frac{8.6}{1\,\text{k}} = 8.6\,\text{mA}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+En el regulador Zener del Ejemplo 1, ¿cuál es la resistencia mínima \(R_{L,\min}\) antes de que el Zener deje de regular (\(I_Z = 0\))?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+I_{L,\max} &= I_s = 31.36\,\text{mA} \implies R_{L,\min} = \frac{5.1}{31.36\times 10^{-3}} \approx 162.6\,\Omega
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+En un regulador Zener de \(V_Z = 9.1\,\text{V}\) con \(R_s = 150\,\Omega\) y \(R_L = 1\,\text{k}\Omega\), ¿qué voltaje mínimo de entrada \(V_{s,\min}\) mantiene la regulación?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+V_Z &= V_{s,\min}\cdot \frac{R_L}{R_s + R_L} \implies V_{s,\min} = 9.1\cdot \frac{1150}{1000} = 10.47\,\text{V}
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Floyd, *Dispositivos Electrónicos* (8ª ed.), Caps. 2–3; Malvino & Bates, Caps. 3–5.

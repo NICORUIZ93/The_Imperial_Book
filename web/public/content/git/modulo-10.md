@@ -1,7 +1,5 @@
 # Módulo 10: Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes
 
-> **De dónde venimos:** En el [Módulo 9: Tags y SemVer](/curso/git/9) dejaste listo en `~/labs/git/aurora-repo`: *Tag anotado v1.0.0 creado y sincronizado con origin en aurora-repo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes**.
-
 ## Aprende construyendo
 
 ### Tema 1: Git Hooks versionables con core.hooksPath (pre-commit anti-secretos) · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - activar `git config core.hookspath .githooks`: Conecta los hooks versionados al repo
 - recordar que los hooks locales son conveniencia; la seguridad obligatoria siempre se duplica en ci: Porque localmente alguien podría usar `--no-verify`
 
-> **Antes de empezar:** Los hooks en `.git/hooks/` no se suben a Git porque `.git` es local. Usando una carpeta `.githooks/` y `git config core.hooksPath .githooks`, todo el equipo comparte el mismo escudo automático.
+**Problema real:** Un desarrollador sube accidentalmente `API_KEY=sk_live_...` a un repositorio público.
 
-> **Problema real:** Un desarrollador sube accidentalmente `API_KEY=sk_live_...` a un repositorio público.
-
-> **Modelo mental:** Un hook `pre-commit` es un guardia automático que inspecciona los archivos en Staging justo antes de sellar el commit: si detecta una palabra secreta o error de sintaxis, detiene el commit al instante.
+**Modelo mental:** Un hook `pre-commit` es un guardia automático que inspecciona los archivos en Staging justo antes de sellar el commit: si detecta una palabra secreta o error de sintaxis, detiene el commit al instante.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Activar `git config core.hooksPath .githooks`:** Conecta los hooks versionados al repo.
 3. **Recordar que los hooks locales son conveniencia; la seguridad obligatoria SIEMPRE se duplica en CI:** Porque localmente alguien podría usar `--no-verify`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Git Hook (`pre-commit`):** Script ejecutado automáticamente por Git antes de crear un commit; si devuelve código distinto de 0, cancela el commit.
 - **`core.hooksPath`:** Configuración de Git para apuntar los hooks a una carpeta versionada en el repositorio.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.githooks/pre-commit` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `chmod +x .githooks/pre-commit && git config core.hooksPath .githooks && git add .githooks/pre-commit && git commit -m "chore: agregar hook pre-commit anti-secretos"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -72,18 +66,15 @@ chmod +x .githooks/pre-commit && git config core.hooksPath .githooks && git add 
 
 El propio commit pasó por tu nuevo hook `pre-commit` y quedó activo para proteger todos los commits futuros.
 
-> **Salida esperada:**
-> ```text
-> [main ...] chore: agregar hook pre-commit anti-secretos
-> ```
+**Salida esperada:**
+```text
+[main ...] chore: agregar hook pre-commit anti-secretos
+```
 
 > **Trampa común:** Poner una suite de pruebas de 10 minutos dentro de `pre-commit`: todo el equipo terminará usando `--no-verify` para saltárselo.
 
-> **Si algo falla:**
-> - **Hook no se ejecuta:** Verifica permisos con `chmod +x .githooks/pre-commit` y confirma `git config --get core.hooksPath`.
-
-> **Dudas frecuentes:**
-> - *¿Qué herramientas gestionan hooks en equipos grandes?* `pre-commit` (Python/multilenguaje), `lefthook` (muy rápido en Go) o `husky` (Node).
+**Si algo falla:**
+- **Hook no se ejecuta:** Verifica permisos con `chmod +x .githooks/pre-commit` y confirma `git config --get core.hooksPath`.
 
 #### Ejercicio verificable 1
 ¿Por qué las verificaciones de un hook `pre-commit` también deben ejecutarse obligatoriamente en CI en el servidor?
@@ -103,11 +94,9 @@ Al terminar este tema sabrás:
 - listar worktrees activos con `git worktree list`: Control claro de carpetas abiertas
 - eliminar el worktree limpiamente con `git worktree remove`: Nunca lo borres solo con `rm -rf` sin correr `git worktree prune`
 
-> **Antes de empezar:** Estás en una rama grande con 15 archivos editados y necesitas revisar un PR urgente en `main` sin hacer `stash` ni destruir tu caché de compilación.
+**Problema real:** Cambiar de rama con `git switch` obliga a reinstalar dependencias y perder el contexto abierto en tu editor.
 
-> **Problema real:** Cambiar de rama con `git switch` obliga a reinstalar dependencias y perder el contexto abierto en tu editor.
-
-> **Modelo mental:** `git worktree add ../aurora-hotfix main` abre una **segunda carpeta física** vinculada al mismo `.git` donde puedes abrir `main` en otra ventana de tu editor en paralelo.
+**Modelo mental:** `git worktree add ../aurora-hotfix main` abre una **segunda carpeta física** vinculada al mismo `.git` donde puedes abrir `main` en otra ventana de tu editor en paralelo.
 
 #### Cómo funciona
 
@@ -121,7 +110,7 @@ flowchart LR
 2. **Listar worktrees activos con `git worktree list`:** Control claro de carpetas abiertas.
 3. **Eliminar el worktree limpiamente con `git worktree remove`:** Nunca lo borres solo con `rm -rf` sin correr `git worktree prune`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git worktree`:** Permite tener múltiples directorios de trabajo simultáneos en distintas ramas compartiendo el mismo repositorio `.git`.
 - **Regla de exclusividad:** Git impide abrir exactamente la misma rama en dos worktrees a la vez para evitar conflictos internos.
 
@@ -131,8 +120,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `24_practica_worktree.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 24_practica_worktree.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `24_practica_worktree.sh`:
 
@@ -154,18 +141,15 @@ bash 24_practica_worktree.sh
 
 Creaste una segunda carpeta en otra rama en menos de 1 segundo y la limpiaste sin dejar rastro.
 
-> **Salida esperada:**
-> ```text
-> Lista con 2 worktrees -> eliminado limpiamente
-> ```
+**Salida esperada:**
+```text
+Lista con 2 worktrees -> eliminado limpiamente
+```
 
 > **Trampa común:** Borrar un worktree con `rm -rf` y luego intentar usar esa rama: Git creerá que sigue ocupada hasta que ejecutes `git worktree prune`.
 
-> **Si algo falla:**
-> - **Nota:** Al ser carpetas separadas, cada worktree tiene su propio `node_modules`/`build` sin pisarse.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo brilla más `worktree`?* Para revisar PRs urgentes o correr pruebas largas en una rama mientras sigues programando en otra.
+**Si algo falla:**
+- **Nota:** Al ser carpetas separadas, cada worktree tiene su propio `node_modules`/`build` sin pisarse.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja ofrece `git worktree` frente a `git stash` + `git switch` cuando surge una revisión urgente?
@@ -185,11 +169,9 @@ Al terminar este tema sabrás:
 - conocer git lfs para activos binarios >10 mb (modelos 3d, datasets, videos): Mantiene rápido `git clone`
 - guardar `.gitattributes` en el repositorio: Aplica automáticamente a todo el equipo
 
-> **Antes de empezar:** Un compañero en Windows abre un archivo creado en macOS/Linux y su editor cambia todos los saltos de línea de `LF` a `CRLF`: el `git diff` marca las 500 líneas como cambiadas.
+**Problema real:** Diffs gigantes falsos por culpa de `CRLF` vs `LF`, o un repositorio que pesa 4 GB porque alguien subió videos/PSD binarios a Git.
 
-> **Problema real:** Diffs gigantes falsos por culpa de `CRLF` vs `LF`, o un repositorio que pesa 4 GB porque alguien subió videos/PSD binarios a Git.
-
-> **Modelo mental:** `.gitattributes` fija saltos de línea `LF` uniformes para todos los sistemas operativos, y **Git LFS** sustituye archivos binarios pesados por punteros livianos en Git.
+**Modelo mental:** `.gitattributes` fija saltos de línea `LF` uniformes para todos los sistemas operativos, y **Git LFS** sustituye archivos binarios pesados por punteros livianos en Git.
 
 #### Cómo funciona
 
@@ -202,7 +184,7 @@ flowchart LR
 2. **Conocer Git LFS para activos binarios >10 MB (modelos 3D, datasets, videos):** Mantiene rápido `git clone`.
 3. **Guardar `.gitattributes` en el repositorio:** Aplica automáticamente a todo el equipo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`.gitattributes`:** Archivo versionado que define políticas por extensión (saltos de línea, diff personalizado, Git LFS).
 - **Git LFS:** Extensión de Git que guarda archivos binarios grandes fuera del historial de objetos dejando pequeños punteros de texto.
 
@@ -212,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.gitattributes` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add .gitattributes && git commit -m "chore: normalizar saltos de linea LF en .gitattributes"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `.gitattributes`:
 
@@ -231,18 +211,15 @@ git add .gitattributes && git commit -m "chore: normalizar saltos de linea LF en
 
 Aseguras que ningún script `.sh` de Tienda Aurora se rompa al editarse desde Windows.
 
-> **Salida esperada:**
-> ```text
-> [main ...] chore: normalizar saltos de linea LF en .gitattributes
-> ```
+**Salida esperada:**
+```text
+[main ...] chore: normalizar saltos de linea LF en .gitattributes
+```
 
-> **Trampa común:** Subir videos, backups `.sql` de 500 MB o binarios `.jar` al historial normal de Git: aunque luego los borres con `git rm`, siguen pesando 500 MB en el historial para siempre.
+**Trampa común:** Subir videos, backups `.sql` de 500 MB o binarios `.jar` al historial normal de Git: aunque luego los borres con `git rm`, siguen pesando 500 MB en el historial para siempre.
 
-> **Si algo falla:**
-> - **Limpiar un archivo gigante ya metido en historial antiguo:** Usa la herramienta `git-filter-repo` (sucesora oficial del lento `filter-branch`).
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar `git clone --depth 1` en CI?* Sí: un *shallow clone* descarga solo el último commit acelerando enormemente pipelines.
+**Si algo falla:**
+- **Limpiar un archivo gigante ya metido en historial antiguo:** Usa la herramienta `git-filter-repo` (sucesora oficial del lento `filter-branch`).
 
 #### Ejercicio verificable 3
 ¿Qué problema clásico entre Windows y macOS/Linux elimina declarar `*.sh text eol=lf` en `.gitattributes`?
@@ -251,4 +228,40 @@ Aseguras que ningún script `.sh` de Tienda Aurora se rompa al editarse desde Wi
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Hook pre-commit versionado en .githooks/ y manejo de múltiples ramas con git worktree* dentro de `~/labs/git/aurora-repo`. En el [Módulo 11: Flujos de equipo](/curso/git/11) continuaremos sobre estos mismos archivos para avanzar a **Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 13: Cómputo elástico con EC2 y Auto Scaling
 
-> **De dónde venimos:** En el [Módulo 12: RDS](/curso/cloud/12) cerraste *Práctica verificable de RDS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Cómputo elástico con EC2 y Auto Scaling**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: El modelo de ejecución de EC2 — instancias que son contenedores Docker reales · Avanzado · 30 min
@@ -19,9 +17,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Docker y Node.js; verifica `node --version`.
 
-> **Problema real:** Un equipo de plataforma automatiza el apagado nocturno de entornos de staging usando `TerminateInstances` por error en lugar de `StopInstances`. Al día siguiente, los volúmenes efímeros y la configuración instalada en las instancias desaparecen por completo, dejando sin entorno de pruebas a todo el sprint.
+**Problema real:** Un equipo de plataforma automatiza el apagado nocturno de entornos de staging usando `TerminateInstances` por error en lugar de `StopInstances`. Al día siguiente, los volúmenes efímeros y la configuración instalada en las instancias desaparecen por completo, dejando sin entorno de pruebas a todo el sprint.
 
-> **Modelo mental:** En Floci, una instancia EC2 no es un registro ficticio en memoria: cada `RunInstances` crea y arranca un contenedor Docker real cuyo ciclo de vida (`stop`, `start`, `rm -f`) se refleja 1:1 en los estados que reporta la API de EC2.
+**Modelo mental:** En Floci, una instancia EC2 no es un registro ficticio en memoria: cada `RunInstances` crea y arranca un contenedor Docker real cuyo ciclo de vida (`stop`, `start`, `rm -f`) se refleja 1:1 en los estados que reporta la API de EC2.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -40,8 +38,7 @@ stateDiagram-v2
 2. **Terminación definitiva:** `TerminateInstances` ejecuta `docker rm -f` y transiciona de `running` a `shutting_down → terminated`, destruyendo definitivamente la instancia y su estado efímero.
 3. **Ventana de consulta posterior:** Aunque ya no consume cómputo, la instancia `terminated` permanece consultable en el historial durante una hora antes de desaparecer, replicando el ciclo de vida oficial de AWS EC2.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Instancia EC2:** Unidad de cómputo virtual bajo demanda que en Floci se materializa como un contenedor Docker real gestionado por la API de EC2.
 - **Estado `stopped` vs `terminated`:** `stopped` detiene el contenedor conservándolo en disco para reiniciarlo con `StartInstances`, mientras que `terminated` ejecuta `docker rm -f` y destruye el contenedor de forma irreversible.
 - **Periodo de retención de metadatos:** Ventana aproximada de 1 hora durante la cual una instancia `terminated` sigue siendo consultable en `DescribeInstances` antes de desaparecer del listado.
@@ -52,8 +49,6 @@ stateDiagram-v2
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-1-ciclo-de-vida.sh — ejecutar con: bash tema-1-ciclo-de-vida.sh
@@ -97,9 +92,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Un desarrollador prueba un despliegue local en Floci con un grupo de seguridad sin regla de entrada al puerto 8080; en local la API responde igual porque Docker enruta por su red puente, pero al subir la misma plantilla a AWS producción todos los clientes reciben timeout.
+**Problema real:** Un desarrollador prueba un despliegue local en Floci con un grupo de seguridad sin regla de entrada al puerto 8080; en local la API responde igual porque Docker enruta por su red puente, pero al subir la misma plantilla a AWS producción todos los clientes reciben timeout.
 
-> **Modelo mental:** La AMI elige la imagen base del contenedor, la clave SSH importada (`ImportKeyPair`) sí se inyecta físicamente en el contenedor para acceso real, y el Security Group funciona en Floci como catálogo declarativo de plano de control que solo aplica filtrado de paquetes en AWS real.
+**Modelo mental:** La AMI elige la imagen base del contenedor, la clave SSH importada (`ImportKeyPair`) sí se inyecta físicamente en el contenedor para acceso real, y el Security Group funciona en Floci como catálogo declarativo de plano de control que solo aplica filtrado de paquetes en AWS real.
 
 #### LA ANALOGÍA
 La AMI es el molde de la instancia; el security group es la portería que declara qué tráfico debería entrar; la key pair es la llave real para entrar por SSH.
@@ -136,8 +131,7 @@ Los grupos de seguridad se crean, almacenan y devuelven correctamente vía `Crea
 
 **¿Por qué es importante?** Saber que los grupos de seguridad no filtran tráfico realmente en Floci evita que confundas "mi laboratorio funcionó a pesar de reglas restrictivas" con "mis reglas de seguridad son correctas": esa validación real solo la obtienes contra AWS de verdad.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **AMI (Amazon Machine Image):** Plantilla del sistema operativo y software base de una instancia; en Floci se resuelve contra una tabla de imágenes Docker con respaldo por defecto en Amazon Linux 2023.
 - **Security Group:** Firewall virtual con estado asociado a instancias EC2 que declara reglas de tráfico entrante y saliente; en Floci se persiste en el plano de control sin filtrado real de paquetes.
 - **Key Pair (`ImportKeyPair`):** Par de claves criptográficas SSH cuya clave pública se inyecta en `/root/.ssh/authorized_keys` del contenedor al arrancar.
@@ -148,8 +142,6 @@ Los grupos de seguridad se crean, almacenan y devuelven correctamente vía `Crea
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-2-security-group-y-clave.sh — ejecutar con: bash tema-2-security-group-y-clave.sh
@@ -191,12 +183,11 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Docker y Node.js; verifica `node --version`.
 
-> **Problema real:** Una aplicación web con vulnerabilidad SSRF permite a un atacante hacer peticiones `GET` arbitrarias al endpoint de metadatos IMDSv1 (`169.254.169.254`) y robar las credenciales temporales del rol IAM de la instancia sin necesidad de enviar encabezados personalizados.
+**Problema real:** Una aplicación web con vulnerabilidad SSRF permite a un atacante hacer peticiones `GET` arbitrarias al endpoint de metadatos IMDSv1 (`169.254.169.254`) y robar las credenciales temporales del rol IAM de la instancia sin necesidad de enviar encabezados personalizados.
 
-> **Modelo mental:** `UserData` es el guion de bienvenida que se ejecuta una sola vez al nacer el contenedor, e IMDSv2 es una ventanilla interna protegida por sesión: primero obtienes un token efímero con `PUT` y solo presentando ese token en un encabezado puedes leer identidad y credenciales de la instancia.
+**Modelo mental:** `UserData` es el guion de bienvenida que se ejecuta una sola vez al nacer el contenedor, e IMDSv2 es una ventanilla interna protegida por sesión: primero obtienes un token efímero con `PUT` y solo presentando ese token en un encabezado puedes leer identidad y credenciales de la instancia.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **UserData:** Script o directiva de inicialización que EC2 entrega a la instancia durante el primer arranque para instalar paquetes, escribir archivos o levantar servicios sin intervención manual.
 - **IMDSv2 (Instance Metadata Service v2):** Protocolo orientado a sesión que exige un token temporal obtenido mediante `PUT` antes de consultar `/latest/meta-data/`, mitigando ataques SSRF simples.
 - **TTL del token IMDSv2:** Tiempo de vida en segundos (`x-aws-ec2-metadata-token-ttl-seconds`) durante el cual el token emitido sigue siendo válido para consultar metadatos.
@@ -207,8 +198,6 @@ Prerrequisitos: Docker y Node.js; verifica `node --version`.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-3-userdata-imds.sh — ejecutar con: bash tema-3-userdata-imds.sh
@@ -229,7 +218,7 @@ bash tema-3-userdata-imds.sh
 docker logs "$(docker ps -lq)" | grep -ci 'secret\|password' || true
 ```
 
-> **Trampa común:** Escribir contraseñas, tokens o claves de API directamente dentro del script de `--user-data`. Ese script queda legible por cualquiera con permiso `DescribeInstanceAttribute` y suele filtrarse en `docker logs` o en `cloud-init-output.log`.
+**Trampa común:** Escribir contraseñas, tokens o claves de API directamente dentro del script de `--user-data`. Ese script queda legible por cualquiera con permiso `DescribeInstanceAttribute` y suele filtrarse en `docker logs` o en `cloud-init-output.log`.
 
 #### Ejercicio verificable 3
 
@@ -254,9 +243,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Temas 2-3 de este módulo.
 
-> **Problema real:** Un servicio de despacho corre sobre una única instancia EC2 lanzada manualmente; cuando el host subyacente sufre un fallo de hardware a las 3:00 a. m., el servicio permanece caído hasta que un ingeniero de guardia crea otra instancia a mano.
+**Problema real:** Un servicio de despacho corre sobre una única instancia EC2 lanzada manualmente; cuando el host subyacente sufre un fallo de hardware a las 3:00 a. m., el servicio permanece caído hasta que un ingeniero de guardia crea otra instancia a mano.
 
-> **Modelo mental:** Separar la Launch Configuration (el molde inmutable de cada instancia) del Auto Scaling Group (el contrato de cuántas instancias `InService` deben existir entre un mínimo y un máximo) convierte la disponibilidad de la flota en una declaración que la plataforma mantiene sola.
+**Modelo mental:** Separar la Launch Configuration (el molde inmutable de cada instancia) del Auto Scaling Group (el contrato de cuántas instancias `InService` deben existir entre un mínimo y un máximo) convierte la disponibilidad de la flota en una declaración que la plataforma mantiene sola.
 
 #### LA ANALOGÍA
 Un Auto Scaling Group es una flota con mínimo, máximo y capacidad deseada declarados: vos decís el resultado que querés, el grupo se encarga de los pasos para lograrlo.
@@ -296,8 +285,7 @@ aws autoscaling create-auto-scaling-group \
 
 **Cómo crece tu proyecto:** `demo-asg` es el grupo que mantiene siempre disponible al menos un nodo de reparto activo para el proyecto integrador, incluso si uno falla.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Launch Configuration:** Plantilla inmutable que define AMI, tipo de instancia, grupos de seguridad, clave SSH y UserData para las instancias que crea un Auto Scaling Group.
 - **Auto Scaling Group (ASG):** Recurso declarativo que mantiene el número de instancias `InService` alineado con `DesiredCapacity` dentro de los límites `MinSize` y `MaxSize`.
 - **Target Group Attachment:** Enlace que registra automáticamente instancias nuevas en un balanceador de carga y las da de baja antes de terminarlas.
@@ -308,8 +296,6 @@ aws autoscaling create-auto-scaling-group \
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-4-launch-config.sh — ejecutar con: bash tema-4-launch-config.sh
@@ -330,7 +316,7 @@ aws autoscaling create-auto-scaling-group --auto-scaling-group-name demo-asg \
   --launch-configuration-name demo-lc --min-size 1 --max-size 3 --desired-capacity 1 --availability-zones us-east-1a
 ```
 
-> **Trampa común:** Intentar modificar en el sitio una Launch Configuration ya existente para cambiar la AMI o el `UserData`. Las Launch Configurations son inmutables: debes crear una nueva versión con otro nombre y actualizar el ASG para que apunte a ella (o usar Launch Templates en AWS moderno).
+**Trampa común:** Intentar modificar en el sitio una Launch Configuration ya existente para cambiar la AMI o el `UserData`. Las Launch Configurations son inmutables: debes crear una nueva versión con otro nombre y actualizar el ASG para que apunte a ella (o usar Launch Templates en AWS moderno).
 
 #### Ejercicio verificable 4
 
@@ -355,9 +341,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Tema 4 de este módulo.
 
-> **Problema real:** Durante un pico de pedidos de fin de semana, un equipo sube la capacidad deseada sin configurar un cooldown ni drenaje mediante lifecycle hooks; el grupo oscila agresivamente entre lanzar y terminar instancias, cortando trabajos de procesamiento en curso.
+**Problema real:** Durante un pico de pedidos de fin de semana, un equipo sube la capacidad deseada sin configurar un cooldown ni drenaje mediante lifecycle hooks; el grupo oscila agresivamente entre lanzar y terminar instancias, cortando trabajos de procesamiento en curso.
 
-> **Modelo mental:** El reconciliador es un bucle de control cerrado: cada 10 segundos mide el estado observado (`InService`) contra el estado deseado (`DesiredCapacity`) y ejecuta únicamente la diferencia —lanzar si faltan, drenar y terminar si sobran— registrando cada decisión en `DescribeScalingActivities`.
+**Modelo mental:** El reconciliador es un bucle de control cerrado: cada 10 segundos mide el estado observado (`InService`) contra el estado deseado (`DesiredCapacity`) y ejecuta únicamente la diferencia —lanzar si faltan, drenar y terminar si sobran— registrando cada decisión en `DescribeScalingActivities`.
 
 #### LA ANALOGÍA
 El reconciliador compara, cada 10 segundos, cuántas instancias hay contra cuántas debería haber — como un encargado de turno que cuenta meseros y llama a alguien de guardia si faltan.
@@ -394,8 +380,7 @@ aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Aumenta la demanda simulada de procesamiento y observa las decisiones de capacidad. Documenta umbral, enfriamiento y capacidad máxima; al bajar la carga, comprueba que las tareas en curso no se pierden.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Reconciliador de capacidad:** Proceso periódico (cada 10 s en Floci) que compara instancias `InService` contra `DesiredCapacity` y lanza o termina instancias hasta igualar ambos números.
 - **Scale-out / Scale-in:** Expansión horizontal añadiendo instancias cuando falta capacidad (`scale-out`) o contracción eliminando instancias no protegidas cuando sobra (`scale-in`).
 - **Lifecycle Hook:** Pausa controlada durante el lanzamiento o terminación que permite ejecutar inicialización o drenaje de tareas antes de continuar (`CONTINUE`) o abortar (`ABANDON`).
@@ -406,8 +391,6 @@ aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-21/tema-5-reconciliador.sh — ejecutar con: bash tema-5-reconciliador.sh
@@ -426,7 +409,7 @@ sleep 12
 aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
 ```
 
-> **Trampa común:** Pedir una capacidad deseada mayor a `MaxSize` (o menor a `MinSize`) esperando que el grupo amplíe los límites automáticamente, o consultar `describe-scaling-activities` al milisegundo siguiente sin esperar al menos un ciclo de 10 segundos del reconciliador.
+**Trampa común:** Pedir una capacidad deseada mayor a `MaxSize` (o menor a `MinSize`) esperando que el grupo amplíe los límites automáticamente, o consultar `describe-scaling-activities` al milisegundo siguiente sin esperar al menos un ciclo de 10 segundos del reconciliador.
 
 #### Ejercicio verificable 5
 
@@ -451,9 +434,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Módulo 0 (fundamentos de redes: IP, puertos) y Floci corriendo.
 
-> **Problema real:** Un equipo despliega una base de datos PostgreSQL en una subred pública con IP pública y un Security Group abierto a `0.0.0.0/0` en el puerto `5432` para facilitar pruebas; en menos de una hora recibe miles de intentos automatizados de fuerza bruta desde Internet.
+**Problema real:** Un equipo despliega una base de datos PostgreSQL en una subred pública con IP pública y un Security Group abierto a `0.0.0.0/0` en el puerto `5432` para facilitar pruebas; en menos de una hora recibe miles de intentos automatizados de fuerza bruta desde Internet.
 
-> **Modelo mental:** Una VPC es tu edificio privado dividido en zonas de acceso: la subred pública es la recepción conectada a la calle por el Internet Gateway (donde va el balanceador), mientras que la subred privada es la bóveda interior donde viven la app y la base de datos, accesibles únicamente por pasillos autorizados mediante Security Groups.
+**Modelo mental:** Una VPC es tu edificio privado dividido en zonas de acceso: la subred pública es la recepción conectada a la calle por el Internet Gateway (donde va el balanceador), mientras que la subred privada es la bóveda interior donde viven la app y la base de datos, accesibles únicamente por pasillos autorizados mediante Security Groups.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -468,8 +451,7 @@ flowchart LR
 2. **Aislamiento de la capa de datos y aplicación:** El balanceador reenvía las peticiones hacia la subred privada donde corren la aplicación y la base de datos, protegidas por *security groups* que solo aceptan conexiones desde el balanceador.
 3. **Sin ruta directa desde Internet:** La subred privada carece de ruta entrante directa hacia Internet, eliminando la exposición pública directa de puertos de base de datos o servidores internos.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **VPC (Virtual Private Cloud):** Red virtual aislada en la nube con su propio espacio de direcciones IP privadas definido por un bloque CIDR (por ejemplo `10.0.0.0/16`).
 - **Subred pública vs privada:** Una subred pública tiene ruta hacia un Internet Gateway para exponer puntos de entrada como balanceadores; una subred privada carece de ruta entrante directa desde Internet.
 - **Bloque CIDR:** Notación (`IP/prefijo`, como `10.0.1.0/24`) que delimita el rango exacto de direcciones IP asignadas a una VPC, una subred o una regla de Security Group.
@@ -480,8 +462,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # 1. Crear la VPC
@@ -495,7 +475,7 @@ aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 
 aws ec2 describe-security-groups --group-ids "$SG"
 ```
 
-> **Trampa común:** Abrir el puerto de base de datos (`5432`) con `--cidr 0.0.0.0/0` en vez de limitarlo al bloque CIDR de la VPC o al Security Group de la aplicación, o crear subredes con rangos CIDR superpuestos que AWS rechaza.
+**Trampa común:** Abrir el puerto de base de datos (`5432`) con `--cidr 0.0.0.0/0` en vez de limitarlo al bloque CIDR de la VPC o al Security Group de la aplicación, o crear subredes con rangos CIDR superpuestos que AWS rechaza.
 
 #### Ejercicio verificable 6
 
@@ -526,4 +506,40 @@ aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names rutaflow
   --query 'AutoScalingGroups[0].Instances[].{Id:InstanceId,Estado:LifecycleState}'
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 14: ELB, CDN y DNS](/curso/cloud/14) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Balanceo de carga, CDN y DNS — ELB, CloudFront, Route53 y ACM**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Cómputo elástico con EC2 y Auto Scaling** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Cómputo elástico con EC2 y Auto Scaling** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Cómputo elástico con EC2 y Auto Scaling** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

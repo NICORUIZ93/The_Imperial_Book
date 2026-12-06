@@ -1,7 +1,5 @@
 # Módulo 19: Autenticación de usuarios con Cognito
 
-> **De dónde venimos:** En el [Módulo 18: Step Functions](/curso/cloud/18) cerraste *Práctica verificable de Step Functions*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Autenticación de usuarios con Cognito**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Por qué no construir tu propio sistema de autenticación · Avanzado · 45 min
@@ -12,9 +10,9 @@
 #### Objetivos
 Al finalizar este tema podrás: registrar un conductor real de RutaFlow en un User Pool de Amazon Cognito, distinguiendo entre el directorio de usuarios (`UserPool`) y las aplicaciones cliente (`UserPoolClient`) en lugar de construir un sistema de autenticación propio. Prerrequisitos: Módulo 6 completo.
 
-> **Problema real:** Un equipo implementa su propia tabla `usuarios` con contraseñas en PostgreSQL usando hashes rápidos (SHA-256 sin salt o bcrypt mal configurado), tokens JWT firmados con un secreto hardcoded y flujos caseros de "olvidé mi contraseña". Al primer pentest aparecen vulnerabilidades críticas: enumeración de cuentas, tokens imposibles de rotar o revocar, ausencia de MFA y exposición de datos sensibles ante una brecha. Delegar identidad a Cognito (o Auth0 / Firebase Auth / Microsoft Entra External ID) externaliza hashing, verificación por correo, MFA, bloqueo ante fuerza bruta y estándares OIDC/OAuth 2.0.
+**Problema real:** Un equipo implementa su propia tabla `usuarios` con contraseñas en PostgreSQL usando hashes rápidos (SHA-256 sin salt o bcrypt mal configurado), tokens JWT firmados con un secreto hardcoded y flujos caseros de "olvidé mi contraseña". Al primer pentest aparecen vulnerabilidades críticas: enumeración de cuentas, tokens imposibles de rotar o revocar, ausencia de MFA y exposición de datos sensibles ante una brecha. Delegar identidad a Cognito (o Auth0 / Firebase Auth / Microsoft Entra External ID) externaliza hashing, verificación por correo, MFA, bloqueo ante fuerza bruta y estándares OIDC/OAuth 2.0.
 
-> **Modelo mental:** En Cognito, un **User Pool** es el directorio gestionado de identidades (donde viven los usuarios, atributos como `email`, políticas de contraseña y ciclo de confirmación `UNCONFIRMED` -> `CONFIRMED`), mientras que un **App Client** (`UserPoolClient`) representa cada aplicación concreta que se conecta a ese directorio (ej. `app-conductor` móvil sin secreto, o backend confidencial con secreto), controlando qué flujos de autenticación permite. (Aparte existen los **Identity Pools**, que intercambian un token ya autenticado por credenciales IAM temporales de AWS si una app móvil necesita acceder directo a S3/DynamoDB).
+**Modelo mental:** En Cognito, un **User Pool** es el directorio gestionado de identidades (donde viven los usuarios, atributos como `email`, políticas de contraseña y ciclo de confirmación `UNCONFIRMED` -> `CONFIRMED`), mientras que un **App Client** (`UserPoolClient`) representa cada aplicación concreta que se conecta a ese directorio (ej. `app-conductor` móvil sin secreto, o backend confidencial con secreto), controlando qué flujos de autenticación permite. (Aparte existen los **Identity Pools**, que intercambian un token ya autenticado por credenciales IAM temporales de AWS si una app móvil necesita acceder directo a S3/DynamoDB).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -29,7 +27,7 @@ flowchart LR
 2. **Confirmación de identidad:** El usuario presenta el código recibido mediante `confirm-sign-up`, demostrando control real del correo o teléfono registrado.
 3. **Cuenta lista para autenticar:** Una vez confirmado, Cognito habilita `initiate-auth` para emitir tokens estándar, evitando que tu equipo mantenga código propio propenso a vulnerabilidades de criptografía o recuperación de cuentas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **User Pool:** Directorio gestionado de usuarios en Cognito que almacena cuentas, valida contraseñas, gestiona verificación de email/teléfono, MFA y emite tokens JWT tras el login.
 - **App Client (`UserPoolClient`):** Configuración registrada dentro de un User Pool que identifica a una app específica (web, móvil, CLI) y define sus flujos OAuth/auth permitidos y expiración de tokens.
 - **Identity Pool vs User Pool:** El User Pool resuelve *autenticación* (quién es el usuario y emitir JWT); el Identity Pool resuelve *autorización hacia APIs de AWS* (canjear un JWT por credenciales temporales IAM STS).
@@ -40,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear un `UserPoolClient` con secreto habilitado (el valor por defecto en consola si no pasas `--no-generate-secret`) para una app móvil o SPA de navegador: un cliente público no puede proteger el `ClientSecret`, y todas las llamadas `sign-up` o `initiate-auth` fallarán si no envían el `SECRET_HASH` calculado. Asimismo, intentar iniciar sesión inmediatamente tras `sign-up` sin confirmar al usuario (`confirm-sign-up` o `admin-confirm-sign-up`) falla con `UserNotConfirmedException`.
 
@@ -77,9 +73,9 @@ Tras ejecutar `sign-up` para `conductor-c891@rutaflow.com` en `RutaFlowConductor
 #### Objetivos
 Al finalizar este tema podrás: autenticar al conductor del Tema 1 con Cognito, inspeccionar los tres tokens JWT devueltos (`AccessToken`, `IdToken`, `RefreshToken`) y justificar cuál debe enviarse en la cabecera `Authorization: Bearer` al llamar a `POST /entregas`. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Un desarrollador frontend guarda los tokens tras el login y envía el **ID Token** en todas las llamadas hacia el backend (`POST /entregas`), o bien guarda el **Access Token** indefinidamente sin usar el **Refresh Token**. Cuando la API migra a autorización por scopes OAuth 2.0 (`entregas:write`) o exige verificar `token_use === "access"` en API Gateway / backend, todas las peticiones con ID Token son rechazadas porque un ID Token describe quién es el usuario para la UI, no qué permisos delegados tiene ante una API de recursos.
+**Problema real:** Un desarrollador frontend guarda los tokens tras el login y envía el **ID Token** en todas las llamadas hacia el backend (`POST /entregas`), o bien guarda el **Access Token** indefinidamente sin usar el **Refresh Token**. Cuando la API migra a autorización por scopes OAuth 2.0 (`entregas:write`) o exige verificar `token_use === "access"` en API Gateway / backend, todas las peticiones con ID Token son rechazadas porque un ID Token describe quién es el usuario para la UI, no qué permisos delegados tiene ante una API de recursos.
 
-> **Modelo mental:** Los tres tokens cumplen roles estrictamente separados según OpenID Connect y OAuth 2.0: (1) el **ID Token** (JWT) es una credencial de *identidad* para la aplicación cliente (`email`, `sub`, `cognito:groups`), nunca un pase para autorizar microservicios de backend cuando hay scopes; (2) el **Access Token** (JWT) es el pase de *autorización* que se envía en `Authorization: Bearer` al Resource Server (`POST /entregas`) porque incluye `scope` y `token_use: "access"`; y (3) el **Refresh Token** (opaco, de vida larga: días) permanece guardado de forma segura para obtener nuevos Access/ID Tokens de vida corta (minutos/1 h) sin pedir la contraseña otra vez.
+**Modelo mental:** Los tres tokens cumplen roles estrictamente separados según OpenID Connect y OAuth 2.0: (1) el **ID Token** (JWT) es una credencial de *identidad* para la aplicación cliente (`email`, `sub`, `cognito:groups`), nunca un pase para autorizar microservicios de backend cuando hay scopes; (2) el **Access Token** (JWT) es el pase de *autorización* que se envía en `Authorization: Bearer` al Resource Server (`POST /entregas`) porque incluye `scope` y `token_use: "access"`; y (3) el **Refresh Token** (opaco, de vida larga: días) permanece guardado de forma segura para obtener nuevos Access/ID Tokens de vida corta (minutos/1 h) sin pedir la contraseña otra vez.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -93,7 +89,7 @@ flowchart LR
 2. **ID Token (quién es el usuario):** Contiene los atributos de identidad (`sub`, `email`, grupos) que usa el cliente para personalizar la interfaz y mostrar el perfil autenticado, no para autorizar llamadas internas.
 3. **Refresh Token (continuidad de sesión):** Tiene mayor duración y se guarda de forma segura para pedir nuevos Access e ID Tokens cuando caducan, manteniendo la sesión abierta sin pedir la contraseña cada hora.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Access Token (JWT):** Token portador de corta duración con `token_use: "access"` y `scope`, diseñado para autorizar peticiones hacia APIs protegidas (`Authorization: Bearer <AccessToken>`).
 - **ID Token (JWT):** Token firmado con `token_use: "id"` y claims de perfil (`sub`, `email`, `name`) consumido por la aplicación cliente para mostrar la identidad del usuario logueado.
 - **Refresh Token:** Credencial de larga duración que permite invocar el flujo `REFRESH_TOKEN_AUTH` para emitir nuevos Access e ID Tokens sin reautenticar al usuario.
@@ -104,8 +100,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar habilitar `ALLOW_USER_PASSWORD_AUTH` en `--explicit-auth-flows` al crear el `UserPoolClient` en AWS real: `initiate-auth` con `--auth-flow USER_PASSWORD_AUTH` fallará con `InvalidParameterException: Auth flow not enabled for this client`. Igualmente peligroso es confiar en el payload de un JWT decodificándolo solo con Base64 en el backend sin verificar criptográficamente su firma (`kid` contra el endpoint JWKS del User Pool), `iss`, `exp` y `token_use`.
 
@@ -142,9 +136,9 @@ Ejecuta `initiate-auth` para `conductor-c891@rutaflow.com`, toma el `Access` e `
 #### Objetivos
 Al finalizar este tema podrás: armar los parámetros criptográficos del flujo **OAuth 2.0 Authorization Code con PKCE** que la app móvil del conductor necesita para autenticarse de forma segura sin almacenar ningún secreto de cliente en el binario ni en el navegador. Prerrequisitos: Temas 1-2 de este módulo.
 
-> **Problema real:** Una app móvil de conductores o una SPA en React implementa el flujo clásico de OAuth *Implicit Grant* (recibiendo el token directo en el fragmento `#access_token=` de la URL) o incrusta un `client_secret` dentro del paquete APK/IPA para usar *Authorization Code*. Cualquiera que descompile la app extrae el secreto en segundos, y si otra app maliciosa instalada en el teléfono intercepta el esquema de redirección (`rutaflow://callback`), roba el código de autorización y lo canjea por tokens del conductor.
+**Problema real:** Una app móvil de conductores o una SPA en React implementa el flujo clásico de OAuth *Implicit Grant* (recibiendo el token directo en el fragmento `#access_token=` de la URL) o incrusta un `client_secret` dentro del paquete APK/IPA para usar *Authorization Code*. Cualquiera que descompile la app extrae el secreto en segundos, y si otra app maliciosa instalada en el teléfono intercepta el esquema de redirección (`rutaflow://callback`), roba el código de autorización y lo canjea por tokens del conductor.
 
-> **Modelo mental:** **PKCE** (*Proof Key for Code Exchange*, RFC 7636) sustituye el secreto estático compartido por un secreto dinámico *por cada intento de login*: (1) la app genera localmente un `code_verifier` aleatorio de alta entropía que **nunca sale del dispositivo** durante la redirección; (2) deriva su hash SHA-256 en Base64URL (`code_challenge`) y lo envía al abrir `/oauth2/authorize`; (3) cuando Cognito devuelve el `code` tras el login, aunque un atacante intercepte ese `code`, no puede canjearlo en `/oauth2/token` porque Cognito exige el `code_verifier` original para comprobar `SHA256(code_verifier) == code_challenge`.
+**Modelo mental:** **PKCE** (*Proof Key for Code Exchange*, RFC 7636) sustituye el secreto estático compartido por un secreto dinámico *por cada intento de login*: (1) la app genera localmente un `code_verifier` aleatorio de alta entropía que **nunca sale del dispositivo** durante la redirección; (2) deriva su hash SHA-256 en Base64URL (`code_challenge`) y lo envía al abrir `/oauth2/authorize`; (3) cuando Cognito devuelve el `code` tras el login, aunque un atacante intercepte ese `code`, no puede canjearlo en `/oauth2/token` porque Cognito exige el `code_verifier` original para comprobar `SHA256(code_verifier) == code_challenge`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -162,7 +156,7 @@ sequenceDiagram
 2. **Intercambio con prueba de posesión:** El servidor responde con un código de autorización temporal; para canjearlo por tokens, el cliente debe presentar tanto ese código como el *verifier* original.
 3. **Defensa contra intercepción:** El servidor vuelve a aplicar el hash al *verifier* y comprueba que coincide con el *challenge* inicial; si un atacante robó el código de autorización en tránsito pero no posee el *verifier*, no puede obtener el token.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`code_verifier`:** Cadena aleatoria criptográficamente segura (43–128 caracteres) generada por el cliente al iniciar el login y conservada solo en memoria/sesión local hasta el canje del código.
 - **`code_challenge` (`S256`):** Transformación unidireccional `BASE64URL(SHA256(code_verifier))` enviada en la petición de autorización para vincular el código emitido a ese cliente específico.
 - **Cliente público (Public Client):** Aplicación (móvil nativa o SPA) incapaz de custodiar secretos confidenciales; debe usar Authorization Code + PKCE en lugar de Implicit Flow o `client_secret`.
@@ -174,9 +168,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Usar `base64` estándar en lugar de **Base64URL sin relleno (`=`)** al derivar `code_verifier` y `code_challenge`: caracteres como `+`, `/` o `=` rompen la validación `S256` en `/oauth2/token` con error `invalid_grant` (por eso el script transforma `+/` en `-_` y elimina `=`). Otra trampa frecuente en Cognito es olvidar registrar exactamente la URL de retorno (`rutaflow://callback`) en `CallbackURLs` y habilitar `code` en `AllowedOAuthFlows` del `UserPoolClient`, lo que provoca `redirect_mismatch` en el navegador.
+**Trampa común:** Usar `base64` estándar en lugar de **Base64URL sin relleno (`=`)** al derivar `code_verifier` y `code_challenge`: caracteres como `+`, `/` o `=` rompen la validación `S256` en `/oauth2/token` con error `invalid_grant` (por eso el script transforma `+/` en `-_` y elimina `=`). Otra trampa frecuente en Cognito es olvidar registrar exactamente la URL de retorno (`rutaflow://callback`) en `CallbackURLs` y habilitar `code` en `AllowedOAuthFlows` del `UserPoolClient`, lo que provoca `redirect_mismatch` en el navegador.
 
 ```bash
 aws cognito-idp describe-user-pool-client --user-pool-id "$POOL_ID" --client-id "$CLIENT_ID" \
@@ -201,4 +193,40 @@ Genera un par `CODE_VERIFIER` y `CODE_CHALLENGE` ejecutando el bloque de comando
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 20: Kinesis / MSK / Kafka](/curso/cloud/20) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Autenticación de usuarios con Cognito** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Autenticación de usuarios con Cognito** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Autenticación de usuarios con Cognito** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

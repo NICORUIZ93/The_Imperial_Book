@@ -1,7 +1,5 @@
 # Módulo 3: Bucles declarativos: for_each vs count, expresiones for y bloques dynamic
 
-> **De dónde venimos:** En el [Módulo 2: Estado y grafo IaC](/curso/iac/2) dejaste listo en `~/labs/iac/aurora-infra`: *Comprensión operativa del estado, dependencias implícitas y data sources en aurora-infra*. Seguimos trabajando dentro de **la misma carpeta `~/labs/iac/aurora-infra`** de **Infraestructura Tienda Aurora (aurora-infra)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic**.
-
 ## Aprende construyendo
 
 ### Tema 1: Por qué for_each supera a count al gestionar listas de recursos · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - usar `for_each` (sobre `map` o `toset(...)`) para cualquier colección de 2+ recursos: Direcciones estables en el estado
 - crear `servicios.tf` declarando los 3 servicios de tienda aurora con `for_each`: Sin duplicar bloques
 
-> **Antes de empezar:** Si creas 3 microservicios usando `count = length(var.servicios)` (`[0]="catalogo"`, `[1]="pedidos"`, `[2]="pagos"`) y borras `"catalogo"`, los índices se corren y Terraform **destruye y recrea** `pedidos` y `pagos` innecesariamente.
+**Problema real:** Eliminar el primer elemento de una lista con `count` provoca la recreación destructiva de todos los elementos siguientes.
 
-> **Problema real:** Eliminar el primer elemento de una lista con `count` provoca la recreación destructiva de todos los elementos siguientes.
-
-> **Modelo mental:** `count` identifica recursos por posición numérica (`[0]`, `[1]`); **`for_each`** los identifica por clave estable (`["catalogo"]`, `["pedidos"]`), de modo que borrar `"catalogo"` deja intactos a los demás.
+**Modelo mental:** `count` identifica recursos por posición numérica (`[0]`, `[1]`); **`for_each`** los identifica por clave estable (`["catalogo"]`, `["pedidos"]`), de modo que borrar `"catalogo"` deja intactos a los demás.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Usar `for_each` (sobre `map` o `toset(...)`) para cualquier colección de 2+ recursos:** Direcciones estables en el estado.
 3. **Crear `servicios.tf` declarando los 3 servicios de Tienda Aurora con `for_each`:** Sin duplicar bloques.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`for_each`:** Meta-argumento que instancia un recurso por cada clave de un mapa o conjunto, con dirección estable `recurso["clave"]`.
 - **`count`:** Meta-argumento numérico ideal solo para activar/desactivar (`0` o `1`) un recurso opcional.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `servicios.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `locals.tf` · Comando para probarlo: `test -f servicios.tf && echo "servicios.tf con for_each listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `servicios.tf`:
 
@@ -75,18 +69,15 @@ test -f servicios.tf && echo "servicios.tf con for_each listo"
 
 Si mañana eliminas `catalogo`, `local_file.config_servicio["pedidos"]` y `["pagos"]` no sufren ni un cambio.
 
-> **Salida esperada:**
-> ```text
-> servicios.tf con for_each listo
-> ```
+**Salida esperada:**
+```text
+servicios.tf con for_each listo
+```
 
 > **Trampa común:** Pasar un valor que no se conoce hasta el `apply` (como un ID recién creado en la nube) como clave de `for_each`: las claves deben conocerse durante `plan`.
 
-> **Si algo falla:**
-> - **Clave estable:** Usa nombres lógicos conocidos en `plan` (ej. `"catalogo"`, `"us-east-1a"`) como claves del mapa de `for_each`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo transformo una lista en mapa para `for_each`?* Con `{ for s in var.lista : s.nombre => s }`.
+**Si algo falla:**
+- **Clave estable:** Usa nombres lógicos conocidos en `plan` (ej. `"catalogo"`, `"us-east-1a"`) como claves del mapa de `for_each`.
 
 #### Ejercicio verificable 1
 ¿Qué ocurre si eliminas el primer elemento de una lista cuando los recursos fueron creados con `count` en lugar de `for_each`?
@@ -106,11 +97,9 @@ Al terminar este tema sabrás:
 - usar bloques `dynamic` solo cuando realmente haya reglas variables: No ofusques un bloque de 3 líneas fijas
 - exponer el mapa resultante como `output`: Consumible por otros módulos
 
-> **Antes de empezar:** Las expresiones `for` en HCL transforman listas y mapas limpiamente, y los bloques `dynamic` generan reglas repetidas (como puertos de un Security Group) desde una variable.
+**Problema real:** Escribir 12 bloques `ingress { ... }` casi idénticos a mano dentro de un firewall.
 
-> **Problema real:** Escribir 12 bloques `ingress { ... }` casi idénticos a mano dentro de un firewall.
-
-> **Modelo mental:** `[for k, v in var.servicios : ... if v.puerto > 8080]` es exactamente el `.filter().map()` de HCL; y `dynamic "ingress"` repite sub-bloques limpios a partir de una lista de puertos.
+**Modelo mental:** `[for k, v in var.servicios : ... if v.puerto > 8080]` es exactamente el `.filter().map()` de HCL; y `dynamic "ingress"` repite sub-bloques limpios a partir de una lista de puertos.
 
 #### Cómo funciona
 
@@ -123,7 +112,7 @@ flowchart LR
 2. **Usar bloques `dynamic` solo cuando realmente haya reglas variables:** No ofusques un bloque de 3 líneas fijas.
 3. **Exponer el mapa resultante como `output`:** Consumible por otros módulos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Expresión `for`:** Comprensión de lista (`[...]`) o mapa (`{...}`) en HCL con soporte de filtro `if`.
 - **Bloque `dynamic`:** Genera múltiples sub-bloques anidados repetitivos (como `ingress` en firewalls) desde una colección.
 
@@ -133,8 +122,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `outputs_servicios.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `servicios.tf` · Comando para probarlo: `test -f outputs_servicios.tf && echo "Expresion for en output lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `outputs_servicios.tf`:
 
@@ -156,18 +143,15 @@ test -f outputs_servicios.tf && echo "Expresion for en output lista"
 
 Si añades un cuarto servicio en `var.servicios`, automáticamente aparece su archivo `.env` y su URL en `urls_internas`.
 
-> **Salida esperada:**
-> ```text
-> Expresion for en output lista
-> ```
+**Salida esperada:**
+```text
+Expresion for en output lista
+```
 
 > **Trampa común:** Anidar 3 bloques `dynamic` uno dentro de otro volviendo el código imposible de auditar en un PR.
 
-> **Si algo falla:**
-> - **Nota:** Usa `terraform console` para probar cualquier expresión `for`, `merge` o `cidrsubnet` interactivamente.
-
-> **Dudas frecuentes:**
-> - *¿Cómo uno dos listas o mapas en HCL?* `concat(a, b)` para listas y `merge(a, b)` para mapas.
+**Si algo falla:**
+- **Nota:** Usa `terraform console` para probar cualquier expresión `for`, `merge` o `cidrsubnet` interactivamente.
 
 #### Ejercicio verificable 2
 ¿Qué comando interactivo de Terraform/OpenTofu te permite probar expresiones `for`, `merge` o `cidrsubnet` al instante sin correr `apply`?
@@ -187,11 +171,9 @@ Al terminar este tema sabrás:
 - usar `templatefile("${path.module}/tpl/cfg.tftpl", { ... })` para plantillas limpias: Separa plantillas largas de tu HCL
 - usar `coalesce` y `try` para valores de respaldo seguros: Código resistente a opcionales
 
-> **Antes de empezar:** HCL incluye funciones integradas muy prácticas para calcular subredes IP sin errores humanos (`cidrsubnet`) y renderizar plantillas externas (`templatefile`).
+**Problema real:** Calcular rangos CIDR a mano y provocar solapamientos de IPs entre subredes.
 
-> **Problema real:** Calcular rangos CIDR a mano y provocar solapamientos de IPs entre subredes.
-
-> **Modelo mental:** `cidrsubnet("10.0.0.0/16", 8, 1)` calcula matemáticamente `"10.0.1.0/24"` sin equivocarse jamás; `try(a.b, "defecto")` lee atributos opcionales sin explotar.
+**Modelo mental:** `cidrsubnet("10.0.0.0/16", 8, 1)` calcula matemáticamente `"10.0.1.0/24"` sin equivocarse jamás; `try(a.b, "defecto")` lee atributos opcionales sin explotar.
 
 #### Cómo funciona
 
@@ -204,7 +186,7 @@ flowchart LR
 2. **Usar `templatefile("${path.module}/tpl/cfg.tftpl", { ... })` para plantillas limpias:** Separa plantillas largas de tu HCL.
 3. **Usar `coalesce` y `try` para valores de respaldo seguros:** Código resistente a opcionales.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`cidrsubnet`:** Función HCL que calcula automáticamente rangos de subredes IP válidas dentro de un bloque VPC padre.
 - **`templatefile`:** Renderiza un archivo plantilla externo inyectando variables HCL.
 
@@ -214,8 +196,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/funciones-hcl.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `outputs_servicios.tf` · Comando para probarlo: `test -f docs/funciones-hcl.md && echo "Funciones HCL documentadas"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/funciones-hcl.md`:
 
@@ -234,18 +214,15 @@ test -f docs/funciones-hcl.md && echo "Funciones HCL documentadas"
 
 Estas 3 funciones cubren la mayoría de transformaciones que necesitarás en redes y despliegues reales.
 
-> **Salida esperada:**
-> ```text
-> Funciones HCL documentadas
-> ```
+**Salida esperada:**
+```text
+Funciones HCL documentadas
+```
 
-> **Trampa común:** Hardcodear rutas relativas sin `${path.module}/...`: al llamar desde un módulo distinto, la ruta relativa falla.
+**Trampa común:** Hardcodear rutas relativas sin `${path.module}/...`: al llamar desde un módulo distinto, la ruta relativa falla.
 
-> **Si algo falla:**
-> - **Regla:** Prefija siempre archivos dentro de tu módulo con `${path.module}/`.
-
-> **Dudas frecuentes:**
-> - *¿Existen funciones JSON/YAML en HCL?* Sí: `jsonencode(...)`, `jsondecode(...)`, `yamlencode(...)` y `yamldecode(...)`.
+**Si algo falla:**
+- **Regla:** Prefija siempre archivos dentro de tu módulo con `${path.module}/`.
 
 #### Ejercicio verificable 3
 ¿Por qué debes usar `${path.module}/archivo.tftpl` en vez de `./archivo.tftpl` dentro de un módulo reutilizable de Terraform?
@@ -254,4 +231,40 @@ Estas 3 funciones cubren la mayoría de transformaciones que necesitarás en red
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Generación declarativa de configuraciones para los 3 servicios de Tienda Aurora con for_each* dentro de `~/labs/iac/aurora-infra`. En el [Módulo 4: Módulos IaC](/curso/iac/4) continuaremos sobre estos mismos archivos para avanzar a **Módulos reutilizables y diseño limpio de componentes IaC**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 8: Scripting Bash profesional: variables, funciones, bucles y modo estricto
 
-> **De dónde venimos:** En el [Módulo 7: SSH y transferencia](/curso/linux/7) dejaste listo en `~/labs/linux/aurora-sys`: *Plantilla ~/.ssh/config endurecida y sincronización local verificada con rsync*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Scripting Bash profesional: variables, funciones, bucles y modo estricto**.
-
 ## Aprende construyendo
 
 ### Tema 1: Modo estricto (set -euo pipefail) y entrecomillado seguro "$var" · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - validar sintaxis antes de correr con `bash -n script.sh`: Atrapa `fi`/`done` faltantes sin ejecutar nada
 - usar `shellcheck` en ci y tu editor: El mejor linter existente para Bash
 
-> **Antes de empezar:** Por defecto Bash ignora errores a mitad de un script y sigue ejecutando las líneas siguientes como si nada, causando desastres.
+**Problema real:** Un comando `cd /ruta/inexistente` falla silenciosamente y la siguiente línea `rm -rf *` borra tu carpeta actual.
 
-> **Problema real:** Un comando `cd /ruta/inexistente` falla silenciosamente y la siguiente línea `rm -rf *` borra tu carpeta actual.
-
-> **Modelo mental:** Encabezar todo script con `#!/usr/bin/env bash` y `set -euo pipefail` activa 3 frenos de emergencia: `-e` detiene ante cualquier error, `-u` detiene ante variables no definidas y `-o pipefail` detecta fallos dentro de tuberías `|`.
+**Modelo mental:** Encabezar todo script con `#!/usr/bin/env bash` y `set -euo pipefail` activa 3 frenos de emergencia: `-e` detiene ante cualquier error, `-u` detiene ante variables no definidas y `-o pipefail` detecta fallos dentro de tuberías `|`.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Validar sintaxis antes de correr con `bash -n script.sh`:** Atrapa `fi`/`done` faltantes sin ejecutar nada.
 3. **Usar `shellcheck` en CI y tu editor:** El mejor linter existente para Bash.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`set -euo pipefail`:** Modo estricto no oficial de Bash que falla rápido ante errores, variables vacías y tuberías rotas.
 - **Word splitting:** División indeseada de una variable sin comillas cuando contiene espacios en blanco.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/17_reporte_aurora.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash -n scripts/17_reporte_aurora.sh && bash scripts/17_reporte_aurora.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/17_reporte_aurora.sh`:
 
@@ -70,18 +64,15 @@ bash -n scripts/17_reporte_aurora.sh && bash scripts/17_reporte_aurora.sh
 
 Nota `${1:-datos/productos.csv}` (valor por defecto seguro compatible con `set -u`) y `>&2` para enviar errores al canal `stderr`.
 
-> **Salida esperada:**
-> ```text
-> Archivo validado: datos/productos.csv (4 productos)
-> ```
+**Salida esperada:**
+```text
+Archivo validado: datos/productos.csv (4 productos)
+```
 
 > **Trampa común:** Escribir `[ $var = "ok" ]` sin comillas: si `$var` está vacía da error de sintaxis; usa siempre `[[ "$var" == "ok" ]]`.
 
-> **Si algo falla:**
-> - **Diferencia entre `[ ]` y `[[ ]]`:** En Bash prefiere siempre `[[ ... ]]`: es más seguro con espacios, soporta `&&`/`||` y regex `=~`.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo NO escribir en Bash y pasar a Python/Go?* Cuando el script supera ~150 líneas o necesita estructuras JSON/HTTP complejas.
+**Si algo falla:**
+- **Diferencia entre `[ ]` y `[[ ]]`:** En Bash prefiere siempre `[[ ... ]]`: es más seguro con espacios, soporta `&&`/`||` y regex `=~`.
 
 #### Ejercicio verificable 1
 ¿Qué hace cada una de las 3 banderas de `set -euo pipefail` en un script Bash?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - crear temporales seguros con `mktemp` + `trap ... exit`: Cero archivos temporales olvidados
 - iterar líneas de archivo con `while ifs= read -r linea`: Conserva espacios y barras invertidas intactos
 
-> **Antes de empezar:** Muchos scripts crean archivos temporales en `/tmp` y, si alguien pulsa `Ctrl+C` o ocurre un error, dejan basura regada por el servidor.
+**Problema real:** Un bucle `for f in $(ls *.csv)` explota en cuanto aparece un archivo llamado `ventas marzo.csv`.
 
-> **Problema real:** Un bucle `for f in $(ls *.csv)` explota en cuanto aparece un archivo llamado `ventas marzo.csv`.
-
-> **Modelo mental:** Usa `mktemp` para temporales + `trap 'rm -rf "$tmp"' EXIT` para limpieza garantizada, y recorre archivos con `for f in datos/*.csv; do ... done` (nunca parseando `ls`).
+**Modelo mental:** Usa `mktemp` para temporales + `trap 'rm -rf "$tmp"' EXIT` para limpieza garantizada, y recorre archivos con `for f in datos/*.csv; do ... done` (nunca parseando `ls`).
 
 #### Cómo funciona
 
@@ -118,7 +107,7 @@ flowchart LR
 2. **Crear temporales seguros con `mktemp` + `trap ... EXIT`:** Cero archivos temporales olvidados.
 3. **Iterar líneas de archivo con `while IFS= read -r linea`:** Conserva espacios y barras invertidas intactos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`trap "..." EXIT`:** Registra un comando de limpieza que Bash ejecuta automáticamente al salir del script por éxito, error o señal.
 - **`local`:** Restringe el alcance de una variable al interior de una función Bash.
 
@@ -128,8 +117,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/18_funciones_trap.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `logs/aurora.log` · Comando para probarlo: `bash scripts/18_funciones_trap.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/18_funciones_trap.sh`:
 
@@ -157,18 +144,15 @@ bash scripts/18_funciones_trap.sh
 
 El archivo temporal en `/tmp` se crea seguro con `mktemp` y desaparece solo al terminar el script gracias a `trap`.
 
-> **Salida esperada:**
-> ```text
-> errores=2
-> ```
+**Salida esperada:**
+```text
+errores=2
+```
 
 > **Trampa común:** Con `set -e`, `grep -c "ERROR"` devuelve código `1` cuando hay `0` coincidencias y aborta el script si olvidas añadir `|| true`.
 
-> **Si algo falla:**
-> - **Depurar un script línea por línea:** Ejecútalo con `bash -x scripts/18_funciones_trap.sh` para ver cada comando expandido.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito que un bucle `for f in *.xyz` itere sobre el texto literal `"*.xyz"` cuando no hay archivos?* Comprueba `[[ -e "$f" ]] || continue` dentro del bucle.
+**Si algo falla:**
+- **Depurar un script línea por línea:** Ejecútalo con `bash -x scripts/18_funciones_trap.sh` para ver cada comando expandido.
 
 #### Ejercicio verificable 2
 ¿Por qué `grep` dentro de un script con `set -e` puede detener el script inesperadamente cuando no encuentra coincidencias?
@@ -188,11 +172,9 @@ Al terminar este tema sabrás:
 - escribir mensajes de error hacia `stderr` (`>&2`): No contamina `stdout` cuando otro comando lee tu salida por pipe
 - conocer filtros básicos de `jq` (`.campo`, `.items[] | .sku`, `-r` sin comillas): Herramienta diaria de todo ingeniero DevOps
 
-> **Antes de empezar:** Las APIs modernas y los logs de producción hablan JSON. Intentar parsear JSON con `grep` y `sed` es frágil; `jq` es el `awk` del mundo JSON.
+**Problema real:** Un cambio de orden en las claves de un JSON rompe un script hecho con `grep` y `cut`.
 
-> **Problema real:** Un cambio de orden en las claves de un JSON rompe un script hecho con `grep` y `cut`.
-
-> **Modelo mental:** Convenciones de salida: devolver `0` significa éxito y `1..255` significa fallo; y combinar `curl -sf` con `jq -r ".estado"` extrae datos de cualquier API en una línea limpia.
+**Modelo mental:** Convenciones de salida: devolver `0` significa éxito y `1..255` significa fallo; y combinar `curl -sf` con `jq -r ".estado"` extrae datos de cualquier API en una línea limpia.
 
 #### Cómo funciona
 
@@ -205,7 +187,7 @@ flowchart LR
 2. **Escribir mensajes de error hacia `stderr` (`>&2`):** No contamina `stdout` cuando otro comando lee tu salida por pipe.
 3. **Conocer filtros básicos de `jq` (`.campo`, `.items[] | .sku`, `-r` sin comillas):** Herramienta diaria de todo ingeniero DevOps.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Código de salida (`$?`):** Entero `0` (éxito) o distinto de `0` (error) que devuelve cada proceso al terminar.
 - **`jq`:** Procesador de línea de comandos para filtrar, transformar y generar JSON de forma segura.
 
@@ -215,8 +197,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/19_codigos_salida.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash scripts/19_codigos_salida.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/19_codigos_salida.sh`:
 
@@ -238,18 +218,15 @@ bash scripts/19_codigos_salida.sh
 
 `[[ -s "$1" ]]` verifica en una sola prueba que el archivo existe Y tiene tamaño mayor a 0 bytes.
 
-> **Salida esperada:**
-> ```text
-> Verificacion terminada con codigo 0
-> ```
+**Salida esperada:**
+```text
+Verificacion terminada con codigo 0
+```
 
-> **Trampa común:** Imprimir mensajes de log en `stdout` dentro de una función cuyo resultado se captura con `valor=$(mi_funcion)`.
+**Trampa común:** Imprimir mensajes de log en `stdout` dentro de una función cuyo resultado se captura con `valor=$(mi_funcion)`.
 
-> **Si algo falla:**
-> - **Truco:** En funciones que devuelven texto por `stdout`, envía todos los logs de diagnóstico a `>&2`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo instalo `jq`?* `sudo apt install jq` en Ubuntu o `brew install jq` en macOS.
+**Si algo falla:**
+- **Truco:** En funciones que devuelven texto por `stdout`, envía todos los logs de diagnóstico a `>&2`.
 
 #### Ejercicio verificable 3
 En Bash, ¿qué verifica la condición `[[ -s "$archivo" ]]` frente a `[[ -f "$archivo" ]]`?
@@ -258,4 +235,40 @@ En Bash, ¿qué verifica la condición `[[ -s "$archivo" ]]` frente a `[[ -f "$a
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Script automatizado scripts/17_reporte_aurora.sh validado con bash -n* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 9: systemd y journalctl](/curso/linux/9) continuaremos sobre estos mismos archivos para avanzar a **systemd, servicios en producción y logs centralizados con journalctl**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Scripting Bash profesional: variables, funciones, bucles y modo estricto** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Scripting Bash profesional: variables, funciones, bucles y modo estricto** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Scripting Bash profesional: variables, funciones, bucles y modo estricto** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

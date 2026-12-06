@@ -1,7 +1,5 @@
 # Módulo 1: Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE
 
-> **De dónde venimos:** En el [Módulo 0: Fundamentos Observabilidad](/curso/observabilidad/0) dejaste listo en `~/labs/observabilidad/aurora-obs`: *Carpeta viva ~/labs/observabilidad/aurora-obs con tu primer logger JSON estructurado*. Seguimos trabajando dentro de **la misma carpeta `~/labs/observabilidad/aurora-obs`** de **Plataforma Tienda Aurora Obs (aurora-obs)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE**.
-
 ## Aprende construyendo
 
 ### Tema 1: Counters, Gauges e Histograms: los 3 tipos fundamentales de métricas · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - usar unidades base estándar en el nombre (`_seconds`, `_bytes`, `_total`): Convención oficial de Prometheus
 - probar la salida de exposición `/metrics`: Formato limpio verificable
 
-> **Antes de empezar:** Una métrica es una serie de números con etiquetas en el tiempo: liviana, rápida de graficar y base de las alertas.
-
-> **Problema real:** Usar un Gauge para contar peticiones totales o promedios simples para latencia oculta los picos reales.
-
-> **En palabras sencillas:** **Counter**: solo sube (`pedidos_total`); **Gauge**: sube y baja (`conexiones_activas`); **Histogram**: agrupa duraciones en cubetas (`le="0.1"`, `le="0.5"`) para calcular p95 y p99.
+**Problema real:** Usar un Gauge para contar peticiones totales o promedios simples para latencia oculta los picos reales.
 
 #### Cómo funciona
 
@@ -34,7 +28,7 @@ flowchart LR
 2. **Usar unidades base estándar en el nombre (`_seconds`, `_bytes`, `_total`):** Convención oficial de Prometheus.
 3. **Probar la salida de exposición `/metrics`:** Formato limpio verificable.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Histograma:** Métrica que cuenta observaciones dentro de cubetas acumulativas (`_bucket{le=...}`) permitiendo calcular percentiles agregables.
 
 </details>
@@ -43,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/metricas.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `package.json` · Comando para probarlo: `node src/metricas.mjs`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `src/metricas.mjs`:
 
@@ -68,20 +60,17 @@ node src/metricas.mjs
 
 Genera métricas exactas listas para ser raspadas por Prometheus.
 
-> **Salida esperada:**
-> ```text
-> # TYPE aurora_http_requests_total counter
-> aurora_http_requests_total{ruta="/api/productos",status="200"} 1
-> ...
-> ```
+**Salida esperada:**
+```text
+# TYPE aurora_http_requests_total counter
+aurora_http_requests_total{ruta="/api/productos",status="200"} 1
+...
+```
 
 > **Trampa común:** Usar `Summary` en vez de `Histogram` en microservicios con varias réplicas: los percentiles precalculados de un `Summary` no se pueden promediar ni agregar entre pods.
 
-> **Si algo falla:**
-> - **Convención de nombres:** Counters terminan en `_total`; duraciones siempre en `_seconds` (no milisegundos).
-
-> **Dudas frecuentes:**
-> - *¿Qué librería oficial usar en producción?* `prom-client` (Node), Micrometer (Spring) o OpenTelemetry SDK.
+**Si algo falla:**
+- **Convención de nombres:** Counters terminan en `_total`; duraciones siempre en `_seconds` (no milisegundos).
 
 #### Ejercicio verificable 1
 ¿Por qué las convenciones de Prometheus recomiendan medir duraciones con `Histogram` en segundos (`_seconds`) en vez de `Summary`?
@@ -101,11 +90,7 @@ Al terminar este tema sabrás:
 - medir use en cpu, memoria, pools de bd y colas: Detecta saturación antes de que caiga el servicio
 - documentar el catálogo mínimo de métricas de tienda aurora: Estándar común para todos los servicios
 
-> **Antes de empezar:** Ante cientos de métricas posibles, necesitas un mapa claro de qué medir primero.
-
-> **Problema real:** Equipos instrumentan 200 métricas internas irrelevantes pero olvidan medir la latencia p99 del checkout.
-
-> **En palabras sencillas:** **RED** mide cada servicio desde el usuario (**R**ate, **E**rrors, **D**uration); **USE** mide cada recurso físico (**U**tilization, **S**aturation, **E**rrors); **Golden Signals** une ambos añadiendo Saturación.
+**Problema real:** Equipos instrumentan 200 métricas internas irrelevantes pero olvidan medir la latencia p99 del checkout.
 
 #### Cómo funciona
 
@@ -118,7 +103,7 @@ flowchart LR
 2. **Medir USE en CPU, memoria, pools de BD y colas:** Detecta saturación antes de que caiga el servicio.
 3. **Documentar el catálogo mínimo de métricas de Tienda Aurora:** Estándar común para todos los servicios.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Saturación:** Cantidad de trabajo en cola esperando un recurso (ej. conexiones esperando un slot del pool SQL o CPU throttling).
 
 </details>
@@ -127,8 +112,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/senales-red-use.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/` · Comando para probarlo: `test -f docs/senales-red-use.md && echo "Catalogo RED/USE listo"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/senales-red-use.md`:
 
@@ -146,18 +129,15 @@ test -f docs/senales-red-use.md && echo "Catalogo RED/USE listo"
 
 Este catálogo mínimo da máxima visibilidad con menos de 10 métricas clave.
 
-> **Salida esperada:**
-> ```text
-> Catalogo RED/USE listo
-> ```
+**Salida esperada:**
+```text
+Catalogo RED/USE listo
+```
 
 > **Trampa común:** Medir solo utilización de CPU ignorando saturación del pool de conexiones a PostgreSQL.
 
-> **Si algo falla:**
-> - **Pista:** Un pool al 100 % con CPU al 10 % dispara la latencia p99 aunque el servidor parezca ocioso.
-
-> **Dudas frecuentes:**
-> - *¿Qué es una métrica de negocio?* Ejemplo: `aurora_pedidos_completados_total` (si cae a 0 en hora pico, algo crítico falla aunque los HTTP respondan 200).
+**Si algo falla:**
+- **Pista:** Un pool al 100 % con CPU al 10 % dispara la latencia p99 aunque el servidor parezca ocioso.
 
 #### Ejercicio verificable 2
 ¿Qué significa el indicador de **Saturación** en el método USE y las Golden Signals?
@@ -177,11 +157,7 @@ Al terminar este tema sabrás:
 - prohibir `userid`, `email`, `ip` o `pedidoid` en etiquetas de métricas: Protege Prometheus y tu presupuesto
 - verificar la normalización con un helper en `src/normalizar-ruta.mjs`: Práctico y reutilizable
 
-> **Antes de empezar:** Cada combinación distinta de etiquetas crea una serie temporal nueva en memoria de Prometheus.
-
-> **Problema real:** Alguien añade `label: { userId }` a una métrica HTTP con 500 000 usuarios y explota la RAM de Prometheus tumbando todo el monitoreo.
-
-> **En palabras sencillas:** Las etiquetas de métricas son solo para **pocas categorías fijas** (`metodo`, `ruta="/api/pedidos/:id"`, `status_clase="5xx"`). Los valores únicos (`userId`, `pedidoId`, `traceId`) viven en **logs y trazas**.
+**Problema real:** Alguien añade `label: { userId }` a una métrica HTTP con 500 000 usuarios y explota la RAM de Prometheus tumbando todo el monitoreo.
 
 #### Cómo funciona
 
@@ -194,7 +170,7 @@ flowchart LR
 2. **Prohibir `userId`, `email`, `ip` o `pedidoId` en etiquetas de métricas:** Protege Prometheus y tu presupuesto.
 3. **Verificar la normalización con un helper en `src/normalizar-ruta.mjs`:** Práctico y reutilizable.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Alta cardinalidad:** Explosión de series temporales causada por etiquetas con miles o millones de valores únicos.
 
 </details>
@@ -203,8 +179,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/normalizar-ruta.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `src/metricas.mjs` · Comando para probarlo: `node src/normalizar-ruta.mjs`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `src/normalizar-ruta.mjs`:
 
@@ -223,18 +197,15 @@ node src/normalizar-ruta.mjs
 
 Tanto `/api/pedidos/1` como `/api/pedidos/98765` se agrupan en una sola serie `/api/pedidos/:id`.
 
-> **Salida esperada:**
-> ```text
-> /api/pedidos/:id
-> ```
+**Salida esperada:**
+```text
+/api/pedidos/:id
+```
 
-> **Trampa común:** Etiquetar métricas usando `req.url` crudo incluyendo query strings e IDs numéricos.
+**Trampa común:** Etiquetar métricas usando `req.url` crudo incluyendo query strings e IDs numéricos.
 
-> **Si algo falla:**
-> - **Multiplicación de series:** 100 rutas × 5 status × 20 pods = 10 000 series (sano); añadir `userId` lo multiplica por 100 000.
-
-> **Dudas frecuentes:**
-> - *¿Cómo audito cardinalidad en Prometheus?* En la página `/tsdb-status` de Prometheus verás los nombres de etiquetas con más valores.
+**Si algo falla:**
+- **Multiplicación de series:** 100 rutas × 5 status × 20 pods = 10 000 series (sano); añadir `userId` lo multiplica por 100 000.
 
 #### Ejercicio verificable 3
 ¿Por qué debes normalizar `/api/pedidos/98765` a `/api/pedidos/:id` antes de usarlo como etiqueta de una métrica?
@@ -243,4 +214,40 @@ Tanto `/api/pedidos/1` como `/api/pedidos/98765` se agrupan en una sola serie `/
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Exportador local de métricas RED en formato Prometheus en src/metricas.mjs* dentro de `~/labs/observabilidad/aurora-obs`. En el [Módulo 2: Prometheus y PromQL](/curso/observabilidad/2) continuaremos sobre estos mismos archivos para avanzar a **Prometheus y PromQL paso a paso desde cero**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

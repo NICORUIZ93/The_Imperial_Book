@@ -1,7 +1,5 @@
 # Módulo 5: OpenTelemetry SDK y Collector: arquitectura neutral de vendedor
 
-> **De dónde venimos:** En el [Módulo 4: Trazas distribuidas](/curso/observabilidad/4) dejaste listo en `~/labs/observabilidad/aurora-obs`: *Propagador real de trazas W3C traceparent y spans cronometrados en src/traza.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/observabilidad/aurora-obs`** de **Plataforma Tienda Aurora Obs (aurora-obs)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **OpenTelemetry SDK y Collector: arquitectura neutral de vendedor**.
-
 ## Aprende construyendo
 
 ### Tema 1: Auto-instrumentación vs instrumentación manual con OpenTelemetry SDK · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - usar el protocolo estándar otlp (`grpc :4317` o `http :4318`): Neutral de proveedor
 - añadir solo spans manuales de alto valor de negocio: Código limpio y trazas útiles
 
-> **Antes de empezar:** Con auto-instrumentación obtienes el 80 % de tus trazas y métricas (HTTP, SQL, Redis, Kafka) sin escribir código repetitivo; añade instrumentación manual solo en tus 3–5 reglas de negocio clave.
+**Problema real:** Escribir spans manuales alrededor de cada consulta HTTP y SQL llena el código de ruido técnico.
 
-> **Problema real:** Escribir spans manuales alrededor de cada consulta HTTP y SQL llena el código de ruido técnico.
-
-> **Modelo mental:** Auto-instrumentación cubre la fontanería (red, BD, frameworks) y tus spans manuales añaden contexto de negocio (`aurora.checkout`, `aurora.cupon_aplicado`).
+**Modelo mental:** Auto-instrumentación cubre la fontanería (red, BD, frameworks) y tus spans manuales añaden contexto de negocio (`aurora.checkout`, `aurora.cupon_aplicado`).
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Usar el protocolo estándar OTLP (`gRPC :4317` o `HTTP :4318`):** Neutral de proveedor.
 3. **Añadir solo spans manuales de alto valor de negocio:** Código limpio y trazas útiles.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Auto-instrumentación:** Captura automática de trazas y métricas de librerías estándar (HTTP, SQL, Redis) mediante hooks o agentes Java/Node sin modificar lógica de negocio.
 
 </details>
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/otel-sdk-guia.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/semantica-otel.md` · Comando para probarlo: `test -f docs/otel-sdk-guia.md && echo "Guia OTel SDK lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/otel-sdk-guia.md`:
 
@@ -61,18 +55,15 @@ test -f docs/otel-sdk-guia.md && echo "Guia OTel SDK lista"
 
 Cambiar mañana de Jaeger a Grafana Tempo o Datadog solo cambia 3 líneas del Collector sin recompilar tus apps.
 
-> **Salida esperada:**
-> ```text
-> Guia OTel SDK lista
-> ```
+**Salida esperada:**
+```text
+Guia OTel SDK lista
+```
 
 > **Trampa común:** Cargar Express o `http` antes que `@opentelemetry/sdk-node`: las rutas HTTP quedan sin instrumentar.
 
-> **Si algo falla:**
-> - **Variables estándar universales:** `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_RESOURCE_ATTRIBUTES`.
-
-> **Dudas frecuentes:**
-> - *¿Cuánto overhead añade OTel?* Bien configurado con `batch`, típicamente menos del 1–3 % de CPU.
+**Si algo falla:**
+- **Variables estándar universales:** `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_RESOURCE_ATTRIBUTES`.
 
 #### Ejercicio verificable 1
 ¿Qué ventaja estratégica ofrece instrumentar tus servicios con OpenTelemetry + OTLP en lugar de usar el SDK propietario de un solo proveedor SaaS?
@@ -92,11 +83,9 @@ Al terminar este tema sabrás:
 - elegir despliegue como agent (daemonset por nodo) + gateway (clúster central para tail sampling): Arquitectura estándar escalable
 - escribir `otel/collector-config.yaml` validado en tu carpeta viva: Configuración real lista para Docker/K8s
 
-> **Antes de empezar:** El OTel Collector recibe telemetría de todos tus servicios, la protege contra picos, limpia PII, aplica muestreo y la reparte a tus backends.
+**Problema real:** Enviar telemetría directo desde 50 microservicios a 3 SaaS distintos duplica claves, reintentos y consumo de memoria en cada servicio.
 
-> **Problema real:** Enviar telemetría directo desde 50 microservicios a 3 SaaS distintos duplica claves, reintentos y consumo de memoria en cada servicio.
-
-> **Modelo mental:** El Collector es una central postal de telemetría con 3 etapas claras: **Receivers** (recibe OTLP), **Processors** (`memory_limiter` -> `transform/redact` -> `batch`) y **Exporters** (envía a Tempo, Prometheus, Loki).
+**Modelo mental:** El Collector es una central postal de telemetría con 3 etapas claras: **Receivers** (recibe OTLP), **Processors** (`memory_limiter` -> `transform/redact` -> `batch`) y **Exporters** (envía a Tempo, Prometheus, Loki).
 
 #### Cómo funciona
 
@@ -109,7 +98,7 @@ flowchart LR
 2. **Elegir despliegue como Agent (DaemonSet por nodo) + Gateway (clúster central para Tail Sampling):** Arquitectura estándar escalable.
 3. **Escribir `otel/collector-config.yaml` validado en tu carpeta viva:** Configuración real lista para Docker/K8s.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Pipeline del Collector:** Cadena `receivers -> processors -> exporters` definida independientemente para `traces`, `metrics` y `logs`.
 
 </details>
@@ -118,8 +107,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `otel/collector-config.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `otel/` · Comando para probarlo: `test -f otel/collector-config.yaml && echo "OTel Collector configurado"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `otel/collector-config.yaml`:
 
@@ -155,18 +142,15 @@ test -f otel/collector-config.yaml && echo "OTel Collector configurado"
 
 Configuración limpia y segura lista para conectar a cualquier exporter OTLP real.
 
-> **Salida esperada:**
-> ```text
-> OTel Collector configurado
-> ```
+**Salida esperada:**
+```text
+OTel Collector configurado
+```
 
 > **Trampa común:** Olvidar `memory_limiter` en el Collector: si cae Temporalmente el backend destino, las colas en memoria crecen hasta matar el Collector con OOM.
 
-> **Si algo falla:**
-> - **Nota:** Añade `sending_queue` y `retry_on_failure` en exporters de producción para resistir micro-cortes de red.
-
-> **Dudas frecuentes:**
-> - *¿El Collector también puede raspar `/metrics` de Prometheus?* Sí, mediante el receiver `prometheus`.
+**Si algo falla:**
+- **Nota:** Añade `sending_queue` y `retry_on_failure` en exporters de producción para resistir micro-cortes de red.
 
 #### Ejercicio verificable 2
 ¿Por qué `memory_limiter` debe colocarse siempre como el primer procesador en un pipeline del OpenTelemetry Collector?
@@ -186,11 +170,9 @@ Al terminar este tema sabrás:
 - asegurar que todos los spans de un mismo `traceid` lleguen al mismo collector gateway (`loadbalancing` exporter): Requisito esencial cuando hay >1 réplica de Gateway
 - medir volumen de ingesta diario en gb/día: Control FinOps continuo
 
-> **Antes de empezar:** Guardar el 100 % de las trazas sanas en un sistema con 5 000 req/s es carísimo e innecesario; pero perder un error raro es inaceptable.
+**Problema real:** Aplicar muestreo aleatorio del 1 % en el cliente (*Head Sampling*) tira a la basura el 99 % de los incidentes poco frecuentes.
 
-> **Problema real:** Aplicar muestreo aleatorio del 1 % en el cliente (*Head Sampling*) tira a la basura el 99 % de los incidentes poco frecuentes.
-
-> **Modelo mental:** **Tail Sampling** en la capa Gateway del Collector retiene el **100 % de errores**, el **100 % de trazas >500 ms** y solo el **5 %** de peticiones normales rápidas.
+**Modelo mental:** **Tail Sampling** en la capa Gateway del Collector retiene el **100 % de errores**, el **100 % de trazas >500 ms** y solo el **5 %** de peticiones normales rápidas.
 
 #### Cómo funciona
 
@@ -205,7 +187,7 @@ flowchart LR
 2. **Asegurar que todos los spans de un mismo `traceId` lleguen al mismo Collector Gateway (`loadbalancing` exporter):** Requisito esencial cuando hay >1 réplica de Gateway.
 3. **Medir volumen de ingesta diario en GB/día:** Control FinOps continuo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Tail Sampling:** Decisión de muestreo tomada al finalizar la traza completa conociendo si falló o fue lenta.
 
 </details>
@@ -214,8 +196,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/tail-sampling.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `otel/collector-config.yaml` · Comando para probarlo: `test -f docs/tail-sampling.md && echo "Politicas tail sampling listas"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/tail-sampling.md`:
 
@@ -234,18 +214,15 @@ test -f docs/tail-sampling.md && echo "Politicas tail sampling listas"
 
 Esta combinación ofrece máxima utilidad diagnóstica con una fracción del coste.
 
-> **Salida esperada:**
-> ```text
-> Politicas tail sampling listas
-> ```
+**Salida esperada:**
+```text
+Politicas tail sampling listas
+```
 
-> **Trampa común:** Desplegar 3 réplicas del Collector con `tail_sampling` detrás de un balanceador round-robin normal: los spans del mismo `traceId` caen en réplicas distintas y las trazas quedan partidas.
+**Trampa común:** Desplegar 3 réplicas del Collector con `tail_sampling` detrás de un balanceador round-robin normal: los spans del mismo `traceId` caen en réplicas distintas y las trazas quedan partidas.
 
-> **Si algo falla:**
-> - **Solución:** Usa una capa ligera de Agents con `loadbalancing` exporter por `traceID` enviando hacia los Gateways de Tail Sampling.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo basta Head Sampling?* En desarrollo o tráfico moderado donde el presupuesto permite muestreo simple.
+**Si algo falla:**
+- **Solución:** Usa una capa ligera de Agents con `loadbalancing` exporter por `traceID` enviando hacia los Gateways de Tail Sampling.
 
 #### Ejercicio verificable 3
 ¿Qué problema ocurre si pones múltiples réplicas de OTel Collector con `tail_sampling` detrás de un balanceador HTTP round-robin normal?
@@ -254,4 +231,40 @@ Esta combinación ofrece máxima utilidad diagnóstica con una fracción del cos
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Configuración de producción otel/collector-config.yaml con memory_limiter, batch y redacción* dentro de `~/labs/observabilidad/aurora-obs`. En el [Módulo 6: SLOs y Alertas](/curso/observabilidad/6) continuaremos sobre estos mismos archivos para avanzar a **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **OpenTelemetry SDK y Collector: arquitectura neutral de vendedor** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **OpenTelemetry SDK y Collector: arquitectura neutral de vendedor** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **OpenTelemetry SDK y Collector: arquitectura neutral de vendedor** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

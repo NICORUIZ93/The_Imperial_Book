@@ -1,7 +1,5 @@
 # Módulo 0: Qué es arquitectura de software desde cero: modularidad, cohesión y acoplamiento
 
-> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/arquitectura/aurora-arq` construyendo paso a paso **Tienda Aurora Arquitectura (aurora-arq)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué es arquitectura de software explicado con la construcción de una casa · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - separar una regla de negocio pura (`calculartotal`) del detalle de impresión/bd en `src/01_reglas_puras.mjs`: Verás lo fácil que es probar reglas sin infraestructura
 - ejecutar `node src/01_reglas_puras.mjs`: Confirmas tu primera separación limpia
 
-> **Antes de empezar:** Cuando construyes una casa, pintar una pared de azul es barato de cambiar mañana; mover los cimientos o las tuberías maestras cuesta una fortuna.
-
-> **Problema real:** Un proyecto crece sin estructura: cambiar el cálculo de un impuesto obliga a editar 18 archivos y rompe el envío de correos.
-
-> **En palabras sencillas:** **Arquitectura de software** son las decisiones difíciles de cambiar después: cómo divides el sistema en piezas, qué habla con qué y qué detalles técnicos (base de datos, framework) mantienes reemplazables.
+**Problema real:** Un proyecto crece sin estructura: cambiar el cálculo de un impuesto obliga a editar 18 archivos y rompe el envío de correos.
 
 #### Cómo funciona
 
@@ -32,25 +26,9 @@ flowchart LR
 2. **Separar una regla de negocio pura (`calcularTotal`) del detalle de impresión/BD en `src/01_reglas_puras.mjs`:** Verás lo fácil que es probar reglas sin infraestructura.
 3. **Ejecutar `node src/01_reglas_puras.mjs`:** Confirmas tu primera separación limpia.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Arquitectura de software:** Conjunto de decisiones estructurales sobre cómo se organiza un sistema, sus módulos y fronteras para que pueda evolucionar sin colapsar.
 - **Lógica de dominio:** Las reglas reales del negocio (descuentos, impuestos, estados de un pedido) independientes de frameworks o bases de datos.
-
-
-[Laboratorio visual interactivo: Arquitectura Hexagonal + Máquina Circuit Breaker](/visuals/temas/arquitectura/hexagonal-circuit-breaker.html)
-
-
-> **En 60 segundos:** **Qué resuelve:** mantener tu software fácil de entender, probar y evolucionar durante años eligiendo fronteras claras y trade-offs honestos. **Úsalo** proporcionalmente al tamaño de tu equipo y dominio. **Evita** la sobreingeniería prematura (*Arquitectura Astronauta*).
-
-> **Sí vs No:**
-> - Sí — Protege las reglas de negocio con alta cohesión, bajo acoplamiento, ADRs breves en Git y Fitness Functions automatizadas en CI.
-> - No — Copiar la arquitectura de una empresa de 500 ingenieros en un equipo de 4 personas ni crear 5 capas de mapeo vacías para un CRUD trivial.
-
-> **Predice antes de ejecutar:** ¿Cuál es la prueba más rápida para saber si tu aplicación realmente sigue Arquitectura Hexagonal?
->
-> Respuesta: Intentar ejecutar todos tus casos de uso de negocio en tests unitarios **sin levantar base de datos, servidor HTTP ni Docker**; si el núcleo lo permite usando adaptadores en memoria, es Hexagonal real.
-
-> **Consejo de comunidad y producción:** Consejo de **HolaMundo** y referentes de ingeniería como Mark Richards y Neal Ford: toda decisión arquitectónica es un **trade-off**; si alguien te vende una arquitectura sin mencionar sus desventajas, desconfía. Referente en YouTube: [HolaMundo](https://www.youtube.com/@HolaMundoDev).
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -67,7 +45,9 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LT
 node -v && git --version
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+[Laboratorio visual interactivo: Arquitectura Hexagonal + Máquina Circuit Breaker](/visuals/temas/arquitectura/hexagonal-circuit-breaker.html)
 
 </details>
 
@@ -75,8 +55,6 @@ node -v && git --version
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/01_reglas_puras.mjs` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/arquitectura/aurora-arq` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `node src/01_reglas_puras.mjs`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -104,18 +82,15 @@ node src/01_reglas_puras.mjs
 
 Tu regla de negocio no depende de HTTP, SQL ni consola: puedes probarla en 1 milisegundo y reutilizarla en web, móvil o CLI.
 
-> **Salida esperada:**
-> ```text
-> Total con 10% descuento: 90
-> ```
+**Salida esperada:**
+```text
+Total con 10% descuento: 90
+```
 
 > **Trampa común:** Creer que «arquitectura» significa meter 15 carpetas vacías y microservicios en un proyecto de 2 personas.
 
-> **Si algo falla:**
-> - **Regla de oro:** La buena arquitectura reduce el costo de cambiar el software a lo largo del tiempo.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo empieza la arquitectura en un proyecto?* Desde la primera línea que decides separar el «qué hace el negocio» del «cómo se guarda o muestra».
+**Si algo falla:**
+- **Regla de oro:** La buena arquitectura reduce el costo de cambiar el software a lo largo del tiempo.
 
 #### Ejercicio verificable 1
 Según la definición práctica en ingeniería, ¿qué tipo de decisiones forman la arquitectura de un sistema?
@@ -135,11 +110,7 @@ Al terminar este tema sabrás:
 - conectar módulos por interfaces pequeñas en vez de compartir variables globales o tablas internas: Cambiar el interior no rompe a los vecinos
 - probar bajo acoplamiento en `src/02_cohesion_acoplamiento.mjs`: Verás dos piezas colaborando por un contrato mínimo
 
-> **Antes de empezar:** Imagina una cocina donde los cubiertos están guardados dentro del armario de la ropa y la sal está en el baño: cocinar toma el triple de esfuerzo.
-
-> **Problema real:** Una clase `PedidoManager` de 2 400 líneas valida JWT, arma SQL, calcula descuentos, genera HTML y manda correos.
-
-> **En palabras sencillas:** **Alta cohesión** significa poner juntas las cosas que cambian juntas por la misma razón. **Bajo acoplamiento** significa que dos módulos se comunican por un contrato pequeño sin espiar las tripas internas del otro.
+**Problema real:** Una clase `PedidoManager` de 2 400 líneas valida JWT, arma SQL, calcula descuentos, genera HTML y manda correos.
 
 #### Cómo funciona
 
@@ -152,7 +123,7 @@ flowchart LR
 2. **Conectar módulos por interfaces pequeñas en vez de compartir variables globales o tablas internas:** Cambiar el interior no rompe a los vecinos.
 3. **Probar bajo acoplamiento en `src/02_cohesion_acoplamiento.mjs`:** Verás dos piezas colaborando por un contrato mínimo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Cohesión:** Grado en que los elementos dentro de un mismo módulo pertenecen a una misma responsabilidad clara y cambian juntos.
 - **Acoplamiento:** Grado de dependencia entre dos módulos: cuanto más bajo sea, más fácil es modificar o reemplazar uno sin romper el otro.
 
@@ -162,8 +133,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/02_cohesion_acoplamiento.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/01_reglas_puras.mjs` · Comando para probarlo: `node src/02_cohesion_acoplamiento.mjs`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/02_cohesion_acoplamiento.mjs`:
 
@@ -186,18 +155,15 @@ node src/02_cohesion_acoplamiento.mjs
 
 `crearResumenFactura` recibe el calculador como dependencia inyectada: está desacoplada de la implementación concreta.
 
-> **Salida esperada:**
-> ```text
-> { pedidoId: 'PED-1', total: 60, estado: 'EMITIDA' }
-> ```
+**Salida esperada:**
+```text
+{ pedidoId: 'PED-1', total: 60, estado: 'EMITIDA' }
+```
 
 > **Trampa común:** Dividir una función de 10 líneas en 12 archivos minúsculos que se llaman en cadena: eso destruye la cohesión y añade acoplamiento artificial.
 
-> **Si algo falla:**
-> - **Heurística práctica:** Si cada vez que agregas un campo debes tocar 7 módulos distintos, tu acoplamiento es demasiado alto.
-
-> **Dudas frecuentes:**
-> - *¿Cómo se mide el acoplamiento?* Observando cuántos módulos se ven obligados a cambiar cuando modificas la implementación interna de uno solo.
+**Si algo falla:**
+- **Heurística práctica:** Si cada vez que agregas un campo debes tocar 7 módulos distintos, tu acoplamiento es demasiado alto.
 
 #### Ejercicio verificable 2
 ¿Qué significa la regla arquitectónica «alta cohesión y bajo acoplamiento»?
@@ -217,11 +183,7 @@ Al terminar este tema sabrás:
 - ajustar la complejidad arquitectónica al tamaño real del equipo y del negocio: Lo simple que funciona vence a lo complejo sobrediseñado
 - documentar tus primeros principios en `docs/principios-arquitectura.md`: Base de decisiones de Tienda Aurora
 
-> **Antes de empezar:** En arquitectura casi nunca existe «la solución perfecta»: casi toda decisión gana algo a cambio de ceder otra cosa (*trade-off*).
-
-> **Problema real:** Un equipo copia la arquitectura de microservicios de Netflix siendo 3 desarrolladores y termina pasando el 80 % del tiempo peleando con despliegue en vez de entregar valor.
-
-> **En palabras sencillas:** La **Ley de Conway** observa que los sistemas terminan reflejando la estructura de comunicación de la organización que los construye. Un arquitecto Master nunca pregunta «¿cuál es la mejor arquitectura?», sino **«¿cuál es el conjunto de trade-offs menos malo para ESTE contexto?»**.
+**Problema real:** Un equipo copia la arquitectura de microservicios de Netflix siendo 3 desarrolladores y termina pasando el 80 % del tiempo peleando con despliegue en vez de entregar valor.
 
 #### Cómo funciona
 
@@ -235,7 +197,7 @@ flowchart LR
 2. **Ajustar la complejidad arquitectónica al tamaño real del equipo y del negocio:** Lo simple que funciona vence a lo complejo sobrediseñado.
 3. **Documentar tus primeros principios en `docs/principios-arquitectura.md`:** Base de decisiones de Tienda Aurora.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Trade-off:** Compromiso inevitable donde mejorar una cualidad (por ejemplo rendimiento con caché) introduce un costo en otra (consistencia e invalidación).
 - **Ley de Conway:** Principio que señala que la estructura técnica del software tiende a espejar la estructura de comunicación de los equipos que lo diseñan.
 
@@ -245,8 +207,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/principios-arquitectura.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `docs/` · Comando para probarlo: `test -f docs/principios-arquitectura.md && echo "Principios listos"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/principios-arquitectura.md`:
 
@@ -265,18 +225,15 @@ test -f docs/principios-arquitectura.md && echo "Principios listos"
 
 Ya piensas como arquitecto: priorizas evolución y trade-offs medibles sobre complejidad accidental.
 
-> **Salida esperada:**
-> ```text
-> Principios listos
-> ```
+**Salida esperada:**
+```text
+Principios listos
+```
 
-> **Trampa común:** Adoptar tecnologías por *Resume-Driven Development* (meter Kafka + K8s + GraphQL en un blog pequeño).
+**Trampa común:** Adoptar tecnologías por *Resume-Driven Development* (meter Kafka + K8s + GraphQL en un blog pequeño).
 
-> **Si algo falla:**
-> - **Maniobra inversa de Conway:** Organiza los equipos pequeños alrededor de capacidades de negocio (ej. Equipo Checkout) para que el software salga modular naturalmente.
-
-> **Dudas frecuentes:**
-> - *¿Existe una arquitectura buena para siempre?* No: una startup con 3 devs y una empresa con 200 devs necesitan arquitecturas diferentes en etapas distintas.
+**Si algo falla:**
+- **Maniobra inversa de Conway:** Organiza los equipos pequeños alrededor de capacidades de negocio (ej. Equipo Checkout) para que el software salga modular naturalmente.
 
 #### Ejercicio verificable 3
 ¿Qué establece la Ley de Conway en ingeniería de software?
@@ -285,4 +242,40 @@ Ya piensas como arquitecto: priorizas evolución y trade-offs medibles sobre com
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Carpeta viva ~/labs/arquitectura/aurora-arq con separación modular inicial ejecutable* dentro de `~/labs/arquitectura/aurora-arq`. En el [Módulo 1: SOLID y Patrones](/curso/arquitectura/1) continuaremos sobre estos mismos archivos para avanzar a **Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Qué es arquitectura de software desde cero: modularidad, cohesión y acoplamiento** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Qué es arquitectura de software desde cero: modularidad, cohesión y acoplamiento** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Qué es arquitectura de software desde cero: modularidad, cohesión y acoplamiento** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

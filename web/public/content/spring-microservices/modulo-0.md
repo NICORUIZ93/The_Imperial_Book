@@ -1,7 +1,5 @@
 # Módulo 0: Qué es un microservicio y tu primer servicio Spring desde cero
 
-> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/spring-microservices/aurora-spring-ms` construyendo paso a paso **Tienda Aurora Microservicios (aurora-ms)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
-
 ## Antes de comenzar — Instalación desde cero (Windows, macOS y Linux)
 
 No asumimos nada instalado en tu máquina. Instala y verifica estas cuatro herramientas antes de escribir la primera línea:
@@ -13,9 +11,9 @@ No asumimos nada instalado en tu máquina. Instala y verifica estas cuatro herra
 | **Git** | `winget install Git.Git` | `brew install git` | `sudo apt install -y git` | `git --version` |
 | **IDE (VS Code o IntelliJ)** | `winget install Microsoft.VisualStudioCode` | `brew install --cask visual-studio-code` | `sudo snap install code --classic` | `code --version` |
 
-> **Si algo falla con `PATH`:** cierra y vuelve a abrir la terminal tras instalar el JDK. En Windows comprueba que `JAVA_HOME` apunte a la carpeta del JDK (ej. `C:\Program Files\Eclipse Adoptium\jdk-21...`).
+**Si algo falla con `PATH`:** cierra y vuelve a abrir la terminal tras instalar el JDK. En Windows comprueba que `JAVA_HOME` apunte a la carpeta del JDK (ej. `C:\Program Files\Eclipse Adoptium\jdk-21...`).
 
-> **Novedades clave de Spring Boot 4.x / 4.2:** en microservicios modernos `RestTemplate` y `TestRestTemplate` están deprecados — en todo este curso usamos `RestClient`, `RestTestClient`, observabilidad OpenTelemetry y contenedores Buildpacks/multi-stage. Bibliografía de apoyo: *Microservicios, un enfoque integrado* (Roldán, Valderas y Torres) y *Spring Boot Backend Arquitectura*.
+**Novedades clave de Spring Boot 4.x / 4.2:** en microservicios modernos `RestTemplate` y `TestRestTemplate` están deprecados — en todo este curso usamos `RestClient`, `RestTestClient`, observabilidad OpenTelemetry y contenedores Buildpacks/multi-stage. Bibliografía de apoyo: *Microservicios, un enfoque integrado* (Roldán, Valderas y Torres) y *Spring Boot Backend Arquitectura*.
 
 ## Aprende construyendo
 
@@ -30,11 +28,7 @@ Al terminar este tema sabrás:
 - identificar las tres señales reales que justifican dividir (equipos independientes, escalado asimétrico, despliegues desacoplados)
 - reconocer el costo operativo de la red (latencia, fallos parciales y consistencia eventual)
 
-> **Antes de empezar:** Imagina una tienda pequeña donde una sola persona atiende, cobra y cocina. Cuando llegan 1 000 clientes, conviene dividir en cocina, caja y bodega independientes: eso mismo son los microservicios.
-
-> **Problema real:** Un equipo de 3 personas crea 12 microservicios desde el día uno sin automatización ni observabilidad y pasa el 70 % del tiempo depurando redes y despliegues en vez de entregar valor.
-
-> **En palabras sencillas:** Un **microservicio** es un pequeño servidor independiente que se ocupa de UNA sola parte del negocio (por ejemplo, el catálogo de productos) con su propia carpeta y su propia base de datos.
+**Problema real:** Un equipo de 3 personas crea 12 microservicios desde el día uno sin automatización ni observabilidad y pasa el 70 % del tiempo depurando redes y despliegues en vez de entregar valor.
 
 #### Cómo funciona
 
@@ -47,29 +41,15 @@ flowchart LR
 2. **Regla de oro: nunca compartir tablas:** Cada microservicio es único dueño de sus tablas; otros servicios consultan solo por API o eventos.
 3. **Empezar pequeño y verificable:** En este curso construirás `aurora-ms` paso a paso: primero `catalogo-service`, luego `pedidos-service`, comunicación, resiliencia, Gateway y Kubernetes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Bounded Context:** Límite explícito dentro del cual un modelo de dominio (ej. «Producto» en Catálogo vs en Logística) tiene significado y propietario único.
 - **Database per Service:** Regla arquitectónica donde ningún microservicio lee ni escribe directamente las tablas SQL de otro servicio.
-
-
-[Laboratorio visual interactivo: Fronteras Hexagonales y Circuit Breaker entre servicios](/visuals/temas/arquitectura/hexagonal-circuit-breaker.html)
-
-
-> **En 60 segundos:** **Qué resuelve:** permitir que varios equipos desplieguen, escalen y evolucionen dominios independientes sin pisarse. **Úsalo** cuando la escala organizativa o técnica realmente lo exige. **Evita** empezar un proyecto de 2 personas con 10 microservicios (crea un Monolito Modular primero).
-
-> **Sí vs No:**
-> - Sí — Cada servicio es dueño exclusivo de su base de datos, protege llamadas con timeouts + Circuit Breaker y propaga `traceparent`.
-> - No — Compartir la misma base de datos SQL entre 5 servicios ni hacer cadenas síncronas de 6 llamadas HTTP sin timeouts.
-
-> **Predice antes de ejecutar:** Si el servicio A llama por HTTP a B, B a C y C a D, y cada servicio tiene 99 % de disponibilidad independiente, ¿la disponibilidad total de la cadena sube o baja de 99 %?
->
-> Respuesta: **Baja a ~96 %** (`0.99⁴ = 0.9606`), y si cualquiera falla sin timeout/fallback tumba toda la petición. Por eso las arquitecturas maduras reducen saltos síncronos y usan eventos + Outbox.
-
-> **Consejo de comunidad y producción:** El consenso unánime en charlas de arquitectura, **Fireship** y `r/ExperiencedDevs` es claro: «Si no puedes construir un Monolito Modular limpio, los microservicios solo convertirán tu desorden en un Monolito Distribuido con latencia de red». Domina primero fronteras, contratos y observabilidad.
 
 #### Estándar Spring Boot 4.2.0 y Taller SAGA de Transferencia Bancaria
 - **Stack actualizado (Spring Boot 4.2.0):** comunica servicios síncronos con `RestClient` (y pruebas con `RestTestClient`), propaga trazas con **OpenTelemetry**, gestiona fallos Kafka con `@RetryableTopic` + `@DltHandler` y empaqueta imágenes reproducibles con Buildpacks.
 - **Patrón SAGA con compensaciones (caso bancario):** una transferencia entre microservicios ejecuta pasos locales atómicos (*Debitar Cuenta A* → *Acreditar Cuenta B* → *Notificar*); si *Acreditar B* falla tras reintentos, el orquestador/evento dispara automáticamente la transacción compensatoria (*Reembolsar Cuenta A*) preservando consistencia eventual sin bloqueos distribuidos 2PC.
+
+[Laboratorio visual interactivo: Fronteras Hexagonales y Circuit Breaker entre servicios](/visuals/temas/arquitectura/hexagonal-circuit-breaker.html)
 
 </details>
 
@@ -77,8 +57,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `catalogo-service/build.gradle.kts` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/spring-microservices/aurora-spring-ms` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `mkdir -p catalogo-service/src/main/java/com/aurora/catalogo catalogo-service/src/main/resources && echo 'rootProject.name = "catalogo-service"' > catalogo-service/settings.gradle.kts`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -115,18 +93,15 @@ mkdir -p catalogo-service/src/main/java/com/aurora/catalogo catalogo-service/src
 
 `catalogo-service` tiene su propio ciclo de build, su propio puerto (`8081`) y cero dependencias de código con futuros servicios.
 
-> **Salida esperada:**
-> ```text
-> Estructura independiente catalogo-service creada en ~/labs/spring-microservices/aurora-spring-ms
-> ```
+**Salida esperada:**
+```text
+Estructura independiente catalogo-service creada en ~/labs/spring-microservices/aurora-spring-ms
+```
 
 > **Trampa común:** Crear una librería gigante `aurora-common-entities` compartida con entidades JPA entre todos los servicios: crea acoplamiento de despliegue (monolito distribuido).
 
-> **Si algo falla:**
-> - **Duda sobre compartir código:** Solo comparte contratos pequeños e inmutables o librerías técnicas sin estado, nunca entidades JPA ni reglas de dominio ajenas.
-
-> **Dudas frecuentes:**
-> - *¿Cómo pruebo varios microservicios en mi portátil?* Cada servicio corre en su propio puerto (`8081`, `8082`, `8083`, `8080`) o dentro de un mismo `compose.yaml`.
+**Si algo falla:**
+- **Duda sobre compartir código:** Solo comparte contratos pequeños e inmutables o librerías técnicas sin estado, nunca entidades JPA ni reglas de dominio ajenas.
 
 #### Ejercicio verificable 1
 ¿Qué regla de propiedad de datos impide que `pedidos-service` haga `SELECT` directo sobre la tabla `productos` de `catalogo-service`?
@@ -146,11 +121,7 @@ Al terminar este tema sabrás:
 - exponer un contrato HTTP claro `GET /api/v1/productos/{sku}`
 - habilitar `/actuator/health` con probes liveness y readiness desde el primer día
 
-> **Antes de empezar:** Cada microservicio debe anunciar su identidad (`spring.application.name`), su versión de API (`/api/v1/...`) y su estado de salud (`/actuator/health`).
-
-> **Problema real:** Dos servicios arrancan ambos en el puerto por defecto `8080` sin nombre ni probes, chocando al levantar el segundo servicio.
-
-> **En palabras sencillas:** Cada microservicio es un local independiente con dirección propia (`:8081`), letrero de identificación (`catalogo-service`) y luz de abierto/cerrado (`/actuator/health`).
+**Problema real:** Dos servicios arrancan ambos en el puerto por defecto `8080` sin nombre ni probes, chocando al levantar el segundo servicio.
 
 #### Cómo funciona
 
@@ -164,7 +135,7 @@ flowchart LR
 2. **Versionar la ruta desde el inicio:** `/api/v1/productos/{sku}` prepara evolución controlada para el futuro.
 3. **Verificar con `curl`:** Confirmar respuesta `200 OK` para SKU válido y `404` para inexistente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Versionado de contrato (`/api/v1`):** Prefijo explícito que permite evolucionar recursos sin romper clientes desplegados en paralelo.
 - **Autonomía de despliegue:** Capacidad de compilar, probar y desplegar `catalogo-service` sin reiniciar `pedidos-service`.
 
@@ -174,8 +145,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `catalogo-service/src/main/java/com/aurora/catalogo/CatalogoController.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/spring-microservices/aurora-spring-ms` (ya tienes `catalogo-service/build.gradle.kts`, `catalogo-service/settings.gradle.kts`) · Comando para probarlo: `curl -s http://localhost:8081/api/v1/productos/CAF-001`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -218,18 +187,15 @@ curl -s http://localhost:8081/api/v1/productos/CAF-001
 
 El servicio expone un contrato pequeño e inmutable (`ProductoView`), sin filtrar detalles internos de almacenamiento.
 
-> **Salida esperada:**
-> ```text
-> {"sku":"CAF-001","nombre":"Café Aurora 500g","precioCentavos":1490,"activo":true}
-> ```
+**Salida esperada:**
+```text
+{"sku":"CAF-001","nombre":"Café Aurora 500g","precioCentavos":1490,"activo":true}
+```
 
 > **Trampa común:** Acoplar el JSON de respuesta a los nombres exactos de columnas internas o entidades JPA del servicio.
 
-> **Si algo falla:**
-> - **Error `Connection refused` en :8081:** Asegúrate de tener `server.port: 8081` en `catalogo-service/src/main/resources/application.yml` y el servicio iniciado.
-
-> **Dudas frecuentes:**
-> - *¿Por qué `catalogo-service` no tiene base de datos todavía?* En este primer módulo validamos el aislamiento del servicio y su contrato; en el Módulo 2 añadiremos `pedidos-service` con su propia PostgreSQL + Flyway.
+**Si algo falla:**
+- **Error `Connection refused` en :8081:** Asegúrate de tener `server.port: 8081` en `catalogo-service/src/main/resources/application.yml` y el servicio iniciado.
 
 #### Ejercicio verificable 2
 ¿Por qué es importante declarar `spring.application.name` desde el Módulo 0 en cada microservicio?
@@ -249,11 +215,7 @@ Al terminar este tema sabrás:
 - definir qué datos posee cada servicio y qué referencias guarda por ID en vez de claves foráneas SQL cruzadas
 - aplicar la regla de que las referencias entre servicios son por identificador (`sku`, `pedidoId`), nunca por `FOREIGN KEY` entre bases
 
-> **Antes de empezar:** Al separar `catalogo-service` y `pedidos-service`, desaparece la `FOREIGN KEY` de SQL entre ambos. `pedidos-service` guarda el `sku` y una copia del `precioCentavos` en el momento de la compra.
-
-> **Problema real:** Un pedido guarda solo `producto_id` sin el precio histórico; cuando `catalogo-service` sube el precio del café al mes siguiente, todas las facturas pasadas cambian de total.
-
-> **En palabras sencillas:** Guardar una instantánea (*snapshot*) del `precioCentavos` en `pedidos-service` es como imprimir el recibo de compra en papel: si mañana sube el café en la vitrina (`catalogo-service`), tu recibo histórico sigue siendo exacto.
+**Problema real:** Un pedido guarda solo `producto_id` sin el precio histórico; cuando `catalogo-service` sube el precio del café al mes siguiente, todas las facturas pasadas cambian de total.
 
 #### Cómo funciona
 
@@ -268,7 +230,7 @@ flowchart LR
 2. **Guardar snapshots históricos:** Pedidos copia `precioUnitarioCentavos` al confirmar la orden.
 3. **Comunicar por contratos versionados:** Cualquier campo adicional en JSON debe ser retrocompatible (solo añadir, nunca renombrar/borrar de golpe).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Snapshot de dominio:** Copia del dato relevante en el instante de una operación (como el precio comprado) para desacoplar el historial del servicio origen.
 - **Context Map:** Diagrama que muestra cómo se relacionan los Bounded Contexts y quién depende de quién.
 
@@ -278,8 +240,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `catalogo-service/src/main/resources/application.yml` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/spring-microservices/aurora-spring-ms` (ya tienes `catalogo-service/build.gradle.kts`, `catalogo-service/settings.gradle.kts`, `catalogo-service/src/main/java/com/aurora/catalogo/CatalogoController.java`) · Comando para probarlo: `curl -s http://localhost:8081/actuator/health`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -315,18 +275,15 @@ curl -s http://localhost:8081/actuator/health
 
 Desde el primer microservicio ya cuentas con identidad, apagado ordenado y probes listos para Docker y Kubernetes.
 
-> **Salida esperada:**
-> ```text
-> {"status":"UP"}
-> ```
+**Salida esperada:**
+```text
+{"status":"UP"}
+```
 
-> **Trampa común:** Intentar emular `JOIN` SQL haciendo 20 llamadas HTTP en un bucle entre servicios para renderizar una lista.
+**Trampa común:** Intentar emular `JOIN` SQL haciendo 20 llamadas HTTP en un bucle entre servicios para renderizar una lista.
 
-> **Si algo falla:**
-> - **Latencia alta por llamadas encadenadas:** Replica los datos de lectura necesarios mediante eventos asíncronos o caché Redis (Módulo 8).
-
-> **Dudas frecuentes:**
-> - *¿Qué pasa si `catalogo-service` cae mientras consulto mis pedidos históricos?* Como `pedidos-service` guardó el snapshot del nombre y precio comprado, el historial sigue funcionando 100 % autónomo.
+**Si algo falla:**
+- **Latencia alta por llamadas encadenadas:** Replica los datos de lectura necesarios mediante eventos asíncronos o caché Redis (Módulo 8).
 
 #### Ejercicio verificable 3
 ¿Por qué `pedidos-service` debe guardar una copia (snapshot) del precio al crear el pedido en vez de consultarlo siempre en vivo a `catalogo-service`?
@@ -335,4 +292,40 @@ Desde el primer microservicio ya cuentas con identidad, apagado ordenado y probe
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Primer microservicio autónomo catalogo-service (:8081) con límites de dominio claros y /actuator/health* dentro de `~/labs/spring-microservices/aurora-spring-ms`. En el [Módulo 1: Web y datos propios](/curso/spring-microservices/1) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Contratos HTTP, DTOs y base de datos propia en pedidos-service**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Qué es un microservicio y tu primer servicio Spring desde cero** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Qué es un microservicio y tu primer servicio Spring desde cero** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Qué es un microservicio y tu primer servicio Spring desde cero** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

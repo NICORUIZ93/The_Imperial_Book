@@ -1,7 +1,5 @@
 # Módulo 9: Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad
 
-> **De dónde venimos:** En el [Módulo 8: DevSecOps e Incidentes](/curso/seguridad/8) dejaste listo en `~/labs/seguridad/aurora-sec`: *Registrador de auditoría seguro src/15_audit_log.mjs y playbook de respuesta a incidentes*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad**.
-
 ## Aprende construyendo
 
 ### Tema 1: Modelado de amenazas práctico con STRIDE antes de escribir código · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - mapear cada amenaza a un control verificable (ej. spoofing -> jwt/mtls, tampering -> hmac/aes-gcm, elevation -> bola/rbac): Accionable y concreto
 - registrar el modelo en `docs/stride-aurora.md`: Documento vivo del proyecto
 
-> **Antes de empezar:** Encontrar un fallo de seguridad en un diagrama de arquitectura cuesta 10 minutos; encontrarlo tras una brecha en producción cuesta la reputación de la empresa.
+**Problema real:** Un equipo diseña una función de cupones o webhooks sin pensar cómo alguien podría abusar de ella.
 
-> **Problema real:** Un equipo diseña una función de cupones o webhooks sin pensar cómo alguien podría abusar de ella.
-
-> **Modelo mental:** Ante cada nuevo flujo, hazte las 6 preguntas **STRIDE**: **S**poofing (¿pueden suplantar identidad?), **T**ampering (¿alterar datos?), **R**epudiation (¿negar que lo hicieron -> logs de auditoría?), **I**nformation Disclosure (¿filtrar datos?), **D**oS (¿saturar?) y **E**levation of Privilege (¿hacerse admin?).
+**Modelo mental:** Ante cada nuevo flujo, hazte las 6 preguntas **STRIDE**: **S**poofing (¿pueden suplantar identidad?), **T**ampering (¿alterar datos?), **R**epudiation (¿negar que lo hicieron -> logs de auditoría?), **I**nformation Disclosure (¿filtrar datos?), **D**oS (¿saturar?) y **E**levation of Privilege (¿hacerse admin?).
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Mapear cada amenaza a un control verificable (ej. Spoofing -> JWT/mTLS, Tampering -> HMAC/AES-GCM, Elevation -> BOLA/RBAC):** Accionable y concreto.
 3. **Registrar el modelo en `docs/stride-aurora.md`:** Documento vivo del proyecto.
 
-#### Glosario del tema
+#### Conceptos clave
 - **STRIDE:** Metodología de modelado de amenazas creada por Microsoft que clasifica riesgos en 6 categorías: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service y Elevation of Privilege.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/stride-aurora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/playbook-incidentes.md` · Comando para probarlo: `test -f docs/stride-aurora.md && echo "Modelo STRIDE listo"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/stride-aurora.md`:
 
@@ -64,18 +58,15 @@ test -f docs/stride-aurora.md && echo "Modelo STRIDE listo"
 
 Cada letra de STRIDE apunta directamente a un control real que implementaste en este curso.
 
-> **Salida esperada:**
-> ```text
-> Modelo STRIDE listo
-> ```
+**Salida esperada:**
+```text
+Modelo STRIDE listo
+```
 
 > **Trampa común:** Tratar el modelado de amenazas como un documento burocrático de 60 páginas una vez al año en vez de una conversación ágil de 20 minutos por feature.
 
-> **Si algo falla:**
-> - **Estándar de referencia:** **OWASP ASVS** (*Application Security Verification Standard*) ofrece checklists concretos nivel 1, 2 y 3.
-
-> **Dudas frecuentes:**
-> - *¿Quién participa en STRIDE?* Idealmente 1 dev + 1 persona de producto/arquitectura dibujando el diagrama de flujo de datos y sus fronteras de confianza.
+**Si algo falla:**
+- **Estándar de referencia:** **OWASP ASVS** (*Application Security Verification Standard*) ofrece checklists concretos nivel 1, 2 y 3.
 
 #### Ejercicio verificable 1
 En la metodología STRIDE, ¿qué significa la letra **R** (*Repudiation*) y qué control técnico la mitiga?
@@ -95,11 +86,9 @@ Al terminar este tema sabrás:
 - verificar que todos los documentos stride y checklists existen: Cero archivos fantasma
 - confirmar código de salida `0`: Seguridad verificada
 
-> **Antes de empezar:** Ejecutamos una verificación end-to-end de todos los módulos criptográficos y defensivos que construiste en `~/labs/seguridad/aurora-sec`.
+**Problema real:** Asumir que los controles de seguridad siguen funcionando después de refactors sin tener pruebas automatizadas sobre ellos.
 
-> **Problema real:** Asumir que los controles de seguridad siguen funcionando después de refactors sin tener pruebas automatizadas sobre ellos.
-
-> **Modelo mental:** Tu suite `scripts/auditar_sec_master.sh` comprueba en 1 segundo: tokens CSPRNG, fail-closed, `timingSafeEqual`, HMAC webhooks, AES-256-GCM, `scrypt` passwords, cookie `__Host-`, PKCE, BOLA/RBAC, anti-Path Traversal, anti-SSRF, anti-XSS, cabeceras HTTP y anti-Mass Assignment.
+**Modelo mental:** Tu suite `scripts/auditar_sec_master.sh` comprueba en 1 segundo: tokens CSPRNG, fail-closed, `timingSafeEqual`, HMAC webhooks, AES-256-GCM, `scrypt` passwords, cookie `__Host-`, PKCE, BOLA/RBAC, anti-Path Traversal, anti-SSRF, anti-XSS, cabeceras HTTP y anti-Mass Assignment.
 
 #### Cómo funciona
 
@@ -112,7 +101,7 @@ flowchart LR
 2. **Verificar que todos los documentos STRIDE y checklists existen:** Cero archivos fantasma.
 3. **Confirmar código de salida `0`:** Seguridad verificada.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Pruebas de seguridad automatizadas:** Tests que verifican explícitamente escenarios de ataque (BOLA, Path Traversal, XSS, Mass Assignment, SSRF) en cada commit.
 
 </details>
@@ -121,8 +110,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `scripts/auditar_sec_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs`, `src/02_fail_closed.mjs`, `src/03_timing_safe.mjs`, `src/04_hmac_webhook.mjs`, `src/05_aes_gcm.mjs`, `src/06_passwords.mjs`, `src/07_cookie_segura.mjs`, `src/08_pkce.mjs`, `src/09_bola_rbac.mjs`, `src/10_defensas_inyeccion.mjs`, `src/11_anti_ssrf.mjs`, `src/12_seguridad_web.mjs`, `src/13_cabeceras_http.mjs`, `src/14_anti_mass_assignment.mjs`, `src/15_audit_log.mjs`, `docs/stride-aurora.md` · Comando para probarlo: `bash scripts/auditar_sec_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `scripts/auditar_sec_master.sh`:
 
@@ -155,18 +142,15 @@ bash scripts/auditar_sec_master.sh
 
 Los 15 controles de seguridad reales que construiste pasan su prueba automatizada en menos de 1 segundo.
 
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER SEGURIDAD AURORA-SEC: 15/15 CONTROLES EN VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== PROYECTO MASTER SEGURIDAD AURORA-SEC: 15/15 CONTROLES EN VERDE ===
+```
 
 > **Trampa común:** Probar solo los caminos felices de tu app sin escribir pruebas negativas que intenten romper autorización, rutas o entradas.
 
-> **Si algo falla:**
-> - **Nota:** Incorpora estas mismas pruebas negativas en tu CI de Spring Boot, Node o Flutter.
-
-> **Dudas frecuentes:**
-> - *¿Cómo se complementa esto con Pentesting?* Las pruebas automatizadas cubren regresiones continuas; un pentest periódico externo descubre cadenas creativas de negocio.
+**Si algo falla:**
+- **Nota:** Incorpora estas mismas pruebas negativas en tu CI de Spring Boot, Node o Flutter.
 
 #### Ejercicio verificable 2
 ¿Por qué es importante incluir pruebas negativas de seguridad (intentos de BOLA, Path Traversal, Mass Assignment) en tu suite de CI?
@@ -186,11 +170,9 @@ Al terminar este tema sabrás:
 - ejecutar `bash scripts/auditar_sec_master.sh` por última vez: Cierre 100 % verificado
 - aplicar estos principios en tus cursos de spring boot, node, flutter, docker y kubernetes: Seguridad transversal real
 
-> **Antes de empezar:** Cierra tu laboratorio `~/labs/seguridad/aurora-sec` con un `README.md` claro y el compromiso de integrar seguridad en cada etapa del desarrollo.
+**Problema real:** Ver la seguridad como un curso aislado que no se aplica al volver a programar APIs o frontends.
 
-> **Problema real:** Ver la seguridad como un curso aislado que no se aplica al volver a programar APIs o frontends.
-
-> **Modelo mental:** La seguridad profesional es un hábito cotidiano: validar en servidor, parametrizar consultas, cifrar en tránsito y reposo, mínimo privilegio y pruebas negativas en CI.
+**Modelo mental:** La seguridad profesional es un hábito cotidiano: validar en servidor, parametrizar consultas, cifrar en tránsito y reposo, mínimo privilegio y pruebas negativas en CI.
 
 #### Cómo funciona
 
@@ -203,17 +185,12 @@ flowchart LR
 2. **Ejecutar `bash scripts/auditar_sec_master.sh` por última vez:** Cierre 100 % verificado.
 3. **Aplicar estos principios en tus cursos de Spring Boot, Node, Flutter, Docker y Kubernetes:** Seguridad transversal real.
 
-#### Glosario del tema
-- **Seguridad por diseño (*Secure by Design*):** Incorporar controles de seguridad desde la arquitectura inicial en vez de parchar vulnerabilidades después del lanzamiento.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `scripts/auditar_sec_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_sec_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `README.md`:
 
@@ -232,18 +209,15 @@ test -f README.md && bash scripts/auditar_sec_master.sh
 
 Completaste Seguridad Aplicada de cero absoluto hasta ingeniería AppSec Master.
 
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER SEGURIDAD AURORA-SEC: 15/15 CONTROLES EN VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== PROYECTO MASTER SEGURIDAD AURORA-SEC: 15/15 CONTROLES EN VERDE ===
+```
 
-> **Trampa común:** Creer que «mi app es pequeña y nadie la va a atacar»: los bots escanean automáticamente toda IP y dominio nuevo en internet a los pocos minutos de publicarse.
+**Trampa común:** Creer que «mi app es pequeña y nadie la va a atacar»: los bots escanean automáticamente toda IP y dominio nuevo en internet a los pocos minutos de publicarse.
 
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** [CI/CD](/curso/cicd/0), [Kubernetes](/curso/kubernetes/0) y [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0).
-
-> **Dudas frecuentes:**
-> - *¿Qué referencia oficial consultar siempre?* Las **OWASP Cheat Sheet Series** (gratuitas, actualizadas y prácticas).
+**Si algo falla:**
+- **Siguientes cursos recomendados:** [CI/CD](/curso/cicd/0), [Kubernetes](/curso/kubernetes/0) y [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0).
 
 #### Ejercicio verificable 3
 ¿Qué recurso abierto de OWASP ofrece guías concretas y actualizadas paso a paso para implementar autenticación, sesiones, CSP, contraseñas y APIs seguras?
@@ -252,4 +226,40 @@ Completaste Seguridad Aplicada de cero absoluto hasta ingeniería AppSec Master.
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Seguridad (aurora-sec)** dentro de `~/labs/seguridad/aurora-sec` con *Modelo de amenazas STRIDE de Tienda Aurora y suite verificadora scripts/auditar_sec_master.sh* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

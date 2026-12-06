@@ -1,7 +1,5 @@
 # Módulo 6: Networking y APIs REST con Dio, JSON seguro y errores tipados
 
-> **De dónde venimos:** En el [Módulo 5: Estado con Riverpod](/curso/flutter/5) dejaste listo en `~/labs/flutter/aurora-app`: *CarritoNotifier inmutable en Riverpod compartido entre Catálogo y Carrito con rebuilds mínimos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Networking y APIs REST con Dio, JSON seguro y errores tipados**.
-
 ## Aprende construyendo
 
 ### Tema 1: Configurar Dio con BaseOptions, timeouts reales e interceptores · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - inyectar cabeceras comunes (como `Authorization: Bearer ...`) mediante un `Interceptor`
 - cancelar peticiones obsoletas al cerrar una pantalla con `CancelToken`
 
-> **Antes de empezar:** En redes móviles reales (túneles, 3G, cambio Wi-Fi -> 4G) los paquetes se pierden todo el tiempo: un cliente HTTP sin timeouts ni cancelación congela pantallas y desperdicia batería.
+**Problema real:** Un usuario busca `"café"` escribiendo 4 letras seguidas; las 4 peticiones HTTP regresan en desorden y la búsqueda vieja de `"c"` sobrescribe los resultados de `"café"`.
 
-> **Problema real:** Un usuario busca `"café"` escribiendo 4 letras seguidas; las 4 peticiones HTTP regresan en desorden y la búsqueda vieja de `"c"` sobrescribe los resultados de `"café"`.
-
-> **Modelo mental:** `Dio` con `CancelToken` es un mensajero con radio: si el usuario ya cerró la pantalla o escribió una nueva letra, le avisas por radio (`cancelToken.cancel()`) para abortar la petición vieja al instante.
+**Modelo mental:** `Dio` con `CancelToken` es un mensajero con radio: si el usuario ya cerró la pantalla o escribió una nueva letra, le avisas por radio (`cancelToken.cancel()`) para abortar la petición vieja al instante.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Fijar timeouts explícitos en `BaseOptions`:** Nunca dejes timeouts infinitos en una app móvil.
 3. **Usar `CancelToken` en búsquedas y pantallas desechables:** Evita fugas y carreras de respuestas fuera de orden.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`CancelToken`:** Objeto de Dio que permite cancelar una o varias peticiones HTTP en vuelo cuando ya no se necesitan.
 - **`DioException`:** Excepción tipada de Dio que distingue timeouts (`connectionTimeout`), errores de red (`connectionError`) y respuestas HTTP `4xx`/`5xx` (`badResponse`).
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/dio_client.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add dio && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -78,19 +72,16 @@ cd aurora_app && flutter pub add dio && flutter analyze
 
 Centralizar `crearDioAurora` permite inyectarlo mediante un `Provider<Dio>` en Riverpod y sustituirlo por un adaptador simulado en tests.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Usar `http://localhost:8080` en un emulador Android esperando alcanzar tu PC: en el emulador Android, el host de tu computadora es `http://10.0.2.2:8080` (en simulador iOS sí es `localhost`).
 
-> **Si algo falla:**
-> - **`Connection refused` desde emulador Android hacia tu backend local:** Cambia `localhost` por `10.0.2.2` o pasa `--dart-define=API_URL=http://10.0.2.2:8080`.
-
-> **Dudas frecuentes:**
-> - *¿Debo loguear la cabecera `Authorization` en un `LogInterceptor`?* Nunca en builds de producción: filtra o desactiva logs de cabeceras sensibles.
+**Si algo falla:**
+- **`Connection refused` desde emulador Android hacia tu backend local:** Cambia `localhost` por `10.0.2.2` o pasa `--dart-define=API_URL=http://10.0.2.2:8080`.
 
 #### Ejercicio verificable 1
 ¿Qué dirección IP especial debe usar una app Flutter corriendo en el emulador de Android para conectarse al puerto `8080` de tu computadora host?
@@ -110,11 +101,9 @@ Al terminar este tema sabrás:
 - proteger el parseo contra campos faltantes o tipos inesperados (`(json["precioCentavos"] as num).toInt()`)
 - entender cómo en el Módulo 13 automatizarás esto con `json_serializable` y `freezed`
 
-> **Antes de empezar:** Las respuestas HTTP llegan como `Map<String, dynamic>`. Si lees `data["precio"]` sin modelo tipado, un cambio en el servidor produce errores crípticos repartidos por todas tus pantallas.
+**Problema real:** Un backend envía `1490.0` (decimal) donde tu app esperaba `int`; un cast directo `as int` crashea toda la pantalla del catálogo.
 
-> **Problema real:** Un backend envía `1490.0` (decimal) donde tu app esperaba `int`; un cast directo `as int` crashea toda la pantalla del catálogo.
-
-> **Modelo mental:** `fromJson` es la aduana en el borde de la capa de datos: convierte JSON crudo en objetos Dart inmutables con tipos exactos una sola vez, para que el resto de la app nunca vuelva a tocar `dynamic`.
+**Modelo mental:** `fromJson` es la aduana en el borde de la capa de datos: convierte JSON crudo en objetos Dart inmutables con tipos exactos una sola vez, para que el resto de la app nunca vuelva a tocar `dynamic`.
 
 #### Cómo funciona
 
@@ -128,7 +117,7 @@ flowchart LR
 2. **Validar campos obligatorios:** Si falta `sku`, lanzar `FormatException` clara capturada en el repositorio.
 3. **Mantener el modelo inmutable:** Todos los campos `final` y constructor `const`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`factory fromJson`:** Constructor fábrica idiomático de Dart que construye un objeto tipado a partir de un `Map<String, dynamic>`.
 - **`dynamic`:** Tipo dinámico que desactiva la comprobación estática; debe quedar confinado estrictamente a `fromJson`/`toJson`.
 
@@ -138,8 +127,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/producto_dto.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -183,19 +170,16 @@ cd aurora_app && flutter analyze
 
 Verificar `sku is! String || precio is! num` convierte un payload corrupto en una `FormatException` controlada en vez de un `TypeError` opaco.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Dejar `List<dynamic>` o `Map<String, dynamic>` viajando hasta tus widgets en vez de mapearlos dentro del repositorio.
 
-> **Si algo falla:**
-> - **`type 'List<dynamic>' is not a subtype of type 'List<ProductoDto>'`:** Usa `(data as List).map((e) => ProductoDto.fromJson(e as Map<String, dynamic>)).toList()`.
-
-> **Dudas frecuentes:**
-> - *¿Escribir `fromJson` a mano o con generador?* Aprenderlo a mano aquí te hace entender exactamente qué genera `json_serializable` (Módulo 13) cuando el proyecto crece a 40 modelos.
+**Si algo falla:**
+- **`type 'List<dynamic>' is not a subtype of type 'List<ProductoDto>'`:** Usa `(data as List).map((e) => ProductoDto.fromJson(e as Map<String, dynamic>)).toList()`.
 
 #### Ejercicio verificable 2
 ¿Por qué comprobar `precio is num` y llamar `precio.toInt()` es más seguro que hacer `json["precio"] as int`?
@@ -215,11 +199,9 @@ Al terminar este tema sabrás:
 - no mostrar jamás trazas técnicas (`DioException [connection error]: SocketException...`) al usuario final
 - combinar `CatalogoRepository` con `AsyncNotifier` para mostrar mensajes claros + botón Reintentar
 
-> **Antes de empezar:** Un usuario que entra al metro sin señal no entiende `SocketException: Failed host lookup`; entiende «Sin conexión a internet. Revisa tu señal y pulsa Reintentar».
+**Problema real:** La pantalla imprime `error.toString()` mostrando URLs internas y excepciones crudas de Dio al usuario.
 
-> **Problema real:** La pantalla imprime `error.toString()` mostrando URLs internas y excepciones crudas de Dio al usuario.
-
-> **Modelo mental:** El repositorio traduce el idioma técnico de Dio (`connectionTimeout`, `badResponse 503`) al idioma humano de `sealed class FalloRed`, manteniendo tus pantallas desacopladas de Dio.
+**Modelo mental:** El repositorio traduce el idioma técnico de Dio (`connectionTimeout`, `badResponse 503`) al idioma humano de `sealed class FalloRed`, manteniendo tus pantallas desacopladas de Dio.
 
 #### Cómo funciona
 
@@ -235,7 +217,7 @@ flowchart LR
 2. **Traducir dentro del repositorio:** Las pantallas nunca importan `package:dio/dio.dart`.
 3. **Permitir reintento en un toque:** Cada mensaje de error en UI ofrece un botón claro que llama `ref.invalidate(...)`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Frontera de repositorio:** Capa que traduce protocolos externos (Dio/HTTP/SQLite) en modelos y errores limpios del dominio de la app.
 - **`DioExceptionType`:** Enum de Dio que clasifica el origen exacto de un fallo de red (`connectionError`, `receiveTimeout`, `badResponse`, `cancel`).
 
@@ -245,8 +227,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/fallo_red.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -292,19 +272,16 @@ cd aurora_app && flutter analyze
 
 El `switch` de Dart 3 convierte cualquier fallo de Dio en una subclase de `FalloRed` con `mensajeUsuario` limpio, listo para mostrarse en UI.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
-> **Trampa común:** Atrapar `DioExceptionType.cancel` como un error visible al usuario: una cancelación intencional (`CancelToken`) nunca debe mostrar un aviso rojo de error.
+**Trampa común:** Atrapar `DioExceptionType.cancel` como un error visible al usuario: una cancelación intencional (`CancelToken`) nunca debe mostrar un aviso rojo de error.
 
-> **Si algo falla:**
-> - **Todos los errores caen en `ErrorHttp(null)`:** Inspecciona `e.type` y asegúrate de contemplar `DioExceptionType.connectionError` (común sin Wi-Fi/datos).
-
-> **Dudas frecuentes:**
-> - *¿Puedo leer `ProblemDetail` RFC 9457 desde `e.response?.data`?* Sí: cuando `aurora-api` devuelve `400`/`409` en `ProblemDetail`, extraes `e.response?.data["detail"]` para mostrar el mensaje exacto del negocio.
+**Si algo falla:**
+- **Todos los errores caen en `ErrorHttp(null)`:** Inspecciona `e.type` y asegúrate de contemplar `DioExceptionType.connectionError` (común sin Wi-Fi/datos).
 
 #### Ejercicio verificable 3
 ¿Por qué un `DioExceptionType.cancel` provocado por `CancelToken` NO debe mostrarse como un banner de error al usuario?
@@ -313,4 +290,40 @@ El `switch` de Dart 3 convierte cualquier fallo de Dio en una subclase de `Fallo
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *CatalogoRepository con Dio configurado (timeouts + CancelToken) y parseo seguro ProductoDto.fromJson* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 7: Persistencia y offline-first](/curso/flutter/7) continuaremos sobre estos mismos archivos para avanzar a **Persistencia local y arquitectura offline-first con SQLite**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Networking y APIs REST con Dio, JSON seguro y errores tipados** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Networking y APIs REST con Dio, JSON seguro y errores tipados** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Networking y APIs REST con Dio, JSON seguro y errores tipados** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

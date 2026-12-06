@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 9: Testing](/curso/react/9) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Performance en React**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: Medir antes de optimizar · Intermedio · 40 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Distinguir en el gráfico de llamas si un componente se re-renderizó por cambio de props, cambio de estado o re-render heredado del padre (`EncabezadoPanel`).
 - Justificar decisiones de optimización con evidencia medida antes de introducir memoización o complejidad adicional.
 
-> **Problema real:** Un equipo envolvió 30 componentes pequeños en `React.memo` y `useCallback` "por si acaso" para arreglar un lag al filtrar envíos; el lag siguió igual porque el cuello de botella real era un gráfico SVG no memoizado, y el código quedó más difícil de mantener con bugs de dependencias obsoletas.
+**Problema real:** Un equipo envolvió 30 componentes pequeños en `React.memo` y `useCallback` "por si acaso" para arreglar un lag al filtrar envíos; el lag siguió igual porque el cuello de botella real era un gráfico SVG no memoizado, y el código quedó más difícil de mantener con bugs de dependencias obsoletas.
 
-> **Modelo mental:** Cuando el estado de un componente padre (`App`) cambia, React vuelve a ejecutar el render de todo su subárbol por defecto para calcular el nuevo árbol virtual. Eso suele ser barato, pero el Profiler revela qué ramas se re-renderizan sin que sus props hayan cambiado y cuánto tiempo real consumen.
+**Modelo mental:** Cuando el estado de un componente padre (`App`) cambia, React vuelve a ejecutar el render de todo su subárbol por defecto para calcular el nuevo árbol virtual. Eso suele ser barato, pero el Profiler revela qué ramas se re-renderizan sin que sus props hayan cambiado y cuánto tiempo real consumen.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **React DevTools Profiler:** Herramienta que graba cada commit de React durante una interacción, mostrando duración de render y la razón exacta de cada re-render ("Why did this render?").
 - **Re-render heredado:** Ejecución de un componente hijo provocada únicamente porque su padre se volvió a renderizar, aunque las props recibidas por el hijo sean idénticas.
 - **Commit:** Fase en la que React aplica al DOM real las diferencias calculadas durante la fase de render.
@@ -64,8 +61,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Profiler graba una interacción → muestra QUÉ componentes se re-renderizaron y POR QUÉ
@@ -133,12 +128,11 @@ Al finalizar este tema podrás:
 - Explicar cómo funciona la comparación superficial (`Object.is`) de props que realiza `React.memo`.
 - Evaluar cuándo `React.memo` aporta una ganancia real y cuándo una prop con nueva referencia en cada render anula su efecto.
 
-> **Problema real:** Un desarrollador aplicó `React.memo` a un componente costoso de mapa y le pasó `estilo={{ height: 400 }}` y `onSelect={() => seleccionar(id)}` creados en línea en cada render del padre. El componente siguió re-renderizándose en cada pulsación porque las referencias del objeto y la función cambiaban siempre.
+**Problema real:** Un desarrollador aplicó `React.memo` a un componente costoso de mapa y le pasó `estilo={{ height: 400 }}` y `onSelect={() => seleccionar(id)}` creados en línea en cada render del padre. El componente siguió re-renderizándose en cada pulsación porque las referencias del objeto y la función cambiaban siempre.
 
-> **Modelo mental:** `React.memo` memoriza el último resultado renderizado de un componente y, antes de volver a ejecutarlo por un re-render del padre, compara cada prop anterior con la nueva mediante `Object.is`. Si todas las props son iguales por valor o referencia, React salta el render de esa rama completa.
+**Modelo mental:** `React.memo` memoriza el último resultado renderizado de un componente y, antes de volver a ejecutarlo por un re-render del padre, compara cada prop anterior con la nueva mediante `Object.is`. Si todas las props son iguales por valor o referencia, React salta el render de esa rama completa.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`React.memo`:** Componente de orden superior que omite el re-render de un componente hijo cuando sus props no cambian según comparación superficial.
 - **Comparación superficial (shallow comparison):** Comprobación de igualdad prop por prop con `Object.is`; para primitivos compara el valor (`"Panel de envíos"`), pero para objetos, arrays o funciones compara la referencia en memoria.
 - **Inestabilidad referencial:** Situación en la que un literal de objeto, array o función se recrea en cada render del padre, provocando que `memo` detecte siempre un cambio de prop.
@@ -149,8 +143,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const Fila = React.memo(function Fila({ item }) {
@@ -211,12 +203,11 @@ Al finalizar este tema podrás:
 - Configurar `rowComponent`, `rowCount`, `rowHeight`, `rowProps` y aplicar la prop `style` en `FilaEnvio` para posicionar cada fila virtualizada.
 - Distinguir cuándo un problema de rendimiento proviene de demasiados nodos en el DOM en lugar de re-renders innecesarios.
 
-> **Problema real:** Al cargar el historial trimestral de 10,000 envíos con un `.map()` directo, el navegador creaba decenas de miles de nodos DOM, congelando el hilo principal varios segundos en el montaje inicial y haciendo que el scroll cayera por debajo de 15 FPS incluso sin re-renders.
+**Problema real:** Al cargar el historial trimestral de 10,000 envíos con un `.map()` directo, el navegador creaba decenas de miles de nodos DOM, congelando el hilo principal varios segundos en el montaje inicial y haciendo que el scroll cayera por debajo de 15 FPS incluso sin re-renders.
 
-> **Modelo mental:** La virtualización (windowing) mantiene un contenedor con la altura total simulada de toda la lista para que la barra de scroll sea fiel, pero solo monta y recicla las ~15 filas visibles dentro de la ventana de scroll más un pequeño margen (*overscan*). El costo en el DOM pasa de $O(n)$ a $O(1)$ respecto al total de elementos.
+**Modelo mental:** La virtualización (windowing) mantiene un contenedor con la altura total simulada de toda la lista para que la barra de scroll sea fiel, pero solo monta y recicla las ~15 filas visibles dentro de la ventana de scroll más un pequeño margen (*overscan*). El costo en el DOM pasa de $O(n)$ a $O(1)$ respecto al total de elementos.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Virtualización (windowing):** Técnica que renderiza únicamente los elementos visibles dentro de un contenedor con scroll, desmontando o reciclando los que quedan fuera de la vista.
 - **`rowHeight` y `style`:** Altura de cada fila y objeto de estilos absolutos calculado por `react-window` para ubicar cada elemento en su posición vertical exacta dentro del contenedor.
 - **Overscan:** Pequeña cantidad de filas extra renderizadas justo arriba y abajo del área visible para evitar parpadeos en blanco al hacer scroll rápido.
@@ -227,8 +218,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { List } from 'react-window'; // react-window 2: `List` reemplaza a `FixedSizeList`
@@ -263,7 +252,7 @@ npm install react-window
 npm run dev
 ```
 
-> **Trampa común:** Olvidar aplicar `style={style}` en el elemento raíz de `FilaEnvio` (todas las filas se apilan una encima de otra o desaparecen al hacer scroll) o definir `FilaEnvio` dentro del cuerpo de `App`, causando que React desmonte y vuelva a montar todas las filas en cada render.
+**Trampa común:** Olvidar aplicar `style={style}` en el elemento raíz de `FilaEnvio` (todas las filas se apilan una encima de otra o desaparecen al hacer scroll) o definir `FilaEnvio` dentro del cuerpo de `App`, causando que React desmonte y vuelva a montar todas las filas en cada render.
 
 #### Ejercicio verificable 3
 
@@ -286,12 +275,11 @@ Al finalizar este tema podrás:
 - Mostrar retroalimentación visual durante una transición pendiente aprovechando la bandera `isPending`.
 - Comprender cómo la arquitectura Fiber de React permite interrumpir un render en segundo plano cuando llega una nueva pulsación de tecla.
 
-> **Problema real:** Al escribir "norte" en el buscador de envíos, cada tecla bloqueaba el navegador 180 ms recalculando y renderizando la lista filtrada; las letras aparecían a trompicones en el `<input>` porque React procesaba el cambio del campo y el filtrado pesado con la misma prioridad síncrona.
+**Problema real:** Al escribir "norte" en el buscador de envíos, cada tecla bloqueaba el navegador 180 ms recalculando y renderizando la lista filtrada; las letras aparecían a trompicones en el `<input>` porque React procesaba el cambio del campo y el filtrado pesado con la misma prioridad síncrona.
 
-> **Modelo mental:** Gracias a Fiber, React divide el trabajo de render en unidades interrumpibles y asigna prioridades. Una actualización fuera de `startTransition` se ejecuta de inmediato para mantener el `<input>` fluido, mientras que la actualización dentro de `startTransition` corre en segundo plano y se descarta automáticamente si el usuario pulsa otra tecla antes de terminar.
+**Modelo mental:** Gracias a Fiber, React divide el trabajo de render en unidades interrumpibles y asigna prioridades. Una actualización fuera de `startTransition` se ejecuta de inmediato para mantener el `<input>` fluido, mientras que la actualización dentro de `startTransition` corre en segundo plano y se descarta automáticamente si el usuario pulsa otra tecla antes de terminar.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **React Fiber:** Motor de reconciliación interno de React que representa el árbol como una estructura de unidades de trabajo pausables, priorizables e interrumpibles.
 - **`useTransition`:** Hook concurrente que devuelve `[isPending, startTransition]` para marcar una actualización de estado como no urgente y saber si está en curso.
 - **`useDeferredValue`:** Hook complementario que recibe un valor (por ejemplo, una prop `texto`) y devuelve una versión diferida cuando no controlas directamente el `setState` que origina el cambio.
@@ -324,8 +312,6 @@ graph LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useState, useTransition } from 'react';
@@ -364,7 +350,7 @@ export default function App() {
 npm run dev
 ```
 
-> **Trampa común:** Envolver `setTextoInput(texto)` dentro de `startTransition`: los campos controlados necesitan actualizaciones síncronas y urgentes; diferir el valor del propio `<input>` provoca pérdida de cursor o escritura retardada.
+**Trampa común:** Envolver `setTextoInput(texto)` dentro de `startTransition`: los campos controlados necesitan actualizaciones síncronas y urgentes; diferir el valor del propio `<input>` provoca pérdida de cursor o escritura retardada.
 
 #### Ejercicio verificable 4
 
@@ -387,12 +373,11 @@ Al finalizar este tema podrás:
 - Combinar `<Suspense fallback={...}>` con un `ErrorBoundary` para manejar tanto el estado de descarga del chunk como un posible fallo de red.
 - Verificar la separación en chunks reales mediante `npm run build` y probar la carga diferida con Testing Library.
 
-> **Problema real:** El módulo de analítica de RutaFlow importaba una librería pesada de gráficos al inicio de `App.jsx`; el 90 % de los operadores que solo consultaban la lista de envíos descargaban y parseaban cientos de kilobytes innecesarios en cada carga inicial.
+**Problema real:** El módulo de analítica de RutaFlow importaba una librería pesada de gráficos al inicio de `App.jsx`; el 90 % de los operadores que solo consultaban la lista de envíos descargaban y parseaban cientos de kilobytes innecesarios en cada carga inicial.
 
-> **Modelo mental:** `import()` dinámico indica al bundler (Vite/Rolldown) un punto de corte (*code splitting*) que genera un archivo JS aparte. `React.lazy` convierte esa promesa de módulo en un componente que suspende su render hasta que el chunk termina de descargarse, momento en el que el `<Suspense>` más cercano muestra el `fallback` y un `ErrorBoundary` superior captura fallos si la red se cae.
+**Modelo mental:** `import()` dinámico indica al bundler (Vite/Rolldown) un punto de corte (*code splitting*) que genera un archivo JS aparte. `React.lazy` convierte esa promesa de módulo en un componente que suspende su render hasta que el chunk termina de descargarse, momento en el que el `<Suspense>` más cercano muestra el `fallback` y un `ErrorBoundary` superior captura fallos si la red se cae.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Code splitting (división de código):** Separación del bundle principal en chunks más pequeños que el navegador descarga bajo demanda.
 - **`React.lazy`:** Función que envuelve un `import()` dinámico que resuelve a un componente exportado por defecto (`export default`), permitiendo renderizarlo de forma diferida.
 - **`<Suspense>`:** Frontera declarativa de React que muestra un `fallback` mientras alguno de sus descendientes está suspendido esperando código o datos.
@@ -403,8 +388,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 export default function PanelAnalitica() {
@@ -477,7 +460,7 @@ dist/assets/PanelAnalitica-Dnrl6zdc.js    0.14 kB │ gzip:  0.15 kB
 dist/assets/index-C1lJPiOr.js           221.53 kB │ gzip: 69.39 kB
 ```
 
-> **Trampa común:** Declarar `const PanelAnalitica = lazy(() => import('./PanelAnalitica.jsx'))` dentro del cuerpo del componente `Analitica` en lugar de hacerlo a nivel de módulo: en cada re-render se crea una instancia nueva del componente lazy, desmontando y reseteando todo su estado interno.
+**Trampa común:** Declarar `const PanelAnalitica = lazy(() => import('./PanelAnalitica.jsx'))` dentro del cuerpo del componente `Analitica` en lugar de hacerlo a nivel de módulo: en cada re-render se crea una instancia nueva del componente lazy, desmontando y reseteando todo su estado interno.
 
 #### Ejercicio verificable 5
 
@@ -500,12 +483,11 @@ Al finalizar este tema podrás:
 - Consumir un contexto de forma condicional después de un `return` temprano con `use(PreferenciasContext)`, algo que `useContext` no permite.
 - Crear y almacenar la promesa en el componente padre (`useState` y manejadores de eventos) para evitar bucles infinitos de suspensión.
 
-> **Problema real:** Un desarrollador escribió `const envio = use(pedirEnvio('ENV-42'))` directamente dentro de `Detalle`. Cada vez que React intentaba renderizar `Detalle`, creaba una promesa nueva y pendiente, suspendía el componente y volvía a empezar indefinidamente sin resolver nunca.
+**Problema real:** Un desarrollador escribió `const envio = use(pedirEnvio('ENV-42'))` directamente dentro de `Detalle`. Cada vez que React intentaba renderizar `Detalle`, creaba una promesa nueva y pendiente, suspendía el componente y volvía a empezar indefinidamente sin resolver nunca.
 
-> **Modelo mental:** `use` es una API especial de React 19 que se integra con `Suspense` (si la promesa está pendiente) y `ErrorBoundary` (si la promesa se rechaza), y a diferencia de otros hooks puede llamarse dentro de `if` o después de un `return` temprano. Para que funcione, la promesa debe ser estable entre renders y crearse fuera del componente que la lee (en el padre, un evento o una caché).
+**Modelo mental:** `use` es una API especial de React 19 que se integra con `Suspense` (si la promesa está pendiente) y `ErrorBoundary` (si la promesa se rechaza), y a diferencia de otros hooks puede llamarse dentro de `if` o después de un `return` temprano. Para que funcione, la promesa debe ser estable entre renders y crearse fuera del componente que la lee (en el padre, un evento o una caché).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **API `use(recurso)`:** Primitiva de React 19 capaz de leer tanto promesas (suspendiendo el render) como contextos, incluso dentro de condicionales y bucles.
 - **Promesa estable:** Instancia de `Promise` creada una sola vez (por ejemplo, en el inicializador de `useState` o en un `onClick`) para que React pueda rastrear su resolución entre renders.
 - **`resetKeys`:** Prop de `react-error-boundary` que reinicia automáticamente el estado de error del boundary cuando cambia alguno de los valores indicados (aquí, una nueva `promesa`).
@@ -530,8 +512,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { createContext, Suspense, use, useState } from 'react';
@@ -580,7 +560,7 @@ Al cargar: «Cargando envío…» durante unos 800 ms y luego «ENV-42 · Bodega
 Al pulsar «Pedir envío inexistente»: «Cargando envío…» y luego «No se pudo cargar el envío».
 ```
 
-> **Trampa común:** Instanciar `pedirEnvio('ENV-42')` dentro del render de `Detalle` (generando una promesa distinta en cada intento y colgando la pantalla en el fallback de `Suspense`) u omitir `resetKeys={[promesa]}` en `ErrorBoundary`, dejando la pantalla atascada en el mensaje de error al pedir otro envío válido.
+**Trampa común:** Instanciar `pedirEnvio('ENV-42')` dentro del render de `Detalle` (generando una promesa distinta en cada intento y colgando la pantalla en el fallback de `Suspense`) u omitir `resetKeys={[promesa]}` en `ErrorBoundary`, dejando la pantalla atascada en el mensaje de error al pedir otro envío válido.
 
 #### Ejercicio verificable 6
 
@@ -603,12 +583,11 @@ Al finalizar este tema podrás:
 - Escribir componentes puros e inmutables (`ListaEnvios` con `.filter().toSorted()`) para que el compilador memoize automáticamente cálculos y renders sin `useMemo` ni `React.memo` manuales.
 - Comprobar en React DevTools la insignia `Memo ✨` y verificar con el Profiler que los re-renders innecesarios desaparecen.
 
-> **Problema real:** Un componente mutaba en sitio el array recibido por props (`envios.sort(...)` o `envios[0] = ...`) durante el render. Al activar React Compiler, el compilador detectó la violación de inmutabilidad y omitió la optimización del componente para no introducir bugs de datos desactualizados.
+**Problema real:** Un componente mutaba en sitio el array recibido por props (`envios.sort(...)` o `envios[0] = ...`) durante el render. Al activar React Compiler, el compilador detectó la violación de inmutabilidad y omitió la optimización del componente para no introducir bugs de datos desactualizados.
 
-> **Modelo mental:** React Compiler analiza tus componentes en tiempo de compilación y genera memoización granular automática para valores y JSX, pero solo puede hacerlo de forma segura cuando tu código respeta las Reglas de React (render puro, props y estado inmutables). Si detecta una mutación o efecto secundario en el render, el linter avisa y el compilador salta ese componente.
+**Modelo mental:** React Compiler analiza tus componentes en tiempo de compilación y genera memoización granular automática para valores y JSX, pero solo puede hacerlo de forma segura cuando tu código respeta las Reglas de React (render puro, props y estado inmutables). Si detecta una mutación o efecto secundario en el render, el linter avisa y el compilador salta ese componente.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **React Compiler:** Compilador oficial de React que transforma componentes y hooks en tiempo de build para aplicar memoización automática de grano fino.
 - **Inmutabilidad en render:** Regla que prohíbe modificar objetos o arrays recibidos por props o estado; obliga a derivar copias nuevas (como `.toSorted()` en vez de `.sort()`).
 - **Insignia `Memo ✨`:** Indicador en React DevTools > Components que confirma que el componente fue optimizado exitosamente por React Compiler.
@@ -632,8 +611,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import babel from '@rolldown/plugin-babel';
@@ -686,7 +663,7 @@ En React DevTools > Components, ListaEnvios muestra la insignia «Memo ✨».
 Al escribir en un campo que no afecta a la lista, el Profiler muestra que ListaEnvios no se volvió a renderizar.
 ```
 
-> **Trampa común:** Configurar el compilador dentro de `react({ babel: { plugins: [...] } })` en `@vitejs/plugin-react` 6 (donde esa opción se ignora en silencio sin mostrar error) o usar `.sort()` en lugar de `.toSorted()`, mutando la prop `envios` y provocando que el compilador desactive la memoización de `ListaEnvios`.
+**Trampa común:** Configurar el compilador dentro de `react({ babel: { plugins: [...] } })` en `@vitejs/plugin-react` 6 (donde esa opción se ignora en silencio sin mostrar error) o usar `.sort()` en lugar de `.toSorted()`, mutando la prop `envios` y provocando que el compilador desactive la memoización de `ListaEnvios`.
 
 #### Ejercicio verificable 7
 
@@ -696,4 +673,40 @@ Si descomentas la línea `envios[0] = { ...envios[0], codigo: envios[0].codigo.t
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 11: Next.js](/curso/react/11) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Server Components y Next.js**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Performance en React** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Performance en React** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Performance en React** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

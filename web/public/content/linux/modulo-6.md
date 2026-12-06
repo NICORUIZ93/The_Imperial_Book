@@ -1,7 +1,5 @@
 # Módulo 6: Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico
 
-> **De dónde venimos:** En el [Módulo 5: Paquetes y almacenamiento](/curso/linux/5) dejaste listo en `~/labs/linux/aurora-sys`: *Backup comprimido verificado con huella SHA-256 en aurora-sys*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico**.
-
 ## Aprende construyendo
 
 ### Tema 1: Puertos en escucha (ss / lsof) e interfaces de red (ip addr) · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - usar `ip -br addr` e `ip route` en servidores linux modernos: Reemplazan al antiguo `ifconfig`
 - comprobar puertos locales de tu máquina de forma portable: Verificación directa sin privilegios
 
-> **Antes de empezar:** Cuando tu API dice «Port 8080 already in use» o «Connection refused», necesitas ver exactamente qué proceso está escuchando en qué IP y puerto.
+**Problema real:** Un desarrollador reinicia su computadora entera solo para liberar el puerto `8080`.
 
-> **Problema real:** Un desarrollador reinicia su computadora entera solo para liberar el puerto `8080`.
-
-> **Modelo mental:** `ss -tulpn` en Linux (o `lsof -iTCP -sTCP:LISTEN -nP` en macOS/Linux) te muestra el mapa exacto: proceso, PID, IP (`127.0.0.1` vs `0.0.0.0`) y puerto.
+**Modelo mental:** `ss -tulpn` en Linux (o `lsof -iTCP -sTCP:LISTEN -nP` en macOS/Linux) te muestra el mapa exacto: proceso, PID, IP (`127.0.0.1` vs `0.0.0.0`) y puerto.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Usar `ip -br addr` e `ip route` en servidores Linux modernos:** Reemplazan al antiguo `ifconfig`.
 3. **Comprobar puertos locales de tu máquina de forma portable:** Verificación directa sin privilegios.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ss -tulpn`:** Muestra sockets TCP/UDP en escucha (`l`), sin resolver DNS (`n`) y con el proceso propietario (`p`).
 - **`127.0.0.1` vs `0.0.0.0`:** `127.0.0.1` acepta solo conexiones desde la misma máquina; `0.0.0.0` escucha en todas las tarjetas de red.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/14_puertos_red.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `bash scripts/14_puertos_red.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/14_puertos_red.sh`:
 
@@ -65,18 +59,15 @@ bash scripts/14_puertos_red.sh
 
 Script portable que inspecciona sockets activos tanto en servidores Linux (`ss`) como en macOS (`lsof`).
 
-> **Salida esperada:**
-> ```text
-> Lista de puertos en escucha (o aviso si no hay ninguno)
-> ```
+**Salida esperada:**
+```text
+Lista de puertos en escucha (o aviso si no hay ninguno)
+```
 
 > **Trampa común:** Confundir un fallo de firewall con un servicio apagado: primero comprueba localmente si el puerto escucha con `ss -tulpn` y `curl http://127.0.0.1:<puerto>`.
 
-> **Si algo falla:**
-> - **Sin permisos para ver el nombre del proceso en `ss -p`:** Ejecuta `sudo ss -tulpn`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo pruebo si un puerto TCP remoto está abierto sin `telnet`?* Con `nc -zv ejemplo.com 443`.
+**Si algo falla:**
+- **Sin permisos para ver el nombre del proceso en `ss -p`:** Ejecuta `sudo ss -tulpn`.
 
 #### Ejercicio verificable 1
 ¿Qué significa que un servidor web aparezca escuchando en `127.0.0.1:8080` en lugar de `0.0.0.0:8080`?
@@ -96,11 +87,9 @@ Al terminar este tema sabrás:
 - enviar json con `-x post -h "content-type: application/json" -d '{"sku":"caf-001"}': Prueba cualquier API REST desde terminal
 - usar `--max-time 5` para evitar scripts colgados: Timeout explícito siempre
 
-> **Antes de empezar:** `curl` es la navaja suiza HTTP de cualquier ingeniero backend o DevOps: prueba GET, POST JSON, cabeceras de autorización, códigos de estado y tiempos de latencia.
+**Problema real:** Un equipo depende de herramientas gráficas pesadas y no sabe probar un endpoint desde un servidor por SSH.
 
-> **Problema real:** Un equipo depende de herramientas gráficas pesadas y no sabe probar un endpoint desde un servidor por SSH.
-
-> **Modelo mental:** `curl -sS -i` muestra cabeceras y código HTTP; `-f` falla con código distinto de 0 en errores `4xx/5xx` (vital en scripts CI); y `-w` imprime tiempos exactos de DNS, TLS y respuesta.
+**Modelo mental:** `curl -sS -i` muestra cabeceras y código HTTP; `-f` falla con código distinto de 0 en errores `4xx/5xx` (vital en scripts CI); y `-w` imprime tiempos exactos de DNS, TLS y respuesta.
 
 #### Cómo funciona
 
@@ -113,7 +102,7 @@ flowchart LR
 2. **Enviar JSON con `-X POST -H "Content-Type: application/json" -d '{"sku":"CAF-001"}':** Prueba cualquier API REST desde terminal.
 3. **Usar `--max-time 5` para evitar scripts colgados:** Timeout explícito siempre.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`curl -f` (`--fail`):** Hace que `curl` termine con código de error distinto de 0 cuando recibe respuestas HTTP `4xx` o `5xx`.
 - **`-w` (`--write-out`):** Imprime métricas precisas como `http_code`, `time_namelookup` y `time_total`.
 
@@ -123,8 +112,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/chuleta-curl.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/chuleta-procesos.md` · Comando para probarlo: `test -f docs/chuleta-curl.md && echo "Chuleta curl lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/chuleta-curl.md`:
 
@@ -143,18 +130,15 @@ test -f docs/chuleta-curl.md && echo "Chuleta curl lista"
 
 Estas 3 recetas de `curl` resuelven el 90 % de diagnósticos HTTP en servidores y pipelines.
 
-> **Salida esperada:**
-> ```text
-> Chuleta curl lista
-> ```
+**Salida esperada:**
+```text
+Chuleta curl lista
+```
 
 > **Trampa común:** Usar `curl -k` (`--insecure`) en scripts de producción para silenciar errores de certificado TLS en vez de arreglar el certificado.
 
-> **Si algo falla:**
-> - **Ver qué ocurre durante la negociación TLS:** Añade `-v` (`curl -vI https://...`) para ver fecha de expiración del certificado y cabeceras.
-
-> **Dudas frecuentes:**
-> - *¿Cómo formatea bonito el JSON devuelto por `curl`?* Encadenando con `jq`: `curl -s ... | jq .`.
+**Si algo falla:**
+- **Ver qué ocurre durante la negociación TLS:** Añade `-v` (`curl -vI https://...`) para ver fecha de expiración del certificado y cabeceras.
 
 #### Ejercicio verificable 2
 ¿Por qué es imprescindible añadir la bandera `-f` (`--fail`) cuando usas `curl` dentro de un script de CI o healthcheck?
@@ -174,11 +158,9 @@ Al terminar este tema sabrás:
 - consultar un servidor dns específico (`dig @1.1.1.1 dominio`): Compara tu DNS local contra Cloudflare/Google
 - conocer `/etc/hosts` para pruebas locales: Permite apuntar `aurora.local` a `127.0.0.1`
 
-> **Antes de empezar:** «Siempre es DNS»: cuando una app no conecta a un dominio, saber consultar registros `A`, `CNAME`, `TXT` y `/etc/hosts` te da superpoderes.
+**Problema real:** Un cambio de DNS tarda en propagarse y el equipo piensa que el servidor nuevo está caído.
 
-> **Problema real:** Un cambio de DNS tarda en propagarse y el equipo piensa que el servidor nuevo está caído.
-
-> **Modelo mental:** Linux consulta primero `/etc/hosts` y luego el servidor DNS configurado en `/etc/resolv.conf`. `dig +short dominio` pregunta directo al DNS y te muestra la IP real y su TTL.
+**Modelo mental:** Linux consulta primero `/etc/hosts` y luego el servidor DNS configurado en `/etc/resolv.conf`. `dig +short dominio` pregunta directo al DNS y te muestra la IP real y su TTL.
 
 #### Cómo funciona
 
@@ -191,7 +173,7 @@ flowchart LR
 2. **Consultar un servidor DNS específico (`dig @1.1.1.1 dominio`):** Compara tu DNS local contra Cloudflare/Google.
 3. **Conocer `/etc/hosts` para pruebas locales:** Permite apuntar `aurora.local` a `127.0.0.1`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **TTL (Time To Live):** Segundos durante los cuales un registro DNS puede mantenerse en caché antes de volver a consultarse.
 - **`dig`:** Herramienta profesional para consultar registros DNS (`A`, `AAAA`, `CNAME`, `MX`, `TXT`).
 
@@ -201,8 +183,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/15_dns_local.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `bash scripts/15_dns_local.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/15_dns_local.sh`:
 
@@ -220,18 +200,15 @@ bash scripts/15_dns_local.sh
 
 Ves directamente cómo `/etc/hosts` mapea `localhost` a `127.0.0.1` antes de consultar ningún servidor DNS externo.
 
-> **Salida esperada:**
-> ```text
-> 127.0.0.1 localhost
-> ```
+**Salida esperada:**
+```text
+127.0.0.1 localhost
+```
 
-> **Trampa común:** Olvidar bajar el TTL de un registro DNS a 60 segundos un día ANTES de una migración de servidor.
+**Trampa común:** Olvidar bajar el TTL de un registro DNS a 60 segundos un día ANTES de una migración de servidor.
 
-> **Si algo falla:**
-> - **Nota:** Si modificas `/etc/hosts` para pruebas locales, recuérdalo quitar después para no confundirte meses más tarde.
-
-> **Dudas frecuentes:**
-> - *¿Cómo pruebo un dominio nuevo antes de cambiar el DNS público?* Con `curl --resolve tienda.aurora.com:443:1.2.3.4 https://tienda.aurora.com`.
+**Si algo falla:**
+- **Nota:** Si modificas `/etc/hosts` para pruebas locales, recuérdalo quitar después para no confundirte meses más tarde.
 
 #### Ejercicio verificable 3
 ¿Qué archivo local consulta Linux habitualmente antes de preguntar a un servidor DNS externo?
@@ -240,4 +217,40 @@ Ves directamente cómo `/etc/hosts` mapea `localhost` a `127.0.0.1` antes de con
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Script de verificación de red y cabeceras HTTP en aurora-sys* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 7: SSH y transferencia](/curso/linux/7) continuaremos sobre estos mismos archivos para avanzar a **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

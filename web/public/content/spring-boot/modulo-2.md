@@ -1,7 +1,5 @@
 # Módulo 2: Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457
 
-> **De dónde venimos:** En el [Módulo 1: IoC, beans y configuración](/curso/spring-boot/1) dejaste listo en `~/labs/spring-boot/aurora-api`: *Servicio de catálogo inyectado por constructor con estereotipos claros y perfiles dev/prod en application.yml*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457**.
-
 ## Aprende construyendo
 
 ### Tema 1: Controladores REST completos: @GetMapping, @PostMapping, @PathVariable y ResponseEntity · Básico · 50 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - extraer parámetros de ruta (`@PathVariable`), consulta (`@RequestParam`) y cuerpo JSON (`@RequestBody`)
 - incluir cabecera `Location` al crear recursos nuevos con `ResponseEntity.created(uri)`
 
-> **Antes de empezar:** En una API REST el verbo HTTP indica la acción (`GET` lee, `POST` crea, `DELETE` elimina) y el código numérico comunica el resultado sin ambigüedades.
-
-> **Problema real:** Una API devuelve siempre `200 OK` incluso cuando falla una validación o crea un recurso, obligando a cada cliente móvil y web a adivinar leyendo cadenas de texto.
-
-> **En palabras sencillas:** Tu controlador es la frontera HTTP delgada: traduce HTTP a tipos Java limpios, delega la lógica a un `@Service` y responde con el código HTTP exacto (`201 Created` al crear, `404 Not Found` si no existe).
+**Problema real:** Una API devuelve siempre `200 OK` incluso cuando falla una validación o crea un recurso, obligando a cada cliente móvil y web a adivinar leyendo cadenas de texto.
 
 #### Cómo funciona
 
@@ -34,7 +28,7 @@ flowchart LR
 2. **Responder `201 Created` al crear:** `ResponseEntity.created(URI.create("/api/productos/" + creado.sku())).body(creado)`.
 3. **Mantener controladores delgados:** Cero lógica de negocio ni SQL dentro de `@RestController`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ResponseEntity<T>`:** Contenedor de Spring MVC que permite controlar código HTTP, cabeceras (`Location`) y cuerpo de respuesta.
 - **`@PathVariable`:** Anotación que vincula un segmento dinámico de la URL (`/api/productos/{sku}`) a un parámetro Java.
 
@@ -44,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/ProductoController.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}'`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -102,20 +94,17 @@ curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: applicatio
 
 Al enviar el JSON válido, Spring devuelve `201 Created`, la cabecera `Location: /api/productos/CAF-001` y el objeto creado; al consultar un SKU inexistente devuelve `404 Not Found`.
 
-> **Salida esperada:**
-> ```text
-> HTTP/1.1 201
-> Location: /api/productos/CAF-001
-> {"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}
-> ```
+**Salida esperada:**
+```text
+HTTP/1.1 201
+Location: /api/productos/CAF-001
+{"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}
+```
 
 > **Trampa común:** Olvidar `@RequestBody` en el parámetro del `POST`: Spring intenta leer los campos desde query params y recibe todo en `null`.
 
-> **Si algo falla:**
-> - **`415 Unsupported Media Type`:** Añade `-H "Content-Type: application/json"` en tu petición `curl`.
-
-> **Dudas frecuentes:**
-> - *¿Por qué `ConcurrentHashMap` aquí?* Porque múltiples peticiones HTTP llegan concurrentemente; en el Módulo 3 sustituiremos este almacén en memoria por PostgreSQL real.
+**Si algo falla:**
+- **`415 Unsupported Media Type`:** Añade `-H "Content-Type: application/json"` en tu petición `curl`.
 
 #### Ejercicio verificable 1
 ¿Qué código HTTP y cabecera estándar conviene devolver al crear exitosamente un recurso con `POST /api/productos`?
@@ -135,11 +124,7 @@ Al terminar este tema sabrás:
 - activar la validación colocando `@Valid` junto a `@RequestBody`
 - separar DTOs de entrada (`CrearProductoReq`) de DTOs de salida (`ProductoRes`) para evitar *mass assignment*
 
-> **Antes de empezar:** Con `spring-boot-starter-validation`, Spring valida tu `record` DTO antes siquiera de entrar al cuerpo del método del controlador.
-
-> **Problema real:** Un cliente envía `{"sku":"", "precioCentavos":-500}` saltándose el formulario del navegador y corrompe tu base de datos.
-
-> **En palabras sencillas:** `@Valid` es el guardia de seguridad en la puerta del edificio: revisa cada campo contra sus anotaciones (`@NotBlank`, `@Positive`) y devuelve `400 Bad Request` antes de que ningún dato inválido toque tu servicio.
+**Problema real:** Un cliente envía `{"sku":"", "precioCentavos":-500}` saltándose el formulario del navegador y corrompe tu base de datos.
 
 #### Cómo funciona
 
@@ -154,7 +139,7 @@ flowchart LR
 2. **Colocar `@Valid` en el controlador:** Sin `@Valid`, las anotaciones del DTO son ignoradas por completo.
 3. **Usar DTOs dedicados (nunca `@Entity`):** Impide que un atacante inyecte campos internos como `"rol":"ADMIN"` o `"id":1`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Bean Validation (Jakarta Validation):** Estándar de anotaciones (`@NotBlank`, `@Positive`, `@Min`, `@Email`) que valida objetos automáticamente en la frontera HTTP.
 - **Mass Assignment:** Vulnerabilidad donde el cliente envía campos extra que se enlazan directamente a una entidad interna del servidor.
 
@@ -164,8 +149,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/ProductoController.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"","nombre":"Café","precioCentavos":-10}'`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -189,18 +172,15 @@ curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: applicatio
 
 Spring intercepta la petición antes de entrar a `crear(...)` y responde `400 Bad Request` automáticamente.
 
-> **Salida esperada:**
-> ```text
-> HTTP/1.1 400 Bad Request (rechazado antes de tocar store)
-> ```
+**Salida esperada:**
+```text
+HTTP/1.1 400 Bad Request (rechazado antes de tocar store)
+```
 
 > **Trampa común:** Usar `@NotNull` en un `String` esperando rechazar cadenas vacías `"   "`: `@NotNull` acepta `""` y espacios; para texto obligatorio usa siempre `@NotBlank`.
 
-> **Si algo falla:**
-> - **`@Valid` no valida nada:** Confirma que `spring-boot-starter-validation` está en `build.gradle.kts` y que importaste `jakarta.validation.Valid`.
-
-> **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre `@NotEmpty` y `@NotBlank`?* `@NotEmpty` sirve para colecciones y acepta `"   "`; `@NotBlank` es solo para `String` y exige al menos un carácter visible.
+**Si algo falla:**
+- **`@Valid` no valida nada:** Confirma que `spring-boot-starter-validation` está en `build.gradle.kts` y que importaste `jakarta.validation.Valid`.
 
 #### Ejercicio verificable 2
 ¿Qué anotación de Jakarta Validation debes usar sobre un `String` para rechazar `null`, `""` y `"   "`?
@@ -220,11 +200,7 @@ Al terminar este tema sabrás:
 - devolver respuestas estructuradas estándar RFC 9457 con `ProblemDetail` (Spring 6 / Boot 3+)
 - no filtrar nunca stack traces internos hacia el cliente en producción
 
-> **Antes de empezar:** Cada excepción lanzada desde tu dominio (`NoSuchElementException`, `MethodArgumentNotValidException`) debe traducirse consistentemente a un JSON predecible con `status`, `title`, `detail` y `errors`.
-
-> **Problema real:** Un endpoint devuelve `{"error":"mal"}`, otro devuelve texto plano y otro filtra el stack trace de SQL al navegador.
-
-> **En palabras sencillas:** `@RestControllerAdvice` es la oficina central de atención al cliente: captura cualquier excepción que escape de los controladores y entrega una tarjeta estándar `ProblemDetail` con el código HTTP correcto y el detalle por campo.
+**Problema real:** Un endpoint devuelve `{"error":"mal"}`, otro devuelve texto plano y otro filtra el stack trace de SQL al navegador.
 
 #### Cómo funciona
 
@@ -238,7 +214,7 @@ flowchart LR
 2. **Construir `ProblemDetail.forStatusAndDetail(...)`:** Cumple el estándar `application/problem+json` (RFC 9457).
 3. **Adjuntar mapa de campos inválidos:** Extrae `fieldError.getField() -> fieldError.getDefaultMessage()` para que el frontend muestre exactamente qué input falló.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ProblemDetail` (RFC 9457):** Formato estándar JSON (`type`, `title`, `status`, `detail`) soportado nativamente por Spring Boot 3+ para reportar errores HTTP.
 - **`@RestControllerAdvice`:** Interceptor global de controladores que traduce excepciones en respuestas HTTP uniformes.
 
@@ -248,8 +224,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/GlobalExceptionHandler.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -301,18 +275,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 Si ahora repites el `curl` con `sku: ""` y `precioCentavos: -10`, recibirás un JSON estándar con `title`, `status: 400` y el mapa `campos` indicando exactamente qué falló.
 
-> **Salida esperada:**
-> ```text
-> {"title":"Validación fallida","status":400,"detail":"Revisa los campos...","campos":{"sku":"...","precioCentavos":"..."}}
-> ```
+**Salida esperada:**
+```text
+{"title":"Validación fallida","status":400,"detail":"Revisa los campos...","campos":{"sku":"...","precioCentavos":"..."}}
+```
 
-> **Trampa común:** Devolver `ex.getMessage()` en un `@ExceptionHandler(Exception.class)` genérico para errores `500`: puede exponer nombres de tablas SQL o rutas internas al atacante.
+**Trampa común:** Devolver `ex.getMessage()` en un `@ExceptionHandler(Exception.class)` genérico para errores `500`: puede exponer nombres de tablas SQL o rutas internas al atacante.
 
-> **Si algo falla:**
-> - **El handler no captura una excepción:** Verifica que la clase esté anotada con `@RestControllerAdvice` dentro de `com.aurora.api`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo activar ProblemDetail automáticamente para errores internos de Spring MVC?* Sí, añade `spring.mvc.problemdetails.enabled: true` en `application.yml`.
+**Si algo falla:**
+- **El handler no captura una excepción:** Verifica que la clase esté anotada con `@RestControllerAdvice` dentro de `com.aurora.api`.
 
 #### Ejercicio verificable 3
 ¿Qué estándar RFC implementa la clase `ProblemDetail` de Spring Boot 3+ para estructurar respuestas de error HTTP?
@@ -321,4 +292,40 @@ Si ahora repites el `curl` con `sku: ""` y `precioCentavos: -10`, recibirás un 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *API REST CRUD de productos (/api/productos) validada con @Valid y manejo global de errores ProblemDetail* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 3: JDBC, Flyway y transacciones](/curso/spring-boot/3) continuaremos sobre estos mismos archivos para avanzar a **Persistencia SQL con JdbcClient, Flyway y @Transactional**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

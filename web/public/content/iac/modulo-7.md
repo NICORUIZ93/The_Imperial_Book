@@ -1,7 +1,5 @@
 # Módulo 7: Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC
 
-> **De dónde venimos:** En el [Módulo 6: Redes VPC en IaC](/curso/iac/6) dejaste listo en `~/labs/iac/aurora-infra`: *Diseño declarativo de topología VPC multi-zona con mínimo privilegio en aurora-infra*. Seguimos trabajando dentro de **la misma carpeta `~/labs/iac/aurora-infra`** de **Infraestructura Tienda Aurora (aurora-infra)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC**.
-
 ## Aprende construyendo
 
 ### Tema 1: Detectar deriva (Drift) y traer recursos legados con bloques import {} · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - usar bloques declarativos `import {}` (terraform 1.5+ / opentofu 1.7+) en vez del comando imperativo viejo: Revisable en Pull Requests
 - usar `-generate-config-out=generado.tf` para autogenerar el esqueleto hcl de recursos legados: Ahorra horas de transcripción manual
 
-> **Antes de empezar:** Alguien cambió una regla de firewall a mano en la consola durante una emergencia: ahora la realidad difiere de Git (**Drift**). Y a veces heredas recursos antiguos creados con clics que necesitas traer a IaC sin destruirlos.
+**Problema real:** Ejecutar un `apply` ciego sobrescribe un arreglo de emergencia, o recrear un bucket legado borra datos.
 
-> **Problema real:** Ejecutar un `apply` ciego sobrescribe un arreglo de emergencia, o recrear un bucket legado borra datos.
-
-> **Modelo mental:** Un cron diario de `plan -detailed-exitcode` detecta drift automáticamente (código `2` = hay cambios manuales); y el bloque declarativo **`import { to = ...; id = ... }`** adopta un recurso existente en tu código sin recrearlo.
+**Modelo mental:** Un cron diario de `plan -detailed-exitcode` detecta drift automáticamente (código `2` = hay cambios manuales); y el bloque declarativo **`import { to = ...; id = ... }`** adopta un recurso existente en tu código sin recrearlo.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Usar bloques declarativos `import {}` (Terraform 1.5+ / OpenTofu 1.7+) en vez del comando imperativo viejo:** Revisable en Pull Requests.
 3. **Usar `-generate-config-out=generado.tf` para autogenerar el esqueleto HCL de recursos legados:** Ahorra horas de transcripción manual.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Drift (deriva):** Diferencia entre el estado deseado en Git y la configuración real en la nube causada por cambios manuales externos.
 - **Bloque `import {}`:** Bloque declarativo para incorporar recursos cloud ya existentes al estado de IaC sin recrearlos.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/drift-e-import.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `.github/workflows/iac-ci.yml` · Comando para probarlo: `test -f docs/drift-e-import.md && echo "Guia drift e import lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/drift-e-import.md`:
 
@@ -68,18 +62,15 @@ test -f docs/drift-e-import.md && echo "Guia drift e import lista"
 
 Después de aplicar un bloque `import {}` y verificar que el siguiente `plan` da `0 changes`, puedes retirar el bloque `import` dejando el `resource` normal.
 
-> **Salida esperada:**
-> ```text
-> Guia drift e import lista
-> ```
+**Salida esperada:**
+```text
+Guia drift e import lista
+```
 
 > **Trampa común:** Importar un recurso y correr `apply` sin revisar si el `plan` propone reemplazarlo (`-/+`) por alguna diferencia en el HCL.
 
-> **Si algo falla:**
-> - **Objetivo al importar:** Ajustar el HCL hasta que `terraform plan` muestre `No changes` (solo importación limpia).
-
-> **Dudas frecuentes:**
-> - *¿Y si quiero sacar un recurso del estado SIN destruirlo en la nube?* Usa el bloque declarativo `removed { from = ... lifecycle { destroy = false } }` (Terraform 1.7+).
+**Si algo falla:**
+- **Objetivo al importar:** Ajustar el HCL hasta que `terraform plan` muestre `No changes` (solo importación limpia).
 
 #### Ejercicio verificable 1
 Al ejecutar `terraform plan -detailed-exitcode` en un job nocturno de detección de drift, ¿qué significa el código de salida `2`?
@@ -99,11 +90,9 @@ Al terminar este tema sabrás:
 - confirmar en `terraform plan` el mensaje `# ... has moved to ...` con `0 to destroy`: Refactor 100 % seguro
 - conservar el bloque `moved` hasta que todos los entornos hayan aplicado: Luego puedes limpiarlo
 
-> **Antes de empezar:** Renombraste un recurso (`local_file.bienvenida` -> `local_file.inicio`) o lo moviste dentro de un módulo. Sin avisar a Terraform, su plan será **destruir el viejo y crear el nuevo**.
+**Problema real:** Un simple refactor para ordenar carpetas intenta destruir la base de datos de producción.
 
-> **Problema real:** Un simple refactor para ordenar carpetas intenta destruir la base de datos de producción.
-
-> **Modelo mental:** El bloque **`moved { from = ...; to = ... }`** le avisa declarativamente a Terraform: «es exactamente el mismo recurso físico, solo cambió su dirección en el código; actualiza la etiqueta en el estado sin tocar la nube».
+**Modelo mental:** El bloque **`moved { from = ...; to = ... }`** le avisa declarativamente a Terraform: «es exactamente el mismo recurso físico, solo cambió su dirección en el código; actualiza la etiqueta en el estado sin tocar la nube».
 
 #### Cómo funciona
 
@@ -116,7 +105,7 @@ flowchart LR
 2. **Confirmar en `terraform plan` el mensaje `# ... has moved to ...` con `0 to destroy`:** Refactor 100 % seguro.
 3. **Conservar el bloque `moved` hasta que todos los entornos hayan aplicado:** Luego puedes limpiarlo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Bloque `moved {}`:** Declaración que registra un cambio de nombre o traslado a módulo de un recurso en el estado sin destruirlo.
 
 </details>
@@ -125,8 +114,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/refactor-moved.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `docs/drift-e-import.md` · Comando para probarlo: `test -f docs/refactor-moved.md && echo "Guia moved lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/refactor-moved.md`:
 
@@ -149,18 +136,15 @@ test -f docs/refactor-moved.md && echo "Guia moved lista"
 
 Con `moved {}` refactorizar IaC se vuelve tan seguro como refactorizar código de aplicación.
 
-> **Salida esperada:**
-> ```text
-> Guia moved lista
-> ```
+**Salida esperada:**
+```text
+Guia moved lista
+```
 
 > **Trampa común:** Renombrar recursos o moverlos a un módulo nuevo y aprobar el `plan` sin fijarse en `1 to destroy`.
 
-> **Si algo falla:**
-> - **Nota:** También funciona para migrar de `count` (`recurso[0]`) hacia `for_each` (`recurso["catalogo"]`) sin caídas.
-
-> **Dudas frecuentes:**
-> - *¿Funciona igual en OpenTofu?* Al 100 %.
+**Si algo falla:**
+- **Nota:** También funciona para migrar de `count` (`recurso[0]`) hacia `for_each` (`recurso["catalogo"]`) sin caídas.
 
 #### Ejercicio verificable 2
 ¿Qué bloque declarativo permite mover un recurso existente dentro de un módulo nuevo sin que Terraform/OpenTofu lo destruya y recree?
@@ -180,11 +164,9 @@ Al terminar este tema sabrás:
 - probar también casos que deben fallar con `expect_failures = [var.entorno]`: Verifica que tus validaciones protegen de verdad
 - integrar `trivy config .` en el workflow ci: Bloquea malas configuraciones de seguridad antes del merge
 
-> **Antes de empezar:** Igual que el código de aplicación, tu Infraestructura como Código debe tener pruebas automatizadas y análisis de seguridad estático antes de tocar la nube.
+**Problema real:** Un PR abre un puerto `0.0.0.0/0` o rompe una expresión `for` y solo se descubre tras aprobar el despliegue.
 
-> **Problema real:** Un PR abre un puerto `0.0.0.0/0` o rompe una expresión `for` y solo se descubre tras aprobar el despliegue.
-
-> **Modelo mental:** Tres capas rápidas de calidad en CI: **1. `tflint`** (errores específicos del proveedor), **2. `trivy config` / `checkov`** (políticas de seguridad CIS/OWASP) y **3. `terraform test`** (`tests/*.tftest.hcl`) con `assert {}`.
+**Modelo mental:** Tres capas rápidas de calidad en CI: **1. `tflint`** (errores específicos del proveedor), **2. `trivy config` / `checkov`** (políticas de seguridad CIS/OWASP) y **3. `terraform test`** (`tests/*.tftest.hcl`) con `assert {}`.
 
 #### Cómo funciona
 
@@ -197,7 +179,7 @@ flowchart LR
 2. **Probar también casos que DEBEN fallar con `expect_failures = [var.entorno]`:** Verifica que tus validaciones protegen de verdad.
 3. **Integrar `trivy config .` en el workflow CI:** Bloquea malas configuraciones de seguridad antes del merge.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`terraform test` / `tofu test`:** Framework nativo de pruebas en archivos `.tftest.hcl` con `command = plan|apply` y bloques `assert`.
 - **`expect_failures`:** Declara que una prueba debe fallar explícitamente en una validación específica para pasar en verde.
 
@@ -207,8 +189,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `tests/aurora.tftest.hcl` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `variables.tf`, `outputs.tf` · Comando para probarlo: `test -f tests/aurora.tftest.hcl && echo "Pruebas nativas IaC listas"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -244,18 +224,15 @@ test -f tests/aurora.tftest.hcl && echo "Pruebas nativas IaC listas"
 
 Con `command = plan`, estas pruebas corren en milisegundos verificando tanto el camino feliz como el rechazo de entornos inválidos.
 
-> **Salida esperada:**
-> ```text
-> Pruebas nativas IaC listas
-> ```
+**Salida esperada:**
+```text
+Pruebas nativas IaC listas
+```
 
-> **Trampa común:** Probar solo en producción sin pruebas de plan ni escáner de seguridad en CI.
+**Trampa común:** Probar solo en producción sin pruebas de plan ni escáner de seguridad en CI.
 
-> **Si algo falla:**
-> - **En OpenTofu/Terraform:** Ejecuta `tofu test` o `terraform test` dentro de `~/labs/iac/aurora-infra`.
-
-> **Dudas frecuentes:**
-> - *¿Qué es Policy as Code (OPA / Sentinel)?* Reglas corporativas ejecutadas sobre el `tfplan.json` (ej. «ningún recurso en `dev` puede costar más de $100/mes»).
+**Si algo falla:**
+- **En OpenTofu/Terraform:** Ejecuta `tofu test` o `terraform test` dentro de `~/labs/iac/aurora-infra`.
 
 #### Ejercicio verificable 3
 En un archivo `.tftest.hcl`, ¿qué atributo usas para verificar que una variable con valor inválido es rechazada correctamente por su bloque `validation`?
@@ -264,4 +241,40 @@ En un archivo `.tftest.hcl`, ¿qué atributo usas para verificar que una variabl
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pruebas automatizadas IaC, bloques moved/import y escaneo de seguridad en aurora-infra* dentro de `~/labs/iac/aurora-infra`. En el [Módulo 8: Proyecto final IaC](/curso/iac/8) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final master IaC: plataforma completa Tienda Aurora validada y auditable**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

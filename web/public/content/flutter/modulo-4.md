@@ -1,7 +1,5 @@
 # Módulo 4: Navegación moderna con Navigator y go_router
 
-> **De dónde venimos:** En el [Módulo 3: Estado local y formularios](/curso/flutter/3) dejaste listo en `~/labs/flutter/aurora-app`: *Pantalla interactiva de carrito local y formulario validado de alta de producto en aurora_app*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Navegación moderna con Navigator y go_router**.
-
 ## Aprende construyendo
 
 ### Tema 1: Navigator básico frente a rutas declarativas con go_router · Básico · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - configurar `GoRouter` con `MaterialApp.router` y rutas legibles (`/`, `/producto/:sku`)
 - distinguir `context.go(...)` (reemplaza ruta) de `context.push(...)` (apila encima con botón atrás)
 
-> **Antes de empezar:** `Navigator.push` sirve para un diálogo rápido, pero cuando tu app necesita deep links desde notificaciones, URLs web y pestañas con historial independiente, el estándar oficial de Flutter es **`go_router`**.
+**Problema real:** Un cliente abre un enlace compartido `aurora://producto/CAF-001` y una app basada solo en `Navigator.push` no sabe qué pantalla abrir ni cómo construir el botón atrás.
 
-> **Problema real:** Un cliente abre un enlace compartido `aurora://producto/CAF-001` y una app basada solo en `Navigator.push` no sabe qué pantalla abrir ni cómo construir el botón atrás.
-
-> **Modelo mental:** `GoRouter` es el mapa de direcciones de tu app: cada pantalla tiene una URL real (`/producto/CAF-001`), de modo que deep links, navegador web y móvil funcionan con un solo código.
+**Modelo mental:** `GoRouter` es el mapa de direcciones de tu app: cada pantalla tiene una URL real (`/producto/CAF-001`), de modo que deep links, navegador web y móvil funcionan con un solo código.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Usar `MaterialApp.router(routerConfig: appRouter)`:** Sustituye la propiedad `home:`.
 3. **Leer parámetros con `state.pathParameters["sku"]`:** Pasa solo el ID/SKU en la URL para que el enlace sea restaurable tras reiniciar la app.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Deep Link:** Enlace externo (`https://aurora.app/producto/CAF-001`) que abre directamente una pantalla interna de la app móvil.
 - **`context.go` vs `context.push`:** `go` sincroniza la pila exacta definida por la jerarquía de rutas; `push` apila una pantalla encima independientemente de la ruta actual.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/router/app_router.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add go_router && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -99,19 +93,16 @@ cd aurora_app && flutter pub add go_router && flutter analyze
 
 Al anidar `:sku` como subruta de `/catalogo`, abrir `/catalogo/CAF-001` construye automáticamente el botón de regreso hacia `/catalogo` incluso si el usuario llegó desde un deep link.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Pasar objetos complejos únicamente por `state.extra` en vez de pasar `:sku` en la URL: en Flutter Web o al restaurar estado tras cierre en segundo plano, `state.extra` se pierde.
 
-> **Si algo falla:**
-> - **La subruta devuelve 404:** Las subrutas relativas NO llevan barra inicial (`path: ':sku'`, no `path: '/:sku'`).
-
-> **Dudas frecuentes:**
-> - *¿Cómo manejo URLs desconocidas?* Configura `errorBuilder: (context, state) => PaginaNoEncontrada()` en `GoRouter`.
+**Si algo falla:**
+- **La subruta devuelve 404:** Las subrutas relativas NO llevan barra inicial (`path: ':sku'`, no `path: '/:sku'`).
 
 #### Ejercicio verificable 1
 ¿Por qué es mejor pasar `:sku` en la ruta `/catalogo/:sku` en vez de depender únicamente de `state.extra`?
@@ -131,11 +122,9 @@ Al terminar este tema sabrás:
 - conservar la posición de scroll y pila de navegación de cada pestaña con `StatefulShellRoute.indexedStack`
 - evitar que cambiar de pestaña reconstruya y reinicie desde cero la pestaña anterior
 
-> **Antes de empezar:** Si cambias de pestaña con `context.go` plano sin `StatefulShellRoute`, cada vez que regresas a Catálogo pierdes la posición de scroll y vuelves a cargar la lista desde arriba.
+**Problema real:** El usuario baja 40 productos en Catálogo, toca la pestaña Carrito un segundo y al volver a Catálogo la lista saltó al producto #1.
 
-> **Problema real:** El usuario baja 40 productos en Catálogo, toca la pestaña Carrito un segundo y al volver a Catálogo la lista saltó al producto #1.
-
-> **Modelo mental:** `StatefulShellRoute.indexedStack` mantiene vivas en memoria las 3 pilas de navegación en paralelo y solo cambia cuál está visible en la ventana del `Scaffold`.
+**Modelo mental:** `StatefulShellRoute.indexedStack` mantiene vivas en memoria las 3 pilas de navegación en paralelo y solo cambia cuál está visible en la ventana del `Scaffold`.
 
 #### Cómo funciona
 
@@ -150,7 +139,7 @@ flowchart TD
 2. **Conectar `NavigationBar.onDestinationSelected`:** Llama a `navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex)`.
 3. **Volver a raíz al retocar la pestaña activa:** El flag `initialLocation` imita el comportamiento nativo esperado en iOS y Android.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`StatefulShellRoute.indexedStack`:** Ruta contenedora de `go_router` que conserva intacto el estado y scroll de cada pestaña de navegación.
 - **`NavigationBar`:** Barra de navegación inferior de Material 3 para 3 a 5 destinos principales.
 
@@ -160,8 +149,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/router/shell_scaffold.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -208,19 +195,16 @@ cd aurora_app && flutter analyze
 
 Pasar `body: navigationShell` mantiene vivas todas las ramas y `goBranch` alterna instantáneamente sin perder scroll ni formularios a medias.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Crear un `GoRouter` nuevo dentro de `build(BuildContext context)`: reinicia la navegación a la ruta inicial cada vez que cambia el tema o el teclado.
 
-> **Si algo falla:**
-> - **Al rotar el teléfono vuelve a la pantalla inicial:** Instancia `GoRouter` fuera de `build` (por ejemplo en un campo `final` o provider de Riverpod).
-
-> **Dudas frecuentes:**
-> - *¿Y en tablet/escritorio debo usar `NavigationBar` abajo?* Con `LayoutBuilder` puedes mostrar `NavigationBar` en móvil (`< 600 px`) y `NavigationRail` a la izquierda en pantallas anchas.
+**Si algo falla:**
+- **Al rotar el teléfono vuelve a la pantalla inicial:** Instancia `GoRouter` fuera de `build` (por ejemplo en un campo `final` o provider de Riverpod).
 
 #### Ejercicio verificable 2
 ¿Qué ruta de `go_router` conserva el scroll y la pila de navegación independientes de cada pestaña de una `NavigationBar`?
@@ -240,11 +224,9 @@ Al terminar este tema sabrás:
 - evitar bucles infinitos de redirección comprobando `state.matchedLocation == "/login"`
 - devolver al usuario automáticamente a la ruta que quería abrir tras iniciar sesión
 
-> **Antes de empezar:** En una app real, el catálogo es público pero `/checkout` exige haber iniciado sesión. `GoRouter.redirect` evalúa esa regla de forma centralizada antes de renderizar la pantalla.
+**Problema real:** Un `redirect` devuelve siempre `"/login"` cuando no hay sesión sin verificar si ya está en `"/login"`, produciendo un bucle infinito de redirecciones.
 
-> **Problema real:** Un `redirect` devuelve siempre `"/login"` cuando no hay sesión sin verificar si ya está en `"/login"`, produciendo un bucle infinito de redirecciones.
-
-> **Modelo mental:** `redirect` es un portero que responde solo una de dos cosas: `null` («puedes pasar a tu destino») o `"/login"` («primero identifícate allí»).
+**Modelo mental:** `redirect` es un portero que responde solo una de dos cosas: `null` («puedes pasar a tu destino») o `"/login"` («primero identifícate allí»).
 
 #### Cómo funciona
 
@@ -259,7 +241,7 @@ flowchart LR
 2. **Guardar la ruta origen en query param:** `/login?desde=${Uri.encodeComponent(destino)}` permite continuar el checkout tras loguearse.
 3. **Reactivar redirección con `refreshListenable`:** Cuando cambia la sesión (login/logout), `GoRouter` re-evalúa `redirect` automáticamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`GoRouter.redirect`:** Callback síncrono/asíncrono que intercepta cambios de ruta para redirigir según sesión o permisos.
 - **`refreshListenable`:** `Listenable` que notifica a `GoRouter` para volver a evaluar `redirect` al cambiar el estado de autenticación.
 
@@ -269,8 +251,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/router/auth_guard.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -301,19 +281,16 @@ cd aurora_app && flutter analyze
 
 Extraer `evaluarRedireccion` como función pura sin dependencias de widgets hace que puedas probar todos los casos de redirección y prevenir bucles en 5 milisegundos.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
-> **Trampa común:** Olvidar comprobar `rutaDestino.startsWith("/login")` al redirigir usuarios no autenticados: crea un bucle infinito `/login -> /login -> /login`.
+**Trampa común:** Olvidar comprobar `rutaDestino.startsWith("/login")` al redirigir usuarios no autenticados: crea un bucle infinito `/login -> /login -> /login`.
 
-> **Si algo falla:**
-> - **Al cerrar sesión la app no sale de `/perfil`:** Conecta el estado de autenticación al `refreshListenable` de `GoRouter`.
-
-> **Dudas frecuentes:**
-> - *¿Una guarda en Flutter reemplaza la seguridad en el backend?* Jamás: las guardas de navegación son solo UX; toda autorización real debe verificarse en el servidor (JWT + BOLA).
+**Si algo falla:**
+- **Al cerrar sesión la app no sale de `/perfil`:** Conecta el estado de autenticación al `refreshListenable` de `GoRouter`.
 
 #### Ejercicio verificable 3
 En `GoRouter.redirect`, ¿qué debes retornar cuando el usuario tiene permiso para entrar a la ruta solicitada?
@@ -322,4 +299,40 @@ En `GoRouter.redirect`, ¿qué debes retornar cuando el usuario tiene permiso pa
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Router go_router de aurora_app con rutas /catalogo, /producto/:sku y barra inferior persistente* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 5: Estado con Riverpod](/curso/flutter/5) continuaremos sobre estos mismos archivos para avanzar a **Gestión de estado escalable con ChangeNotifier y Riverpod**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Navegación moderna con Navigator y go_router** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Navegación moderna con Navigator y go_router** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Navegación moderna con Navigator y go_router** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

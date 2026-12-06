@@ -1,7 +1,5 @@
 # Módulo 6: SLIs, SLOs, Error Budgets y alertas accionables sin fatiga
 
-> **De dónde venimos:** En el [Módulo 5: OpenTelemetry y Collector](/curso/observabilidad/5) dejaste listo en `~/labs/observabilidad/aurora-obs`: *Configuración de producción otel/collector-config.yaml con memory_limiter, batch y redacción*. Seguimos trabajando dentro de **la misma carpeta `~/labs/observabilidad/aurora-obs`** de **Plataforma Tienda Aurora Obs (aurora-obs)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga**.
-
 ## Aprende construyendo
 
 ### Tema 1: Definir SLIs centrados en el usuario y SLOs realistas (nunca 100 %) · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - acordar la política de error budget con producto: Si se agota el presupuesto, se pausan features y se prioriza estabilidad
 - distinguir slo (meta interna exigente) de sla (contrato legal con margen extra): Nunca iguales SLA y SLO
 
-> **Antes de empezar:** El 100 % de disponibilidad es el objetivo equivocado: cuesta infinito y paraliza cualquier mejora o actualización.
+**Problema real:** Un servicio tiene 100 % de uptime en el ping del servidor pero el checkout lleva 40 minutos devolviendo 500.
 
-> **Problema real:** Un servicio tiene 100 % de uptime en el ping del servidor pero el checkout lleva 40 minutos devolviendo 500.
-
-> **Modelo mental:** Un **SLI** mide eventos buenos / eventos totales desde la vista del cliente; el **SLO** fija el objetivo (ej. 99,9 % en 30 días) y el **Error Budget** (0,1 % = ~43 min/mes) marca el margen sano para innovar.
+**Modelo mental:** Un **SLI** mide eventos buenos / eventos totales desde la vista del cliente; el **SLO** fija el objetivo (ej. 99,9 % en 30 días) y el **Error Budget** (0,1 % = ~43 min/mes) marca el margen sano para innovar.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Acordar la política de Error Budget con producto:** Si se agota el presupuesto, se pausan features y se prioriza estabilidad.
 3. **Distinguir SLO (meta interna exigente) de SLA (contrato legal con margen extra):** Nunca iguales SLA y SLO.
 
-#### Glosario del tema
+#### Conceptos clave
 - **SLI:** Indicador cuantitativo real de calidad percibida por el usuario (ej. proporción de peticiones no-5xx).
 - **Error Budget:** Margen aceptable de fallo (`1 - SLO`) durante una ventana móvil (ej. 30 días).
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/slo-aurora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/` · Comando para probarlo: `test -f docs/slo-aurora.md && echo "SLO formal documentado"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/slo-aurora.md`:
 
@@ -62,18 +56,15 @@ test -f docs/slo-aurora.md && echo "SLO formal documentado"
 
 Con un SLO acordado se terminan las discusiones subjetivas entre velocidad de producto y estabilidad.
 
-> **Salida esperada:**
-> ```text
-> SLO formal documentado
-> ```
+**Salida esperada:**
+```text
+SLO formal documentado
+```
 
 > **Trampa común:** Fijar un SLO de 99,999 % («cinco nueves», solo 5 minutos al año) para una tienda estándar sin presupuesto ni arquitectura multi-región activa-activa.
 
-> **Si algo falla:**
-> - **Nota:** Cada «nueve» extra suele multiplicar por 3x–10x la complejidad y el coste de infraestructura.
-
-> **Dudas frecuentes:**
-> - *¿Un mantenimiento programado consume Error Budget?* Sí: al usuario le da igual si el corte fue planeado o accidental; por eso diseñamos despliegues sin cortes.
+**Si algo falla:**
+- **Nota:** Cada «nueve» extra suele multiplicar por 3x–10x la complejidad y el coste de infraestructura.
 
 #### Ejercicio verificable 1
 ¿Por qué el SLO interno siempre debe ser más estricto que el SLA legal firmado con los clientes?
@@ -93,11 +84,9 @@ Al terminar este tema sabrás:
 - usar ventana corta + ventana larga para que la alerta se resuelva rápido al mitigar: Evita alertas pegadas durante horas
 - revisar mensualmente las alertas disparadas y podar las ruidosas: Higiene continua de guardia
 
-> **Antes de empezar:** Un pico de CPU del 90 % durante 2 minutos NO merece despertar a nadie a las 3 AM si la latencia y los errores siguen sanos.
+**Problema real:** Un equipo de guardia sufre fatiga de alertas y tarda 1 hora en notar una caída real escondida entre 80 alertas falsas.
 
-> **Problema real:** Un equipo de guardia sufre fatiga de alertas y tarda 1 hora en notar una caída real escondida entre 80 alertas falsas.
-
-> **Modelo mental:** Alerta por **síntoma de usuario** con **Burn Rate** en dos ventanas (corta 5m + larga 1h): si quemas el 2 % del presupuesto mensual en 1 hora -> página urgente con Runbook; si lo quemas lento -> ticket para el día siguiente.
+**Modelo mental:** Alerta por **síntoma de usuario** con **Burn Rate** en dos ventanas (corta 5m + larga 1h): si quemas el 2 % del presupuesto mensual en 1 hora -> página urgente con Runbook; si lo quemas lento -> ticket para el día siguiente.
 
 #### Cómo funciona
 
@@ -111,7 +100,7 @@ flowchart LR
 2. **Usar ventana corta + ventana larga para que la alerta se resuelva rápido al mitigar:** Evita alertas pegadas durante horas.
 3. **Revisar mensualmente las alertas disparadas y podar las ruidosas:** Higiene continua de guardia.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Multi-Window Burn Rate:** Técnica de alerta SRE que evalúa la velocidad de consumo del Error Budget simultáneamente en una ventana larga y una corta para máxima precisión.
 
 </details>
@@ -120,8 +109,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/alertas-slo.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/prometheus.yml` · Comando para probarlo: `test -f prom/alertas-slo.yaml && echo "Alertas Multi-Window Burn Rate listas"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/alertas-slo.yaml`:
 
@@ -149,18 +136,15 @@ test -f prom/alertas-slo.yaml && echo "Alertas Multi-Window Burn Rate listas"
 
 Esta fórmula (14.4× sobre un SLO 99.9 % = 1.44 % de errores) es literalmente la recomendada en el Google SRE Workbook.
 
-> **Salida esperada:**
-> ```text
-> Alertas Multi-Window Burn Rate listas
-> ```
+**Salida esperada:**
+```text
+Alertas Multi-Window Burn Rate listas
+```
 
 > **Trampa común:** Enviar todas las alertas al mismo canal de Slack donde nadie mira: separa páginas urgentes (PagerDuty/Opsgenie) de tickets informativos.
 
-> **Si algo falla:**
-> - **Prueba de fuego:** Si una alerta se disparó 5 veces este mes y nadie hizo nada, bórrala o arréglala.
-
-> **Dudas frecuentes:**
-> - *¿Qué es una alerta de «ausencia de señal» (`absent`)?* Verifica que el propio Prometheus/Alertmanager sigue vivo (*Dead Man's Switch*).
+**Si algo falla:**
+- **Prueba de fuego:** Si una alerta se disparó 5 veces este mes y nadie hizo nada, bórrala o arréglala.
 
 #### Ejercicio verificable 2
 ¿Por qué las alertas de *Multi-Window Burn Rate* combinan una condición sobre 1 hora (`[1h]`) con otra sobre 5 minutos (`[5m]`)?
@@ -180,11 +164,9 @@ Al terminar este tema sabrás:
 - enrutar `severity: page` a guardia y `severity: ticket` a tablero: Separa urgente de importante
 - configurar *dead man's switch* (`watchdog`) hacia un monitor externo: Te avisa si el propio sistema de alertas se cayó
 
-> **Antes de empezar:** Cuando cae un nodo con 12 Pods, no quieres recibir 12 llamadas separadas al teléfono a las 3 AM: quieres 1 sola notificación agrupada.
+**Problema real:** Una caída de base de datos dispara 35 alertas simultáneas inundando el teléfono del ingeniero de guardia.
 
-> **Problema real:** Una caída de base de datos dispara 35 alertas simultáneas inundando el teléfono del ingeniero de guardia.
-
-> **Modelo mental:** **Alertmanager** agrupa alertas relacionadas (`group_by: [alertname, servicio]`), silencia alertas hijas cuando ya disparó la causa padre (*inhibition*) y permite *silences* temporales durante mantenimientos.
+**Modelo mental:** **Alertmanager** agrupa alertas relacionadas (`group_by: [alertname, servicio]`), silencia alertas hijas cuando ya disparó la causa padre (*inhibition*) y permite *silences* temporales durante mantenimientos.
 
 #### Cómo funciona
 
@@ -197,7 +179,7 @@ flowchart LR
 2. **Enrutar `severity: page` a guardia y `severity: ticket` a tablero:** Separa urgente de importante.
 3. **Configurar *Dead Man's Switch* (`Watchdog`) hacia un monitor externo:** Te avisa si el propio sistema de alertas se cayó.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Inhibición de alertas:** Regla de Alertmanager que suprime alertas secundarias menos severas mientras una alerta crítica padre está activa.
 
 </details>
@@ -206,8 +188,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/alertmanager.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/alertas-slo.yaml` · Comando para probarlo: `test -f prom/alertmanager.yaml && echo "Alertmanager configurado"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/alertmanager.yaml`:
 
@@ -234,18 +214,15 @@ test -f prom/alertmanager.yaml && echo "Alertmanager configurado"
 
 Separas al instante las páginas urgentes de los tickets rutinarios y agrupas tormentas en una sola alerta.
 
-> **Salida esperada:**
-> ```text
-> Alertmanager configurado
-> ```
+**Salida esperada:**
+```text
+Alertmanager configurado
+```
 
-> **Trampa común:** No configurar un monitor externo para el propio Alertmanager: si cae tu clúster entero, nadie te avisa.
+**Trampa común:** No configurar un monitor externo para el propio Alertmanager: si cae tu clúster entero, nadie te avisa.
 
-> **Si algo falla:**
-> - **Nota:** `repeat_interval: 4h` evita recibir el mismo aviso cada 5 minutos mientras ya estás trabajando en resolverlo.
-
-> **Dudas frecuentes:**
-> - *¿Qué es un `silence`?* Supresión temporal con fecha de expiración y autor documentado durante un mantenimiento.
+**Si algo falla:**
+- **Nota:** `repeat_interval: 4h` evita recibir el mismo aviso cada 5 minutos mientras ya estás trabajando en resolverlo.
 
 #### Ejercicio verificable 3
 ¿Qué problema operativo resuelve `group_by` + `group_wait` en Alertmanager durante una caída de red o de un nodo?
@@ -254,4 +231,40 @@ Separas al instante las páginas urgentes de los tickets rutinarios y agrupas to
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Definición formal de SLO y reglas de alerta prom/alertas-slo.yaml en aurora-obs* dentro de `~/labs/observabilidad/aurora-obs`. En el [Módulo 7: BD, Colas y Frontend RUM](/curso/observabilidad/7) continuaremos sobre estos mismos archivos para avanzar a **Observabilidad de bases de datos, colas y experiencia real del usuario (RUM)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

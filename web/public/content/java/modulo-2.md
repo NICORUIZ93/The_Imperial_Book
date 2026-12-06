@@ -1,7 +1,5 @@
 # Módulo 2: Programación orientada a objetos: clases, records e interfaces
 
-> **De dónde venimos:** En el [Módulo 1: Control de flujo y métodos](/curso/java/1) dejaste listo en `~/labs/java/tienda-aurora`: *Cotizador modular con reglas de descuento por tramo, métodos puros y recorrido de catálogo en arreglos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Programación orientada a objetos: clases, records e interfaces**.
-
 ## Aprende construyendo
 
 ### Tema 1: Clases, objetos, constructores y encapsulación real · Básico · 50 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - validar invariantes directamente en el constructor antes de crear el objeto
 - exponer métodos de negocio claros en lugar de dejar campos públicos editables
 
-> **Antes de empezar:** Una **clase** es el plano o molde; un **objeto** es cada instancia concreta creada en memoria con `new Producto(...)`.
-
-> **Problema real:** Con campos `public`, cualquier parte del código puede escribir `producto.stock = -50;` y vender inventario inexistente sin que nadie lo detenga.
-
-> **En palabras sencillas:** Encapsular es poner un mostrador de seguridad alrededor del estado interno: nadie mete la mano a cambiar `stock` directamente; debe pedir `descontarStock(cantidad)` y el objeto valida si hay existencias suficientes.
+**Problema real:** Con campos `public`, cualquier parte del código puede escribir `producto.stock = -50;` y vender inventario inexistente sin que nadie lo detenga.
 
 #### Cómo funciona
 
@@ -34,7 +28,7 @@ flowchart LR
 2. **Validar al nacer:** En el constructor rechazas precios negativos o nombres vacíos lanzando `IllegalArgumentException`.
 3. **Operar por comportamiento:** En vez de `setStock(-5)`, expones `descontarStock(int unidades)` que garantiza las reglas de negocio.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Encapsulación:** Principio de ocultar los detalles internos de un objeto y permitir cambios solo a través de métodos que preservan invariantes.
 - **Invariante:** Regla que un objeto debe cumplir siempre durante toda su vida (por ejemplo, `stock >= 0`).
 
@@ -44,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoProducto.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ReglasDescuento.java`, `MetodosCotizador.java`, `CatalogoArreglos.java`) · Comando para probarlo: `javac DemoProducto.java && java DemoProducto`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoProducto.java` en `~/labs/java/tienda-aurora` con la clase `Producto` encapsulada:
 
@@ -93,18 +85,15 @@ javac DemoProducto.java && java DemoProducto
 
 `sku` y `precioCentavos` son `private final` (inmutables); solo `stock` cambia, y únicamente a través de `descontarStock`, haciendo imposible un stock negativo.
 
-> **Salida esperada:**
-> ```text
-> CAF-001 -> stock restante: 7
-> ```
+**Salida esperada:**
+```text
+CAF-001 -> stock restante: 7
+```
 
 > **Trampa común:** Generar automáticamente getters y setters públicos para todos los campos destruye la encapsulación y convierte la clase en una simple bolsa de variables mutables.
 
-> **Si algo falla:**
-> - **Dos clases en un archivo:** Solo la clase que coincide con el nombre del archivo (`DemoProducto`) puede declararse `public`; `Producto` queda con visibilidad de paquete en este ejercicio.
-
-> **Dudas frecuentes:**
-> - *¿En proyectos reales van en archivos separados?* Sí, desde el Módulo 11 (Gradle) cada clase pública vive en su propio archivo `.java` dentro de su paquete.
+**Si algo falla:**
+- **Dos clases en un archivo:** Solo la clase que coincide con el nombre del archivo (`DemoProducto`) puede declararse `public`; `Producto` queda con visibilidad de paquete en este ejercicio.
 
 #### Ejercicio verificable 1
 ¿Qué impide que un objeto `Producto` termine con `stock` negativo en nuestro ejemplo?
@@ -124,11 +113,7 @@ Al terminar este tema sabrás:
 - añadir validación en el constructor compacto de un `record`
 - comprobar que `record` genera automáticamente `equals`, `hashCode`, `toString` y accesores
 
-> **Antes de empezar:** Muchos objetos solo transportan valores (una línea de pedido, una dirección, un dinero). Escribir 60 líneas de getters, `equals`, `hashCode` y `toString` a mano genera errores y ruido.
-
-> **Problema real:** Dos objetos `LineaPedido` con el mismo SKU y cantidad devuelven `false` al compararlos con `.equals()` porque olvidaste sobrescribir `equals` y `hashCode`.
-
-> **En palabras sencillas:** Un `record` es una ficha plastificada: una vez impresa con sus datos (`sku`, `cantidad`, `precioCentavos`), nadie puede borrarla ni alterarla, y dos fichas con los mismos datos se consideran iguales automáticamente.
+**Problema real:** Dos objetos `LineaPedido` con el mismo SKU y cantidad devuelven `false` al compararlos con `.equals()` porque olvidaste sobrescribir `equals` y `hashCode`.
 
 #### Cómo funciona
 
@@ -143,7 +128,7 @@ flowchart LR
 2. **Validar con constructor compacto:** Escribes `LineaPedido { if (cantidad <= 0) throw ...; }` sin repetir la lista de parámetros.
 3. **Añadir métodos derivados:** Puedes incluir métodos puros como `long subtotal() { return cantidad * precioCentavos; }`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`record`:** Clase especial inmutable de Java diseñada para portar datos con igualdad por valor generada automáticamente por el compilador.
 - **Constructor compacto:** Bloque de validación dentro de un `record` que se ejecuta antes de asignar los campos finales.
 
@@ -153,8 +138,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoRecord.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `MetodosCotizador.java`, `CatalogoArreglos.java`, `DemoProducto.java`) · Comando para probarlo: `javac DemoRecord.java && java DemoRecord`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoRecord.java` para modelar líneas de pedido inmutables y comprobar su igualdad por valor:
 
@@ -192,20 +175,17 @@ javac DemoRecord.java && java DemoRecord
 
 Nota cómo `sku = sku.trim().toUpperCase();` normaliza el parámetro antes de guardarse en el campo final, de modo que `a.equals(b)` resulta `true`. Además los accesores son `a.sku()`, no `getSku()`.
 
-> **Salida esperada:**
-> ```text
-> Línea: LineaPedido[sku=CAF-001, cantidad=2, precioCentavos=1490]
-> Subtotal: 2980 centavos
-> ¿Son iguales por valor?: true
-> ```
+**Salida esperada:**
+```text
+Línea: LineaPedido[sku=CAF-001, cantidad=2, precioCentavos=1490]
+Subtotal: 2980 centavos
+¿Son iguales por valor?: true
+```
 
 > **Trampa común:** Intentar reasignar un campo de un `record` o esperar métodos `getSku()`: en records el accesor lleva el nombre exacto del componente (`sku()`).
 
-> **Si algo falla:**
-> - **Error de compilación en `record`:** Verifica que tu `javac -version` sea Java 16 o superior (recomendado Java 21+).
-
-> **Dudas frecuentes:**
-> - *¿Cuándo NO usar `record`?* Cuando el objeto tiene identidad mutable que evoluciona en el tiempo (como una entidad JPA o un inventario que cambia de stock).
+**Si algo falla:**
+- **Error de compilación en `record`:** Verifica que tu `javac -version` sea Java 16 o superior (recomendado Java 21+).
 
 #### Ejercicio verificable 2
 ¿Qué tres métodos clave de `Object` genera automáticamente el compilador para un `record`?
@@ -225,11 +205,7 @@ Al terminar este tema sabrás:
 - aplicar polimorfismo pasando distintas implementaciones al mismo método sin `if` gigantes
 - preferir composición (inyectar una interfaz) frente a cadenas rígidas de herencia (`extends`)
 
-> **Antes de empezar:** Una **interfaz** describe *qué* sabe hacer un componente (un contrato), sin decir *cómo* lo hace por dentro. Varias clases distintas pueden implementar el mismo contrato.
-
-> **Problema real:** Cada vez que marketing inventa una nueva promoción (Black Friday, Cupón 2x1, Cliente VIP), terminas modificando un `if/else` de 200 líneas que rompe descuentos anteriores.
-
-> **En palabras sencillas:** Una interfaz es un enchufe eléctrico estándar: la pared no necesita saber si conectas una lámpara, un cargador o una cafetera; mientras cumplan el contrato del enchufe, todos funcionan igual.
+**Problema real:** Cada vez que marketing inventa una nueva promoción (Black Friday, Cupón 2x1, Cliente VIP), terminas modificando un `if/else` de 200 líneas que rompe descuentos anteriores.
 
 #### Cómo funciona
 
@@ -244,7 +220,7 @@ flowchart LR
 2. **Crear implementaciones independientes:** Cada regla (`DescuentoPorcentaje`, `DescuentoFijo`) vive en su propia clase pequeña y fácil de probar.
 3. **Componer en lugar de heredar:** Recibes `PoliticaDescuento` por parámetro o constructor y llamas a `politica.aplicar(subtotal)` sin preguntar qué clase concreta llegó.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Polimorfismo:** Capacidad de tratar distintas implementaciones a través de una interfaz común ejecutando el comportamiento real de cada una.
 - **Composición:** Construir comportamientos combinando objetos colaboradores a través de interfaces en lugar de heredar de una clase base rígida.
 
@@ -254,8 +230,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoPolimorfismo.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `CatalogoArreglos.java`, `DemoProducto.java`, `DemoRecord.java`) · Comando para probarlo: `javac DemoPolimorfismo.java && java DemoPolimorfismo`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoPolimorfismo.java` para intercambiar políticas de descuento sin tocar la lógica del cotizador:
 
@@ -305,19 +279,16 @@ javac DemoPolimorfismo.java && java DemoPolimorfismo
 
 El método `totalFinal` nunca usa `if` ni `instanceof`: funciona igual con cualquier nueva política futura que implemente `PoliticaDescuento`. `@Override` le pide al compilador verificar que realmente sobrescribes el método del contrato.
 
-> **Salida esperada:**
-> ```text
-> Con 15%: 8500
-> Con cupón 25.00: 7500
-> ```
+**Salida esperada:**
+```text
+Con 15%: 8500
+Con cupón 25.00: 7500
+```
 
-> **Trampa común:** Usar herencia (`extends`) solo para reutilizar dos métodos utilitarios; termina acoplando subclases frágiles que se rompen al cambiar la clase padre.
+**Trampa común:** Usar herencia (`extends`) solo para reutilizar dos métodos utilitarios; termina acoplando subclases frágiles que se rompen al cambiar la clase padre.
 
-> **Si algo falla:**
-> - **`attempting to assign weaker access privileges`:** Los métodos de una interfaz son implícitamente `public`, así que al implementarlos debes escribir `public`.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo usar clase abstracta en vez de interfaz?* Solo cuando varias clases comparten estado mutable común y una relación estricta «es un tipo de». En el 90 % de los casos una interfaz + composición es más limpia.
+**Si algo falla:**
+- **`attempting to assign weaker access privileges`:** Los métodos de una interfaz son implícitamente `public`, así que al implementarlos debes escribir `public`.
 
 #### Ejercicio verificable 3
 ¿Por qué es recomendable anotar siempre con `@Override` los métodos que implementan una interfaz?
@@ -326,4 +297,40 @@ El método `totalFinal` nunca usa `if` ni `instanceof`: funciona igual con cualq
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Modelo de dominio de Tienda Aurora con clase Producto encapsulada, record LineaPedido e interfaz PoliticaDescuento* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 3: Colecciones y excepciones](/curso/java/3) continuaremos sobre estos mismos archivos para avanzar a **Colecciones (List, Set, Map) y manejo seguro de excepciones**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Programación orientada a objetos: clases, records e interfaces** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Programación orientada a objetos: clases, records e interfaces** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Programación orientada a objetos: clases, records e interfaces** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

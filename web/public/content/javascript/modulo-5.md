@@ -1,7 +1,5 @@
 # Módulo 5: El DOM y eventos del navegador
 
-> **De dónde venimos:** En el [Módulo 4: Arrays funcionales](/curso/javascript/4) cerraste *Práctica verificable de Arrays funcionales*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **El DOM y eventos del navegador**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: Selección y manipulación del DOM · Intermedio · 45 min
@@ -17,15 +15,55 @@ Al finalizar este tema podrás:
 - Renderizar datos externos de forma segura con `textContent` en lugar de `innerHTML`, neutralizando payloads de inyección HTML/XSS.
 - Reemplazar el contenido de un contenedor en una sola operación con `replaceChildren()` sin duplicar elementos en re-renderizados.
 
-> **Problema real:** Una lista de entregas construida concatenando cadenas en `innerHTML` ejecuta un ataque XSS cuando el número de guía contiene `<img src=x onerror=alert(1)>`, y además provoca múltiples recálculos de layout al insertar cada `<li>` uno por uno directamente en el documento vivo.
+**Problema real:** Una lista de entregas construida concatenando cadenas en `innerHTML` ejecuta un ataque XSS cuando el número de guía contiene `<img src=x onerror=alert(1)>`, y además provoca múltiples recálculos de layout al insertar cada `<li>` uno por uno directamente en el documento vivo.
 
-> **Modelo mental:** El DOM es un árbol vivo conectado al motor de renderizado del navegador: cada mutación directa puede disparar cálculos de estilo y layout (*reflow*); construir los nodos dentro de un `DocumentFragment` desconectado y volcarlos de una sola vez con `replaceChildren()` reduce el trabajo del navegador, mientras que `textContent` asigna nodos de texto puros sin invocar al parser HTML.
+**Modelo mental:** El DOM es un árbol vivo conectado al motor de renderizado del navegador: cada mutación directa puede disparar cálculos de estilo y layout (*reflow*); construir los nodos dentro de un `DocumentFragment` desconectado y volcarlos de una sola vez con `replaceChildren()` reduce el trabajo del navegador, mientras que `textContent` asigna nodos de texto puros sin invocar al parser HTML.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **DocumentFragment:** Contenedor ligero en memoria fuera del árbol activo del documento que permite ensamblar múltiples nodos antes de insertarlos en una única operación.
 - **`textContent`:** Propiedad que lee o escribe texto plano en un nodo sin interpretar etiquetas HTML, previniendo inyección de scripts.
 - **`replaceChildren()`:** Método del DOM que elimina los hijos existentes de un contenedor e inserta los nuevos nodos en una sola llamada atómica.
+
+#### Vista previa visual: Manipulación del DOM y Delegación de Eventos
+
+Un único `addEventListener` en el `<ul>` padre controla todos los elementos, incluso los que se agregan dinámicamente:
+
+```preview
+<style>
+  .row { display: flex; gap: 6px; margin-bottom: 10px; }
+  input { flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
+  button { padding: 6px 12px; border-radius: 6px; border: 0; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+  li.done span { text-decoration: line-through; opacity: .6; }
+  .del { background: transparent; color: #ef4444; border: 1px solid #ef4444; padding: 2px 7px; font-size: 11px; }
+</style>
+<form id="f" class="row">
+  <input id="txt" placeholder="Nueva tarea de despacho..." required />
+  <button type="submit">Agregar</button>
+</form>
+<ul id="ul">
+  <li><span>Verificar guía RF-101</span><button type="button" class="del">✕</button></li>
+  <li><span>Empacar pedido urgente</span><button type="button" class="del">✕</button></li>
+</ul>
+<script>
+  const f = document.getElementById('f'), txt = document.getElementById('txt'), ul = document.getElementById('ul');
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    const li = document.createElement('li');
+    li.innerHTML = '<span></span><button type="button" class="del">✕</button>';
+    li.querySelector('span').textContent = txt.value.trim();
+    ul.appendChild(li);
+    txt.value = '';
+  };
+  ul.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    if (e.target.classList.contains('del')) li.remove();
+    else li.classList.toggle('done');
+  });
+</script>
+```
 
 </details>
 
@@ -33,8 +71,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-dom
@@ -123,12 +159,11 @@ Al finalizar este tema podrás:
 - Localizar con seguridad el botón accionado y su fila contenedora mediante `event.target.closest(...)` comprobando pertenencia con `lista.contains(boton)`.
 - Devolver una función de limpieza (`removeEventListener`) para evitar listeners huérfanos al desmontar la vista.
 
-> **Problema real:** Una tabla de entregas registra un `addEventListener("click")` individual en cada botón al renderizar; cuando se añaden nuevas filas con `insertAdjacentHTML` los nuevos botones no responden, y al re-renderizar la lista quedan decenas de listeners retenidos en memoria.
+**Problema real:** Una tabla de entregas registra un `addEventListener("click")` individual en cada botón al renderizar; cuando se añaden nuevas filas con `insertAdjacentHTML` los nuevos botones no responden, y al re-renderizar la lista quedan decenas de listeners retenidos en memoria.
 
-> **Modelo mental:** Cuando el usuario hace clic en un elemento (o en un `<span>`/icono dentro de un botón), el evento nace en `event.target` y sube por sus ancestros hasta `document` (*bubbling*); un único listener en el `<ul>` intercepta todos los clics —incluso de filas creadas después— y usa `closest()` para encontrar el ancestro interactivo exacto.
+**Modelo mental:** Cuando el usuario hace clic en un elemento (o en un `<span>`/icono dentro de un botón), el evento nace en `event.target` y sube por sus ancestros hasta `document` (*bubbling*); un único listener en el `<ul>` intercepta todos los clics —incluso de filas creadas después— y usa `closest()` para encontrar el ancestro interactivo exacto.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Event bubbling (burbujeo):** Fase de propagación en la que un evento DOM asciende desde el nodo origen (`event.target`) hacia sus ancestros hasta la raíz.
 - **Delegación de eventos:** Patrón que adjunta un solo listener a un contenedor padre estable para gestionar eventos de múltiples hijos presentes y futuros.
 - **`Element.closest(selector)`:** Método que recorre el propio elemento y sus ancestros hacia arriba devolviendo la primera coincidencia con el selector CSS o `null`.
@@ -149,8 +184,6 @@ flowchart BT
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-eventos-dom
@@ -220,12 +253,11 @@ Al finalizar este tema podrás:
 - Personalizar los mensajes de error con la Constraint Validation API (`setCustomValidity`, `reportValidity`) sin bloquear permanentemente el campo.
 - Extraer valores tipados con `FormData` y justificar por qué la validación en cliente mejora la UX pero nunca sustituye la validación en el servidor.
 
-> **Problema real:** Un formulario define `setCustomValidity("Formato inválido")` al detectar un error, pero olvida limpiarlo en el evento `input`; aunque el usuario corrija el código a `RF-200`, el navegador sigue bloqueando el envío como si el campo continuara inválido.
+**Problema real:** Un formulario define `setCustomValidity("Formato inválido")` al detectar un error, pero olvida limpiarlo en el evento `input`; aunque el usuario corrija el código a `RF-200`, el navegador sigue bloqueando el envío como si el campo continuara inválido.
 
-> **Modelo mental:** Cada control de formulario mantiene un estado interno `ValidityState` evaluado por el navegador; llamar a `setCustomValidity(mensaje)` marca `customError = true` hasta que se restablezca con cadena vacía `""`, y `new FormData(formulario)` captura en un mapa todos los controles con atributo `name` como strings (que deben convertirse explícitamente, como `Number(...)` para valores numéricos).
+**Modelo mental:** Cada control de formulario mantiene un estado interno `ValidityState` evaluado por el navegador; llamar a `setCustomValidity(mensaje)` marca `customError = true` hasta que se restablezca con cadena vacía `""`, y `new FormData(formulario)` captura en un mapa todos los controles con atributo `name` como strings (que deben convertirse explícitamente, como `Number(...)` para valores numéricos).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Constraint Validation API:** Interfaz nativa del navegador (`reportValidity`, `setCustomValidity`, `ValidityState`) para validar formularios y mostrar mensajes accesibles.
 - **`FormData`:** Estructura que recopila los pares clave-valor de un `<form>` a partir del atributo `name` de cada control.
 - **Validación en doble frontera:** Principio de seguridad donde el cliente valida para dar retroalimentación inmediata y el servidor vuelve a validar porque el cliente siempre es manipulable.
@@ -236,8 +268,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```html
 <form id="nueva-guia">
@@ -283,7 +313,7 @@ export function prepararFormulario(formulario, alCrear) {
 npm run dev
 ```
 
-> **Trampa común:** Olvidar el atributo `name` en un `<input>` y luego intentar leerlo con `new FormData(formulario).get("peso")`: `FormData` ignora cualquier campo sin `name` y devuelve `null`, provocando que `Number(null)` se convierta silenciosamente en `0`.
+**Trampa común:** Olvidar el atributo `name` en un `<input>` y luego intentar leerlo con `new FormData(formulario).get("peso")`: `FormData` ignora cualquier campo sin `name` y devuelve `null`, provocando que `Number(null)` se convierta silenciosamente en `0`.
 
 #### Ejercicio verificable 3
 
@@ -306,12 +336,11 @@ Al finalizar este tema podrás:
 - Comunicar estados de validación a tecnologías de asistencia mediante `aria-invalid`, `aria-describedby` y una región viva `role="status"`.
 - Devolver el foco al campo erróneo (`input.focus()`) para que la corrección con teclado sea inmediata.
 
-> **Problema real:** Al enviar un formulario con un código mal escrito, la página se recarga o limpia el campo borrando lo que el usuario tecleó, y el mensaje de error aparece solo en color rojo sin anunciarse a lectores de pantalla ni mover el foco al control que requiere corrección.
+**Problema real:** Al enviar un formulario con un código mal escrito, la página se recarga o limpia el campo borrando lo que el usuario tecleó, y el mensaje de error aparece solo en color rojo sin anunciarse a lectores de pantalla ni mover el foco al control que requiere corrección.
 
-> **Modelo mental:** Desactivar los globos nativos con `novalidate` transfiere al código la responsabilidad completa de accesibilidad: `preventDefault()` conserva el estado del DOM y del input, `aria-invalid="true"` marca semánticamente el error en el árbol de accesibilidad, `role="status"` anuncia cambios de `textContent` sin interrumpir abruptamente al usuario y `focus()` sitúa el cursor donde debe corregirse.
+**Modelo mental:** Desactivar los globos nativos con `novalidate` transfiere al código la responsabilidad completa de accesibilidad: `preventDefault()` conserva el estado del DOM y del input, `aria-invalid="true"` marca semánticamente el error en el árbol de accesibilidad, `role="status"` anuncia cambios de `textContent` sin interrumpir abruptamente al usuario y `focus()` sitúa el cursor donde debe corregirse.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`role="status"`:** Región viva implícita (`aria-live="polite"`) que hace que los lectores de pantalla anuncien actualizaciones de texto cuando terminan de hablar.
 - **`aria-invalid`:** Atributo ARIA que indica a las tecnologías de asistencia que el valor actual de un campo no supera la validación.
 - **`novalidate`:** Atributo de `<form>` que desactiva las burbujas de validación nativas del navegador para controlar la presentación y el anuncio de errores con JavaScript.
@@ -322,8 +351,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir formulario-accesible
@@ -368,7 +395,7 @@ npx --yes http-server -p 8000 -c-1
 
 Abre `http://localhost:8000`. `-c-1` desactiva la caché para que cada recarga traiga tus cambios.
 
-> **Trampa común:** Insertar dinámicamente el elemento `<p role="status">` en el mismo instante en que se asigna su texto de error; muchos lectores de pantalla solo anuncian cambios en regiones vivas que ya existían en el DOM antes de actualizar su `textContent`.
+**Trampa común:** Insertar dinámicamente el elemento `<p role="status">` en el mismo instante en que se asigna su texto de error; muchos lectores de pantalla solo anuncian cambios en regiones vivas que ya existían en el DOM antes de actualizar su `textContent`.
 
 #### Ejercicio verificable 4
 
@@ -391,12 +418,11 @@ Al finalizar este tema podrás:
 - Implementar carga paginada bajo demanda con `IntersectionObserver`, `rootMargin` y un bloqueo de reentrada (`cargando`) sin usar listeners de `scroll`.
 - Desconectar el observador (`disconnect()`) cuando ya no quedan páginas o al desmontar el componente.
 
-> **Problema real:** Una aplicación falla con pantalla en blanco al arrancar porque un despliegue anterior guardó un texto plano en `localStorage` que hace fallar `JSON.parse()`, mientras que un scroll infinito basado en el evento `scroll` dispara decenas de peticiones duplicadas por segundo al llegar al final de la lista.
+**Problema real:** Una aplicación falla con pantalla en blanco al arrancar porque un despliegue anterior guardó un texto plano en `localStorage` que hace fallar `JSON.parse()`, mientras que un scroll infinito basado en el evento `scroll` dispara decenas de peticiones duplicadas por segundo al llegar al final de la lista.
 
-> **Modelo mental:** `localStorage` es un almacenamiento síncrono clave-valor de strings que debe tratarse como entrada no confiable (protegida con `try/catch` y lista blanca de valores); `IntersectionObserver` delega el cálculo de intersección al motor de composición del navegador y entrega notificaciones asíncronas solo cuando el sentinela cruza el margen configurado (`rootMargin`), evitando lecturas costosas de geometría en el hilo principal.
+**Modelo mental:** `localStorage` es un almacenamiento síncrono clave-valor de strings que debe tratarse como entrada no confiable (protegida con `try/catch` y lista blanca de valores); `IntersectionObserver` delega el cálculo de intersección al motor de composición del navegador y entrega notificaciones asíncronas solo cuando el sentinela cruza el margen configurado (`rootMargin`), evitando lecturas costosas de geometría en el hilo principal.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`localStorage`:** Almacenamiento persistente por origen en el navegador que guarda pares clave-valor como strings entre recargas y sesiones.
 - **`IntersectionObserver`:** Web API asíncrona que notifica cuando un elemento observado entra o sale del viewport o de un contenedor raíz con un margen opcional (`rootMargin`).
 - **Sentinela:** Elemento vacío colocado al final de una lista para detectar de forma económica cuándo el usuario se acerca al final y solicitar la siguiente página.
@@ -422,8 +448,6 @@ Ambas APIs —`localStorage` e `IntersectionObserver`— ilustran un principio r
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-web-apis
@@ -473,7 +497,7 @@ export function observarSiguientePagina(sentinela, cargarPagina) {
 npm run dev
 ```
 
-> **Trampa común:** Omitir la bandera de guardia (`cargando`) dentro del callback de `IntersectionObserver` o no restablecerla en `finally`: si el sentinela permanece visible mientras la petición sigue pendiente, o si `cargarPagina()` rechaza con error, se disparan cargas duplicadas o el scroll infinito queda bloqueado para siempre.
+**Trampa común:** Omitir la bandera de guardia (`cargando`) dentro del callback de `IntersectionObserver` o no restablecerla en `finally`: si el sentinela permanece visible mientras la petición sigue pendiente, o si `cargarPagina()` rechaza con error, se disparan cargas duplicadas o el scroll infinito queda bloqueado para siempre.
 
 #### Ejercicio verificable 5
 
@@ -496,12 +520,11 @@ Al finalizar este tema podrás:
 - Detectar inserciones de nodos externos con `MutationObserver` acotando estrictamente la observación a `{ childList: true }`.
 - Devolver una función `destruir()` que desconecte ambos observadores al retirar la vista.
 
-> **Problema real:** Un panel lateral colapsable cambia el ancho del tablero de entregas sin redimensionar la ventana del navegador, dejando las columnas apretadas porque el código escuchaba `window.resize`; simultáneamente, un `MutationObserver` mal configurado con `{ subtree: true, attributes: true }` provoca bucles infinitos al reaccionar a sus propios cambios de atributos.
+**Problema real:** Un panel lateral colapsable cambia el ancho del tablero de entregas sin redimensionar la ventana del navegador, dejando las columnas apretadas porque el código escuchaba `window.resize`; simultáneamente, un `MutationObserver` mal configurado con `{ subtree: true, attributes: true }` provoca bucles infinitos al reaccionar a sus propios cambios de atributos.
 
-> **Modelo mental:** `ResizeObserver` observa la caja de contenido de un nodo concreto y entrega su `contentRect` en cada cambio real de tamaño, independientemente de qué lo causó; `MutationObserver` acumula en microtasks los `MutationRecord` producidos por cambios en el árbol DOM, por lo que limitar sus opciones al mínimo necesario (`childList: true`) evita trabajo superfluo y ciclos de retroalimentación.
+**Modelo mental:** `ResizeObserver` observa la caja de contenido de un nodo concreto y entrega su `contentRect` en cada cambio real de tamaño, independientemente de qué lo causó; `MutationObserver` acumula en microtasks los `MutationRecord` producidos por cambios en el árbol DOM, por lo que limitar sus opciones al mínimo necesario (`childList: true`) evita trabajo superfluo y ciclos de retroalimentación.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`ResizeObserver`:** API del navegador que notifica cambios de dimensiones de elementos específicos a partir de `entry.contentRect`.
 - **`MutationObserver`:** API asíncrona que observa cambios estructurales (hijos, atributos o texto) en un nodo del DOM.
 - **Desconexión (`disconnect()`):** Método que detiene todas las observaciones activas y libera las referencias retenidas por el observer.
@@ -527,8 +550,6 @@ Es importante desconectar estos observadores explícitamente (`observer.disconne
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-observers
@@ -567,7 +588,7 @@ export function observarPanel(panel, lista) {
 npm run dev
 ```
 
-> **Trampa común:** Activar `{ subtree: true, attributes: true, childList: true }` por defecto en `MutationObserver` cuando solo necesitas detectar hijos directos: cada cambio de clase o estilo en cualquier descendiente dispara el callback, degradando la fluidez de la página.
+**Trampa común:** Activar `{ subtree: true, attributes: true, childList: true }` por defecto en `MutationObserver` cuando solo necesitas detectar hijos directos: cada cambio de clase o estilo en cualquier descendiente dispara el callback, degradando la fluidez de la página.
 
 #### Ejercicio verificable 6
 
@@ -590,12 +611,11 @@ Al finalizar este tema podrás:
 - Respetar la preferencia del sistema `prefers-reduced-motion: reduce` y devolver una función de cancelación con `cancelAnimationFrame`.
 - Planificar tareas no urgentes con `requestIdleCallback` incorporando un fallback seguro para navegadores que no lo implementan (como Safari).
 
-> **Problema real:** Una barra de progreso animada incrementando `x += 4` en cada frame corre al doble de velocidad en monitores de 120 Hz que en pantallas de 60 Hz, ignora a usuarios sensibles al movimiento y falla con `TypeError` en Safari al invocar `requestIdleCallback` sin comprobar soporte.
+**Problema real:** Una barra de progreso animada incrementando `x += 4` en cada frame corre al doble de velocidad en monitores de 120 Hz que en pantallas de 60 Hz, ignora a usuarios sensibles al movimiento y falla con `TypeError` en Safari al invocar `requestIdleCallback` sin comprobar soporte.
 
-> **Modelo mental:** El navegador ejecuta `requestAnimationFrame` justo antes de la fase de estilo, layout y pintado de cada frame entregando un `DOMHighResTimeStamp` monótono: derivar el progreso de `(timestamp - inicio) / duracionMs` desacopla la duración real de la tasa de refresco; por su parte, `requestIdleCallback` aprovecha el tiempo sobrante al final del frame para tareas diferibles sin competir con la interacción del usuario.
+**Modelo mental:** El navegador ejecuta `requestAnimationFrame` justo antes de la fase de estilo, layout y pintado de cada frame entregando un `DOMHighResTimeStamp` monótono: derivar el progreso de `(timestamp - inicio) / duracionMs` desacopla la duración real de la tasa de refresco; por su parte, `requestIdleCallback` aprovecha el tiempo sobrante al final del frame para tareas diferibles sin competir con la interacción del usuario.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`requestAnimationFrame` (rAF):** API que agenda un callback justo antes del próximo repintado del navegador, recibiendo un `timestamp` de alta precisión.
 - **`requestIdleCallback`:** API que programa trabajo de baja prioridad en ventanas ociosas del hilo principal, con opción de `timeout` máximo.
 - **`prefers-reduced-motion`:** Media query del sistema operativo que indica que el usuario prefiere reducir o eliminar animaciones continuas.
@@ -621,8 +641,6 @@ Ambas APIs, junto con los observadores del Tema 6, forman parte de un conjunto m
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-animacion
@@ -663,7 +681,7 @@ export function cuandoHayaTiempo(tarea) {
 npm run dev
 ```
 
-> **Trampa común:** Animar propiedades de geometría como `left` o `width` dentro de `requestAnimationFrame` en vez de `transform`, o calcular el avance sumando píxeles fijos por frame; lo primero fuerza recalcular layout en cada frame y lo segundo hace que la duración varíe según los Hz de la pantalla.
+**Trampa común:** Animar propiedades de geometría como `left` o `width` dentro de `requestAnimationFrame` en vez de `transform`, o calcular el avance sumando píxeles fijos por frame; lo primero fuerza recalcular layout en cada frame y lo segundo hace que la duración varíe según los Hz de la pantalla.
 
 #### Ejercicio verificable 7
 
@@ -681,4 +699,40 @@ Levanta el servidor de desarrollo y verifica en el panel **Performance** que la 
 npm run dev
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 6: Event Loop](/curso/javascript/6) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Asincronía I — Event Loop y Promesas**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **El DOM y eventos del navegador** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **El DOM y eventos del navegador** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **El DOM y eventos del navegador** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

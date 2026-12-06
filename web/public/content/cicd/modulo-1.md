@@ -1,7 +1,5 @@
 # Módulo 1: Triggers, filtros por ruta, matrices de ejecución y caché rápida
 
-> **De dónde venimos:** En el [Módulo 0: Primeros pasos CI/CD](/curso/cicd/0) dejaste listo en `~/labs/cicd/aurora-ci`: *Carpeta viva ~/labs/cicd/aurora-ci con app/precio.mjs y pruebas verdes locales*. Seguimos trabajando dentro de **la misma carpeta `~/labs/cicd/aurora-ci`** de **Pipeline Tienda Aurora (aurora-ci)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Triggers, filtros por ruta, matrices de ejecución y caché rápida**.
-
 ## Aprende construyendo
 
 ### Tema 1: Disparadores exactos: push, pull_request, paths, schedule y workflow_dispatch · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - añadir `workflow_dispatch` para ejecuciones manuales bajo demanda: Muy útil para pruebas y despliegues controlados
 - usar `schedule: - cron: "0 6 * * *"` para auditorías diarias de dependencias: Detecta nuevos CVEs aunque nadie haga commits
 
-> **Antes de empezar:** Si solo editas un error ortográfico en `README.md`, no hace falta reconstruir 4 contenedores Docker de 5 minutos.
-
-> **Problema real:** Todos los workflows corren completos ante cualquier cambio de documentación, creando colas largas en CI.
-
-> **En palabras sencillas:** Con `paths:` ejecutas el pipeline pesado solo cuando cambian `app/**` o `package.json`; `workflow_dispatch` te da un botón manual y `schedule` corre auditorías nocturnas.
+**Problema real:** Todos los workflows corren completos ante cualquier cambio de documentación, creando colas largas en CI.
 
 #### Cómo funciona
 
@@ -34,7 +28,7 @@ flowchart LR
 2. **Añadir `workflow_dispatch` para ejecuciones manuales bajo demanda:** Muy útil para pruebas y despliegues controlados.
 3. **Usar `schedule: - cron: "0 6 * * *"` para auditorías diarias de dependencias:** Detecta nuevos CVEs aunque nadie haga commits.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`workflow_dispatch`:** Disparador manual que habilita un botón «Run workflow» con parámetros opcionales en la interfaz.
 - **`paths`:** Filtro que dispara un workflow únicamente si los archivos modificados coinciden con los patrones indicados.
 
@@ -44,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/triggers-ci.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/` · Comando para probarlo: `test -f docs/triggers-ci.md && echo "Guia triggers lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/triggers-ci.md`:
 
@@ -65,18 +57,15 @@ test -f docs/triggers-ci.md && echo "Guia triggers lista"
 
 Recuerda que los horarios `cron` en GitHub Actions siempre están en zona horaria **UTC**.
 
-> **Salida esperada:**
-> ```text
-> Guia triggers lista
-> ```
+**Salida esperada:**
+```text
+Guia triggers lista
+```
 
 > **Trampa común:** Poner `paths-ignore: ["*.md"]` en un job marcado como *Required Status Check* en GitHub: un PR que solo toca `README.md` quedará bloqueado esperando un check que nunca corrió.
 
-> **Si algo falla:**
-> - **Solución para monorepos:** Usa `dorny/paths-filter` dentro de un job siempre ejecutado que decide qué sub-pasos correr.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito que un commit `[skip ci]` rompa checks requeridos?* Úsalo solo en commits de release automatizados fuera de PRs bloqueados.
+**Si algo falla:**
+- **Solución para monorepos:** Usa `dorny/paths-filter` dentro de un job siempre ejecutado que decide qué sub-pasos correr.
 
 #### Ejercicio verificable 1
 ¿Qué trampa ocurre si pones `paths-ignore: ["**/*.md"]` en un workflow marcado como check obligatorio (*Required Status Check*) de `main`?
@@ -96,11 +85,7 @@ Al terminar este tema sabrás:
 - usar `exclude` / `include` para ajustar combinaciones puntuales: Sin duplicar bloques
 - escribir `.github/workflows/matrix.yml` validando `app/precio.test.mjs`: Listo para multi-versión
 
-> **Antes de empezar:** Si mantienes una librería o servicio compatible con varias versiones (Node 20/22 o Java 21/25), `strategy.matrix` prueba todas en paralelo.
-
-> **Problema real:** Duplicar el mismo job 3 veces cambiando un número de versión.
-
-> **En palabras sencillas:** `matrix` genera automáticamente 1 runner paralelo por cada combinación, y `fail-fast: false` evita cancelar la corrida de Node 22 si falla Node 20 para ver el diagnóstico completo.
+**Problema real:** Duplicar el mismo job 3 veces cambiando un número de versión.
 
 #### Cómo funciona
 
@@ -114,7 +99,7 @@ flowchart LR
 2. **Usar `exclude` / `include` para ajustar combinaciones puntuales:** Sin duplicar bloques.
 3. **Escribir `.github/workflows/matrix.yml` validando `app/precio.test.mjs`:** Listo para multi-versión.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`strategy.matrix`:** Expande un único job en múltiples ejecuciones paralelas combinando listas de parámetros.
 - **`fail-fast: false`:** Permite que terminen todos los jobs de la matriz aunque uno falle primero.
 
@@ -124,8 +109,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/matrix.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `.github/workflows/ci.yml` · Comando para probarlo: `test -f .github/workflows/matrix.yml && echo "Workflow matriz listo"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `.github/workflows/matrix.yml`:
 
@@ -159,18 +142,15 @@ test -f .github/workflows/matrix.yml && echo "Workflow matriz listo"
 
 Una sola definición de 15 líneas valida automáticamente múltiples runtimes en paralelo.
 
-> **Salida esperada:**
-> ```text
-> Workflow matriz listo
-> ```
+**Salida esperada:**
+```text
+Workflow matriz listo
+```
 
 > **Trampa común:** Crear matrices enormes de 5×4×3 = 60 jobs en cada PR: agota la concurrencia de runners y retrasa a todo el equipo.
 
-> **Si algo falla:**
-> - **Tip:** Corre la matriz completa por la noche (`schedule`) o en `main`, y en PRs solo la versión principal de producción.
-
-> **Dudas frecuentes:**
-> - *¿Puedo limitar cuántos jobs de la matriz corren a la vez?* Sí, con `max-parallel: 2`.
+**Si algo falla:**
+- **Tip:** Corre la matriz completa por la noche (`schedule`) o en `main`, y en PRs solo la versión principal de producción.
 
 #### Ejercicio verificable 2
 ¿Qué cambia al configurar `fail-fast: false` dentro de `strategy.matrix`?
@@ -190,11 +170,7 @@ Al terminar este tema sabrás:
 - aprovechar la caché integrada en `setup-node`, `setup-java` y `gradle/actions/setup-gradle`: Menos código y mejor mantenimiento
 - recordar no cachear carpetas de salida compiladas si corrompen builds incrementales: Cachea solo dependencias descargadas
 
-> **Antes de empezar:** Como cada runner nace vacío, volver a descargar cientos de megabytes de npm/Gradle/pub en cada PR desperdicia tiempo y dinero.
-
-> **Problema real:** Un pipeline pasa 5 minutos bajando librerías y solo 15 segundos ejecutando pruebas.
-
-> **En palabras sencillas:** Una clave de caché basada en el hash del lockfile (`hashFiles("**/package-lock.json")`) reutiliza al instante las dependencias mientras no cambie el lockfile.
+**Problema real:** Un pipeline pasa 5 minutos bajando librerías y solo 15 segundos ejecutando pruebas.
 
 #### Cómo funciona
 
@@ -208,7 +184,7 @@ flowchart LR
 2. **Aprovechar la caché integrada en `setup-node`, `setup-java` y `gradle/actions/setup-gradle`:** Menos código y mejor mantenimiento.
 3. **Recordar no cachear carpetas de salida compiladas si corrompen builds incrementales:** Cachea solo dependencias descargadas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`hashFiles(...)`:** Función de GitHub Actions que genera un hash SHA-256 del contenido de los archivos indicados para usar como clave de caché.
 
 </details>
@@ -217,8 +193,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/cache-ci.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/triggers-ci.md` · Comando para probarlo: `test -f docs/cache-ci.md && echo "Guia cache CI lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/cache-ci.md`:
 
@@ -237,18 +211,15 @@ test -f docs/cache-ci.md && echo "Guia cache CI lista"
 
 Estas 3 configuraciones reducen habitualmente el tiempo de CI entre un 60 % y un 80 %.
 
-> **Salida esperada:**
-> ```text
-> Guia cache CI lista
-> ```
+**Salida esperada:**
+```text
+Guia cache CI lista
+```
 
-> **Trampa común:** Usar una clave de caché fija sin `hashFiles`: nunca se actualiza cuando cambias dependencias.
+**Trampa común:** Usar una clave de caché fija sin `hashFiles`: nunca se actualiza cuando cambias dependencias.
 
-> **Si algo falla:**
-> - **Límite de caché en GitHub Actions:** 10 GB por repositorio; las entradas sin uso durante 7 días se purgan solas.
-
-> **Dudas frecuentes:**
-> - *¿Una caché de un PR puede ser leída por otro PR?* Por seguridad, las cachés de PRs están aisladas por rama y solo heredan de la rama base (`main`).
+**Si algo falla:**
+- **Límite de caché en GitHub Actions:** 10 GB por repositorio; las entradas sin uso durante 7 días se purgan solas.
 
 #### Ejercicio verificable 3
 ¿Por qué la clave de caché en CI debe incluir `hashFiles("**/package-lock.json")` (o el lockfile correspondiente)?
@@ -257,4 +228,40 @@ Estas 3 configuraciones reducen habitualmente el tiempo de CI entre un 60 % y un
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Workflow con matriz Node 20/22, filtro por rutas y guía de caché rápida* dentro de `~/labs/cicd/aurora-ci`. En el [Módulo 2: Puertas de calidad](/curso/cicd/2) continuaremos sobre estos mismos archivos para avanzar a **Puertas automáticas de calidad: formato, linter, tipos y tests rápidos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Triggers, filtros por ruta, matrices de ejecución y caché rápida** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Triggers, filtros por ruta, matrices de ejecución y caché rápida** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Triggers, filtros por ruta, matrices de ejecución y caché rápida** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

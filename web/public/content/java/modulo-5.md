@@ -1,7 +1,5 @@
 # Módulo 5: Stream API y Optional para datos reales
 
-> **De dónde venimos:** En el [Módulo 4: Genéricos y Java funcional](/curso/java/4) dejaste listo en `~/labs/java/tienda-aurora`: *Contenedor genérico Resultado<T> y pipeline de reglas funcionales reutilizable para validar y transformar pedidos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Stream API y Optional para datos reales**.
-
 ## Aprende construyendo
 
 ### Tema 1: Tuberías Stream: filter, map, sorted y toList · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - entender que un `Stream` no modifica la colección original y solo se puede consumir una vez
 - elegir entre bucle `for` y `Stream` según claridad y legibilidad
 
-> **Antes de empezar:** Un **Stream** no almacena datos: es una cinta transportadora que toma elementos de una colección, los transforma paso a paso y solo empieza a trabajar cuando invocas una operación terminal.
+**Problema real:** Un código imperativo usa tres listas temporales y cuatro bucles `for` anidados solo para filtrar pedidos pagados, ordenarlos y extraer sus SKUs.
 
-> **Problema real:** Un código imperativo usa tres listas temporales y cuatro bucles `for` anidados solo para filtrar pedidos pagados, ordenarlos y extraer sus SKUs.
-
-> **Modelo mental:** Imagina una línea de ensamblaje: `filter` descarta piezas defectuosas, `map` pinta cada pieza, `sorted` las ordena y `toList()` las empaca en la caja final. Sin `toList()`, la cinta ni siquiera se enciende.
+**Modelo mental:** Imagina una línea de ensamblaje: `filter` descarta piezas defectuosas, `map` pinta cada pieza, `sorted` las ordena y `toList()` las empaca en la caja final. Sin `toList()`, la cinta ni siquiera se enciende.
 
 #### Cómo funciona
 
@@ -35,10 +31,8 @@ flowchart LR
 2. **Encadenar pasos perezosos:** `filter`, `map`, `distinct` y `sorted` solo describen la tubería.
 3. **Disparar con terminal:** `toList()` (Java 16+) devuelve una lista inmutable con el resultado.
 
-#### Glosario del tema
-- **Evaluación perezosa (*lazy*):** Las operaciones intermedias de un Stream no ejecutan nada hasta que se invoca una operación terminal.
+#### Conceptos clave
 - **Operación terminal:** Paso final que consume el Stream y produce un resultado (`toList`, `count`, `reduce`, `collect`).
-
 
 [Laboratorio visual interactivo: List, Set y Map por dentro](/visuals/temas/java/modulo-2-colecciones.html)
 
@@ -48,8 +42,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `PipelineVentas.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoGenericos.java`, `CuatroFormasFuncionales.java`, `ComposicionReglas.java`) · Comando para probarlo: `javac PipelineVentas.java && java PipelineVentas`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `PipelineVentas.java` en `~/labs/java/tienda-aurora` para transformar y resumir ventas con Streams:
 
@@ -93,19 +85,16 @@ javac PipelineVentas.java && java PipelineVentas
 
 `mapToLong` evita envolver cada `long` en un objeto `Long` y habilita `.sum()` directo. La lista `ventas` original permanece intacta.
 
-> **Salida esperada:**
-> ```text
-> SKUs pagados únicos: [CAF-001, MOL-003]
-> Total pagado: 119.70
-> ```
+**Salida esperada:**
+```text
+SKUs pagados únicos: [CAF-001, MOL-003]
+Total pagado: 119.70
+```
 
 > **Trampa común:** Guardar un `Stream` en una variable e intentar recorrerlo dos veces: el segundo uso lanza `IllegalStateException: stream has already been operated upon or closed`.
 
-> **Si algo falla:**
-> - **El Stream no imprime nada:** Te faltó una operación terminal (`toList()`, `forEach(...)`, `sum()`).
-
-> **Dudas frecuentes:**
-> - *¿Debo usar `parallelStream()` siempre para ir más rápido?* No: para colecciones pequeñas o con operaciones de red/disco suele ser más lento y peligroso; úsalo solo tras medir con miles de elementos de CPU puro.
+**Si algo falla:**
+- **El Stream no imprime nada:** Te faltó una operación terminal (`toList()`, `forEach(...)`, `sum()`).
 
 #### Ejercicio verificable 1
 ¿Qué ocurre si intentas reutilizar el mismo objeto `Stream` después de ejecutar una operación terminal como `toList()`?
@@ -125,11 +114,9 @@ Al terminar este tema sabrás:
 - combinar `groupingBy` con colectores derivados (`summingLong`, `counting`)
 - evitar colisiones de claves con `Collectors.toMap` usando función de mezcla
 
-> **Antes de empezar:** `Collectors` es la caja de herramientas de `java.util.stream` que permite resumir un Stream en un `Map`, estadísticas o cadenas unidas.
+**Problema real:** Calcular el total vendido por cada categoría a mano obliga a escribir `if (!mapa.containsKey(cat))` y mutar acumuladores propensos a errores.
 
-> **Problema real:** Calcular el total vendido por cada categoría a mano obliga a escribir `if (!mapa.containsKey(cat))` y mutar acumuladores propensos a errores.
-
-> **Modelo mental:** `groupingBy(Venta::categoria, summingLong(Venta::montoCentavos))` es el equivalente exacto en memoria de `SELECT categoria, SUM(monto) FROM ventas GROUP BY categoria`.
+**Modelo mental:** `groupingBy(Venta::categoria, summingLong(Venta::montoCentavos))` es el equivalente exacto en memoria de `SELECT categoria, SUM(monto) FROM ventas GROUP BY categoria`.
 
 #### Cómo funciona
 
@@ -144,9 +131,8 @@ flowchart LR
 2. **Reducir cada grupo:** Pasas `Collectors.summingLong(...)` o `Collectors.counting()` como colector secundario (*downstream*).
 3. **Proteger `toMap`:** Cuando conviertas a mapa con `Collectors.toMap(k, v, Long::sum)` el tercer argumento resuelve claves repetidas sin lanzar excepción.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Collectors.groupingBy`:** Colector que agrupa los elementos del Stream en un `Map` indexado por una función clasificadora.
-- **Colector *downstream*:** Segundo colector aplicado a los elementos que cayeron dentro de cada grupo.
 
 </details>
 
@@ -154,8 +140,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ReportesCollectors.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `CuatroFormasFuncionales.java`, `ComposicionReglas.java`, `PipelineVentas.java`) · Comando para probarlo: `javac ReportesCollectors.java && java ReportesCollectors`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ReportesCollectors.java` para agrupar ventas por categoría en un reporte claro:
 
@@ -195,20 +179,17 @@ javac ReportesCollectors.java && java ReportesCollectors
 
 Pasar `TreeMap::new` como fábrica de mapa ordena automáticamente las categorías alfabéticamente (`Bebidas`, `Equipos`, `Hogar`) haciendo la salida 100 % determinista.
 
-> **Salida esperada:**
-> ```text
-> Bebidas  -> 35.90
-> Equipos  -> 89.90
-> Hogar    -> 32.00
-> ```
+**Salida esperada:**
+```text
+Bebidas  -> 35.90
+Equipos  -> 89.90
+Hogar    -> 32.00
+```
 
 > **Trampa común:** Usar `Collectors.toMap(k, v)` sin función de fusión cuando existen dos elementos con la misma clave: lanza `IllegalStateException: Duplicate key`.
 
-> **Si algo falla:**
-> - **Orden cambiante en cada ejecución:** `HashMap` no garantiza orden; usa `TreeMap::new` o `LinkedHashMap::new` cuando necesites orden fijo.
-
-> **Dudas frecuentes:**
-> - *¿Cómo uno todos los SKUs en un texto separado por coma?* Con `.collect(Collectors.joining(", "))`.
+**Si algo falla:**
+- **Orden cambiante en cada ejecución:** `HashMap` no garantiza orden; usa `TreeMap::new` o `LinkedHashMap::new` cuando necesites orden fijo.
 
 #### Ejercicio verificable 2
 ¿Qué tercer argumento evita que `Collectors.toMap` falle cuando aparecen dos claves iguales?
@@ -228,11 +209,9 @@ Al terminar este tema sabrás:
 - transformar y dar valores por defecto con `map`, `orElse` y `orElseGet`
 - evitar los antipatrones `Optional.get()` sin chequeo y `Optional` como campo o parámetro
 
-> **Antes de empezar:** `Optional<T>` es una caja que contiene **0 o 1 elemento** y obliga en compilación a pensar qué hacer cuando el dato no existe.
+**Problema real:** Un método `buscarPorSku` devuelve `null`; quien lo llama olvida escribir `if (p != null)` y el programa falla con `NullPointerException` en producción.
 
-> **Problema real:** Un método `buscarPorSku` devuelve `null`; quien lo llama olvida escribir `if (p != null)` y el programa falla con `NullPointerException` en producción.
-
-> **Modelo mental:** `Optional` es un sobre sellado con la advertencia «puede venir vacío»: te fuerza a usar `orElse`, `orElseThrow` o `map` antes de leer el contenido.
+**Modelo mental:** `Optional` es un sobre sellado con la advertencia «puede venir vacío»: te fuerza a usar `orElse`, `orElseThrow` o `map` antes de leer el contenido.
 
 #### Cómo funciona
 
@@ -247,7 +226,7 @@ flowchart LR
 2. **Transformar con `map`:** Si el `Optional` está vacío, `map` no hace nada y propaga el vacío limpiamente.
 3. **Diferenciar `orElse` vs `orElseGet`:** `orElse(valor)` evalúa su argumento SIEMPRE; `orElseGet(() -> calcular())` solo ejecuta la lambda si realmente está vacío.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Optional<T>`:** Contenedor diseñado exclusivamente para tipos de retorno que pueden carecer de valor.
 - **`orElseGet`:** Método perezoso que solo ejecuta el `Supplier` cuando el `Optional` está vacío.
 
@@ -257,8 +236,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoOptional.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ComposicionReglas.java`, `PipelineVentas.java`, `ReportesCollectors.java`) · Comando para probarlo: `javac DemoOptional.java && java DemoOptional`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoOptional.java` para buscar cupones sin usar `null` ni `Optional.get()`:
 
@@ -296,19 +273,16 @@ javac DemoOptional.java && java DemoOptional
 
 Nunca tocamos `null` ni invocamos `.get()`. Si el cupón existe se calcula el porcentaje en `.map(...)`; si no existe, `.orElse(0L)` entrega `0` de forma segura.
 
-> **Salida esperada:**
-> ```text
-> Descuento cupón válido     : 1000
-> Descuento cupón inexistente: 0
-> ```
+**Salida esperada:**
+```text
+Descuento cupón válido     : 1000
+Descuento cupón inexistente: 0
+```
 
-> **Trampa común:** Usar `opt.orElse(consultarBaseDeDatos())`: ejecuta la consulta a base de datos INCLUSO cuando `opt` ya tenía valor; usa `opt.orElseGet(() -> consultarBaseDeDatos())`.
+**Trampa común:** Usar `opt.orElse(consultarBaseDeDatos())`: ejecuta la consulta a base de datos INCLUSO cuando `opt` ya tenía valor; usa `opt.orElseGet(() -> consultarBaseDeDatos())`.
 
-> **Si algo falla:**
-> - **`NoSuchElementException: No value present`:** Llamaste a `.get()` sobre un `Optional` vacío; reemplázalo por `orElse`, `orElseGet` o `orElseThrow(...)`.
-
-> **Dudas frecuentes:**
-> - *¿Debo poner `Optional<String>` como campo en un `record` o entidad?* No: `Optional` no es `Serializable` y añade indirección; úsalo principalmente como tipo de retorno de métodos.
+**Si algo falla:**
+- **`NoSuchElementException: No value present`:** Llamaste a `.get()` sobre un `Optional` vacío; reemplázalo por `orElse`, `orElseGet` o `orElseThrow(...)`.
 
 #### Ejercicio verificable 3
 ¿Qué diferencia de ejecución hay entre `opt.orElse(calcular())` y `opt.orElseGet(() -> calcular())` cuando `opt` sí tiene valor?
@@ -317,4 +291,40 @@ Nunca tocamos `null` ni invocamos `.get()`. Si el cupón existe se calcula el po
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Analizador de ventas con filter/map/groupingBy y consultas seguras con Optional sin nulos ocultos* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 6: Archivos NIO.2 y JSON](/curso/java/6) continuaremos sobre estos mismos archivos para avanzar a **Archivos con NIO.2 (Path, Files) y serialización JSON**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Stream API y Optional para datos reales** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Stream API y Optional para datos reales** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Stream API y Optional para datos reales** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

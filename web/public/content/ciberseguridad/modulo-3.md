@@ -1,7 +1,5 @@
 # Módulo 3: Python para ciberseguridad: tu primera caja de herramientas
 
-> **De dónde venimos:** Ya dominas la terminal, redes y HTTP. Ahora darás un salto enorme: dejarás de depender solo de herramientas de terceros y escribirás tus propios scripts de seguridad.
-
 ## Objetivos de aprendizaje
 - Aplicar variables, condicionales, bucles, diccionarios y funciones en scripts reales de auditoría.
 - Construir un comprobador de puertos TCP local con `socket` y timeout controlado.
@@ -14,9 +12,9 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** Comprobar manualmente 15 servicios o 20 cabeceras HTTP en cada despliegue es lento y propenso a olvidos.
+**Problema real:** Comprobar manualmente 15 servicios o 20 cabeceras HTTP en cada despliegue es lento y propenso a olvidos.
 
-> **Modelo mental:** Un script en Python es una lista de verificación que **nunca se cansa**: recibe un objetivo autorizado, prueba una hipótesis y te entrega evidencia limpia en segundos.
+**Modelo mental:** Un script en Python es una lista de verificación que **nunca se cansa**: recibe un objetivo autorizado, prueba una hipótesis y te entrega evidencia limpia en segundos.
 
 #### Cómo funciona
 
@@ -29,19 +27,9 @@ flowchart LR
   Loop -->|"Cabeceras faltantes"| Warn["Reportar hallazgo defensivo"]
 ```
 
-> **En 60 segundos:** Con 30 líneas de Python estándar (`socket` + `urllib`) construyes auditores repetibles, portables y sin dependencias externas.
-
-> **Sí vs No:**
-> - **Sí:** Definir siempre `settimeout(0.5)` y limitar los scripts de prueba a `127.0.0.1` o objetivos autorizados.
-> - **No:** Lanzar bucles masivos sin timeout ni control de tasa que cuelguen tu propia sesión o saturen un servicio.
-
-> **Predice antes de ejecutar:** ¿Qué devuelve `sock.connect_ex(("127.0.0.1", puerto))` cuando un puerto TCP acepta la conexión?
->
-> **Respuesta:** Devuelve exactamente **`0`** (sin error). Cualquier código distinto de cero indica puerto cerrado o inalcanzable.
-
 > **Trampa común:** Olvidar cerrar sockets (no usar `with socket.socket() as s:`), agotando descriptores de archivo al escanear rangos grandes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **connect_ex():** Método de `socket` en Python que devuelve `0` si la conexión TCP tuvo éxito en lugar de lanzar excepción.
 - **Timeout:** Tiempo máximo de espera antes de cancelar un intento de conexión para evitar bloqueos.
 
@@ -51,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que creas ahora: `src/port_and_header_audit.py` · Comando de verificación: `python3 src/port_and_header_audit.py`.
 
 **Paso 1 — Crea `src/port_and_header_audit.py` (levanta un mini servicio temporal y lo audita):**
 ```bash
@@ -99,64 +85,43 @@ Al ejecutar `python3 src/port_and_header_audit.py`, ¿cuáles dos cabeceras repo
 
 </details>
 
+### Tema 2: Ejercicios prácticos Red Team / Blue Team · Aplicación · 25 min
 
-### Tema 2: Taller guiado Red Team vs Blue Team y verificación rápida · Aplicación · 25 min
+#### Ejercicio 1 (Nivel 1 · Diagnóstico defensivo)
+En el contexto de **Python para ciberseguridad: tu primera caja de herramientas**, identifica qué vector de exposición aparece si un servicio local se enlaza a `0.0.0.0` en lugar de `127.0.0.1` sin reglas de firewall y cómo verificarlo con un comando estándar de red.
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary>Ver solución paso a paso</summary>
 
-> **Problema real:** Entender la teoría de *Python para ciberseguridad: tu primera caja de herramientas* sin cruzar la vista del atacante (Red Team) con la del defensor (Blue Team) deja puntos ciegos al operar en entornos reales.
-
-> **Modelo mental:** Todo control de seguridad tiene dos caras de la misma moneda: cómo un atacante intenta aprovechar una mala configuración y qué telemetría o regla defensiva cierra esa puerta de raíz.
-
-#### Cómo funciona
-
-En este taller de refuerzo contrastas los pasos ofensivos de auditoría de **Python para ciberseguridad: tu primera caja de herramientas** con las contramedidas verificables de Blue Team. Cada comprobación deja una evidencia reproducible dentro de `~/labs/ciberseguridad/aurora-cyber`.
-
-| Perspectiva | Qué busca o valida | Evidencia o control resultante |
-|---|---|---|
-| **Red Team (Auditoría)** | Comprueba exposición real y reproducibilidad dentro del alcance autorizado | Salida guardada de `python3 src/port_and_header_audit.py` |
-| **Blue Team (Defensa)** | Reduce superficie de ataque, endurece permisos y genera alerta en logs | Regla verificable y configuración en `src/port_and_header_audit.py` |
-| **Purple Team (Cierre)** | Repite la prueba tras aplicar el parche (retest) para confirmar mitigación | Checklist firmado en bitácora del laboratorio |
-
-> **En 60 segundos:** Nunca cierres un tema solo leyendo: reproduce la prueba en tu laboratorio local, anota el resultado real y confirma qué defensa lo bloquea.
-
-> **Sí vs No:**
-> - **Sí:** Guardar la salida exacta de tus comandos en `evidencias/` o `docs/` para poder auditar el antes y el después.
-> - **No:** Dar por seguro un sistema sin repetir la prueba de verificación tras cambiar una configuración.
-
-> **Trampa común:** Asumir que un control funciona porque "se cambió el archivo de configuración", sin reiniciar el servicio ni re-ejecutar la prueba verificable.
-
-#### Glosario del tema
-- **Retest de verificación:** Repetición controlada de la prueba técnica después de aplicar una corrección para confirmar que el riesgo quedó cerrado.
-- **Evidencia reproducible:** Comando exacto, fecha UTC y salida capturada que permite a cualquier compañero obtener el mismo resultado.
+1. **Riesgo (Red Team):** Enlazar a `0.0.0.0` expone el puerto en todas las interfaces de red (no solo en el equipo local), permitiendo escaneos o acceso lateral desde otros hosts de la subred.
+2. **Verificación:** Ejecuta `ss -tulnp` (Linux) o `lsof -iTCP -sTCP:LISTEN -P -n` (macOS) para comprobar la dirección exacta en la que escucha cada proceso.
+3. **Mitigación (Blue Team):** Restringe el servicio a `127.0.0.1` o detrás de un proxy inverso con TLS y reglas de firewall explícitas (`ufw default deny incoming`).
 
 </details>
 
+#### Ejercicio 2 (Nivel 2 · Retest y verificación reproducible)
+Describe el ciclo mínimo **Auditar → Mitigar → Retest** aplicado a **Python para ciberseguridad: tu primera caja de herramientas** y por qué nunca debe cerrarse un hallazgo sin repetir exactamente la prueba original.
+
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
+1. **Auditar (antes):** Ejecuta la prueba controlada en tu laboratorio local (`~/labs/ciberseguridad/aurora-cyber`) y observa el fallo o exposición exacta.
+2. **Mitigar:** Aplica la corrección (validación de entrada, permisos mínimos, cifrado o regla defensiva) y reinicia el servicio si aplica.
+3. **Retest (después):** Vuelve a correr exactamente la misma prueba y confirma que el comportamiento inseguro dejó de reproducirse y que el evento quedó registrado en logs.
 
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que actualizas ahora: `docs/bitacora-progreso.md` · Comando de verificación: `tail -n 6 docs/bitacora-progreso.md`.
+</details>
 
-**Paso 1 — Registra la evidencia verificable de este módulo en tu bitácora viva:**
-```bash
-cd ~/labs/ciberseguridad/aurora-cyber
-printf -- "- [Módulo 3] %s | Artefacto: src/port_and_header_audit.py | Verificado OK\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> docs/bitacora-progreso.md
-tail -n 6 docs/bitacora-progreso.md
-```
+#### Ejercicio 3 (Nivel 3 · Criterio de defensa en profundidad)
+Para **Python para ciberseguridad: tu primera caja de herramientas**, propón dos capas independientes de control (una preventiva y una detectiva) que eviten un punto único de fallo.
 
-#### Ejercicio verificable 2
+<details>
+<summary>Ver solución paso a paso</summary>
 
-Explica en dos líneas en tu bitácora qué señal concreta en logs o configuración demuestra que el control principal del **Módulo 3** está activo y funcionando.
-
-**Respuesta esperada:** Una entrada fechada en UTC dentro de `docs/bitacora-progreso.md` vinculada al artefacto `src/port_and_header_audit.py` y a la comprobación reproducible `python3 src/port_and_header_audit.py`.
+1. **Capa preventiva:** Principio de mínimo privilegio + validación estricta de entradas/configuraciones para impedir la explotación inicial.
+2. **Capa detectiva:** Registro estructurado de eventos de seguridad (autenticaciones fallidas, cambios de permisos o respuestas HTTP 401/403/500 anómalas) con alertas ante umbrales inusuales.
 
 </details>
 
 ## Bibliografía recomendada para profundizar
 - **Hacking ético con herramientas Python** — José Manuel Ortega Candel, Cap. 1–3 (Sockets, HTTP y automatización).
 - **Black Hat Python** — Justin Seitz (Conceptos de networking con sockets estándar).
-
-> **Hacia dónde vamos:** Con tu caja de herramientas Python operativa, en el [Módulo 4: Criptografía aplicada](/curso/ciberseguridad/4) dominarás SHA-256, Base64 vs cifrado, HMAC, AES y TLS.

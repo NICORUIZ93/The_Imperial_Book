@@ -1,7 +1,5 @@
 # Módulo 10: Vistas (VIEW), Triggers de auditoría y funciones/procedimientos
 
-> **De dónde venimos:** En el [Módulo 9: Transacciones y ACID](/curso/sql/9) dejaste listo en `~/labs/sql/tienda-aurora`: *Transacción atómica de compra con control de stock negativo y registro de auditoría en aurora.db*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Vistas (VIEW), Triggers de auditoría y funciones/procedimientos**.
-
 ## Aprende construyendo
 
 ### Tema 1: Vistas (VIEW): simplificar consultas repetitivas y proteger columnas sensibles · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - consultar la vista como cualquier tabla normal: Permite aplicar `WHERE`, `ORDER BY` y `LIMIT` encima
 - conocer vistas materializadas en postgresql: Guardan el resultado precalculado en disco para dashboards masivos (`REFRESH MATERIALIZED VIEW`)
 
-> **Antes de empezar:** En lugar de copiar y pegar un `JOIN` de 4 tablas en 15 reportes distintos, lo guardas como una `VIEW` con nombre limpio.
+**Problema real:** Cambias una columna interna y tienes que perseguir 15 consultas copiadas por todo el proyecto.
 
-> **Problema real:** Cambias una columna interna y tienes que perseguir 15 consultas copiadas por todo el proyecto.
-
-> **Modelo mental:** Una **Vista** es una consulta guardada que se comporta como una tabla virtual: siempre muestra datos en vivo y puede ocultar columnas privadas (como contraseñas o emails).
+**Modelo mental:** Una **Vista** es una consulta guardada que se comporta como una tabla virtual: siempre muestra datos en vivo y puede ocultar columnas privadas (como contraseñas o emails).
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Consultar la vista como cualquier tabla normal:** Permite aplicar `WHERE`, `ORDER BY` y `LIMIT` encima.
 3. **Conocer Vistas Materializadas en PostgreSQL:** Guardan el resultado precalculado en disco para dashboards masivos (`REFRESH MATERIALIZED VIEW`).
 
-#### Glosario del tema
+#### Conceptos clave
 - **`VIEW`:** Consulta almacenada bajo un nombre que actúa como tabla virtual siempre actualizada.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `31_vista_resumen.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 31_vista_resumen.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `31_vista_resumen.sql`:
 
@@ -69,18 +63,15 @@ sqlite3 -header -column aurora.db < 31_vista_resumen.sql
 
 Cualquier reporte o analista ahora consulta `v_resumen_pedidos` en una línea sin volver a escribir 3 `JOIN`s.
 
-> **Salida esperada:**
-> ```text
-> 4 pedidos listados con cliente, estado, fecha y total_usd exacto
-> ```
+**Salida esperada:**
+```text
+4 pedidos listados con cliente, estado, fecha y total_usd exacto
+```
 
 > **Trampa común:** Anidar vistas encima de vistas encima de vistas (4 niveles): oculta joins redundantes y vuelve imposible depurar el rendimiento.
 
-> **Si algo falla:**
-> - **Para modificar una vista:** Usa `DROP VIEW IF EXISTS v_resumen_pedidos; CREATE VIEW ...` (o `CREATE OR REPLACE VIEW` en PostgreSQL).
-
-> **Dudas frecuentes:**
-> - *¿Una `VIEW` normal ocupa espacio extra en disco?* No: solo guarda la definición SQL y se evalúa al consultarla.
+**Si algo falla:**
+- **Para modificar una vista:** Usa `DROP VIEW IF EXISTS v_resumen_pedidos; CREATE VIEW ...` (o `CREATE OR REPLACE VIEW` en PostgreSQL).
 
 #### Ejercicio verificable 1
 ¿Qué diferencia existe entre una `VIEW` normal y una `MATERIALIZED VIEW` (en PostgreSQL)?
@@ -100,11 +91,9 @@ Al terminar este tema sabrás:
 - probar cambiando el precio del café: Verificas que la fila de auditoría aparece sola
 - restringir triggers a auditoría/integridad: Evita esconder reglas de negocio complejas o llamadas externas dentro de triggers
 
-> **Antes de empezar:** Si alguien cambia el precio de un producto desde cualquier herramienta (API, consola o migración), quieres que quede registrado automáticamente quién cambió qué y cuánto valía antes.
+**Problema real:** Un precio aparece en `$1.00` por error y nadie sabe cuándo ni cuál era el precio anterior.
 
-> **Problema real:** Un precio aparece en `$1.00` por error y nadie sabe cuándo ni cuál era el precio anterior.
-
-> **Modelo mental:** Un **Trigger** es un sensor automático en la puerta de la tabla: apenas ocurre un `UPDATE` en `precio_centavos`, anota `OLD.precio_centavos` y `NEW.precio_centavos` en `auditoria_precios`.
+**Modelo mental:** Un **Trigger** es un sensor automático en la puerta de la tabla: apenas ocurre un `UPDATE` en `precio_centavos`, anota `OLD.precio_centavos` y `NEW.precio_centavos` en `auditoria_precios`.
 
 #### Cómo funciona
 
@@ -117,7 +106,7 @@ flowchart LR
 2. **Probar cambiando el precio del café:** Verificas que la fila de auditoría aparece sola.
 3. **Restringir triggers a auditoría/integridad:** Evita esconder reglas de negocio complejas o llamadas externas dentro de triggers.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`TRIGGER`:** Bloque SQL que el motor ejecuta automáticamente antes o después de un `INSERT`, `UPDATE` o `DELETE`.
 - **`OLD` / `NEW`:** Referencias a los valores de la fila antes (`OLD`) y después (`NEW`) del cambio.
 
@@ -127,8 +116,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `32_trigger_auditoria.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 32_trigger_auditoria.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `32_trigger_auditoria.sql`:
 
@@ -161,19 +148,16 @@ sqlite3 -header -column aurora.db < 32_trigger_auditoria.sql
 
 Con la cláusula `WHEN OLD.precio_centavos <> NEW.precio_centavos`, si alguien actualiza con el mismo precio no ensucia la auditoría.
 
-> **Salida esperada:**
-> ```text
-> sku      precio_anterior  precio_nuevo
-> CAF-001  1490             1590
-> ```
+**Salida esperada:**
+```text
+sku      precio_anterior  precio_nuevo
+CAF-001  1490             1590
+```
 
 > **Trampa común:** Poner lógica de negocio en cascada dentro de triggers que disparan otros triggers: vuelve el sistema imposible de depurar y probar.
 
-> **Si algo falla:**
-> - **Nota de diseño:** Mantén la lógica de negocio en tu backend versionado y reserva triggers para auditoría o sellos de tiempo (`updated_at`).
-
-> **Dudas frecuentes:**
-> - *¿Se ejecuta el trigger dentro de la misma transacción?* Sí: si el `UPDATE` hace `ROLLBACK`, la inserción en `auditoria_precios` también se revierte.
+**Si algo falla:**
+- **Nota de diseño:** Mantén la lógica de negocio en tu backend versionado y reserva triggers para auditoría o sellos de tiempo (`updated_at`).
 
 #### Ejercicio verificable 2
 En un trigger `AFTER UPDATE`, ¿qué contienen los registros especiales `OLD` y `NEW`?
@@ -193,11 +177,9 @@ Al terminar este tema sabrás:
 - usar el backend para reglas que cambian a menudo o llaman apis externas: Mejor testing, Git, CI/CD y escalado horizontal
 - documentar siempre las funciones sql dentro de migraciones versionadas: Nunca edites funciones a mano directo en producción
 
-> **Antes de empezar:** PostgreSQL y SQL Server ofrecen funciones y procedimientos (`PL/pgSQL`). Saber cuándo usarlos y cuándo NO es una marca de ingeniería madura.
+**Problema real:** Un equipo mete el 100 % de las reglas de la empresa en 400 procedimientos almacenados imposibles de versionar, depurar o escalar horizontalmente.
 
-> **Problema real:** Un equipo mete el 100 % de las reglas de la empresa en 400 procedimientos almacenados imposibles de versionar, depurar o escalar horizontalmente.
-
-> **Modelo mental:** La base de datos es el recurso más difícil de escalar: déjale lo que hace mejor (integridad, agregaciones, operaciones intensivas de datos) y deja la orquestación de negocio en tu backend.
+**Modelo mental:** La base de datos es el recurso más difícil de escalar: déjale lo que hace mejor (integridad, agregaciones, operaciones intensivas de datos) y deja la orquestación de negocio en tu backend.
 
 #### Cómo funciona
 
@@ -210,7 +192,7 @@ flowchart LR
 2. **Usar el backend para reglas que cambian a menudo o llaman APIs externas:** Mejor testing, Git, CI/CD y escalado horizontal.
 3. **Documentar siempre las funciones SQL dentro de migraciones versionadas:** Nunca edites funciones a mano directo en producción.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Procedimiento almacenado:** Rutina escrita en el lenguaje procedural del motor (ej. PL/pgSQL) almacenada dentro de la base de datos.
 
 </details>
@@ -219,8 +201,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `33_resumen_objetos.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `31_vista_resumen.sql`, `32_trigger_auditoria.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 33_resumen_objetos.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `33_resumen_objetos.sql`:
 
@@ -240,18 +220,15 @@ sqlite3 -header -column aurora.db < 33_resumen_objetos.sql
 
 Inspeccionas todo el diccionario de datos (`sqlite_master`) que has ido construyendo paso a paso en `aurora.db`.
 
-> **Salida esperada:**
-> ```text
-> Lista ordenada de índices, tablas, triggers y vistas creados en aurora.db
-> ```
+**Salida esperada:**
+```text
+Lista ordenada de índices, tablas, triggers y vistas creados en aurora.db
+```
 
-> **Trampa común:** Editar vistas o funciones directo en la base de datos de producción sin guardar el SQL en Git: en el próximo despliegue se pierden o quedan divergentes.
+**Trampa común:** Editar vistas o funciones directo en la base de datos de producción sin guardar el SQL en Git: en el próximo despliegue se pierden o quedan divergentes.
 
-> **Si algo falla:**
-> - **Equivalente en PostgreSQL:** Usa `information_schema.tables` o `\dt`, `\dv`, `\di` en `psql`.
-
-> **Dudas frecuentes:**
-> - *¿Las funciones en PostgreSQL pueden usarse en índices?* Sí, si se marcan como `IMMUTABLE`.
+**Si algo falla:**
+- **Equivalente en PostgreSQL:** Usa `information_schema.tables` o `\dt`, `\dv`, `\di` en `psql`.
 
 #### Ejercicio verificable 3
 ¿Por qué suele desaconsejarse poner toda la lógica de negocio cambiante dentro de procedimientos almacenados?
@@ -260,4 +237,40 @@ Inspeccionas todo el diccionario de datos (`sqlite_master`) que has ido construy
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Vista ejecutiva v_resumen_pedidos y trigger de auditoría automática de cambios de precio en aurora.db* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 11: JSON, Full-Text y particiones](/curso/sql/11) continuaremos sobre estos mismos archivos para avanzar a **Datos semiestructurados (JSON/JSONB), búsqueda de texto completo (FTS5) y particionamiento**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Vistas (VIEW), Triggers de auditoría y funciones/procedimientos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Vistas (VIEW), Triggers de auditoría y funciones/procedimientos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Vistas (VIEW), Triggers de auditoría y funciones/procedimientos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

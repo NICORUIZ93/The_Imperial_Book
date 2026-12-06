@@ -9,34 +9,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Qué es una función f(x) explicado como a un niño (la máquina de transformar números)",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-que-es-una-funcion-f-x-explicado-como-a-un-nino-la-maquina-de-transformar-numeros"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dominio, restricciones reales (división por cero y raíces) y composición de funciones",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-dominio-restricciones-reales-division-por-cero-y-raices-y-composicion-de-funciones"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pendiente y tasa de cambio promedio: el puente directo hacia el Cálculo",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-pendiente-y-tasa-de-cambio-promedio-el-puente-directo-hacia-el-calculo"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -50,34 +50,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Lineales vs Cuadráticas vs Polinomios: entender forma, vértice y raíces",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-lineales-vs-cuadraticas-vs-polinomios-entender-forma-vertice-y-raices"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Exponenciales (e^x) y Logaritmos (ln(x)): interés compuesto, decaimiento e IA",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-exponenciales-ex-y-logaritmos-ln-x-interes-compuesto-decaimiento-e-ia"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Funciones trigonométricas (seno y coseno) en radianes: ondas, ciclos y rotaciones",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-funciones-trigonometricas-seno-y-coseno-en-radianes-ondas-ciclos-y-rotaciones"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -91,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Qué es un límite explicado sin sustos: «¿hacia dónde camina la curva?»",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-que-es-un-limite-explicado-sin-sustos-hacia-donde-camina-la-curva"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Continuidad: «dibujar sin levantar el lápiz» y el Teorema del Valor Intermedio",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-continuidad-dibujar-sin-levantar-el-lapiz-y-el-teorema-del-valor-intermedio"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Límites al infinito y comportamiento asintótico (la matemática detrás de Big-O)",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-limites-al-infinito-y-comportamiento-asintotico-la-matematica-detras-de-big-o"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -132,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Qué es la derivada f'(x): el velocímetro instantáneo y la recta tangente",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-que-es-la-derivada-f-x-el-velocimetro-instantaneo-y-la-recta-tangente"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Reglas esenciales de derivación: Potencia, Constante, Suma, Producto y Cociente",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-reglas-esenciales-de-derivacion-potencia-constante-suma-producto-y-cociente"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "La Regla de la Cadena (Chain Rule): el motor matemático de Backpropagation en IA",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-la-regla-de-la-cadena-chain-rule-el-motor-matematico-de-backpropagation-en-ia"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -173,34 +173,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Puntos críticos, prueba de la segunda derivada y convexidad",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-puntos-criticos-prueba-de-la-segunda-derivada-y-convexidad"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Método de Newton-Raphson: encontrar raíces a velocidad vertiginosa usando tangentes",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-metodo-de-newton-raphson-encontrar-raices-a-velocidad-vertiginosa-usando-tangentes"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Aproximación lineal y Series de Taylor: cómo calcula tu computadora sin(x) y e^x",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-aproximacion-lineal-y-series-de-taylor-como-calcula-tu-computadora-sin-x-y-ex"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -214,34 +214,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Qué es una integral explicado fácil: de velocidad a distancia acumulada",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-que-es-una-integral-explicado-facil-de-velocidad-a-distancia-acumulada"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El Teorema Fundamental del Cálculo (TFC): el puente mágico entre derivar e integrar",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-el-teorema-fundamental-del-calculo-tfc-el-puente-magico-entre-derivar-e-integrar"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Técnicas clave de integración: Sustitución (u-sub), Por Partes e Integración Numérica (Simpson)",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-tecnicas-clave-de-integracion-sustitucion-u-sub-por-partes-e-integracion-numerica-simpson"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -252,26 +252,37 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Sustitución, integración por partes (ILATE / tabular) e integrales trigonométricas",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-sustitucion-integracion-por-partes-ilate-tabular-e-integrales-trigonometricas"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad graduada",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-graduada"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -282,26 +293,37 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Fracciones parciales, integrales impropias ∫₀^∞ y valor RMS exacto",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-fracciones-parciales-integrales-impropias-y-valor-rms-exacto"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad graduada",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-graduada"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -315,34 +337,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Funciones de varias variables y Derivadas Parciales (∂f/∂x)",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-funciones-de-varias-variables-y-derivadas-parciales-f-x"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Descenso de Gradiente (Gradient Descent): bajar la montaña del error paso a paso",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-descenso-de-gradiente-gradient-descent-bajar-la-montana-del-error-paso-a-paso"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Integrales múltiples y multiplicadores de Lagrange (optimización con restricciones)",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-integrales-multiples-y-multiplicadores-de-lagrange-optimizacion-con-restricciones"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -353,26 +375,37 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "EDOs separables, factor integrante y deducción exacta de circuitos RC/RL",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-edos-separables-factor-integrante-y-deduccion-exacta-de-circuitos-rc-rl"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad graduada",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-graduada"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -386,34 +419,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Qué es una Ecuación Diferencial (EDO): las leyes de la naturaleza escritas en código",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-que-es-una-ecuacion-diferencial-edo-las-leyes-de-la-naturaleza-escritas-en-codigo"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Simulación numérica de EDOs: Método de Euler vs Runge-Kutta de orden 4 (RK4)",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-simulacion-numerica-de-edos-metodo-de-euler-vs-runge-kutta-de-orden-4-rk4"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Estabilidad de equilibrios y sistemas dinámicos (del Cálculo al Control)",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-estabilidad-de-equilibrios-y-sistemas-dinamicos-del-calculo-al-control"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -427,34 +460,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Series infinitas y criterio práctico de convergencia (¿cuándo suma algo finito?)",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-series-infinitas-y-criterio-practico-de-convergencia-cuando-suma-algo-finito"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Probabilidad continua (PDF y CDF) + Transformada de Fourier (DFT) con código real",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-probabilidad-continua-pdf-y-cdf-transformada-de-fourier-dft-con-codigo-real"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cálculo Vectorial panorámico: Gradiente, Divergencia, Rotacional y dónde seguir",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-calculo-vectorial-panoramico-gradiente-divergencia-rotacional-y-donde-seguir"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -465,26 +498,37 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Diagnóstico rápido de Cálculo aplicado a Circuitos, Señales y Ogata",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-diagnostico-rapido-de-calculo-aplicado-a-circuitos-senales-y-ogata"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad graduada",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-graduada"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -498,34 +542,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Integración práctica: problema de negocio + ingeniería resuelto de principio a fin",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-integracion-practica-problema-de-negocio-ingenieria-resuelto-de-principio-a-fin"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Suite científica verificadora de los 19 laboratorios de Cálculo",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-suite-cientifica-verificadora-de-los-19-laboratorios-de-calculo"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cierre del curso: README.md y camino hacia Ingeniería de Control y Ciencia de Datos",
+     "title": "Ejercicios propuestos (con solución paso a paso)",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-cierre-del-curso-readme-md-y-camino-hacia-ingenieria-de-control-y-ciencia-de-datos"
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []

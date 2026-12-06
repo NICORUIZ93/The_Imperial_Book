@@ -1,7 +1,5 @@
 # Módulo 3: Secretos y configuración: Secrets Manager, Key Vault y Secret Manager
 
-> **De dónde venimos:** En el [Módulo 2: Floci oficial](/curso/cloud/2) cerraste *Práctica verificable de Floci oficial*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Secrets Manager y por qué no usar variables de entorno hardcodeadas · Básico · 40 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás mover una credencial real desde un archivo `.env` accidentalmente versionado hacia Secrets Manager y comprobar por qué borrar el archivo del último commit no limpia el historial de Git. Prerrequisitos: Módulos 0 a 8 (IAM, Lambda y API Gateway).
 
-> **Problema real:** un desarrollador sube `.env` por error en un commit y cinco minutos después lo borra con `git rm .env`; el repositorio parece limpio, pero cualquier clon sigue viendo el secreto íntegro en `git show HEAD~1:.env`.
+**Problema real:** un desarrollador sube `.env` por error en un commit y cinco minutos después lo borra con `git rm .env`; el repositorio parece limpio, pero cualquier clon sigue viendo el secreto íntegro en `git show HEAD~1:.env`.
 
-> **Modelo mental:** poner secretos en Git o en variables de entorno planas es como escribir el PIN de la bóveda en un post-it pegado a la puerta: aunque lo rompas después, quien sacó foto ya lo tiene. Un gestor de secretos entrega la credencial bajo demanda solo a identidades autorizadas y registra cada acceso.
+**Modelo mental:** poner secretos en Git o en variables de entorno planas es como escribir el PIN de la bóveda en un post-it pegado a la puerta: aunque lo rompas después, quien sacó foto ya lo tiene. Un gestor de secretos entrega la credencial bajo demanda solo a identidades autorizadas y registra cada acceso.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Secreto en runtime:** credencial inyectada dinámicamente desde un gestor cifrado al iniciar o ejecutar la aplicación, nunca commiteada al repositorio.
 - **Historial inmutable de Git:** cadena de commits que conserva blobs eliminados hasta reescribir historia y rotar las credenciales expuestas.
 
@@ -26,8 +24,6 @@ Al finalizar este tema podrás mover una credencial real desde un archivo `.env`
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # 1. Reproducir el riesgo real: borrar .env no limpia el historial de Git
@@ -57,9 +53,9 @@ Si subiste un archivo `.env` en un commit anterior y lo borraste después con `g
 #### Objetivos
 Al finalizar este tema podrás cifrar un respaldo local de la clave del Tema 1 con KMS mediante envelope encryption y comprobar qué ocurre cuando un rol sin permiso `kms:Decrypt` intenta leerlo. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** necesitas cifrar archivos grandes de respaldo o adjuntos en la nube, pero las APIs simétricas de KMS solo aceptan payloads pequeños de hasta 4 KB directamente por red.
+**Problema real:** necesitas cifrar archivos grandes de respaldo o adjuntos en la nube, pero las APIs simétricas de KMS solo aceptan payloads pequeños de hasta 4 KB directamente por red.
 
-> **Modelo mental:** KMS resguarda una llave maestra (`KEK`) dentro de módulos hardware; para archivos pesados pides una clave temporal de datos (`DEK`), cifras el archivo localmente con AES-GCM y guardas esa clave de datos encriptada al lado del respaldo.
+**Modelo mental:** KMS resguarda una llave maestra (`KEK`) dentro de módulos hardware; para archivos pesados pides una clave temporal de datos (`DEK`), cifras el archivo localmente con AES-GCM y guardas esa clave de datos encriptada al lado del respaldo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -72,7 +68,7 @@ flowchart TD
 2. **Cifrado local de gran volumen:** Tu aplicación usa la clave de datos en texto plano para cifrar localmente archivos o registros pesados a máxima velocidad y luego borra esa clave de la memoria.
 3. **Almacenamiento seguro y descifrado:** Guardas juntos los datos cifrados y la clave de datos cifrada por KMS; para leer después, pides a KMS descifrar únicamente la pequeña clave de datos sin enviar nunca gigabytes por red.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Envelope encryption (KMS):** cifrar datos pesados con una clave efímera local y proteger únicamente esa clave de datos bajo una clave KMS maestra.
 - **KMS Alias:** puntero legible (`alias/rutaflow-backup`) que permite rotar o cambiar la clave subyacente sin modificar scripts ni código.
 
@@ -82,8 +78,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws kms create-key --description "Clave de la app"
@@ -115,9 +109,9 @@ En envelope encryption, ¿qué tamaño máximo aproximado cifra directamente `aw
 #### Objetivos
 Al finalizar este tema podrás separar, para RutaFlow, qué configuraciones van en SSM Parameter Store y qué secretos van en Secrets Manager, y comprobar con `simulate-principal-policy` por qué un rol sin permiso específico no puede leer ninguno de los dos. Prerrequisitos: Temas 1-2 de este módulo.
 
-> **Problema real:** el equipo guarda URLs de entorno, timeouts y claves sensibles mezclados en un solo gestor sin rotación ni mínimo privilegio, disparando costos de Secrets Manager y bloqueando despliegues ante cambios de configuración simple.
+**Problema real:** el equipo guarda URLs de entorno, timeouts y claves sensibles mezclados en un solo gestor sin rotación ni mínimo privilegio, disparando costos de Secrets Manager y bloqueando despliegues ante cambios de configuración simple.
 
-> **Modelo mental:** SSM Parameter Store es una alacena jerárquica para parámetros de configuración (con opción cifrada KMS para secretos sin rotación automática); Secrets Manager es una caja fuerte con rotación programada automática para credenciales críticas de bases de datos y APIs.
+**Modelo mental:** SSM Parameter Store es una alacena jerárquica para parámetros de configuración (con opción cifrada KMS para secretos sin rotación automática); Secrets Manager es una caja fuerte con rotación programada automática para credenciales críticas de bases de datos y APIs.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -133,7 +127,7 @@ flowchart LR
 #### REGLA PRÁCTICA
 Si rotar manualmente es aceptable y el dato no es sensible, usa Parameter Store por costo; si el dato requiere rotación automática programada y auditoría, usa Secrets Manager aunque cueste más.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Secrets Manager:** almacén cifrado con rotación automática programada y auditoría por secreto.
 - **SSM Parameter Store (`SecureString` / `String`):** jerarquía de configuración por ruta (`/entorno/servicio/clave`) sin rotación integrada.
 
@@ -143,8 +137,6 @@ Si rotar manualmente es aceptable y el dato no es sensible, usa Parameter Store 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # Parámetro de configuración general en SSM Parameter Store
@@ -158,7 +150,7 @@ aws iam simulate-principal-policy \
   --resource-arns arn:aws:ssm:us-east-1:000000000000:parameter/rutaflow/sms-gateway-url
 ```
 
-> **Trampa común:** olvidar añadir la cláusula `kms:Decrypt` cuando el rol solo lee `SecureString` cifrado con CMK o cuando un secreto de Secrets Manager utiliza una llave personalizada.
+**Trampa común:** olvidar añadir la cláusula `kms:Decrypt` cuando el rol solo lee `SecureString` cifrado con CMK o cuando un secreto de Secrets Manager utiliza una llave personalizada.
 
 #### Ejercicio verificable 3
 Crea un parámetro no sensible (`/rutaflow/timeout-ms = 2500`) en SSM Parameter Store y un secreto cifrado (`/rutaflow/webhook-signing-key`) en Secrets Manager; verifica que ambos comandos de lectura devuelven el valor esperado y explica qué permisos IAM requiere el rol de ejecución.
@@ -166,4 +158,40 @@ Crea un parámetro no sensible (`/rutaflow/timeout-ms = 2500`) en SSM Parameter 
 **Respuesta esperada:** ssm:GetParameter, secretsmanager:GetSecretValue y kms:Decrypt
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 4: IAM](/curso/cloud/4) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Identidad y acceso con IAM**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

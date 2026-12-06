@@ -1,7 +1,5 @@
 # Módulo 1: Operadores, control de flujo y funciones
 
-> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/javascript/0) cerraste *Práctica verificable de Fundamentos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Operadores, control de flujo y funciones**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: Control de flujo — if, switch y loops · Básico · 30 min
@@ -17,9 +15,9 @@ Al finalizar este tema podrás:
 - Evitar accesos inseguros sobre estados desconocidos usando encadenamiento opcional (`?.`) y errores explícitos.
 - Eliminar ramas anidadas difíciles de mantener mediante retorno temprano (*early return*).
 
-> **Problema real:** Un `switch` de máquina de estados olvida una sentencia `break` en el caso `'asignado'` y deja caer la ejecución hacia `'en-ruta'` (*fall-through*), marcando pedidos recién asignados como despachados en producción.
+**Problema real:** Un `switch` de máquina de estados olvida una sentencia `break` en el caso `'asignado'` y deja caer la ejecución hacia `'en-ruta'` (*fall-through*), marcando pedidos recién asignados como despachados en producción.
 
-> **Modelo mental:** En una tabla de objetos (`transiciones[estado]?.[accion]`), el motor resuelve la regla en tiempo constante \(O(1)\) mediante búsqueda de propiedad en lugar de evaluar cadenas secuenciales de condiciones `if/else if`, haciendo explícito en los datos qué transiciones existen.
+**Modelo mental:** En una tabla de objetos (`transiciones[estado]?.[accion]`), el motor resuelve la regla en tiempo constante \(O(1)\) mediante búsqueda de propiedad en lugar de evaluar cadenas secuenciales de condiciones `if/else if`, haciendo explícito en los datos qué transiciones existen.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -32,11 +30,39 @@ flowchart LR
 2. **Resolución en tiempo constante:** El motor localiza directamente la función correspondiente (por ejemplo `handlers[accion]`) en O(1) y la ejecuta con claridad declarativa.
 3. **Fallo explícito para claves ausentes:** Si la clave no existe en la tabla, una guarda con *early return* lanza un error de dominio en vez de dejar pasar estados silenciosamente inválidos.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Lookup table (tabla de búsqueda):** Objeto o `Map` que mapea claves de entrada a valores o funciones sin cascadas de `if`.
 - **Early return:** Patrón de validar casos inválidos al principio de una función y salir inmediatamente con `return` o `throw`.
 - **Encadenamiento opcional (`?.`):** Operador que detiene la evaluación y devuelve `undefined` si el operando izquierdo es `null` o `undefined`.
+
+#### Vista previa visual: Funciones puras y tabla de mapeo (`lookup`) en lugar de `switch`
+
+```preview
+<style>
+  .box { display: grid; gap: 10px; max-width: 340px; background: var(--card); padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+  select, input { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
+  .out { font-weight: 700; color: var(--accent); }
+</style>
+<div class="box">
+  <label>Monto del pedido ($): <input id="monto" type="number" value="120" min="1"></label>
+  <label>Nivel cliente:
+    <select id="nivel">
+      <option value="nuevo">Nuevo (0%)</option>
+      <option value="frecuente" selected>Frecuente (10%)</option>
+      <option value="vip">VIP (20%)</option>
+    </select>
+  </label>
+  <div class="out" id="out"></div>
+</div>
+<script>
+  const DESCUENTOS = { nuevo: 0, frecuente: 0.10, vip: 0.20 };
+  const calcularFinal = (monto, nivel = 'nuevo') => monto * (1 - (DESCUENTOS[nivel] ?? 0));
+  const monto = document.getElementById('monto'), nivel = document.getElementById('nivel'), out = document.getElementById('out');
+  const actualizar = () => { out.textContent = `Total final: $${calcularFinal(Number(monto.value) || 0, nivel.value).toFixed(2)}`; };
+  monto.oninput = nivel.onchange = actualizar;
+  actualizar();
+</script>
+```
 
 </details>
 
@@ -44,8 +70,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-estados
@@ -102,9 +126,9 @@ Al finalizar este tema podrás:
 - Elegir funciones flecha para *callbacks* cortos y transformaciones sin `this` propio.
 - Evitar errores de referencia al invocar expresiones de función antes de su inicialización.
 
-> **Problema real:** Un módulo refactoriza un manejador de evento de método tradicional a *arrow function* o viceversa sin notar el cambio de `this`; al dispararse el evento o llamarse antes de la línea donde se declara una `const`, la app falla con `TypeError: Cannot access '...' before initialization`.
+**Problema real:** Un módulo refactoriza un manejador de evento de método tradicional a *arrow function* o viceversa sin notar el cambio de `this`; al dispararse el evento o llamarse antes de la línea donde se declara una `const`, la app falla con `TypeError: Cannot access '...' before initialization`.
 
-> **Modelo mental:** Durante la fase de creación del contexto, el motor eleva completamente las *function declarations* con su cuerpo ya inicializado; en cambio, las expresiones asignadas a `const` o `let` quedan en la *Temporal Dead Zone* hasta que la ejecución alcanza la línea de asignación, y las *arrow functions* no crean su propio `this` sino que capturan el del entorno léxico donde nacieron.
+**Modelo mental:** Durante la fase de creación del contexto, el motor eleva completamente las *function declarations* con su cuerpo ya inicializado; en cambio, las expresiones asignadas a `const` o `let` quedan en la *Temporal Dead Zone* hasta que la ejecución alcanza la línea de asignación, y las *arrow functions* no crean su propio `this` sino que capturan el del entorno léxico donde nacieron.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -118,8 +142,7 @@ flowchart TD
 2. **Function expression (`const fn = function () {}`):** Aunque el identificador queda registrado en la *Temporal Dead Zone*, no tiene valor hasta que la ejecución alcanza la asignación; invocarla antes lanza `ReferenceError`.
 3. **Arrow function (`const fn = () => ...`):** Comparte la regla de disponibilidad tras la asignación, pero además no crea su propio `this` ni `arguments`, heredando el `this` léxico del ámbito donde fue definida.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Function declaration:** Sentencia `function nombre() {}` elevada completamente al inicio de su alcance antes de ejecutar código.
 - **Arrow function:** Expresión compacta `(...) => ...` sin `this`, `arguments` ni capacidad constructora con `new`.
 - **Retorno implícito:** En una función flecha sin llaves `{}` se devuelve automáticamente el resultado de su única expresión.
@@ -130,8 +153,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-funciones
@@ -180,9 +201,9 @@ Al finalizar este tema podrás:
 - Recolectar argumentos variables en un array real con el operador *rest* (`...`).
 - Expandir arrays y clonar propiedades de primer nivel con *spread* sin confundirlo con una copia profunda.
 
-> **Problema real:** Un desarrollador clona un pedido complejo con `const copia = { ...pedido }` y modifica `copia.cliente.direccion`; sin saberlo, muta el objeto original en caché porque el operador *spread* solo copia referencias en los niveles anidados.
+**Problema real:** Un desarrollador clona un pedido complejo con `const copia = { ...pedido }` y modifica `copia.cliente.direccion`; sin saberlo, muta el objeto original en caché porque el operador *spread* solo copia referencias en los niveles anidados.
 
-> **Modelo mental:** Aunque comparten la sintaxis `...`, *rest* y *spread* operan en sentidos opuestos: *rest* aparece en el lado receptor (parámetros o desestructuración) para empaquetar elementos sueltos en un array u objeto nuevo, mientras que *spread* aparece en el lado emisor (llamadas o literales) para desempaquetar valores y crear copias superficiales (*shallow copy*).
+**Modelo mental:** Aunque comparten la sintaxis `...`, *rest* y *spread* operan en sentidos opuestos: *rest* aparece en el lado receptor (parámetros o desestructuración) para empaquetar elementos sueltos en un array u objeto nuevo, mientras que *spread* aparece en el lado emisor (llamadas o literales) para desempaquetar valores y crear copias superficiales (*shallow copy*).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -195,8 +216,7 @@ flowchart LR
 2. **Expansión con `spread` (`...array`):** Cuando `...` aparece en una llamada o literal (`[...arr]`, `{ ...obj }`), realiza la operación inversa: despliega cada elemento o propiedad enumerable como valores independientes.
 3. **Cuidado con referencias anidadas:** El *spread* de objetos crea solo una copia superficial (*shallow copy*); los subobjetos internos conservan la misma referencia y mutarlos afecta también al original.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Parámetro rest (`...args`):** Último parámetro de una función que agrupa todos los argumentos sobrantes en una instancia real de `Array`.
 - **Operador spread (`...iterable`):** Sintaxis que expande los elementos de un iterable o propiedades enumerables propias de un objeto en un nuevo contenedor.
 - **Copia superficial (shallow copy):** Duplicado de primer nivel donde las referencias a objetos o arrays internos siguen compartiéndose con el original.
@@ -207,8 +227,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-parametros
@@ -237,7 +255,7 @@ console.log(envioActualizado);
 node src/parametros.js
 ```
 
-> **Trampa común:** Pasar `null` esperando que active el valor por defecto `moneda = 'COP'`: los parámetros por defecto en JS solo se aplican cuando el argumento es `undefined` (o se omite), por lo que pasar `null` conservará `null`.
+**Trampa común:** Pasar `null` esperando que active el valor por defecto `moneda = 'COP'`: los parámetros por defecto en JS solo se aplican cuando el argumento es `undefined` (o se omite), por lo que pasar `null` conservará `null`.
 
 #### Ejercicio verificable 3
 
@@ -260,9 +278,9 @@ Al finalizar este tema podrás:
 - Excluir campos sensibles al clonar un objeto combinando desestructuración con *rest*.
 - Diseñar firmas de funciones con objeto de opciones desestructurado y respaldo `= {}`.
 
-> **Problema real:** Una función `function cotizar({ kilos, ciudad = 'Bogotá' })` se invoca sin argumentos `cotizar()` en un caso borde y tumba el render con `TypeError: Cannot destructure property 'kilos' of 'undefined'` porque faltó `= {}` en el parámetro.
+**Problema real:** Una función `function cotizar({ kilos, ciudad = 'Bogotá' })` se invoca sin argumentos `cotizar()` en un caso borde y tumba el render con `TypeError: Cannot destructure property 'kilos' of 'undefined'` porque faltó `= {}` en el parámetro.
 
-> **Modelo mental:** La desestructuración es coincidencia de patrones (*pattern matching*) aplicada sobre propiedades o iteradores: a la izquierda del `=` se describe la forma esperada y los nombres locales de destino, mientras a la derecha vive la estructura fuente. Si la expresión fuente es `null` o `undefined`, la extracción falla antes de evaluar valores por defecto internos.
+**Modelo mental:** La desestructuración es coincidencia de patrones (*pattern matching*) aplicada sobre propiedades o iteradores: a la izquierda del `=` se describe la forma esperada y los nombres locales de destino, mientras a la derecha vive la estructura fuente. Si la expresión fuente es `null` o `undefined`, la extracción falla antes de evaluar valores por defecto internos.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -278,8 +296,7 @@ flowchart LR
 2. **Desestructuración anidada:** Al escribir `destino: { ciudad }`, navegas un nivel más profundo para obtener `ciudad` directamente (combinable con valores por defecto como `= {}` en parámetros para no lanzar `TypeError` si falta el argumento).
 3. **Resto limpio (`...publica`):** El patrón `rest` agrupa todas las propiedades restantes excepto las ya extraídas (`guia`), produciendo un objeto nuevo sin mutar `entrega`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Desestructuración:** Sintaxis declarativa que extrae valores de arrays u objetos directamente a variables locales según su posición o clave.
 - **Renombrado (`origen: alias`):** Asignación del valor de una propiedad a una variable con nombre distinto para evitar colisiones.
 - **Objeto de opciones:** Patrón donde una función recibe un único objeto `{ a, b = 1 } = {}` evitando depender del orden de argumentos posicionales.
@@ -290,8 +307,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir desestructuracion && cd desestructuracion
@@ -348,7 +363,7 @@ Norte: 12
 Sur: 7
 ```
 
-> **Trampa común:** Olvidar que `const { destino: { ciudad } } = entrega` solo crea la variable `ciudad`, no `destino`; si necesitas ambas variables en el mismo scope debes escribir `{ destino, destino: { ciudad } }`.
+**Trampa común:** Olvidar que `const { destino: { ciudad } } = entrega` solo crea la variable `ciudad`, no `destino`; si necesitas ambas variables en el mismo scope debes escribir `{ destino, destino: { ciudad } }`.
 
 #### Ejercicio verificable 4
 
@@ -371,9 +386,9 @@ Al finalizar este tema podrás:
 - Componer pipelines legibles encadenando transformaciones pequeñas con `pipe`.
 - Separar reglas puras de negocio de envoltorios con estado o temporización como `debounce`.
 
-> **Problema real:** Un buscador de guías dispara una petición HTTP en cada pulsación de tecla sin *debounce* y mezcla la lógica de validación dentro del listener del DOM, generando condiciones de carrera y código imposible de probar de forma aislada.
+**Problema real:** Un buscador de guías dispara una petición HTTP en cada pulsación de tecla sin *debounce* y mezcla la lógica de validación dentro del listener del DOM, generando condiciones de carrera y código imposible de probar de forma aislada.
 
-> **Modelo mental:** En JavaScript las funciones son ciudadanos de primera clase (*first-class citizens*): son objetos invocables que pueden guardarse en variables, pasarse como datos y combinarse en tuberías donde la salida de una etapa alimenta exactamente la entrada de la siguiente.
+**Modelo mental:** En JavaScript las funciones son ciudadanos de primera clase (*first-class citizens*): son objetos invocables que pueden guardarse en variables, pasarse como datos y combinarse en tuberías donde la salida de una etapa alimenta exactamente la entrada de la siguiente.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -385,8 +400,7 @@ flowchart LR
 2. **Flujo secuencial sin estado compartido:** La entrada `X` entra en `validar`, su salida alimenta directamente a `calcular` y el valor devuelto pasa a `formatear` hasta entregar el resultado final.
 3. **Pruebas y composición aisladas:** Cada etapa es una función pura pequeña e independiente que puedes probar, reordenar o envolver con utilidades como `debounce` sin tocar el resto del flujo.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Función de orden superior (HOF):** Función que toma al menos una función como parámetro o devuelve otra función como resultado.
 - **Composición (`pipe`):** Encadenamiento secuencial de funciones unarias puras de izquierda a derecha.
 - **Función pura:** Función que siempre produce el mismo resultado para las mismas entradas sin causar efectos secundarios observables.
@@ -397,8 +411,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-composicion
@@ -429,7 +441,7 @@ console.log(calcularTarifa(2.5).toFixed(2));
 node src/composicion.js
 ```
 
-> **Trampa común:** Pasar funciones de múltiples parámetros dentro de `pipe` sin adaptarlas a una sola entrada, o mutar el objeto recibido en un paso intermedio rompiendo la trazabilidad de la tubería.
+**Trampa común:** Pasar funciones de múltiples parámetros dentro de `pipe` sin adaptarlas a una sola entrada, o mutar el objeto recibido en un paso intermedio rompiendo la trazabilidad de la tubería.
 
 #### Ejercicio verificable 5
 
@@ -452,9 +464,9 @@ Al finalizar este tema podrás:
 - Explicar las limitaciones de `arguments` frente a parámetros *rest* (`...args`).
 - Migrar módulos envueltos en IIFE hacia módulos ES (`import`/`export`) con alcance nativo de archivo.
 
-> **Problema real:** Un script legado refactoriza un método con `arguments` hacia una *arrow function* manteniendo el cuerpo intacto; en ejecución falla leyendo el `arguments` del entorno padre o con `ReferenceError` porque las funciones flecha no poseen objeto `arguments` propio.
+**Problema real:** Un script legado refactoriza un método con `arguments` hacia una *arrow function* manteniendo el cuerpo intacto; en ejecución falla leyendo el `arguments` del entorno padre o con `ReferenceError` porque las funciones flecha no poseen objeto `arguments` propio.
 
-> **Modelo mental:** Antes de ES6, JavaScript no tenía módulos nativos ni alcance de bloque para `var`, así que los desarrolladores envolvían todo el archivo en una IIFE `(function () { ... })()` para aislar variables del objeto global `window`. Hoy cada archivo ESM crea su propio ámbito de módulo automáticamente.
+**Modelo mental:** Antes de ES6, JavaScript no tenía módulos nativos ni alcance de bloque para `var`, así que los desarrolladores envolvían todo el archivo en una IIFE `(function () { ... })()` para aislar variables del objeto global `window`. Hoy cada archivo ESM crea su propio ámbito de módulo automáticamente.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -467,8 +479,7 @@ flowchart LR
 2. **Aislamiento estándar con ES Modules:** En JavaScript moderno, cada archivo cargado como módulo tiene automáticamente su propio alcance privado y únicamente expone hacia fuera lo declarado con `export`.
 3. **Evolución de `arguments`:** En funciones tradicionales legadas, `arguments` recogía los parámetros recibidos como objeto *array-like* (sin `.map()`); en código moderno conviene usar parámetros *rest* (`...args`), que sí producen un `Array` real y funcionan en *arrow functions*.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **IIFE:** *Immediately Invoked Function Expression*, función anónima o nombrada que se ejecuta en el instante en que se evalúa para aislar variables.
 - **arguments:** Objeto *array-like* disponible en funciones tradicionales que contiene los argumentos recibidos, pero carece de `.map()` o `.reduce()`.
 - **Array-like:** Objeto con propiedad `.length` e índices numéricos que necesita `Array.from(...)` o spread para usar métodos de `Array`.
@@ -479,8 +490,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-legado
@@ -510,7 +519,7 @@ console.log(tarifas.consultas());
 node src/legado.cjs
 ```
 
-> **Trampa común:** Intentar invocar `arguments.reduce(...)` directamente sin convertirlo antes con `Array.from(arguments)` o `[...arguments]`, lo que produce `TypeError: arguments.reduce is not a function`.
+**Trampa común:** Intentar invocar `arguments.reduce(...)` directamente sin convertirlo antes con `Array.from(arguments)` o `[...arguments]`, lo que produce `TypeError: arguments.reduce is not a function`.
 
 #### Ejercicio verificable 6
 
@@ -520,4 +529,40 @@ node src/legado.cjs
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 2: Closures](/curso/javascript/2) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Scope, closures y el modelo de ejecución**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Operadores, control de flujo y funciones** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Operadores, control de flujo y funciones** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Operadores, control de flujo y funciones** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

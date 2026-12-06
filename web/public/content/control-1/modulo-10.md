@@ -9,8 +9,6 @@ La función de transferencia describe la relación entre una entrada y una salid
 - Obtener la función de transferencia con \(G(s)=C(sI-A)^{-1}B+D\).
 - Comprobar que los valores propios de \(A\) son los polos del sistema.
 
-> **De dónde venimos:** En el [Módulo 9: Linealización](/curso/control-1/9) cerraste *Práctica verificable de Linealización*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Introducción al espacio de estados**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: La forma de espacio de estados · Aplicación · 45 min
@@ -35,63 +33,11 @@ Para simular, diseñar un controlador o estimar lo que no se mide, hace falta un
 
 La idea tiene un costo y un premio. El costo es pasar de una ecuación de orden \(n\) a \(n\) ecuaciones acopladas de primer orden. El premio es que esa forma es universal: sirve para sistemas lineales y no lineales, con una o varias entradas, y se presta al cálculo numérico.
 
-#### Glosario del tema
-
-**estado**
-- **Definición técnica:** conjunto mínimo de variables que, junto con la entrada futura, determina por completo la evolución de un sistema.
-- **En palabras sencillas:** la memoria que el sistema necesita para saber qué hará después.
+#### Conceptos clave
+- **estado:** conjunto mínimo de variables que, junto con la entrada futura, determina por completo la evolución de un sistema.
 - **Dónde se rompe la comparación:** no es todo lo que se puede medir; es lo mínimo que hay que conocer. Medir más no agrega información sobre el futuro.
-- **Ejemplo:** en una masa con resorte, la posición y la velocidad forman el estado; la posición sola no basta.
-- **Error típico:** creer que la salida medida es siempre el estado completo.
-
-**vector de estado**
-- **Definición técnica:** vector \(x(t)\in\mathbb{R}^n\) cuyas componentes son las variables de estado.
-- **En palabras sencillas:** la lista ordenada de toda la memoria del sistema en un instante.
+- **vector de estado:** vector \(x(t)\in\mathbb{R}^n\) cuyas componentes son las variables de estado.
 - **Dónde se rompe la comparación:** su tamaño \(n\) es el orden del sistema, no el número de sensores disponibles.
-- **Ejemplo:** \(x=[y,\ \dot y]^T\) para un sistema mecánico de segundo orden.
-- **Error típico:** elegir componentes dependientes y aumentar el orden sin necesidad.
-
-**ecuación de estado**
-- **Definición técnica:** ecuación diferencial vectorial de primer orden \(\dot x=Ax+Bu\) en el caso lineal.
-- **En palabras sencillas:** la regla que dice cómo cambia la memoria en cada instante.
-- **Dónde se rompe la comparación:** no es una ecuación de segundo orden disfrazada; cada componente deriva una vez.
-- **Ejemplo:** \(\dot x_1=x_2\) y \(\dot x_2=-2x_1-3x_2+4u\).
-- **Error típico:** dejar derivadas de orden mayor en alguna componente.
-
-**ecuación de salida**
-- **Definición técnica:** relación algebraica \(y=Cx+Du\) entre el estado, la entrada y lo que se mide.
-- **En palabras sencillas:** la fórmula que dice qué parte del estado se observa.
-- **Dónde se rompe la comparación:** la salida no tiene por qué incluir todas las variables de estado.
-- **Ejemplo:** \(y=x_1\) si solo se mide la posición.
-- **Error típico:** confundir la salida con el estado y suponer que se mide todo.
-
-**matriz de dinámica \(A\)**
-- **Definición técnica:** matriz \(n\times n\) que multiplica al estado en \(\dot x=Ax+Bu\).
-- **En palabras sencillas:** el mapa de cómo cada variable influye en el cambio de las demás.
-- **Dónde se rompe la comparación:** no es una tabla de ganancias estáticas; describe acoplamientos dinámicos.
-- **Ejemplo:** \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\) para \(\ddot y+3\dot y+2y=4u\).
-- **Error típico:** olvidar el acoplamiento \(\dot x_1=x_2\) y llenar la matriz con los coeficientes en cualquier posición.
-
-**matriz de entrada \(B\)**
-- **Definición técnica:** matriz \(n\times m\) que distribuye las \(m\) entradas sobre las \(n\) variables de estado.
-- **En palabras sencillas:** el camino por el que la entrada llega a la memoria del sistema.
-- **Dónde se rompe la comparación:** no todas las entradas afectan a todos los estados; los ceros de \(B\) son información.
-- **Ejemplo:** \(B=[0,\ 4]^T\) si la entrada solo empuja la aceleración.
-- **Error típico:** poner la entrada en la primera componente cuando físicamente actúa sobre la derivada.
-
-**matriz de salida \(C\)**
-- **Definición técnica:** matriz \(p\times n\) que selecciona o combina estados para producir las \(p\) salidas.
-- **En palabras sencillas:** la lente con la que se mira el estado.
-- **Dónde se rompe la comparación:** no todos los estados son visibles; una fila de ceros significa que esa combinación no se mide.
-- **Ejemplo:** \(C=[1,\ 0]\) si la salida es la posición.
-- **Error típico:** suponer que \(C\) es la identidad y que siempre se mide el estado completo.
-
-**valor propio**
-- **Definición técnica:** escalar \(\lambda\) para el cual existe un vector no nulo \(v\) con \(Av=\lambda v\).
-- **En palabras sencillas:** un número que resume cómo crece, decae u oscila un modo del sistema.
-- **Dónde se rompe la comparación:** no es una frecuencia en hercios; es una coordenada del plano complejo.
-- **Ejemplo:** los valores propios de \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\) son \(-1\) y \(-2\).
-- **Error típico:** confundir el valor propio con el vector propio; el primero es un número, el segundo una dirección.
 
 #### CÓMO FUNCIONA
 
@@ -239,11 +185,11 @@ valor final teórico = 2.0
 - Línea 11: los valores propios confirman los polos \(-1\) y \(-2\).
 - Línea 12: a los \(5\) s la salida está cerca de \(2\), el valor final teórico.
 
-> **Error común.** Poner \(B=[4,\ 0]^T\) porque el coeficiente \(4\) aparece primero en la ecuación. La entrada actúa sobre \(\dot x_2\), no sobre \(\dot x_1\); su posición en \(B\) debe reflejar dónde entra físicamente.
+**Error común.** Poner \(B=[4,\ 0]^T\) porque el coeficiente \(4\) aparece primero en la ecuación. La entrada actúa sobre \(\dot x_2\), no sobre \(\dot x_1\); su posición en \(B\) debe reflejar dónde entra físicamente.
 
-> **Error común.** Escribir \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\) y luego calcular los polos con \(\det(A-\lambda I)\). El signo global no cambia las raíces, pero confundir \(A-\lambda I\) con \(\lambda I-A\) en cálculos intermedios produce errores de signo en los determinantes.
+**Error común.** Escribir \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\) y luego calcular los polos con \(\det(A-\lambda I)\). El signo global no cambia las raíces, pero confundir \(A-\lambda I\) con \(\lambda I-A\) en cálculos intermedios produce errores de signo en los determinantes.
 
-> **Buena práctica.** Después de armar las matrices, comprueba dos cosas: la dimensión de cada una y que los valores propios de \(A\) coincidan con los polos de la función de transferencia. Esas dos verificaciones detectan la mayoría de los errores de transcripción.
+**Buena práctica.** Después de armar las matrices, comprueba dos cosas: la dimensión de cada una y que los valores propios de \(A\) coincidan con los polos de la función de transferencia. Esas dos verificaciones detectan la mayoría de los errores de transcripción.
 
 #### Checkpoint 10.1
 ¿Cuántas variables de estado necesita un sistema descrito por \(y^{(4)}+2\ddot y+y=u\)? ¿Por qué no basta con \(y\)?
@@ -254,8 +200,6 @@ Respuesta: necesita cuatro, porque la ecuación es de orden cuatro. Conocer \(y\
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Pasar una ecuación de tercer orden a estados
 Toma \(y'''+6y''+11y'+6y=u\). Define \(x_1=y\), \(x_2=\dot y\), \(x_3=\ddot y\). Las derivadas quedan:
@@ -357,56 +301,11 @@ El problema práctico aparece cuando el modelo tiene varias entradas y salidas. 
 
 También hay un asunto delicado: la fórmula puede producir cancelaciones entre polos y ceros. Esas cancelaciones no son un error de cálculo; revelan modos que no afectan a la salida. Distinguirlos es fundamental para no confundir estabilidad interna con estabilidad aparente.
 
-#### Glosario del tema
-
-**función de transferencia matricial**
-- **Definición técnica:** matriz \(G(s)\) cuyos elementos \(G_{ij}(s)\) relacionan la entrada \(j\) con la salida \(i\).
-- **En palabras sencillas:** una tabla de fracciones, una por cada par entrada-salida.
+#### Conceptos clave
+- **función de transferencia matricial:** matriz \(G(s)\) cuyos elementos \(G_{ij}(s)\) relacionan la entrada \(j\) con la salida \(i\).
 - **Dónde se rompe la comparación:** no es una matriz de números; cada entrada es una función de \(s\).
-- **Ejemplo:** para dos entradas y una salida, \(G(s)\) tiene dimensión \(1\times2\).
-- **Error típico:** tratarla como matriz numérica e invertirla sin considerar que sus elementos son funciones.
-
-**matriz \((sI-A)\)**
-- **Definición técnica:** matriz polinómica que aparece al transformar \(\dot x=Ax+Bu\) con \(x(0)=0\).
-- **En palabras sencillas:** la versión en \(s\) de la dinámica del sistema.
+- **matriz \((sI-A)\):** matriz polinómica que aparece al transformar \(\dot x=Ax+Bu\) con \(x(0)=0\).
 - **Dónde se rompe la comparación:** su determinante no es un número, es el polinomio característico.
-- **Ejemplo:** para \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(sI-A=\begin{bmatrix}s&-1\\2&s+3\end{bmatrix}\).
-- **Error típico:** olvidar que la diagonal de \(A\) se resta y la identidad aporta \(s\) en cada posición diagonal.
-
-**inversa de una matriz**
-- **Definición técnica:** para \(M\) invertible, \(M^{-1}=\operatorname{adj}(M)/\det(M)\).
-- **En palabras sencillas:** la operación que deshace el efecto de una matriz.
-- **Dónde se rompe la comparación:** solo existe si el determinante no es cero; en \(s\), eso falla justo en los polos.
-- **Ejemplo:** \(\begin{bmatrix}s&-1\\2&s+3\end{bmatrix}^{-1}=\frac{1}{s^2+3s+2}\begin{bmatrix}s+3&1\\-2&s\end{bmatrix}\).
-- **Error típico:** intercambiar mal los signos de la adjunta al invertir a mano.
-
-**determinante**
-- **Definición técnica:** escalar que resume si una matriz es invertible; en \((sI-A)\) es el polinomio característico.
-- **En palabras sencillas:** la expresión que se anula en los polos.
-- **Dónde se rompe la comparación:** no es la ganancia del sistema; es el denominador común de todas las entradas.
-- **Ejemplo:** \(\det(sI-A)=s^2+3s+2\).
-- **Error típico:** confundir el determinante con la traza; la traza da la suma de los valores propios, no el polinomio completo.
-
-**transmisión directa**
-- **Definición técnica:** término \(D\) que conecta la entrada con la salida sin pasar por el estado.
-- **En palabras sencillas:** lo que llega a la salida de inmediato, sin atravesar la dinámica.
-- **Dónde se rompe la comparación:** no es un retardo; es una ganancia instantánea.
-- **Ejemplo:** un sensor con salida proporcional a la entrada y acoplado eléctricamente al actuador puede tener \(D\neq0\).
-- **Error típico:** omitir \(D\) y perder el término constante de la función de transferencia.
-
-**realización**
-- **Definición técnica:** conjunto de matrices \((A,B,C,D)\) que produce una \(G(s)\) dada.
-- **En palabras sencillas:** una forma concreta de construir el sistema por dentro para que se comporte como la fracción pedida.
-- **Dónde se rompe la comparación:** no es única; infinitas realizaciones dan la misma \(G(s)\).
-- **Ejemplo:** la forma canónica controlable es una realización de \(4/(s^2+3s+2)\).
-- **Error típico:** creer que la realización obtenida es el único modelo físico posible.
-
-**cancelación polo-cero**
-- **Definición técnica:** simplificación de un factor común entre numerador y denominador de \(G(s)\).
-- **En palabras sencillas:** un modo interno que no deja huella en la salida.
-- **Dónde se rompe la comparación:** el modo sigue existiendo dentro del sistema aunque no se vea desde fuera.
-- **Ejemplo:** si un estado inestable no es observable, \(G(s)\) puede parecer estable.
-- **Error típico:** concluir que el sistema es estable solo porque \(G(s)\) no muestra el polo cancelado.
 
 #### CÓMO FUNCIONA
 
@@ -551,11 +450,11 @@ valores propios = {-1: 1, -2: 1}
 - Línea 14: `G[0, 0]` extrae el elemento de la única entrada y la única salida.
 - Línea 15: `eigenvals` devuelve cada valor propio con su multiplicidad.
 
-> **Error común.** Multiplicar en el orden \(B(sI-A)^{-1}C\). El producto matricial no es conmutativo; el único orden correcto es \(C(sI-A)^{-1}B\).
+**Error común.** Multiplicar en el orden \(B(sI-A)^{-1}C\). El producto matricial no es conmutativo; el único orden correcto es \(C(sI-A)^{-1}B\).
 
-> **Error común.** Calcular \(\det(sI-A)\) y usar sus raíces como ceros. Son los polos. Los ceros salen de los numeradores de \(G(s)\), no del determinante.
+**Error común.** Calcular \(\det(sI-A)\) y usar sus raíces como ceros. Son los polos. Los ceros salen de los numeradores de \(G(s)\), no del determinante.
 
-> **Buena práctica.** Compara siempre tres resultados: los polos de \(G(s)\), los valores propios de \(A\) y las raíces del polinomio característico. Si los tres coinciden, la realización es consistente. Si no, revisa el orden de las matrices o los signos de \(A\).
+**Buena práctica.** Compara siempre tres resultados: los polos de \(G(s)\), los valores propios de \(A\) y las raíces del polinomio característico. Si los tres coinciden, la realización es consistente. Si no, revisa el orden de las matrices o los signos de \(A\).
 
 #### Checkpoint 10.2
 Si \(A\) tiene un valor propio en \(+3\) pero \(G(s)\) no muestra ese polo, ¿el sistema es estable?
@@ -566,8 +465,6 @@ Respuesta: no necesariamente. El polo pudo cancelarse porque ese modo no es obse
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Construir una realización desde G(s)
 Para \(G(s)=4/(s^2+3s+2)\), la forma canónica controlable se lee directamente de los coeficientes: \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=[0,\ 4]^T\), \(C=[1,\ 0]\), \(D=0\). El coeficiente del numerador ocupa la entrada y los coeficientes del denominador, con signo cambiado, la última fila de \(A\).
@@ -632,4 +529,40 @@ La fórmula también se usa para detectar modos ocultos. Si un modelo de simulac
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 11: Primer orden](/curso/control-1/11) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Sistemas de primer orden y retardo**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Introducción al espacio de estados** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Introducción al espacio de estados** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Introducción al espacio de estados** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

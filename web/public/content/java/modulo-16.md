@@ -1,7 +1,5 @@
 # Módulo 16: Cliente HTTP moderno (HttpClient) y criptografía con JCA
 
-> **De dónde venimos:** En el [Módulo 15: Patrones de diseño](/curso/java/15) dejaste listo en `~/labs/java/tienda-aurora`: *Constructor fluido de cotizaciones (Builder), estrategias funcionales (Strategy) y decoradores de auditoría (Decorator)*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Cliente HTTP moderno (HttpClient) y criptografía con JCA**.
-
 ## Aprende construyendo
 
 ### Tema 1: Consumir APIs con java.net.http.HttpClient y timeouts obligatorios · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - configurar `timeout` por petición en `HttpRequest` y comprobar el código HTTP antes de parsear
 - evitar crear un `HttpClient` nuevo por cada llamada (desperdicio de conexiones y sockets)
 
-> **Antes de empezar:** Desde Java 11, el JDK trae `java.net.http.HttpClient` con soporte nativo para HTTP/2, TLS moderno y llamadas síncronas o asíncronas (`sendAsync`).
+**Problema real:** Un cliente HTTP sin `connectTimeout` ni `timeout` de lectura llama a un proveedor caído y bloquea todos los hilos del servidor durante minutos.
 
-> **Problema real:** Un cliente HTTP sin `connectTimeout` ni `timeout` de lectura llama a un proveedor caído y bloquea todos los hilos del servidor durante minutos.
-
-> **Modelo mental:** `HttpClient` es tu central telefónica reutilizable (se crea una sola vez); cada `HttpRequest` es una llamada con un reloj despertador (`timeout(Duration.ofSeconds(3))`) que cuelga si nadie responde.
+**Modelo mental:** `HttpClient` es tu central telefónica reutilizable (se crea una sola vez); cada `HttpRequest` es una llamada con un reloj despertador (`timeout(Duration.ofSeconds(3))`) que cuelga si nadie responde.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Validar el status code:** Un `404` o `500` NO lanza excepción en `HttpClient`; debes inspeccionar `response.statusCode()`.
 3. **Reutilizar la instancia `HttpClient`:** Es thread-safe y mantiene el pool de conexiones HTTP/2 vivo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`connectTimeout`:** Tiempo máximo permitido para establecer la conexión TCP/TLS con el servidor remoto.
 - **`HttpResponse<String>`:** Objeto inmutable devuelto por `HttpClient.send` que contiene `statusCode()`, `headers()` y `body()`.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ClienteHttpSeguro.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac ClienteHttpSeguro.java && java ClienteHttpSeguro`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ClienteHttpSeguro.java` en `~/labs/java/tienda-aurora` levantando un micro-servidor local `HttpServer` del propio JDK para probar `HttpClient` sin depender de internet:
 
@@ -87,18 +81,15 @@ javac ClienteHttpSeguro.java && java ClienteHttpSeguro
 
 Usar puerto `0` hace que el SO elija un puerto libre en `127.0.0.1`, así el ejemplo corre 100 % offline y determinista probando `HttpClient` real con timeouts.
 
-> **Salida esperada:**
-> ```text
-> HTTP 200 -> {"servicio":"aurora","ok":true}
-> ```
+**Salida esperada:**
+```text
+HTTP 200 -> {"servicio":"aurora","ok":true}
+```
 
 > **Trampa común:** Asumir que `client.send(...)` lanza excepción ante un `500 Internal Server Error`: siempre devuelve un `HttpResponse` válido cuyo `statusCode()` debes verificar.
 
-> **Si algo falla:**
-> - **`HttpTimeoutException`:** El servidor tardó más que `Duration` configurado; decide si reintentar (solo en operaciones idempotentes) o devolver fallback.
-
-> **Dudas frecuentes:**
-> - *¿`HttpClient` implementa `AutoCloseable`?* Sí, desde Java 21 `HttpClient` implementa `AutoCloseable` y puede usarse en `try-with-resources`.
+**Si algo falla:**
+- **`HttpTimeoutException`:** El servidor tardó más que `Duration` configurado; decide si reintentar (solo en operaciones idempotentes) o devolver fallback.
 
 #### Ejercicio verificable 1
 ¿Lanza excepción `HttpClient.send(...)` cuando el servidor responde con código HTTP 500?
@@ -118,11 +109,9 @@ Al terminar este tema sabrás:
 - firmar y verificar payloads de webhooks con `javax.crypto.Mac`
 - comparar firmas siempre en tiempo constante con `MessageDigest.isEqual` para evitar ataques de temporización
 
-> **Antes de empezar:** Un hash `SHA-256` detecta corrupción accidental, pero cualquiera puede recalcularlo si modifica el mensaje. Un **HMAC** mezcla el mensaje con una clave secreta compartida.
+**Problema real:** Un webhook de pagos valida la firma usando `firmaRecibida.equals(firmaEsperada)`: un atacante puede medir microsegundos de diferencia para inferir bytes válidos (*timing attack*).
 
-> **Problema real:** Un webhook de pagos valida la firma usando `firmaRecibida.equals(firmaEsperada)`: un atacante puede medir microsegundos de diferencia para inferir bytes válidos (*timing attack*).
-
-> **Modelo mental:** SHA-256 es un sello de cera que cualquiera puede volver a fundir; **HMAC-SHA256** es un sello de cera estampado con un anillo único que solo tienen el emisor y tu servidor.
+**Modelo mental:** SHA-256 es un sello de cera que cualquiera puede volver a fundir; **HMAC-SHA256** es un sello de cera estampado con un anillo único que solo tienen el emisor y tu servidor.
 
 #### Cómo funciona
 
@@ -137,7 +126,7 @@ flowchart LR
 2. **Comparar bytes en tiempo constante:** `MessageDigest.isEqual(a, b)` tarda lo mismo sin importar en qué byte difieran.
 3. **Nunca usar MD5 ni SHA-1 en seguridad:** Ambos presentan colisiones conocidas; usa mínimo SHA-256.
 
-#### Glosario del tema
+#### Conceptos clave
 - **HMAC-SHA256:** Código de autenticación de mensajes que garantiza integridad y origen usando una clave secreta compartida.
 - **Comparación en tiempo constante:** Algoritmo que examina todos los bytes sin cortocircuitar al primer fallo para neutralizar ataques de tiempo.
 
@@ -147,8 +136,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `FirmaHmac.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac FirmaHmac.java && java FirmaHmac`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `FirmaHmac.java` para firmar un webhook de pago y verificarlo en tiempo constante:
 
@@ -186,19 +173,16 @@ javac FirmaHmac.java && java FirmaHmac
 
 `HexFormat.of()` (Java 17+) convierte bytes a hexadecimal sin librerías externas, y `MessageDigest.isEqual` valida la firma de forma resistente a ataques de temporización.
 
-> **Salida esperada:**
-> ```text
-> HMAC-SHA256: ... (24 hex chars)...
-> ¿Firma válida?: true
-> ```
+**Salida esperada:**
+```text
+HMAC-SHA256: ... (24 hex chars)...
+¿Firma válida?: true
+```
 
 > **Trampa común:** Usar `SHA-256` plano para almacenar contraseñas de usuarios: es demasiado rápido para fuerza bruta; las contraseñas requieren Argon2id o BCrypt con sal única.
 
-> **Si algo falla:**
-> - **Firma distinta a la del proveedor:** Verifica que no haya espacios o saltos de línea alterados en el cuerpo crudo (*raw body*) antes de calcular el HMAC.
-
-> **Dudas frecuentes:**
-> - *¿Debo guardar `secreto` hardcodeado en el código?* Nunca en producción; léelo de variables de entorno o un gestor de secretos (Vault / KMS).
+**Si algo falla:**
+- **Firma distinta a la del proveedor:** Verifica que no haya espacios o saltos de línea alterados en el cuerpo crudo (*raw body*) antes de calcular el HMAC.
 
 #### Ejercicio verificable 2
 ¿Por qué debemos usar `MessageDigest.isEqual(a, b)` en lugar de `String.equals` al verificar una firma HMAC?
@@ -218,11 +202,9 @@ Al terminar este tema sabrás:
 - generar un IV/nonce único de 12 bytes por cada cifrado usando `SecureRandom`
 - entender por qué `AES/ECB` o reutilizar el mismo IV en GCM destruye la seguridad
 
-> **Antes de empezar:** Cifrar sin autenticación (como AES-ECB o CBC sin MAC) permite que un atacante manipule bits sin que tu app se entere. **AES-GCM** cifra y añade una etiqueta de autenticación de 128 bits al mismo tiempo.
+**Problema real:** Un equipo cifra tokens con un IV fijo `"123456789012"` compartido para todos los registros; reutilizar clave + IV en GCM permite recuperar el flujo cifrado y falsificar mensajes.
 
-> **Problema real:** Un equipo cifra tokens con un IV fijo `"123456789012"` compartido para todos los registros; reutilizar clave + IV en GCM permite recuperar el flujo cifrado y falsificar mensajes.
-
-> **Modelo mental:** El IV (*nonce*) de 12 bytes es un número de serie único por sobre sellado: aunque metas el mismo texto dos veces con la misma llave maestra, cada sobre sale completamente distinto y cualquier alteración de 1 bit hace fallar el descifrado (`AEADBadTagException`).
+**Modelo mental:** El IV (*nonce*) de 12 bytes es un número de serie único por sobre sellado: aunque metas el mismo texto dos veces con la misma llave maestra, cada sobre sale completamente distinto y cualquier alteración de 1 bit hace fallar el descifrado (`AEADBadTagException`).
 
 #### Cómo funciona
 
@@ -237,7 +219,7 @@ flowchart LR
 2. **Configurar `GCMParameterSpec(128, iv)`:** Fija la etiqueta de autenticación estándar de 128 bits.
 3. **Guardar el IV junto al texto cifrado:** El IV no es secreto (solo debe ser único); normalmente se antepone a los bytes cifrados.
 
-#### Glosario del tema
+#### Conceptos clave
 - **AEAD (Authenticated Encryption with Associated Data):** Modo de cifrado como AES-GCM que protege confidencialidad e integridad simultáneamente.
 - **Nonce / IV:** Vector de inicialización aleatorio único por operación de cifrado con una misma clave.
 
@@ -247,8 +229,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CifradoAesGcm.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac CifradoAesGcm.java && java CifradoAesGcm`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `CifradoAesGcm.java` cifrando y descifrando un dato sensible con AES-256-GCM:
 
@@ -289,19 +269,16 @@ javac CifradoAesGcm.java && java CifradoAesGcm
 
 Si alteras cualquier byte de `cifrado` antes de `dec.doFinal(cifrado)`, la JVM lanza inmediatamente `AEADBadTagException` impidiendo leer datos manipulados.
 
-> **Salida esperada:**
-> ```text
-> Bytes cifrados (incluye tag 16B): 36
-> Texto descifrado                : token-secreto-aurora
-> ```
+**Salida esperada:**
+```text
+Bytes cifrados (incluye tag 16B): 36
+Texto descifrado                : token-secreto-aurora
+```
 
-> **Trampa común:** Usar `java.util.Random` en lugar de `SecureRandom` para claves o IVs: `Random` es predecible y jamás debe usarse en criptografía.
+**Trampa común:** Usar `java.util.Random` en lugar de `SecureRandom` para claves o IVs: `Random` es predecible y jamás debe usarse en criptografía.
 
-> **Si algo falla:**
-> - **`AEADBadTagException: Tag mismatch`:** La clave, el IV o algún byte del texto cifrado fue modificado o truncado.
-
-> **Dudas frecuentes:**
-> - *¿Por qué `cifrado.length` mide 36 si el texto tiene 20 caracteres?* Porque AES-GCM añade automáticamente los 16 bytes (128 bits) de la etiqueta de autenticación al final.
+**Si algo falla:**
+- **`AEADBadTagException: Tag mismatch`:** La clave, el IV o algún byte del texto cifrado fue modificado o truncado.
 
 #### Ejercicio verificable 3
 ¿Por qué es catastrófico reutilizar el mismo IV (nonce) con la misma clave en `AES/GCM/NoPadding`?
@@ -310,4 +287,40 @@ Si alteras cualquier byte de `cifrado` antes de `dec.doFinal(cifrado)`, la JVM l
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Cliente HTTP con timeouts explícitos y utilidad criptográfica HMAC-SHA256 + AES-256-GCM verificada* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 17: APIs y compatibilidad](/curso/java/17) continuaremos sobre estos mismos archivos para avanzar a **Diseño de APIs públicas, compatibilidad binaria y evolución**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Cliente HTTP moderno (HttpClient) y criptografía con JCA** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Cliente HTTP moderno (HttpClient) y criptografía con JCA** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Cliente HTTP moderno (HttpClient) y criptografía con JCA** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

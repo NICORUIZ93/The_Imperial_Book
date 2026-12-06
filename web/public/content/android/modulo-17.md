@@ -1,7 +1,5 @@
 # Módulo 17: Proyecto integrador: app Android completa
 
-> **De dónde venimos:** En el [Módulo 16: Publicación](/curso/android/16) cerraste *Práctica verificable de Publicación*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Proyecto integrador: app Android completa**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
-
 ## Aprende construyendo
 
 ### Tema 1: Arquitectura MVVM completa con UDF · Avanzado · 45 min
@@ -15,9 +13,9 @@ Al finalizar este tema podrás:
 - Convertir un `Flow` del repositorio en un `StateFlow` optimizado para el ciclo de vida de la UI usando `stateIn` con `SharingStarted.WhileSubscribed(5000)`.
 - Explicar por qué cada capa depende únicamente de la capa inmediatamente inferior y nunca en sentido inverso.
 
-> **Problema real:** Cuando una app Android crece de una pantalla de prototipo a diez pantallas conectadas a base de datos y API REST, mezclar llamadas Retrofit o consultas Room dentro de composables provoca recomposiciones erráticas, pérdida de estado al rotar la pantalla y regresiones imposibles de probar en JUnit.
+**Problema real:** Cuando una app Android crece de una pantalla de prototipo a diez pantallas conectadas a base de datos y API REST, mezclar llamadas Retrofit o consultas Room dentro de composables provoca recomposiciones erráticas, pérdida de estado al rotar la pantalla y regresiones imposibles de probar en JUnit.
 
-> **Modelo mental:** En MVVM + UDF el **estado baja** (Repositorio -> ViewModel -> UI) y los **eventos suben** (UI -> ViewModel -> Repositorio). Cada capa expone un contrato mínimo hacia arriba: la UI solo observa un `StateFlow` inmutable y dispara intenciones (`sincronizar()`), sin saber si los datos vienen de SQLite o de HTTP.
+**Modelo mental:** En MVVM + UDF el **estado baja** (Repositorio -> ViewModel -> UI) y los **eventos suben** (UI -> ViewModel -> Repositorio). Cada capa expone un contrato mínimo hacia arriba: la UI solo observa un `StateFlow` inmutable y dispara intenciones (`sincronizar()`), sin saber si los datos vienen de SQLite o de HTTP.
 
 #### LA ANALOGÍA
 **Conceptos clave:** cada capa con una única responsabilidad, comunicación en una única dirección.
@@ -44,34 +42,12 @@ Este proyecto integra cada módulo anterior: la UI declarativa con state hoistin
 └─────────────────┘   └───────────────────────────┘
 ```
 
-#### Glosario del tema
-
-- **Flujo Unidireccional de Datos (UDF)**
-  - **Definición técnica:** Patrón arquitectónico donde el estado de la interfaz fluye en una sola dirección desde la fuente de datos hasta la UI, mientras las acciones del usuario viajan como eventos en sentido contrario para producir un nuevo estado inmutable.
-  - **En palabras sencillas:** Los datos bajan hacia la pantalla y los clics suben hacia la lógica, nunca al revés ni en bucle desordenado.
-  - **Ejemplo:** `TareasViewModelIntegrado` expone `val tareas: StateFlow<List<Tarea>>` hacia Compose y recibe la llamada `sincronizar()` desde un botón.
-  - **Error típico:** Modificar una `MutableList` compartida desde un composable en lugar de emitir una nueva lista inmutable desde el repositorio/ViewModel.
-
-- **`SharingStarted.WhileSubscribed(5000)`**
-  - **Definición técnica:** Política de `stateIn` que mantiene activo el flujo *upstream* mientras exista al menos un colector y lo cancela tras 5000 ms sin suscriptores.
-  - **En palabras sencillas:** Mantiene los datos vivos durante un giro de pantalla (menos de 5 segundos), pero apaga el trabajo si el usuario minimiza la app.
-  - **Ejemplo:** `repo.tareas.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())`.
-  - **Error típico:** Usar `SharingStarted.Eagerly` en flujos costosos (GPS o WebSockets) o `WhileSubscribed(0)` provocando recargas innecesarias en cada rotación.
-
-- **Single Source of Truth (SSOT)**
-  - **Definición técnica:** Principio por el cual existe un único propietario autorizado de cada dato (en modo offline-first, la base de datos Room), de modo que la red actualiza Room y la UI solo observa Room.
-  - **En palabras sencillas:** Una sola fuente oficial para cada dato, evitando que dos pantallas muestren versiones contradictorias.
-  - **Ejemplo:** `repo.sincronizar()` descarga datos de Retrofit y los guarda en Room; `repo.tareas` emite automáticamente el cambio hacia el ViewModel.
-  - **Error típico:** Devolver la lista de Retrofit directamente a la UI mientras otra pantalla lee desde Room, desincronizando el estado tras un cambio offline.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── UI (Compose, Módulo 2) ──────────────────┐
@@ -150,23 +126,9 @@ Al finalizar este tema podrás:
 - Explicar cómo la inversión de dependencias con Hilt habilita el reemplazo por *fakes* en pruebas unitarias e instrumentadas.
 - Detectar y corregir acoplamientos ocultos en constructores mediante revisión estática con `grep`.
 
-> **Problema real:** Un equipo intenta escribir tests unitarios para sus ViewModels y descubre que cada uno construye su propia instancia de `Retrofit` o accede a un singleton estático de base de datos. Las pruebas terminan intentando conectarse a internet real, fallan de forma intermitente en CI y requieren levantar un emulador para probar lógica simple.
+**Problema real:** Un equipo intenta escribir tests unitarios para sus ViewModels y descubre que cada uno construye su propia instancia de `Retrofit` o accede a un singleton estático de base de datos. Las pruebas terminan intentando conectarse a internet real, fallan de forma intermitente en CI y requieren levantar un emulador para probar lógica simple.
 
-> **Modelo mental:** Inyección de dependencias separa *quién construye* un objeto (módulos Hilt como `NetworkModule` o `DatabaseModule`) de *quién lo usa* (ViewModels, repositorios). Si una clase recibe sus colaboradores por constructor (`@Inject constructor`), en producción Hilt entrega las implementaciones reales y en tests pasas un *fake* en memoria sin tocar una sola línea de la clase probada.
-
-#### Glosario del tema
-
-- **Inyección por constructor (`@Inject constructor`)**
-  - **Definición técnica:** Mecanismo mediante el cual una clase declara explícitamente todas sus dependencias como parámetros del constructor para que el grafo de Hilt las provea al instanciarla.
-  - **En palabras sencillas:** Pedir las herramientas que necesitas en la puerta de entrada en vez de fabricarlas tú mismo adentro.
-  - **Ejemplo:** `@HiltViewModel class ViewModelBienInyectado @Inject constructor(private val repo: TareaRepository) : ViewModel()`.
-  - **Error típico:** Usar inyección de campos (`@Inject lateinit var`) en clases que tú mismo puedes instanciar, ocultando dependencias obligatorias y dificultando las pruebas unitarias puras.
-
-- **Módulo de provisión (`@Module` / `@Provides`)**
-  - **Definición técnica:** Clase de Hilt donde se concentra la creación de instancias externas o configurables (como `Retrofit`, `OkHttpClient` o `AppDatabase`) dentro de un alcance definido (`SingletonComponent`).
-  - **En palabras sencillas:** El taller centralizado que sabe cómo armar las piezas de terceros una sola vez para toda la app.
-  - **Ejemplo:** `NetworkModule` provee `Retrofit` como `@Singleton` para que ningún ViewModel llame a `Retrofit.Builder()`.
-  - **Error típico:** Duplicar la creación de `OkHttpClient` o `Room.databaseBuilder` en varias clases, creando múltiples pools de hilos y conexiones abiertas a SQLite.
+**Modelo mental:** Inyección de dependencias separa *quién construye* un objeto (módulos Hilt como `NetworkModule` o `DatabaseModule`) de *quién lo usa* (ViewModels, repositorios). Si una clase recibe sus colaboradores por constructor (`@Inject constructor`), en producción Hilt entrega las implementaciones reales y en tests pasas un *fake* en memoria sin tocar una sola línea de la clase probada.
 
 </details>
 
@@ -174,8 +136,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Auditoría: "grep -r 'Retrofit(' o 'Room.databaseBuilder' " ─┐
@@ -253,23 +213,9 @@ Al finalizar este tema podrás:
 - Ejecutar una verificación automatizada desde terminal que confirme la presencia real de las cinco piezas arquitectónicas y la salud del build.
 - Priorizar los siguientes pasos de madurez profesional (plataforma, privacidad, escala, Compose avanzado y CI/CD).
 
-> **Problema real:** Muchos proyectos de portafolio o entregas iniciales se ven bien en capturas de pantalla, pero se rompen en cuanto se apaga el Wi-Fi, se rota el teléfono o se intenta añadir una nueva pantalla sin romper las anteriores. Sin una checklist objetiva de arquitectura y pruebas, la calidad depende de pruebas manuales ad hoc.
+**Problema real:** Muchos proyectos de portafolio o entregas iniciales se ven bien en capturas de pantalla, pero se rompen en cuanto se apaga el Wi-Fi, se rota el teléfono o se intenta añadir una nueva pantalla sin romper las anteriores. Sin una checklist objetiva de arquitectura y pruebas, la calidad depende de pruebas manuales ad hoc.
 
-> **Modelo mental:** Una app Android profesional es un sistema de cinco pilares interdependientes: UI declarativa (Compose) + estado predecible (UDF/StateFlow) + resiliencia sin red (Room + Retrofit) + desacoplamiento (Hilt) + red de seguridad automatizada (tests). Si falta cualquiera de los cinco, el costo de cambio se dispara con cada nueva funcionalidad.
-
-#### Glosario del tema
-
-- **Arquitectura *offline-first***
-  - **Definición técnica:** Estrategia en la que la app lee y escribe primero en almacenamiento local persistente (Room) y sincroniza en segundo plano con el servidor remoto, garantizando usabilidad sin conectividad.
-  - **En palabras sencillas:** La app funciona aunque te quedes sin señal y se actualiza sola cuando vuelve internet.
-  - **Ejemplo:** `AppDatabase.kt` almacena las tareas localmente mientras `TareasViewModelIntegrado` observa sus cambios como `Flow`.
-  - **Error típico:** Mostrar una pantalla vacía con error de red en cuanto falla una petición HTTP, ignorando los datos válidos que ya se habían descargado.
-
-- **Checklist verificable de calidad**
-  - **Definición técnica:** Conjunto de comprobaciones reproducibles en línea de comandos (existencia de capas, compilación `assembleDebug` y ejecución de `test`) que validan el estado real del repositorio.
-  - **En palabras sencillas:** Pruebas objetivas que pasan o fallan en terminal, sin depender de "en mi máquina se ve bien".
-  - **Ejemplo:** El bucle `for pieza in ...` combinado con `./gradlew assembleDebug` y `./gradlew test`.
-  - **Error típico:** Dar por terminada una funcionalidad verificando solo que compila, sin ejecutar la suite de tests ni revisar el comportamiento sin conexión.
+**Modelo mental:** Una app Android profesional es un sistema de cinco pilares interdependientes: UI declarativa (Compose) + estado predecible (UDF/StateFlow) + resiliencia sin red (Room + Retrofit) + desacoplamiento (Hilt) + red de seguridad automatizada (tests). Si falta cualquiera de los cinco, el costo de cambio se dispara con cada nueva funcionalidad.
 
 </details>
 
@@ -277,8 +223,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── App Android profesional = ───────────────────────┐
@@ -310,7 +254,7 @@ done
 ./gradlew test
 ```
 
-> **Trampa común:** Confiar únicamente en que `./gradlew assembleDebug` termine en verde oculta fallos de lógica de negocio y errores de R8/proguards. Una verificación mínima antes de cerrar un hito debe ejecutar tanto los tests unitarios (`./gradlew test`) como la inspección de que cada pilar arquitectónico existe y está conectado.
+**Trampa común:** Confiar únicamente en que `./gradlew assembleDebug` termine en verde oculta fallos de lógica de negocio y errores de R8/proguards. Una verificación mínima antes de cerrar un hito debe ejecutar tanto los tests unitarios (`./gradlew test`) como la inspección de que cada pilar arquitectónico existe y está conectado.
 
 #### Ejercicio verificable 3
 Si al ejecutar el script de verificación aparece `[NO CUMPLE] tests_existen` pero los otros cuatro pilares muestran `[CUMPLE]` y `./gradlew assembleDebug` pasa, ¿por qué el proyecto todavía no se considera profesionalmente completo? ¿Qué riesgo inmediato introduce esa ausencia al refactorizar `TareasViewModelIntegrado`?
@@ -337,9 +281,9 @@ Al finalizar este tema podrás:
 - Implementar un caso de uso invocable con `operator fun invoke` y resultados modelados con `sealed interface`.
 - Probar la lógica del caso de uso en milisegundos con JUnit y `runTest` sin necesidad de emulador ni Robolectric.
 
-> **Problema real:** La regla que decide si un conductor tiene capacidad de carga suficiente para aceptar un envío se copia y pega en `ListaViewModel` y en `DetalleViewModel`. Cuando negocio cambia el cálculo para incluir peso reservado, solo se actualiza una pantalla y el conductor termina aceptando envíos que exceden el límite de su vehículo.
+**Problema real:** La regla que decide si un conductor tiene capacidad de carga suficiente para aceptar un envío se copia y pega en `ListaViewModel` y en `DetalleViewModel`. Cuando negocio cambia el cálculo para incluir peso reservado, solo se actualiza una pantalla y el conductor termina aceptando envíos que exceden el límite de su vehículo.
 
-> **Modelo mental:** La capa de dominio es el núcleo de reglas de negocio expresado en Kotlin puro: recibe interfaces de repositorio y devuelve tipos de dominio claros (`Decision.Puede` / `Decision.NoPuede`). Al no depender de `android.*`, compila rápido, se comparte entre múltiples ViewModels y se prueba con simples fakes en memoria.
+**Modelo mental:** La capa de dominio es el núcleo de reglas de negocio expresado en Kotlin puro: recibe interfaces de repositorio y devuelve tipos de dominio claros (`Decision.Puede` / `Decision.NoPuede`). Al no depender de `android.*`, compila rápido, se comparte entre múltiples ViewModels y se prueba con simples fakes en memoria.
 
 #### LA ANALOGÍA
 **Conceptos clave:** capa de dominio, caso de uso, `operator fun invoke`, repositorio, Kotlin puro, prueba unitaria sin Android.
@@ -367,34 +311,12 @@ flowchart LR
 #### CÓMO FUNCIONA
 `PuedeTomarEnvioUseCase` recibe `ConductorRepository` por constructor, consulta el estado actual del conductor en una función `suspend operator fun invoke(envio: Envio)` y calcula la capacidad libre comparándola contra `envio.kilos`. Al devolver una `sealed interface Decision`, cualquier ViewModel que lo invoque queda obligado por el compilador de Kotlin a manejar tanto el caso afirmativo como el déficit exacto en kilos.
 
-#### Glosario del tema
-
-- **Caso de uso (*Use Case* / Interactor)**
-  - **Definición técnica:** Clase de la capa de dominio con una única responsabilidad de negocio que coordina uno o más repositorios y expone su operación principal mediante `operator fun invoke`.
-  - **En palabras sencillas:** Una regla de negocio encapsulada en su propia clase que puedes llamar como si fuera una función.
-  - **Ejemplo:** `puedeTomar(Envio("ENV-1", 20))` ejecutando `PuedeTomarEnvioUseCase.invoke`.
-  - **Error típico:** Crear casos de uso "pasamanos" que solo reenvían `repo.obtenerTodos()` sin agregar ninguna regla, reutilización ni combinación de fuentes.
-
-- **Kotlin puro (sin `android.*`)**
-  - **Definición técnica:** Código que depende únicamente de la biblioteca estándar de Kotlin, `kotlinx.coroutines` y anotaciones estándar (`javax.inject.Inject`), excluyendo clases del SDK de Android (`Context`, `Log`, `Uri`).
-  - **En palabras sencillas:** Lógica que corre directo en la JVM sin necesitar un teléfono ni un emulador.
-  - **Ejemplo:** El paquete `co.rutaflow.conductor.domain` probado con `./gradlew :app:testDebugUnitTest`.
-  - **Error típico:** Importar `android.util.Log` o `R.string.*` dentro de un caso de uso para formatear mensajes de error, acoplando el dominio al framework Android y rompiendo las pruebas JVM.
-
-- **`sealed interface`**
-  - **Definición técnica:** Jerarquía cerrada de tipos conocida en tiempo de compilación que permite modelar estados o resultados finitos con validación exhaustiva en expresiones `when`.
-  - **En palabras sencillas:** Una lista cerrada de respuestas posibles que el compilador te obliga a cubrir por completo.
-  - **Ejemplo:** `Decision.Puede` y `Decision.NoPuede(val faltanKilos: Int)`.
-  - **Error típico:** Devolver un `Boolean` o lanzar excepciones para reglas esperables de negocio (como falta de capacidad), perdiendo datos útiles como `faltanKilos`.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.domain
@@ -454,7 +376,7 @@ PuedeTomarEnvioUseCaseTest > rechaza y dice cuánto falta PASSED
 BUILD SUCCESSFUL
 ```
 
-> **Trampa común:** Poner cadenas visibles para el usuario (`"Te faltan 5 kg"`) dentro de `Decision.NoPuede` en la capa de dominio impide localizar la app con recursos `strings.xml` y mezcla responsabilidades de presentación con reglas de negocio. Devuelve siempre el dato puro (`faltanKilos: Int`) y deja que la capa de UI construya el texto localizado.
+**Trampa común:** Poner cadenas visibles para el usuario (`"Te faltan 5 kg"`) dentro de `Decision.NoPuede` en la capa de dominio impide localizar la app con recursos `strings.xml` y mezcla responsabilidades de presentación con reglas de negocio. Devuelve siempre el dato puro (`faltanKilos: Int`) y deja que la capa de UI construya el texto localizado.
 
 #### Ejercicio verificable 4
 Con un conductor de `capacidadKilos = 100` y `cargaActualKilos = 80`, ¿qué devuelve `PuedeTomarEnvioUseCase` para un envío de `20` kilos y para uno de `25` kilos? ¿Qué pasaría si alguien importara `android.content.Context` dentro de `PuedeTomarEnvioUseCase` al correr `PuedeTomarEnvioUseCaseTest`?
@@ -470,4 +392,40 @@ La capacidad libre es `100 - 80 = 20`. Para `20` kilos, `20 <= 20` es verdadero 
 
 </details>
 
-> **Hacia dónde vamos:** Has completado todo el recorrido de **Aplicación del repartidor Android (aurora-android)** dentro de `~/labs/android/aurora-android`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto integrador: app Android completa** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto integrador: app Android completa** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto integrador: app Android completa** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

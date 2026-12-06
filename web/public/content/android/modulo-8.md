@@ -1,8 +1,6 @@
 # Módulo 8: Android como plataforma — Intents, broadcasts, servicios y content providers
 
-> **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3; cada tema crea su proyecto nuevo, así que copia en su `gradle/libs.versions.toml` las líneas que use). Tema 3 y Tema 6: `implementation(libs.play.services.location)`. Tema 5: `implementation(libs.maps.compose)` y el plugin `alias(libs.plugins.secrets)` (raíz con `apply false`). Tema 7: `implementation(libs.androidx.camera.camera2)`, `implementation(libs.androidx.camera.lifecycle)`, `implementation(libs.androidx.camera.view)`, `implementation(libs.androidx.camera.mlkit.vision)` e `implementation(libs.mlkit.barcode.scanning)`. Todas van dentro de `dependencies { }` de `app/build.gradle.kts`.
-
-> **De dónde venimos:** En el [Módulo 7: Background work](/curso/android/7) cerraste *Práctica verificable de Background work*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Android como plataforma — Intents, broadcasts, servicios y content providers**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+**Dependencias de este módulo** (catálogo del Módulo 0, Tema 3; cada tema crea su proyecto nuevo, así que copia en su `gradle/libs.versions.toml` las líneas que use). Tema 3 y Tema 6: `implementation(libs.play.services.location)`. Tema 5: `implementation(libs.maps.compose)` y el plugin `alias(libs.plugins.secrets)` (raíz con `apply false`). Tema 7: `implementation(libs.androidx.camera.camera2)`, `implementation(libs.androidx.camera.lifecycle)`, `implementation(libs.androidx.camera.view)`, `implementation(libs.androidx.camera.mlkit.vision)` e `implementation(libs.mlkit.barcode.scanning)`. Todas van dentro de `dependencies { }` de `app/build.gradle.kts`.
 
 ## Aprende construyendo
 
@@ -17,9 +15,9 @@ Al finalizar este tema podrás:
 - Recibir resultados de otra app en Jetpack Compose usando la **Activity Result API** (`rememberLauncherForActivityResult` y `ActivityResultContracts`).
 - Manejar de forma segura la ausencia de apps compatibles capturando `ActivityNotFoundException` y entendiendo el rol de `<queries>` desde Android 11.
 
-> **Problema real:** Un repartidor pulsa "Navegar" en un dispositivo de empresa sin Google Maps instalado y la app crashea inmediatamente con `ActivityNotFoundException`; o bien la app intenta llamar por teléfono usando `ACTION_CALL` sin permiso en lugar de `ACTION_DIAL`, provocando un `SecurityException`.
+**Problema real:** Un repartidor pulsa "Navegar" en un dispositivo de empresa sin Google Maps instalado y la app crashea inmediatamente con `ActivityNotFoundException`; o bien la app intenta llamar por teléfono usando `ACTION_CALL` sin permiso en lugar de `ACTION_DIAL`, provocando un `SecurityException`.
 
-> **Modelo mental:** Un Intent explícito señala una clase exacta dentro de tu propia app; un Intent implícito publica una intención abstracta (`acción + datos/MIME`) al sistema Android para que busque qué app instalada sabe cumplirla. Con `rememberLauncherForActivityResult`, esa delegación devuelve un resultado tipado directamente a tu composable sin depender del obsoleto `onActivityResult`.
+**Modelo mental:** Un Intent explícito señala una clase exacta dentro de tu propia app; un Intent implícito publica una intención abstracta (`acción + datos/MIME`) al sistema Android para que busque qué app instalada sabe cumplirla. Con `rememberLauncherForActivityResult`, esa delegación devuelve un resultado tipado directamente a tu composable sin depender del obsoleto `onActivityResult`.
 
 #### LA ANALOGÍA
 Un **Intent explícito** nombra la clase destino (`Intent(context, OtraActivity::class.java)`); un **Intent implícito** describe una **acción** (`ACTION_SEND`, `ACTION_VIEW`) y unos datos o tipo MIME, y el sistema busca las apps que la declaran en su `intent-filter`. `createChooser` muestra el selector. Si nadie puede resolverlo, `startActivity` lanza `ActivityNotFoundException`. La **Activity Result API** (`rememberLauncherForActivityResult` con un contrato como `PickContact` o `TakePicture`) reemplaza a `onActivityResult` y entrega el resultado en un callback. Desde Android 11, para *consultar* qué apps existen debes declararlo en `<queries>` del manifiesto.
@@ -49,34 +47,12 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 #### CÓMO FUNCIONA
 `compartirGuia` crea un `Intent(ACTION_SEND)` de tipo `text/plain` envuelto en `Intent.createChooser` para que el usuario elija la app destinataria; `navegarA` construye una URI `geo:0,0?q=...` codificada con `Uri.encode` dentro de un bloque `try/catch (ActivityNotFoundException)`; y `AccionesEntrega` registra `ActivityResultContracts.PickContact()` con `rememberLauncherForActivityResult` para recibir la URI del contacto seleccionado en un callback tipado.
 
-#### Glosario del tema
-
-- **Intent implícito**
-  - **Definición técnica:** Mensaje del sistema Android que declara una acción (`ACTION_SEND`, `ACTION_VIEW`) junto a una URI o tipo MIME sin nombrar un componente concreto, dejando la resolución a los `intent-filter` instalados.
-  - **En palabras sencillas:** Pedirle a Android "necesito alguien que sepa abrir un mapa o compartir texto" sin acoplarte a una app específica.
-  - **Ejemplo:** `Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(direccion)))`.
-  - **Error típico:** Llamar a `startActivity` sin `try/catch (ActivityNotFoundException)` asumiendo que todo dispositivo tiene Maps o un cliente de correo instalado.
-
-- **Activity Result API (`rememberLauncherForActivityResult`)**
-  - **Definición técnica:** API moderna de AndroidX que asocia un contrato tipado (`ActivityResultContract<I, O>`) a un callback persistente ante cambios de configuración, reemplazando `startActivityForResult`/`onActivityResult`.
-  - **En palabras sencillas:** La forma limpia y tipada de lanzar otra pantalla del sistema y recibir su respuesta dentro de Compose.
-  - **Ejemplo:** `val elegirContacto = rememberLauncherForActivityResult(ActivityResultContracts.PickContact()) { uri -> ... }`.
-  - **Error típico:** Llamar a `elegirContacto.launch(...)` directamente durante la composición en vez de hacerlo dentro de un `onClick` o `LaunchedEffect`.
-
-- **Visibilidad de paquetes (`<queries>`)**
-  - **Definición técnica:** Elemento de `AndroidManifest.xml` introducido en Android 11 (API 30) que declara explícitamente qué intents o paquetes puede consultar tu app mediante `resolveActivity` o `PackageManager`.
-  - **En palabras sencillas:** La lista blanca que le dice a Android qué apps externas necesitas consultar antes de intentar abrirlas.
-  - **Ejemplo:** Declarar un `<intent>` con `ACTION_VIEW` y esquema `geo` dentro de `<queries>` si necesitas consultar `resolveActivity`.
-  - **Error típico:** Comprobar `intent.resolveActivity(packageManager) != null` en Android 11+ sin declarar `<queries>`, obteniendo `null` falsamente aunque la app sí esté instalada.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir android-plataforma-tema1 && cd android-plataforma-tema1
@@ -175,9 +151,9 @@ Al finalizar este tema podrás:
 - Declarar explícitamente la visibilidad del receptor con `ContextCompat.RECEIVER_NOT_EXPORTED` cumpliendo los requisitos obligatorios de Android 14+.
 - Simular eventos del sistema de batería y energía con `adb shell dumpsys battery` para verificar la reacción de la app en tiempo real.
 
-> **Problema real:** Una app de reparto registra un `BroadcastReceiver` para reaccionar a batería baja y reducir la frecuencia de GPS, pero olvida llamar a `unregisterReceiver` al salir de la pantalla o no especifica `RECEIVER_NOT_EXPORTED`. En Android 14+ la app crashea inmediatamente al registrar el receptor con `SecurityException`, y en versiones previas filtra el contexto de la Activity.
+**Problema real:** Una app de reparto registra un `BroadcastReceiver` para reaccionar a batería baja y reducir la frecuencia de GPS, pero olvida llamar a `unregisterReceiver` al salir de la pantalla o no especifica `RECEIVER_NOT_EXPORTED`. En Android 14+ la app crashea inmediatamente al registrar el receptor con `SecurityException`, y en versiones previas filtra el contexto de la Activity.
 
-> **Modelo mental:** Un `BroadcastReceiver` dinámico es un buzón temporal que abres mientras tu pantalla está viva (`DisposableEffect`) y cierras en `onDispose`. Android 14 obliga a indicar si ese buzón solo escucha al sistema/tu app (`RECEIVER_NOT_EXPORTED`) o también a otras apps (`RECEIVER_EXPORTED`), evitando ataques de inyección de broadcasts.
+**Modelo mental:** Un `BroadcastReceiver` dinámico es un buzón temporal que abres mientras tu pantalla está viva (`DisposableEffect`) y cierras en `onDispose`. Android 14 obliga a indicar si ese buzón solo escucha al sistema/tu app (`RECEIVER_NOT_EXPORTED`) o también a otras apps (`RECEIVER_EXPORTED`), evitando ataques de inyección de broadcasts.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -195,28 +171,12 @@ sequenceDiagram
 2. **Entrega reactiva del evento del sistema:** Cuando el dispositivo se conecta al cargador, Android despacha `ACTION_POWER_CONNECTED` a `onReceive`, que actualiza el estado en memoria (`cargando`) sin ejecutar operaciones bloqueantes en el hilo principal.
 3. **Desregistro garantizado al salir:** En `onDispose`, la pantalla invoca `unregisterReceiver`; si omites este paso, el sistema retiene referencias al receptor y al contexto provocando fugas de memoria o entregas sobre una UI destruida.
 
-#### Glosario del tema
-
-- **`BroadcastReceiver` dinámico**
-  - **Definición técnica:** Receptor registrado en tiempo de ejecución con `ContextCompat.registerReceiver` y un `IntentFilter` que solo recibe eventos mientras el contexto que lo registró siga activo.
-  - **En palabras sencillas:** Un oyente de avisos del sistema que enciendes al abrir la pantalla y apagas al cerrarla.
-  - **Ejemplo:** `EnergiaReceiver` escuchando `ACTION_POWER_CONNECTED`, `ACTION_POWER_DISCONNECTED` y `ACTION_BATTERY_LOW`.
-  - **Error típico:** Ejecutar trabajo largo (red o base de datos) dentro de `onReceive`, que corre en el hilo principal y provoca ANR si supera unos segundos.
-
-- **`RECEIVER_NOT_EXPORTED` vs `RECEIVER_EXPORTED`**
-  - **Definición técnica:** Bandera obligatoria desde Android 14 (API 34) para receptores dinámicos que controla si otras aplicaciones pueden enviar broadcasts hacia ese receptor (los broadcasts protegidos del sistema siempre se entregan aunque sea `NOT_EXPORTED`).
-  - **En palabras sencillas:** Cerrar la puerta a broadcasts de otras apps desconocidas mientras sigues recibiendo los avisos oficiales de Android.
-  - **Ejemplo:** `ContextCompat.registerReceiver(context, receiver, filtro, ContextCompat.RECEIVER_NOT_EXPORTED)`.
-  - **Error típico:** Usar `RECEIVER_EXPORTED` sin necesidad o llamar a `context.registerReceiver` sin bandera en `targetSdk 34+`, causando `SecurityException`.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir android-plataforma-tema2 && cd android-plataforma-tema2
@@ -311,9 +271,9 @@ Al finalizar este tema podrás:
 - Solicitar actualizaciones periódicas al `FusedLocationProviderClient` con `LocationRequest` equilibrando precisión y consumo de batería.
 - Simular coordenadas GPS en el emulador con `adb emu geo fix` y detener limpiamente el servicio en `onDestroy`.
 
-> **Problema real:** Una app de entregas intenta leer el GPS en segundo plano usando un servicio normal o sin declarar `android:foregroundServiceType="location"`. Android mata el servicio en pocos segundos al pasar a segundo plano o lanza `MissingForegroundServiceTypeException` en Android 14+, y Google Play rechaza la publicación por uso injustificado de ubicación en segundo plano.
+**Problema real:** Una app de entregas intenta leer el GPS en segundo plano usando un servicio normal o sin declarar `android:foregroundServiceType="location"`. Android mata el servicio en pocos segundos al pasar a segundo plano o lanza `MissingForegroundServiceTypeException` en Android 14+, y Google Play rechaza la publicación por uso injustificado de ubicación en segundo plano.
 
-> **Modelo mental:** Un Foreground Service es un contrato transparente con el usuario y el sistema: declaras el tipo exacto (`location`), muestras una notificación persistente visible mientras la ruta está activa y liberas el `LocationCallback` en `onDestroy` en cuanto termina la jornada.
+**Modelo mental:** Un Foreground Service es un contrato transparente con el usuario y el sistema: declaras el tipo exacto (`location`), muestras una notificación persistente visible mientras la ruta está activa y liberas el `LocationCallback` en `onDestroy` en cuanto termina la jornada.
 
 #### LA ANALOGÍA
 Un **foreground service** es un servicio que el usuario sabe que está corriendo: debe mostrar una notificación persistente y, desde Android 14, declarar su **tipo** (`location`, `dataSync`, `mediaPlayback`…) en el manifiesto y al llamar `startForeground`, además del permiso específico (`FOREGROUND_SERVICE_LOCATION`). El **FusedLocationProviderClient** combina GPS, Wi-Fi y redes móviles; con `LocationRequest` eliges prioridad e intervalo para equilibrar precisión y batería. Las actualizaciones se detienen en `onDestroy`.
@@ -343,20 +303,6 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 #### CÓMO FUNCIONA
 Al iniciar `SeguimientoService` con `startForegroundService`, el servicio crea su canal de notificación, invoca `ServiceCompat.startForeground` con `ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION` dentro de los primeros 5 segundos y registra un `LocationCallback` en `FusedLocationProviderClient` cada 15 segundos con `PRIORITY_BALANCED_POWER_ACCURACY`. Al detener el servicio, `onDestroy` invoca `removeLocationUpdates` para apagar el radio GPS.
 
-#### Glosario del tema
-
-- **Foreground Service (`foregroundServiceType="location"`)**
-  - **Definición técnica:** Servicio Android de alta prioridad que realiza una operación perceptible para el usuario mediante una notificación persistente y exige declarar su tipo específico y permiso asociado desde Android 14.
-  - **En palabras sencillas:** Un servicio en segundo plano con luz encendida en la barra de notificaciones para que el usuario sepa que la app está rastreando la ruta.
-  - **Ejemplo:** `ServiceCompat.startForeground(this, NOTIF_ID, notificacion, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)`.
-  - **Error típico:** Tardar más de 5 segundos en llamar a `startForeground(...)` tras `startForegroundService(...)`, provocando `ForegroundServiceDidNotStartInTimeException`.
-
-- **`FusedLocationProviderClient` y `LocationRequest`**
-  - **Definición técnica:** API de Google Play Services que fusiona sensores (GPS, Wi-Fi, torres celulares) para entregar ubicación óptima según la prioridad e intervalo configurados en `LocationRequest.Builder`.
-  - **En palabras sencillas:** El gestor inteligente de ubicación que elige la mejor combinación de antenas para no agotar la batería.
-  - **Ejemplo:** `LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 15_000L).build()`.
-  - **Error típico:** Usar `PRIORITY_HIGH_ACCURACY` con intervalos de 1 segundo sin liberar el `LocationCallback` en `onDestroy`, vaciando la batería del repartidor en pocas horas.
-
 </details>
 
 <details>
@@ -366,8 +312,6 @@ Al iniciar `SeguimientoService` con `startForegroundService`, el servicio crea s
 Al finalizar podrás mantener un seguimiento de ubicación con la app en segundo plano usando un *foreground service* de tipo `location`, pedir actualizaciones al FusedLocationProvider con un intervalo que cuida la batería y simular posiciones en el emulador. Prerrequisitos: Tema 2 de este módulo y Módulo 8 (trabajo en segundo plano).
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Declara los permisos y el servicio en `AndroidManifest.xml`:
 
@@ -448,7 +392,7 @@ adb emu geo fix -74.0817 4.6097
 adb logcat -s RutaFlow
 ```
 
-> **Trampa común:** Iniciar un `ForegroundService` de tipo `location` desde segundo plano en Android 14+ sin que la app haya estado en primer plano o sin tener concedido `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` lanza `SecurityException` o `ForegroundServiceStartNotAllowedException`. Inicia siempre el servicio cuando el conductor pulsa "Iniciar ruta" en primer plano y verifica permisos antes.
+**Trampa común:** Iniciar un `ForegroundService` de tipo `location` desde segundo plano en Android 14+ sin que la app haya estado en primer plano o sin tener concedido `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` lanza `SecurityException` o `ForegroundServiceStartNotAllowedException`. Inicia siempre el servicio cuando el conductor pulsa "Iniciar ruta" en primer plano y verifica permisos antes.
 
 #### Ejercicio verificable 3
 Al ejecutar `adb emu geo fix -74.0817 4.6097`, observa el orden de los argumentos (`longitud` primero, `latitud` después). ¿Qué mensaje aparece en `adb logcat -s RutaFlow` y qué ocurriría en Android 14 si eliminaras `android:foregroundServiceType="location"` del `AndroidManifest.xml`?
@@ -475,9 +419,9 @@ Al finalizar este tema podrás:
 - Traducir archivos privados de la caché a URIs `content://` mediante `FileProvider.getUriForFile` concediendo permiso temporal con `FLAG_GRANT_READ_URI_PERMISSION`.
 - Explicar por qué Android 7+ prohíbe compartir URIs `file://` entre apps (`FileUriExposedException`).
 
-> **Problema real:** Un repartidor intenta enviar el comprobante de entrega por correo o WhatsApp usando `Uri.fromFile(archivo)`. En cualquier teléfono con Android 7 o superior la app crashea inmediatamente con `FileUriExposedException` porque Android prohíbe exponer rutas internas del sistema de archivos a procesos externos.
+**Problema real:** Un repartidor intenta enviar el comprobante de entrega por correo o WhatsApp usando `Uri.fromFile(archivo)`. En cualquier teléfono con Android 7 o superior la app crashea inmediatamente con `FileUriExposedException` porque Android prohíbe exponer rutas internas del sistema de archivos a procesos externos.
 
-> **Modelo mental:** `FileProvider` actúa como una aduana segura delante de tus archivos privados: solo los subdirectorios declarados en `rutas_compartidas.xml` pueden recibir una URI opaca `content://`, y `FLAG_GRANT_READ_URI_PERMISSION` otorga un pase de lectura temporal únicamente a la app elegida por el usuario.
+**Modelo mental:** `FileProvider` actúa como una aduana segura delante de tus archivos privados: solo los subdirectorios declarados en `rutas_compartidas.xml` pueden recibir una URI opaca `content://`, y `FLAG_GRANT_READ_URI_PERMISSION` otorga un pase de lectura temporal únicamente a la app elegida por el usuario.
 
 #### LA ANALOGÍA
 Un **ContentProvider** expone datos de una app mediante URI `content://` y controla quién accede. `FileProvider` es un ContentProvider ya hecho para archivos: en `rutas_compartidas.xml` declaras qué carpetas se pueden compartir, `getUriForFile` traduce un `File` a una URI `content://`, y `FLAG_GRANT_READ_URI_PERMISSION` da permiso **temporal** solo a la app que recibe el Intent. Desde Android 7, enviar una URI `file://` a otra app lanza `FileUriExposedException`, porque revelaría rutas internas y dependería de permisos de archivo globales.
@@ -510,28 +454,12 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 #### CÓMO FUNCIONA
 `compartirComprobante` escribe el comprobante dentro de `context.cacheDir/comprobantes/`, obtiene su URI segura `content://${packageName}.archivos/comprobantes/...` mediante `FileProvider.getUriForFile`, la adjunta tanto en `EXTRA_STREAM` como en `clipData` (necesario para propagar el permiso en `createChooser`) y añade `FLAG_GRANT_READ_URI_PERMISSION` antes de lanzar el selector.
 
-#### Glosario del tema
-
-- **`FileProvider`**
-  - **Definición técnica:** Subclase de `ContentProvider` de AndroidX que genera URIs `content://` para archivos privados declarados en un archivo XML de rutas (`FILE_PROVIDER_PATHS`) con permisos temporales por Intent.
-  - **En palabras sencillas:** El mensajero oficial que entrega un archivo privado tuyo a otra app sin revelarle dónde está guardado.
-  - **Ejemplo:** `FileProvider.getUriForFile(context, "${context.packageName}.archivos", archivo)`.
-  - **Error típico:** Declarar `android:exported="true"` en el `<provider>` de `FileProvider`, lo cual lanza una `SecurityException` al arrancar la app.
-
-- **`FLAG_GRANT_READ_URI_PERMISSION` + `clipData`**
-  - **Definición técnica:** Bandera de `Intent` que concede lectura temporal sobre las URIs en `data` o `clipData` a la actividad receptora; incluir `clipData = ClipData.newRawUri(...)` garantiza que `Intent.createChooser` propague el permiso correctamente en todas las versiones de Android.
-  - **En palabras sencillas:** El permiso de un solo uso que viaja pegado al comprobante para que solo la app que elijas pueda leerlo.
-  - **Ejemplo:** `clipData = ClipData.newRawUri("comprobante", uri)` junto a `addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)`.
-  - **Error típico:** Poner la URI solo en `EXTRA_STREAM` sin `clipData` o sin `FLAG_GRANT_READ_URI_PERMISSION`, haciendo que la app receptora falle al abrir el archivo adjunto.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir android-plataforma-tema4 && cd android-plataforma-tema4
@@ -597,7 +525,7 @@ adb shell am start -n com.rutaflow.repartidor/.MainActivity
 adb logcat -s RutaFlow
 ```
 
-> **Trampa común:** Guardar el archivo en `context.filesDir` mientras `rutas_compartidas.xml` solo declara `<cache-path name="comprobantes" path="comprobantes/" />` hace que `FileProvider.getUriForFile` lance `IllegalArgumentException: Failed to find configured root`. El elemento XML (`cache-path`, `files-path`) debe coincidir exactamente con el directorio donde creaste el `File`.
+**Trampa común:** Guardar el archivo en `context.filesDir` mientras `rutas_compartidas.xml` solo declara `<cache-path name="comprobantes" path="comprobantes/" />` hace que `FileProvider.getUriForFile` lance `IllegalArgumentException: Failed to find configured root`. El elemento XML (`cache-path`, `files-path`) debe coincidir exactamente con el directorio donde creaste el `File`.
 
 #### Ejercicio verificable 4
 En `compartirComprobante`, si reemplazas `<cache-path name="comprobantes" path="comprobantes/" />` por `<files-path name="comprobantes" path="comprobantes/" />` sin cambiar `File(context.cacheDir, "comprobantes")`, ¿qué excepción ocurre al pulsar compartir? ¿Y por qué `android:authorities` usa `${applicationId}.archivos` en vez de un texto fijo?
@@ -624,9 +552,9 @@ Al finalizar este tema podrás:
 - Encuadrar automáticamente múltiples coordenadas calculando `LatLngBounds` y animando `CameraPositionState` dentro de un `LaunchedEffect`.
 - Proteger la clave de Maps SDK mediante `local.properties` + plugin Secrets Gradle y restricciones de paquete + SHA-1 en Google Cloud.
 
-> **Problema real:** Un desarrollador pega la clave de Google Maps directamente en `AndroidManifest.xml` y la sube a un repositorio público de GitHub; en horas, terceros la reutilizan y generan cargos inesperados en Google Cloud. Además, al cargar una ruta con tres paradas, el mapa abre en el océano Atlántico (`0,0`) porque nadie animó la cámara al `LatLngBounds` de las paradas.
+**Problema real:** Un desarrollador pega la clave de Google Maps directamente en `AndroidManifest.xml` y la sube a un repositorio público de GitHub; en horas, terceros la reutilizan y generan cargos inesperados en Google Cloud. Además, al cargar una ruta con tres paradas, el mapa abre en el océano Atlántico (`0,0`) porque nadie animó la cámara al `LatLngBounds` de las paradas.
 
-> **Modelo mental:** `GoogleMap` en Compose combina estado declarativo (la lista de `paradas` produce `Marker` y `Polyline`) con un estado imperativo de cámara (`CameraPositionState`). Los cambios en `paradas` disparan un `LaunchedEffect(paradas)` que calcula la caja envolvente (`LatLngBounds`) y anima la cámara suavemente sin interferir con el arrastre manual del usuario.
+**Modelo mental:** `GoogleMap` en Compose combina estado declarativo (la lista de `paradas` produce `Marker` y `Polyline`) con un estado imperativo de cámara (`CameraPositionState`). Los cambios en `paradas` disparan un `LaunchedEffect(paradas)` que calcula la caja envolvente (`LatLngBounds`) y anima la cámara suavemente sin interferir con el arrastre manual del usuario.
 
 #### LA ANALOGÍA
 **Conceptos clave:** `GoogleMap`, `CameraPositionState`, `Marker`, `Polyline`, `LatLngBounds`, clave de API restringida.
@@ -652,28 +580,12 @@ flowchart LR
 #### CÓMO FUNCIONA
 `MapaRuta` crea un `CameraPositionState` recordado entre recomposiciones y, cada vez que cambia `paradas` con al menos dos puntos, construye un `LatLngBounds` que incluye todas las coordenadas y llama a `camara.animate(CameraUpdateFactory.newLatLngBounds(limites, 120))`. Dentro del contenido de `GoogleMap`, itera `paradas` para dibujar cada `Marker` numerado y traza la `Polyline` que une toda la ruta.
 
-#### Glosario del tema
-
-- **`CameraPositionState`**
-  - **Definición técnica:** Estado observable de Maps Compose creado con `rememberCameraPositionState` que controla posición, zoom, inclinación y animaciones de la cámara del mapa.
-  - **En palabras sencillas:** El control remoto de la cámara que enfoca el mapa y recuerda dónde lo dejó el usuario.
-  - **Ejemplo:** `camara.animate(CameraUpdateFactory.newLatLngBounds(limites, 120))`.
-  - **Error típico:** Llamar a `camara.animate(...)` directamente en el cuerpo del composable en vez de dentro de un `LaunchedEffect`, provocando animaciones infinitas en cada recomposición.
-
-- **`LatLngBounds`**
-  - **Definición técnica:** Rectángulo geográfico mínimo (esquina suroeste y noreste) construido con `LatLngBounds.builder().include(...)` para encuadrar un conjunto de coordenadas en pantalla con un margen en píxeles.
-  - **En palabras sencillas:** La caja invisible que abraza todas tus paradas para que quepan a la vista al mismo tiempo.
-  - **Ejemplo:** Incluir Bodega, Calle 26 y Cliente antes de animar la cámara con `120` píxeles de padding.
-  - **Error típico:** Llamar a `LatLngBounds.builder().build()` cuando `paradas` está vacía (lanza `IllegalStateException: no included points`) o con 1 solo punto sin controlar el zoom máximo.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.mapa
@@ -723,7 +635,7 @@ El mapa abre centrado en Bogotá con tres marcadores numerados 1, 2 y 3 unidos p
 Al tocar un marcador aparece su título, por ejemplo «2. Calle 26».
 ```
 
-> **Trampa común:** Instanciar `MarkerState(p.posicion)` directamente en cada recomposición dentro de `forEachIndexed` sin `rememberMarkerState(key = p.nombre, position = p.posicion)` recrea el estado interno del marcador si la lista recompone con frecuencia, haciendo que el globo de información (*InfoWindow*) abierto se cierre inesperadamente.
+**Trampa común:** Instanciar `MarkerState(p.posicion)` directamente en cada recomposición dentro de `forEachIndexed` sin `rememberMarkerState(key = p.nombre, position = p.posicion)` recrea el estado interno del marcador si la lista recompone con frecuencia, haciendo que el globo de información (*InfoWindow*) abierto se cierre inesperadamente.
 
 #### Ejercicio verificable 5
 En `MapaRuta`, ¿por qué la condición del `LaunchedEffect(paradas)` comprueba `if (paradas.size >= 2)` antes de construir `LatLngBounds`? ¿Qué deberías hacer en el caso `paradas.size == 1` para que el mapa sí enfoque esa única parada sin quedar en `(0, 0)`?
@@ -750,9 +662,9 @@ Al finalizar este tema podrás:
 - Calcular la magnitud del vector de aceleración `sqrt(x² + y² + z²)` teniendo en cuenta la gravedad terrestre (~`9.8 m/s²`) para detectar impactos.
 - Simular sacudidas e inclinaciones en los sensores virtuales del emulador y verificar los eventos en Logcat.
 
-> **Problema real:** Un paquete frágil sufre un golpe fuerte durante el transporte y el cliente reclama daños sin evidencia. Si la app lee el acelerómetro con `SENSOR_DELAY_FASTEST` y olvida llamar a `unregisterListener` al cerrar la pantalla, agota la batería rápidamente y genera cientos de eventos por segundo en el hilo principal.
+**Problema real:** Un paquete frágil sufre un golpe fuerte durante el transporte y el cliente reclama daños sin evidencia. Si la app lee el acelerómetro con `SENSOR_DELAY_FASTEST` y olvida llamar a `unregisterListener` al cerrar la pantalla, agota la batería rápidamente y genera cientos de eventos por segundo en el hilo principal.
 
-> **Modelo mental:** `SensorManager` entrega flujos continuos de hardware (`onSensorChanged`) que consumen energía mientras haya un listener activo. El acelerómetro físico siempre incluye la gravedad (~`9.8 m/s²` en reposo), así que un umbral de impacto (como `25 m/s²`) distingue un golpe real del movimiento normal, y `DisposableEffect` asegura que el sensor se apague al salir.
+**Modelo mental:** `SensorManager` entrega flujos continuos de hardware (`onSensorChanged`) que consumen energía mientras haya un listener activo. El acelerómetro físico siempre incluye la gravedad (~`9.8 m/s²` en reposo), así que un umbral de impacto (como `25 m/s²`) distingue un golpe real del movimiento normal, y `DisposableEffect` asegura que el sensor se apague al salir.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -767,28 +679,12 @@ flowchart LR
 2. **Cálculo de magnitud total:** Calcular la norma euclidiana `√(x² + y² + z²)` vuelve la detección independiente de cómo esté girado el teléfono y recuerda que en reposo el valor base ronda `9.8 m/s²` por la gravedad terrestre.
 3. **Evaluación del umbral de impacto:** Solo cuando la magnitud supera el límite configurado (`> 25 m/s²`) se registra un evento de golpe y se descartan vibraciones normales; además debes llamar a `unregisterListener` al cerrar la pantalla para no drenar la batería.
 
-#### Glosario del tema
-
-- **`SensorManager` y `SensorEventListener`**
-  - **Definición técnica:** Servicio del sistema Android que da acceso a sensores de movimiento, posición y ambiente (`getDefaultSensor`) entregando muestras en `onSensorChanged(event)`.
-  - **En palabras sencillas:** El tablero de sensores físicos del teléfono al que te suscribes para recibir lecturas de movimiento.
-  - **Ejemplo:** `gestor.registerListener(oyente, acelerometro, SensorManager.SENSOR_DELAY_GAME)`.
-  - **Error típico:** Asumir que `getDefaultSensor(...)` nunca devuelve `null` (algunos dispositivos o emuladores carecen de giroscopio o barómetro) o no invocar `unregisterListener` al salir.
-
-- **Magnitud de aceleración y gravedad (`~9.8 m/s²`)**
-  - **Definición técnica:** Norma euclidiana del vector `(x, y, z)` entregado por `TYPE_ACCELEROMETER`, que en reposo marca aproximadamente `9.81 m/s²` por la aceleración gravitatoria terrestre (a diferencia de `TYPE_LINEAR_ACCELERATION`, que la descuenta).
-  - **En palabras sencillas:** La fuerza total que siente el teléfono combinando los tres ejes; quieto sobre la mesa marca casi `9.8`, no `0`.
-  - **Ejemplo:** `val magnitud = sqrt(x * x + y * y + z * z); if (magnitud > 25f) alGolpe(magnitud)`.
-  - **Error típico:** Poner un umbral de golpe de `5f` esperando `0` en reposo y disparar alertas falsas continuamente por la gravedad normal.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.sensores
@@ -834,7 +730,7 @@ En reposo no se registra nada (magnitud cercana a 9.8).
 Al mover bruscamente el sensor virtual, `alGolpe` recibe un valor mayor que 25 y Logcat muestra, por ejemplo: I Golpes: golpe de 31.4 m/s²
 ```
 
-> **Trampa común:** Usar `SensorManager.SENSOR_DELAY_FASTEST` (frecuencias superiores a 200 Hz) exige en Android 12+ el permiso adicional `HIGH_SAMPLING_RATE_SENSORS` y drena la batería sin mejorar la detección de golpes. Para la mayoría de casos de uso bastan `SENSOR_DELAY_NORMAL` o `SENSOR_DELAY_GAME`, y recuerda usar `rememberUpdatedState(alGolpe)` si el callback puede cambiar durante la composición.
+**Trampa común:** Usar `SensorManager.SENSOR_DELAY_FASTEST` (frecuencias superiores a 200 Hz) exige en Android 12+ el permiso adicional `HIGH_SAMPLING_RATE_SENSORS` y drena la batería sin mejorar la detección de golpes. Para la mayoría de casos de uso bastan `SENSOR_DELAY_NORMAL` o `SENSOR_DELAY_GAME`, y recuerda usar `rememberUpdatedState(alGolpe)` si el callback puede cambiar durante la composición.
 
 #### Ejercicio verificable 6
 En `DetectorGolpes(umbral = 25f)`, si el teléfono está completamente quieto sobre una mesa (`x = 0, y = 0, z = 9.81`), ¿qué valor calcula `magnitud` y por qué no dispara `alGolpe`? ¿Qué ocurre si un golpe genera `(x = 20, y = 15, z = 10)`?
@@ -861,9 +757,9 @@ Al finalizar este tema podrás:
 - Procesar eventos `GEOFENCE_TRANSITION_ENTER` en `GeocercaReceiver` validando errores con `GeofencingEvent.fromIntent(intent)`.
 - Solicitar `ACCESS_FINE_LOCATION` y `ACCESS_BACKGROUND_LOCATION` en el orden escalonado exigido por Android 11+ y Google Play.
 
-> **Problema real:** Una app de entregas mantiene el GPS encendido al máximo todo el día para comprobar si el conductor llegó a cada parada, agotando la batería a mediodía. O bien intenta pedir `ACCESS_FINE_LOCATION` y `ACCESS_BACKGROUND_LOCATION` juntos en el mismo diálogo, haciendo que Android 11+ ignore silenciosamente la solicitud.
+**Problema real:** Una app de entregas mantiene el GPS encendido al máximo todo el día para comprobar si el conductor llegó a cada parada, agotando la batería a mediodía. O bien intenta pedir `ACCESS_FINE_LOCATION` y `ACCESS_BACKGROUND_LOCATION` juntos en el mismo diálogo, haciendo que Android 11+ ignore silenciosamente la solicitud.
 
-> **Modelo mental:** Una geocerca delega la vigilancia geográfica a Google Play Services: en vez de que tu app pregunte constantemente dónde está el teléfono, registras un radio (por ejemplo, `200 m`) con expiración y entregas un `PendingIntent` al sistema. Play Services despierta a tu `GeocercaReceiver` solo cuando cruzas la frontera de la zona.
+**Modelo mental:** Una geocerca delega la vigilancia geográfica a Google Play Services: en vez de que tu app pregunte constantemente dónde está el teléfono, registras un radio (por ejemplo, `200 m`) con expiración y entregas un `PendingIntent` al sistema. Play Services despierta a tu `GeocercaReceiver` solo cuando cruzas la frontera de la zona.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -882,28 +778,12 @@ sequenceDiagram
 2. **Vigilancia delegada de bajo consumo:** En lugar de mantener el GPS abierto todo el día desde tu proceso, Google Play Services combina red, Wi-Fi y ubicación fusionada en segundo plano mientras el conductor se desplaza.
 3. **Disparo diferido al cruzar el radio:** Cuando el sistema detecta la entrada a la zona `ENV-42`, rellena los extras del `PendingIntent` e invoca a `GeocercaReceiver`, que emite la notificación de llegada incluso si la UI estaba cerrada.
 
-#### Glosario del tema
-
-- **Geocerca (*Geofence*)**
-  - **Definición técnica:** Perímetro circular definido por latitud, longitud, radio en metros, tipos de transición (`ENTER`, `EXIT`, `DWELL`) y duración de expiración gestionado por `GeofencingClient`.
-  - **En palabras sencillas:** Un círculo invisible alrededor de la dirección de entrega que avisa a tu app cuando entras en él.
-  - **Ejemplo:** `setCircularRegion(lat, lng, 200f)` con `GEOFENCE_TRANSITION_ENTER` y expiración de 8 horas.
-  - **Error típico:** Configurar radios diminutos (como `10 m`) en entornos urbanos con rebote de GPS o registrar más de 100 geocercas simultáneas (límite por app en Android).
-
-- **`PendingIntent` mutable (`FLAG_MUTABLE`)**
-  - **Definición técnica:** Token diferido que autoriza a Google Play Services a invocar `GeocercaReceiver` añadiendo los extras de `GeofencingEvent` al `Intent` original (por eso requiere `FLAG_MUTABLE` desde Android 12).
-  - **En palabras sencillas:** Un sobre predirigido a tu receptor donde Play Services escribe qué geocerca se activó antes de entregártelo.
-  - **Ejemplo:** `PendingIntent.getBroadcast(contexto, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)`.
-  - **Error típico:** Usar `FLAG_IMMUTABLE` en el `PendingIntent` de geocercas, lo que impide a Play Services rellenar los extras y hace que `GeofencingEvent.fromIntent(intent)` reciba datos vacíos o nulos.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.geocercas
@@ -975,7 +855,7 @@ Al simular la llegada a 4.6097,-74.0817, Logcat muestra:
 I Geocerca: llegando a ENV-42
 ```
 
-> **Trampa común:** Asumir que las geocercas sobreviven a un reinicio del teléfono o al borrado de datos de Play Services hace que el conductor deje de recibir alertas al día siguiente. Si necesitas persistir geocercas activas entre reinicios, debes volver a registrarlas al recibir `ACTION_BOOT_COMPLETED` o al abrir la jornada.
+**Trampa común:** Asumir que las geocercas sobreviven a un reinicio del teléfono o al borrado de datos de Play Services hace que el conductor deje de recibir alertas al día siguiente. Si necesitas persistir geocercas activas entre reinicios, debes volver a registrarlas al recibir `ACTION_BOOT_COMPLETED` o al abrir la jornada.
 
 #### Ejercicio verificable 7
 En `Geocercas.kt`, el `PendingIntent` usa `PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE` y `Geofence.Builder()` fija un radio de `200f` metros. ¿Qué falla silenciosamente si cambias `FLAG_MUTABLE` por `FLAG_IMMUTABLE` en Android 12+? ¿Y por qué debes pedir `ACCESS_BACKGROUND_LOCATION` en un segundo paso separado después de `ACCESS_FINE_LOCATION`?
@@ -1002,9 +882,9 @@ Al finalizar este tema podrás:
 - Conectar **ML Kit Barcode Scanning** mediante `MlKitAnalyzer` para leer códigos Code 128 y QR directamente en el dispositivo sin conexión a internet.
 - Validar el formato de los códigos leídos con expresiones regulares y liberar automáticamente la cámara al salir de la pantalla.
 
-> **Problema real:** Un repartidor intenta escanear el código de barras de un paquete en un sótano sin cobertura móvil; si la app depende de un servicio en la nube falla, y si no valida el texto leído ni restringe los formatos de ML Kit, escanea accidentalmente el QR publicitario de la caja y dispara múltiples lecturas por segundo.
+**Problema real:** Un repartidor intenta escanear el código de barras de un paquete en un sótano sin cobertura móvil; si la app depende de un servicio en la nube falla, y si no valida el texto leído ni restringe los formatos de ML Kit, escanea accidentalmente el QR publicitario de la caja y dispara múltiples lecturas por segundo.
 
-> **Modelo mental:** `LifecycleCameraController` coordina la cámara física con el `LifecycleOwner` de la pantalla para abrirla y cerrarla sin fugas, mientras `MlKitAnalyzer` alimenta cada fotograma de `ImageAnalysis` al escáner local de ML Kit. Restringir formatos (`FORMAT_CODE_128`, `FORMAT_QR_CODE`) y validar con `Regex("ENV-\\d+")` convierte el flujo bruto de video en eventos limpios de negocio.
+**Modelo mental:** `LifecycleCameraController` coordina la cámara física con el `LifecycleOwner` de la pantalla para abrirla y cerrarla sin fugas, mientras `MlKitAnalyzer` alimenta cada fotograma de `ImageAnalysis` al escáner local de ML Kit. Restringir formatos (`FORMAT_CODE_128`, `FORMAT_QR_CODE`) y validar con `Regex("ENV-\\d+")` convierte el flujo bruto de video en eventos limpios de negocio.
 
 #### LA ANALOGÍA
 **Conceptos clave:** CameraX, caso de uso (`Preview`, `ImageCapture`, `ImageAnalysis`), `LifecycleCameraController`, ML Kit, `BarcodeScanner`, procesamiento en el dispositivo.
@@ -1038,28 +918,12 @@ flowchart LR
 #### CÓMO FUNCIONA
 `PantallaEscaneo` incrusta `PreviewView` mediante `AndroidView` y enlaza un `LifecycleCameraController` con los casos de uso `IMAGE_CAPTURE` e `IMAGE_ANALYSIS` atados al `LocalLifecycleOwner`. Cada fotograma pasa por `MlKitAnalyzer` configurado únicamente para `Code 128` y `QR`, extrae el primer `rawValue` que coincida con `ENV-\d+` y notifica a `alLeerGuia`.
 
-#### Glosario del tema
-
-- **`LifecycleCameraController`**
-  - **Definición técnica:** Controlador de alto nivel de CameraX que administra `Preview`, `ImageCapture` e `ImageAnalysis`, gestiona zoom/enfoque y vincula apertura/cierre de hardware al `LifecycleOwner`.
-  - **En palabras sencillas:** El piloto automático de la cámara que la enciende al entrar en la pantalla y la apaga sola al salir.
-  - **Ejemplo:** `controlador.bindToLifecycle(ciclo)` tras habilitar `IMAGE_CAPTURE or IMAGE_ANALYSIS`.
-  - **Error típico:** Usar la API legacy `android.hardware.Camera` o manejar `Camera2` a mano sin liberar sesiones en `onPause`, bloqueando la cámara para el resto del teléfono.
-
-- **`MlKitAnalyzer` (análisis *on-device*)**
-  - **Definición técnica:** Implementación de `ImageAnalysis.Analyzer` que transforma coordenadas entre el sensor y `PreviewView` (`COORDINATE_SYSTEM_VIEW_REFERENCED`) y ejecuta detectores locales de ML Kit sin subir imágenes a la red.
-  - **En palabras sencillas:** El puente que le pasa los fotogramas de la cámara a ML Kit para leer códigos de barras sin gastar datos ni salir del teléfono.
-  - **Ejemplo:** `MlKitAnalyzer(listOf(escaner), COORDINATE_SYSTEM_VIEW_REFERENCED, executor) { resultado -> ... }`.
-  - **Error típico:** No cerrar ni desacoplar el análisis tras leer una guía válida, disparando `alLeerGuia("ENV-42")` decenas de veces por segundo mientras el código sigue frente a la lente.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.conductor.camara
@@ -1115,7 +979,7 @@ Al apuntar a un código con el texto ENV-42, se llama `alLeerGuia("ENV-42")` y l
 Un código QR con otro texto (por ejemplo, una URL) se ignora.
 ```
 
-> **Trampa común:** En `PantallaEscaneo`, mientras el código `ENV-42` permanezca frente a la cámara, `MlKitAnalyzer` analizará múltiples fotogramas por segundo e invocará `alLeerGuia("ENV-42")` repetidamente. Añade un *guard* de estado (por ejemplo, `var yaLeido` o `clearImageAnalysisAnalyzer()`) para navegar o confirmar exactamente una vez, y recuerda pedir el permiso `CAMERA` antes de componer `PantallaEscaneo`.
+**Trampa común:** En `PantallaEscaneo`, mientras el código `ENV-42` permanezca frente a la cámara, `MlKitAnalyzer` analizará múltiples fotogramas por segundo e invocará `alLeerGuia("ENV-42")` repetidamente. Añade un *guard* de estado (por ejemplo, `var yaLeido` o `clearImageAnalysisAnalyzer()`) para navegar o confirmar exactamente una vez, y recuerda pedir el permiso `CAMERA` antes de componer `PantallaEscaneo`.
 
 #### Ejercicio verificable 8
 En `PantallaEscaneo`, apuntas la cámara sucesivamente a tres códigos: (1) un Code 128 con texto `"ENV-42"`, (2) un QR con texto `"https://rutaflow.co"` y (3) un Code 128 con texto `"ENV-ABC"`. ¿Para cuál de los tres se invoca `alLeerGuia` y por qué restringir `setBarcodeFormats(Barcode.FORMAT_CODE_128, Barcode.FORMAT_QR_CODE)` mejora el rendimiento?
@@ -1142,9 +1006,9 @@ Al finalizar este tema podrás:
 - Implementar el flujo completo BLE: escaneo filtrado por UUID de servicio -> `connectGatt` -> `discoverServices` -> `readCharacteristic` -> `close()`.
 - Decodificar una característica GATT binaria en formato *little-endian* (Weight Measurement `0x2A9D`) y liberar la conexión sin fugas.
 
-> **Problema real:** Un repartidor pesa paquetes con una báscula Bluetooth del camión, pero la app escanea sin filtro durante minutos, lanza dos `readCharacteristic` seguidas sin esperar callback (haciendo que la segunda falle silenciosamente) y nunca llama a `gatt.close()`, agotando las conexiones GATT simultáneas del chip Bluetooth hasta bloquear el teléfono.
+**Problema real:** Un repartidor pesa paquetes con una báscula Bluetooth del camión, pero la app escanea sin filtro durante minutos, lanza dos `readCharacteristic` seguidas sin esperar callback (haciendo que la segunda falle silenciosamente) y nunca llama a `gatt.close()`, agotando las conexiones GATT simultáneas del chip Bluetooth hasta bloquear el teléfono.
 
-> **Modelo mental:** Bluetooth Low Energy funciona como una máquina de estados estrictamente secuencial y orientada a callbacks: primero filtras anuncios por UUID de servicio (`0x181D`), detienes el escaneo al hallar la báscula, conectas por GATT, descubres servicios, ejecutas una sola operación GATT a la vez y cierras el cliente (`gatt.close()`) en cuanto lees el peso o pierdes conexión.
+**Modelo mental:** Bluetooth Low Energy funciona como una máquina de estados estrictamente secuencial y orientada a callbacks: primero filtras anuncios por UUID de servicio (`0x181D`), detienes el escaneo al hallar la báscula, conectas por GATT, descubres servicios, ejecutas una sola operación GATT a la vez y cierras el cliente (`gatt.close()`) en cuanto lees el peso o pierdes conexión.
 
 #### LA ANALOGÍA
 **Conceptos clave:** Bluetooth Low Energy, periférico, escaneo, filtro por UUID de servicio, GATT, servicio, característica, `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`.
@@ -1181,28 +1045,12 @@ sequenceDiagram
 #### CÓMO FUNCIONA
 `Bascula.leerPeso()` inicia un escaneo BLE filtrado exclusivamente por `SERVICIO_PESO` (`0x181D`). Al recibir el primer `ScanResult`, detiene el escaneo de inmediato y llama a `connectGatt`. Cuando `onConnectionStateChange` reporta `STATE_CONNECTED`, dispara `discoverServices()`, luego lee `CARACTERISTICA_PESO` (`0x2A9D`), interpreta los bytes `1` y `2` como entero sin signo *little-endian* multiplicado por `0.005 kg` y finalmente llama a `gatt.close()`.
 
-#### Glosario del tema
-
-- **GATT (Generic Attribute Profile)**
-  - **Definición técnica:** Protocolo cliente-servidor sobre BLE que organiza los datos de un periférico en una jerarquía de **servicios** y **características** identificadas por UUID de 16 o 128 bits.
-  - **En palabras sencillas:** El catálogo estructurado de datos (como el peso) que expone un dispositivo Bluetooth de bajo consumo.
-  - **Ejemplo:** Servicio Weight Scale (`0000181d-...`) con característica Weight Measurement (`00002a9d-...`).
-  - **Error típico:** Encadenar varias llamadas GATT (`readCharacteristic`, `writeCharacteristic`, `setCharacteristicNotification`) sin esperar al callback de la operación anterior, lo que provoca fallos silenciosos en Android.
-
-- **`BLUETOOTH_SCAN` con `neverForLocation`**
-  - **Definición técnica:** Permiso de Android 12+ (API 31) que autoriza escanear periféricos BLE; al incluir `android:usesPermissionFlags="neverForLocation"`, el sistema permite escanear sin solicitar `ACCESS_FINE_LOCATION` (filtrando beacons de localización).
-  - **En palabras sencillas:** Decirle a Android "solo quiero encontrar la báscula, no rastrear la ubicación del usuario", evitando pedir permiso de GPS.
-  - **Ejemplo:** `<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />`.
-  - **Error típico:** Olvidar `stopScan(...)` o no poner un timeout al escaneo BLE, dejando la radio en `SCAN_MODE_LOW_LATENCY` drenando batería indefinidamente si la báscula está apagada.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```xml
 <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
@@ -1274,7 +1122,7 @@ Con un periférico que anuncia el servicio de báscula y una medida de 2500 unid
 I Bascula: peso 12.5 kg
 ```
 
-> **Trampa común:** La sobrecarga `onCharacteristicRead(gatt, characteristic, valor: ByteArray, estado)` fue introducida en Android 13 (API 33). Si tu `minSdk` es menor que 33 y solo implementas esa firma sin la versión anterior (o sin usar una librería como Nordic BLE Library), en dispositivos con Android 12 o inferior nunca se invocará el callback de lectura. Además, añade siempre un *timeout* para llamar a `stopScan` si la báscula no responde.
+**Trampa común:** La sobrecarga `onCharacteristicRead(gatt, characteristic, valor: ByteArray, estado)` fue introducida en Android 13 (API 33). Si tu `minSdk` es menor que 33 y solo implementas esa firma sin la versión anterior (o sin usar una librería como Nordic BLE Library), en dispositivos con Android 12 o inferior nunca se invocará el callback de lectura. Además, añade siempre un *timeout* para llamar a `stopScan` si la báscula no responde.
 
 #### Ejercicio verificable 9
 En `Bascula.onCharacteristicRead`, llegan los bytes `[0x00, 0xC4, 0x09]` (recuerda que `0x09C4` en decimal es `2500`). Verifica paso a paso cómo `val crudo = (valor[1].toInt() and 0xFF) or ((valor[2].toInt() and 0xFF) shl 8)` obtiene `12.5 kg`, y explica qué ocurriría si olvidaras aplicar `and 0xFF` sobre `valor[1]` (`0xC4`, que en `Byte` con signo de Kotlin es `-60`).
@@ -1302,4 +1150,40 @@ Conecta las piezas del módulo en un flujo end-to-end verificable en emulador o 
 ./gradlew :app:lintDebug :app:testDebugUnitTest
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 9: Compose profesional](/curso/android/9) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Compose profesional — layouts, formularios, listas y efectos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Android como plataforma — Intents, broadcasts, servicios y content providers** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Android como plataforma — Intents, broadcasts, servicios y content providers** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Android como plataforma — Intents, broadcasts, servicios y content providers** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 11: Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos
 
-> **De dónde venimos:** En el [Módulo 10: Hooks y Worktrees](/curso/git/10) dejaste listo en `~/labs/git/aurora-repo`: *Hook pre-commit versionado en .githooks/ y manejo de múltiples ramas con git worktree*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos**.
-
 ## Aprende construyendo
 
 ### Tema 1: Trunk-Based Development + Feature Flags (el estándar moderno de CI/CD) · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - usar feature flags para trabajos grandes de varias semanas: Integras código probado cada día sin exponer pantallas incompletas
 - reservar gitflow clásico solo para software empaquetado con múltiples versiones antiguas soportadas a la vez: En SaaS/APIs modernas, Trunk-Based es mucho más ágil
 
-> **Antes de empezar:** Los equipos de alto rendimiento (métricas DORA) integran código en `main` todos los días con ramas de 1–2 días en vez de ramas eternas de 3 semanas.
+**Problema real:** Un equipo usa 5 ramas permanentes (`develop`, `qa`, `uat`, `staging`, `main`) y pasa cada viernes peleando con conflictos de fusión.
 
-> **Problema real:** Un equipo usa 5 ramas permanentes (`develop`, `qa`, `uat`, `staging`, `main`) y pasa cada viernes peleando con conflictos de fusión.
-
-> **Modelo mental:** En **Trunk-Based Development** existe una única fuente de verdad (`main`), ramas cortas revisadas por PR + CI, y las funcionalidades incompletas se ocultan detrás de un interruptor (**Feature Flag**) hasta estar listas.
+**Modelo mental:** En **Trunk-Based Development** existe una única fuente de verdad (`main`), ramas cortas revisadas por PR + CI, y las funcionalidades incompletas se ocultan detrás de un interruptor (**Feature Flag**) hasta estar listas.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Usar Feature Flags para trabajos grandes de varias semanas:** Integras código probado cada día sin exponer pantallas incompletas.
 3. **Reservar GitFlow clásico solo para software empaquetado con múltiples versiones antiguas soportadas a la vez:** En SaaS/APIs modernas, Trunk-Based es mucho más ágil.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Trunk-Based Development:** Flujo de trabajo donde todos integran ramas de vida muy corta directamente hacia `main` con alta automatización de pruebas.
 - **Feature Flag:** Bandera de configuración que permite encender o apagar una funcionalidad nueva en producción sin redesplegar.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/estrategia-ramas.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `docs/guia-code-review.md` · Comando para probarlo: `git add docs/estrategia-ramas.md && git commit -m "docs: documentar estrategia Trunk-Based Development"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `docs/estrategia-ramas.md`:
 
@@ -63,18 +57,15 @@ git add docs/estrategia-ramas.md && git commit -m "docs: documentar estrategia T
 
 Una estrategia clara de 4 reglas elimina el 90 % del caos de ramas en equipos reales.
 
-> **Salida esperada:**
-> ```text
-> [main ...] docs: documentar estrategia Trunk-Based Development
-> ```
+**Salida esperada:**
+```text
+[main ...] docs: documentar estrategia Trunk-Based Development
+```
 
 > **Trampa común:** Aplicar GitFlow con `develop` + `release` + `hotfix` en una API web que despliega 3 veces al día: añade burocracia y conflictos sin beneficio.
 
-> **Si algo falla:**
-> - **¿Qué hacer con hotfixes en Trunk-Based?** Arregla primero en `main` para no reintroducir el bug en la siguiente entrega.
-
-> **Dudas frecuentes:**
-> - *¿Qué son los Stacked PRs?* Dividir una tarea grande en 3 PRs pequeños encadenados (`PR1 -> PR2 -> PR3`) para revisar rápido.
+**Si algo falla:**
+- **¿Qué hacer con hotfixes en Trunk-Based?** Arregla primero en `main` para no reintroducir el bug en la siguiente entrega.
 
 #### Ejercicio verificable 1
 ¿Cómo permite Trunk-Based Development integrar a diario código de una funcionalidad que tomará 3 semanas sin mostrarla incompleta a los usuarios?
@@ -94,11 +85,9 @@ Al terminar este tema sabrás:
 - usar `sparse-checkout` en monorepos gigantes: Descarga únicamente las carpetas en las que tú trabajas
 - evaluar el costo de tooling antes de elegir monorepo: Requiere CI inteligente que solo ejecute tests de las carpetas afectadas
 
-> **Antes de empezar:** Cuando una empresa tiene API, Web y App Móvil, surge la pregunta eterna: ¿un repositorio grande (monorepo) o varios repositorios (polyrepo)?
+**Problema real:** Un equipo mete 6 `git submodule` anidados y cada desarrollador nuevo termina con carpetas vacías o commits desincronizados.
 
-> **Problema real:** Un equipo mete 6 `git submodule` anidados y cada desarrollador nuevo termina con carpetas vacías o commits desincronizados.
-
-> **Modelo mental:** Un **monorepo** facilita cambios atómicos entre servicios y compartir contratos; **polyrepo** aísla permisos y ciclos de release; usa `git submodule` solo cuando necesites fijar un commit exacto de un repo externo independiente.
+**Modelo mental:** Un **monorepo** facilita cambios atómicos entre servicios y compartir contratos; **polyrepo** aísla permisos y ciclos de release; usa `git submodule` solo cuando necesites fijar un commit exacto de un repo externo independiente.
 
 #### Cómo funciona
 
@@ -111,7 +100,7 @@ flowchart LR
 2. **Usar `sparse-checkout` en monorepos gigantes:** Descarga únicamente las carpetas en las que tú trabajas.
 3. **Evaluar el costo de tooling antes de elegir monorepo:** Requiere CI inteligente que solo ejecute tests de las carpetas afectadas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Monorepo:** Repositorio único que aloja múltiples servicios o paquetes con historial y PRs atómicos compartidos.
 - **`git sparse-checkout`:** Permite trabajar solo con un subconjunto de directorios dentro de un monorepo muy grande.
 
@@ -121,8 +110,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/monorepo-vs-polyrepo.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `docs/estrategia-ramas.md` · Comando para probarlo: `git add docs/monorepo-vs-polyrepo.md && git commit -m "docs: criterios de arquitectura de repositorios"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `docs/monorepo-vs-polyrepo.md`:
 
@@ -140,18 +127,15 @@ git add docs/monorepo-vs-polyrepo.md && git commit -m "docs: criterios de arquit
 
 Tienes criterios claros y sin dogmas para decidir la estructura de repositorios en cualquier empresa.
 
-> **Salida esperada:**
-> ```text
-> [main ...] docs: criterios de arquitectura de repositorios
-> ```
+**Salida esperada:**
+```text
+[main ...] docs: criterios de arquitectura de repositorios
+```
 
 > **Trampa común:** Adoptar submodules para código que cambia cada día en el mismo equipo: genera fricción constante.
 
-> **Si algo falla:**
-> - **Nota de rendimiento en repos enormes:** Activa `git maintenance start` para optimizar índices y prefetch automáticamente en segundo plano.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `git clone --filter=blob:none`?* Clonado parcial (*blobless clone*) que descarga el historial al instante y baja contenidos de archivos antiguos solo si los pides.
+**Si algo falla:**
+- **Nota de rendimiento en repos enormes:** Activa `git maintenance start` para optimizar índices y prefetch automáticamente en segundo plano.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja principal ofrece un monorepo frente a múltiples repositorios cuando un cambio afecta simultáneamente a un contrato compartido y a dos servicios?
@@ -171,11 +155,9 @@ Al terminar este tema sabrás:
 - habilitar `core.fsmonitor=true` en proyectos con decenas de miles de archivos: Acelera `git status` de segundos a milisegundos
 - usar `--depth=1` en ci (o `--depth=0` solo cuando necesites historial para semver/sonar): Ahorra ancho de banda y tiempo
 
-> **Antes de empezar:** En empresas con 10 años de historia y 200 000 commits, `git status` y `git log` pueden volverse lentos si no conoces las optimizaciones nativas de Git moderno.
+**Problema real:** Un pipeline de CI tarda 6 minutos solo descargando todo el historial de 8 GB del repositorio en cada build.
 
-> **Problema real:** Un pipeline de CI tarda 6 minutos solo descargando todo el historial de 8 GB del repositorio en cada build.
-
-> **Modelo mental:** Combinar `git clone --depth=1` en CI, `core.fsmonitor=true` en local y `git maintenance` mantiene repos enormes tan rápidos como un repo recién creado.
+**Modelo mental:** Combinar `git clone --depth=1` en CI, `core.fsmonitor=true` en local y `git maintenance` mantiene repos enormes tan rápidos como un repo recién creado.
 
 #### Cómo funciona
 
@@ -189,7 +171,7 @@ flowchart LR
 2. **Habilitar `core.fsmonitor=true` en proyectos con decenas de miles de archivos:** Acelera `git status` de segundos a milisegundos.
 3. **Usar `--depth=1` en CI (o `--depth=0` solo cuando necesites historial para SemVer/Sonar):** Ahorra ancho de banda y tiempo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Shallow clone (`--depth=1`):** Clonado que descarga solo la punta reciente del historial, ideal para builds de CI rápidos.
 - **`core.fsmonitor`:** Demonio nativo de Git que vigila cambios del sistema de archivos para acelerar `git status`.
 
@@ -199,8 +181,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `25_salud_repo.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 25_salud_repo.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `25_salud_repo.sh`:
 
@@ -219,18 +199,15 @@ bash 25_salud_repo.sh
 
 `git fsck` verifica la integridad criptográfica de cada blob, tree y commit de tu repositorio.
 
-> **Salida esperada:**
-> ```text
-> count / size / in-pack + verificación fsck limpia
-> ```
+**Salida esperada:**
+```text
+count / size / in-pack + verificación fsck limpia
+```
 
-> **Trampa común:** Olvidar que `actions/checkout@v4` hace `--depth=1` por defecto cuando un paso de CI intenta calcular diferencias contra `main` (`fetch-depth: 0` lo resuelve).
+**Trampa común:** Olvidar que `actions/checkout@v4` hace `--depth=1` por defecto cuando un paso de CI intenta calcular diferencias contra `main` (`fetch-depth: 0` lo resuelve).
 
-> **Si algo falla:**
-> - **Nota:** `git gc` comprime automáticamente objetos sueltos en packfiles eficientes.
-
-> **Dudas frecuentes:**
-> - *¿Cómo encuentro los 5 archivos más pesados en toda la historia de un repo?* Con `git rev-list --objects --all` ordenado por tamaño de blob.
+**Si algo falla:**
+- **Nota:** `git gc` comprime automáticamente objetos sueltos en packfiles eficientes.
 
 #### Ejercicio verificable 3
 ¿Por qué `actions/checkout@v4` en GitHub Actions usa `fetch-depth: 1` por defecto y cuándo debes cambiarlo a `0`?
@@ -239,4 +216,40 @@ bash 25_salud_repo.sh
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Documento de estrategia de ramas y flujo de entrega continua en aurora-repo* dentro de `~/labs/git/aurora-repo`. En el [Módulo 12: Proyecto final Git](/curso/git/12) continuaremos sobre estos mismos archivos para avanzar a **Recuperación ante desastres y proyecto final master de Git**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 13: Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada
 
-> **De dónde venimos:** En el [Módulo 12: Operación y limpieza](/curso/docker/12) dejaste listo en `~/labs/docker/aurora-ops`: *Script operativo 23_salud_docker.sh auditando disco, contenedores y volúmenes sin borrar datos activos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/docker/aurora-ops`** de **Tienda Aurora Ops (aurora-ops)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada**.
-
 ## Aprende construyendo
 
 ### Tema 1: Ensamblaje final: compose.master.yaml con redes segmentadas, límites y healthchecks · Avanzado · 60 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - endurecer `api` con `read_only: true`, `cap_drop: [all]` y `no-new-privileges`: Mínima superficie de ataque
 - validar el archivo maestro con `docker compose -f compose.master.yaml config`: Cero errores de sintaxis
 
-> **Antes de empezar:** Unimos todas las piezas construidas en `~/labs/docker/aurora-ops` dentro de `compose.master.yaml`: proxy frontal, API endurecida multi-stage, PostgreSQL en red interna con volumen y rotación de logs.
+**Problema real:** Muchos repositorios tienen buenos fragmentos sueltos pero nunca un archivo maestro coherente y validado de extremo a extremo.
 
-> **Problema real:** Muchos repositorios tienen buenos fragmentos sueltos pero nunca un archivo maestro coherente y validado de extremo a extremo.
-
-> **Modelo mental:** `compose.master.yaml` aplica las 5 capas de producción juntas: red segmentada, usuario non-root + `read_only` + `cap_drop`, límites CPU/RAM, healthchecks y persistencia.
+**Modelo mental:** `compose.master.yaml` aplica las 5 capas de producción juntas: red segmentada, usuario non-root + `read_only` + `cap_drop`, límites CPU/RAM, healthchecks y persistencia.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Endurecer `api` con `read_only: true`, `cap_drop: [ALL]` y `no-new-privileges`:** Mínima superficie de ataque.
 3. **Validar el archivo maestro con `docker compose -f compose.master.yaml config`:** Cero errores de sintaxis.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Arquitectura de defensa en profundidad:** Combinación de varias capas de seguridad independientes (red privada, non-root, read-only, límites y escaneo).
 
 </details>
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.master.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit`, `nginx/default.conf`, `secrets/db_password.txt` · Comando para probarlo: `docker compose -f compose.master.yaml config --quiet && echo "compose.master.yaml 100% valido"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `compose.master.yaml`:
 
@@ -103,18 +97,15 @@ docker compose -f compose.master.yaml config --quiet && echo "compose.master.yam
 
 Observa que `compose.master.yaml` usa EXCLUSIVAMENTE archivos que creaste paso a paso (`./app/Dockerfile.buildkit`, `./nginx/default.conf`, `./secrets/db_password.txt`).
 
-> **Salida esperada:**
-> ```text
-> compose.master.yaml 100% valido
-> ```
+**Salida esperada:**
+```text
+compose.master.yaml 100% valido
+```
 
 > **Trampa común:** Poner `ports: ["5432:5432"]` en `db` en el archivo maestro anulando todo el aislamiento de `red_datos`.
 
-> **Si algo falla:**
-> - **Recuerda:** Nunca subas `secrets/db_password.txt` a Git; deja un ejemplo `secrets/db_password.txt.example`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo levantar y probar este stack completo ahora mismo?* Sí: en el siguiente tema escribimos el script de verificación end-to-end.
+**Si algo falla:**
+- **Recuerda:** Nunca subas `secrets/db_password.txt` a Git; deja un ejemplo `secrets/db_password.txt.example`.
 
 #### Ejercicio verificable 1
 En `compose.master.yaml`, ¿por qué el servicio `api` pertenece tanto a `red_publica` como a `red_datos` mientras `db` pertenece solo a `red_datos`?
@@ -134,11 +125,9 @@ Al terminar este tema sabrás:
 - probar tráfico real entrando por el proxy nginx en `:8080`: Confirma cadena completa `Cliente -> Nginx -> API`
 - apagar limpiamente en `trap exit`: Deja cero recursos colgados en tu máquina
 
-> **Antes de empezar:** Arrancamos la pila completa `compose.master.yaml`, consultamos la API a través de Nginx (`http://127.0.0.1:8080/health`), verificamos que `api` corre como `node` y desmontamos limpio.
+**Problema real:** Un proyecto final que nunca se probó levantado desde cero puede fallar en el primer `up`.
 
-> **Problema real:** Un proyecto final que nunca se probó levantado desde cero puede fallar en el primer `up`.
-
-> **Modelo mental:** Una verificación end-to-end automática demuestra de verdad que red, proxy, API, healthcheck y PostgreSQL cooperan sin intervención manual.
+**Modelo mental:** Una verificación end-to-end automática demuestra de verdad que red, proxy, API, healthcheck y PostgreSQL cooperan sin intervención manual.
 
 #### Cómo funciona
 
@@ -151,7 +140,7 @@ flowchart LR
 2. **Probar tráfico real entrando por el proxy Nginx en `:8080`:** Confirma cadena completa `Cliente -> Nginx -> API`.
 3. **Apagar limpiamente en `trap EXIT`:** Deja cero recursos colgados en tu máquina.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`docker compose up --wait`:** Bloquea hasta que todos los servicios con healthcheck reporten estado `healthy`.
 
 </details>
@@ -160,8 +149,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `26_verificar_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `compose.master.yaml` · Comando para probarlo: `bash 26_verificar_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `26_verificar_master.sh`:
 
@@ -182,18 +169,15 @@ bash 26_verificar_master.sh
 
 El tráfico entra por Nginx (`:8080`), atraviesa la red privada hasta `api` endurecida con PostgreSQL sano detrás y devuelve `{"ok":true,"app":"aurora-ops"}`.
 
-> **Salida esperada:**
-> ```text
-> {"ok":true,"app":"aurora-ops"}
-> ```
+**Salida esperada:**
+```text
+{"ok":true,"app":"aurora-ops"}
+```
 
 > **Trampa común:** Usar `sleep 10` ciego en scripts de prueba en lugar de `docker compose up --wait` con healthchecks reales.
 
-> **Si algo falla:**
-> - **`curl` falla justo tras arrancar:** Comprueba los logs con `docker compose -f compose.master.yaml logs` antes del `down`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo correr este mismo script dentro de GitHub Actions?* ¡Sí! Es una prueba de integración completa de tu stack en menos de 20 segundos.
+**Si algo falla:**
+- **`curl` falla justo tras arrancar:** Comprueba los logs con `docker compose -f compose.master.yaml logs` antes del `down`.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja ofrece `docker compose up -d --wait` frente a poner un `sleep 10` manual en tus scripts de CI?
@@ -213,11 +197,9 @@ Al terminar este tema sabrás:
 - crear `readme.md` con comandos reproducibles: Incluye advertencia de crear `secrets/db_password.txt` localmente
 - dejar limpio tu entorno docker: Cero contenedores colgados
 
-> **Antes de empezar:** Cierra el curso documentando en `README.md` la arquitectura, las decisiones de seguridad y el comando único de verificación para cualquier evaluador.
+**Problema real:** Un gran proyecto técnico sin `README.md` claro no comunica el nivel de ingeniería que tiene detrás.
 
-> **Problema real:** Un gran proyecto técnico sin `README.md` claro no comunica el nivel de ingeniería que tiene detrás.
-
-> **Modelo mental:** Un `README.md` de nivel master explica en 10 líneas qué servicios existen, qué controles de seguridad se aplicaron y cómo reproducirlo en un comando.
+**Modelo mental:** Un `README.md` de nivel master explica en 10 líneas qué servicios existen, qué controles de seguridad se aplicaron y cómo reproducirlo en un comando.
 
 #### Cómo funciona
 
@@ -230,7 +212,7 @@ flowchart LR
 2. **Crear `README.md` con comandos reproducibles:** Incluye advertencia de crear `secrets/db_password.txt` localmente.
 3. **Dejar limpio tu entorno Docker:** Cero contenedores colgados.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Documentación ejecutable:** README cuyos comandos exactos se pueden copiar, pegar y verificar de principio a fin.
 
 </details>
@@ -239,8 +221,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `26_verificar_master.sh`, `.github/workflows/docker-ci.yml` · Comando para probarlo: `test -f README.md && echo "Proyecto final Docker completo"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `README.md`:
 
@@ -259,18 +239,15 @@ test -f README.md && echo "Proyecto final Docker completo"
 
 Completaste Docker de cero absoluto a producción endurecida en una sola carpeta viva verificable.
 
-> **Salida esperada:**
-> ```text
-> Proyecto final Docker completo
-> ```
+**Salida esperada:**
+```text
+Proyecto final Docker completo
+```
 
-> **Trampa común:** Dejar contraseñas reales en el repositorio al subir tu proyecto de portafolio.
+**Trampa común:** Dejar contraseñas reales en el repositorio al subir tu proyecto de portafolio.
 
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** Continúa con [Kubernetes](/curso/kubernetes/0), [CI/CD](/curso/cicd/0) o [Observabilidad](/curso/observabilidad/0).
-
-> **Dudas frecuentes:**
-> - *¿Ya puedo desplegar apps reales con Docker?* Sí: dominas empaquetado, redes, volúmenes, Compose, seguridad, BuildKit y CI.
+**Si algo falla:**
+- **Siguientes cursos recomendados:** Continúa con [Kubernetes](/curso/kubernetes/0), [CI/CD](/curso/cicd/0) o [Observabilidad](/curso/observabilidad/0).
 
 #### Ejercicio verificable 3
 ¿Qué tres controles de seguridad en `compose.master.yaml` demuestran madurez profesional en Docker?
@@ -279,4 +256,40 @@ Completaste Docker de cero absoluto a producción endurecida en una sola carpeta
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Ops (aurora-ops)** dentro de `~/labs/docker/aurora-ops` con *Pila completa compose.master.yaml + script de verificación integral en ~/labs/docker/aurora-ops* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

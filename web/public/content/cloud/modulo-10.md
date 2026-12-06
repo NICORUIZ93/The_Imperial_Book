@@ -1,7 +1,5 @@
 # Módulo 10: Serverless con Lambda
 
-> **De dónde venimos:** En el [Módulo 9: CloudWatch](/curso/cloud/9) cerraste *Práctica verificable de CloudWatch*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Serverless con Lambda**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué es serverless — ventajas y desventajas · Avanzado · 25 min
@@ -19,9 +17,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).*
 
-> **Problema real:** Un equipo de RutaFlow evalúa mover `api-rastreo` —un endpoint síncrono que los clientes consultan en vivo esperando respuestas menores a 100 ms— a Lambda en Node.js sin concurrencia aprovisionada. En horas valle, cada primera petición sufre un cold start de varios cientos de milisegundos, degradando la experiencia percibida.
+**Problema real:** Un equipo de RutaFlow evalúa mover `api-rastreo` —un endpoint síncrono que los clientes consultan en vivo esperando respuestas menores a 100 ms— a Lambda en Node.js sin concurrencia aprovisionada. En horas valle, cada primera petición sufre un cold start de varios cientos de milisegundos, degradando la experiencia percibida.
 
-> **Modelo mental:** Serverless es como pedir un taxi bajo demanda en lugar de alquilar un coche las 24 horas: solo pagas por el tiempo exacto de viaje, pero el primer viaje después de un rato sin coches cerca tiene una pequeña espera de arranque (cold start) mientras llega el vehículo.
+**Modelo mental:** Serverless es como pedir un taxi bajo demanda en lugar de alquilar un coche las 24 horas: solo pagas por el tiempo exacto de viaje, pero el primer viaje después de un rato sin coches cerca tiene una pequeña espera de arranque (cold start) mientras llega el vehículo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -38,8 +36,7 @@ flowchart LR
 #### CUÁNDO NO USAR ESTO
 Escenario: RutaFlow considera cambiar confirmar-entrega de Node.js a Go para reducir cold start en una nueva función: "api-rastreo" que usuarios llaman directamente (esperan &lt;100ms).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Serverless (FaaS):** Modelo de ejecución donde el proveedor aprovisiona, escala y cobra el cómputo únicamente durante la ejecución de cada función, sin capacidad reservada 24/7.
 - **Cold start:** Latencia adicional de la primera invocación cuando Lambda debe inicializar un entorno de ejecución nuevo, cargar el runtime y evaluar el código fuera del handler.
 - **Provisioned Concurrency:** Configuración que mantiene entornos de ejecución pre-inicializados para eliminar cold starts en rutas críticas sensibles a latencia, a cambio de un coste fijo base.
@@ -50,8 +47,6 @@ Escenario: RutaFlow considera cambiar confirmar-entrega de Node.js a Go para red
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```error-output
 {
@@ -121,12 +116,11 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Tema 1 de este módulo.*
 
-> **Problema real:** Un desarrollador guarda en una variable global en memoria un mapa de entregas recién confirmadas asumiendo que sobrevivirá entre peticiones. Cuando Lambda escala a múltiples instancias o recicla el contenedor, las invocaciones siguientes pierden ese estado de forma aleatoria y producen errores difíciles de reproducir.
+**Problema real:** Un desarrollador guarda en una variable global en memoria un mapa de entregas recién confirmadas asumiendo que sobrevivirá entre peticiones. Cuando Lambda escala a múltiples instancias o recicla el contenedor, las invocaciones siguientes pierden ese estado de forma aleatoria y producen errores difíciles de reproducir.
 
-> **Modelo mental:** Una función Lambda es una función pura con efecto controlado: recibe un `event`, consulta metadatos en `context` si los necesita y devuelve un resultado; cualquier estado que deba sobrevivir más allá de esa ejecución debe persistirse fuera (DynamoDB, S3, RDS).
+**Modelo mental:** Una función Lambda es una función pura con efecto controlado: recibe un `event`, consulta metadatos en `context` si los necesita y devuelve un resultado; cualquier estado que deba sobrevivir más allá de esa ejecución debe persistirse fuera (DynamoDB, S3, RDS).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Handler:** Punto de entrada exportado (ej. `index.handler`) que el runtime de Lambda invoca cada vez que llega una petición o evento.
 - **Event:** Objeto JSON deserializado que contiene los datos de negocio específicos de la invocación actual (por ejemplo, `shipmentId` y `recipientPin`).
 - **Ejecución sin estado (stateless):** Principio por el cual una función Lambda no debe depender de variables en memoria local entre invocaciones, ya que los entornos pueden crearse, escalarse o destruirse en cualquier momento.
@@ -137,8 +131,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm init -y
@@ -271,12 +263,11 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Tema 2 de este módulo.*
 
-> **Problema real:** Un desarrollador prueba su handler en local donde `@aws-sdk/client-dynamodb` está instalado globalmente o en un directorio padre, pero al desplegar solo comprime `index.js` sin `node_modules/`. Al llegar tráfico en producción, todas las invocaciones explotan con `Cannot find module '@aws-sdk/client-dynamodb'`.
+**Problema real:** Un desarrollador prueba su handler en local donde `@aws-sdk/client-dynamodb` está instalado globalmente o en un directorio padre, pero al desplegar solo comprime `index.js` sin `node_modules/`. Al llegar tráfico en producción, todas las invocaciones explotan con `Cannot find module '@aws-sdk/client-dynamodb'`.
 
-> **Modelo mental:** El runtime de Lambda te da el intérprete del lenguaje (Node.js, Python, Java, Go) y el puente de eventos, pero tu ZIP es la maleta autocontenida que debe llevar tu código y cualquier librería externa que necesite para correr en un contenedor aislado.
+**Modelo mental:** El runtime de Lambda te da el intérprete del lenguaje (Node.js, Python, Java, Go) y el puente de eventos, pero tu ZIP es la maleta autocontenida que debe llevar tu código y cualquier librería externa que necesite para correr en un contenedor aislado.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Runtime de Lambda:** Entorno de ejecución gestionado específico de un lenguaje y versión (ej. `nodejs24.x`, `python3.12`) que recibe eventos, invoca tu handler y serializa la respuesta.
 - **Deployment package (ZIP):** Archivo comprimido autocontenido que incluye el código del handler y sus dependencias (`node_modules/` en Node.js) en la estructura esperada por el runtime.
 - **Inicialización fuera del handler:** Patrón recomendado de instanciar clientes SDK (como `DynamoDBClient`) fuera de `exports.handler` para reutilizar conexiones TCP entre invocaciones cálidas.
@@ -287,8 +278,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Tu código (handler + dependencias)
@@ -362,7 +351,7 @@ aws lambda invoke --function-name confirmar-entrega \
   --cli-binary-format raw-in-base64-out salida.json && cat salida.json
 ```
 
-> **Trampa común:** Incluir `devDependencies` pesadas (como `jest` y todo su árbol) en `node_modules/` dentro del ZIP de producción, lo que dispara el tamaño del paquete y alarga los cold starts. Usa `npm ci --omit=dev` o un bundler antes de comprimir para producción.
+**Trampa común:** Incluir `devDependencies` pesadas (como `jest` y todo su árbol) en `node_modules/` dentro del ZIP de producción, lo que dispara el tamaño del paquete y alarga los cold starts. Usa `npm ci --omit=dev` o un bundler antes de comprimir para producción.
 
 #### Ejercicio verificable 3
 
@@ -387,12 +376,11 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Temas 2-3 de este módulo.*
 
-> **Problema real:** Tras conectar `confirmar-entrega` detrás de API Gateway, todas las peticiones empiezan a responder `502 Bad Gateway` porque la Lambda devolvía un objeto plano `{ shipmentId, status }` o un `body` como objeto JavaScript sin `JSON.stringify`, violando el contrato de integración proxy.
+**Problema real:** Tras conectar `confirmar-entrega` detrás de API Gateway, todas las peticiones empiezan a responder `502 Bad Gateway` porque la Lambda devolvía un objeto plano `{ shipmentId, status }` o un `body` como objeto JavaScript sin `JSON.stringify`, violando el contrato de integración proxy.
 
-> **Modelo mental:** En una invocación directa, tu Lambda devuelve cualquier JSON libre; detrás de API Gateway en modo proxy, tu Lambda debe devolver un sobre HTTP estructurado (`statusCode`, `headers` opcional y `body` siempre como cadena de texto) para que el gateway sepa exactamente qué código HTTP y cuerpo enviar al cliente.
+**Modelo mental:** En una invocación directa, tu Lambda devuelve cualquier JSON libre; detrás de API Gateway en modo proxy, tu Lambda debe devolver un sobre HTTP estructurado (`statusCode`, `headers` opcional y `body` siempre como cadena de texto) para que el gateway sepa exactamente qué código HTTP y cuerpo enviar al cliente.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Integración proxy (API Gateway):** Modo en el que API Gateway pasa la petición HTTP completa en `event` y espera que la Lambda devuelva `{ statusCode, headers, body }` donde `body` es un string.
 - **Error 4xx vs. 5xx:** Convención HTTP donde `400` indica un problema en los datos enviados por el cliente (no debe reintentarse igual) y `500` indica un fallo interno del servidor (sin exponer stack traces al exterior).
 - **Serialización de `body`:** Conversión explícita del objeto de respuesta a cadena JSON mediante `JSON.stringify(...)` requerida por el contrato de respuesta HTTP de API Gateway.
@@ -403,8 +391,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 exports.handler = async (event) => {
@@ -497,7 +483,7 @@ aws lambda invoke --function-name confirmar-entrega --payload '{"shipmentId":"en
   --cli-binary-format raw-in-base64-out salida.json && cat salida.json
 ```
 
-> **Trampa común:** Devolver `body: { shipmentId: ... }` como objeto literal en vez de `JSON.stringify(...)`, o devolver `error.stack` en la respuesta `500`. Lo primero provoca `502 Bad Gateway` en API Gateway; lo segundo filtra rutas internas y detalles de infraestructura a clientes externos.
+**Trampa común:** Devolver `body: { shipmentId: ... }` como objeto literal en vez de `JSON.stringify(...)`, o devolver `error.stack` en la respuesta `500`. Lo primero provoca `502 Bad Gateway` en API Gateway; lo segundo filtra rutas internas y detalles de infraestructura a clientes externos.
 
 #### Ejercicio verificable 4
 
@@ -522,12 +508,11 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Temas 1-4 de este módulo.*
 
-> **Problema real:** Un equipo apunta API Gateway directamente a `$LATEST` en producción. Cuando alguien sube un cambio en pruebas con `update-function-code`, el nuevo código entra inmediatamente a todos los usuarios sin validación; al detectar un bug crítico, el equipo tarda minutos buscando el ZIP anterior para revertirlo.
+**Problema real:** Un equipo apunta API Gateway directamente a `$LATEST` en producción. Cuando alguien sube un cambio en pruebas con `update-function-code`, el nuevo código entra inmediatamente a todos los usuarios sin validación; al detectar un bug crítico, el equipo tarda minutos buscando el ZIP anterior para revertirlo.
 
-> **Modelo mental:** `$LATEST` es tu borrador editable; cada versión publicada (`1`, `2`, `3`) es una copia sellada e inmutable en archivo; un alias (`produccion`) es un letrero móvil que apunta a una versión sellada y te permite cambiar de versión o hacer rollback en un segundo.
+**Modelo mental:** `$LATEST` es tu borrador editable; cada versión publicada (`1`, `2`, `3`) es una copia sellada e inmutable en archivo; un alias (`produccion`) es un letrero móvil que apunta a una versión sellada y te permite cambiar de versión o hacer rollback en un segundo.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`$LATEST`:** Puntero mutable que siempre refleja el último código y configuración subidos a una función Lambda; no debe usarse como destino directo de producción.
 - **Versión publicada:** Instantánea numerada (`1`, `2`, ...) e inmutable del código y configuración de una Lambda en el momento de ejecutar `publish-version`.
 - **Alias (y routing ponderado):** Puntero con nombre (ej. `produccion` o `canary`) hacia una versión publicada, que opcionalmente reparte un porcentaje de tráfico (`AdditionalVersionWeight`) hacia una segunda versión para despliegues progresivos.
@@ -538,8 +523,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws lambda publish-version --function-name confirmar-entrega
@@ -570,7 +553,7 @@ aws lambda invoke --function-name confirmar-entrega:produccion \
   --cli-binary-format raw-in-base64-out salida.json && cat salida.json
 ```
 
-> **Trampa común:** Actualizar `$LATEST` con `update-function-code` y asumir que el alias `produccion` ya ejecuta el código nuevo. Un alias apunta a una versión inmutable (por ejemplo, `1`); para que `produccion` reciba los cambios debes publicar una nueva versión y luego mover el alias con `update-alias`.
+**Trampa común:** Actualizar `$LATEST` con `update-function-code` y asumir que el alias `produccion` ya ejecuta el código nuevo. Un alias apunta a una versión inmutable (por ejemplo, `1`); para que `produccion` reciba los cambios debes publicar una nueva versión y luego mover el alias con `update-alias`.
 
 #### Ejercicio verificable 5
 
@@ -595,12 +578,11 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Módulo 3 completo, Temas 1-5 de este módulo.*
 
-> **Problema real:** En un lote de 5 mensajes enviados desde `DeliveryCommands`, el tercer mensaje tiene un JSON corrupto que hace fallar `confirmar-entrega`. Sin `ReportBatchItemFailures` ni DLQ, Lambda reintenta los 5 mensajes completos una y otra vez, reprocesando entregas ya confirmadas hasta que el lote completo caduca.
+**Problema real:** En un lote de 5 mensajes enviados desde `DeliveryCommands`, el tercer mensaje tiene un JSON corrupto que hace fallar `confirmar-entrega`. Sin `ReportBatchItemFailures` ni DLQ, Lambda reintenta los 5 mensajes completos una y otra vez, reprocesando entregas ya confirmadas hasta que el lote completo caduca.
 
-> **Modelo mental:** Un event source mapping es un recolector automático que vigila la cola SQS o el stream de DynamoDB, agrupa registros en lotes (`--batch-size`) y se los entrega a tu Lambda; la DLQ es la bandeja de cuarentena donde terminan únicamente los mensajes que fallan repetidamente.
+**Modelo mental:** Un event source mapping es un recolector automático que vigila la cola SQS o el stream de DynamoDB, agrupa registros en lotes (`--batch-size`) y se los entrega a tu Lambda; la DLQ es la bandeja de cuarentena donde terminan únicamente los mensajes que fallan repetidamente.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Event Source Mapping:** Recurso gestionado de Lambda que lee continuamente registros de fuentes basadas en sondeo (como SQS o DynamoDB Streams) e invoca tu función con lotes de eventos.
 - **ReportBatchItemFailures:** Modo de respuesta en event source mappings que permite a la Lambda reportar solo los IDs de mensajes fallidos dentro de un lote, confirmando los exitosos.
 - **Dead Letter Queue (DLQ):** Cola secundaria donde se redirigen mensajes que no pudieron procesarse tras agotar sus reintentos, preservándolos para diagnóstico sin bloquear la cola principal.
@@ -611,8 +593,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws sqs create-queue --queue-name DeliveryCommands-DLQ
@@ -643,7 +623,7 @@ aws dynamodb query --table-name ShipmentEvents --key-condition-expression "shipm
   --expression-attribute-values '{":id":{"S":"env-4471"}}'
 ```
 
-> **Trampa común:** Esperar que `event.shipmentId` venga en la raíz del evento cuando la Lambda es disparada por SQS. En un trigger de SQS, Lambda recibe `{ Records: [ { body: "{\"shipmentId\":...}" } ] }`, por lo que el handler debe iterar `event.Records` y hacer `JSON.parse(record.body)`.
+**Trampa común:** Esperar que `event.shipmentId` venga en la raíz del evento cuando la Lambda es disparada por SQS. En un trigger de SQS, Lambda recibe `{ Records: [ { body: "{\"shipmentId\":...}" } ] }`, por lo que el handler debe iterar `event.Records` y hacer `JSON.parse(record.body)`.
 
 #### Ejercicio verificable 6
 
@@ -668,9 +648,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Necesitas `jq` 1.6 o superior (`brew install jq` o `apt install jq`). Crea `academia-labs/cloud/deprecaciones`. En una cuenta real, el inventario sale de `aws lambda list-functions` y el calendario de la tabla oficial de runtimes de Lambda.*
 
-> **Problema real:** Un equipo intenta desplegar un parche de seguridad urgente en `cotizar-envio`, pero AWS rechaza `update-function-code` porque el runtime `nodejs18.x` superó su fecha de bloqueo de actualizaciones. Lo que debía ser un hotfix de 10 minutos se convierte en una migración de emergencia bajo presión.
+**Problema real:** Un equipo intenta desplegar un parche de seguridad urgente en `cotizar-envio`, pero AWS rechaza `update-function-code` porque el runtime `nodejs18.x` superó su fecha de bloqueo de actualizaciones. Lo que debía ser un hotfix de 10 minutos se convierte en una migración de emergencia bajo presión.
 
-> **Modelo mental:** Controlar deprecaciones en la nube es como llevar el vencimiento de pasaportes de todo un equipo: no esperas al día del vuelo para revisarlos; cruzas periódicamente tu inventario contra el calendario oficial y disparas una alerta con seis meses de margen.
+**Modelo mental:** Controlar deprecaciones en la nube es como llevar el vencimiento de pasaportes de todo un equipo: no esperas al día del vuelo para revisarlos; cruzas periódicamente tu inventario contra el calendario oficial y disparas una alerta con seis meses de margen.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -685,8 +665,7 @@ flowchart LR
 2. **Clasificación accionable por riesgo:** El cruce separa inmediatamente las funciones en tres cubetas: `VENCIDO` (requieren migración urgente porque pierden parches y bloquean actualizaciones), `<= 180 días` (se planifican en el roadmap con margen para pruebas) y `ok`.
 3. **Efecto preventivo:** Detectar deprecaciones antes de la fecha límite evita emergencias en producción cuando el proveedor impide desplegar cambios sobre un runtime obsoleto.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Deprecación de runtime:** Proceso escalonado en AWS Lambda donde un runtime deja de recibir parches de seguridad y posteriormente bloquea la creación y actualización de funciones que lo usan.
 - **Ventana de aviso (`AVISO_DIAS`):** Margen preventivo (por ejemplo, 180 días) antes de la fecha de fin de soporte para planificar, probar y migrar funciones sin urgencias.
 - **Inventario automatizado:** Extracción periódica de metadatos reales (`aws lambda list-functions`) para detectar drift de versiones sin depender de hojas de cálculo manuales.
@@ -697,8 +676,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```json
 {
@@ -774,7 +751,7 @@ procesar-foto      python3.12   ok hasta 2028-10-31
 liquidar           java21       ok hasta 2029-06-30
 ```
 
-> **Trampa común:** Ignorar runtimes que no aparecen en `calendario.json` en lugar de marcarlos con máxima prioridad (`0: DESCONOCIDO`). Si un equipo adopta un runtime nuevo o antiguo que no está en tu tabla local y el script lo trata como `ok`, las funciones quedan fuera de radar hasta que vencen.
+**Trampa común:** Ignorar runtimes que no aparecen en `calendario.json` en lugar de marcarlos con máxima prioridad (`0: DESCONOCIDO`). Si un equipo adopta un runtime nuevo o antiguo que no está en tu tabla local y el script lo trata como `ok`, las funciones quedan fuera de radar hasta que vencen.
 
 #### Ejercicio verificable 7
 
@@ -828,4 +805,40 @@ Lambda: obtener-envios-en-ruta
 
 Consultar por GSI mantiene la latencia predecible independientemente del volumen histórico acumulado en estados terminados.
 
-> **Hacia dónde vamos:** En el [Módulo 11: API Gateway](/curso/cloud/11) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **APIs con API Gateway**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Serverless con Lambda** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Serverless con Lambda** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Serverless con Lambda** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -2,8 +2,6 @@
 
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria. El modelo reactivo de recomposición se verifica con `runComposeUiTest`, la API de pruebas real de Compose Multiplatform que ejecuta composición y recomposición de verdad sobre JVM/Skiko sin necesitar un emulador, para que la afirmación "solo el estado observable dispara recomposición" sea comprobable, no solo descrita.
 
-> **De dónde venimos:** En el [Módulo 3: SQLDelight](/curso/kotlin-multiplatform/3) cerraste *Práctica verificable de SQLDelight*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Compose Multiplatform — UI compartida**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
-
 ## Aprende construyendo
 
 ### Tema 1: Compose Multiplatform vs Jetpack Compose · Avanzado · 20 min
@@ -19,21 +17,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `@Composable`, `Skia`, `Skiko`, `runComposeUiTest`
 
-> **Problema real:** Un equipo intenta importar `android.widget.Toast` dentro de un `@Composable` en `commonMain`; aunque el código de UI es idéntico visualmente en Android e iOS, esa única importación impide compilar el target iOS.
+**Problema real:** Un equipo intenta importar `android.widget.Toast` dentro de un `@Composable` en `commonMain`; aunque el código de UI es idéntico visualmente en Android e iOS, esa única importación impide compilar el target iOS.
 
-> **Modelo mental:** Compose Multiplatform separa la descripción declarativa de la interfaz (funciones `@Composable` puras en `commonMain`) del lienzo que dibuja los píxeles: Android usa su runtime nativo de Jetpack Compose e iOS/Desktop dibujan exactamente los mismos nodos sobre Skia embebido.
+**Modelo mental:** Compose Multiplatform separa la descripción declarativa de la interfaz (funciones `@Composable` puras en `commonMain`) del lienzo que dibuja los píxeles: Android usa su runtime nativo de Jetpack Compose e iOS/Desktop dibujan exactamente los mismos nodos sobre Skia embebido.
 
-#### Glosario del tema
-
-**Compose Multiplatform**
-- **Definición técnica:** Framework declarativo de JetBrains que extiende el compilador y runtime de Jetpack Compose para compilar UI compartida hacia Android, iOS, Desktop (JVM) y Web (Wasm/JS).
-- **En palabras sencillas:** La versión multiplataforma de Jetpack Compose para escribir pantallas una vez.
-- **Ejemplo:** `PantallaTareas(tareas: List<Tarea>)` en `commonMain`.
-
-**Skia / Skiko**
-- **Definición técnica:** Motor gráfico 2D de código abierto (Skia) y su enlace Kotlin Multiplatform (Skiko) usado por Compose Multiplatform para renderizar en iOS y JVM Desktop.
-- **En palabras sencillas:** El motor de dibujo multiplataforma que pinta los botones y textos en iOS igual que en Android.
-- **Ejemplo:** `runComposeUiTest` ejecuta árboles Compose reales sobre Skiko en JVM sin emulador.
+#### Conceptos clave
+- **Compose Multiplatform:** Framework declarativo de JetBrains que extiende el compilador y runtime de Jetpack Compose para compilar UI compartida hacia Android, iOS, Desktop (JVM) y Web (Wasm/JS).
+- **Skia / Skiko:** Motor gráfico 2D de código abierto (Skia) y su enlace Kotlin Multiplatform (Skiko) usado por Compose Multiplatform para renderizar en iOS y JVM Desktop.
 
 #### REGLA PRÁCTICA
 Compose Multiplatform es Jetpack Compose extendido: la misma anotación `@Composable` y la misma API declarativa funcionan en `commonMain`, pero el motor de renderizado que dibuja esa UI cambia según la plataforma (nativo en Android, Skia embebido en iOS/desktop). Por eso una dependencia exclusiva de Android dentro de una función compartida no es un error de Compose: es una dependencia de plataforma colada en código que debería compilar para todas.
@@ -44,8 +34,6 @@ Compose Multiplatform es Jetpack Compose extendido: la misma anotación `@Compos
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── commonMain: @Composable fun PantallaTareas(...) ──┐
@@ -147,21 +135,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `mutableStateOf`, `remember`, `recomposición`, `optimización por igualdad`
 
-> **Problema real:** Al pulsar un botón que incrementa `var contador = 0` sin `mutableStateOf`, el número en memoria cambia pero la pantalla nunca se actualiza; por otro lado, mutar objetos in-place sin cambiar su referencia evita que Compose detecte el cambio.
+**Problema real:** Al pulsar un botón que incrementa `var contador = 0` sin `mutableStateOf`, el número en memoria cambia pero la pantalla nunca se actualiza; por otro lado, mutar objetos in-place sin cambiar su referencia evita que Compose detecte el cambio.
 
-> **Modelo mental:** `remember { mutableStateOf(0) }` crea una casilla con timbre conectado al runtime de Compose: cada `@Composable` que lee `.value` queda suscrito al timbre; cuando escribes un valor distinto suena el timbre y se recompone solo ese alcance, pero si escribes exactamente el mismo valor (`equals` es `true`) el timbre no suena.
+**Modelo mental:** `remember { mutableStateOf(0) }` crea una casilla con timbre conectado al runtime de Compose: cada `@Composable` que lee `.value` queda suscrito al timbre; cuando escribes un valor distinto suena el timbre y se recompone solo ese alcance, pero si escribes exactamente el mismo valor (`equals` es `true`) el timbre no suena.
 
-#### Glosario del tema
-
-**`mutableStateOf`**
-- **Definición técnica:** Contenedor observable `MutableState<T>` integrado al sistema de *snapshots* de Compose que registra lecturas durante la composición y notifica escrituras distintas.
-- **En palabras sencillas:** La caja reactiva que avisa a Compose cuando su contenido cambia para redibujar la UI.
-- **Ejemplo:** `var contador by remember { mutableStateOf(0) }`.
-
-**recomposición**
-- **Definición técnica:** Re-ejecución selectiva de las funciones `@Composable` que leyeron un estado modificado tras el último cuadro.
-- **En palabras sencillas:** El redibujado inteligente solo de la parte de la pantalla afectada por el dato nuevo.
-- **Ejemplo:** Al pulsar «Completar tarea», `Text("Tareas completadas: $contador")` se actualiza de 0 a 1.
+#### Conceptos clave
+- **`mutableStateOf`:** Contenedor observable `MutableState<T>` integrado al sistema de *snapshots* de Compose que registra lecturas durante la composición y notifica escrituras distintas.
+- **recomposición:** Re-ejecución selectiva de las funciones `@Composable` que leyeron un estado modificado tras el último cuadro.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -181,8 +161,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p aurora-kmp/shared/src/commonMain/kotlin/com/academia/kmp
@@ -315,21 +293,13 @@ Al finalizar este tema podrás:
 - compartir un grafo de navegación multiplataforma para evitar rutas divergentes entre Android e iOS;
 - verificar mediante `runComposeUiTest` que múltiples árboles de composición leen exactamente el mismo `MaterialTheme.colorScheme`.
 
-> **Problema real:** Android usa un tono púrpura `#7F52FF` en XML y iOS usa `#8050FF` en Asset Catalog; además cada equipo define nombres distintos para los parámetros de navegación entre pantallas, causando inconsistencias visuales y enlaces rotos.
+**Problema real:** Android usa un tono púrpura `#7F52FF` en XML y iOS usa `#8050FF` en Asset Catalog; además cada equipo define nombres distintos para los parámetros de navegación entre pantallas, causando inconsistencias visuales y enlaces rotos.
 
-> **Modelo mental:** `AppTheme` propaga colores y tipografía hacia abajo mediante `CompositionLocal` en el árbol de Compose: cualquier pantalla hija en Android, iOS o Desktop lee el mismo `MaterialTheme.colorScheme.primary` sin acoplarse al mecanismo nativo de temas de cada sistema operativo.
+**Modelo mental:** `AppTheme` propaga colores y tipografía hacia abajo mediante `CompositionLocal` en el árbol de Compose: cualquier pantalla hija en Android, iOS o Desktop lee el mismo `MaterialTheme.colorScheme.primary` sin acoplarse al mecanismo nativo de temas de cada sistema operativo.
 
-#### Glosario del tema
-
-**`AppTheme` compartido**
-- **Definición técnica:** Función `@Composable` en `commonMain` que envuelve su `content` con `MaterialTheme(colorScheme = ...)` inyectando colores, tipografía y formas en todo el subárbol.
-- **En palabras sencillas:** El envoltorio visual único que garantiza el mismo diseño en todas las plataformas.
-- **Ejemplo:** `AppTheme { PantallaTareas(...) }`.
-
-**`lightColorScheme`**
-- **Definición técnica:** Constructor de Material 3 en Compose que define los tokens de color (`primary`, `background`, `onBackground`) para tema claro multiplataforma.
-- **En palabras sencillas:** La paleta oficial de colores de la app escrita en Kotlin común.
-- **Ejemplo:** `lightColorScheme(primary = Color(0xFF7F52FF))`.
+#### Conceptos clave
+- **`AppTheme` compartido:** Función `@Composable` en `commonMain` que envuelve su `content` con `MaterialTheme(colorScheme = ...)` inyectando colores, tipografía y formas en todo el subárbol.
+- **`lightColorScheme`:** Constructor de Material 3 en Compose que define los tokens de color (`primary`, `background`, `onBackground`) para tema claro multiplataforma.
 
 #### LA ANALOGÍA
 **Conceptos clave:** un único esquema de diseño, grafo de navegación declarado una vez.
@@ -354,8 +324,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── AppTheme (commonMain): un único esquema de colores ──┐
@@ -444,7 +412,7 @@ fun AppTheme(content: @Composable () -> Unit) {
 }
 ```
 
-> **Trampa común:** Leer `MaterialTheme.colorScheme` fuera o por encima del bloque `AppTheme { ... }` en lugar de dentro de sus hijos: los composables hermanos o padres reciben los colores por defecto de Material en vez de tu paleta corporativa.
+**Trampa común:** Leer `MaterialTheme.colorScheme` fuera o por encima del bloque `AppTheme { ... }` en lugar de dentro de sus hijos: los composables hermanos o padres reciben los colores por defecto de Material en vez de tu paleta corporativa.
 
 #### Ejercicio verificable 3
 Avanzado. Completa el parámetro faltante para aplicar el esquema compartido dentro de `AppTheme`: `MaterialTheme(colorScheme = ____, content = content)`
@@ -473,21 +441,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `SwiftUI`, `capacidad nativa exclusiva`, `criterio de frontera`, `UI compartida`
 
-> **Problema real:** Intentar replicar en Compose Multiplatform un botón de Apple Pay o un widget de pantalla de inicio de iOS es imposible o viola guías de Apple, mientras que reescribir 40 formularios estándar en SwiftUI y Jetpack Compose por separado duplica costos sin aportar valor.
+**Problema real:** Intentar replicar en Compose Multiplatform un botón de Apple Pay o un widget de pantalla de inicio de iOS es imposible o viola guías de Apple, mientras que reescribir 40 formularios estándar en SwiftUI y Jetpack Compose por separado duplica costos sin aportar valor.
 
-> **Modelo mental:** La UI estándar (listas, formularios, tarjetas, dashboards) vive con máximo retorno en Compose Multiplatform; solo las capacidades atadas al ecosistema del sistema operativo (Apple Pay, widgets, biometría del sistema o extensiones) cruzan una interfaz `expect`/`actual` o se envuelven desde SwiftUI.
+**Modelo mental:** La UI estándar (listas, formularios, tarjetas, dashboards) vive con máximo retorno en Compose Multiplatform; solo las capacidades atadas al ecosistema del sistema operativo (Apple Pay, widgets, biometría del sistema o extensiones) cruzan una interfaz `expect`/`actual` o se envuelven desde SwiftUI.
 
-#### Glosario del tema
-
-**capacidad exclusiva del sistema**
-- **Definición técnica:** Funcionalidad ligada a frameworks propietarios de un solo SO que carece de equivalente portable en el lienzo Skia compartido.
-- **En palabras sencillas:** Todo componente que exige hablar directamente con el sistema operativo nativo (Apple Pay, WidgetKit).
-- **Ejemplo:** `Widget de pantalla de inicio en iOS` -> `CAPACIDAD_EXCLUSIVA_SISTEMA`.
-
-**Compose Multiplatform para iOS**
-- **Definición técnica:** Soporte estable (desde 1.8.0) para renderizar árboles `@Composable` dentro de `UIViewController` en aplicaciones Apple.
-- **En palabras sencillas:** La tecnología lista para producción que permite compartir pantallas enteras hacia iOS.
-- **Ejemplo:** Formularios de login y listados de tareas compartidos en `commonMain`.
+#### Conceptos clave
+- **capacidad exclusiva del sistema:** Funcionalidad ligada a frameworks propietarios de un solo SO que carece de equivalente portable en el lienzo Skia compartido.
+- **Compose Multiplatform para iOS:** Soporte estable (desde 1.8.0) para renderizar árboles `@Composable` dentro de `UIViewController` en aplicaciones Apple.
 
 </details>
 
@@ -495,8 +455,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Android: Compose Multiplatform sobre el motor nativo, estable ────────┐
@@ -556,7 +514,7 @@ class MapaDecisionUITest {
 ./gradlew :shared:jvmTest --tests "com.academia.kmp.MapaDecisionUITest"
 ```
 
-> **Trampa común:** Forzar el 100 % de la app en código compartido incluyendo diálogos del sistema, widgets o flujos de pago nativos, terminando con wrappers frágiles que se rompen en cada actualización mayor de iOS.
+**Trampa común:** Forzar el 100 % de la app en código compartido incluyendo diálogos del sistema, widgets o flujos de pago nativos, terminando con wrappers frágiles que se rompen en cada actualización mayor de iOS.
 
 #### Ejercicio verificable 4
 Avanzado. Según el criterio de arquitectura de UI en KMP, ¿una integración con Apple Pay debe implementarse como UI declarativa compartida (`UI_ESTANDAR`) o como capacidad nativa exclusiva (`CAPACIDAD_EXCLUSIVA_SISTEMA`)?
@@ -583,21 +541,13 @@ Al finalizar este tema podrás:
 - generar y consumir la clase tipada `Res` con `stringResource`, `pluralStringResource` y `painterResource`;
 - comprobar que el idioma y las reglas de pluralización se adaptan automáticamente al locale de Android, iOS y escritorio.
 
-> **Problema real:** Duplicar `strings.xml` en Android y `Localizable.strings` en iOS hace que los textos diverjan con el tiempo y obliga a mantener dos scripts de traducción para la misma pantalla compartida.
+**Problema real:** Duplicar `strings.xml` en Android y `Localizable.strings` en iOS hace que los textos diverjan con el tiempo y obliga a mantener dos scripts de traducción para la misma pantalla compartida.
 
-> **Modelo mental:** `composeResources` compila en tiempo de build todos los XML e imágenes comunes dentro de una clase Kotlin generada llamada `Res`: en lugar de buscar claves por string en runtime, los composables referencian `Res.string.saludo` con seguridad de tipos en todos los targets.
+**Modelo mental:** `composeResources` compila en tiempo de build todos los XML e imágenes comunes dentro de una clase Kotlin generada llamada `Res`: en lugar de buscar claves por string en runtime, los composables referencian `Res.string.saludo` con seguridad de tipos en todos los targets.
 
-#### Glosario del tema
-
-**`composeResources`**
-- **Definición técnica:** Directorio estándar en `commonMain` procesado por el plugin de recursos de Compose Multiplatform para generar accesores tipados en `Res`.
-- **En palabras sencillas:** La carpeta compartida de textos, plurales e íconos para todas las plataformas.
-- **Ejemplo:** `commonMain/composeResources/values-en/strings.xml`.
-
-**`pluralStringResource`**
-- **Definición técnica:** Composable que selecciona la variante gramatical (`one`, `other`, etc.) de un recurso `<plurals>` según el idioma activo y la cantidad suministrada.
-- **En palabras sencillas:** La función que elige automáticamente «1 entrega pendiente» vs «3 entregas pendientes».
-- **Ejemplo:** `pluralStringResource(Res.plurals.pendientes, pendientes, pendientes)`.
+#### Conceptos clave
+- **`composeResources`:** Directorio estándar en `commonMain` procesado por el plugin de recursos de Compose Multiplatform para generar accesores tipados en `Res`.
+- **`pluralStringResource`:** Composable que selecciona la variante gramatical (`one`, `other`, etc.) de un recurso `<plurals>` según el idioma activo y la cantidad suministrada.
 
 #### CÓMO FUNCIONA
 Tras ejecutar `:composeApp:generateComposeResClass`, Gradle inspecciona `values/strings.xml`, calificadores como `values-en/` y `drawable/`, generando propiedades en `Res.string`, `Res.plurals` y `Res.drawable` listas para importar en `commonMain`.
@@ -638,8 +588,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```xml
 <resources>
@@ -699,7 +647,7 @@ Con el sistema en inglés y 3 pendientes: «Hi, Ana», «3 pending deliveries»,
 El mismo resultado en Android, iOS y escritorio.
 ```
 
-> **Trampa común:** Nombrar archivos en `drawable/` con guiones medios (`icono-camion.svg`) o mayúsculas: Gradle exige identificadores válidos en snake_case minúscula (`icono_camion.svg`) para poder generar las propiedades de la clase `Res`.
+**Trampa común:** Nombrar archivos en `drawable/` con guiones medios (`icono-camion.svg`) o mayúsculas: Gradle exige identificadores válidos en snake_case minúscula (`icono_camion.svg`) para poder generar las propiedades de la clase `Res`.
 
 #### Ejercicio verificable 5
 Avanzado. ¿Qué función `@Composable` de `org.jetbrains.compose.resources` usas para resolver `<plurals name="pendientes">` ajustando tanto la forma gramatical como el argumento numérico `%1$d`?
@@ -728,21 +676,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `semantics`, `mergeDescendants`, `stateDescription`, `TalkBack / VoiceOver`
 
-> **Problema real:** Un lector de pantalla recorre una tarjeta de envío anunciando por separado «ícono sin descripción, ENV-42, ícono, botón sin etiqueta», confundiendo a personas con discapacidad visual sobre qué hará el toque.
+**Problema real:** Un lector de pantalla recorre una tarjeta de envío anunciando por separado «ícono sin descripción, ENV-42, ícono, botón sin etiqueta», confundiendo a personas con discapacidad visual sobre qué hará el toque.
 
-> **Modelo mental:** Cada árbol de Compose mantiene en paralelo un árbol semántico que TalkBack (Android) y VoiceOver (iOS) leen en voz alta: con `mergeDescendants = true` fusionas los hijos en una única oración coherente y con `stateDescription` + `onClickLabel` anuncias estado y acción en lugar de decorar con texto innecesario.
+**Modelo mental:** Cada árbol de Compose mantiene en paralelo un árbol semántico que TalkBack (Android) y VoiceOver (iOS) leen en voz alta: con `mergeDescendants = true` fusionas los hijos en una única oración coherente y con `stateDescription` + `onClickLabel` anuncias estado y acción en lugar de decorar con texto innecesario.
 
-#### Glosario del tema
-
-**`mergeDescendants = true`**
-- **Definición técnica:** Propiedad del modificador `semantics` que consolida la semántica de los composables descendientes en el nodo contenedor padre para lectores de pantalla.
-- **En palabras sencillas:** Agrupar ícono y texto de una tarjeta para que TalkBack/VoiceOver la lea de un solo tirón.
-- **Ejemplo:** `Modifier.semantics(mergeDescendants = true) { stateDescription = estado }`.
-
-**`stateDescription`**
-- **Definición técnica:** Propiedad semántica de Compose que comunica el estado actual de un componente interactivo más allá de su texto fijo.
-- **En palabras sencillas:** La etiqueta dinámica que anuncia si el envío está «en ruta» o «entregado».
-- **Ejemplo:** `hasStateDescription("en ruta")` en pruebas semánticas.
+#### Conceptos clave
+- **`mergeDescendants = true`:** Propiedad del modificador `semantics` que consolida la semántica de los composables descendientes en el nodo contenedor padre para lectores de pantalla.
+- **`stateDescription`:** Propiedad semántica de Compose que comunica el estado actual de un componente interactivo más allá de su texto fijo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -763,8 +703,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.ui
@@ -829,7 +767,7 @@ TalkBack lee: «ENV-42, en ruta, botón. Toca dos veces para marcar como entrega
 VoiceOver lee una frase equivalente en iOS.
 ```
 
-> **Trampa común:** Asignar un `contentDescription` redundante al `Icon` decorativo cuando el contenedor padre ya declara `stateDescription`, o olvidar `Role.Button` en `.clickable(...)`, provocando lecturas repetitivas o falta de contexto interactivo.
+**Trampa común:** Asignar un `contentDescription` redundante al `Icon` decorativo cuando el contenedor padre ya declara `stateDescription`, o olvidar `Role.Button` en `.clickable(...)`, provocando lecturas repetitivas o falta de contexto interactivo.
 
 #### Ejercicio verificable 6
 Avanzado. ¿Qué parámetro de `Modifier.semantics(...)` permite que TalkBack y VoiceOver lean todos los textos y estados de una tarjeta como una única unidad en vez de foco por foco?
@@ -858,21 +796,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `Compose Hot Reload`, `jvm("desktop")`, `hotRunDesktop`, `estado preservado`
 
-> **Problema real:** Ajustar márgenes, tipografía y espaciados recompilando e instalando en el emulador de Android o simulador de iOS toma 30–60 segundos por iteración y destruye el estado del formulario en cada prueba.
+**Problema real:** Ajustar márgenes, tipografía y espaciados recompilando e instalando en el emulador de Android o simulador de iOS toma 30–60 segundos por iteración y destruye el estado del formulario en cada prueba.
 
-> **Modelo mental:** Compose Hot Reload corre la misma UI de `commonMain` sobre la JVM de escritorio con un agente que recarga únicamente las funciones modificadas tras guardar: la ventana conserva intacto el árbol de `remember { mutableStateOf(...) }` mientras recompone con los nuevos paddings o textos.
+**Modelo mental:** Compose Hot Reload corre la misma UI de `commonMain` sobre la JVM de escritorio con un agente que recarga únicamente las funciones modificadas tras guardar: la ventana conserva intacto el árbol de `remember { mutableStateOf(...) }` mientras recompone con los nuevos paddings o textos.
 
-#### Glosario del tema
-
-**Compose Hot Reload**
-- **Definición técnica:** Herramienta oficial del ecosistema Compose Multiplatform que realiza compilación incremental y reemplazo de código en caliente sobre el target JVM Desktop preservando el estado de composición.
-- **En palabras sencillas:** Ver cambios de diseño al instante en escritorio sin perder lo que escribiste en pantalla.
-- **Ejemplo:** `./gradlew :composeApp:hotRunDesktop --auto`.
-
-**`jvm("desktop")`**
-- **Definición técnica:** Target JVM de Gradle habilitado en un módulo KMP para ejecutar la aplicación Compose Multiplatform de escritorio.
-- **En palabras sencillas:** El objetivo de compilación ligero sobre JVM donde corre Hot Reload.
-- **Ejemplo:** `kotlin { jvm("desktop") }`.
+#### Conceptos clave
+- **Compose Hot Reload:** Herramienta oficial del ecosistema Compose Multiplatform que realiza compilación incremental y reemplazo de código en caliente sobre el target JVM Desktop preservando el estado de composición.
+- **`jvm("desktop")`:** Target JVM de Gradle habilitado en un módulo KMP para ejecutar la aplicación Compose Multiplatform de escritorio.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -893,8 +823,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 plugins {
@@ -942,7 +870,7 @@ El texto escrito en el campo sigue ahí tras cambiar el padding de 16 a 32.
 Al agregar una dependencia nueva en Gradle, la herramienta pide reiniciar.
 ```
 
-> **Trampa común:** Intentar usar Compose Hot Reload sin declarar un target `jvm()` en el módulo Compose o esperar que recargue en caliente cambios en `build.gradle.kts` (nuevas dependencias o recursos nativos de iOS), que siempre requieren reiniciar la sesión.
+**Trampa común:** Intentar usar Compose Hot Reload sin declarar un target `jvm()` en el módulo Compose o esperar que recargue en caliente cambios en `build.gradle.kts` (nuevas dependencias o recursos nativos de iOS), que siempre requieren reiniciar la sesión.
 
 #### Ejercicio verificable 7
 Avanzado. ¿Sobre qué target de compilación ejecuta Compose Hot Reload los cambios incrementales de UI preservando `remember`?
@@ -971,21 +899,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `navDeepLink`, `NavHost`, `AndroidManifest.xml`, `CFBundleURLSchemes`
 
-> **Problema real:** El usuario toca un enlace `rutaflow://envio/ENV-42` en un SMS; en Android la app abre una segunda instancia o ignora el código, mientras que en iOS Safari muestra «no se puede abrir la página» porque falta registrar el esquema en `Info.plist`.
+**Problema real:** El usuario toca un enlace `rutaflow://envio/ENV-42` en un SMS; en Android la app abre una segunda instancia o ignora el código, mientras que en iOS Safari muestra «no se puede abrir la página» porque falta registrar el esquema en `Info.plist`.
 
-> **Modelo mental:** El deep link viaja en dos tramos: primero el sistema operativo (Android `intent-filter` o iOS `CFBundleURLTypes`) intercepta la URL y despierta la app; después, el `NavHost` compartido en `commonMain` traduce esa URI a una ruta tipada `DetalleEnvio(codigo)` y valida el parámetro antes de renderizar.
+**Modelo mental:** El deep link viaja en dos tramos: primero el sistema operativo (Android `intent-filter` o iOS `CFBundleURLTypes`) intercepta la URL y despierta la app; después, el `NavHost` compartido en `commonMain` traduce esa URI a una ruta tipada `DetalleEnvio(codigo)` y valida el parámetro antes de renderizar.
 
-#### Glosario del tema
-
-**`navDeepLink`**
-- **Definición técnica:** Descriptor de ruta en `navigation-compose` que vincula un patrón de URI (`basePath`) con un destino tipado `@Serializable`.
-- **En palabras sencillas:** La regla que enseña al navegador compartido de Compose a abrir una pantalla concreta desde un enlace.
-- **Ejemplo:** `navDeepLink<DetalleEnvio>(basePath = "rutaflow://envio")`.
-
-**`launchMode="singleTask"` y `CFBundleURLTypes`**
-- **Definición técnica:** Configuraciones nativas equivalentes en Android (`AndroidManifest.xml`) e iOS (`Info.plist`) que registran el esquema URI para que el SO enrute el enlace a la app sin duplicar actividades.
-- **En palabras sencillas:** El registro oficial ante Android e iOS de que tu app responde a enlaces `rutaflow://`.
-- **Ejemplo:** `<data android:scheme="rutaflow" android:host="envio" />`.
+#### Conceptos clave
+- **`navDeepLink`:** Descriptor de ruta en `navigation-compose` que vincula un patrón de URI (`basePath`) con un destino tipado `@Serializable`.
+- **`launchMode="singleTask"` y `CFBundleURLTypes`:** Configuraciones nativas equivalentes en Android (`AndroidManifest.xml`) e iOS (`Info.plist`) que registran el esquema URI para que el SO enrute el enlace a la app sin duplicar actividades.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -1009,8 +929,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.navegacion
@@ -1074,7 +992,7 @@ xcrun simctl openurl booted "rutaflow://envio/ENV-42"
 `rutaflow://envio/abc` muestra «Enlace no válido».
 ```
 
-> **Trampa común:** Confiar ciegamente en el parámetro extraído de un deep link externo sin validarlo (por ejemplo con `Regex("ENV-\\d+")`) o dejar `MainActivity` en modo `standard` en Android, abriendo copias apiladas de la aplicación al tocar varios enlaces.
+**Trampa común:** Confiar ciegamente en el parámetro extraído de un deep link externo sin validarlo (por ejemplo con `Regex("ENV-\\d+")`) o dejar `MainActivity` en modo `standard` en Android, abriendo copias apiladas de la aplicación al tocar varios enlaces.
 
 #### Ejercicio verificable 8
 Avanzado. En el `NavHost` compartido con `Regex("ENV-\\d+")` validando el parámetro `codigo`, ¿qué muestra en pantalla la URI `rutaflow://envio/abc`?
@@ -1090,4 +1008,40 @@ Muestra `Enlace no válido`, porque `"abc"` no cumple el patrón `ENV-\d+` exigi
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 5: Interop con iOS](/curso/kotlin-multiplatform/5) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Interoperabilidad con iOS**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Compose Multiplatform — UI compartida** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Compose Multiplatform — UI compartida** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Compose Multiplatform — UI compartida** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

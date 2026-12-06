@@ -9,8 +9,6 @@ El controlador decide cuánta acción aplicar según el error. Aquí verás qué
 - Mostrar con un ejemplo numérico el efecto de cada ganancia.
 - Responder el punto 4 del Parcial 1 con argumentos técnicos.
 
-> **De dónde venimos:** En el [Módulo 17: Lugar de raíces](/curso/control-1/17) cerraste *Práctica verificable de Lugar de raíces*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Acciones básicas de control: P, I, D**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: La idea de las acciones P, I y D: presente, pasado y tendencia · Avanzado · 45 min
@@ -24,9 +22,9 @@ Al finalizar este tema podrás:
 - Convertir sin ambigüedad entre ambas parametrizaciones mediante \(T_i = K_p/K_i\) y \(T_d = K_d/K_p\).
 - Explicar la función física de cada término: presente (P), error acumulado pasado (I) y tendencia futura (D).
 
-> **Problema real:** Más del 90 % de los lazos de control en refinerías, robótica y climatización utilizan controladores PID o sus subconjuntos (P, PI, PD). Sin embargo, un PLC suele pedir \((K_p, T_i, T_d)\) mientras un script de simulación pide \((K_p, K_i, K_d)\); confundir ambas convenciones desajusta por completo la planta.
+**Problema real:** Más del 90 % de los lazos de control en refinerías, robótica y climatización utilizan controladores PID o sus subconjuntos (P, PI, PD). Sin embargo, un PLC suele pedir \((K_p, T_i, T_d)\) mientras un script de simulación pide \((K_p, K_i, K_d)\); confundir ambas convenciones desajusta por completo la planta.
 
-> **Modelo mental:** Imagina que conduces un auto manteniéndolo en el centro del carril: la acción **P** corrige según qué tan desviado estás *ahora*, la acción **I** corrige una inclinación constante de la carretera acumulando el desvío *pasado*, y la acción **D** frena el giro del volante al ver qué tan rápido te acercas al centro (*tendencia*).
+**Modelo mental:** Imagina que conduces un auto manteniéndolo en el centro del carril: la acción **P** corrige según qué tan desviado estás *ahora*, la acción **I** corrige una inclinación constante de la carretera acumulando el desvío *pasado*, y la acción **D** frena el giro del volante al ver qué tan rápido te acercas al centro (*tendencia*).
 
 #### CÓMO FUNCIONA
 En la **forma paralela** (ideal), la señal de control es la suma directa de las tres acciones:
@@ -45,17 +43,9 @@ T_i = \frac{K_p}{K_i} \quad (\text{tiempo integral, en s}), \qquad T_d = \frac{K
 \]
 Observa que reducir \(T_i\) **aumenta** la acción integral (\(K_i = K_p/T_i\)), mientras que aumentar \(T_d\) **aumenta** la acción derivativa (\(K_d = K_p T_d\)).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Tiempo integral (\(T_i\)):**
-  - **Definición técnica:** Constante de tiempo en la forma estándar \(C(s) = K_p(1 + \frac{1}{T_i s} + T_d s)\) que indica cuánto tarda la acción integral en igualar a la acción proporcional ante un error escalón constante.
-  - **En palabras sencillas:** Qué tan rápido el controlador "recuerda" y acumula el error persistente; un \(T_i\) más pequeño significa integración más agresiva.
-  - **Ejemplo:** Con \(K_p = 4\) y \(K_i = 2\), resulta \(T_i = 4/2 = 2\ \text{s}\).
-  - **Error típico:** Poner \(T_i = 0\) en un PLC para intentar "apagar" la acción integral; como \(T_i\) está en el denominador, apagarla requiere \(T_i \to \infty\) (o \(K_i = 0\)).
 - **Tiempo derivativo (\(T_d\)):**
-  - **Definición técnica:** Constante de tiempo \(T_d = K_d/K_p\) que cuantifica cuánto anticipa la acción derivativa el cambio del error en el tiempo.
-  - **En palabras sencillas:** Cuántos segundos "mira hacia adelante" el controlador para frenar antes de pasarse.
-  - **Ejemplo:** Con \(K_p = 4\) y \(K_d = 0.5\), resulta \(T_d = 0.5/4 = 0.125\ \text{s}\).
-  - **Error típico:** Implementar una derivada pura \(K_d s\) en presencia de ruido de alta frecuencia del sensor sin un filtro pasa-bajos derivativo \(\frac{K_d s}{1 + \tau_f s}\).
 
 </details>
 
@@ -63,8 +53,6 @@ Observa que reducir \(T_i\) **aumenta** la acción integral (\(K_i = K_p/T_i\)),
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -113,9 +101,9 @@ Al finalizar este tema podrás:
 - Definir la constante de error de posición \(K_{\text{pos}} = \lim_{s \to 0} C(s)P(s)\) y demostrar por qué un integrador en \(C(s)P(s)\) anula el error al escalón.
 - Verificar la estabilidad en lazo cerrado antes de invocar el teorema del valor final.
 
-> **Problema real:** Un controlador proporcional en un horno o en un tanque mantiene siempre un pequeño error permanente (offset) entre la consigna y la salida medida. Saber calcular \(e_{ss}\) te dice de antemano si necesitas añadir acción integral para cumplir la tolerancia del proceso.
+**Problema real:** Un controlador proporcional en un horno o en un tanque mantiene siempre un pequeño error permanente (offset) entre la consigna y la salida medida. Saber calcular \(e_{ss}\) te dice de antemano si necesitas añadir acción integral para cumplir la tolerancia del proceso.
 
-> **Modelo mental:** Para mantener una planta tipo 0 en una altura o temperatura distinta de cero, el actuador necesita una señal constante \(u_{\infty} \ne 0\). Un controlador puramente proporcional (\(u = K_p e\)) **necesita que exista un error distinto de cero** para producir ese esfuerzo; solo un integrador puede sostener \(u_{\infty} \ne 0\) cuando \(e_{\infty} = 0\).
+**Modelo mental:** Para mantener una planta tipo 0 en una altura o temperatura distinta de cero, el actuador necesita una señal constante \(u_{\infty} \ne 0\). Un controlador puramente proporcional (\(u = K_p e\)) **necesita que exista un error distinto de cero** para producir ese esfuerzo; solo un integrador puede sostener \(u_{\infty} \ne 0\) cuando \(e_{\infty} = 0\).
 
 #### CÓMO FUNCIONA
 En un lazo cerrado estable con realimentación unitaria y función de lazo abierto \(L(s) = C(s)P(s)\), el error es:
@@ -129,17 +117,9 @@ e_{ss} = \lim_{s \to 0} s\,E(s) = \lim_{s \to 0} \frac{1}{1 + C(s)P(s)} = \frac{
 - Si \(L(s)\) no tiene polos en el origen (**sistema tipo 0**), \(K_{\text{pos}}\) es finita y queda un error finito \(e_{ss} = \frac{1}{1 + K_{\text{pos}}} \ne 0\).
 - Si el controlador añade un integrador (\(\frac{1}{s}\), control PI o PID), \(L(s)\) pasa a **tipo 1**, \(K_{\text{pos}} \to \infty\) y el error ante escalón cae exactamente a \(e_{ss} = 0\).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Error en estado estacionario (\(e_{ss}\)):**
-  - **Definición técnica:** Límite \(\lim_{t \to \infty} e(t) = \lim_{s \to 0} sE(s)\) (siempre que todos los polos de \(sE(s)\) estén en el semiplano izquierdo abierto).
-  - **En palabras sencillas:** La diferencia que nunca desaparece entre lo que pediste y lo que el sistema logró cuando ya se estabilizó.
-  - **Ejemplo:** Con \(P(s) = \frac{1}{s+2}\) y \(C(s) = 4\), \(K_{\text{pos}} = 2\) y \(e_{ss} = \frac{1}{1+2} = \frac{1}{3}\).
-  - **Error típico:** Aplicar el teorema del valor final a un lazo inestable y obtener un número finito completamente falso.
 - **Tipo de sistema (\(N\)):**
-  - **Definición técnica:** Número de polos en el origen (\(1/s^N\)) presentes en la función de transferencia de lazo abierto \(L(s) = C(s)P(s)\).
-  - **En palabras sencillas:** Cuántos integradores puros hay en el lazo abierto para empujar el error hacia cero.
-  - **Ejemplo:** Una planta \(P(s) = \frac{1}{s+2}\) con control P es tipo 0; con control PI \(C(s) = K_p + \frac{K_i}{s}\) se vuelve tipo 1.
-  - **Error típico:** Contar el orden del denominador (grado del polinomio) en vez del número de factores \(s\) exactamente en el origen.
 
 </details>
 
@@ -147,8 +127,6 @@ e_{ss} = \lim_{s \to 0} s\,E(s) = \lim_{s \to 0} \frac{1}{1 + C(s)P(s)} = \frac{
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -200,9 +178,9 @@ Al finalizar este tema podrás:
 - Cuantificar cómo \(K_i\) elimina el error estacionario a costa de reducir el amortiguamiento relativo.
 - Cuantificar cómo \(K_d\) añade amortiguamiento (aumenta \(\zeta\)) sin alterar la ganancia estática ni el error estacionario.
 
-> **Problema real:** Decir de memoria que "subir \(K_p\) hace el sistema más rápido" no basta en una puesta en marcha ni en un examen técnico: necesitas demostrar con números cuánto baja \(e_{ss}\), cuánto sube \(\omega_n\) y cuánto cae \(\zeta\) al cambiar cada ganancia.
+**Problema real:** Decir de memoria que "subir \(K_p\) hace el sistema más rápido" no basta en una puesta en marcha ni en un examen técnico: necesitas demostrar con números cuánto baja \(e_{ss}\), cuánto sube \(\omega_n\) y cuánto cae \(\zeta\) al cambiar cada ganancia.
 
-> **Modelo mental:** En una planta de segundo orden \(P(s) = \frac{1}{s^2 + 2s + 1}\), \(K_p\) endurece el "resorte" del lazo (sube \(\omega_n^2\)), \(K_d\) añade un "amortiguador" virtual (sube el coeficiente de \(s\)), y \(K_i\) añade un tercer polo en el origen que garantiza error nulo pero quita margen de estabilidad.
+**Modelo mental:** En una planta de segundo orden \(P(s) = \frac{1}{s^2 + 2s + 1}\), \(K_p\) endurece el "resorte" del lazo (sube \(\omega_n^2\)), \(K_d\) añade un "amortiguador" virtual (sube el coeficiente de \(s\)), y \(K_i\) añade un tercer polo en el origen que garantiza error nulo pero quita margen de estabilidad.
 
 #### CÓMO FUNCIONA
 ![Efecto de subir Kp](content/figures/control-1/efecto-kp.svg)
@@ -212,17 +190,9 @@ Considera el efecto numérico sobre una planta de primer orden \(P(s) = \frac{1}
 - **Con control PI (\(C(s) = K_p + \frac{K_i}{s}\)):** \(T(s) = \frac{K_p s + K_i}{s^2 + (1 + K_p)s + K_i}\). Ahora \(T(0) = 1 \;\Rightarrow\; e_{ss} = 0\), pero el sistema pasa a segundo orden y puede presentar sobreimpulso si \(K_i\) es grande.
 - **Con control PD (\(C(s) = K_p + K_d s\)) sobre una planta de segundo orden \(\frac{1}{s^2 + a s}\):** el término \(K_d s\) suma directamente al coeficiente amortiguador \((a + K_d)s\), reduciendo el sobreimpulso y acortando \(t_s\).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Offset (error estacionario residual):**
-  - **Definición técnica:** Desviación permanente \(e_{ss} = \frac{1}{1 + K_p G_p(0)}\) inherente al control proporcional sobre plantas sin integrador.
-  - **En palabras sencillas:** El error fijo que siempre sobra con control P, aunque subas mucho \(K_p\).
-  - **Ejemplo:** Con \(P(0) = 1\) y \(K_p = 9\), el offset es \(1/10 = 10\%\) de la referencia.
-  - **Error típico:** Intentar eliminar el offset subiendo \(K_p \to \infty\); en plantas reales de orden \(\ge 2\) eso satura actuadores y vuelve inestable el lazo.
 - **Amortiguamiento derivativo:**
-  - **Definición técnica:** Incremento en el coeficiente del término lineal en \(s\) del polinomio característico en lazo cerrado aportado por \(K_d s\), que incrementa \(\zeta\) y el margen de fase.
-  - **En palabras sencillas:** El freno anticipado que evita que la salida rebote demasiado al llegar a la referencia.
-  - **Ejemplo:** En \(P(s) = \frac{1}{s^2}\), un control P oscila sin parar (\(\zeta = 0\)), mientras que un PD estabiliza el sistema con \(\zeta = \frac{K_d}{2\sqrt{K_p}}\).
-  - **Error típico:** Esperar que aumentar \(K_d\) reduzca el error en estado estacionario ante un escalón; en estado estacionario \(\dot e = 0\), así que la acción D aporta exactamente \(0\).
 
 </details>
 
@@ -230,8 +200,6 @@ Considera el efecto numérico sobre una planta de primer orden \(P(s) = \frac{1}
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -246,7 +214,7 @@ print("e_ss:", e_ss)
 python3 verificacion.py
 ```
 
-> **Trampa común:** Asumir que la acción integral mejora siempre todos los indicadores. Si bien lleva \(e_{ss}\) a cero ante escalones, añade un polo en el origen (\(-90^\circ\) de fase en baja frecuencia) que incrementa el sobreimpulso y puede inestabilizar plantas que ya tienen un integrador.
+**Trampa común:** Asumir que la acción integral mejora siempre todos los indicadores. Si bien lleva \(e_{ss}\) a cero ante escalones, añade un polo en el origen (\(-90^\circ\) de fase en baja frecuencia) que incrementa el sobreimpulso y puede inestabilizar plantas que ya tienen un integrador.
 
 #### Ejercicio verificable 3
 A la planta integradora doble \(P(s) = \frac{1}{s^2}\) se le aplica un controlador PD \(C(s) = K_p + K_d s\) en realimentación negativa unitaria. Halla la función de transferencia en lazo cerrado \(T(s)\) y calcula los valores de \(K_p\) y \(K_d\) para que el denominador tenga \(\omega_n = 4\ \text{rad/s}\) y \(\zeta = 0.7\).
@@ -279,9 +247,9 @@ Al finalizar este tema podrás:
 - Calcular la constante de error de velocidad \(K_v = \lim_{s \to 0} s\,C(s)G(s)\) y el error estacionario ante entrada rampa \(e_{ss,\text{rampa}} = 1/K_v\).
 - Seleccionar la estructura de controlador adecuada según las prioridades de la planta (precisión, ruido de medición, estabilidad y costo).
 
-> **Problema real:** No toda planta necesita un PID completo: en un lazo de caudal muy ruidoso, activar la acción D amplifica el ruido y desgasta la válvula en días; en un termostato doméstico barato, un control ON/OFF con histéresis es suficiente. Elegir el controlador correcto exige conocer sus ventajas y límites exactos.
+**Problema real:** No toda planta necesita un PID completo: en un lazo de caudal muy ruidoso, activar la acción D amplifica el ruido y desgasta la válvula en días; en un termostato doméstico barato, un control ON/OFF con histéresis es suficiente. Elegir el controlador correcto exige conocer sus ventajas y límites exactos.
 
-> **Modelo mental:** Cada acción resuelve un problema concreto e introduce una contrapartida: **ON/OFF** es barato pero oscila; **P** es simple pero deja offset; **I** elimina el offset pero quita estabilidad; **D** amortigua y acelera pero amplifica ruido de alta frecuencia.
+**Modelo mental:** Cada acción resuelve un problema concreto e introduce una contrapartida: **ON/OFF** es barato pero oscila; **P** es simple pero deja offset; **I** elimina el offset pero quita estabilidad; **D** amortigua y acelera pero amplifica ruido de alta frecuencia.
 
 #### CÓMO FUNCIONA
 Resumen técnico para seleccionar y justificar cada estructura:
@@ -291,17 +259,9 @@ Resumen técnico para seleccionar y justificar cada estructura:
 - **PD:** mejora el transitorio (menos sobreimpulso y menor \(t_s\)) y añade margen de fase, pero no elimina el offset y amplifica el ruido de medición.
 - **PID:** combina precisión estacionaria (I) con rapidez y amortiguamiento (P y D), pero requiere sintonizar tres parámetros y filtrar la derivada.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Constante de error de velocidad (\(K_v\)):**
-  - **Definición técnica:** Límite \(K_v = \lim_{s \to 0} s\,C(s)G(s)\) que determina el error en estado estacionario ante una entrada rampa unitaria \(r(t) = t\) mediante \(e_{ss,\text{rampa}} = 1/K_v\).
-  - **En palabras sencillas:** Qué tan bien sigue el sistema una referencia que cambia a velocidad constante (como un radar siguiendo un avión).
-  - **Ejemplo:** Para \(C(s)G(s) = \frac{4}{s(s+2)}\), \(K_v = \frac{4}{2} = 2\ \text{s}^{-1}\) y el error de seguimiento a la rampa es \(1/2 = 0.5\).
-  - **Error típico:** Calcular \(K_v\) sin multiplicar por \(s\), obteniendo \(\infty\) en un sistema tipo 1.
 - **Amplificación de ruido derivativo:**
-  - **Definición técnica:** Crecimiento lineal de la ganancia \(|K_d j\omega| = K_d\omega\) con la frecuencia, que convierte pequeñas fluctuaciones rápidas del sensor en picos bruscos en el actuador.
-  - **En palabras sencillas:** El efecto por el cual la acción D hace "temblar" una válvula o motor cuando el sensor tiene ruido eléctrico.
-  - **Ejemplo:** Un ruido de \(0.01\ \text{V}\) a \(100\ \text{rad/s}\) multiplicado por \(K_d = 1\) produce una oscilación de \(1\ \text{V}\) en el mando.
-  - **Error típico:** Activar la acción D en sensores de caudal o presión sin filtrado previo.
 
 </details>
 
@@ -309,8 +269,6 @@ Resumen técnico para seleccionar y justificar cada estructura:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -327,7 +285,7 @@ print("error_rampa:", 1 / Kv)
 python3 verificacion.py
 ```
 
-> **Trampa común:** Afirmar que un sistema tipo 1 (con un integrador en \(C(s)G(s)\)) tiene error cero ante una entrada rampa. Un sistema tipo 1 tiene error cero ante **escalón**, pero error **constante y finito** (\(1/K_v\)) ante una rampa; para error cero ante rampa se requiere un sistema tipo 2.
+**Trampa común:** Afirmar que un sistema tipo 1 (con un integrador en \(C(s)G(s)\)) tiene error cero ante una entrada rampa. Un sistema tipo 1 tiene error cero ante **escalón**, pero error **constante y finito** (\(1/K_v\)) ante una rampa; para error cero ante rampa se requiere un sistema tipo 2.
 
 #### Ejercicio verificable 4
 Un lazo con realimentación unitaria tiene función de transferencia de lazo abierto \(C(s)G(s) = \frac{K}{s(s + 4)}\). ¿Qué valor de \(K\) se requiere para que el error en estado estacionario ante una entrada rampa unitaria \(r(t) = t\) sea exactamente \(e_{ss,\text{rampa}} = 0.2\)? Verifica que el lazo cerrado sea estable para ese \(K\).
@@ -362,9 +320,9 @@ Al finalizar este tema podrás:
 - Calcular las ganancias iniciales de controladores P, PI y PID aplicando la tabla clásica de Ziegler-Nichols.
 - Reconocer los límites y el carácter agresivo (razón de decaimiento \(1/4\)) de esta sintonía como punto de partida que suele requerir ajuste fino.
 
-> **Problema real:** En planta industrial muchas veces no existe un modelo matemático exacto de un intercambiador de calor o un reactor, pero necesitas poner en marcha el controlador PID hoy mismo. El método de Ziegler-Nichols permite obtener ganancias iniciales razonables a partir de una prueba directa en lazo cerrado.
+**Problema real:** En planta industrial muchas veces no existe un modelo matemático exacto de un intercambiador de calor o un reactor, pero necesitas poner en marcha el controlador PID hoy mismo. El método de Ziegler-Nichols permite obtener ganancias iniciales razonables a partir de una prueba directa en lazo cerrado.
 
-> **Modelo mental:** Llevas el sistema con control puramente proporcional al borde exacto de la inestabilidad (oscilación sostenida) para medir dos huellas dactilares de la planta: cuánta ganancia aguanta (\(K_u\)) y a qué ritmo oscila (\(P_u\)). Luego retrocedes un margen de seguridad fijo según la tabla.
+**Modelo mental:** Llevas el sistema con control puramente proporcional al borde exacto de la inestabilidad (oscilación sostenida) para medir dos huellas dactilares de la planta: cuánta ganancia aguanta (\(K_u\)) y a qué ritmo oscila (\(P_u\)). Luego retrocedes un margen de seguridad fijo según la tabla.
 
 #### CÓMO FUNCIONA
 El **segundo método de Ziegler-Nichols (lazo cerrado)** sigue dos pasos:
@@ -376,17 +334,9 @@ El **segundo método de Ziegler-Nichols (lazo cerrado)** sigue dos pasos:
 
 Estas reglas buscan una razón de decaimiento de \(1/4\) entre picos consecutivos, lo que suele producir sobreimpulsos elevados (del orden de \(25\%\)–\(50\%\)) que luego se suavizan ajustando \(K_p\) y \(T_i\).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Ganancia última (\(K_u\)):**
-  - **Definición técnica:** Valor mínimo de ganancia proporcional que sitúa un par de polos en lazo cerrado exactamente sobre el eje imaginario (\(s = \pm j\omega_u\)), produciendo estabilidad marginal.
-  - **En palabras sencillas:** La ganancia exacta con la que la planta empieza a oscilar sin apagarse ni explotar.
-  - **Ejemplo:** Si con \(K_u = 10\) la salida oscila de forma sostenida, la sintonía PID inicial usa \(K_p = 0.6 \times 10 = 6\).
-  - **Error típico:** Intentar aplicar el método a plantas de primer o segundo orden puro sin retardo, donde el lazo nunca cruza el eje imaginario para ningún \(K_p > 0\) (\(K_u\) no existe).
 - **Periodo último (\(P_u\)):**
-  - **Definición técnica:** Duración de un ciclo completo de la oscilación sostenida obtenida en \(K_p = K_u\), relacionado con la frecuencia de cruce por \(P_u = 2\pi/\omega_u\).
-  - **En palabras sencillas:** El tiempo en segundos entre dos crestas seguidas cuando el sistema oscila al límite.
-  - **Ejemplo:** Con \(P_u = 2\ \text{s}\), la sintonía PID fija \(T_i = 1\ \text{s}\) y \(T_d = 0.25\ \text{s}\).
-  - **Error típico:** Usar la frecuencia angular \(\omega_u\) (en \(\text{rad/s}\)) directamente en las fórmulas de \(T_i\) y \(T_d\) en lugar del periodo \(P_u = 2\pi/\omega_u\) (en segundos).
 
 </details>
 
@@ -394,8 +344,6 @@ Estas reglas buscan una razón de decaimiento de \(1/4\) entre picos consecutivo
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # verificacion.py
@@ -412,7 +360,7 @@ print("PID:", Kp_PID, Ti_PID, Td_PID)
 python3 verificacion.py
 ```
 
-> **Trampa común:** Cargar los valores \(T_i\) y \(T_d\) de Ziegler-Nichols directamente como si fueran \(K_i\) y \(K_d\) en un controlador de forma paralela. Recuerda convertir siempre: \(K_i = K_p / T_i\) y \(K_d = K_p T_d\).
+**Trampa común:** Cargar los valores \(T_i\) y \(T_d\) de Ziegler-Nichols directamente como si fueran \(K_i\) y \(K_d\) en un controlador de forma paralela. Recuerda convertir siempre: \(K_i = K_p / T_i\) y \(K_d = K_p T_d\).
 
 #### Ejercicio verificable 5
 En una prueba en lazo cerrado con control proporcional puro sobre una planta térmica, se observa oscilación sostenida con \(K_u = 20\) y periodo \(P_u = 4\ \text{s}\). Calcula los parámetros \((K_p, T_i, T_d)\) del PID de Ziegler-Nichols y sus ganancias equivalentes en forma paralela \((K_p, K_i, K_d)\).
@@ -434,4 +382,40 @@ En una prueba en lazo cerrado con control proporcional puro sobre una planta té
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 19: Compensadores](/curso/control-1/19) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Compensadores de adelanto y atraso**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Acciones básicas de control: P, I, D** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Acciones básicas de control: P, I, D** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Acciones básicas de control: P, I, D** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

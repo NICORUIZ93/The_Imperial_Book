@@ -17,7 +17,7 @@ import { TopicIndexService, type IndexedTopic } from '../topic-index.service';
 import { BookModeService } from './book-mode.service';
 import { TopicTitle } from '../topic-title';
 import { escapeHtml, highlightCodeLine } from './code-highlight';
-import { animateFlowDiagrams, numberBookExhibits, prepareAnatomyFigures, prepareAnimatedFigures, prepareArchifyVisuals, prepareLazyVideos, prepareMermaidDiagrams } from './lesson-diagrams';
+import { animateFlowDiagrams, numberBookExhibits, prepareAnatomyFigures, prepareAnimatedFigures, prepareArchifyVisuals, prepareLazyVideos, prepareLivePreviews, prepareMermaidDiagrams } from './lesson-diagrams';
 import { renderMathInContainer } from './lesson-math';
 import { clipSentence, isExactMatchExercise, normalizeExerciseAnswer, pageFromParam, scrollBehaviorFor, cleanTopicTitle, slugify, slugSource, splitExerciseAnswers, TOPIC_META, type BookPageKind } from './lesson-text';
 
@@ -421,6 +421,7 @@ export class LessonViewerComponent implements OnDestroy {
         prepareAnatomyFigures(container, isDark);
         prepareAnimatedFigures(container, isDark);
         prepareArchifyVisuals(container, window.location.origin, theme);
+        prepareLivePreviews(container, theme);
         void this.renderMermaidDiagrams(container, theme, true);
       }, { injector: this.injector });
     });
@@ -480,6 +481,7 @@ export class LessonViewerComponent implements OnDestroy {
     prepareAnatomyFigures(container, isDark);
     prepareAnimatedFigures(container, isDark);
     prepareArchifyVisuals(container, window.location.origin, theme);
+    prepareLivePreviews(container, theme);
     prepareLazyVideos(container);
     this.enhanceEducationalContent(container);
     const hasPractice = this.markChapterPractice(container);

@@ -2,8 +2,6 @@
 
 Cada tema verifica su garantía con comparaciones reales de identidad de objeto (`toBe`) y errores genuinos de Angular: el singleton real de `providedIn: 'root'`, el error real `NG0203` al usar `inject()` fuera de contexto, la jerarquía real de inyectores con overrides a nivel de componente, y `NG0201` (*No provider found*) real al faltar un `InjectionToken`.
 
-> **De dónde venimos:** En el [Módulo 2: Signals](/curso/angular/2) cerraste *Práctica verificable de Signals*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Servicios e inyección de dependencias**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: @Injectable y providedIn: root · Básico · 30 min
@@ -19,15 +17,13 @@ Al finalizar este tema podrás:
 - Explicar cómo `providedIn: 'root'` habilita el *tree-shaking* para descartar servicios no referenciados del bundle final.
 - Compartir estado reactivo con signals desde un servicio raíz sin sincronización manual ni `EventEmitter` entre componentes hermanos.
 
-> **Problema real:** En un panel de pedidos, `ComponenteA` agrega el pedido `PED-001` y `ComponenteB` sigue mostrando la lista vacía porque alguien registró `TareasService` dentro del array `providers` de cada componente en lugar de usar `providedIn: 'root'`, creando dos instancias desconectadas con señales separadas.
+**Problema real:** En un panel de pedidos, `ComponenteA` agrega el pedido `PED-001` y `ComponenteB` sigue mostrando la lista vacía porque alguien registró `TareasService` dentro del array `providers` de cada componente en lugar de usar `providedIn: 'root'`, creando dos instancias desconectadas con señales separadas.
 
-> **Modelo mental:** `providedIn: 'root'` registra una fábrica perezosa (*lazy*) en el `EnvironmentInjector` raíz de la aplicación: la instancia no se crea al arrancar, sino en el primer `inject(TareasService)`, y a partir de ese momento cualquier componente o servicio del árbol recibe exactamente la misma referencia en memoria.
+**Modelo mental:** `providedIn: 'root'` registra una fábrica perezosa (*lazy*) en el `EnvironmentInjector` raíz de la aplicación: la instancia no se crea al arrancar, sino en el primer `inject(TareasService)`, y a partir de ese momento cualquier componente o servicio del árbol recibe exactamente la misma referencia en memoria.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`@Injectable({ providedIn: 'root' })`:** Decorador que registra el servicio en el inyector raíz de la aplicación de forma *tree-shakeable*, garantizando un singleton global.
 - **Identidad de referencia (`toBe`):** Comprobación en tests que verifica que dos variables apuntan al mismo objeto exacto en memoria y no a dos copias con el mismo contenido.
-- ***Tree-shaking* de servicios:** Optimización del empaquetador que elimina del bundle final cualquier servicio con `providedIn: 'root'` que nunca sea inyectado en el código ejecutado.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -47,8 +43,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 @Injectable({ providedIn: 'root' }) // singleton de toda la app, tree-shakeable
@@ -145,12 +139,11 @@ Al finalizar este tema podrás:
 - Distinguir cuándo es válido usar `inject()` (constructores, inicializadores de campos de clase, guards, interceptores y `runInInjectionContext`) frente a la inyección por constructor.
 - Escribir funciones de composición reutilizables que resuelven dependencias con `inject()` sin requerir una clase con constructor.
 
-> **Problema real:** Un equipo refactoriza la lógica de carga hacia una función helper `obtenerServicioFueraDeContexto()` llamada dentro de un manejador `(click)` o de un `setTimeout`, y la aplicación revienta en tiempo de ejecución con `NG0203: inject() must be called from an injection context` aunque TypeScript compiló sin advertencias.
+**Problema real:** Un equipo refactoriza la lógica de carga hacia una función helper `obtenerServicioFueraDeContexto()` llamada dentro de un manejador `(click)` o de un `setTimeout`, y la aplicación revienta en tiempo de ejecución con `NG0203: inject() must be called from an injection context` aunque TypeScript compiló sin advertencias.
 
-> **Modelo mental:** Angular mantiene una referencia interna global al inyector activo solo mientras construye una clase, evalúa un guard/interceptor o ejecuta `runInInjectionContext`; `inject()` lee esa ranura temporal, por lo que llamarlo después (en callbacks asíncronos o eventos del DOM) encuentra la ranura vacía y lanza `NG0203`.
+**Modelo mental:** Angular mantiene una referencia interna global al inyector activo solo mientras construye una clase, evalúa un guard/interceptor o ejecuta `runInInjectionContext`; `inject()` lee esa ranura temporal, por lo que llamarlo después (en callbacks asíncronos o eventos del DOM) encuentra la ranura vacía y lanza `NG0203`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Contexto de inyección:** Ventana síncrona durante la cual Angular expone un inyector activo para resolver llamadas a `inject()` (constructor, inicialización de campos, fábricas de providers, guards e interceptores funcionales).
 - **`NG0203`:** Código de error de ejecución de Angular que indica que `inject()` se invocó sin un inyector activo en la pila de llamadas.
 - **`runInInjectionContext`:** Utilidad de `@angular/core` (y `TestBed.runInInjectionContext` en tests) que ejecuta un callback otorgándole temporalmente un inyector válido.
@@ -167,8 +160,6 @@ Usa inyección por constructor cuando ya estás dentro de una clase (es la opci�
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── constructor(private s: Servicio) ┐  SOLO dentro de una clase con constructor
@@ -238,15 +229,13 @@ Al finalizar este tema podrás:
 - Trazar el orden de resolución jerárquica de Angular desde el inyector de elemento más cercano hacia el inyector de ruta y el inyector raíz.
 - Decidir cuándo aislar estado por instancia de componente (como un contador de intentos local) frente a compartir estado global.
 
-> **Problema real:** Dos formularios de verificación en la misma pantalla comparten un `ContadorIntentosService` provisto solo en `root`; cuando el usuario agota los intentos en el primer formulario, el segundo también aparece bloqueado porque ambos leen el mismo `signal(0)` en lugar de aislar el proveedor en cada componente.
+**Problema real:** Dos formularios de verificación en la misma pantalla comparten un `ContadorIntentosService` provisto solo en `root`; cuando el usuario agota los intentos en el primer formulario, el segundo también aparece bloqueado porque ambos leen el mismo `signal(0)` en lugar de aislar el proveedor en cada componente.
 
-> **Modelo mental:** Los inyectores de Angular forman un árbol paralelo al árbol de componentes y rutas (`ElementInjector` -> `EnvironmentInjector` de ruta -> `root`). Cuando un componente llama a `inject(Token)`, Angular sube nodo por nodo desde el propio componente hacia arriba y se detiene en el primer proveedor que encuentra: el nivel más cercano siempre sombrea al superior.
+**Modelo mental:** Los inyectores de Angular forman un árbol paralelo al árbol de componentes y rutas (`ElementInjector` -> `EnvironmentInjector` de ruta -> `root`). Cuando un componente llama a `inject(Token)`, Angular sube nodo por nodo desde el propio componente hacia arriba y se detiene en el primer proveedor que encuentra: el nivel más cercano siempre sombrea al superior.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`ElementInjector`:** Inyector creado por Angular para cada instancia de componente o directiva que declara `providers` o `viewProviders`; se destruye automáticamente junto con el componente.
 - **`EnvironmentInjector`:** Inyector de entorno asociado a la raíz de la aplicación o a una ruta con `providers` en su configuración, independiente de elementos del DOM.
-- **Sombreado (*override*) local:** Registro de un token ya existente en un nivel inferior de la jerarquía para proporcionar una instancia aislada o una implementación alternativa a ese subárbol.
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con una comparación real de identidad de objeto, que un provider registrado a nivel de componente produce una instancia DISTINTA de la instancia raíz, verificando en código la regla real de resolución jerárquica: el nivel más cercano al punto de inyección gana.**
@@ -269,8 +258,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -336,7 +323,7 @@ npx ng test --watch=false
 @Component({ selector: 'app-con-override', ____: [ContadorIntentosService], template: `` })
 ```
 
-> **Trampa común:** Confundir el ciclo de vida de un servicio provisto en un componente con el de un singleton raíz: cada vez que `@if` destruye y vuelve a crear `ComponenteConOverride`, Angular crea una instancia nueva de `ContadorIntentosService` y reinicia `intentos` a `0`, perdiendo el estado previo si no se esperaba ese reinicio.
+**Trampa común:** Confundir el ciclo de vida de un servicio provisto en un componente con el de un singleton raíz: cada vez que `@if` destruye y vuelve a crear `ComponenteConOverride`, Angular crea una instancia nueva de `ContadorIntentosService` y reinicia `intentos` a `0`, perdiendo el estado previo si no se esperaba ese reinicio.
 
 #### Ejercicio verificable 3
 
@@ -359,12 +346,11 @@ Al finalizar este tema podrás:
 - Verificar que inyectar un `InjectionToken` sin proveedor registrado produce el error real `NG0201` (*No provider found*).
 - Controlar la ausencia de un proveedor mediante `inject(API_URL, { optional: true })` para recibir `null` de forma segura en lugar de detener la aplicación.
 
-> **Problema real:** Un servicio de API intenta inyectar una interfaz TypeScript `ApiConfig` para obtener la URL base; como las interfaces se borran al compilar a JavaScript, Angular no tiene un token en tiempo de ejecución o, al usar un `InjectionToken` olvidado en `app.config.ts`, la app falla en producción al navegar a la ruta con `NG0201: No provider found for InjectionToken API_URL`.
+**Problema real:** Un servicio de API intenta inyectar una interfaz TypeScript `ApiConfig` para obtener la URL base; como las interfaces se borran al compilar a JavaScript, Angular no tiene un token en tiempo de ejecución o, al usar un `InjectionToken` olvidado en `app.config.ts`, la app falla en producción al navegar a la ruta con `NG0201: No provider found for InjectionToken API_URL`.
 
-> **Modelo mental:** El inyector de Angular es un diccionario clave-valor en tiempo de ejecución donde las clases sirven como clave porque sobreviven en JavaScript, pero las interfaces y strings no; `new InjectionToken<T>('desc')` crea una clave única en memoria con tipo genérico `T`, y las opciones `{ optional: true }`, `{ self: true }`, `{ skipSelf: true }` y `{ host: true }` controlan exactamente dónde buscar y qué devolver si la clave no existe.
+**Modelo mental:** El inyector de Angular es un diccionario clave-valor en tiempo de ejecución donde las clases sirven como clave porque sobreviven en JavaScript, pero las interfaces y strings no; `new InjectionToken<T>('desc')` crea una clave única en memoria con tipo genérico `T`, y las opciones `{ optional: true }`, `{ self: true }`, `{ skipSelf: true }` y `{ host: true }` controlan exactamente dónde buscar y qué devolver si la clave no existe.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`InjectionToken<T>`:** Objeto único usado como clave de inyección para valores no basados en clases (URLs, feature flags, configuraciones tipadas con interfaces).
 - **`NG0201`:** Error en tiempo de ejecución de Angular que indica que ningún inyector de la jerarquía tiene registrado un proveedor para el token solicitado.
 - **Modificadores de resolución (`optional`, `self`, `skipSelf`, `host`):** Opciones de `inject(token, opciones)` que restringen en qué niveles del árbol de inyectores busca Angular o permiten devolver `null` si el token falta.
@@ -387,8 +373,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 export const API_URL = new InjectionToken<string>('API_URL');
@@ -445,7 +429,7 @@ describe('InjectionToken sin provider (NG0201 real)', () => {
 npx ng test --watch=false
 ```
 
-> **Trampa común:** Crear dos instancias separadas de `new InjectionToken<string>('API_URL')` con la misma descripción en archivos distintos (por ejemplo, una en la app y otra en un test) pensando que coinciden por el texto `'API_URL'`: cada `new InjectionToken(...)` genera una referencia distinta, por lo que Angular sigue lanzando `NG0201`. Importa siempre la misma constante exportada.
+**Trampa común:** Crear dos instancias separadas de `new InjectionToken<string>('API_URL')` con la misma descripción en archivos distintos (por ejemplo, una en la app y otra en un test) pensando que coinciden por el texto `'API_URL'`: cada `new InjectionToken(...)` genera una referencia distinta, por lo que Angular sigue lanzando `NG0201`. Importa siempre la misma constante exportada.
 
 #### Ejercicio verificable 4
 
@@ -455,4 +439,40 @@ En `api-url.spec.ts`, si agregas `providers: [{ provide: API_URL, useValue: 'htt
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 4: Routing](/curso/angular/4) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Routing y navegación**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Servicios e inyección de dependencias** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Servicios e inyección de dependencias** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Servicios e inyección de dependencias** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 11: Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría
 
-> **De dónde venimos:** En el [Módulo 10: Cron y Timers](/curso/linux/10) dejaste listo en `~/labs/linux/aurora-sys`: *Timer systemd + script de backup protegido con bloqueo para evitar ejecuciones duplicadas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría**.
-
 ## Aprende construyendo
 
 ### Tema 1: Firewall en Linux (ufw y nftables): política «denegar todo por defecto» · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - abrir solo `80/tcp` y `443/tcp` para tráfico web: Todo puerto interno (`3000`, `5432`, `6379`) queda bloqueado desde fuera
 - recordar que docker manipula `iptables` directo al publicar `-p 5432:5432`: Por eso siempre enlaza a `127.0.0.1:5432:5432` o usa redes internas
 
-> **Antes de empezar:** Todo servidor expuesto a internet debe cerrar todos los puertos entrantes por defecto y abrir únicamente lo imprescindible (`22` SSH, `80`/`443` HTTPS).
+**Problema real:** Alguien arranca Redis (`6379`) o PostgreSQL (`5432`) en un VPS sin firewall y en 15 minutos bots automatizados lo comprometen.
 
-> **Problema real:** Alguien arranca Redis (`6379`) o PostgreSQL (`5432`) en un VPS sin firewall y en 15 minutos bots automatizados lo comprometen.
-
-> **Modelo mental:** Un firewall con política `default deny incoming` es una puerta cerrada con llave donde solo abres 2 o 3 ventanillas autorizadas.
+**Modelo mental:** Un firewall con política `default deny incoming` es una puerta cerrada con llave donde solo abres 2 o 3 ventanillas autorizadas.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Abrir solo `80/tcp` y `443/tcp` para tráfico web:** Todo puerto interno (`3000`, `5432`, `6379`) queda bloqueado desde fuera.
 3. **Recordar que Docker manipula `iptables` directo al publicar `-p 5432:5432`:** Por eso siempre enlaza a `127.0.0.1:5432:5432` o usa redes internas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **UFW / nftables:** Herramientas de firewall del kernel Linux (`nftables` es el motor moderno; `ufw` su interfaz sencilla en Ubuntu/Debian).
 - **Default Deny:** Postura de seguridad donde todo tráfico entrante no permitido explícitamente queda bloqueado.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/hardening-firewall.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/ssh_config.example` · Comando para probarlo: `test -f docs/hardening-firewall.md && echo "Guia firewall lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/hardening-firewall.md`:
 
@@ -65,18 +59,15 @@ test -f docs/hardening-firewall.md && echo "Guia firewall lista"
 
 Cinco comandos que elevan drásticamente la seguridad de cualquier servidor Linux nuevo.
 
-> **Salida esperada:**
-> ```text
-> Guia firewall lista
-> ```
+**Salida esperada:**
+```text
+Guia firewall lista
+```
 
 > **Trampa común:** Ejecutar `sudo ufw enable` antes de `sudo ufw allow OpenSSH`: te desconectas de tu propio servidor en la nube.
 
-> **Si algo falla:**
-> - **En AWS/GCP/Azure:** Combina Security Groups / Cloud Firewall en la nube con UFW local como doble capa.
-
-> **Dudas frecuentes:**
-> - *¿Cómo bloqueo ataques de fuerza bruta a SSH?* Usando llaves SSH únicamente (`PasswordAuthentication no`) + `fail2ban` o `sshguard`.
+**Si algo falla:**
+- **En AWS/GCP/Azure:** Combina Security Groups / Cloud Firewall en la nube con UFW local como doble capa.
 
 #### Ejercicio verificable 1
 Al configurar `ufw` por SSH en un servidor remoto, ¿qué regla debes agregar obligatoriamente ANTES de ejecutar `sudo ufw enable`?
@@ -96,11 +87,9 @@ Al terminar este tema sabrás:
 - desactivar servicios innecesarios (`systemctl list-unit-files --state=enabled`): Todo daemon que no usas es superficie de ataque gratuita
 - revisar accesos fallidos en `/var/log/auth.log` o `journalctl -u ssh`: Visibilidad ante escaneos
 
-> **Antes de empezar:** Asegurar un servidor no es un acto único: debes auditar periódicamente qué puertos escuchan, si hay archivos de secretos legibles por «otros» y qué parches faltan.
+**Problema real:** Un archivo `.env` queda con permiso `644` (legible por cualquier usuario del sistema) durante meses sin que nadie lo note.
 
-> **Problema real:** Un archivo `.env` queda con permiso `644` (legible por cualquier usuario del sistema) durante meses sin que nadie lo note.
-
-> **Modelo mental:** Un pequeño script de auditoría revisa automáticamente que ningún archivo `*.env` tenga permisos para grupo u otros (`go=`).
+**Modelo mental:** Un pequeño script de auditoría revisa automáticamente que ningún archivo `*.env` tenga permisos para grupo u otros (`go=`).
 
 #### Cómo funciona
 
@@ -114,7 +103,7 @@ flowchart LR
 2. **Desactivar servicios innecesarios (`systemctl list-unit-files --state=enabled`):** Todo daemon que no usas es superficie de ataque gratuita.
 3. **Revisar accesos fallidos en `/var/log/auth.log` o `journalctl -u ssh`:** Visibilidad ante escaneos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Superficie de ataque:** Suma de todos los puertos, servicios, usuarios y archivos expuestos que un atacante podría explotar.
 - **`Lynis`:** Herramienta open-source de auditoría de seguridad que evalúa configuraciones de hardening en Linux.
 
@@ -124,8 +113,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/22_auditoria_permisos.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/secreto.env` · Comando para probarlo: `bash scripts/22_auditoria_permisos.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/22_auditoria_permisos.sh`:
 
@@ -148,18 +135,15 @@ bash scripts/22_auditoria_permisos.sh
 
 El script confirma que `datos/secreto.env` conserva permisos estrictos (`600`) sin fuga hacia grupo u otros.
 
-> **Salida esperada:**
-> ```text
-> Permisos de secretos auditados: OK (sin acceso a grupo/otros)
-> ```
+**Salida esperada:**
+```text
+Permisos de secretos auditados: OK (sin acceso a grupo/otros)
+```
 
 > **Trampa común:** Dejar cuentas de prueba o llaves SSH de ex-empleados en `~/.ssh/authorized_keys`.
 
-> **Si algo falla:**
-> - **Nota de compatibilidad:** En macOS BSD `find`, `-perm +077` o `stat -f %Lp` realiza la misma comprobación.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `sysctl`?* Ajusta parámetros del kernel Linux (por ejemplo protección SYN cookies `net.ipv4.tcp_syncookies=1`).
+**Si algo falla:**
+- **Nota de compatibilidad:** En macOS BSD `find`, `-perm +077` o `stat -f %Lp` realiza la misma comprobación.
 
 #### Ejercicio verificable 2
 ¿Por qué debes deshabilitar servicios del sistema que no utilizas en un servidor Linux de producción?
@@ -179,11 +163,9 @@ Al terminar este tema sabrás:
 - revisar `dmesg -t | grep -i -e "oom|killed|error"` tras caídas misteriosas: Confirma si el kernel intervino
 - nunca dejar `strace` pegado a un proceso de producción de alto tráfico: Añade sobrecarga; úsalo brevemente o en staging
 
-> **Antes de empezar:** Cuando un programa falla con un mensaje críptico sin explicar qué archivo no encontró, `strace` y `dmesg` te muestran la verdad directamente desde el kernel.
+**Problema real:** Un binario responde solo «Error de configuración» y nadie sabe qué ruta exacta intentó abrir.
 
-> **Problema real:** Un binario responde solo «Error de configuración» y nadie sabe qué ruta exacta intentó abrir.
-
-> **Modelo mental:** `strace -e trace=openat ./programa` muestra cada archivo que el programa intenta abrir y el código exacto del kernel (`ENOENT`, `EACCES`); y `dmesg -T` muestra si el kernel mató un proceso por OOM (`Out of memory`).
+**Modelo mental:** `strace -e trace=openat ./programa` muestra cada archivo que el programa intenta abrir y el código exacto del kernel (`ENOENT`, `EACCES`); y `dmesg -T` muestra si el kernel mató un proceso por OOM (`Out of memory`).
 
 #### Cómo funciona
 
@@ -197,7 +179,7 @@ flowchart LR
 2. **Revisar `dmesg -T | grep -i -E "oom|killed|error"` tras caídas misteriosas:** Confirma si el kernel intervino.
 3. **Nunca dejar `strace` pegado a un proceso de producción de alto tráfico:** Añade sobrecarga; úsalo brevemente o en staging.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`strace`:** Herramienta de diagnóstico de Linux que intercepta y muestra las llamadas al sistema (*syscalls*) de un proceso.
 - **`dmesg`:** Muestra el búfer de mensajes del kernel (hardware, discos, red y OOM killer).
 
@@ -207,8 +189,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/diagnostico-kernel.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/hardening-firewall.md` · Comando para probarlo: `test -f docs/diagnostico-kernel.md && echo "Guia diagnostico kernel lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/diagnostico-kernel.md`:
 
@@ -227,18 +207,15 @@ test -f docs/diagnostico-kernel.md && echo "Guia diagnostico kernel lista"
 
 Estas 3 herramientas son el recurso definitivo cuando los logs normales de aplicación no bastan.
 
-> **Salida esperada:**
-> ```text
-> Guia diagnostico kernel lista
-> ```
+**Salida esperada:**
+```text
+Guia diagnostico kernel lista
+```
 
-> **Trampa común:** Asumir un bug de tu código cuando el verdadero culpable fue el OOM killer del kernel (visible en `dmesg`).
+**Trampa común:** Asumir un bug de tu código cuando el verdadero culpable fue el OOM killer del kernel (visible en `dmesg`).
 
-> **Si algo falla:**
-> - **Alternativa moderna en kernels nuevos:** Herramientas basadas en **eBPF** (`bpftrace`) permiten observar syscalls en producción con sobrecarga mínima.
-
-> **Dudas frecuentes:**
-> - *¿Qué significa `EACCES` frente a `ENOENT` en `strace`?* `ENOENT` = el archivo no existe; `EACCES` = existe pero faltan permisos.
+**Si algo falla:**
+- **Alternativa moderna en kernels nuevos:** Herramientas basadas en **eBPF** (`bpftrace`) permiten observar syscalls en producción con sobrecarga mínima.
 
 #### Ejercicio verificable 3
 En Linux, ¿qué comando te permite ver si el kernel mató un proceso por falta de memoria (*OOM killer*)?
@@ -247,4 +224,40 @@ En Linux, ¿qué comando te permite ver si el kernel mató un proceso por falta 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Checklist y script de auditoría de permisos y exposición de puertos en aurora-sys* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 12: Proyecto final Linux](/curso/linux/12) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final master Linux: suite operativa completa de administración de servidor**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

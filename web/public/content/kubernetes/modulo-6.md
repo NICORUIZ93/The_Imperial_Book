@@ -1,7 +1,5 @@
 # Módulo 6: Exposición externa: Ingress, cert-manager (TLS) y Gateway API
 
-> **De dónde venimos:** En el [Módulo 5: PVC y StatefulSets](/curso/kubernetes/5) dejaste listo en `~/labs/kubernetes/aurora-k8s`: *Manifiestos de almacenamiento manifests/07-pvc.yaml y StatefulSet de datos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kubernetes/aurora-k8s`** de **Plataforma Tienda Aurora K8s (aurora-k8s)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Exposición externa: Ingress, cert-manager (TLS) y Gateway API**.
-
 ## Aprende construyendo
 
 ### Tema 1: Ingress: enrutamiento HTTP/HTTPS por dominio y ruta hacia Services ClusterIP · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - definir reglas por `host` y `pathtype: prefix`: Enrutamiento limpio y explícito
 - añadir sección `tls:` referenciando el secret del certificado gestionado por `cert-manager`: HTTPS automático renovado sin intervención humana
 
-> **Antes de empezar:** Tus servicios internos (`aurora-api`, `aurora-web`) son `ClusterIP`. Un `Ingress` le dice a un controlador frontal (Nginx Ingress, Traefik, Envoy) cómo repartir peticiones según dominio y ruta.
+**Problema real:** Exponer cada servicio con su propia IP pública complica certificados, CORS y costos.
 
-> **Problema real:** Exponer cada servicio con su propia IP pública complica certificados, CORS y costos.
-
-> **Modelo mental:** El `Ingress` es el directorio en la recepción de un edificio: `tienda.aurora.com/api` va al piso de `aurora-api` y `tienda.aurora.com/` va a `aurora-web`, todo tras una única puerta HTTPS.
+**Modelo mental:** El `Ingress` es el directorio en la recepción de un edificio: `tienda.aurora.com/api` va al piso de `aurora-api` y `tienda.aurora.com/` va a `aurora-web`, todo tras una única puerta HTTPS.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Definir reglas por `host` y `pathType: Prefix`:** Enrutamiento limpio y explícito.
 3. **Añadir sección `tls:` referenciando el Secret del certificado gestionado por `cert-manager`:** HTTPS automático renovado sin intervención humana.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Ingress`:** Recurso de Kubernetes que define reglas HTTP/HTTPS de entrada (hosts, rutas y TLS) hacia Services internos.
 - **`cert-manager`:** Operador estándar que solicita y renueva certificados Let's Encrypt automáticamente como Secrets TLS.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/10-ingress.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f manifests/10-ingress.yaml && echo "Ingress TLS listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/10-ingress.yaml`:
 
@@ -81,18 +75,15 @@ test -f manifests/10-ingress.yaml && echo "Ingress TLS listo"
 
 Observa cómo conecta directo con el `Service aurora-api` del Módulo 2 y automatiza TLS mediante la anotación de `cert-manager`.
 
-> **Salida esperada:**
-> ```text
-> Ingress TLS listo
-> ```
+**Salida esperada:**
+```text
+Ingress TLS listo
+```
 
 > **Trampa común:** Olvidar instalar un Ingress Controller en el clúster: crear solo el YAML `kind: Ingress` sin un controlador instalado no enruta nada.
 
-> **Si algo falla:**
-> - **Verificar dirección asignada:** `kubectl -n aurora get ingress aurora-ingress`.
-
-> **Dudas frecuentes:**
-> - *¿Qué es Gateway API?* La evolución oficial moderna de Ingress en Kubernetes.
+**Si algo falla:**
+- **Verificar dirección asignada:** `kubectl -n aurora get ingress aurora-ingress`.
 
 #### Ejercicio verificable 1
 ¿Por qué crear un manifiesto `kind: Ingress` por sí solo no sirve tráfico si no existe un Ingress Controller instalado en el clúster?
@@ -112,11 +103,9 @@ Al terminar este tema sabrás:
 - usar `weight: 95` y `weight: 5` en `backendrefs` para entregas canary nativas: Sin anotaciones frágiles
 - adoptar gateway api en proyectos nuevos de kubernetes 1.29+: Futuro oficial de Kubernetes networking
 
-> **Antes de empezar:** `Ingress` clásico obligaba a usar docenas de anotaciones propietarias distintas para cada controlador. **Gateway API** (`Gateway` + `HTTPRoute`) estandariza todo de forma tipada y nativa.
+**Problema real:** Cambiar de Nginx Ingress a Envoy obliga a reescribir 40 anotaciones específicas.
 
-> **Problema real:** Cambiar de Nginx Ingress a Envoy obliga a reescribir 40 anotaciones específicas.
-
-> **Modelo mental:** Gateway API separa responsabilidades limpiamente: el equipo de plataforma gestiona el `Gateway` (puertos y certificados) y los equipos de producto escriben sus `HTTPRoute` (rutas, cabeceras y pesos Canary 95 % / 5 %).
+**Modelo mental:** Gateway API separa responsabilidades limpiamente: el equipo de plataforma gestiona el `Gateway` (puertos y certificados) y los equipos de producto escriben sus `HTTPRoute` (rutas, cabeceras y pesos Canary 95 % / 5 %).
 
 #### Cómo funciona
 
@@ -129,7 +118,7 @@ flowchart LR
 2. **Usar `weight: 95` y `weight: 5` en `backendRefs` para entregas Canary nativas:** Sin anotaciones frágiles.
 3. **Adoptar Gateway API en proyectos nuevos de Kubernetes 1.29+:** Futuro oficial de Kubernetes networking.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Gateway API:** API oficial sucesora de Ingress con soporte nativo para división de tráfico ponderada, cabeceras, gRPC y separación de roles.
 - **`HTTPRoute`:** Recurso de Gateway API que define cómo enrutar peticiones HTTP hacia uno o más Services con pesos opcionales.
 
@@ -139,8 +128,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/gateway-api-canary.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/10-ingress.yaml` · Comando para probarlo: `test -f docs/gateway-api-canary.yaml && echo "HTTPRoute Canary listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/gateway-api-canary.yaml`:
 
@@ -171,18 +158,15 @@ test -f docs/gateway-api-canary.yaml && echo "HTTPRoute Canary listo"
 
 En 15 líneas estándar envías el 5 % del tráfico a la versión nueva y el 95 % a la estable.
 
-> **Salida esperada:**
-> ```text
-> HTTPRoute Canary listo
-> ```
+**Salida esperada:**
+```text
+HTTPRoute Canary listo
+```
 
 > **Trampa común:** Intentar aplicar `HTTPRoute` sin haber instalado antes los CRDs de Gateway API y un controlador compatible (Envoy Gateway, Cilium, Traefik, Istio).
 
-> **Si algo falla:**
-> - **Nota:** En clústeres existentes `Ingress` sigue siendo totalmente válido; usa Gateway API cuando necesites tráfico ponderado o estandarización.
-
-> **Dudas frecuentes:**
-> - *¿Gateway API soporta gRPC y TCP?* Sí: incluye `GRPCRoute`, `TCPRoute` y `TLSRoute`.
+**Si algo falla:**
+- **Nota:** En clústeres existentes `Ingress` sigue siendo totalmente válido; usa Gateway API cuando necesites tráfico ponderado o estandarización.
 
 #### Ejercicio verificable 2
 ¿Qué dos ventajas principales ofrece **Gateway API** frente al recurso clásico `Ingress`?
@@ -202,11 +186,9 @@ Al terminar este tema sabrás:
 - cambiar a `letsencrypt-prod` solo cuando el flujo de staging entregue el certificado: Práctica obligatoria
 - alertar si algún certificado tiene menos de 14 días restantes: Red de seguridad en observabilidad
 
-> **Antes de empezar:** Configurar HTTPS manualmente renovando archivos cada 90 días es receta segura para caídas de fin de semana.
+**Problema real:** Un certificado TLS caduca sin aviso y los navegadores bloquean el acceso a Tienda Aurora.
 
-> **Problema real:** Un certificado TLS caduca sin aviso y los navegadores bloquean el acceso a Tienda Aurora.
-
-> **Modelo mental:** `cert-manager` vigila la fecha de expiración de `aurora-tls-cert` y 30 días antes renueva automáticamente contra Let's Encrypt mediante protocolo ACME sin que nadie haga clic.
+**Modelo mental:** `cert-manager` vigila la fecha de expiración de `aurora-tls-cert` y 30 días antes renueva automáticamente contra Let's Encrypt mediante protocolo ACME sin que nadie haga clic.
 
 #### Cómo funciona
 
@@ -219,7 +201,7 @@ flowchart LR
 2. **Cambiar a `letsencrypt-prod` solo cuando el flujo de staging entregue el certificado:** Práctica obligatoria.
 3. **Alertar si algún certificado tiene menos de 14 días restantes:** Red de seguridad en observabilidad.
 
-#### Glosario del tema
+#### Conceptos clave
 - **ACME:** Protocolo automatizado de emisión y renovación de certificados TLS (usado por Let's Encrypt).
 - **`ClusterIssuer`:** Recurso de `cert-manager` que define contra qué autoridad certificadora emitir certificados en todo el clúster.
 
@@ -229,8 +211,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/cert-manager-guia.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/10-ingress.yaml` · Comando para probarlo: `test -f docs/cert-manager-guia.md && echo "Guia cert-manager lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/cert-manager-guia.md`:
 
@@ -249,18 +229,15 @@ test -f docs/cert-manager-guia.md && echo "Guia cert-manager lista"
 
 Automatizar TLS desde el inicio elimina para siempre las caídas por certificados vencidos.
 
-> **Salida esperada:**
-> ```text
-> Guia cert-manager lista
-> ```
+**Salida esperada:**
+```text
+Guia cert-manager lista
+```
 
-> **Trampa común:** Apuntar directamente a `letsencrypt-prod` con un DNS mal configurado y bloquear tu dominio una semana por exceder intentos fallidos.
+**Trampa común:** Apuntar directamente a `letsencrypt-prod` con un DNS mal configurado y bloquear tu dominio una semana por exceder intentos fallidos.
 
-> **Si algo falla:**
-> - **Diagnosticar fallo de certificado:** `kubectl -n aurora describe certificate aurora-tls-cert` y `describe challenge`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo emito certificados wildcard (`*.aurora.com`)?* Usando reto `DNS-01` en lugar de `HTTP-01`.
+**Si algo falla:**
+- **Diagnosticar fallo de certificado:** `kubectl -n aurora describe certificate aurora-tls-cert` y `describe challenge`.
 
 #### Ejercicio verificable 3
 ¿Por qué debes probar primero tu configuración de `cert-manager` contra `letsencrypt-staging` antes de usar `letsencrypt-prod`?
@@ -269,4 +246,40 @@ Automatizar TLS desde el inicio elimina para siempre las caídas por certificado
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Manifiesto manifests/10-ingress.yaml enrutando tienda.aurora.local con TLS hacia aurora-api* dentro de `~/labs/kubernetes/aurora-k8s`. En el [Módulo 7: RBAC y Seguridad K8s](/curso/kubernetes/7) continuaremos sobre estos mismos archivos para avanzar a **Seguridad en Kubernetes: ServiceAccounts, RBAC y Pod Security Standards**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Exposición externa: Ingress, cert-manager (TLS) y Gateway API** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Exposición externa: Ingress, cert-manager (TLS) y Gateway API** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Exposición externa: Ingress, cert-manager (TLS) y Gateway API** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

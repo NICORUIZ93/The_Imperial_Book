@@ -1,7 +1,5 @@
 # Módulo 4: DDD estratégico: Bounded Contexts, Subdominios y Context Mapping
 
-> **De dónde venimos:** En el [Módulo 3: DDD Táctico](/curso/arquitectura/3) dejaste listo en `~/labs/arquitectura/aurora-arq`: *Agregado Pedido con Value Object Dinero e invariantes estrictas en src/06_ddd_agregado.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/arquitectura/aurora-arq`** de **Tienda Aurora Arquitectura (aurora-arq)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **DDD estratégico: Bounded Contexts, Subdominios y Context Mapping**.
-
 ## Aprende construyendo
 
 ### Tema 1: Por qué fracasa el «Modelo Único de Empresa» y nacen los Bounded Contexts · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - identificar los 3 tipos de **subdominios**: **core** (tu ventaja competitiva -> inversión máxima), **supporting** (necesario a medida pero simple) y **generic** (pagos, email, auth -> comprar/saas): Ahorra años de ingeniería construyendo lo que sí importa
 - documentar los bounded contexts de tienda aurora en `docs/bounded-contexts.md`: Base de toda arquitectura escalable
 
-> **Antes de empezar:** La palabra «Producto» significa cosas muy distintas para Ventas (precio, foto, descuentos), para Almacén (peso en gramos, pasillo, caja) y para Contabilidad (cuenta fiscal, costo de compra).
+**Problema real:** Un equipo intenta meter los 80 campos de Ventas, Almacén y Contabilidad en una sola clase `Producto` compartida por toda la compañía: cada cambio rompe a otro departamento.
 
-> **Problema real:** Un equipo intenta meter los 80 campos de Ventas, Almacén y Contabilidad en una sola clase `Producto` compartida por toda la compañía: cada cambio rompe a otro departamento.
-
-> **Modelo mental:** Un **Bounded Context (Contexto Delimitado)** es una frontera explícita dentro de la cual un término tiene un significado único y preciso. Así, Ventas tiene su `ProductoCatalogo` y Almacén tiene su `ArticuloInventario`, comunicándose por contratos limpios.
+**Modelo mental:** Un **Bounded Context (Contexto Delimitado)** es una frontera explícita dentro de la cual un término tiene un significado único y preciso. Así, Ventas tiene su `ProductoCatalogo` y Almacén tiene su `ArticuloInventario`, comunicándose por contratos limpios.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Identificar los 3 tipos de **Subdominios**: **Core** (tu ventaja competitiva -> inversión máxima), **Supporting** (necesario a medida pero simple) y **Generic** (pagos, email, auth -> comprar/SaaS):** Ahorra años de ingeniería construyendo lo que sí importa.
 3. **Documentar los Bounded Contexts de Tienda Aurora en `docs/bounded-contexts.md`:** Base de toda arquitectura escalable.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Bounded Context:** Frontera lógica y organizativa dentro de la cual un modelo de dominio y su lenguaje ubicuo son consistentes y autónomos.
 - **Core Domain:** Subdominio central que diferencia a la empresa de su competencia y donde debe concentrarse el mejor diseño e ingeniería.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/bounded-contexts.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `docs/servicios-dominio-vs-app.md` · Comando para probarlo: `test -f docs/bounded-contexts.md && echo "Bounded Contexts documentados"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/bounded-contexts.md`:
 
@@ -63,18 +57,15 @@ test -f docs/bounded-contexts.md && echo "Bounded Contexts documentados"
 
 Ya sabes dónde invertir diseño profundo y dónde usar soluciones listas del mercado.
 
-> **Salida esperada:**
-> ```text
-> Bounded Contexts documentados
-> ```
+**Salida esperada:**
+```text
+Bounded Contexts documentados
+```
 
 > **Trampa común:** Construir desde cero un proveedor de correo o un motor de autenticación propio (subdominio genérico) descuidando tu Core Domain.
 
-> **Si algo falla:**
-> - **Dato clave:** Cada Bounded Context es candidato natural a ser un **módulo aislado** en un Monolito Modular o, cuando la organización crezca, un **microservicio independiente**.
-
-> **Dudas frecuentes:**
-> - *¿Un Bounded Context siempre debe ser un microservicio separado?* ¡NO! Puede vivir perfectamente como un módulo bien encapsulado con su propio esquema de tablas dentro de un Monolito Modular.
+**Si algo falla:**
+- **Dato clave:** Cada Bounded Context es candidato natural a ser un **módulo aislado** en un Monolito Modular o, cuando la organización crezca, un **microservicio independiente**.
 
 #### Ejercicio verificable 1
 ¿Por qué DDD propone separar el concepto «Producto» en modelos distintos dentro de Ventas y Almacén en lugar de compartir una única clase gigante?
@@ -94,11 +85,9 @@ Al terminar este tema sabrás:
 - implementar una **acl** ejecutable en `src/07_acl_traductor.mjs`: Traduce un payload legado feo a tu dominio limpio
 - nunca dejar que un modelo de terceros entre crudo a tu núcleo: Protección permanente
 
-> **Antes de empezar:** En el mundo real casi nunca trabajas en un vacío perfecto: tarde o temprano tu sistema moderno debe integrarse con un ERP antiguo de 1998 que tiene nombres como `TBL_MOV_04_X`.
+**Problema real:** Tu nuevo dominio moderno empieza a llenar sus clases de códigos crípticos `MOV_04` heredados del ERP antiguo.
 
-> **Problema real:** Tu nuevo dominio moderno empieza a llenar sus clases de códigos crípticos `MOV_04` heredados del ERP antiguo.
-
-> **Modelo mental:** Una **Anti-Corruption Layer (ACL)** es una capa traductora en tu frontera que convierte el modelo confuso del sistema externo a tu Lenguaje Ubicuo limpio (y viceversa), impidiendo que la deuda técnica ajena contamine tu dominio.
+**Modelo mental:** Una **Anti-Corruption Layer (ACL)** es una capa traductora en tu frontera que convierte el modelo confuso del sistema externo a tu Lenguaje Ubicuo limpio (y viceversa), impidiendo que la deuda técnica ajena contamine tu dominio.
 
 #### Cómo funciona
 
@@ -111,7 +100,7 @@ flowchart LR
 2. **Implementar una **ACL** ejecutable en `src/07_acl_traductor.mjs`:** Traduce un payload legado feo a tu dominio limpio.
 3. **Nunca dejar que un modelo de terceros entre crudo a tu núcleo:** Protección permanente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Anti-Corruption Layer (ACL):** Capa aislante que traduce entre el modelo de un sistema externo o legado y tu propio dominio limpio para evitar que las inconsistencias ajenas se filtren adentro.
 
 </details>
@@ -120,8 +109,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/07_acl_traductor.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `docs/bounded-contexts.md` · Comando para probarlo: `node src/07_acl_traductor.mjs`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/07_acl_traductor.mjs`:
 
@@ -146,18 +133,15 @@ node src/07_acl_traductor.mjs
 
 Todo tu sistema trabaja con `pedidoId` y `totalCentavos` limpios; solo esta función conoce `IMP_TOT_BRU` y `EST_FLG`.
 
-> **Salida esperada:**
-> ```text
-> { pedidoId: 'PED-901', clienteId: 'C-55', totalCentavos: 4990, estado: 'CONFIRMADO' }
-> ```
+**Salida esperada:**
+```text
+{ pedidoId: 'PED-901', clienteId: 'C-55', totalCentavos: 4990, estado: 'CONFIRMADO' }
+```
 
 > **Trampa común:** Adoptar el patrón *Shared Kernel* (compartir una librería con entidades y tablas comunes entre 5 equipos): crea un cuello de botella brutal en cada despliegue.
 
-> **Si algo falla:**
-> - **Mejor práctica:** Prefiere **Published Language** (contratos OpenAPI / JSON Schema versionados) en lugar de compartir modelos internos de BD entre contextos.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo sí es razonable el patrón Conformist?* Cuando te integras con un estándar maduro y bien diseñado que no tiene sentido reinterpretar (ej. estándar ISO de divisas o un SDK muy limpio en un subdominio no-core).
+**Si algo falla:**
+- **Mejor práctica:** Prefiere **Published Language** (contratos OpenAPI / JSON Schema versionados) en lugar de compartir modelos internos de BD entre contextos.
 
 #### Ejercicio verificable 2
 ¿Cuál es el propósito principal de una *Anti-Corruption Layer (ACL)* al integrarse con un sistema externo o legado?
@@ -177,11 +161,9 @@ Al terminar este tema sabrás:
 - marcar en rojo (*hotspots*) las reglas ambiguas o conflictos entre áreas: Descubre errores caros antes de programar
 - detectar las fronteras de bounded context donde cambia el vocabulario o el dueño del proceso: Arquitectura guiada por la realidad del negocio
 
-> **Antes de empezar:** En lugar de escribir un documento de 80 páginas que nadie lee, los equipos modernos usan **Event Storming** para descubrir procesos, fronteras y dudas ocultas en un pizarrón colaborativo.
+**Problema real:** Desarrollo construye durante 3 meses algo distinto a lo que Operaciones y Finanzas realmente necesitaban.
 
-> **Problema real:** Desarrollo construye durante 3 meses algo distinto a lo que Operaciones y Finanzas realmente necesitaban.
-
-> **Modelo mental:** En **Event Storming**, negocio y tecnología pegan notas cronológicas de **Eventos de Dominio** (naranja, pasado: `PedidoPagado`), los **Comandos** que los disparan (azul: `PagarPedido`), los **Agregados** (amarillo) y los **Puntos conflictivos** (rojo). Los grupos naturales revelan tus Bounded Contexts.
+**Modelo mental:** En **Event Storming**, negocio y tecnología pegan notas cronológicas de **Eventos de Dominio** (naranja, pasado: `PedidoPagado`), los **Comandos** que los disparan (azul: `PagarPedido`), los **Agregados** (amarillo) y los **Puntos conflictivos** (rojo). Los grupos naturales revelan tus Bounded Contexts.
 
 #### Cómo funciona
 
@@ -194,7 +176,7 @@ flowchart LR
 2. **Marcar en rojo (*Hotspots*) las reglas ambiguas o conflictos entre áreas:** Descubre errores caros antes de programar.
 3. **Detectar las fronteras de Bounded Context donde cambia el vocabulario o el dueño del proceso:** Arquitectura guiada por la realidad del negocio.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Event Storming:** Taller visual colaborativo creado por Alberto Brandolini que explora flujos complejos de negocio mediante eventos en línea de tiempo para descubrir agregados y bounded contexts.
 
 </details>
@@ -203,8 +185,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/event-storming-aurora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/07_acl_traductor.mjs` · Comando para probarlo: `test -f docs/event-storming-aurora.md && echo "Event Storming documentado"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/event-storming-aurora.md`:
 
@@ -224,18 +204,15 @@ test -f docs/event-storming-aurora.md && echo "Event Storming documentado"
 
 En 4 líneas ves todo el flujo de negocio, comandos, eventos y fronteras de equipo sin ambigüedad.
 
-> **Salida esperada:**
-> ```text
-> Event Storming documentado
-> ```
+**Salida esperada:**
+```text
+Event Storming documentado
+```
 
-> **Trampa común:** Hacer Event Storming solo entre programadores sin invitar a nadie de producto/negocio: solo confirmas tus propias suposiciones erróneas.
+**Trampa común:** Hacer Event Storming solo entre programadores sin invitar a nadie de producto/negocio: solo confirmas tus propias suposiciones erróneas.
 
-> **Si algo falla:**
-> - **Nota:** Puedes hacerlo en físico con post-its o remoto en Miro/FigJam en sesiones enfocadas de 90 minutos.
-
-> **Dudas frecuentes:**
-> - *¿Sirve Event Storming incluso si construyo un monolito sin Kafka?* ¡Sí! Los eventos de negocio son una herramienta de entendimiento del dominio, no te obligan a usar microservicios.
+**Si algo falla:**
+- **Nota:** Puedes hacerlo en físico con post-its o remoto en Miro/FigJam en sesiones enfocadas de 90 minutos.
 
 #### Ejercicio verificable 3
 ¿Por qué un taller de *Event Storming* comienza listando Eventos de Dominio en tiempo pasado (ej. `PedidoPagado`) junto con personas de negocio?
@@ -244,4 +221,40 @@ En 4 líneas ves todo el flujo de negocio, comandos, eventos y fronteras de equi
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Mapa estratégico de Bounded Contexts y Anti-Corruption Layer (ACL) de Tienda Aurora* dentro de `~/labs/arquitectura/aurora-arq`. En el [Módulo 5: Estilos Arquitectónicos](/curso/arquitectura/5) continuaremos sobre estos mismos archivos para avanzar a **Estilos arquitectónicos: Monolito Modular vs Microservicios vs EDA vs Serverless**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **DDD estratégico: Bounded Contexts, Subdominios y Context Mapping** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **DDD estratégico: Bounded Contexts, Subdominios y Context Mapping** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **DDD estratégico: Bounded Contexts, Subdominios y Context Mapping** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

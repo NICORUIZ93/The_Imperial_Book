@@ -1,14 +1,10 @@
 # Módulo 0: Fundamentos de Swift
 
-> **En palabras sencillas (desde cero absoluto):** Swift es el lenguaje moderno de Apple: seguro, expresivo y diseñado para evitar los accidentes más comunes antes de que la app llegue al teléfono. Si empiezas desde cero, piensa en un **opcional (`String?`)** como una **caja de regalo que puede venir con algo adentro o estar vacía (`nil`)**: Swift te obliga a abrir la caja con cuidado (`if let`, `guard let`, `??`) en lugar de asumir a ciegas que hay algo.
-
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Para el Módulo 0 (Swift puro) basta tener **Swift 6+** en macOS (incluido con Xcode) o Linux; a partir del Módulo 1 (SwiftUI y simulador) necesitarás **macOS con Xcode**.
 - Sintaxis en 10 segundos: `let` declara una constante inmutable, `var` una variable editable y `func` define funciones.
 - Todos los módulos viven organizados dentro de tu carpeta viva única `~/labs/ios/aurora-ios` (en subcarpetas limpias `mod-0`, `mod-1`, etc., creadas explícitamente al inicio de cada Capa 2).
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Aplicación del repartidor iOS (aurora-ios)** dentro de una única carpeta viva: `~/labs/ios/aurora-ios`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -35,49 +31,11 @@ app se cae en la calle, con el repartidor esperando.
 
 Este tema no usa temas anteriores: es el punto de partida.
 
-#### Glosario del tema
-
-**opcional**
-- **Definición técnica:** tipo `Optional<T>` (escrito `T?`), un `enum` con dos casos: `.some(valor)` y `.none` (que se escribe `nil`); el compilador no deja usar un `T?` donde se espera un `T`.
-- **En palabras sencillas:** una caja que puede venir con algo o vacía, y hay que abrirla para saberlo.
+#### Conceptos clave
+- **opcional:** tipo `Optional<T>` (escrito `T?`), un `enum` con dos casos: `.some(valor)` y `.none` (que se escribe `nil`); el compilador no deja usar un `T?` donde se espera un `T`.
 - **Dónde se rompe la comparación:** la caja no se puede ignorar: el compilador obliga a abrirla antes de usar lo de adentro.
-- **Ejemplo:** `var telefono: String?` en `Destinatario`; `Int("4471")` devuelve `Int?`.
-- **Error típico:** declarar todo como opcional «por si acaso», y llenar el código de comprobaciones que nunca fallan.
-
-**`if let` y `guard let`**
-- **Definición técnica:** enlace opcional: si el valor existe, se asigna a una constante del tipo no opcional; `if let` la deja disponible dentro del bloque, `guard let` en el resto de la función, y su `else` debe salir (`return`, `throw`).
-- **En palabras sencillas:** `if let` = «si hay, haz esto»; `guard let` = «si no hay, me voy».
+- **`if let` y `guard let`:** enlace opcional: si el valor existe, se asigna a una constante del tipo no opcional; `if let` la deja disponible dentro del bloque, `guard let` en el resto de la función, y su `else` debe salir (`return`, `throw`).
 - **Dónde se rompe la comparación:** `guard` no es solo para opcionales: también acepta condiciones (`peso > 0`) en la misma línea.
-- **Ejemplo:** `guard let peso = Int(campos[3]), peso > 0 else { throw .pesoInvalido(campos[3]) }`.
-- **Error típico:** anidar cinco `if let` en lugar de usar `guard let` y dejar el camino feliz sin sangría.
-
-**encadenamiento opcional**
-- **Definición técnica:** `a?.b?.c` evalúa cada paso solo si el anterior no es `nil`; si alguno es `nil`, toda la expresión vale `nil`, y su tipo es opcional.
-- **En palabras sencillas:** preguntar «¿y el teléfono de su destinatario?» y aceptar «no hay» como respuesta.
-- **Dónde se rompe la comparación:** el resultado siempre es opcional, aunque la última propiedad no lo sea: `telefono?.count` es `Int?`.
-- **Ejemplo:** `envio?.destinatario.telefono?.count`.
-- **Error típico:** encadenar y olvidar que el resultado sigue siendo opcional, y terminar con `Optional(…)` en un texto.
-
-**operador `??`**
-- **Definición técnica:** `a ?? b` devuelve el valor de `a` si existe y `b` si `a` es `nil`; `b` solo se evalúa si hace falta.
-- **En palabras sencillas:** «si no hay, usa esto».
-- **Dónde se rompe la comparación:** un valor por defecto puede esconder un error: un peso `?? 0` no es lo mismo que «sin peso».
-- **Ejemplo:** `envio.barrio?.uppercased() ?? "SIN BARRIO"`.
-- **Error típico:** usar `??` con datos obligatorios, y cobrar $0 por un paquete sin peso.
-
-**desenvolvimiento forzado**
-- **Definición técnica:** `valor!` afirma que el opcional no es `nil`; si lo es, el programa se detiene con `Fatal error: Unexpectedly found nil while unwrapping an Optional value`.
-- **En palabras sencillas:** abrir la caja sin mirar y aceptar que, si está vacía, todo se cae.
-- **Dónde se rompe la comparación:** no es más rápido ni más limpio: es una promesa que el compilador ya no comprueba.
-- **Ejemplo:** `numeroDeGuia("EN-44X1")!` detiene el programa con el código 132 en Linux.
-- **Error típico:** usar `!` porque «aquí nunca es nil», con datos que vienen de afuera (texto, red, escáner).
-
-**`throws` tipado**
-- **Definición técnica:** `throws(Tipo)` declara que la función solo puede lanzar errores de ese tipo concreto (Swift 6.0, SE-0413); en el `catch`, `error` ya tiene ese tipo, sin conversión.
-- **En palabras sencillas:** la función avisa por adelantado exactamente qué problemas puede reportar.
-- **Dónde se rompe la comparación:** no obliga a tratar cada caso: un `catch` general sigue siendo válido, y `throws` sin tipo equivale a `throws(any Error)`.
-- **Ejemplo:** `func leerPeso(_ texto: String) throws(ErrorDeLectura) -> Int`; con `try leerPeso("cero")` el `catch` imprime `pesoInvalido("cero")`.
-- **Error típico:** lanzar otro tipo de error dentro de la función: `throw SinConexion()` no compila (`thrown expression type 'SinConexion' cannot be converted to error type 'ErrorDeLectura'`).
 
 #### CÓMO FUNCIONA
 
@@ -413,36 +371,23 @@ Silicon) el proceso termina con `Trace/BPT trap: 5` y el código 133 (señal de 
 `Illegal instruction` y 132, y no imprime traza en la terminal (en una app, la traza queda en el informe de fallo).
 La línea `vamos a forzar…` tampoco aparece en la Mac: el búfer se pierde igual.
 
-> **Error común.** Abrir con `!` un dato que viene de afuera: texto, red, escáner, archivos. En el ejemplo, un dígito
-> mal leído basta para que el programa se cierre sin decir qué guía era.
+**Error común.** Abrir con `!` un dato que viene de afuera: texto, red, escáner, archivos. En el ejemplo, un dígito
+mal leído basta para que el programa se cierre sin decir qué guía era.
 
-> **Error común.** Usar `??` para tapar un dato obligatorio: `Int(campos[3]) ?? 0` habría convertido «cero» en un
-> paquete de 0 gramos con tarifa mínima, sin ningún aviso.
+**Error común.** Usar `??` para tapar un dato obligatorio: `Int(campos[3]) ?? 0` habría convertido «cero» en un
+paquete de 0 gramos con tarifa mínima, sin ningún aviso.
 
-> **Buena práctica.** Haz opcional solo lo que puede faltar en el dominio (un teléfono). Lo obligatorio se valida una
-> vez, en la frontera (`leerEnvio`), y de ahí hacia adentro el tipo ya no es opcional.
+**Buena práctica.** Haz opcional solo lo que puede faltar en el dominio (un teléfono). Lo obligatorio se valida una
+vez, en la frontera (`leerEnvio`), y de ahí hacia adentro el tipo ya no es opcional.
 
-> **Prevenir errores.** Busca `!` con `grep -n '!' Sources` antes de entregar. Cada uno debe tener un comentario que
-> explique por qué nunca es `nil`; si no puedes escribir ese comentario, cámbialo por `guard let`.
+**Prevenir errores.** Busca `!` con `grep -n '!' Sources` antes de entregar. Cada uno debe tener un comentario que
+explique por qué nunca es `nil`; si no puedes escribir ese comentario, cámbialo por `guard let`.
 
 #### Checkpoint 1.1
 ¿Qué tipo tiene `envio?.destinatario.telefono?.count` si `envio` es `Envio?`, y qué vale para `EN-4472`?
 
 Respuesta: `Int?`. El encadenamiento opcional vuelve opcional el resultado aunque `count` sea `Int`. Para `EN-4472`
 vale `nil`, porque el teléfono está vacío; por eso la demostración usa `?? 0`.
-
-
-> **En 60 segundos:** **Qué resuelve:** construir apps nativas para iPhone/iPad/macOS con Swift 6 y SwiftUI combinando seguridad de memoria, tipado estricto y animaciones fluidas. **Úsalo** apoyándote en `struct`, opcionales seguros y `@Observable`. **Evita** forzar opcionales con `!`.
-
-> **Sí vs No:**
-> - Sí — Usa `struct` por defecto para modelos, desenvuelve opcionales con `if let` / `guard let` / `??` y usa `async/await` + `@MainActor` para UI.
-> - No — Escribir `valor!` asumiendo que nunca llegará `nil` desde la red ni mutar vistas SwiftUI fuera del hilo principal.
-
-> **Predice antes de ejecutar:** En Swift, ¿qué diferencia práctica hay entre pasar una `struct` y pasar una `class` como argumento a una función?
->
-> Respuesta: Una `struct` es **tipo por valor** (cada variable conserva su copia independiente, evitando mutaciones accidentales compartidas), mientras una `class` es **tipo por referencia**.
-
-> **Consejo de comunidad y producción:** **MoureDev** y la comunidad Swift insisten en aprender bien los fundamentos de Swift puro (opcionales, enums con valores asociados y protocolos) antes de obsesionarse con pantallas SwiftUI. Referente en YouTube: [MoureDev](https://www.youtube.com/@mouredev).
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -459,8 +404,7 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Swift Toolcha
 swift --version
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
-
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
 
 [Laboratorio visual interactivo: Arquitectura Móvil (UDF, Ciclo de Vida y Offline-First)](/visuals/temas/mobile/ciclo-vida-estado-ui-lab.html)
 
@@ -469,12 +413,42 @@ swift --version
 - **Sign in with Apple & borrado de cuenta:** obligatorio si ofreces login social de terceros; toda app con creación de cuentas debe incluir flujo real de eliminación.
 - **Revisión sin fricción:** entrega cuenta demo funcional, evita contenido *placeholder* y cumple guías de transparencia si integras modelos de IA.
 
+#### Vista previa visual: SwiftUI declarativo (`@State` → re-render automático de la vista)
+
+En SwiftUI no mutas etiquetas manualmente: cambias el `@State` y la vista se vuelve a describir sola:
+
+```preview
+<style>
+  .ios { max-width: 260px; border: 3px solid var(--border); border-radius: 22px; background: var(--card); padding: 14px; text-align: center; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .num { font-size: 28px; font-weight: 800; margin: 6px 0; }
+  .bar { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+  button { padding: 6px 14px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+</style>
+<div class="ios">
+  <span class="pill" id="badge"></span>
+  <div class="num" id="n">0</div>
+  <div style="font-size:12px;opacity:.8">Entregas completadas hoy</div>
+  <div class="bar"><button id="dec">−</button><button id="inc">+1</button></div>
+</div>
+<script>
+  let entregas = 2;
+  function body() {
+    document.getElementById('n').textContent = entregas;
+    const b = document.getElementById('badge');
+    b.textContent = entregas >= 5 ? 'Meta alcanzada ✓' : 'En progreso';
+    b.style.background = entregas >= 5 ? '#16a34a' : '#2563eb';
+  }
+  document.getElementById('inc').onclick = () => { entregas += 1; body(); };
+  document.getElementById('dec').onclick = () => { if (entregas > 0) { entregas -= 1; body(); } };
+  body();
+</script>
+```
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
 #### Paso 0 — Crea el paquete Swift inicial dentro de tu carpeta viva
 
@@ -500,7 +474,7 @@ let package = Package(
 )
 ```
 
-> **Verificación:** Ejecuta `swift test` dentro de `~/labs/ios/aurora-ios/mod-0/nucleo` y confirma que compila sin errores.
+**Verificación:** Ejecuta `swift test` dentro de `~/labs/ios/aurora-ios/mod-0/nucleo` y confirma que compila sin errores.
 
 #### Paso 1 · Crea el paquete
 Crea `nucleo/` con el `Package.swift` de arriba y el archivo `.swift-format`. Comprueba con `swift build`.
@@ -620,42 +594,11 @@ pensar qué significa copiar ese dato.
 
 Este tema usa **los opcionales** (Tema 1).
 
-#### Glosario del tema
-
-**tipo valor**
-- **Definición técnica:** tipo (`struct`, `enum`, tuplas, y en la biblioteca `Int`, `String`, `Array`, `Dictionary`) cuya asignación o paso a una función produce una copia independiente.
-- **En palabras sencillas:** una fotocopia: si escribes en la tuya, la mía no cambia.
+#### Conceptos clave
+- **tipo valor:** tipo (`struct`, `enum`, tuplas, y en la biblioteca `Int`, `String`, `Array`, `Dictionary`) cuya asignación o paso a una función produce una copia independiente.
 - **Dónde se rompe la comparación:** Swift no copia de verdad hasta que alguien escribe (copia al escribir), así que copiar no es caro.
-- **Ejemplo:** `var copia = original; copia.agregarNota("frágil")` deja `original.notas` vacío.
-- **Error típico:** esperar que un cambio hecho en otra pantalla aparezca en la tuya.
-
-**tipo referencia**
-- **Definición técnica:** tipo (`class`, `actor`, closures) cuya asignación copia la referencia, no el objeto: todas las variables apuntan a la misma instancia.
-- **En palabras sencillas:** varias personas con la llave de la misma moto.
+- **tipo referencia:** tipo (`class`, `actor`, closures) cuya asignación copia la referencia, no el objeto: todas las variables apuntan a la misma instancia.
 - **Dónde se rompe la comparación:** que la variable sea `let` no impide cambiar el objeto: solo impide apuntar a otro.
-- **Ejemplo:** `let mismaMoto = moto; mismaMoto.cargar(…)` cambia `moto.carga`.
-- **Error típico:** usar `class` para datos simples y descubrir que un cambio «se cuela» en otra parte de la app.
-
-**`mutating`**
-- **Definición técnica:** marca un método de un tipo valor que modifica `self`; solo se puede llamar sobre un `var`.
-- **En palabras sencillas:** un aviso en la puerta: «este método escribe».
-- **Dónde se rompe la comparación:** las clases no lo necesitan: sus métodos siempre pueden cambiar las propiedades `var`.
-- **Ejemplo:** `mutating func agregarNota(_ nota: String)`.
-- **Error típico:** declarar el paquete con `let` y no entender el error `cannot use mutating member on immutable value`.
-
-**identidad (`===`)**
-- **Definición técnica:** operador que compara si dos referencias apuntan a la misma instancia de una clase; `==` compara contenido y requiere `Equatable`.
-- **En palabras sencillas:** «¿es la misma moto?» y no «¿es una moto igual?».
-- **Dónde se rompe la comparación:** los tipos valor no tienen identidad: `===` no se puede usar con un `struct`.
-- **Ejemplo:** `moto === mismaMoto` es `true`.
-- **Error típico:** comparar objetos con `==` y creer que son el mismo porque tienen los mismos datos.
-
-**copia al escribir**
-- **Definición técnica:** estrategia de `Array`, `Dictionary`, `Set` y `String`: al copiar se comparte el almacenamiento, y solo al escribir en una de las copias se duplica (si hay más de un dueño).
-- **En palabras sencillas:** dos personas leen el mismo cuaderno hasta que una quiere escribir; en ese momento se saca una fotocopia.
-- **Dónde se rompe la comparación:** tus propios `struct` no la tienen automáticamente: copian sus propiedades, y son las colecciones de adentro las que la aplican.
-- **Ejemplo:** la dirección del almacenamiento es la misma antes de escribir y distinta después.
-- **Error típico:** evitar `struct` «porque copiar arreglos es caro».
 
 #### CÓMO FUNCIONA
 
@@ -925,17 +868,17 @@ ejemplos_que_fallan/t2_let_struct.swift:11:9: error: cannot use mutating member 
 - Los dos errores de compilación: con `let`, un `struct` no deja cambiar ni una propiedad ni llamar a un método
   `mutating`, y el compilador sugiere cambiar a `var`.
 
-> **Error común.** Usar `class` para un modelo de datos (`class Paquete`) porque «así se hace en otros lenguajes». Dos
-> pantallas que reciben el mismo objeto se lo cambian una a la otra, y el error aparece lejos de donde se causó.
+**Error común.** Usar `class` para un modelo de datos (`class Paquete`) porque «así se hace en otros lenguajes». Dos
+pantallas que reciben el mismo objeto se lo cambian una a la otra, y el error aparece lejos de donde se causó.
 
-> **Error común.** Creer que `let moto = Vehiculo(…)` protege la moto. Solo protege la variable: `moto.cargar(…)`
-> sigue funcionando, porque cambia el objeto, no la referencia.
+**Error común.** Creer que `let moto = Vehiculo(…)` protege la moto. Solo protege la variable: `moto.cargar(…)`
+sigue funcionando, porque cambia el objeto, no la referencia.
 
-> **Buena práctica.** Empieza con `struct`. Cambia a `class` solo cuando el dato tenga identidad propia (una conexión,
-> un controlador, un objeto que varias partes deben ver igual) o necesites `deinit`.
+**Buena práctica.** Empieza con `struct`. Cambia a `class` solo cuando el dato tenga identidad propia (una conexión,
+un controlador, un objeto que varias partes deben ver igual) o necesites `deinit`.
 
-> **Prevenir errores.** Marca las clases como `final` y las propiedades con `private(set)` cuando solo la clase deba
-> cambiarlas. Si dos partes de la app cambian el mismo objeto, que sea a través de métodos que puedas buscar.
+**Prevenir errores.** Marca las clases como `final` y las propiedades con `private(set)` cuando solo la clase deba
+cambiarlas. Si dos partes de la app cambian el mismo objeto, que sea a través de métodos que puedas buscar.
 
 #### Checkpoint 2.1
 Si `Vehiculo` fuera un `struct`, ¿qué imprimiría `moto.carga` después de `mismaMoto.cargar(original)`, y compilaría
@@ -948,8 +891,6 @@ Respuesta: no compilaría: `cargar` tendría que ser `mutating`, y `mismaMoto` e
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe los tipos
 Crea `Valores.swift` con `Paquete`, `Vehiculo` y `direccion`.
@@ -1055,42 +996,11 @@ fórmulas distintas en la misma lista.
 
 Este tema usa **los opcionales** (Tema 1) y **los `struct`** (Tema 2).
 
-#### Glosario del tema
-
-**`enum` con valores asociados**
-- **Definición técnica:** enumeración cuyos casos pueden llevar datos propios, con tipos y etiquetas distintos en cada caso; un valor está en un solo caso a la vez.
-- **En palabras sencillas:** un formulario distinto para cada situación, con solo las casillas que esa situación necesita.
+#### Conceptos clave
+- **`enum` con valores asociados:** enumeración cuyos casos pueden llevar datos propios, con tipos y etiquetas distintos en cada caso; un valor está en un solo caso a la vez.
 - **Dónde se rompe la comparación:** no se pueden leer los datos sin preguntar primero en qué caso está (con `switch` o `if case`).
-- **Ejemplo:** `case entregado(recibio: String, minuto: Int)`.
-- **Error típico:** un `struct` con un texto de estado y cinco opcionales que solo valen en algunos estados.
-
-**`switch` exhaustivo**
-- **Definición técnica:** sobre un `enum`, el `switch` debe cubrir todos los casos; si falta uno, no compila (`switch must be exhaustive`), salvo que haya un `default`.
-- **En palabras sencillas:** una lista de chequeo que no deja cerrar si falta una casilla.
+- **`switch` exhaustivo:** sobre un `enum`, el `switch` debe cubrir todos los casos; si falta uno, no compila (`switch must be exhaustive`), salvo que haya un `default`.
 - **Dónde se rompe la comparación:** un `default` desactiva el aviso: el caso nuevo cae ahí sin que nadie lo note.
-- **Ejemplo:** `describir(_:)` trata los 4 casos, uno de ellos dos veces con `where`.
-- **Error típico:** poner `default:` en un `switch` sobre un `enum` propio «para que compile».
-
-**protocolo**
-- **Definición técnica:** lista de requisitos (propiedades, métodos) que un tipo promete cumplir; permite escribir código para cualquier tipo que lo cumpla.
-- **En palabras sencillas:** el contrato «sé calcular mi tarifa».
-- **Dónde se rompe la comparación:** el contrato puede traer cláusulas ya escritas (extensiones), y ahí empiezan las sorpresas.
-- **Ejemplo:** `protocol Tarifable { var guia: String { get }; func tarifa() -> Int }`.
-- **Error típico:** crear un protocolo para un solo tipo, que nadie más va a cumplir.
-
-**extensión de protocolo**
-- **Definición técnica:** implementación que reciben todos los tipos que cumplen el protocolo; si el método no es requisito del protocolo, se elige según el tipo **estático** (el que ve el compilador), no el real.
-- **En palabras sencillas:** una cláusula común en todos los contratos.
-- **Dónde se rompe la comparación:** si un tipo escribe su propia versión de un método que no es requisito, solo se usa cuando el compilador sabe que es ese tipo.
-- **Ejemplo:** `recibo()` dentro de `[any Tarifable]` usa la de la extensión, no la de `EnvioNacional`.
-- **Error típico:** «sobrescribir» un método de la extensión y esperar que funcione en una lista del protocolo.
-
-**`some` y `any`**
-- **Definición técnica:** `some P` es un tipo concreto que cumple `P` y que el compilador conoce aunque se oculte a quien llama; `any P` es una caja existencial que puede tener cualquier tipo que cumpla `P`, y cambiarlo en cada elemento.
-- **En palabras sencillas:** `some` = «un tipo fijo que no te digo»; `any` = «cualquiera, puede variar».
-- **Dónde se rompe la comparación:** `any` tiene un costo (la caja) y limita lo que se puede hacer con el valor; por eso Swift pide escribirlo.
-- **Ejemplo:** `func envioDePrueba() -> some Tarifable`; `let envios: [any Tarifable]`.
-- **Error típico:** escribir `[Tarifable]` sin `any`: en Swift 6 todavía compila, pero con la función futura `ExistentialAny` es una advertencia que anuncia un error.
 
 #### CÓMO FUNCIONA
 
@@ -1382,18 +1292,18 @@ ejemplos_que_fallan/t3_switch_incompleto.swift:10:5: error: switch must be exhau
 - El error: `switch must be exhaustive`, con la sugerencia exacta `add missing case: '.devuelto(motivo: let motivo)'`.
   Cada `switch` sobre `EstadoEnvio` en la app se convierte en una lista de tareas.
 
-> **Error común.** Poner `default:` en un `switch` sobre un `enum` propio. Cuando se agregue `devuelto`, ese `switch`
-> lo tratará como el `default` sin avisar, y la pantalla mostrará, por ejemplo, el ícono de pendiente.
+**Error común.** Poner `default:` en un `switch` sobre un `enum` propio. Cuando se agregue `devuelto`, ese `switch`
+lo tratará como el `default` sin avisar, y la pantalla mostrará, por ejemplo, el ícono de pendiente.
 
-> **Error común.** Escribir en un tipo un método con el mismo nombre que uno de la extensión del protocolo y creer
-> que lo reemplaza siempre. Como muestra la demostración, dentro de `[any Tarifable]` se usa el de la extensión. Si
-> cada tipo debe poder cambiarlo, declara `func recibo() -> String` dentro del protocolo.
+**Error común.** Escribir en un tipo un método con el mismo nombre que uno de la extensión del protocolo y creer
+que lo reemplaza siempre. Como muestra la demostración, dentro de `[any Tarifable]` se usa el de la extensión. Si
+cada tipo debe poder cambiarlo, declara `func recibo() -> String` dentro del protocolo.
 
-> **Buena práctica.** Haz que cada caso del `enum` lleve exactamente los datos que existen en ese estado. Si te
-> encuentras escribiendo opcionales «que solo valen cuando…», es un caso del `enum`.
+**Buena práctica.** Haz que cada caso del `enum` lleve exactamente los datos que existen en ese estado. Si te
+encuentras escribiendo opcionales «que solo valen cuando…», es un caso del `enum`.
 
-> **Prevenir errores.** Activa la función futura `ExistentialAny` (`swiftSettings: [.enableUpcomingFeature
-> ("ExistentialAny")]` en `Package.swift`) para que cada `any` sea visible: el costo de la caja queda escrito.
+**Prevenir errores.** Activa la función futura `ExistentialAny` (`swiftSettings: [.enableUpcomingFeature
+("ExistentialAny")]` en `Package.swift`) para que cada `any` sea visible: el costo de la caja queda escrito.
 
 #### Checkpoint 3.1
 ¿Qué imprime `describir(.fallido(.rechazado, intentos: 3))` si se intercambian los dos casos `.fallido` del
@@ -1407,8 +1317,6 @@ porque no analiza las condiciones de `where`. Por eso la prueba `describeCadaEst
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el `enum`
 Crea `Estados.swift` con `MotivoFallo`, `EstadoEnvio` y `describir`.
@@ -1506,42 +1414,11 @@ que siguen recibiendo avisos.
 
 Este tema usa **los opcionales** (Tema 1), **las clases y su identidad** (Tema 2) y **los protocolos** (Tema 3).
 
-#### Glosario del tema
-
-**closure**
-- **Definición técnica:** función sin nombre que se puede guardar en una variable o pasar como argumento, y que **captura** las variables que usa de su entorno (a las clases, por referencia fuerte).
-- **En palabras sencillas:** una instrucción escrita en un papel que se le entrega a otro para que la ejecute.
+#### Conceptos clave
+- **closure:** función sin nombre que se puede guardar en una variable o pasar como argumento, y que **captura** las variables que usa de su entorno (a las clases, por referencia fuerte).
 - **Dónde se rompe la comparación:** el papel se lleva consigo lo que menciona: si menciona `self`, lo mantiene vivo.
-- **Ejemplo:** `{ guia in self.ultimaEntrega = guia }`.
-- **Error típico:** no ver que `self` dentro de un closure guardado es una referencia fuerte.
-
-**`@escaping`**
-- **Definición técnica:** marca un parámetro closure que puede usarse después de que la función termine (porque se guarda o se ejecuta más tarde); sin la marca, el compilador no deja guardarlo.
-- **En palabras sencillas:** «este papel me lo quedo».
+- **`@escaping`:** marca un parámetro closure que puede usarse después de que la función termine (porque se guarda o se ejecuta más tarde); sin la marca, el compilador no deja guardarlo.
 - **Dónde se rompe la comparación:** es la marca la que obliga a pensar en la captura de `self`; un closure que no escapa no puede crear ciclos.
-- **Ejemplo:** `func alEntregar(_ oyente: @escaping (String) -> Void)`.
-- **Error típico:** agregar `@escaping` para quitar el error sin revisar qué captura el closure.
-
-**función de orden superior**
-- **Definición técnica:** función que recibe o devuelve funciones: `map`, `filter`, `compactMap`, `reduce`, `sorted(by:)`, `Dictionary(grouping:by:)`.
-- **En palabras sencillas:** decir **qué** quieres de la lista, no **cómo** recorrerla.
-- **Dónde se rompe la comparación:** encadenar diez no siempre es más claro que un `for`; la meta es leer, no lucirse.
-- **Ejemplo:** `textos.compactMap(numeroDeGuia)` pasa la función por su nombre.
-- **Error típico:** `map` seguido de `filter { $0 != nil }` y `!`, en lugar de `compactMap`.
-
-**genérico con restricción**
-- **Definición técnica:** función o tipo con parámetros de tipo (`<Elemento, Clave: Comparable>`) que se escribe una vez y funciona con cualquier tipo que cumpla las restricciones; las restricciones dicen qué operaciones se pueden usar.
-- **En palabras sencillas:** una plantilla con huecos, y una nota de qué puede ir en cada hueco.
-- **Dónde se rompe la comparación:** el compilador genera una versión específica o una genérica según el caso; para ti, es una sola función.
-- **Ejemplo:** `losMayores(2, de: envios, por: \.pesoGramos)` y `extension Pagina: Equatable where Elemento: Equatable`.
-- **Error típico:** usar `>` sobre un `T` sin decir `T: Comparable`.
-
-**ciclo de retención**
-- **Definición técnica:** dos o más objetos se retienen con referencias fuertes entre sí (aquí: pantalla → notificador → closure → pantalla), así que el conteo de referencias nunca llega a cero y ninguno se libera.
-- **En palabras sencillas:** dos personas que se toman de la mano y no se sueltan, aunque nadie más las necesite.
-- **Dónde se rompe la comparación:** Swift no tiene un recolector que los encuentre: ARC solo cuenta referencias.
-- **Ejemplo:** la pantalla creada con `fuerte: true` sigue viva al terminar el bloque.
-- **Error típico:** `[weak self]` en todos los closures «por si acaso», incluso en los que no escapan.
 
 #### CÓMO FUNCIONA
 
@@ -1849,19 +1726,19 @@ Swift.Comparable:1:17: note: where 'Self' = 'T'
   (`requires that 'T' conform to 'Comparable'`). En Swift 6.4, la nota del segundo muestra que `Comparable` se
   declara con `~Copyable, ~Escapable`: también sirve para los tipos no copiables del Tema 5.
 
-> **Error común.** Capturar `self` con fuerza en un closure que se guarda en un objeto que `self` también guarda. La
-> pantalla no se libera, y cada vez que se abre se suma otra que sigue recibiendo avisos.
+**Error común.** Capturar `self` con fuerza en un closure que se guarda en un objeto que `self` también guarda. La
+pantalla no se libera, y cada vez que se abre se suma otra que sigue recibiendo avisos.
 
-> **Error común.** Duplicar una función para otro tipo o para otra clave. `losMayores` cubre peso, nombre y cualquier
-> otra clave `Comparable` sin una línea más.
+**Error común.** Duplicar una función para otro tipo o para otra clave. `losMayores` cubre peso, nombre y cualquier
+otra clave `Comparable` sin una línea más.
 
-> **Buena práctica.** Usa `[weak self]` en los closures que **escapan** y viven en otro objeto (notificadores,
-> temporizadores, suscripciones). En los que no escapan (`map`, `filter`, `sorted`) no hace falta: terminan antes de
-> que la función vuelva.
+**Buena práctica.** Usa `[weak self]` en los closures que **escapan** y viven en otro objeto (notificadores,
+temporizadores, suscripciones). En los que no escapan (`map`, `filter`, `sorted`) no hace falta: terminan antes de
+que la función vuelva.
 
-> **Prevenir errores.** Cuenta instancias en `init` y `deinit` (o usa una referencia `weak` en una prueba, como
-> `weakSelfEvitaElCiclo`) para cada pantalla o servicio que deba liberarse. Un ciclo no da error: solo se ve si se
-> mide.
+**Prevenir errores.** Cuenta instancias en `init` y `deinit` (o usa una referencia `weak` en una prueba, como
+`weakSelfEvitaElCiclo`) para cada pantalla o servicio que deba liberarse. Un ciclo no da error: solo se ve si se
+mide.
 
 #### Checkpoint 4.1
 ¿Por qué `losMayores` necesita `Clave: Comparable` pero no pide nada a `Elemento`?
@@ -1873,8 +1750,6 @@ les pasa a la función `clave` y se copian al arreglo resultado: no se comparan,
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe las funciones de colección
 Crea `Colecciones.swift` con `pendientesPorBarrio`, `kilos`, `guiasValidas`, `losMayores`, `Pagina` y `paginar`.
@@ -1992,42 +1867,11 @@ impide; las pruebas lo encuentran solo si alguien pensó en ese caso.
 
 Este tema usa **`struct` y tipos valor** (Tema 2) y **los genéricos** (Tema 4).
 
-#### Glosario del tema
-
-**`~Copyable`**
-- **Definición técnica:** marca que **quita** el requisito implícito `Copyable` de un tipo: sus valores no se copian, se mueven, y el compilador comprueba que cada valor tenga un solo dueño a la vez.
-- **En palabras sencillas:** un boleto de un solo uso: si se lo das a alguien, tú ya no lo tienes.
+#### Conceptos clave
+- **`~Copyable`:** marca que **quita** el requisito implícito `Copyable` de un tipo: sus valores no se copian, se mueven, y el compilador comprueba que cada valor tenga un solo dueño a la vez.
 - **Dónde se rompe la comparación:** se puede prestar (`borrowing`) sin entregarlo, como mostrar el boleto sin soltarlo.
-- **Ejemplo:** `public struct CodigoEntrega: ~Copyable`.
-- **Error típico:** hacer no copiable un tipo que solo es «grande»; esto es para el significado, no para la velocidad.
-
-**`borrowing`**
-- **Definición técnica:** modificador de parámetro (o de método) que recibe el valor prestado: se puede leer, pero no consumir ni guardar.
-- **En palabras sencillas:** «déjame verlo».
+- **`borrowing`:** modificador de parámetro (o de método) que recibe el valor prestado: se puede leer, pero no consumir ni guardar.
 - **Dónde se rompe la comparación:** para los tipos copiables casi no cambia nada; su efecto se nota con `~Copyable`.
-- **Ejemplo:** `func mostrarEnPantalla(_ codigo: borrowing CodigoEntrega) -> String`.
-- **Error típico:** intentar canjear un valor prestado: `'codigo' is borrowed and cannot be consumed`.
-
-**`consuming`**
-- **Definición técnica:** modificador de parámetro (o de método) que se queda con el valor: después de la llamada, quien lo pasó ya no puede usarlo.
-- **En palabras sencillas:** «dámelo».
-- **Dónde se rompe la comparación:** consumir no siempre destruye: quien lo recibe puede guardarlo o devolverlo.
-- **Ejemplo:** `consuming func canjear(_ dictado: String) -> Comprobante?`.
-- **Error típico:** usar la variable después de pasarla: `'codigo' used after consume`.
-
-**`deinit` en un `struct`**
-- **Definición técnica:** solo los tipos no copiables (y las clases) pueden tener `deinit`; se ejecuta cuando el último dueño deja de tenerlo, incluido al final de un método `consuming` que no lo devuelve.
-- **En palabras sencillas:** lo que pasa cuando el boleto se rompe.
-- **Dónde se rompe la comparación:** `discard self` lo evita, pero solo en tipos cuyas propiedades se destruyen trivialmente (sin `String`, por ejemplo), como se ve abajo.
-- **Ejemplo:** `deinit { Registro.eventos.append("código de \(guia) destruido") }`.
-- **Error típico:** esperar que un `deinit` de `struct` copiable compile: no se puede.
-
-**verificador de propiedad**
-- **Definición técnica:** fase del compilador (después del análisis de tipos, al generar SIL) que sigue cada valor no copiable y rechaza usos después de consumirlo, consumos dobles y consumos de valores prestados.
-- **En palabras sencillas:** el portero que revisa que nadie entre dos veces con el mismo boleto.
-- **Dónde se rompe la comparación:** como corre después del análisis de tipos, `swiftc -typecheck` no muestra sus errores: hace falta compilar más allá (`-emit-sil` o `swift build`).
-- **Ejemplo:** `error: 'otro' used after consume`, con `note: consumed here` y `note: used here`.
-- **Error típico:** creer que el código está bien porque `-typecheck` no dio errores.
 
 #### CÓMO FUNCIONA
 
@@ -2340,11 +2184,11 @@ ejemplos_que_fallan/t5_generico.swift:8:1: error: global function 'registrar' re
 - El genérico `registrar<T>` exige `Copyable` sin escribirlo: `'where T: Copyable' is implicit here`. Con
   `T: ~Copyable` en la declaración (como `describirPrestado`), acepta el código.
 
-> **Error común.** Comprobar el código con `swiftc -typecheck` y creer que compila. Los errores de propiedad salen
-> después: en este archivo, `-typecheck` termina sin errores y `-emit-sil` (o `swift build`) da los tres.
+**Error común.** Comprobar el código con `swiftc -typecheck` y creer que compila. Los errores de propiedad salen
+después: en este archivo, `-typecheck` termina sin errores y `-emit-sil` (o `swift build`) da los tres.
 
-> **Error común.** Querer evitar el `deinit` al canjear con `discard self` en un tipo con propiedades `String`. Con
-> Swift 6.4.3 no compila:
+**Error común.** Querer evitar el `deinit` al canjear con `discard self` en un tipo con propiedades `String`. Con
+Swift 6.4.3 no compila:
 
 ```text
 $ swiftc -swift-version 6 -emit-sil -o /dev/null ejemplos_que_fallan/t5_discard.swift
@@ -2363,11 +2207,11 @@ ejemplos_que_fallan/t5_discard.swift:7:9: error: can only 'discard' type 'Codigo
 [código de salida: 1]
 ```
 
-> **Buena práctica.** Usa `~Copyable` para lo que el dominio dice que es único: un código de un solo uso, un archivo
-> abierto, un token de sesión que se intercambia una vez. Para todo lo demás, los tipos copiables de siempre.
+**Buena práctica.** Usa `~Copyable` para lo que el dominio dice que es único: un código de un solo uso, un archivo
+abierto, un token de sesión que se intercambia una vez. Para todo lo demás, los tipos copiables de siempre.
 
-> **Prevenir errores.** Al escribir una función genérica de utilidad, pregúntate si debería aceptar tipos no
-> copiables. Si solo lee el valor, decláralo `T: ~Copyable` y `borrowing T`, como `describirPrestado`.
+**Prevenir errores.** Al escribir una función genérica de utilidad, pregúntate si debería aceptar tipos no
+copiables. Si solo lee el valor, decláralo `T: ~Copyable` y `borrowing T`, como `describirPrestado`.
 
 #### Checkpoint 5.1
 En la demostración, ¿por qué el registro final tiene `EN-4472` aunque el canje falló, y qué cambiarías para que un
@@ -2381,8 +2225,6 @@ reintentar, `canjear` podría devolver el código cuando falla (por ejemplo, un 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el tipo
 Crea `Firma.swift` con `CodigoEntrega`, `Comprobante`, `Registro` y las dos funciones libres.
@@ -2561,4 +2403,40 @@ trae Xcode (`Testing Library Version: 2403`) sobre `arm64e-apple-macos14.0`; en 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 1: SwiftUI](/curso/ios/1) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **SwiftUI: vistas y layout declarativo**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Fundamentos de Swift** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Fundamentos de Swift** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Fundamentos de Swift** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

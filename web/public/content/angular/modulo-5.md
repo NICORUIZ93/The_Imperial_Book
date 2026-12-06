@@ -1,7 +1,5 @@
 # Módulo 5: Formularios reactivos y template-driven
 
-> **De dónde venimos:** En el [Módulo 4: Routing](/curso/angular/4) cerraste *Práctica verificable de Routing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Formularios reactivos y template-driven**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: Reactive Forms — FormGroup y FormControl · Intermedio · 45 min
@@ -17,15 +15,44 @@ Al finalizar este tema podrás:
 - Verificar en tests unitarios puros (sin renderizar HTML ni usar `TestBed`) que cada validador expone su clave exacta dentro de `control.errors`.
 - Diferenciar los distintos estados de error de un mismo campo (`required` frente a `email`) para mostrar mensajes precisos en la plantilla.
 
-> **Problema real:** Un formulario de checkout muestra el mensaje genérico «Email obligatorio» incluso cuando el usuario ya escribió `ana@`, porque la plantilla solo comprueba `email.invalid` en vez de inspeccionar `email.errors?.['required']` y `email.errors?.['email']`, o porque al llamar a `form.reset()` sin `nonNullable: true` los controles se vuelven `null` y rompen el tipado estricto.
+**Problema real:** Un formulario de checkout muestra el mensaje genérico «Email obligatorio» incluso cuando el usuario ya escribió `ana@`, porque la plantilla solo comprueba `email.invalid` en vez de inspeccionar `email.errors?.['required']` y `email.errors?.['email']`, o porque al llamar a `form.reset()` sin `nonNullable: true` los controles se vuelven `null` y rompen el tipado estricto.
 
-> **Modelo mental:** En Reactive Forms, la fuente de verdad vive en un árbol síncrono de objetos TypeScript (`FormGroup` -> `FormControl`), no en el DOM. Cada `setValue()` reevalúa de inmediato los validadores y recalcula `errors` y `valid` de abajo hacia arriba, permitiendo probar toda la lógica del formulario como funciones puras.
+**Modelo mental:** En Reactive Forms, la fuente de verdad vive en un árbol síncrono de objetos TypeScript (`FormGroup` -> `FormControl`), no en el DOM. Cada `setValue()` reevalúa de inmediato los validadores y recalcula `errors` y `valid` de abajo hacia arriba, permitiendo probar toda la lógica del formulario como funciones puras.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`FormGroup`:** Contenedor que agrupa controles nombrados y calcula su validez agregada a partir del estado de todos sus hijos.
 - **`nonNullable: true`:** Opción de `FormControl` que hace que `reset()` devuelva el valor inicial (por ejemplo `''`) en lugar de `null`, manteniendo el tipo `string` en lugar de `string | null`.
 - **`ValidationErrors`:** Objeto clave-valor retornado por un validador (como `{ email: true }`) o `null` cuando el control es válido.
+
+#### Vista previa visual: Formulario Reactivo con validación por campo
+
+```preview
+<style>
+  form { display: grid; gap: 8px; max-width: 340px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  input { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
+  .err { color: #ef4444; font-size: 11px; min-height: 14px; }
+  button { background: var(--accent); color: #fff; border: 0; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+</style>
+<form id="f">
+  <div><input id="nombre" placeholder="Nombre destinatario (mín. 3 letras)" /><div class="err" id="eNombre"></div></div>
+  <div><input id="email" placeholder="correo@empresa.com" /><div class="err" id="eEmail"></div></div>
+  <button id="send" type="submit" disabled>Registrar despacho</button>
+  <div id="ok" style="font-size:12px;color:#16a34a"></div>
+</form>
+<script>
+  const nombre = document.getElementById('nombre'), email = document.getElementById('email'), send = document.getElementById('send');
+  function validar() {
+    const okN = nombre.value.trim().length >= 3;
+    const okE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+    document.getElementById('eNombre').textContent = nombre.value && !okN ? 'Mínimo 3 caracteres.' : '';
+    document.getElementById('eEmail').textContent = email.value && !okE ? 'Formato de correo inválido.' : '';
+    send.disabled = !(okN && okE);
+  }
+  nombre.oninput = email.oninput = validar;
+  document.getElementById('f').onsubmit = (e) => { e.preventDefault(); document.getElementById('ok').textContent = '✓ Formulario válido enviado.'; };
+</script>
+```
 
 </details>
 
@@ -33,8 +60,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 FormGroup { nombre, email }
@@ -133,12 +158,11 @@ Al finalizar este tema podrás:
 - Comprobar con relojes simulados de Vitest (`vi.useFakeTimers()` y `vi.advanceTimersByTime(300)`) la transición real `PENDING` -> `INVALID` / `VALID`.
 - Combinar validadores síncronos y asíncronos entendiendo por qué Angular solo dispara los asíncronos cuando los síncronos ya pasaron.
 
-> **Problema real:** Un formulario de registro permite pulsar «Enviar» mientras la verificación HTTP de disponibilidad de email todavía está en vuelo, o se queda atascado para siempre en `status: 'PENDING'` porque el Observable devuelto por el validador asíncrono (por ejemplo, un `Subject` o store) nunca completa.
+**Problema real:** Un formulario de registro permite pulsar «Enviar» mientras la verificación HTTP de disponibilidad de email todavía está en vuelo, o se queda atascado para siempre en `status: 'PENDING'` porque el Observable devuelto por el validador asíncrono (por ejemplo, un `Subject` o store) nunca completa.
 
-> **Modelo mental:** Un control con `AsyncValidatorFn` pasa a `status: 'PENDING'` en cuanto sus validadores síncronos pasan; Angular se suscribe al Observable retornado, cancela automáticamente suscripciones anteriores si el valor vuelve a cambiar, y solo fija `VALID` o `INVALID` cuando el Observable emite y completa.
+**Modelo mental:** Un control con `AsyncValidatorFn` pasa a `status: 'PENDING'` en cuanto sus validadores síncronos pasan; Angular se suscribe al Observable retornado, cancela automáticamente suscripciones anteriores si el valor vuelve a cambiar, y solo fija `VALID` o `INVALID` cuando el Observable emite y completa.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`AsyncValidatorFn`:** Función que recibe un `AbstractControl` y devuelve un `Observable<ValidationErrors | null>` o una `Promise<ValidationErrors | null>`.
 - **Estado `PENDING`:** Estado intermedio de un control (y de su `FormGroup` padre) mientras al menos un validador asíncrono aún no ha resuelto.
 - **Reloj simulado (`vi.useFakeTimers`):** Utilidad de Vitest que controla el paso del tiempo en tests para probar `delay(300)` o `debounceTime` de forma determinista y sin esperas reales.
@@ -185,8 +209,6 @@ new FormControl('', { asyncValidators: [emailDisponibleValidator(servicio)] });
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 setValue('ocupado@x.com')
@@ -299,12 +321,11 @@ Al finalizar este tema podrás:
 - Verificar que agregar o eliminar controles en un `FormArray` preserva la independencia de estado y validación de los demás elementos.
 - Evaluar cómo la validez individual de cualquier ítem del `FormArray` propaga su estado al `FormGroup` contenedor.
 
-> **Problema real:** Un formulario de contacto permite añadir teléfonos extra, pero al borrar el primer teléfono (`removeAt(0)`) la plantilla muestra el mensaje de error del teléfono borrado en el segundo campo porque el `@for` usó `track $index` en lugar de rastrear la referencia del control (`track control`).
+**Problema real:** Un formulario de contacto permite añadir teléfonos extra, pero al borrar el primer teléfono (`removeAt(0)`) la plantilla muestra el mensaje de error del teléfono borrado en el segundo campo porque el `@for` usó `track $index` en lugar de rastrear la referencia del control (`track control`).
 
-> **Modelo mental:** `FormArray` es una colección ordenada de `AbstractControl` hijos donde cada elemento mantiene su propio valor, estado (`touched`, `dirty`, `errors`) y validadores; `push()` y `removeAt()` mutan la lista y recalculan automáticamente la validez agregada del array y del `FormGroup` padre.
+**Modelo mental:** `FormArray` es una colección ordenada de `AbstractControl` hijos donde cada elemento mantiene su propio valor, estado (`touched`, `dirty`, `errors`) y validadores; `push()` y `removeAt()` mutan la lista y recalculan automáticamente la validez agregada del array y del `FormGroup` padre.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`FormArray`:** Contenedor indexado de controles homogéneos o heterogéneos cuya longitud puede crecer y decrecer en tiempo de ejecución.
 - **`at(indice)`:** Método tipado de `FormArray` que devuelve el control en la posición indicada sin necesidad de casts manuales.
 - **`removeAt(indice)`:** Método que elimina el control de esa posición, reindexa los controles posteriores y actualiza la validez del formulario.
@@ -315,8 +336,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 FormArray inicial: [ tel0 ]
@@ -392,7 +411,7 @@ describe('FormArray de telefonos crece y decrece dinamicamente', () => {
 npx ng test --watch=false
 ```
 
-> **Trampa común:** En una plantilla con `@for`, usar `track $index` al iterar sobre `form.controls.telefonos.controls` y luego eliminar un elemento intermedio con `removeAt(i)`: el DOM reutiliza el `<input>` del índice desplazado y desincroniza foco o estado visual. Usa `track control` (la instancia del propio `FormControl`).
+**Trampa común:** En una plantilla con `@for`, usar `track $index` al iterar sobre `form.controls.telefonos.controls` y luego eliminar un elemento intermedio con `removeAt(i)`: el DOM reutiliza el `<input>` del índice desplazado y desincroniza foco o estado visual. Usa `track control` (la instancia del propio `FormControl`).
 
 #### Ejercicio verificable 3
 
@@ -415,12 +434,11 @@ Al finalizar este tema podrás:
 - Verificar en un test de componente con `TestBed` y `fixture.whenStable()` que un evento `input` en el DOM actualiza la propiedad del componente.
 - Identificar cuándo los formularios *template-driven* son suficientes (búsquedas simples) frente a cuándo conviene pasar a Reactive Forms o Signal Forms.
 
-> **Problema real:** Un desarrollador añade `<input [(ngModel)]="busqueda">` en un componente standalone sin importar `FormsModule` y recibe el error de compilación `NG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'`, o al meterlo dentro de un `<form>` olvida el atributo `name` y Angular lanza `NG01352` en tiempo de ejecución.
+**Problema real:** Un desarrollador añade `<input [(ngModel)]="busqueda">` en un componente standalone sin importar `FormsModule` y recibe el error de compilación `NG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'`, o al meterlo dentro de un `<form>` olvida el atributo `name` y Angular lanza `NG01352` en tiempo de ejecución.
 
-> **Modelo mental:** En Template-Driven Forms, las directivas de `FormsModule` (`NgModel`, `NgForm`) construyen el `FormControl` de manera implícita y asíncrona a partir del HTML; por eso probarlos exige montar el componente y esperar `fixture.whenStable()`, a diferencia de Reactive Forms donde el modelo ya existe síncronamente en TypeScript.
+**Modelo mental:** En Template-Driven Forms, las directivas de `FormsModule` (`NgModel`, `NgForm`) construyen el `FormControl` de manera implícita y asíncrona a partir del HTML; por eso probarlos exige montar el componente y esperar `fixture.whenStable()`, a diferencia de Reactive Forms donde el modelo ya existe síncronamente en TypeScript.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`FormsModule`:** Módulo de `@angular/forms` que aporta las directivas `ngModel` y `ngForm` necesarias para formularios *template-driven*.
 - **Enlace bidireccional (`[(ngModel)]`):** Azúcar sintáctico (*banana in a box*) que combina el binding de entrada `[ngModel]` con el evento de salida `(ngModelChange)`.
 - **`fixture.whenStable()`:** Promesa de `ComponentFixture` que espera a que concluyan las microtareas pendientes (como la actualización asíncrona de `ngModel`) antes de realizar aserciones en un test.
@@ -431,8 +449,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌────────────────┐   usuario escribe   ┌───────────────────┐
@@ -495,7 +511,7 @@ describe('ngModel sincroniza el input del DOM con la propiedad del componente', 
 });
 ```
 
-> **Trampa común:** Olvidar el atributo `name` en un `<input [(ngModel)]="...">` cuando está dentro de una etiqueta `<form>`: `FormsModule` registra cada control en el `NgForm` padre usando `name` como clave, y sin él lanza un error en ejecución a menos que se marque `[ngModelOptions]="{ standalone: true }"`.
+**Trampa común:** Olvidar el atributo `name` en un `<input [(ngModel)]="...">` cuando está dentro de una etiqueta `<form>`: `FormsModule` registra cada control en el `NgForm` padre usando `name` como clave, y sin él lanza un error en ejecución a menos que se marque `[ngModelOptions]="{ standalone: true }"`.
 
 #### Ejercicio verificable 4
 
@@ -518,12 +534,11 @@ Al finalizar este tema podrás:
 - Enlazar controles y envíos mediante `[formField]` y `[formRoot]` leyendo `touched()`, `invalid()` y `errors()` directamente como signals.
 - Comprobar por qué las actualizaciones del modelo deben ser inmutables (`modelo.update(m => ({ ...m, ... }))`) y cómo `type="number"` mantiene el tipo numérico en el signal.
 
-> **Problema real:** Al migrar un formulario a Signal Forms, un desarrollador muta el objeto en sitio (`this.modelo().guia = 'RF-9999'`) y el `<input>` jamás se actualiza porque el `signal` no detectó una nueva referencia, produciendo una desincronización silenciosa entre el modelo y la vista.
+**Problema real:** Al migrar un formulario a Signal Forms, un desarrollador muta el objeto en sitio (`this.modelo().guia = 'RF-9999'`) y el `<input>` jamás se actualiza porque el `signal` no detectó una nueva referencia, produciendo una desincronización silenciosa entre el modelo y la vista.
 
-> **Modelo mental:** En Signal Forms, tu `signal<T>` es la única fuente de verdad y `form(modelo, esquema)` proyecta sobre él un árbol de *field signals* (`formulario.guia()`) con estado reactivo (`value()`, `touched()`, `invalid()`, `errors()`). Las reglas del esquema (`required`, `pattern`, `email`, `min`, `max`) reaccionan automáticamente a cada cambio inmutable del signal sin suscripciones RxJS ni `ControlValueAccessor` manual.
+**Modelo mental:** En Signal Forms, tu `signal<T>` es la única fuente de verdad y `form(modelo, esquema)` proyecta sobre él un árbol de *field signals* (`formulario.guia()`) con estado reactivo (`value()`, `touched()`, `invalid()`, `errors()`). Las reglas del esquema (`required`, `pattern`, `email`, `min`, `max`) reaccionan automáticamente a cada cambio inmutable del signal sin suscripciones RxJS ni `ControlValueAccessor` manual.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`form(modelo, esquema)`:** Función de `@angular/forms/signals` que vincula un `WritableSignal` con un esquema declarativo de validaciones y devuelve un árbol de campos reactivos.
 - **`[formField]` y `[formRoot]`:** Directivas que conectan cada `<input>` y el `<form>` con sus nodos correspondientes del árbol de Signal Forms, gestionando valor, `touched` y envío (`submission.action`).
 - **Actualización inmutable del modelo:** Uso de `modelo.update(m => ({ ...m, campo: nuevoValor }))` para reemplazar la referencia del objeto y notificar a los signals dependientes.
@@ -534,8 +549,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 import { Component, signal } from '@angular/core';
@@ -715,7 +728,7 @@ it('valida el rango del peso y guarda un número', async () => {
 });
 ```
 
-> **Trampa común:** Mutar directamente una propiedad del objeto dentro del signal (`this.modelo().guia = 'RF-9999'`) en vez de crear un nuevo objeto con `this.modelo.update(m => ({ ...m, guia: 'RF-9999' }))`: el comparador de igualdad por referencia (`Object.is`) ve el mismo objeto y no propaga el cambio al `<input>` ni a las validaciones.
+**Trampa común:** Mutar directamente una propiedad del objeto dentro del signal (`this.modelo().guia = 'RF-9999'`) en vez de crear un nuevo objeto con `this.modelo.update(m => ({ ...m, guia: 'RF-9999' }))`: el comparador de igualdad por referencia (`Object.is`) ve el mismo objeto y no propaga el cambio al `<input>` ni a las validaciones.
 
 #### Ejercicio verificable 5
 
@@ -725,4 +738,40 @@ En `FormularioEntrega`, ¿qué sucede con `registrada()` y con `formulario.guia(
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 6: RxJS](/curso/angular/6) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **RxJS esencial para Angular**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Formularios reactivos y template-driven** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Formularios reactivos y template-driven** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Formularios reactivos y template-driven** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

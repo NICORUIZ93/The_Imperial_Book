@@ -1,7 +1,5 @@
 # Módulo 15: Caché en memoria con ElastiCache
 
-> **De dónde venimos:** En el [Módulo 14: ELB, CDN y DNS](/curso/cloud/14) cerraste *Práctica verificable de ELB, CDN y DNS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Caché en memoria con ElastiCache**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué resuelve un caché en memoria — y cuándo no ayuda · Avanzado · 40 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Módulo 17 completo.
 
-> **Problema real:** Un equipo cachea las tarifas y el estado de entrega sin TTL (`EX`) ni invalidación al actualizar la base de datos; cuando un pedido se cancela o cambia de tarifa, el panel sigue mostrando el estado antiguo durante horas y dispara reclamos de clientes.
+**Problema real:** Un equipo cachea las tarifas y el estado de entrega sin TTL (`EX`) ni invalidación al actualizar la base de datos; cuando un pedido se cancela o cambia de tarifa, el panel sigue mostrando el estado antiguo durante horas y dispara reclamos de clientes.
 
-> **Modelo mental:** Un caché en memoria es una copia rápida, volátil y temporal delante de la fuente de verdad: solo rinde beneficio cuando un dato se lee muchas más veces de las que cambia y puedes tolerar un desfase acotado por su TTL.
+**Modelo mental:** Un caché en memoria es una copia rápida, volátil y temporal delante de la fuente de verdad: solo rinde beneficio cuando un dato se lee muchas más veces de las que cambia y puedes tolerar un desfase acotado por su TTL.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Cache-aside (Lazy Loading):** Patrón donde la aplicación consulta primero el caché; ante un *miss*, lee de la fuente autoritativa y escribe el resultado en caché con un TTL.
 - **TTL (`EX`):** Tiempo de vida en segundos tras el cual una clave expira automáticamente en memoria, acotando la obsolescencia de los datos.
 - **Cache hit vs cache miss:** Acierto cuando la clave existe vigente en memoria (respuesta en submilisegundos) frente a fallo que obliga a consultar la base de datos.
@@ -35,8 +32,6 @@ Prerrequisitos: Módulo 17 completo.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-23/tema-1-cache-aside.sh — ejecutar con: bash tema-1-cache-aside.sh
@@ -84,9 +79,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Un equipo desarrolla contra un mock en memoria de Redis que no implementa correctamente expiraciones ni comandos atómicos como `SET NX EX`; las pruebas unitarias pasan, pero en producción los locks distribuidos fallan y procesan pedidos duplicados.
+**Problema real:** Un equipo desarrolla contra un mock en memoria de Redis que no implementa correctamente expiraciones ni comandos atómicos como `SET NX EX`; las pruebas unitarias pasan, pero en producción los locks distribuidos fallan y procesan pedidos duplicados.
 
-> **Modelo mental:** En Floci, ElastiCache no imita el protocolo Redis en código: aprovisiona un contenedor Docker real de Valkey (`valkey/valkey:8`) y abre un proxy TCP hacia él, de modo que `redis-cli` y cualquier SDK hablan RESP genuino contra el mismo motor de producción.
+**Modelo mental:** En Floci, ElastiCache no imita el protocolo Redis en código: aprovisiona un contenedor Docker real de Valkey (`valkey/valkey:8`) y abre un proxy TCP hacia él, de modo que `redis-cli` y cualquier SDK hablan RESP genuino contra el mismo motor de producción.
 
 #### LA ANALOGÍA
 Valkey es un almacén en memoria real; el proxy TCP de Floci conecta tu cliente Redis normal con ese mismo servidor, sin ninguna traducción intermedia.
@@ -123,8 +118,7 @@ docker ps | grep valkey
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Conecta el cliente de caché del proyecto al servicio local y verifica escritura, lectura y expiración. Reinicia el contenedor y registra qué persiste realmente en la configuración usada.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Valkey:** Motor de almacenamiento en memoria open-source compatible con el protocolo Redis (RESP) que Floci ejecuta en contenedores `valkey/valkey:8`.
 - **Protocolo RESP (REdis Serialization Protocol):** Protocolo binario/texto sobre TCP que utilizan `redis-cli` y los clientes estándar para comunicarse con Redis y Valkey.
 - **Replication Group:** Recurso de ElastiCache que agrupa uno o más nodos de caché bajo un endpoint primario gestionado por la API de AWS.
@@ -135,8 +129,6 @@ docker ps | grep valkey
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-23/tema-2-contenedor-real.sh — ejecutar con: bash tema-2-contenedor-real.sh
@@ -175,9 +167,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Tema 2 de este módulo.
 
-> **Problema real:** Un microservicio hardcodea `localhost:6379` en su configuración de pruebas; cuando el pipeline levanta dos clústeres de caché en paralelo, el segundo recibe el puerto `6380` y las pruebas escriben silenciosamente contra el clúster del primer servicio contaminando sus datos.
+**Problema real:** Un microservicio hardcodea `localhost:6379` en su configuración de pruebas; cuando el pipeline levanta dos clústeres de caché en paralelo, el segundo recibe el puerto `6380` y las pruebas escriben silenciosamente contra el clúster del primer servicio contaminando sus datos.
 
-> **Modelo mental:** Cada clúster recibe un endpoint dinámico asignado por el plano de control; tu aplicación nunca debe adivinar el puerto `6379`, sino descubrir `PrimaryEndpoint.Address` y `PrimaryEndpoint.Port` desde `DescribeReplicationGroups` o inyectarlos por configuración.
+**Modelo mental:** Cada clúster recibe un endpoint dinámico asignado por el plano de control; tu aplicación nunca debe adivinar el puerto `6379`, sino descubrir `PrimaryEndpoint.Address` y `PrimaryEndpoint.Port` desde `DescribeReplicationGroups` o inyectarlos por configuración.
 
 #### LA ANALOGÍA
 Crear el clúster instala la flota; `describe-replication-groups` es preguntarle a recepción "¿en qué habitación me hospedé?" en vez de asumir que siempre es la misma.
@@ -194,8 +186,7 @@ Eliminar el clúster (`DeleteReplicationGroup`) detiene y elimina el contenedor 
 
 **Cuándo no usarlo:** no hardcodees `6379` en tu aplicación pensando que siempre será ese puerto; en Floci, con varios clústeres activos, ya viste que no lo es.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`PrimaryEndpoint.Port`:** Puerto TCP asignado dinámicamente al nodo primario de un grupo de replicación (en Floci dentro del rango `6379–6399`).
 - **Descubrimiento de endpoints:** Práctica de consultar el host y puerto desde la API del servicio (`DescribeReplicationGroups`) en lugar de fijarlos en el código fuente.
 - **`DeleteReplicationGroup`:** Operación que detiene y elimina el contenedor Valkey subyacente, descartando los datos en memoria y liberando el puerto asignado.
@@ -206,8 +197,6 @@ Eliminar el clúster (`DeleteReplicationGroup`) detiene y elimina el contenedor 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -226,7 +215,7 @@ PUERTO=$(aws elasticache describe-replication-groups --replication-group-id demo
 redis-cli -h localhost -p "$PUERTO" ping
 ```
 
-> **Trampa común:** Dejar la variable `PUERTO` vacía cuando `demo-cache` aún no fue creado (o tiene otro nombre), haciendo que `redis-cli -p ""` falle con un error de argumento poco evidente en vez de validar que `PUERTO` sea un número válido.
+**Trampa común:** Dejar la variable `PUERTO` vacía cuando `demo-cache` aún no fue creado (o tiene otro nombre), haciendo que `redis-cli -p ""` falle con un error de argumento poco evidente en vez de validar que `PUERTO` sea un número válido.
 
 #### Ejercicio verificable 3
 
@@ -251,9 +240,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Tema 3 de este módulo, Módulo 7.
 
-> **Problema real:** Un servicio de solo lectura comparte la contraseña maestra global de Redis (`AUTH`) con todo el clúster; un bug en un script de limpieza ejecuta `FLUSHALL` usando esa misma credencial y vacía la caché de sesiones y tarifas de toda la plataforma.
+**Problema real:** Un servicio de solo lectura comparte la contraseña maestra global de Redis (`AUTH`) con todo el clúster; un bug en un script de limpieza ejecuta `FLUSHALL` usando esa misma credencial y vacía la caché de sesiones y tarifas de toda la plataforma.
 
-> **Modelo mental:** En ElastiCache con RBAC e IAM, la identidad temporal reemplaza la contraseña fija y la `access-string` actúa como una política granular en el motor: define con precisión qué prefijos de claves (`~posicion:*`) y qué comandos (`+get`) puede ejecutar cada servicio.
+**Modelo mental:** En ElastiCache con RBAC e IAM, la identidad temporal reemplaza la contraseña fija y la `access-string` actúa como una política granular en el motor: define con precisión qué prefijos de claves (`~posicion:*`) y qué comandos (`+get`) puede ejecutar cada servicio.
 
 #### LA ANALOGÍA
 La cadena de acceso (access string) es un pase firmado con permisos y vencimiento: dice exactamente qué claves y comandos puede usar quien lo porta, nada más.
@@ -292,8 +281,7 @@ aws elasticache describe-users --query "Users[?UserId=='alice']"
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Documenta la obtención y renovación de credenciales del cliente de caché. Prueba expiración en un entorno compatible y evita confundir permisos para crear el clúster con autorización para leer sus datos.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Access String (RBAC de Redis):** Regla compacta (como `"on ~posicion:* +get"`) que activa el usuario, restringe los patrones de claves accesibles (`~...`) y lista los comandos permitidos (`+...`).
 - **Autenticación IAM en ElastiCache:** Mecanismo que sustituye contraseñas estáticas por tokens firmados temporales vinculados a identidades IAM, validados con `ValidateIamAuthToken`.
 - **`--no-no-password-required`:** Bandera de AWS CLI que exige autenticación obligatoria al usuario creado, evitando cuentas abiertas sin credencial.
@@ -304,8 +292,6 @@ aws elasticache describe-users --query "Users[?UserId=='alice']"
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-23/tema-4-usuario-iam.sh — ejecutar con: bash tema-4-usuario-iam.sh
@@ -320,7 +306,7 @@ aws elasticache create-user --user-id lector-posiciones --user-name lector-posic
 aws elasticache describe-users --query "Users[?UserId=='lector-posiciones']"
 ```
 
-> **Trampa común:** Confundir `--no-password-required` con `--no-no-password-required` y crear accidentalmente un usuario sin autenticación, o conceder `"on ~* +@all"` a microservicios que solo necesitan leer un prefijo de claves.
+**Trampa común:** Confundir `--no-password-required` con `--no-no-password-required` y crear accidentalmente un usuario sin autenticación, o conceder `"on ~* +@all"` a microservicios que solo necesitan leer un prefijo de claves.
 
 #### Ejercicio verificable 4
 
@@ -343,4 +329,40 @@ redis-cli TTL "tarifa:zona-norte"
 aws rds generate-db-auth-token --hostname db.rutaflow.internal --port 5432 --username app_rutaflow
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 16: ECR / ECS](/curso/cloud/16) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Contenedores: ECR, ECS y comparación con Cloud Run**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Caché en memoria con ElastiCache** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Caché en memoria con ElastiCache** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Caché en memoria con ElastiCache** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

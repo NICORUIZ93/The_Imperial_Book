@@ -8,8 +8,6 @@ Es la herramienta central del curso. Convierte funciones del tiempo en funciones
 - Usar las propiedades: linealidad, desplazamiento, retardo, derivada e integral.
 - Calcular el valor final de una salida sin resolverla completa.
 
-> **De dónde venimos:** En el [Módulo 1: Complejos](/curso/control-1/1) cerraste *Práctica verificable de Complejos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Transformada de Laplace**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: La idea de la transformada de Laplace: del tiempo al dominio s · Básico · 45 min
@@ -34,42 +32,11 @@ La transformada de Laplace cambia el problema de terreno. En lugar de operar con
 
 El precio es que hay que aprender a ir y volver entre los dos dominios. El beneficio es que el análisis de un sistema queda reducido a manipular polinomios.
 
-#### Glosario del tema
-
-**transformada de Laplace**
-- **Definición técnica:** operación que asigna a una función \(f(t)\) la función \(F(s)=\int_0^\infty f(t)e^{-st}\,dt\), para los valores de \(s\) donde la integral converge.
-- **En palabras sencillas:** un cambio de representación que convierte el tiempo en una variable algebraica.
+#### Conceptos clave
+- **transformada de Laplace:** operación que asigna a una función \(f(t)\) la función \(F(s)=\int_0^\infty f(t)e^{-st}\,dt\), para los valores de \(s\) donde la integral converge.
 - **Dónde se rompe la comparación:** no es un simple cambio de unidades; mezcla toda la historia de \(f(t)\) en un solo valor para cada \(s\).
-- **Ejemplo:** \(\mathcal{L}\{e^{-2t}\}=1/(s+2)\).
-- **Error típico:** olvidar que la integral empieza en \(0^-\) y que las condiciones iniciales aparecen al derivar.
-
-**variable compleja \(s\)**
-- **Definición técnica:** número complejo \(s=\sigma+j\omega\) que parametriza la transformada.
-- **En palabras sencillas:** una coordenada con una parte que describe crecimiento o decaimiento y otra que describe oscilación.
+- **variable compleja \(s\):** número complejo \(s=\sigma+j\omega\) que parametriza la transformada.
 - **Dónde se rompe la comparación:** no es una frecuencia física; agrupa en un mismo plano el régimen transitorio y el permanente.
-- **Ejemplo:** el polo \(s=-3+4j\) describe una oscilación que decae.
-- **Error típico:** leer la parte imaginaria como una frecuencia real sin considerar la parte real.
-
-**región de convergencia**
-- **Definición técnica:** conjunto de valores de \(s\) para los cuales la integral que define \(F(s)\) converge.
-- **En palabras sencillas:** la zona del plano donde la transformada tiene sentido matemático.
-- **Dónde se rompe la comparación:** para muchas señales de control la región queda a la derecha de un polo y no se dibuja, pero sigue existiendo.
-- **Ejemplo:** \(\mathcal{L}\{e^{-2t}\}\) converge para \(\operatorname{Re}(s)>-2\).
-- **Error típico:** usar la tabla sin comprobar que la señal no crece más rápido que la exponencial de convergencia.
-
-**transformada inversa**
-- **Definición técnica:** operación que recupera \(f(t)\) a partir de \(F(s)\), mediante una integral de contorno o por descomposición en fracciones simples.
-- **En palabras sencillas:** el camino de vuelta del dominio de \(s\) al tiempo.
-- **Dónde se rompe la comparación:** no siempre se calcula integrando; en la práctica se usan tablas y fracciones parciales.
-- **Ejemplo:** \(\mathcal{L}^{-1}\{1/(s+2)\}=e^{-2t}\) para \(t\ge0\).
-- **Error típico:** invertir una suma sin descomponerla primero en términos de la tabla.
-
-**dominio del tiempo y dominio de \(s\)**
-- **Definición técnica:** dos representaciones equivalentes de la misma señal; una usa \(t\) y la otra \(s\).
-- **En palabras sencillas:** dos idiomas para describir lo mismo: cómo evoluciona y cómo se compone.
-- **Dónde se rompe la comparación:** la equivalencia es matemática, pero la intuición física es más directa en el tiempo y el álgebra en \(s\).
-- **Ejemplo:** una exponencial decreciente en \(t\) es un polo negativo en \(s\).
-- **Error típico:** mezclar operaciones de un dominio con resultados del otro sin transformar.
 
 #### CÓMO FUNCIONA
 
@@ -175,11 +142,11 @@ F(0) = 1/2
 - Línea 8: \(1/s^2\) es la transformada de la rampa; el polo doble indica integración doble.
 - Línea 9: al evaluar en \(s=0\) aparece \(1/2\), que es el área bajo \(e^{-2t}\).
 
-> **Error común.** Escribir \(\mathcal{L}\{e^{-2t}\}=1/(s-2)\). El signo del exponente pasa al denominador con signo cambiado: \(e^{-at}\) produce \(1/(s+a)\).
+**Error común.** Escribir \(\mathcal{L}\{e^{-2t}\}=1/(s-2)\). El signo del exponente pasa al denominador con signo cambiado: \(e^{-at}\) produce \(1/(s+a)\).
 
-> **Error común.** Suponer que \(\mathcal{L}\{f(t)\}\) existe para todo \(s\). La integral solo converge en la región de convergencia; fuera de ella, la expresión algebraica puede seguir escribiéndose, pero no representa la integral.
+**Error común.** Suponer que \(\mathcal{L}\{f(t)\}\) existe para todo \(s\). La integral solo converge en la región de convergencia; fuera de ella, la expresión algebraica puede seguir escribiéndose, pero no representa la integral.
 
-> **Buena práctica.** Comprueba cada transformada con dos casos límite: \(F(0)\) y \(F(s\to\infty)\). Para \(e^{-2t}\), \(F(0)=1/2\) y \(F(s)\to0\) cuando \(s\to\infty\). Si esos límites no tienen sentido físico, hay un error de álgebra.
+**Buena práctica.** Comprueba cada transformada con dos casos límite: \(F(0)\) y \(F(s\to\infty)\). Para \(e^{-2t}\), \(F(0)=1/2\) y \(F(s)\to0\) cuando \(s\to\infty\). Si esos límites no tienen sentido físico, hay un error de álgebra.
 
 #### Checkpoint 2.1
 ¿Cuál es la transformada de \(3e^{-2t}\) y dónde está su polo?
@@ -190,8 +157,6 @@ Respuesta: \(\mathcal{L}\{3e^{-2t}\}=3/(s+2)\), por linealidad. El polo sigue en
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Transformar una constante y una rampa
 Para \(f(t)=1\), la integral es \(\int_0^\infty e^{-st}dt=1/s\). Para \(f(t)=t\), se integra por partes y se obtiene \(1/s^2\). Ambos resultados valen para \(\operatorname{Re}(s)>0\).
@@ -272,56 +237,11 @@ La tabla es esa lista. Contiene las señales que aparecen una y otra vez: escal�
 
 El riesgo es usar la tabla como recetario sin entender qué entrada corresponde a qué fenómeno. Por eso este tema insiste en la lectura de polos.
 
-#### Glosario del tema
-
-**tabla de transformadas**
-- **Definición técnica:** lista de pares \(f(t)\leftrightarrow F(s)\) que evita recalcular integrales.
-- **En palabras sencillas:** el formulario que relaciona cada señal con su expresión en \(s\).
+#### Conceptos clave
+- **tabla de transformadas:** lista de pares \(f(t)\leftrightarrow F(s)\) que evita recalcular integrales.
 - **Dónde se rompe la comparación:** la tabla no incluye todas las señales; las combinaciones se resuelven con propiedades.
-- **Ejemplo:** \(e^{-at}\leftrightarrow1/(s+a)\).
-- **Error típico:** usar una entrada con otro signo o con otra escala de tiempo.
-
-**escalón unitario**
-- **Definición técnica:** función \(u(t)=0\) para \(t<0\) y \(u(t)=1\) para \(t\ge0\); su transformada es \(1/s\).
-- **En palabras sencillas:** una señal que se enciende y se queda encendida.
+- **escalón unitario:** función \(u(t)=0\) para \(t<0\) y \(u(t)=1\) para \(t\ge0\); su transformada es \(1/s\).
 - **Dónde se rompe la comparación:** un interruptor real no cambia en cero tiempo; el escalón es una idealización.
-- **Ejemplo:** aplicar \(u(t)\) como referencia de posición.
-- **Error típico:** confundir el escalón unitario con una constante para todo \(t\).
-
-**rampa**
-- **Definición técnica:** señal \(f(t)=t\) para \(t\ge0\); su transformada es \(1/s^2\).
-- **En palabras sencillas:** una señal que crece a velocidad constante.
-- **Dónde se rompe la comparación:** una rampa real se satura o termina; la ideal crece sin límite.
-- **Ejemplo:** una referencia de velocidad que aumenta linealmente.
-- **Error típico:** asignarle un solo polo en el origen; en realidad tiene un polo doble.
-
-**exponencial**
-- **Definición técnica:** señal \(e^{-at}\) con \(a>0\); su transformada es \(1/(s+a)\).
-- **En palabras sencillas:** una señal que decae a un ritmo fijo.
-- **Dónde se rompe la comparación:** el parámetro \(a\) no es una frecuencia; es la rapidez de decaimiento.
-- **Ejemplo:** la respuesta natural de un sistema de primer orden.
-- **Error típico:** escribir \(1/(s-a)\) para un decaimiento.
-
-**seno y coseno**
-- **Definición técnica:** \(\sin(\omega t)\leftrightarrow\omega/(s^2+\omega^2)\) y \(\cos(\omega t)\leftrightarrow s/(s^2+\omega^2)\).
-- **En palabras sencillas:** señales que oscilan sin decaer.
-- **Dónde se rompe la comparación:** sus polos están en el eje imaginario, no en el eje real.
-- **Ejemplo:** la respuesta de un oscilador sin fricción.
-- **Error típico:** olvidar el \(\omega\) del numerador en el seno.
-
-**delta de Dirac**
-- **Definición técnica:** impulso unitario ideal; su transformada es \(1\).
-- **En palabras sencillas:** un golpe instantáneo de área uno.
-- **Dónde se rompe la comparación:** no es una función ordinaria; se define por su efecto al integrar.
-- **Ejemplo:** la respuesta al impulso de un sistema es \(\mathcal{L}^{-1}\{G(s)\}\).
-- **Error típico:** confundirla con el escalón; el escalón es la integral del impulso.
-
-**polo**
-- **Definición técnica:** raíz del denominador de \(F(s)\); fija el modo temporal asociado.
-- **En palabras sencillas:** el número que dice cómo decae o crece cada componente.
-- **Dónde se rompe la comparación:** un polo no es un punto del circuito; es una coordenada del plano \(s\).
-- **Ejemplo:** \(1/(s+4)^2\) tiene un polo doble en \(s=-4\).
-- **Error típico:** contar un polo doble como dos polos simples en posiciones distintas.
 
 #### CÓMO FUNCIONA
 
@@ -427,11 +347,11 @@ L{cos(3t)} = s/(s**2 + 9)
 - Línea 6: el seno lleva \(\omega=3\) en el numerador y polos en \(\pm3j\).
 - Línea 7: el coseno lleva \(s\) en el numerador y los mismos polos.
 
-> **Error común.** Escribir \(\mathcal{L}\{t e^{-4t}\}=1/(s+4)\). Falta el exponente dos: la rampa aporta el polo doble.
+**Error común.** Escribir \(\mathcal{L}\{t e^{-4t}\}=1/(s+4)\). Falta el exponente dos: la rampa aporta el polo doble.
 
-> **Error común.** Poner \(\mathcal{L}\{\sin(3t)\}=1/(s^2+9)\). El numerador debe ser \(3\), la frecuencia; sin él, la amplitud de la respuesta es incorrecta.
+**Error común.** Poner \(\mathcal{L}\{\sin(3t)\}=1/(s^2+9)\). El numerador debe ser \(3\), la frecuencia; sin él, la amplitud de la respuesta es incorrecta.
 
-> **Buena práctica.** Al usar la tabla, escribe primero la forma temporal, luego la entrada base y después la propiedad aplicada. Ese orden evita mezclar el desplazamiento con el cambio de escala.
+**Buena práctica.** Al usar la tabla, escribe primero la forma temporal, luego la entrada base y después la propiedad aplicada. Ese orden evita mezclar el desplazamiento con el cambio de escala.
 
 #### Checkpoint 2.1
 ¿Cuál es la transformada de \(e^{-4t}\) y en qué se diferencia de la de \(t e^{-4t}\)?
@@ -442,8 +362,6 @@ Respuesta: \(\mathcal{L}\{e^{-4t}\}=1/(s+4)\), con un polo simple en \(-4\). La 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Leer la tabla por familias
 Agrupa las entradas en tres familias: potencias y escalones (\(1/s^n\)), exponenciales (\(1/(s+a)^n\)) y oscilaciones (\(\omega/(s^2+\omega^2)\) y \(s/(s^2+\omega^2)\)). Cada familia tiene una firma de polos distinta.
@@ -522,56 +440,11 @@ Las propiedades son las reglas de composición. Permiten transformar sumas, prod
 
 El reto es aplicarlas en el orden correcto y no inventar propiedades que no existen. Por ejemplo, la transformada de un producto no es el producto de las transformadas.
 
-#### Glosario del tema
-
-**linealidad**
-- **Definición técnica:** \(\mathcal{L}\{af(t)+bg(t)\}=aF(s)+bG(s)\).
-- **En palabras sencillas:** la transformada de una suma es la suma de las transformadas, y los factores constantes salen.
+#### Conceptos clave
+- **linealidad:** \(\mathcal{L}\{af(t)+bg(t)\}=aF(s)+bG(s)\).
 - **Dónde se rompe la comparación:** vale para sumas y constantes, no para productos de funciones.
-- **Ejemplo:** \(\mathcal{L}\{3e^{-2t}+5\}=3/(s+2)+5/s\).
-- **Error típico:** aplicarla a un producto \(f(t)g(t)\) como si fuera \(F(s)G(s)\).
-
-**desplazamiento en \(s\)**
-- **Definición técnica:** \(\mathcal{L}\{e^{-at}f(t)\}=F(s+a)\).
-- **En palabras sencillas:** multiplicar por una exponencial mueve todos los polos hacia la izquierda.
+- **desplazamiento en \(s\):** \(\mathcal{L}\{e^{-at}f(t)\}=F(s+a)\).
 - **Dónde se rompe la comparación:** el desplazamiento es en \(s\), no en el tiempo; no equivale a un retardo.
-- **Ejemplo:** \(\mathcal{L}\{t e^{-4t}\}=1/(s+4)^2\).
-- **Error típico:** desplazar el numerador además del denominador.
-
-**retardo temporal**
-- **Definición técnica:** \(\mathcal{L}\{f(t-T)u(t-T)\}=e^{-sT}F(s)\) para \(T>0\).
-- **En palabras sencillas:** lo que ocurre \(T\) segundos después se multiplica por una exponencial en \(s\).
-- **Dónde se rompe la comparación:** un retardo no cambia la forma de la señal, solo la corre en el tiempo.
-- **Ejemplo:** un escalón que llega \(2\) s tarde transforma a \(e^{-2s}/s\).
-- **Error típico:** aplicar retardo a una función que no está multiplicada por \(u(t-T)\).
-
-**derivada**
-- **Definición técnica:** \(\mathcal{L}\{\dot f\}=sF(s)-f(0)\) y \(\mathcal{L}\{\ddot f\}=s^2F(s)-sf(0)-\dot f(0)\).
-- **En palabras sencillas:** derivar multiplica por \(s\) y descuenta el valor inicial.
-- **Dónde se rompe la comparación:** la regla no es solo \(sF(s)\); las condiciones iniciales son parte de la fórmula.
-- **Ejemplo:** con \(y(0)=0\), \(\mathcal{L}\{\dot y\}=sY(s)\).
-- **Error típico:** omitir \(-y(0)\) y obtener una respuesta que no cumple la condición inicial.
-
-**integral**
-- **Definición técnica:** \(\mathcal{L}\{\int_0^t f(\tau)d\tau\}=F(s)/s\).
-- **En palabras sencillas:** integrar divide por \(s\) y agrega un polo en el origen.
-- **Dónde se rompe la comparación:** la integral definida desde \(0\) no incluye el valor inicial de la primitiva.
-- **Ejemplo:** la integral del escalón es la rampa: \((1/s)/s=1/s^2\).
-- **Error típico:** olvidar el polo extra en el origen.
-
-**convolución**
-- **Definición técnica:** \((f*g)(t)=\int_0^t f(\tau)g(t-\tau)d\tau\), y \(\mathcal{L}\{f*g\}=F(s)G(s)\).
-- **En palabras sencillas:** la salida de un sistema es la entrada convolucionada con su respuesta al impulso.
-- **Dónde se rompe la comparación:** el producto de transformadas corresponde a convolución, no a producto punto a punto.
-- **Ejemplo:** \(Y(s)=G(s)U(s)\) es una convolución en el tiempo.
-- **Error típico:** invertir \(G(s)U(s)\) como si fuera \(g(t)u(t)\).
-
-**fracciones parciales**
-- **Definición técnica:** descomposición de una función racional en términos simples que aparecen en la tabla.
-- **En palabras sencillas:** partir una fracción complicada en fracciones fáciles de invertir.
-- **Dónde se rompe la comparación:** no siempre se puede con raíces repetidas o complejas sin ajustar la forma.
-- **Ejemplo:** \((s+3)/((s+1)(s+2))=2/(s+1)-1/(s+2)\).
-- **Error típico:** olvidar el término correspondiente a un polo repetido.
 
 #### CÓMO FUNCIONA
 
@@ -694,11 +567,11 @@ L{e^{-2t}} = 1/(s + 2)
 - Línea 8: cada término se invierte con la tabla.
 - La ecuación original da \(G(s)=1/(s^2+3s+2)=1/((s+1)(s+2))\), con polos en \(-1\) y \(-2\).
 
-> **Error común.** Aplicar \(\mathcal{L}\{\dot y\}=sY(s)\) sin restar \(y(0)\). Con \(y(0)=3\), la respuesta libre desaparece y el resultado no cumple la condición inicial.
+**Error común.** Aplicar \(\mathcal{L}\{\dot y\}=sY(s)\) sin restar \(y(0)\). Con \(y(0)=3\), la respuesta libre desaparece y el resultado no cumple la condición inicial.
 
-> **Error común.** Escribir \(\mathcal{L}\{f(t)g(t)\}=F(s)G(s)\). Esa igualdad corresponde a la convolución, no al producto.
+**Error común.** Escribir \(\mathcal{L}\{f(t)g(t)\}=F(s)G(s)\). Esa igualdad corresponde a la convolución, no al producto.
 
-> **Buena práctica.** Antes de invertir, deja la expresión como suma de términos de la tabla. Si aparece un polinomio de grado alto en el numerador, divide primero para separar la parte polinómica.
+**Buena práctica.** Antes de invertir, deja la expresión como suma de términos de la tabla. Si aparece un polinomio de grado alto en el numerador, divide primero para separar la parte polinómica.
 
 #### Checkpoint 2.1
 ¿Qué término agrega una condición inicial \(y(0)=5\) a la ecuación \(\dot y+4y=u\)?
@@ -709,8 +582,6 @@ Respuesta: agrega \(5/(s+4)\) a la respuesta. Al transformar, \(\mathcal{L}\{\do
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Ordenar la transformación
 Para transformar una ecuación, sigue siempre el mismo orden: linealidad, derivadas, agrupar \(Y(s)\), despejar y descomponer. Ese orden evita saltarse condiciones iniciales.
@@ -801,49 +672,11 @@ Los teoremas del valor inicial y final responden esa pregunta con dos límites e
 
 El peligro es usarlos sin comprobar sus condiciones. Aplicados a un sistema inestable u oscilatorio, devuelven un número que no corresponde a ninguna realidad física.
 
-#### Glosario del tema
-
-**teorema del valor inicial**
-- **Definición técnica:** si existe el límite, \(\lim_{t\to0^+}y(t)=\lim_{s\to\infty}sY(s)\).
-- **En palabras sencillas:** el valor de arranque se lee mirando \(s\) muy grande.
+#### Conceptos clave
+- **teorema del valor inicial:** si existe el límite, \(\lim_{t\to0^+}y(t)=\lim_{s\to\infty}sY(s)\).
 - **Dónde se rompe la comparación:** no detecta discontinuidades internas ni saltos que no sean al inicio.
-- **Ejemplo:** para \(Y(s)=10/(s(s+2))\), el valor inicial es \(0\).
-- **Error típico:** aplicarlo a una función con impulso en \(t=0\) sin interpretar el infinito.
-
-**teorema del valor final**
-- **Definición técnica:** si \(sY(s)\) tiene todos sus polos en el semiplano izquierdo abierto, salvo a lo sumo un polo simple en el origen, entonces \(\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)\).
-- **En palabras sencillas:** el valor de llegada se lee mirando \(s\) muy pequeño.
+- **teorema del valor final:** si \(sY(s)\) tiene todos sus polos en el semiplano izquierdo abierto, salvo a lo sumo un polo simple en el origen, entonces \(\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)\).
 - **Dónde se rompe la comparación:** no vale para sistemas inestables ni para osciladores; el límite puede existir y no ser el valor final.
-- **Ejemplo:** para \(Y(s)=10/(s(s+2))\), el valor final es \(5\).
-- **Error típico:** aplicarlo a \(1/(s^2+1)\) y concluir que la salida termina en cero.
-
-**condición de aplicabilidad**
-- **Definición técnica:** requisito sobre los polos de \(sY(s)\) para que el teorema del valor final sea válido.
-- **En palabras sencillas:** el sistema debe asentarse; si oscila o crece, no hay valor final.
-- **Dónde se rompe la comparación:** la condición se comprueba en \(s\), no mirando la gráfica.
-- **Ejemplo:** \(sY(s)=10/(s+2)\) tiene un polo en \(-2\): cumple.
-- **Error típico:** confundir un polo en el origen permitido con varios polos en el origen.
-
-**polo en el origen**
-- **Definición técnica:** raíz en \(s=0\) del denominador; aporta integración o valor constante.
-- **En palabras sencillas:** el sistema acumula lo que recibe y puede quedar en un valor distinto de cero.
-- **Dónde se rompe la comparación:** un polo simple en el origen es compatible con el valor final; uno doble no.
-- **Ejemplo:** \(1/s\) tiene un polo simple; \(1/s^2\), uno doble.
-- **Error típico:** cancelar el polo del origen con un cero sin revisar la estabilidad del resto.
-
-**estabilidad**
-- **Definición técnica:** propiedad de un sistema cuyos polos tienen parte real negativa.
-- **En palabras sencillas:** el sistema vuelve a reposo si lo perturbas.
-- **Dónde se rompe la comparación:** estabilidad no garantiza que la salida llegue a la referencia; puede quedar un error de estado estacionario.
-- **Ejemplo:** \(1/(s+2)\) es estable; \(1/(s-2)\) no.
-- **Error típico:** llamar estable a un sistema que solo está acotado.
-
-**régimen permanente**
-- **Definición técnica:** comportamiento de la salida cuando el transitorio se extinguió.
-- **En palabras sencillas:** lo que queda después de que todo se calma.
-- **Dónde se rompe la comparación:** no siempre existe; una rampa o una oscilación no tienen régimen permanente constante.
-- **Ejemplo:** en \(10/(s(s+2))\), el régimen permanente es \(5\).
-- **Error típico:** hablar de régimen permanente en un sistema que no se asienta.
 
 #### CÓMO FUNCIONA
 
@@ -948,11 +781,11 @@ limite engañoso = 0
 - Línea 6: \(sY(s)\to5\) cuando \(s\to0\), el valor final correcto.
 - Línea 8: el límite de \(1/(s^2+1)\) da \(0\), pero el teorema no aplica porque los polos están en \(\pm j\). La salida \(\sin t\) no termina en cero.
 
-> **Error común.** Usar el teorema del valor final sin mirar los polos. El resultado numérico puede ser correcto como límite y falso como comportamiento físico.
+**Error común.** Usar el teorema del valor final sin mirar los polos. El resultado numérico puede ser correcto como límite y falso como comportamiento físico.
 
-> **Error común.** Cancelar un polo del origen con un cero y concluir que no hay integración. La cancelación puede ocultar un modo inestable o un polo doble.
+**Error común.** Cancelar un polo del origen con un cero y concluir que no hay integración. La cancelación puede ocultar un modo inestable o un polo doble.
 
-> **Buena práctica.** Verifica siempre con la solución temporal o con una simulación. Si el valor final calculado no coincide con la simulación, revisa la condición de aplicabilidad antes que el álgebra.
+**Buena práctica.** Verifica siempre con la solución temporal o con una simulación. Si el valor final calculado no coincide con la simulación, revisa la condición de aplicabilidad antes que el álgebra.
 
 #### Checkpoint 2.1
 ¿Por qué el teorema del valor final no se puede aplicar a \(Y(s)=1/(s^2+1)\)?
@@ -963,8 +796,6 @@ Respuesta: porque \(sY(s)=s/(s^2+1)\) tiene polos en \(s=\pm j\), sobre el eje i
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Comprobar la condición antes del límite
 Escribe \(sY(s)\), factoriza el denominador y mira la parte real de cada polo. Solo si todos están a la izquierda, o hay un polo simple en el origen, el valor final es válido.
@@ -1023,4 +854,40 @@ El teorema también evita perder tiempo: no hace falta simular horas para saber 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 3: Inversa](/curso/control-1/3) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Transformada inversa**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Transformada de Laplace** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Transformada de Laplace** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Transformada de Laplace** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

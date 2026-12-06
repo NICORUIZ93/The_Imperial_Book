@@ -8,8 +8,6 @@ Todo sistema físico se describe con una ecuación diferencial. Laplace la convi
 - Obtener \(G(s) = Y(s)/U(s)\) a partir de la ecuación.
 - Resolver la ecuación para una entrada dada, con o sin condiciones iniciales.
 
-> **De dónde venimos:** En el [Módulo 3: Inversa](/curso/control-1/3) cerraste *Práctica verificable de Inversa*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Ecuaciones diferenciales y función de transferencia**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué es la función de transferencia · Básico · 45 min
@@ -32,63 +30,11 @@ Un motor de corriente continua recibe una tensión y entrega una velocidad. Si s
 
 Esa ecuación sirve para calcular una respuesta concreta, pero no para comparar dos motores ni para diseñar un controlador. Para eso hace falta una descripción que dependa solo del sistema, no de la señal que le apliques. Esa descripción es la **función de transferencia**.
 
-#### Glosario del tema
-
-**ecuación diferencial lineal**
-- **Definición técnica:** igualdad que relaciona una función con sus derivadas, donde la función y sus derivadas aparecen sumadas con coeficientes que no dependen de ellas.
-- **En palabras sencillas:** una regla que dice cómo cambia una magnitud en cada instante, usando su valor actual y sus ritmos de cambio.
+#### Conceptos clave
+- **ecuación diferencial lineal:** igualdad que relaciona una función con sus derivadas, donde la función y sus derivadas aparecen sumadas con coeficientes que no dependen de ellas.
 - **Dónde se rompe la comparación:** no es una receta temporal; describe una familia completa de comportamientos, uno por cada condición inicial y cada entrada.
-- **Ejemplo:** \(5\dot y + y = 3u\) relaciona la salida \(y\) con la entrada \(u\).
-- **Error típico:** tratar \(u\) como una constante cuando en realidad cambia con el tiempo.
-
-**condición inicial**
-- **Definición técnica:** valor que toma la salida, o sus derivadas, en el instante \(t=0\).
-- **En palabras sencillas:** el punto de partida del sistema cuando empiezas a contar el tiempo.
+- **condición inicial:** valor que toma la salida, o sus derivadas, en el instante \(t=0\).
 - **Dónde se rompe la comparación:** no es un dato del sistema; es el estado en que lo encuentras al iniciar el experimento.
-- **Ejemplo:** \(y(0)=0\) significa que la salida parte de cero.
-- **Error típico:** olvidar que una condición inicial distinta produce otra respuesta aunque la entrada sea la misma.
-
-**transformada de Laplace**
-- **Definición técnica:** operación que convierte una función del tiempo \(f(t)\) en una función de la variable compleja \(s\), mediante \(F(s)=\int_0^\infty f(t)e^{-st}\,dt\).
-- **En palabras sencillas:** un cambio de idioma que transforma derivadas en multiplicaciones por \(s\).
-- **Dónde se rompe la comparación:** no elimina información; la guarda en otra representación, y las condiciones iniciales aparecen como términos adicionales.
-- **Ejemplo:** la derivada \(\dot y(t)\) se transforma en \(sY(s)-y(0)\).
-- **Error típico:** usar la tabla sin arrastrar el término \(-y(0)\).
-
-**función de transferencia**
-- **Definición técnica:** cociente \(G(s)=Y(s)/U(s)\) entre salida y entrada en el dominio de Laplace, calculado con todas las condiciones iniciales en cero.
-- **En palabras sencillas:** la huella del sistema: dice cómo amplifica o retarda cada frecuencia de la entrada.
-- **Dónde se rompe la comparación:** no es una ganancia constante; depende de \(s\), es decir, del régimen transitorio y de la frecuencia.
-- **Ejemplo:** para \(5\dot y+y=3u\), la función es \(G(s)=3/(5s+1)\).
-- **Error típico:** creer que \(G(s)\) cambia si cambias la entrada; la entrada se cancela en el cociente.
-
-**polo**
-- **Definición técnica:** raíz del denominador de \(G(s)\), es decir, valor de \(s\) que anula el polinomio característico.
-- **En palabras sencillas:** un valor propio del sistema que fija la forma y la velocidad de su respuesta natural.
-- **Dónde se rompe la comparación:** no es un punto del circuito; es un número complejo que describe un modo de respuesta.
-- **Ejemplo:** \(G(s)=3/(5s+1)\) tiene un polo en \(s=-1/5=-0{,}2\).
-- **Error típico:** confundir el polo con la ganancia; el polo fija el tiempo característico, no la amplitud final.
-
-**cero**
-- **Definición técnica:** raíz del numerador de \(G(s)\), valor de \(s\) que anula la salida para esa componente.
-- **En palabras sencillas:** una frecuencia o modo que el sistema bloquea o atenúa de forma especial.
-- **Dónde se rompe la comparación:** un cero no siempre anula la respuesta completa; depende de la entrada y del resto del sistema.
-- **Ejemplo:** \(G(s)=(s+2)/(s+1)\) tiene un cero en \(s=-2\) y un polo en \(s=-1\).
-- **Error típico:** suponer que un cero inestable hace inestable al sistema; la estabilidad la deciden los polos.
-
-**ganancia de continua**
-- **Definición técnica:** valor de \(G(s)\) en \(s=0\), que relaciona la salida y la entrada cuando ambas se estabilizan.
-- **En palabras sencillas:** cuánto vale la salida por cada unidad de entrada cuando todo deja de cambiar.
-- **Dónde se rompe la comparación:** solo tiene sentido si el sistema es estable y la entrada llega a un valor constante.
-- **Ejemplo:** \(G(0)=3\) en \(G(s)=3/(5s+1)\): un escalón de entrada 1 termina en una salida 3.
-- **Error típico:** calcular \(G(0)\) en un sistema con un polo en el origen y llamarlo ganancia finita.
-
-**respuesta al impulso**
-- **Definición técnica:** salida del sistema cuando la entrada es una delta de Dirac y las condiciones iniciales son nulas; es la transformada inversa de \(G(s)\).
-- **En palabras sencillas:** la reacción del sistema a un golpe instantáneo.
-- **Dónde se rompe la comparación:** un impulso ideal no existe físicamente; en el laboratorio se aproxima con un pulso corto.
-- **Ejemplo:** para \(G(s)=1/(s+4)\), la respuesta al impulso es \(e^{-4t}\).
-- **Error típico:** olvidar las condiciones iniciales nulas; con ellas, la respuesta al impulso es exactamente \(\mathcal{L}^{-1}\{G(s)\}\).
 
 #### CÓMO FUNCIONA
 
@@ -217,11 +163,11 @@ y(inf) = 3.00000
 - Línea 7: `inverse_laplace_transform` devuelve la expresión temporal.
 - Línea 10: al evaluar lejos del origen, la exponencial se extingue y queda \(3\), la ganancia de continua.
 
-> **Error común.** Invertir \(G(s)\) en vez de \(G(s)U(s)\). La transformada inversa de \(G(s)\) es la respuesta al impulso, no la respuesta al escalón. Para el escalón hay que multiplicar por \(1/s\) antes de invertir.
+**Error común.** Invertir \(G(s)\) en vez de \(G(s)U(s)\). La transformada inversa de \(G(s)\) es la respuesta al impulso, no la respuesta al escalón. Para el escalón hay que multiplicar por \(1/s\) antes de invertir.
 
-> **Error común.** Escribir \(G(s)=3/(5s+1)\) y concluir que la salida vale siempre \(3\). Ese \(3\) es el valor final ante un escalón unitario; durante el transitorio la salida cambia.
+**Error común.** Escribir \(G(s)=3/(5s+1)\) y concluir que la salida vale siempre \(3\). Ese \(3\) es el valor final ante un escalón unitario; durante el transitorio la salida cambia.
 
-> **Buena práctica.** Antes de invertir, comprueba tres cosas: la función es propia, el polo tiene parte real negativa y \(G(0)\) coincide con el valor final esperado. Esas tres comprobaciones detectan la mayoría de los errores de álgebra.
+**Buena práctica.** Antes de invertir, comprueba tres cosas: la función es propia, el polo tiene parte real negativa y \(G(0)\) coincide con el valor final esperado. Esas tres comprobaciones detectan la mayoría de los errores de álgebra.
 
 #### Checkpoint 4.1
 Si la entrada del mismo sistema es \(u(t)=2\) en vez de \(1\), ¿cambia \(G(s)\)? ¿Qué pasa con la salida?
@@ -232,8 +178,6 @@ Respuesta: \(G(s)\) no cambia, porque solo depende del sistema. La salida se dup
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · De la ecuación diferencial a G(s)
 Toma el sistema \(\ddot y+6\dot y+25y=50u\), con condiciones iniciales nulas. Aplica Laplace término a término:
@@ -309,4 +253,40 @@ Sus límites importan tanto como su utilidad. Un modelo lineal no reproduce satu
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 5: Sistemas de control](/curso/control-1/5) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Sistemas de control y diagramas de bloques**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Ecuaciones diferenciales y función de transferencia** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Ecuaciones diferenciales y función de transferencia** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Ecuaciones diferenciales y función de transferencia** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

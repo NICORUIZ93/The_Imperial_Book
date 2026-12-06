@@ -1,7 +1,5 @@
 # Módulo 5: Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers
 
-> **De dónde venimos:** En el [Módulo 4: Spring Data JPA](/curso/spring-boot/4) dejaste listo en `~/labs/spring-boot/aurora-api`: *PedidoRepository con proyecciones DTO, Pageable y consulta sin N+1 verificada por SQL log*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers**.
-
 ## Aprende construyendo
 
 ### Tema 1: Probar contratos HTTP sin base de datos usando @WebMvcTest y MockMvc · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - simular el servicio con `@MockitoBean` (Spring Boot 3.4+)
 - verificar códigos HTTP, cabeceras `Location` y campos JSON con `jsonPath`
 
-> **Antes de empezar:** Levantar `@SpringBootTest` completo (BD, seguridad, mensajería) para comprobar que `POST /api/productos` devuelve `400` ante un precio negativo es lento e innecesario.
+**Problema real:** Un equipo escribe 80 pruebas con `@SpringBootTest` que tardan 9 minutos en ejecutarse y termina desactivando los tests en local.
 
-> **Problema real:** Un equipo escribe 80 pruebas con `@SpringBootTest` que tardan 9 minutos en ejecutarse y termina desactivando los tests en local.
-
-> **Modelo mental:** `@WebMvcTest` prueba únicamente la ventanilla HTTP (rutas, serialización JSON, validaciones y errores RFC 9457) conectada a un `@MockitoBean` del servicio.
+**Modelo mental:** `@WebMvcTest` prueba únicamente la ventanilla HTTP (rutas, serialización JSON, validaciones y errores RFC 9457) conectada a un `@MockitoBean` del servicio.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Simular el servicio con `@MockitoBean`:** Aísla el contrato HTTP del acceso a datos.
 3. **Validar cuerpo con `jsonPath`:** Comprueba exactamente los campos que tus clientes esperan.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Slice test (`@WebMvcTest`):** Prueba enfocada en una sola capa de Spring (web o datos) mucho más rápida que `@SpringBootTest`.
 - **`MockMvc`:** Cliente simulado de Spring MVC que ejecuta peticiones HTTP completas sobre controladores sin abrir puertos reales.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/web/ProductoControllerTest.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.web.ProductoControllerTest`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -90,18 +84,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 Sin abrir ningún puerto ni BD, `MockMvc` verifica que `ProductoController` + `GlobalExceptionHandler` rechazan `-5` con `400` y el mapa `campos.precioCentavos`.
 
-> **Salida esperada:**
-> ```text
-> ProductoControllerTest > rechazaPrecioNegativoConProblemDetail() PASSED
-> ```
+**Salida esperada:**
+```text
+ProductoControllerTest > rechazaPrecioNegativoConProblemDetail() PASSED
+```
 
 > **Trampa común:** Olvidar incluir `GlobalExceptionHandler` o seguridad cuando pruebas respuestas de error/autenticación en `@WebMvcTest`.
 
-> **Si algo falla:**
-> - **`401 Unauthorized` inesperado en `@WebMvcTest`:** Cuando añadas Spring Security (Módulo 6), agrega `.with(jwt())` o `@WithMockUser` en las peticiones de prueba.
-
-> **Dudas frecuentes:**
-> - *¿`@MockitoBean` reemplaza a `@MockBean`?* Sí, desde Spring Boot 3.4 `@MockBean` fue deprecado en favor de `@MockitoBean`.
+**Si algo falla:**
+- **`401 Unauthorized` inesperado en `@WebMvcTest`:** Cuando añadas Spring Security (Módulo 6), agrega `.with(jwt())` o `@WithMockUser` en las peticiones de prueba.
 
 #### Ejercicio verificable 1
 ¿Qué ventaja principal ofrece `@WebMvcTest` frente a `@SpringBootTest` para validar rutas, JSON y `@Valid`?
@@ -121,11 +112,9 @@ Al terminar este tema sabrás:
 - conectar `PostgreSQLContainer` automáticamente con `@ServiceConnection` (Spring Boot 3.1+)
 - comprobar restricciones `UNIQUE`, `CHECK` e índices exactamente como en producción
 
-> **Antes de empezar:** H2 en memoria es cómodo pero tiene diferencias de dialecto SQL con PostgreSQL (por ejemplo `JSONB`, `ON CONFLICT` o tipos exactos). **Testcontainers** levanta un PostgreSQL real en Docker solo mientras corren las pruebas y lo destruye al terminar.
+**Problema real:** Un test con H2 pasa en verde, despliegas a producción y la migración `V2__indices.sql` falla en PostgreSQL por sintaxis incompatible.
 
-> **Problema real:** Un test con H2 pasa en verde, despliegas a producción y la migración `V2__indices.sql` falla en PostgreSQL por sintaxis incompatible.
-
-> **Modelo mental:** `@ServiceConnection` conecta el PostgreSQL desechable de Docker a tu `DataSource` automáticamente sin escribir URLs ni puertos fijos a mano.
+**Modelo mental:** `@ServiceConnection` conecta el PostgreSQL desechable de Docker a tu `DataSource` automáticamente sin escribir URLs ni puertos fijos a mano.
 
 #### Cómo funciona
 
@@ -140,7 +129,7 @@ flowchart LR
 2. **Declarar el contenedor con `@ServiceConnection`:** Spring Boot inyecta automáticamente URL, usuario y contraseña del contenedor efímero.
 3. **Desactivar reemplazo por H2:** En `@DataJpaTest` añade `@AutoConfigureTestDatabase(replace = Replace.NONE)` para usar el PostgreSQL real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Testcontainers:** Librería que gestiona contenedores Docker desechables (PostgreSQL, Redis, Kafka) desde pruebas JUnit.
 - **`@ServiceConnection`:** Anotación de Spring Boot 3.1+ que configura automáticamente `spring.datasource.*` a partir de un contenedor de Testcontainers.
 
@@ -150,8 +139,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/catalogo/ProductoPostgresIT.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.catalogo.ProductoPostgresIT`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -204,18 +191,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 Testcontainers arranca `postgres:16-alpine`, Flyway ejecuta `V1__init.sql` (insertando `CAF-001` con 25 unidades), se descuentan 5 (quedan 20) y se confirma que pedir `999` devuelve `0` sin tocar el stock.
 
-> **Salida esperada:**
-> ```text
-> ProductoPostgresIT > aplicaFlywayYDescuentaStockConSeguridad() PASSED
-> ```
+**Salida esperada:**
+```text
+ProductoPostgresIT > aplicaFlywayYDescuentaStockConSeguridad() PASSED
+```
 
 > **Trampa común:** Olvidar `@AutoConfigureTestDatabase(replace = Replace.NONE)`: Spring ignora el contenedor PostgreSQL y vuelve a enchufar H2 silenciosamente.
 
-> **Si algo falla:**
-> - **`Could not find a valid Docker environment`:** Asegúrate de tener Docker Desktop / Colima / Docker Engine encendido antes de correr pruebas con Testcontainers.
-
-> **Dudas frecuentes:**
-> - *¿Es lento levantar PostgreSQL por cada clase de test?* Comparte una sola instancia `static` en una clase base abstracta para que PostgreSQL arranque una única vez en toda la suite (~2 segundos).
+**Si algo falla:**
+- **`Could not find a valid Docker environment`:** Asegúrate de tener Docker Desktop / Colima / Docker Engine encendido antes de correr pruebas con Testcontainers.
 
 #### Ejercicio verificable 2
 ¿Qué anotación de Spring Boot 3.1+ enlaza automáticamente un `PostgreSQLContainer` de Testcontainers al `DataSource` de pruebas?
@@ -235,11 +219,9 @@ Al terminar este tema sabrás:
 - invocar endpoints reales con `TestRestTemplate` o `RestClient` sobre el puerto aleatorio asignado
 - mantener el contexto de pruebas reutilizable evitando ensuciarlo con `@DirtiesContext` innecesarios
 
-> **Antes de empezar:** Una vez probadas las reglas (unitarios), la capa HTTP (`@WebMvcTest`) y las consultas SQL (`@JdbcTest`/`@DataJpaTest`), basta un puñado de pruebas `@SpringBootTest` que verifiquen el cableado completo de extremo a extremo.
+**Problema real:** Un equipo abusa de `@DirtiesContext` en cada prueba, obligando a Spring a reiniciar toda la aplicación 50 veces y multiplicando por 10 el tiempo de CI.
 
-> **Problema real:** Un equipo abusa de `@DirtiesContext` en cada prueba, obligando a Spring a reiniciar toda la aplicación 50 veces y multiplicando por 10 el tiempo de CI.
-
-> **Modelo mental:** La pirámide sana tiene muchos unitarios rápidos en la base, varios slice tests en medio y unos pocos `@SpringBootTest(RANDOM_PORT)` en la cima comprobando los flujos críticos de negocio.
+**Modelo mental:** La pirámide sana tiene muchos unitarios rápidos en la base, varios slice tests en medio y unos pocos `@SpringBootTest(RANDOM_PORT)` en la cima comprobando los flujos críticos de negocio.
 
 #### Cómo funciona
 
@@ -253,7 +235,7 @@ flowchart TD
 2. **Limpiar datos sin reiniciar contexto:** En vez de `@DirtiesContext`, limpia tus tablas o usa IDs únicos por test para reutilizar el mismo `ApplicationContext`.
 3. **Probar flujos de negocio reales:** Por ejemplo: `POST /api/productos` -> `GET /api/productos/{sku}` -> `200 OK`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`WebEnvironment.RANDOM_PORT`:** Modo de `@SpringBootTest` que levanta Tomcat real en un puerto libre aleatorio.
 - **Context Caching:** Reutilización del `ApplicationContext` entre clases de test con la misma configuración para mantener la suite rápida.
 
@@ -263,8 +245,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/AuroraApiIT.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.AuroraApiIT`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -306,18 +286,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 `TestRestTemplate` apunta automáticamente al puerto aleatorio donde levantó Tomcat, confirmando que todo el ensamblado real de `aurora-api` responde `200 OK`.
 
-> **Salida esperada:**
-> ```text
-> AuroraApiIT > healthResponde200EnServidorReal() PASSED
-> ```
+**Salida esperada:**
+```text
+AuroraApiIT > healthResponde200EnServidorReal() PASSED
+```
 
-> **Trampa común:** Usar `DEFINED_PORT` (`8080`) en pruebas automatizadas: falla apenas tienes `./gradlew bootRun` abierto en otra pestaña.
+**Trampa común:** Usar `DEFINED_PORT` (`8080`) en pruebas automatizadas: falla apenas tienes `./gradlew bootRun` abierto en otra pestaña.
 
-> **Si algo falla:**
-> - **Las pruebas se vuelven muy lentas:** Revisa que no tengas `@DirtiesContext` ni configuraciones `@TestPropertySource` distintas en cada clase rompiendo la caché de contexto.
-
-> **Dudas frecuentes:**
-> - *¿Por qué `AuroraApiIT` termina en `IT`?* Es convención estándar para distinguir pruebas de integración (`*IT.java`) de pruebas unitarias rápidas (`*Test.java`).
+**Si algo falla:**
+- **Las pruebas se vuelven muy lentas:** Revisa que no tengas `@DirtiesContext` ni configuraciones `@TestPropertySource` distintas en cada clase rompiendo la caché de contexto.
 
 #### Ejercicio verificable 3
 ¿Por qué es preferible `WebEnvironment.RANDOM_PORT` frente a `DEFINED_PORT` en `@SpringBootTest`?
@@ -326,4 +303,40 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Suite de pruebas por capas (@WebMvcTest, @DataJpaTest y Testcontainers PostgreSQL) ejecutándose en verde* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 6: Spring Security I](/curso/spring-boot/6) continuaremos sobre estos mismos archivos para avanzar a **Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Testing real en Spring Boot: @WebMvcTest, @DataJpaTest y Testcontainers** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

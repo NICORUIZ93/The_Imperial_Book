@@ -1,141 +1,114 @@
 # Módulo 6: Funciones, dominio, composición e inversas
 
-> **De dónde venimos:** Sabes graficar rectas y parábolas. Ahora formalizas el bloque central de toda ingeniería: la función \(y = f(x)\), sus restricciones y su encadenamiento.
+Calcularás dominios sin errores, encadenarás funciones compuestas (como bloques en serie) y hallarás funciones inversas.
 
-## Objetivos de aprendizaje
-- Determinar el dominio real de cualquier función evitando divisiones por cero y raíces negativas.
-- Componer funciones en cascada \(f(g(x))\) igual que bloques de un sistema de control.
-- Calcular la función inversa \(f^{-1}(x)\) y comprobar \(f(f^{-1}(x)) = x\).
+### Tema 1: Teoría puntual y representación visual
 
-## Aprende construyendo
-
-### Tema 1: Dominio, composición en cascada e inversas · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Un error típico en sensores y software es evaluar una fórmula fuera de su dominio válido (dividir por cero o sacar \(\ln\) de un número negativo).
-
-> **Modelo mental:** Una función es una caja negra con una entrada y **una única salida**. Componer \(f(g(x))\) es conectar la salida de la caja \(g\) directamente a la entrada de la caja \(f\).
-
-#### Cómo funciona
-
-Para hallar el dominio en números reales revisa solo tres alarmas: 1) denominadores \(\neq 0\), 2) interior de raíces pares \(\ge 0\), 3) argumento de logaritmos \(> 0\). Para hallar la inversa, intercambia \(x\) e \(y\) y despeja \(y\).
+En los números reales, el **dominio** de \(f(x)\) excluye tres casos: denominadores iguales a cero, radicandos negativos en raíces pares y argumentos \(\le 0\) en logaritmos. La **composición** \((f \circ g)(x) = f(g(x))\) evalúa primero \(g\) y pasa su salida a \(f\). La **inversa** \(f^{-1}\) deshace \(f\): \(f(f^{-1}(x)) = x\).
 
 \[
-(f \circ g)(x) = f(g(x)), \qquad f(f^{-1}(x)) = x
+(f \circ g)(x) = f(g(x)), \qquad f\!\left(f^{-1}(x)\right) = x
 \]
 
-```mermaid
-flowchart LR
-  X["Entrada x"] --> G["Bloque g(x)"]
-  G -->|"u = g(x)"| F["Bloque f(u)"]
-  F --> Y["Salida y = f(g(x))"]
-```
+![Relación gráfica entre dominio y rango de una función](/content/figures/matematicas/recta-y-parabola.svg)
 
-> **En 60 segundos:** Dominio = entradas permitidas (no dividir por 0, no \(\sqrt{-}\), no \(\ln(\le 0)\)). Composición = bloques en serie.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Evaluar siempre la función interior \(g(x)\) primero al calcular \(f(g(x))\).
-> - **No:** Asumir que \(f(g(x))\) es igual a \(g(f(x))\); en general la composición no es conmutativa.
+#### Ejemplo 1: Dominio combinado (raíz y denominador)
 
-> **Predice antes de ejecutar:** Si \(f(x) = 3x + 2\), ¿cuál es su función inversa \(f^{-1}(x)\)?
->
-> **Respuesta:** \(f^{-1}(x) = \frac{x - 2}{3}\). Comprueba: \(f(f^{-1}(8)) = f(2) = 8\).
+Determina el dominio real de \(h(x) = \frac{\sqrt{x - 2}}{x - 5}\).
 
-> **Trampa común:** Confundir la notación de función inversa \(f^{-1}(x)\) con el recíproco \(1/f(x)\).
+\[
+\begin{aligned}
+x - 2 \ge 0 \implies x \ge 2; \qquad x - 5 \neq 0 \implies x \neq 5 \\ \text{Dom}(h) &= [2, 5) \cup (5, \infty)
+\end{aligned}
+\]
 
-#### Glosario del tema
-- **Dominio:** Conjunto de todas las entradas válidas para las cuales la función produce un número real definido.
-- **Composición:** Aplicación encadenada de dos funciones donde la salida de una es la entrada de la otra.
+#### Ejemplo 2: Función inversa exacta
 
-</details>
+Halla \(f^{-1}(x)\) para \(f(x) = \frac{2x + 1}{x - 3}\).
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+\[
+\begin{aligned}
+y(x - 3) &= 2x + 1 \implies x(y - 2) = 3y + 1 \implies f^{-1}(x) = \frac{3x + 1}{x - 2}
+\end{aligned}
+\]
 
-#### Implementación paso a paso
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-> **Origen del ejemplo:** Proyecto **Aurora Math Lab (aurora-math)** · Carpeta única `~/labs/matematicas-base/aurora-math` · Archivo que creas ahora: `src/07_funciones.py` · Comando de verificación: `python3 src/07_funciones.py`.
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-**Paso 1 — Crea la carpeta viva y escribe `src/07_funciones.py`:**
-```bash
-mkdir -p ~/labs/matematicas-base/aurora-math/{src,scripts}
-cd ~/labs/matematicas-base/aurora-math
-cat << 'EOF' > src/07_funciones.py
-f = lambda x: 3*x + 2
-f_inv = lambda y: (y - 2) / 3
-for val in [-4, 0, 5, 11]:
-    assert abs(f(f_inv(val)) - val) < 1e-12
-print("Composición f(f^-1(x)) == x verificada en todos los puntos.")
-EOF
-python3 src/07_funciones.py
-```
-
-#### Ejercicio verificable 1
-
-Halla el dominio de \(h(x) = \frac{\sqrt{x - 2}}{x - 5}\) y calcula \(f(g(3))\) si \(f(u)=u^2+1\) y \(g(x)=2x-1\).
-
-**Respuesta esperada:** Dominio: \([2, 5) \cup (5, \infty)\) (es decir \(x \ge 2\) y \(x \neq 5\)). \(g(3)=5 \implies f(5)=26\).
-
-</details>
-
-### Tema 2: Batería de agilidad graduada (5 problemas con solución paso a paso) · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** En Cálculo, Circuitos y Control (Ogata) no te frenan los conceptos profundos, sino dudar 40 segundos en un signo, un despeje o un complejo. La agilidad mecánica libera tu mente para el problema de ingeniería.
-
-> **Modelo mental:** Practicar matemáticas es como tocar escalas musicales: primero despacio y exacto, luego a velocidad fluida sin mirar las notas.
-
-#### Cómo funciona
-
-Resuelve primero los 5 problemas en papel sin mirar la columna derecha; luego comprueba cada respuesta y anota en tu cuaderno de errores cualquier fallo de signo o despeje para repetirlo en 48 horas.
-
-| # | Problema de agilidad | Resultado exacto y clave rápida |
-|---|---|---|
-| **1** | Dominio de \(1/(x^2 - 9)\) | \(\mathbb{R} \setminus \{-3, 3\}\) |
-| **2** | Dominio de \(\sqrt{4 - x}\) | \(x \le 4\) |
-| **3** | Inversa de \(f(x) = 5x - 10\) | \(f^{-1}(x) = (x+10)/5\) |
-| **4** | \(f(g(x))\) con \(f(u)=e^u, g(x)=-2x\) | \(e^{-2x}\) |
-| **5** | Si \(f(x) = x^2 + 3x\), evaluar \(f(a+h) - f(a)\) | \(2ah + h^2 + 3h\) |
-
-
-> **En 60 segundos:** Completa la batería de 5 ejercicios en menos de 8 minutos con 100 % de precisión antes de avanzar al siguiente módulo.
-
-> **Trampa común:** Leer la solución creyendo que "ya la entendiste" sin haber resuelto el ejercicio a mano con lápiz y papel.
-
-#### Glosario del tema
-- **Agilidad algebraica:** Capacidad de transformar expresiones matemáticas sin errores de signo en pocos segundos.
-- **Verificación simbólica:** Comprobación de tu resultado manual usando Python/SymPy para detectar fallos ocultos.
-
-</details>
+Halla el dominio de \(f(x) = \frac{1}{x^2 - 9}\).
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Math Lab (aurora-math)** · Carpeta única `~/labs/matematicas-base/aurora-math` · Archivo que actualizas ahora: `docs/bitacora-agilidad.md` · Comando de verificación: `tail -n 5 docs/bitacora-agilidad.md`.
-
-**Paso 1 — Registra tu tiempo y precisión en la batería de agilidad:**
-```bash
-mkdir -p ~/labs/matematicas-base/aurora-math/docs
-cd ~/labs/matematicas-base/aurora-math
-printf -- "- [Módulo 6] %s | Batería 5/5 verificada\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-agilidad.md
-tail -n 5 docs/bitacora-agilidad.md
-```
-
-#### Ejercicio verificable 2
-
-¿Por qué \(f(x) = x^2\) sobre todos los reales necesita restringir su dominio a \(x \ge 0\) para tener inversa \(\sqrt{x}\)?
-
-**Respuesta esperada:** Porque sin restringirla, dos entradas distintas (ej. \(-2\) y \(+2\)) dan la misma salida \(4\) (no es inyectiva).
+\[
+\begin{aligned}
+x^2 \neq 9 \implies \mathbb{R} \setminus \{-3, 3\}
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Precálculo (7ª ed.)** — James Stewart, Cap. 2.1, 2.7 y 2.8 (Funciones, composición e inversas).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora conocerás las dos funciones más importantes de los transitorios y de Bode: [Módulo 7: Exponenciales y logaritmos](/curso/matematicas-base/7).
+Halla la inversa de \(f(x) = 3x + 2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+f^{-1}(x) = \frac{x - 2}{3}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Con \(f(u) = u^2 + 1\) y \(g(x) = 2x - 1\), calcula \(f(g(3))\) y \(g(f(3))\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+f(g(3)) = f(5) = 26; \qquad g(f(3)) = g(10) = 19
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Halla el dominio de \(g(x) = \sqrt{4 - x}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+4 - x \ge 0 \implies x \le 4 \;((-\infty, 4])
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Para \(f(x) = x^2 + 3x\), simplifica el cociente incremental \(\frac{f(a+h) - f(a)}{h}\) (base de la derivada).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\frac{(a^2 + 2ah + h^2 + 3a + 3h) - (a^2 + 3a)}{h} = \frac{h(2a + h + 3)}{h} = 2a + 3 + h
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Stewart, *Precálculo* (7ª ed.), Cap. 2.1, 2.7 y 2.8.

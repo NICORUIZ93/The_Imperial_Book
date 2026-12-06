@@ -9,8 +9,6 @@ Cuando subes la ganancia \(K\) de un lazo, los polos de lazo cerrado se mueven. 
 - Calcular el punto de quiebre, las asíntotas y el cruce con el eje imaginario.
 - Hallar \(K\) para un \(\zeta\) deseado.
 
-> **De dónde venimos:** En el [Módulo 16: Zona de diseño](/curso/control-1/16) cerraste *Práctica verificable de Zona de diseño*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Lugar geométrico de las raíces**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: Las dos condiciones del lugar de las raíces · Avanzado · 45 min
@@ -35,56 +33,11 @@ La pregunta concreta es: dado un punto del plano \(s\), ¿existe una ganancia \(
 
 Sin ese mapa, el diseño se reduce a simular muchas ganancias y mirar los polos. Con el mapa, se elige el punto deseado y se calcula la ganancia directamente. Esa diferencia es la que separa un diseño informado de una búsqueda por fuerza bruta.
 
-#### Glosario del tema
-
-**lugar de las raíces**
-- **Definición técnica:** conjunto de puntos del plano \(s\) que son polos del lazo cerrado para algún valor de \(K\ge0\).
-- **En palabras sencillas:** el camino que recorren los polos cuando giras el mando de ganancia.
+#### Conceptos clave
+- **lugar de las raíces:** conjunto de puntos del plano \(s\) que son polos del lazo cerrado para algún valor de \(K\ge0\).
 - **Dónde se rompe la comparación:** no es la respuesta temporal; es una trayectoria en el plano complejo.
-- **Ejemplo:** para \(1+K/(s(s+4))\), el lugar es la vertical \(s=-2\) con \(K\ge0\).
-- **Error típico:** confundir el lugar con la gráfica de la salida en el tiempo.
-
-**ecuación característica**
-- **Definición técnica:** ecuación \(1+G(s)H(s)=0\) cuyas raíces son los polos del lazo cerrado.
-- **En palabras sencillas:** la cuenta que decide dónde quedan los polos al cerrar el lazo.
+- **ecuación característica:** ecuación \(1+G(s)H(s)=0\) cuyas raíces son los polos del lazo cerrado.
 - **Dónde se rompe la comparación:** no es el denominador de la planta sola; incluye la realimentación.
-- **Ejemplo:** con \(G=K/(s(s+4))\), la ecuación es \(s^2+4s+K=0\).
-- **Error típico:** analizar el denominador de \(G(s)\) y llamarlo ecuación característica.
-
-**condición de ángulo**
-- **Definición técnica:** la fase de \(G(s)H(s)\) debe ser un múltiplo impar de \(180^\circ\) para que el lazo cumpla \(G H=-1\).
-- **En palabras sencillas:** el punto solo está en el camino si los ángulos suman media vuelta.
-- **Dónde se rompe la comparación:** no depende de la ganancia; es una condición geométrica pura.
-- **Ejemplo:** \(s=-2+2j\) cumple \(-(135^\circ+45^\circ)=-180^\circ\).
-- **Error típico:** comprobar la magnitud y olvidar el ángulo.
-
-**condición de magnitud**
-- **Definición técnica:** \(K|G_0(s)|=1\), donde \(G_0\) es la función de transferencia sin la ganancia variable.
-- **En palabras sencillas:** la ganancia justa para que el punto elegido sea polo.
-- **Dónde se rompe la comparación:** da \(K\) solo después de que el ángulo confirmó que el punto está en el lugar.
-- **Ejemplo:** en \(-2+2j\), \(|G_0|=1/8\), así que \(K=8\).
-- **Error típico:** calcular \(K\) en un punto que no cumple el ángulo.
-
-**punto de prueba**
-- **Definición técnica:** valor \(s_0\) que se evalúa en \(G_0(s)\) para decidir si pertenece al lugar.
-- **En palabras sencillas:** el candidato que se pone a prueba.
-- **Dónde se rompe la comparación:** no es un polo real; es una hipótesis de trabajo.
-- **Ejemplo:** \(s_0=-1+2j\) es un punto de prueba que no pertenece al lugar.
-- **Error típico:** elegir puntos al azar y concluir que el lugar es incorrecto.
-
-**ganancia de lazo**
-- **Definición técnica:** factor \(K\) que multiplica a \(G_0(s)\) en el lazo abierto.
-- **En palabras sencillas:** el mando que se gira para mover los polos.
-- **Dónde se rompe la comparación:** no es la ganancia de continua del lazo cerrado.
-- **Ejemplo:** con \(K=8\) y \(G_0=1/(s(s+4))\), el lazo cerrado tiene polos en \(-2\pm2j\).
-- **Error típico:** confundir \(K\) con la ganancia estática \(G(0)\).
-
-**rama**
-- **Definición técnica:** curva continua del lugar que nace en un polo de lazo abierto y termina en un cero o en el infinito.
-- **En palabras sencillas:** uno de los caminos individuales que forman el dibujo.
-- **Dónde se rompe la comparación:** dos ramas pueden cruzarse o separarse; no son independientes en todo el recorrido.
-- **Ejemplo:** \(1/(s(s+4))\) tiene dos ramas que salen de \(0\) y \(-4\) y se juntan en \(-2\).
-- **Error típico:** contar una sola rama cuando hay varios polos.
 
 #### CÓMO FUNCIONA
 
@@ -210,11 +163,11 @@ polos lazo cerrado K=8: [-2.+2.j -2.-2.j]
 - El primer y el tercer punto dan \(-180^\circ\) y pertenecen al lugar; el segundo falla la condición.
 - La ganancia \(K=8\) se confirma con los polos \(-2\pm2j\) del lazo cerrado; con \(K=20\), los polos son \(-2\pm4j\).
 
-> **Error común.** Reportar \(K=8{,}062\) para \(-1+2j\) como si fuera una ganancia válida. El ángulo de \(-150{,}26^\circ\) ya descartó el punto: ese número no coloca ningún polo allí.
+**Error común.** Reportar \(K=8{,}062\) para \(-1+2j\) como si fuera una ganancia válida. El ángulo de \(-150{,}26^\circ\) ya descartó el punto: ese número no coloca ningún polo allí.
 
-> **Error común.** Medir el ángulo en radianes y compararlo con \(180\). La condición es \(180^\circ\), que equivale a \(\pi\) radianes; mezclar unidades invalida la comprobación.
+**Error común.** Medir el ángulo en radianes y compararlo con \(180\). La condición es \(180^\circ\), que equivale a \(\pi\) radianes; mezclar unidades invalida la comprobación.
 
-> **Buena práctica.** Calcula primero la fase de todos los polos y ceros, y solo después la magnitud. Si la fase no cumple, no sigas con la cuenta de \(K\).
+**Buena práctica.** Calcula primero la fase de todos los polos y ceros, y solo después la magnitud. Si la fase no cumple, no sigas con la cuenta de \(K\).
 
 #### Checkpoint 17.1
 ¿Por qué un punto que cumple la condición de magnitud puede no pertenecer al lugar?
@@ -225,8 +178,6 @@ Respuesta: porque la magnitud solo da un número positivo; la pertenencia la dec
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Evaluar la fase de un punto
 Escribe \(G_0\) en forma factorizada, identifica polos y ceros y calcula la fase como suma de ángulos. Para \(G_0=1/(s(s+4))\) y \(s_0=-2+2j\), los ángulos son \(135^\circ\) y \(45^\circ\), y la suma con signo negativo da \(-180^\circ\).
@@ -308,56 +259,11 @@ Las reglas de construcción resuelven el problema con un puñado de cálculos: c
 
 Cada regla tiene una razón. No son recetas sueltas: salen de la condición de fase y del comportamiento de la ecuación característica. Entender el porqué permite adaptarlas cuando el sistema tiene ceros o polos repetidos.
 
-#### Glosario del tema
-
-**asíntota**
-- **Definición técnica:** recta hacia la que tiende una rama cuando \(K\to\infty\) y el número de polos supera al de ceros.
-- **En palabras sencillas:** la dirección de fuga de las ramas que se van al infinito.
+#### Conceptos clave
+- **asíntota:** recta hacia la que tiende una rama cuando \(K\to\infty\) y el número de polos supera al de ceros.
 - **Dónde se rompe la comparación:** no es una parte del lugar para \(K\) finito; es su límite.
-- **Ejemplo:** \(1/(s(s+1)(s+2))\) tiene tres asíntotas a \(60^\circ\), \(180^\circ\) y \(300^\circ\).
-- **Error típico:** dibujar las ramas sobre la asíntota desde el origen en vez de desde el centroide.
-
-**centroide**
-- **Definición técnica:** punto del eje real donde se cruzan las asíntotas, \(\sigma_a=(\sum p_i-\sum z_i)/(n-m)\).
-- **En palabras sencillas:** el centro de gravedad de polos y ceros.
+- **centroide:** punto del eje real donde se cruzan las asíntotas, \(\sigma_a=(\sum p_i-\sum z_i)/(n-m)\).
 - **Dónde se rompe la comparación:** no es el punto de quiebre ni el cruce del eje; es solo el origen de las asíntotas.
-- **Ejemplo:** para polos \(0,-1,-2\), \(\sigma_a=-1\).
-- **Error típico:** dividir por el número de polos en vez de por \(n-m\).
-
-**punto de quiebre**
-- **Definición técnica:** punto del eje real donde dos ramas se separan o se encuentran, con \(dK/ds=0\).
-- **En palabras sencillas:** donde el camino se abre en dos.
-- **Dónde se rompe la comparación:** no todo candidato de la derivada está en el lugar; hay que filtrar por la regla del eje real.
-- **Ejemplo:** en \(1/(s(s+1)(s+2))\), el quiebre válido es \(-0{,}4226\).
-- **Error típico:** aceptar \(-1{,}5774\) porque la derivada también se anula allí.
-
-**regla del eje real**
-- **Definición técnica:** un punto del eje real pertenece al lugar si a su derecha hay un número impar de polos y ceros.
-- **En palabras sencillas:** se cuentan los extremos que quedan a la derecha y se mira si son impares.
-- **Dónde se rompe la comparación:** solo vale sobre el eje real; fuera de él la pertenencia la decide la fase completa.
-- **Ejemplo:** en \(1/(s(s+1)(s+2))\), los segmentos son \([-1,0]\) y \((-\infty,-2]\).
-- **Error típico:** contar solo polos y olvidar los ceros.
-
-**cruce del eje imaginario**
-- **Definición técnica:** punto \(s=\pm j\omega\) donde una rama pasa al semiplano derecho, con la \(K\) crítica correspondiente.
-- **En palabras sencillas:** la ganancia a la que el lazo empieza a oscilar sin amortiguarse.
-- **Dónde se rompe la comparación:** no es el límite de estabilidad si hay polos de lazo abierto en el eje; hay que revisar el caso.
-- **Ejemplo:** en \(1/(s(s+1)(s+2))\), el cruce es \(s=\pm j\sqrt2\) con \(K=6\).
-- **Error típico:** calcular \(\omega\) sin la \(K\) que lo produce.
-
-**polo de lazo abierto**
-- **Definición técnica:** raíz del denominador de \(G_0(s)\), punto de partida de una rama con \(K=0\).
-- **En palabras sencillas:** donde nace el camino.
-- **Dónde se rompe la comparación:** no es un polo del lazo cerrado salvo en \(K=0\).
-- **Ejemplo:** \(1/(s(s+1)(s+2))\) tiene polos en \(0\), \(-1\) y \(-2\).
-- **Error típico:** confundir el punto de partida con la posición final de la rama.
-
-**rama**
-- **Definición técnica:** trayectoria continua de un polo de lazo cerrado al variar \(K\).
-- **En palabras sencillas:** uno de los caminos del dibujo.
-- **Dónde se rompe la comparación:** el número de ramas es el número de polos, no el de ceros.
-- **Ejemplo:** un tercer orden sin ceros tiene tres ramas y tres asíntotas.
-- **Error típico:** dibujar menos ramas que polos y perder el cruce del eje.
 
 #### CÓMO FUNCIONA
 
@@ -494,11 +400,11 @@ polos con K = 6: [-3.+0.j      0.+1.4142j  0.-1.4142j]
 - El cruce se obtiene de \(s^2+2=0\), que es el factor auxiliar en \(K=6\).
 - Con \(K=6\), un polo queda en \(-3\) y los otros dos en \(\pm j\sqrt2\), justo en el eje.
 
-> **Error común.** Aceptar los dos candidatos de quiebre sin filtrar. \(-1{,}5774\) anula la derivada, pero está en un tramo sin lugar; dibujarlo produce una forma que no existe.
+**Error común.** Aceptar los dos candidatos de quiebre sin filtrar. \(-1{,}5774\) anula la derivada, pero está en un tramo sin lugar; dibujarlo produce una forma que no existe.
 
-> **Error común.** Calcular el centroide dividiendo por \(n\). La fórmula divide por \(n-m\), el número de asíntotas. En un sistema con ceros, el resultado cambia.
+**Error común.** Calcular el centroide dividiendo por \(n\). La fórmula divide por \(n-m\), el número de asíntotas. En un sistema con ceros, el resultado cambia.
 
-> **Buena práctica.** Verifica el cruce con los polos calculados. Si el par no queda exactamente en el eje, hubo un error en la ecuación auxiliar o en la ganancia crítica.
+**Buena práctica.** Verifica el cruce con los polos calculados. Si el par no queda exactamente en el eje, hubo un error en la ecuación auxiliar o en la ganancia crítica.
 
 #### Checkpoint 17.2
 ¿Por qué el lugar de \(1/(s(s+1)(s+2))\) no incluye el tramo entre \(-2\) y \(-1\)?
@@ -509,8 +415,6 @@ Respuesta: porque un punto en ese tramo tiene dos polos a su derecha (el \(0\) y
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Trazar la estructura
 Marca los polos en \(0\), \(-1\) y \(-2\). Sombra los segmentos \([-1,0]\) y \((-\infty,-2]\). Dibuja el centroide en \(-1\) y las asíntotas a \(60^\circ\), \(180^\circ\) y \(300^\circ\). Marca el quiebre en \(-0{,}4226\).
@@ -590,56 +494,11 @@ El problema aparece cuando esa intersección no existe o exige una ganancia que 
 
 La ganancia de diseño se obtiene de la condición de magnitud en el punto elegido. Esa cuenta es directa, pero su interpretación exige mirar el resto de las ramas y el margen de estabilidad.
 
-#### Glosario del tema
-
-**amortiguamiento objetivo**
-- **Definición técnica:** valor \(\zeta_d\) que se desea para el par dominante, derivado del sobrepico permitido.
-- **En palabras sencillas:** cuánto freno se quiere para no pasarse.
+#### Conceptos clave
+- **amortiguamiento objetivo:** valor \(\zeta_d\) que se desea para el par dominante, derivado del sobrepico permitido.
 - **Dónde se rompe la comparación:** no fija la rapidez; dos sistemas con el mismo \(\zeta\) pueden diferir en \(t_s\).
-- **Ejemplo:** \(M_p\le16{,}3\) % corresponde a \(\zeta=0{,}5\).
-- **Error típico:** elegir \(\zeta\) sin convertir el sobrepico del pliego.
-
-**rayo de \(\zeta\) constante**
-- **Definición técnica:** semirrecta desde el origen con ángulo \(\theta=\arccos\zeta\) respecto al eje real negativo.
-- **En palabras sencillas:** la línea de todos los polos que comparten amortiguamiento.
+- **rayo de \(\zeta\) constante:** semirrecta desde el origen con ángulo \(\theta=\arccos\zeta\) respecto al eje real negativo.
 - **Dónde se rompe la comparación:** el rayo no dice a qué distancia está el polo; eso lo fija \(\omega_n\).
-- **Ejemplo:** \(\zeta=0{,}5\) dibuja un rayo a \(60^\circ\).
-- **Error típico:** medir el ángulo desde el eje positivo y obtener \(120^\circ\).
-
-**ganancia de diseño**
-- **Definición técnica:** \(K_d=1/|G_0(s_d)|\) en el punto de intersección \(s_d\).
-- **En palabras sencillas:** el valor del mando que coloca el polo donde se quiere.
-- **Dónde se rompe la comparación:** no es la ganancia que cumple todo el pliego; solo la que pasa por ese punto.
-- **Ejemplo:** para \(1/(s(s+4))\) y \(\zeta=0{,}5\), \(K_d=16\).
-- **Error típico:** confundirla con la ganancia crítica de estabilidad.
-
-**polos de lazo cerrado**
-- **Definición técnica:** raíces de \(D(s)+KN(s)\) para la ganancia elegida.
-- **En palabras sencillas:** dónde quedan finalmente los polos al cerrar el lazo.
-- **Dónde se rompe la comparación:** no son los polos de la planta; dependen de \(K\).
-- **Ejemplo:** con \(K=16\) y \(G_0=1/(s(s+4))\), están en \(-2\pm3{,}46j\).
-- **Error típico:** reportar los polos de lazo abierto como resultado del diseño.
-
-**sensibilidad a la ganancia**
-- **Definición técnica:** cambio de la posición del polo o de \(\zeta\) ante un cambio relativo de \(K\).
-- **En palabras sencillas:** cuánto se mueve el diseño si la ganancia real no es exacta.
-- **Dónde se rompe la comparación:** no es la sensibilidad del lazo a la planta; es solo respecto de \(K\).
-- **Ejemplo:** pasar de \(\zeta=0{,}5\) a \(0{,}6\) exige bajar \(K\) de \(16\) a \(11{,}1\).
-- **Error típico:** elegir un punto donde la rama es casi paralela al rayo y \(K\) cambia mucho por poco \(\zeta\).
-
-**zona de diseño**
-- **Definición técnica:** región del plano \(s\) que cumple las especificaciones de sobrepico y tiempos.
-- **En palabras sencillas:** el área donde el polo es aceptable.
-- **Dónde se rompe la comparación:** el lugar puede no pasar por ella, aunque la zona exista.
-- **Ejemplo:** sector de \(\zeta\ge0{,}5\) a la izquierda de \(\sigma=-4\).
-- **Error típico:** suponer que siempre hay una \(K\) que entra en la zona.
-
-**compensación**
-- **Definición técnica:** modificación de la estructura del controlador para cambiar la forma del lugar.
-- **En palabras sencillas:** agregar un bloque que desvía el camino hacia donde conviene.
-- **Dónde se rompe la comparación:** no es solo subir ganancia; cambia polos y ceros del lazo abierto.
-- **Ejemplo:** un cero en \(-1\) atrae la rama hacia la izquierda.
-- **Error típico:** insistir con \(K\) cuando el lugar no pasa por la zona.
 
 #### CÓMO FUNCIONA
 
@@ -757,11 +616,11 @@ zeta=0.6: wn=3.3333 K=11.1111 polos=[-2.+2.6667j -2.-2.6667j] zeta_medido=0.600
 - El amortiguamiento medido coincide con el pedido, lo que confirma la cuenta.
 - La ganancia cambia de \(16\) a \(11{,}11\), un \(31\) % menos, por solo \(0{,}1\) de amortiguamiento.
 
-> **Error común.** Usar \(K=\omega_n^2\) en un sistema que no está en la forma \(s^2+2\zeta\omega_n s+\omega_n^2\). En un tercer orden, la relación no es directa y hay que resolver la intersección.
+**Error común.** Usar \(K=\omega_n^2\) en un sistema que no está en la forma \(s^2+2\zeta\omega_n s+\omega_n^2\). En un tercer orden, la relación no es directa y hay que resolver la intersección.
 
-> **Error común.** Elegir el cruce del rayo sin comprobar el cruce del eje. Si \(K_d\) supera la ganancia crítica, el lazo es inestable aunque el par tenga el \(\zeta\) pedido.
+**Error común.** Elegir el cruce del rayo sin comprobar el cruce del eje. Si \(K_d\) supera la ganancia crítica, el lazo es inestable aunque el par tenga el \(\zeta\) pedido.
 
-> **Buena práctica.** Calcula \(K\) para dos amortiguamientos cercanos y compara. Si el cambio es muy grande, el diseño es sensible y conviene dejar margen o cambiar la estructura.
+**Buena práctica.** Calcula \(K\) para dos amortiguamientos cercanos y compara. Si el cambio es muy grande, el diseño es sensible y conviene dejar margen o cambiar la estructura.
 
 #### Checkpoint 17.3
 ¿Qué significa que el rayo de \(\zeta=0{,}5\) no corte el lugar?
@@ -772,8 +631,6 @@ Respuesta: que ninguna ganancia \(K\ge0\) coloca un par de polos con ese amortig
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Superponer el rayo y leer el cruce
 Dibuja el lugar de \(1/(s(s+4))\), que es la vertical \(s=-2\). El rayo de \(\zeta=0{,}5\) sale del origen a \(60^\circ\) y corta la vertical en \(-2+3{,}46j\). Ese es el punto de diseño.
@@ -835,4 +692,40 @@ Cuando el lugar no alcanza, la conversación pasa a la estructura del controlado
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 18: Acciones P, I, D](/curso/control-1/18) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Acciones básicas de control: P, I, D**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Lugar geométrico de las raíces** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Lugar geométrico de las raíces** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Lugar geométrico de las raíces** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

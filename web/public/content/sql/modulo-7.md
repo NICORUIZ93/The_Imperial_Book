@@ -1,7 +1,5 @@
 # Módulo 7: Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD
 
-> **De dónde venimos:** En el [Módulo 6: Subconsultas y CTEs](/curso/sql/6) dejaste listo en `~/labs/sql/tienda-aurora`: *Reportes modulares con CTEs encadenadas y una CTE recursiva de categorías en aurora.db*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD**.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué es OVER (PARTITION BY): calcular agregados sin colapsar filas · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - calcular el porcentaje que aporta cada producto al valor de su categoría: Analítica limpia en una sola pasada
 - ejecutar sobre `aurora.db`: Compara cada producto contra el promedio de su categoría
 
-> **Antes de empezar:** `GROUP BY` colapsa muchas filas en una sola. ¿Qué pasa si quieres ver CADA producto y, al lado en la misma fila, el precio promedio de su categoría? Para eso existen las **funciones de ventana**.
+**Problema real:** Sin ventanas, tendrías que hacer una CTE agrupada y luego volver a hacer `JOIN` contra la misma tabla.
 
-> **Problema real:** Sin ventanas, tendrías que hacer una CTE agrupada y luego volver a hacer `JOIN` contra la misma tabla.
-
-> **Modelo mental:** Una ventana `OVER (PARTITION BY categoria)` mira a los vecinos de la misma categoría sin borrar ninguna fila individual.
+**Modelo mental:** Una ventana `OVER (PARTITION BY categoria)` mira a los vecinos de la misma categoría sin borrar ninguna fila individual.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Calcular el porcentaje que aporta cada producto al valor de su categoría:** Analítica limpia en una sola pasada.
 3. **Ejecutar sobre `aurora.db`:** Compara cada producto contra el promedio de su categoría.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Función de ventana:** Función analítica que calcula un resultado sobre un conjunto de filas relacionadas (`OVER (...)`) sin colapsar el número de filas.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `22_ventana_promedio.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 22_ventana_promedio.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `22_ventana_promedio.sql`:
 
@@ -62,18 +56,15 @@ sqlite3 -header -column aurora.db < 22_ventana_promedio.sql
 
 Cada producto de `Tecnologia` muestra su propio precio junto al promedio real de `Tecnologia` (`141.13`).
 
-> **Salida esperada:**
-> ```text
-> 5 filas conservadas con el promedio de su categoría en cada fila
-> ```
+**Salida esperada:**
+```text
+5 filas conservadas con el promedio de su categoría en cada fila
+```
 
 > **Trampa común:** Intentar filtrar una función de ventana directamente en `WHERE` (`WHERE ROW_NUMBER() OVER (...) = 1`): SQL exige envolverla primero en una CTE y filtrar fuera.
 
-> **Si algo falla:**
-> - **Recuerda el orden lógico:** Las funciones de ventana se evalúan en la etapa de `SELECT`, después de `WHERE` y `GROUP BY`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo dejar `OVER ()` vacío?* Sí: calcula el agregado sobre toda la tabla completa (útil para % del total global).
+**Si algo falla:**
+- **Recuerda el orden lógico:** Las funciones de ventana se evalúan en la etapa de `SELECT`, después de `WHERE` y `GROUP BY`.
 
 #### Ejercicio verificable 1
 ¿Qué diferencia principal existe entre `GROUP BY` y `OVER (PARTITION BY ...)`?
@@ -93,11 +84,9 @@ Al terminar este tema sabrás:
 - envolver en cte y filtrar `where pos <= 2`: Patrón universal Top-N por grupo
 - probar en `aurora.db`: Devuelve top 2 de Tecnología más los de Bebidas y Hogar
 
-> **Antes de empezar:** Una de las preguntas clásicas en entrevistas y producción: «dame los 2 productos más caros de CADA categoría».
+**Problema real:** Usar `LIMIT 2` solo devuelve los 2 más caros de toda la tienda, dejando fuera a Bebidas y Hogar.
 
-> **Problema real:** Usar `LIMIT 2` solo devuelve los 2 más caros de toda la tienda, dejando fuera a Bebidas y Hogar.
-
-> **Modelo mental:** `ROW_NUMBER()` numera `1, 2, 3...` reiniciando en `1` dentro de cada categoría (`PARTITION BY categoria`); luego filtras `WHERE pos <= 2` fuera de la CTE.
+**Modelo mental:** `ROW_NUMBER()` numera `1, 2, 3...` reiniciando en `1` dentro de cada categoría (`PARTITION BY categoria`); luego filtras `WHERE pos <= 2` fuera de la CTE.
 
 #### Cómo funciona
 
@@ -110,7 +99,7 @@ flowchart LR
 2. **Envolver en CTE y filtrar `WHERE pos <= 2`:** Patrón universal Top-N por grupo.
 3. **Probar en `aurora.db`:** Devuelve top 2 de Tecnología más los de Bebidas y Hogar.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ROW_NUMBER()` vs `DENSE_RANK()`:** `ROW_NUMBER` asigna posiciones únicas sin empates; `DENSE_RANK` da la misma posición a empates sin saltar el siguiente número.
 
 </details>
@@ -119,8 +108,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `23_top_n_categoria.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 23_top_n_categoria.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `23_top_n_categoria.sql`:
 
@@ -144,18 +131,15 @@ sqlite3 -header -column aurora.db < 23_top_n_categoria.sql
 
 Obtienes los 2 productos más caros por categoría de forma exacta y sin subconsultas correlacionadas lentas.
 
-> **Salida esperada:**
-> ```text
-> Bebidas (1), Hogar (1), Tecnologia (pos 1 Monitor, pos 2 Teclado)
-> ```
+**Salida esperada:**
+```text
+Bebidas (1), Hogar (1), Tecnologia (pos 1 Monitor, pos 2 Teclado)
+```
 
 > **Trampa común:** Olvidar un criterio de desempate (`id ASC`) en `ORDER BY` de `ROW_NUMBER()`: dos productos con mismo precio pueden alternar posición.
 
-> **Si algo falla:**
-> - **En PostgreSQL / BigQuery / Snowflake:** Algunos motores modernos añaden `QUALIFY pos <= 2` como atajo de la CTE, pero la CTE funciona en 100 % de motores SQL.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo usar `DENSE_RANK`?* Cuando dos productos empatados en primer lugar deben entrar ambos en el «top 2».
+**Si algo falla:**
+- **En PostgreSQL / BigQuery / Snowflake:** Algunos motores modernos añaden `QUALIFY pos <= 2` como atajo de la CTE, pero la CTE funciona en 100 % de motores SQL.
 
 #### Ejercicio verificable 2
 Si dos productos empatan en el primer lugar, ¿qué posiciones asignan `RANK()` frente a `DENSE_RANK()` al tercer producto?
@@ -175,11 +159,9 @@ Al terminar este tema sabrás:
 - calcular total acumulado con `sum(...) over (order by creado_en, id rows between unbounded preceding and current row)`: Control explícito del marco de ventana
 - ejecutar sobre `aurora.db`: Muestra el historial evolutivo de compras
 
-> **Antes de empezar:** Quieres ver las ventas acumuladas pedido tras pedido y cuántos días pasaron desde la compra anterior de cada cliente.
+**Problema real:** Calcular variaciones respecto a la fila anterior con Self-Join es lento y frágil cuando hay huecos en los IDs.
 
-> **Problema real:** Calcular variaciones respecto a la fila anterior con Self-Join es lento y frágil cuando hay huecos en los IDs.
-
-> **Modelo mental:** `LAG(columna)` mira la fila anterior dentro de la ventana y `LEAD(columna)` mira la siguiente; `SUM(...) OVER (ORDER BY ...)` calcula el acumulado corriendo.
+**Modelo mental:** `LAG(columna)` mira la fila anterior dentro de la ventana y `LEAD(columna)` mira la siguiente; `SUM(...) OVER (ORDER BY ...)` calcula el acumulado corriendo.
 
 #### Cómo funciona
 
@@ -192,7 +174,7 @@ flowchart LR
 2. **Calcular total acumulado con `SUM(...) OVER (ORDER BY creado_en, id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`:** Control explícito del marco de ventana.
 3. **Ejecutar sobre `aurora.db`:** Muestra el historial evolutivo de compras.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`LAG` / `LEAD`:** Funciones de ventana que acceden al valor de una fila anterior (`LAG`) o posterior (`LEAD`) sin hacer Self-Join.
 
 </details>
@@ -201,8 +183,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `24_acumulado_y_lag.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 24_acumulado_y_lag.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `24_acumulado_y_lag.sql`:
 
@@ -229,18 +209,15 @@ sqlite3 -header -column aurora.db < 24_acumulado_y_lag.sql
 
 El pedido 2 de Ana muestra automáticamente `compra_anterior = 2026-01-10` y el acumulado sube de `59.70` -> `149.60` -> `233.50`.
 
-> **Salida esperada:**
-> ```text
-> Pedido 1 (59.70) -> Pedido 2 (anterior 2026-01-10, acum 149.60) -> Pedido 3 (acum 233.50)
-> ```
+**Salida esperada:**
+```text
+Pedido 1 (59.70) -> Pedido 2 (anterior 2026-01-10, acum 149.60) -> Pedido 3 (acum 233.50)
+```
 
-> **Trampa común:** Omitir `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` cuando hay fechas repetidas: el marco por defecto (`RANGE`) suma todas las filas empatadas juntas.
+**Trampa común:** Omitir `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` cuando hay fechas repetidas: el marco por defecto (`RANGE`) suma todas las filas empatadas juntas.
 
-> **Si algo falla:**
-> - **¿Puedo dar valor por defecto a `LAG`?** Sí: `LAG(creado_en, 1, "Primera compra") OVER (...)`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo calculo media móvil de los últimos 3 pedidos?* `AVG(total) OVER (ORDER BY creado_en ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`.
+**Si algo falla:**
+- **¿Puedo dar valor por defecto a `LAG`?** Sí: `LAG(creado_en, 1, "Primera compra") OVER (...)`.
 
 #### Ejercicio verificable 3
 ¿Para qué sirve la función de ventana `LAG(creado_en) OVER (PARTITION BY cliente_id ORDER BY creado_en)`?
@@ -249,4 +226,40 @@ El pedido 2 de Ana muestra automáticamente `compra_anterior = 2026-01-10` y el 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Consultas analíticas de top productos por categoría, venta acumulada y variación entre pedidos* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 8: Índices y EXPLAIN](/curso/sql/8) continuaremos sobre estos mismos archivos para avanzar a **Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 8: Profiling continuo, respuesta a incidentes y cultura SRE
 
-> **De dónde venimos:** En el [Módulo 7: BD, Colas y Frontend RUM](/curso/observabilidad/7) dejaste listo en `~/labs/observabilidad/aurora-obs`: *Guía operativa integral de señales en BD, brokers y frontend RUM*. Seguimos trabajando dentro de **la misma carpeta `~/labs/observabilidad/aurora-obs`** de **Plataforma Tienda Aurora Obs (aurora-obs)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Profiling continuo, respuesta a incidentes y cultura SRE**.
-
 ## Aprende construyendo
 
 ### Tema 1: Continuous Profiling y lectura de Flamegraphs en producción · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - comparar flamegraphs antes vs después de un despliegue (*diff flamegraph*): Detecta regresiones de rendimiento al instante
 - perfilar siempre bajo carga realista antes de reescribir código a ciegas: Evita optimizaciones prematuras
 
-> **Antes de empezar:** Una traza te dice qué servicio tardó 400 ms de CPU; un **Flamegraph** de Continuous Profiling te señala exactamente qué línea y función quemó el 75 % de ese tiempo.
+**Problema real:** La CPU de un microservicio sube al 90 % en producción pero los logs y trazas no muestran ninguna llamada lenta a BD ni red.
 
-> **Problema real:** La CPU de un microservicio sube al 90 % en producción pero los logs y trazas no muestran ninguna llamada lenta a BD ni red.
-
-> **Modelo mental:** Un **Flamegraph** dibuja cada función como una barra horizontal cuyo **ancho** es proporcional al tiempo de CPU (o memoria asignada): busca las mesetas anchas arriba del gráfico y encontrarás el culpable en 5 segundos.
+**Modelo mental:** Un **Flamegraph** dibuja cada función como una barra horizontal cuyo **ancho** es proporcional al tiempo de CPU (o memoria asignada): busca las mesetas anchas arriba del gráfico y encontrarás el culpable en 5 segundos.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Comparar Flamegraphs antes vs después de un despliegue (*diff flamegraph*):** Detecta regresiones de rendimiento al instante.
 3. **Perfilar siempre bajo carga realista antes de reescribir código a ciegas:** Evita optimizaciones prematuras.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Flamegraph:** Visualización jerárquica de pilas de llamadas donde el ancho de cada bloque representa el porcentaje de CPU o memoria consumido.
 - **Continuous Profiling:** Recolección constante de perfiles de CPU y memoria en producción con sobrecarga mínima (<1 %).
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/profiling-flamegraphs.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/` · Comando para probarlo: `test -f docs/profiling-flamegraphs.md && echo "Guia Flamegraphs lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/profiling-flamegraphs.md`:
 
@@ -62,18 +56,15 @@ test -f docs/profiling-flamegraphs.md && echo "Guia Flamegraphs lista"
 
 El profiling continuo es considerado el «cuarto pilar» moderno de la observabilidad.
 
-> **Salida esperada:**
-> ```text
-> Guia Flamegraphs lista
-> ```
+**Salida esperada:**
+```text
+Guia Flamegraphs lista
+```
 
 > **Trampa común:** Interpretar el eje horizontal de un Flamegraph como una línea de tiempo cronológica: NO es tiempo, está ordenado alfabéticamente para agrupar llamadas iguales.
 
-> **Si algo falla:**
-> - **Herramienta open-source:** Grafana Pyroscope (compatible con Java, Go, Node, Python y eBPF).
-
-> **Dudas frecuentes:**
-> - *¿Puedo enlazar un Span lento a su perfil de CPU?* Sí: OpenTelemetry + Pyroscope soportan *Span Profiles*.
+**Si algo falla:**
+- **Herramienta open-source:** Grafana Pyroscope (compatible con Java, Go, Node, Python y eBPF).
 
 #### Ejercicio verificable 1
 En un *Flamegraph* de CPU, ¿qué representa el **ancho** de una barra horizontal (y qué NO representa el eje horizontal)?
@@ -93,11 +84,9 @@ Al terminar este tema sabrás:
 - mantener un canal dedicado por incidente para registrar línea temporal: Base directa del postmortem
 - mantener comunicación transparente y periódica con los afectados: Protege la confianza de los clientes
 
-> **Antes de empezar:** Cuando producción cae, el caos y tener a 10 personas tocando comandos al mismo tiempo prolongan la caída.
+**Problema real:** Durante un incidente nadie actualiza a soporte ni coordina qué pruebas ya se intentaron.
 
-> **Problema real:** Durante un incidente nadie actualiza a soporte ni coordina qué pruebas ya se intentaron.
-
-> **Modelo mental:** Asigna 3 roles claros en incidentes mayores: **Incident Commander** (coordina y decide, NO teclea), **Operaciones/Responders** (diagnostican y mitigan) y **Comunicaciones** (actualiza la página de estado cada 15–30 min).
+**Modelo mental:** Asigna 3 roles claros en incidentes mayores: **Incident Commander** (coordina y decide, NO teclea), **Operaciones/Responders** (diagnostican y mitigan) y **Comunicaciones** (actualiza la página de estado cada 15–30 min).
 
 #### Cómo funciona
 
@@ -111,7 +100,7 @@ flowchart LR
 2. **Mantener un canal dedicado por incidente para registrar línea temporal:** Base directa del postmortem.
 3. **Mantener comunicación transparente y periódica con los afectados:** Protege la confianza de los clientes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Incident Commander (IC):** Persona responsable de coordinar decisiones, roles y tiempos durante un incidente mayor sin quedar absorbida en la terminal.
 
 </details>
@@ -120,8 +109,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/gestion-incidentes.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/profiling-flamegraphs.md` · Comando para probarlo: `test -f docs/gestion-incidentes.md && echo "Protocolo incidentes listo"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/gestion-incidentes.md`:
 
@@ -140,18 +127,15 @@ test -f docs/gestion-incidentes.md && echo "Protocolo incidentes listo"
 
 Tener un protocolo claro convierte situaciones de alta presión en respuestas serenas y rápidas.
 
-> **Salida esperada:**
-> ```text
-> Protocolo incidentes listo
-> ```
+**Salida esperada:**
+```text
+Protocolo incidentes listo
+```
 
 > **Trampa común:** Dejar al mismo ingeniero que está depurando la base de datos contestando mensajes de gerencia y soporte cada 2 minutos.
 
-> **Si algo falla:**
-> - **Nota:** Define niveles claros (`SEV1` = servicio caído crítico; `SEV2` = degradado parcial; `SEV3` = menor en horario laboral).
-
-> **Dudas frecuentes:**
-> - *¿Cuándo cerrar un incidente?* Solo cuando las métricas SLO vuelven estables y el cliente confirma recuperación.
+**Si algo falla:**
+- **Nota:** Define niveles claros (`SEV1` = servicio caído crítico; `SEV2` = degradado parcial; `SEV3` = menor en horario laboral).
 
 #### Ejercicio verificable 2
 ¿Por qué durante un incidente grave es fundamental separar el rol de Incident Commander/Comunicaciones del ingeniero que ejecuta la mitigación técnica?
@@ -171,11 +155,9 @@ Al terminar este tema sabrás:
 - evaluar los 3 tiempos: ttd (detección), ttm (mitigación) y ttr (resolución): Identifica dónde invertir mejoras
 - convertir cada hallazgo en un cambio real de sistema (alerta, test, límite, guardarraíl): Nunca «tener más cuidado»
 
-> **Antes de empezar:** Un incidente sin postmortem es una factura pagada dos veces. El objetivo del postmortem NO es buscar culpables, sino blindar el sistema contra errores humanos inevitables.
+**Problema real:** Tras un fallo se reprende a un desarrollador, se escribe «tener más cuidado» y el mismo error vuelve a suceder con otra persona 3 meses después.
 
-> **Problema real:** Tras un fallo se reprende a un desarrollador, se escribe «tener más cuidado» y el mismo error vuelve a suceder con otra persona 3 meses después.
-
-> **Modelo mental:** Un buen postmortem blameless documenta: resumen de impacto, línea temporal real, causa raíz, qué funcionó bien, qué falló en detección y **2–4 acciones técnicas concretas** con dueño y fecha.
+**Modelo mental:** Un buen postmortem blameless documenta: resumen de impacto, línea temporal real, causa raíz, qué funcionó bien, qué falló en detección y **2–4 acciones técnicas concretas** con dueño y fecha.
 
 #### Cómo funciona
 
@@ -188,7 +170,7 @@ flowchart LR
 2. **Evaluar los 3 tiempos: TTD (detección), TTM (mitigación) y TTR (resolución):** Identifica dónde invertir mejoras.
 3. **Convertir cada hallazgo en un cambio real de sistema (alerta, test, límite, guardarraíl):** Nunca «tener más cuidado».
 
-#### Glosario del tema
+#### Conceptos clave
 - **TTD / TTM:** Time To Detect (cuánto tardó la alerta en avisar) y Time To Mitigate (cuánto tardó en restaurarse el servicio).
 
 </details>
@@ -197,8 +179,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/postmortem-template.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/gestion-incidentes.md` · Comando para probarlo: `test -f docs/postmortem-template.md && echo "Plantilla postmortem lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/postmortem-template.md`:
 
@@ -219,18 +199,15 @@ test -f docs/postmortem-template.md && echo "Plantilla postmortem lista"
 
 Esta plantilla de 5 secciones es exactamente la usada por equipos SRE de clase mundial.
 
-> **Salida esperada:**
-> ```text
-> Plantilla postmortem lista
-> ```
+**Salida esperada:**
+```text
+Plantilla postmortem lista
+```
 
-> **Trampa común:** Escribir un postmortem lleno de acciones sin prioridad ni dueño que jamás se completan.
+**Trampa común:** Escribir un postmortem lleno de acciones sin prioridad ni dueño que jamás se completan.
 
-> **Si algo falla:**
-> - **Regla de oro:** Si un humano pudo cometer un error con un solo comando o clic, es un defecto de diseño del sistema que merece un guardarraíl técnico.
-
-> **Dudas frecuentes:**
-> - *¿Deben compartirse los postmortems abiertamente dentro de la empresa?* Sí: multiplica el aprendizaje en todos los equipos.
+**Si algo falla:**
+- **Regla de oro:** Si un humano pudo cometer un error con un solo comando o clic, es un defecto de diseño del sistema que merece un guardarraíl técnico.
 
 #### Ejercicio verificable 3
 ¿Por qué «el desarrollador debe tener más cuidado la próxima vez» NO es una acción válida en un postmortem blameless?
@@ -239,4 +216,40 @@ Esta plantilla de 5 secciones es exactamente la usada por equipos SRE de clase m
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Runbook de incidentes y plantilla de Postmortem blameless en aurora-obs* dentro de `~/labs/observabilidad/aurora-obs`. En el [Módulo 9: Proyecto final Observabilidad](/curso/observabilidad/9) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final master Observabilidad: auditoría integral de aurora-obs**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Profiling continuo, respuesta a incidentes y cultura SRE** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Profiling continuo, respuesta a incidentes y cultura SRE** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Profiling continuo, respuesta a incidentes y cultura SRE** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

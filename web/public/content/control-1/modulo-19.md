@@ -1,10 +1,8 @@
 # Módulo 19: Compensadores de adelanto y atraso
 
-> Cuando ajustar solo una ganancia proporcional \(K\) no alcanza para cumplir rapidez y error estacionario a la vez, añades un compensador dinámico \(G_c(s) = K_c \frac{s+z}{s+p}\): un cero y un polo colocados estratégicamente para moldear el lugar de las raíces o la respuesta en frecuencia.
+Cuando ajustar solo una ganancia proporcional \(K\) no alcanza para cumplir rapidez y error estacionario a la vez, añades un compensador dinámico \(G_c(s) = K_c \frac{s+z}{s+p}\): un cero y un polo colocados estratégicamente para moldear el lugar de las raíces o la respuesta en frecuencia.
 
 \[G_c(s) = K_c\,\frac{s+z}{s+p}\qquad \text{adelanto: } z<p \qquad \text{atraso: } z>p\]
-
-> **De dónde venimos:** En el [Módulo 18: Acciones P, I, D](/curso/control-1/18) cerraste *Práctica verificable de Acciones P, I, D*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Compensadores de adelanto y atraso**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
 
 ## Aprende construyendo
 
@@ -21,18 +19,13 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `compensador de adelanto`, `condición de ángulo`, `deficiencia angular`, `transitorio`
 
-> **Problema real:** Necesitas un tiempo de asentamiento dos veces menor y menor sobrepaso en un servo, pero subir la ganancia \(K\) vuelve el lazo inestable porque las ramas del lugar de las raíces se doblan hacia el semiplano derecho.
+**Problema real:** Necesitas un tiempo de asentamiento dos veces menor y menor sobrepaso en un servo, pero subir la ganancia \(K\) vuelve el lazo inestable porque las ramas del lugar de las raíces se doblan hacia el semiplano derecho.
 
-> **Modelo mental:** Un compensador de adelanto es como mirar un paso adelante en una curva (similar a un PD): como el cero \(z\) está más cerca del origen que el polo \(p\), aporta ángulo positivo que «jala» todo el lugar de las raíces hacia la izquierda (más rápido y más amortiguado).
+**Modelo mental:** Un compensador de adelanto es como mirar un paso adelante en una curva (similar a un PD): como el cero \(z\) está más cerca del origen que el polo \(p\), aporta ángulo positivo que «jala» todo el lugar de las raíces hacia la izquierda (más rápido y más amortiguado).
 
-#### Glosario del tema
-
-**compensador de adelanto (lead)**
-- **Definición técnica:** Red dinámica de primer orden \(G_c(s) = K_c \frac{s+z}{s+p}\) con \(0 < z < p\), que aporta adelanto de fase positivo para mejorar el transitorio y el margen de fase.
-- **En palabras sencillas:** Un filtro que inyecta anticipación de fase para hacer el sistema más rápido y estable en su respuesta transitoria.
+#### Conceptos clave
+- **compensador de adelanto (lead):** Red dinámica de primer orden \(G_c(s) = K_c \frac{s+z}{s+p}\) con \(0 < z < p\), que aporta adelanto de fase positivo para mejorar el transitorio y el margen de fase.
 - **Dónde se rompe la comparación:** Aunque reduce el error algo al aumentar la ganancia en altas/medias frecuencias, su foco no es multiplicar \(K_v\) por 10x como el atraso, sino mover polos dominantes a la izquierda.
-- **Ejemplo:** Con deficiencia angular \(\phi = 30^\circ\), el parámetro \(\alpha = \frac{1 - \operatorname{sen}(30^\circ)}{1 + \operatorname{sen}(30^\circ)} = \frac{1}{3}\).
-- **Error típico:** Colocar \(p < z\) creyendo que estás haciendo un adelanto (con \(p < z\) añades atraso de fase y empeoras la estabilidad transitoria).
 
 #### CÓMO FUNCIONA
 
@@ -54,8 +47,6 @@ Respuesta: \(z < p\) (el cero está más cerca del origen que el polo).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -98,9 +89,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `compensador de atraso`, `error estacionario`, `factor β = z/p`, `dipolo`
 
-> **Problema real:** El sistema ya responde rápido y bien amortiguado, pero el error en estado estacionario ante rampa sigue siendo 10 veces mayor de lo permitido por especificación.
+**Problema real:** El sistema ya responde rápido y bien amortiguado, pero el error en estado estacionario ante rampa sigue siendo 10 veces mayor de lo permitido por especificación.
 
-> **Modelo mental:** Un compensador de atraso coloca un cero y un polo pegados cerca del origen como una pareja silenciosa: lejos de ahí (en el polo rápido \(s_d\)) sus ángulos se cancelan casi por completo, pero en \(s = 0\) (bajas frecuencias) multiplican la ganancia por \(\beta = z/p\).
+**Modelo mental:** Un compensador de atraso coloca un cero y un polo pegados cerca del origen como una pareja silenciosa: lejos de ahí (en el polo rápido \(s_d\)) sus ángulos se cancelan casi por completo, pero en \(s = 0\) (bajas frecuencias) multiplican la ganancia por \(\beta = z/p\).
 
 #### CÓMO FUNCIONA
 
@@ -119,8 +110,6 @@ Respuesta: \(\beta = z/p = 0.1 / 0.01 = 10\).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -166,7 +155,7 @@ Una red inversora con impedancias RC en entrada (\(R_1 \parallel C_1\)) y realim
 \[G_c(s) = -\frac{R_2}{R_1}\cdot\frac{R_1 C_1 s + 1}{R_2 C_2 s + 1} = -\frac{C_1}{C_2}\cdot\frac{s + \frac{1}{R_1 C_1}}{s + \frac{1}{R_2 C_2}}\]
 Seguida de una etapa inversora unitaria para recuperar signo positivo.
 
-> **Trampa común:** Olvidar el signo negativo de la configuración inversora del op-amp y omitir el inversor unitario de salida.
+**Trampa común:** Olvidar el signo negativo de la configuración inversora del op-amp y omitir el inversor unitario de salida.
 
 #### Checkpoint 3.1
 Con \(R_1 = 100\text{ k}\Omega\) y \(C_1 = 1\,\mu\text{F}\), ¿en qué frecuencia \(s = -1/(R_1 C_1)\) queda el cero de la red?
@@ -177,8 +166,6 @@ Respuesta: En \(s = -1 / (10^5 \cdot 10^{-6}) = -10\text{ rad/s}\).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -213,4 +200,40 @@ Avanzado. Con \(R_2 = 10\,\text{k}\Omega\) y \(C_2 = 1\,\mu\text{F}\), ¿qué va
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 20: Bode](/curso/control-1/20) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Respuesta en frecuencia y diagramas de Bode**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Compensadores de adelanto y atraso** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Compensadores de adelanto y atraso** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Compensadores de adelanto y atraso** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

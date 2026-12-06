@@ -2,8 +2,6 @@
 
 Los dos parciales del curso, resueltos paso a paso. Intenta cada punto en papel antes de abrir la solución.
 
-> **De dónde venimos:** En el [Módulo 20: Bode](/curso/control-1/20) cerraste *Práctica verificable de Bode*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Parciales resueltos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: Parcial 1 resuelto paso a paso · Avanzado · 45 min
@@ -28,56 +26,11 @@ El riesgo es responder con definiciones sueltas. Un circuito mal resuelto arrast
 
 Este tema resuelve esos puntos con el mismo orden que conviene usar en el examen: modelo, cálculo, comprobación y frase de cierre. La solución no basta: hay que poder explicar por qué el resultado es razonable.
 
-#### Glosario del tema
-
-**planta**
-- **Definición técnica:** parte del sistema que se quiere controlar, sin el controlador ni el sensor.
-- **En palabras sencillas:** lo que recibe la acción y produce el efecto físico.
+#### Conceptos clave
+- **planta:** parte del sistema que se quiere controlar, sin el controlador ni el sensor.
 - **Dónde se rompe la comparación:** no es todo el lazo; el controlador y el sensor son bloques aparte.
-- **Ejemplo:** el motor de un ventilador, sin la tarjeta que lo regula.
-- **Error típico:** llamar planta al conjunto completo y confundir su ganancia con la del lazo.
-
-**lazo abierto**
-- **Definición técnica:** configuración en la que la salida no se mide ni se usa para corregir la entrada.
-- **En palabras sencillas:** el sistema actúa sin mirar lo que pasa.
+- **lazo abierto:** configuración en la que la salida no se mide ni se usa para corregir la entrada.
 - **Dónde se rompe la comparación:** no significa que no haya realimentación física; significa que no hay realimentación de control.
-- **Ejemplo:** una bomba que gira siempre a la misma velocidad.
-- **Error típico:** llamar lazo abierto a un sistema con sensor que no se usa en el control.
-
-**impedancia en \(s\)**
-- **Definición técnica:** cociente \(V(s)/I(s)\) de un elemento, con \(Z_R=R\), \(Z_C=1/(sC)\) y \(Z_L=sL\).
-- **En palabras sencillas:** la resistencia generalizada que usa Laplace para bobinas y condensadores.
-- **Dónde se rompe la comparación:** solo vale con condiciones iniciales nulas y para señales transformadas.
-- **Ejemplo:** un condensador de \(1\ \mu\text{F}\) tiene \(Z_C=10^6/s\).
-- **Error típico:** usar \(Z_C=sC\) en vez de \(1/(sC)\).
-
-**función de transferencia**
-- **Definición técnica:** cociente \(Y(s)/U(s)\) con condiciones iniciales nulas, para un sistema lineal e invariante.
-- **En palabras sencillas:** la receta que convierte una entrada en una salida, en el dominio de Laplace.
-- **Dónde se rompe la comparación:** no describe la respuesta ante amplitudes que saturan el sistema.
-- **Ejemplo:** \(G(s)=10/(s+2)\) tiene ganancia \(5\) y polo en \(-2\).
-- **Error típico:** calcularla sin condiciones iniciales nulas y arrastrar términos de \(y(0)\).
-
-**retardo de transporte**
-- **Definición técnica:** bloque \(e^{-Ts}\) que desplaza la señal \(T\) segundos sin cambiar su forma.
-- **En palabras sencillas:** el tiempo que tarda algo en llegar de un punto a otro.
-- **Dónde se rompe la comparación:** no es un polo; no cambia la amplitud, solo la fase y el tiempo.
-- **Ejemplo:** una cinta que tarda \(0{,}5\) s en llevar la pieza al sensor.
-- **Error típico:** aproximarlo con un polo y perder el desfase a alta frecuencia.
-
-**antitransformada**
-- **Definición técnica:** operación que devuelve \(y(t)\) a partir de \(Y(s)\), usando fracciones parciales o tablas.
-- **En palabras sencillas:** volver del dominio de Laplace al tiempo.
-- **Dónde se rompe la comparación:** no es única sin la región de convergencia; en control se asume causal.
-- **Ejemplo:** \(1/(s+2)\to e^{-2t}\) para \(t\ge0\).
-- **Error típico:** olvidar el factor de escala del numerador al completar cuadrados.
-
-**error en estado estacionario**
-- **Definición técnica:** diferencia que queda entre referencia y salida cuando el transitorio se extinguió.
-- **En palabras sencillas:** lo que falta para llegar del todo.
-- **Dónde se rompe la comparación:** no existe si el lazo es inestable.
-- **Ejemplo:** un proporcional con \(K_p=1\) deja error \(0{,}5\) ante un escalón unitario.
-- **Error típico:** confundirlo con el error de medición del sensor.
 
 #### CÓMO FUNCIONA
 
@@ -190,11 +143,11 @@ G con valores = -10/(0.1*s + 1)
 - Con los valores dados, la ganancia de continua es \(-10\) y el polo está en \(-10\) rad/s.
 - El circuito implementa un proporcional con filtro de primer orden, no un integrador puro.
 
-> **Error común.** Escribir \(Z_C=sC\). La impedancia del condensador es \(1/(sC)\); invertirla convierte un polo en un cero y cambia el resultado.
+**Error común.** Escribir \(Z_C=sC\). La impedancia del condensador es \(1/(sC)\); invertirla convierte un polo en un cero y cambia el resultado.
 
-> **Error común.** Ignorar el signo del op-amp inversor. La ganancia de continua es negativa y eso afecta la fase del lazo.
+**Error común.** Ignorar el signo del op-amp inversor. La ganancia de continua es negativa y eso afecta la fase del lazo.
 
-> **Buena práctica.** Comprueba el resultado en continua: con \(s=0\), el condensador es un circuito abierto, \(Z_2=R_2\) y \(G=-R_2/R_1=-10\). Si no coincide, hay un error de álgebra.
+**Buena práctica.** Comprueba el resultado en continua: con \(s=0\), el condensador es un circuito abierto, \(Z_2=R_2\) y \(G=-R_2/R_1=-10\). Si no coincide, hay un error de álgebra.
 
 #### Checkpoint 21.1
 ¿Qué pasa con la ganancia de continua del circuito si el condensador se abre?
@@ -205,8 +158,6 @@ Respuesta: queda \(G(0)=-R_2/R_1=-10\). El condensador abierto elimina el camino
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Resolver el primer orden con retardo
 Con \(G(s)=2e^{-0{,}5s}/(3s+1)\), la salida ante un escalón unitario es cero hasta \(0{,}5\) s y después \(2(1-e^{-(t-0{,}5)/3})\). A los \(3\) s del retardo, alcanza el \(63\) %; a los \(9\) s, el \(95\) %.
@@ -303,56 +254,11 @@ El lugar de raíces responde «¿qué ganancia?». Bode responde «¿cuánto mar
 
 La solución completa exige reconocer cuál corresponde, ejecutarlo y verificar el resultado con una comprobación independiente. Ese hábito evita el error de calcular un margen de fase sobre un lazo que ya es inestable.
 
-#### Glosario del tema
-
-**lugar de las raíces**
-- **Definición técnica:** conjunto de polos de lazo cerrado al variar \(K\ge0\).
-- **En palabras sencillas:** el camino de los polos al girar la ganancia.
+#### Conceptos clave
+- **lugar de las raíces:** conjunto de polos de lazo cerrado al variar \(K\ge0\).
 - **Dónde se rompe la comparación:** no es la respuesta temporal; es una trayectoria en el plano \(s\).
-- **Ejemplo:** \(1/(s(s+2))\) tiene ramas que se juntan en \(-1\) y suben.
-- **Error típico:** confundir la ganancia de diseño con la ganancia crítica.
-
-**margen de fase**
-- **Definición técnica:** diferencia entre \(-180^\circ\) y la fase en la frecuencia donde \(|L(j\omega)|=1\).
-- **En palabras sencillas:** cuánto atraso adicional tolera el lazo antes de oscilar.
+- **margen de fase:** diferencia entre \(-180^\circ\) y la fase en la frecuencia donde \(|L(j\omega)|=1\).
 - **Dónde se rompe la comparación:** no es una garantía de robustez si la magnitud cruza varias veces.
-- **Ejemplo:** un margen de \(51{,}8^\circ\) corresponde a un amortiguamiento cercano a \(0{,}5\).
-- **Error típico:** calcularlo en una frecuencia que no es la de cruce.
-
-**frecuencia de cruce**
-- **Definición técnica:** \(\omega_c\) donde \(|L(j\omega_c)|=1\), también llamada frecuencia de cruce de ganancia.
-- **En palabras sencillas:** la frecuencia donde el lazo amplifica exactamente uno.
-- **Dónde se rompe la comparación:** no es la frecuencia de oscilación del lazo cerrado.
-- **Ejemplo:** para \(10/(s(0{,}1s+1))\), \(\omega_c=7{,}86\) rad/s.
-- **Error típico:** usar la frecuencia de un polo como si fuera el cruce.
-
-**ganancia crítica**
-- **Definición técnica:** \(K_u\) para la cual el lazo cerrado tiene polos en el eje imaginario.
-- **En palabras sencillas:** la ganancia que hace oscilar el sistema sin amortiguarse.
-- **Dónde se rompe la comparación:** no es la ganancia de diseño; es el límite de estabilidad.
-- **Ejemplo:** en \(1/(s(s+1)(s+2))\), \(K_u=6\).
-- **Error típico:** sintonizar con \(K_u\) sin reducirlo según la regla.
-
-**Ziegler-Nichols**
-- **Definición técnica:** método empírico de sintonía que usa \(K_u\) y el período de oscilación \(T_u\).
-- **En palabras sencillas:** una receta para pasar de la oscilación crítica a los parámetros del PID.
-- **Dónde se rompe la comparación:** no es óptimo; prioriza rapidez y suele dar sobrepico alto.
-- **Ejemplo:** con \(K_u=8\) y \(T_u=2\), el PID queda \(K_p=4{,}8\), \(T_i=1\), \(T_d=0{,}25\).
-- **Error típico:** aplicar la tabla de PID cuando el ensayo fue en lazo abierto.
-
-**espacio de estados**
-- **Definición técnica:** representación \(\dot x=Ax+Bu\), \(y=Cx+Du\) de un sistema lineal.
-- **En palabras sencillas:** describir el sistema por sus variables internas y cómo cambian.
-- **Dónde se rompe la comparación:** no es única; distintas bases de estado dan la misma \(G(s)\).
-- **Ejemplo:** \(A=[[0,1],[-2,-3]]\), \(B=[0,1]^T\), \(C=[1,0]\) da \(1/(s^2+3s+2)\).
-- **Error típico:** olvidar la matriz \(D\) cuando el sistema tiene acción directa.
-
-**función de transferencia equivalente**
-- **Definición técnica:** \(G(s)=C(sI-A)^{-1}B+D\) para un modelo de estados.
-- **En palabras sencillas:** la misma receta entrada-salida, calculada desde las matrices.
-- **Dónde se rompe la comparación:** puede ocultar modos no controlables o no observables.
-- **Ejemplo:** el modelo de dos estados anterior da \(G(0)=0{,}5\).
-- **Error típico:** invertir \(sI-A\) con \(A\) mal escrita.
 
 #### CÓMO FUNCIONA
 
@@ -489,11 +395,11 @@ PM = 51.83 grados
 - El margen de \(51{,}83^\circ\) es positivo: el lazo es estable con ese margen.
 - Para el lugar, \(K=4\) coloca el par en \(-1\pm1{,}732j\), con \(\zeta=0{,}5\).
 
-> **Error común.** Calcular el margen en la frecuencia de un polo. La definición exige la frecuencia donde la magnitud del lazo vale uno, no donde cambia la pendiente.
+**Error común.** Calcular el margen en la frecuencia de un polo. La definición exige la frecuencia donde la magnitud del lazo vale uno, no donde cambia la pendiente.
 
-> **Error común.** Usar \(K_u\) directamente como \(K_p\). La tabla de Ziegler-Nichols reduce la ganancia a \(0{,}6K_u\); usar \(K_u\) deja el lazo al borde de la oscilación.
+**Error común.** Usar \(K_u\) directamente como \(K_p\). La tabla de Ziegler-Nichols reduce la ganancia a \(0{,}6K_u\); usar \(K_u\) deja el lazo al borde de la oscilación.
 
-> **Buena práctica.** Verifica el modelo de estados en \(s=0\): \(G(0)=C(-A)^{-1}B\). Si no coincide con la función de transferencia calculada, hay un error en las matrices.
+**Buena práctica.** Verifica el modelo de estados en \(s=0\): \(G(0)=C(-A)^{-1}B\). Si no coincide con la función de transferencia calculada, hay un error en las matrices.
 
 #### Checkpoint 21.2
 ¿Por qué un margen de fase positivo no garantiza estabilidad en todos los casos?
@@ -504,8 +410,6 @@ Respuesta: porque el criterio simple supone un solo cruce de magnitud. Con vario
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Sintonizar el PID
 Con \(K_u=8\) y \(T_u=2\) s, aplica la tabla: \(K_p=4{,}8\), \(T_i=1\), \(T_d=0{,}25\). Convierte a la forma paralela para implementar: \(K_i=4{,}8\) y \(K_d=1{,}2\).
@@ -581,4 +485,40 @@ La verificación es lo que separa un cálculo de un diseño. Un margen de fase p
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 22: Simulacro](/curso/control-1/22) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Simulacro y formulario**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Parciales resueltos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Parciales resueltos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Parciales resueltos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

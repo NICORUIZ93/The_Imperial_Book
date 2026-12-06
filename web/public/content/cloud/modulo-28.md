@@ -1,7 +1,5 @@
 # Módulo 28: Transferencia de archivos gestionada con Transfer Family
 
-> **De dónde venimos:** En el [Módulo 27: Config, AppConfig y Backup](/curso/cloud/27) cerraste *Práctica verificable de Config, AppConfig y Backup*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Transferencia de archivos gestionada con Transfer Family**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué resuelve Transfer Family · Avanzado · 30 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: crear un servidor SFTP gestionado en AWS Transfer Family para que un socio logístico externo deposite manifiestos hacia S3 sin operar servidores SSH propios ni exponer credenciales de bucket. Prerrequisitos: Módulo 2 completo.
 
-> **Problema real:** Socios logísticos, bancos y ERPs legacy suelen intercambiar archivos exclusivamente por SFTP y no soportan APIs REST de S3 ni firma SigV4; operar instancias EC2 con OpenSSH, sincronización `s3fs`, parches de seguridad y alta disponibilidad genera un punto único de fallo y deuda operativa constante.
+**Problema real:** Socios logísticos, bancos y ERPs legacy suelen intercambiar archivos exclusivamente por SFTP y no soportan APIs REST de S3 ni firma SigV4; operar instancias EC2 con OpenSSH, sincronización `s3fs`, parches de seguridad y alta disponibilidad genera un punto único de fallo y deuda operativa constante.
 
-> **Modelo mental:** AWS Transfer Family actúa como una **puerta de protocolo gestionada** (SFTP, FTPS, FTP, AS2) sobre almacenamiento nativo en S3 o EFS: el socio usa un cliente SFTP estándar, mientras el servicio autentica su identidad y traduce lecturas/escrituras de archivos a operaciones S3 usando un rol IAM dedicado.
+**Modelo mental:** AWS Transfer Family actúa como una **puerta de protocolo gestionada** (SFTP, FTPS, FTP, AS2) sobre almacenamiento nativo en S3 o EFS: el socio usa un cliente SFTP estándar, mientras el servicio autentica su identidad y traduce lecturas/escrituras de archivos a operaciones S3 usando un rol IAM dedicado.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ServerId`:** Identificador único generado por Transfer Family (formato `s-...`) al aprovisionar un servidor gestionado.
 - **Protocolo SFTP gestionado:** Servidor SSH File Transfer Protocol administrado por AWS sin máquinas EC2 visibles ni mantenimiento de sistema operativo.
 - **`EndpointType` (`PUBLIC` / `VPC`):** Define si el servidor expone un endpoint público en Internet o queda restringido dentro de subredes de una VPC.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: crear un servidor SFTP gestionado en AWS Transfe
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Dejar servidores de Transfer Family en estado `ONLINE` tras terminar pruebas en AWS real (AWS factura por hora cada protocolo habilitado aunque no transfiera archivos), o buscar un parámetro `--server-name` en `create-server` que la API no posee.
 ```bash
@@ -64,11 +60,11 @@ aws transfer describe-server --server-id "$SERVER_ID" \
 #### Objetivos
 Al finalizar este tema podrás: administrar el ciclo de vida de un servidor etiquetado (`demo-transfer`), dar de alta al usuario `socio-logistico` con su directorio S3 restringido y comprobar las transiciones de estado al detener el servidor. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Compartir una sola cuenta SFTP entre distintos socios impide auditar qué tercero subió cada manifiesto o aislar sus carpetas en S3; además, intentar destruir infraestructura mientras un servidor sigue `ONLINE` provoca errores en despliegues y scripts de limpieza.
+**Problema real:** Compartir una sola cuenta SFTP entre distintos socios impide auditar qué tercero subió cada manifiesto o aislar sus carpetas en S3; además, intentar destruir infraestructura mientras un servidor sigue `ONLINE` provoca errores en despliegues y scripts de limpieza.
 
-> **Modelo mental:** Cada servidor Transfer Family se localiza por `ServerId` o etiqueta `Name`, sigue un ciclo de vida explícito (`ONLINE ↔ OFFLINE`), y cada usuario creado en él asocia un `UserName`, un `HomeDirectory` en S3 y un rol IAM (`--role`) que acota los permisos efectivos de ese socio.
+**Modelo mental:** Cada servidor Transfer Family se localiza por `ServerId` o etiqueta `Name`, sigue un ciclo de vida explícito (`ONLINE ↔ OFFLINE`), y cada usuario creado en él asocia un `UserName`, un `HomeDirectory` en S3 y un rol IAM (`--role`) que acota los permisos efectivos de ese socio.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`HomeDirectory`:** Ruta base dentro de S3 (`/bucket/carpeta`) en la que queda enjaulado el usuario al conectarse por SFTP.
 - **Ciclo de vida (`ONLINE` / `OFFLINE`):** Estados operativos controlados con `start-server` y `stop-server` que gobiernan disponibilidad y operaciones permitidas como el borrado.
 - **Rol IAM de usuario Transfer:** Rol asumido por el servicio cuando ese usuario específico lee o escribe objetos en el bucket S3 destino.
@@ -79,8 +75,6 @@ Al finalizar este tema podrás: administrar el ciclo de vida de un servidor etiq
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar ejecutar `delete-server` sobre un servidor en estado `ONLINE` o antes de detenerlo (o dejar usuarios huérfanos en flujos estrictos), u olvidar etiquetar el servidor con `--tags Key=Name,Value=demo-transfer` y luego no poder distinguir múltiples `ServerId` generados en pruebas sucesivas.
 ```bash
@@ -125,11 +119,11 @@ aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.State' --o
 #### Objetivos
 Al finalizar este tema podrás: generar un par de claves SSH, importar la clave pública real al usuario `socio-logistico` (Tema 2) y verificar su registro para habilitar autenticación sin contraseñas. Prerrequisitos: Tema 2 de este módulo.
 
-> **Problema real:** Entregar contraseñas SFTP estáticas por correo a proveedores externos facilita filtraciones, reutilización de credenciales y rotación traumática cada vez que cambia el equipo técnico del socio.
+**Problema real:** Entregar contraseñas SFTP estáticas por correo a proveedores externos facilita filtraciones, reutilización de credenciales y rotación traumática cada vez que cambia el equipo técnico del socio.
 
-> **Modelo mental:** Transfer Family implementa autenticación asimétrica por clave pública SSH gestionada por usuario: el socio conserva su **clave privada** de forma exclusiva y entrega únicamente la **clave pública (`.pub`)**, que se registra con `import-ssh-public-key` generando un `SshPublicKeyId` para permitir múltiples claves simultáneas y rotación sin corte de servicio.
+**Modelo mental:** Transfer Family implementa autenticación asimétrica por clave pública SSH gestionada por usuario: el socio conserva su **clave privada** de forma exclusiva y entrega únicamente la **clave pública (`.pub`)**, que se registra con `import-ssh-public-key` generando un `SshPublicKeyId` para permitir múltiples claves simultáneas y rotación sin corte de servicio.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Clave pública SSH (`.pub`):** Mitad pública no secreta de un par criptográfico RSA o Ed25519 registrada en el servidor para verificar la firma del cliente.
 - **`import-ssh-public-key`:** Operación de Transfer Family que asocia una clave pública a un usuario concreto y devuelve un `SshPublicKeyId`.
 - **Rotación sin tiempo muerto:** Capacidad de mantener dos claves públicas activas en un mismo usuario mientras el socio migra de la antigua a la nueva antes de revocar la primera.
@@ -141,9 +135,8 @@ Al finalizar este tema podrás: generar un par de claves SSH, importar la clave 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Pasar el archivo de clave **privada** (`/tmp/clave-socio`) en lugar de la clave **pública** (`/tmp/clave-socio.pub`) en `--ssh-public-key-body` (exponiendo el secreto y fallando la validación de formato OpenSSH), o incluir saltos de línea extra que rompan el parsing de la clave pública.
 
-> **Trampa común:** Pasar el archivo de clave **privada** (`/tmp/clave-socio`) en lugar de la clave **pública** (`/tmp/clave-socio.pub`) en `--ssh-public-key-body` (exponiendo el secreto y fallando la validación de formato OpenSSH), o incluir saltos de línea extra que rompan el parsing de la clave pública.
 ```bash
 # archivo: src/labs/modulo-30/tema-3-clave-ssh.sh — ejecutar con: bash tema-3-clave-ssh.sh
 # Si tienes varios servidores, filtra por la etiqueta Name=demo-transfer
@@ -188,13 +181,11 @@ aws transfer describe-user --server-id "$SERVER_ID" --user-name socio-logistico 
 #### Objetivos
 Al finalizar este tema podrás: comprobar en vivo, mediante un intento de conexión SFTP contra `demo-transfer`, dónde termina el plano de gestión implementado en Floci y qué parte corresponde al plano de datos pendiente. Prerrequisitos: Temas 1-3 de este módulo.
 
-> **Problema real:** Dar por sentado que la respuesta exitosa de las APIs de aprovisionamiento en un emulador garantiza también la existencia del socket de red real (como el puerto 22 SFTP) lleva a diseñar pruebas de integración end-to-end que fallan por suposiciones no verificadas de paridad.
+**Problema real:** Dar por sentado que la respuesta exitosa de las APIs de aprovisionamiento en un emulador garantiza también la existencia del socket de red real (como el puerto 22 SFTP) lleva a diseñar pruebas de integración end-to-end que fallan por suposiciones no verificadas de paridad.
 
-> **Modelo mental:** Todo servicio gestionado separa dos planos: el **plano de control/gestión** (APIs REST/CLI para definir servidores, usuarios, roles y claves SSH) y el **plano de datos** (el daemon de red SFTP que acepta conexiones TCP/22 y escribe bytes en S3); la Fase 1 de Transfer Family en Floci cubre el plano de control completo mientras el plano de datos permanece pendiente.
+**Modelo mental:** Todo servicio gestionado separa dos planos: el **plano de control/gestión** (APIs REST/CLI para definir servidores, usuarios, roles y claves SSH) y el **plano de datos** (el daemon de red SFTP que acepta conexiones TCP/22 y escribe bytes en S3); la Fase 1 de Transfer Family en Floci cubre el plano de control completo mientras el plano de datos permanece pendiente.
 
-#### Glosario del tema
-- **Plano de gestión (*Control Plane*):** Conjunto de APIs administrativas (`create-server`, `create-user`, `import-ssh-public-key`) que modelan configuración y estado del servicio.
-- **Plano de datos (*Data Plane*):** Capa de ejecución y red que recibe conexiones reales de clientes (sesiones SFTP sobre TCP/22) y transfiere archivos hacia el almacenamiento.
+#### Conceptos clave
 - **Límite documentado de paridad:** Frontera explícita entre capacidades ya emuladas en Floci y funciones aún no implementadas que deben validarse en AWS real o contenedores auxiliares.
 
 </details>
@@ -204,9 +195,8 @@ Al finalizar este tema podrás: comprobar en vivo, mediante un intento de conexi
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Configurar pipelines automatizados esperando que `sftp -i /tmp/clave-socio socio-logistico@localhost` complete una transferencia de archivos contra Floci Fase 1, en lugar de usar Floci para validar IaC/gestión de usuarios y probar la transferencia SFTP real contra un servidor OpenSSH de pruebas o AWS Transfer Family.
 
-> **Trampa común:** Configurar pipelines automatizados esperando que `sftp -i /tmp/clave-socio socio-logistico@localhost` complete una transferencia de archivos contra Floci Fase 1, en lugar de usar Floci para validar IaC/gestión de usuarios y probar la transferencia SFTP real contra un servidor OpenSSH de pruebas o AWS Transfer Family.
 ```bash
 # archivo: src/labs/modulo-30/tema-4-limites-fase-1.sh — ejecutar con: bash tema-4-limites-fase-1.sh
 SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
@@ -248,4 +238,40 @@ aws transfer create-user --server-id "$SERVER_ID" \
   --ssh-public-key-body "$(cat ~/.ssh/id_ed25519.pub)"
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 29: Azure y GCP](/curso/cloud/29) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Azure y GCP con Floci**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Transferencia de archivos gestionada con Transfer Family** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Transferencia de archivos gestionada con Transfer Family** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Transferencia de archivos gestionada con Transfer Family** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

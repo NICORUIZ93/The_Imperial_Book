@@ -8,8 +8,6 @@ En el módulo 10 escribiste sistemas en espacio de estados y obtuviste \(G(s)\) 
 - Relacionar la pérdida de controlabilidad u observabilidad con una cancelación polo-cero.
 - Calcular la ganancia \(K\) por igualación de coeficientes y por Ackermann, y la ganancia de referencia \(\bar N\).
 
-> **De dónde venimos:** En el [Módulo 24: Compensación en frecuencia](/curso/control-1/24) cerraste *Práctica verificable de Compensación en frecuencia*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Controlabilidad, observabilidad y ubicación de polos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: Controlabilidad · Intermedio · 30 min
@@ -23,24 +21,12 @@ Al finalizar este tema podrás:
 - Identificar modos no controlables en sistemas diagonales y explicar su relación directa con una cancelación polo-cero en \(G(s)\).
 - Verificar la controlabilidad numéricamente en Python con `ct.ctrb` y `np.linalg.matrix_rank`.
 
-> **Problema real:** Antes de gastar semanas sintonizando un controlador para un satélite con ruedas de reacción o un puente grúa con carga suspendida, el ingeniero debe comprobar si los actuadores disponibles realmente pueden excitar todos los modos dinámicos internos. Si un modo inestable es no controlable, ningún algoritmo de control podrá estabilizar el sistema sin añadir o reubicar actuadores.
+**Problema real:** Antes de gastar semanas sintonizando un controlador para un satélite con ruedas de reacción o un puente grúa con carga suspendida, el ingeniero debe comprobar si los actuadores disponibles realmente pueden excitar todos los modos dinámicos internos. Si un modo inestable es no controlable, ningún algoritmo de control podrá estabilizar el sistema sin añadir o reubicar actuadores.
 
-> **Modelo mental:** Un sistema es completamente controlable si la entrada \(u(t)\) puede llevar el vector de estados \(x\) desde cualquier punto inicial a cualquier objetivo en tiempo finito; ocurre si y solo si la matriz \(\mathcal{C} = [B \;\; AB \;\; \dots \;\; A^{n-1}B]\) tiene rango pleno \(n\). Piensa en \(B\) como la dirección en que empuja el actuador y en \(AB, A^2B, \dots\) como las nuevas direcciones que la propia dinámica del sistema va girando; si todas esas direcciones abarcan el espacio completo \(\mathbb{R}^n\), puedes conducir el estado a donde quieras.
+**Modelo mental:** Un sistema es completamente controlable si la entrada \(u(t)\) puede llevar el vector de estados \(x\) desde cualquier punto inicial a cualquier objetivo en tiempo finito; ocurre si y solo si la matriz \(\mathcal{C} = [B \;\; AB \;\; \dots \;\; A^{n-1}B]\) tiene rango pleno \(n\). Piensa en \(B\) como la dirección en que empuja el actuador y en \(AB, A^2B, \dots\) como las nuevas direcciones que la propia dinámica del sistema va girando; si todas esas direcciones abarcan el espacio completo \(\mathbb{R}^n\), puedes conducir el estado a donde quieras.
 
 #### CÓMO FUNCIONA
 Por el teorema de Cayley-Hamilton, cualquier potencia \(A^k\) con \(k \ge n\) es combinación lineal de \(I, A, \dots, A^{n-1}\), por lo que el subespacio alcanzable queda completamente generado por las columnas de \(\mathcal{C} = [B \;\; AB \;\; \dots \;\; A^{n-1}B]\). Cuando \(\text{rango}(\mathcal{C}) < n\), existe al menos un modo propio que no recibe energía de \(u(t)\): en la función de transferencia \(G(s) = C(sI - A)^{-1}B\), ese modo desaparece por una cancelación exacta polo-cero.
-
-#### Glosario del tema
-- **Matriz de controlabilidad (\(\mathcal{C}\))**
-  - **Definición técnica:** Matriz de dimensión \(n \times nm\) definida como \(\mathcal{C} = [B \;\; AB \;\; A^2B \;\; \dots \;\; A^{n-1}B]\); el par \((A, B)\) es controlable si y solo si \(\text{rango}(\mathcal{C}) = n\).
-  - **En palabras sencillas:** La prueba algebraica que te dice si el actuador tiene «palanca» sobre todas las variables de estado del sistema.
-  - **Ejemplo:** Para la planta en forma canónica controlable del módulo, \(\mathcal{C} = \begin{bmatrix} 0 & 1 \\ 1 & -3 \end{bmatrix}\) tiene \(\det(\mathcal{C}) = -1 \ne 0\), luego rango \(2\) (controlable).
-  - **Error típico:** Concluir que un sistema es controlable solo porque \(B \ne 0\); si \(B\) es un autovector de \(A\), \(AB\) resulta paralelo a \(B\) y el rango colapsa a \(1\).
-- **Cancelación polo-cero**
-  - **Definición técnica:** Coincidencia de una raíz del numerador y del denominador de \(G(s)\) que oculta un autovalor de \(A\) en la relación entrada-salida, indicando pérdida de controlabilidad, de observabilidad o de ambas.
-  - **En palabras sencillas:** Un modo interno que queda invisible desde la entrada o la salida porque un cero lo tapa exactamente.
-  - **Ejemplo:** En el tercer bloque de código, \(G(s) = (s+1)/((s+1)(s+2))\) simplifica el polo en \(s = -1\), lo que corresponde a \(\text{rango}(\mathcal{C}) = 1 < 2\).
-  - **Error típico:** Pensar que una cancelación polo-cero elimina físicamente el modo interno; el estado sigue existiendo y, si el polo cancelado está en el semiplano derecho, el sistema explotará internamente.
 
 </details>
 
@@ -48,8 +34,6 @@ Por el teorema de Cayley-Hamilton, cualquier potencia \(A^k\) con \(k \ge n\) es
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # controlabilidad.py
@@ -110,24 +94,12 @@ Al finalizar este tema podrás:
 - Aplicar el principio de dualidad entre el par \((A, C)\) y el par controlable \((A^T, C^T)\).
 - Relacionar la falta de observabilidad con una cancelación polo-cero en la salida del sistema.
 
-> **Problema real:** En un motor síncrono de imanes permanentes o en un reactor químico, medir todas las variables internas (flujo magnético, concentraciones intermedias, velocidad angular) resulta caro o físicamente imposible. La observabilidad indica si un único sensor de salida \(y(t)\) contiene suficiente información dinámica para reconstruir el estado completo mediante un observador de software.
+**Problema real:** En un motor síncrono de imanes permanentes o en un reactor químico, medir todas las variables internas (flujo magnético, concentraciones intermedias, velocidad angular) resulta caro o físicamente imposible. La observabilidad indica si un único sensor de salida \(y(t)\) contiene suficiente información dinámica para reconstruir el estado completo mediante un observador de software.
 
-> **Modelo mental:** Un sistema es observable cuando midiendo únicamente la salida \(y(t)\) puedes reconstruir todo el estado interno \(x(t)\), verificado cuando la matriz \(\mathcal{O}\) tiene rango \(n\) (dual de la controlabilidad cambiando \((A, B)\) por \((A^T, C^T)\)). Físicamente, si conoces \(y(t) = Cx(t)\) y sus derivadas sucesivas \(\dot{y} = CAx, \ddot{y} = CA^2x, \dots\) (sin entrada), resuelves un sistema lineal para despejar \(x(0)\); ese sistema tiene solución única si y solo si las filas de \(\mathcal{O}\) son linealmente independientes.
+**Modelo mental:** Un sistema es observable cuando midiendo únicamente la salida \(y(t)\) puedes reconstruir todo el estado interno \(x(t)\), verificado cuando la matriz \(\mathcal{O}\) tiene rango \(n\) (dual de la controlabilidad cambiando \((A, B)\) por \((A^T, C^T)\)). Físicamente, si conoces \(y(t) = Cx(t)\) y sus derivadas sucesivas \(\dot{y} = CAx, \ddot{y} = CA^2x, \dots\) (sin entrada), resuelves un sistema lineal para despejar \(x(0)\); ese sistema tiene solución única si y solo si las filas de \(\mathcal{O}\) son linealmente independientes.
 
 #### CÓMO FUNCIONA
 La dualidad establece que \((A, C)\) es observable si y solo si \((A^T, C^T)\) es controlable, ya que \(\mathcal{O}(A, C)^T = [C^T \;\; A^T C^T \;\; \dots \;\; (A^T)^{n-1} C^T] = \mathcal{C}(A^T, C^T)\). Esta equivalencia no es solo una curiosidad algebraica: permite reutilizar exactamente las mismas rutinas de diseño de ubicación de polos (`ct.place`, `ct.acker`) para diseñar ganancias de observadores en el módulo siguiente.
-
-#### Glosario del tema
-- **Matriz de observabilidad (\(\mathcal{O}\))**
-  - **Definición técnica:** Matriz de dimensión \(np \times n\) formada apilando verticalmente \(C, CA, \dots, CA^{n-1}\); el par \((A, C)\) es observable si y solo si \(\text{rango}(\mathcal{O}) = n\).
-  - **En palabras sencillas:** La prueba matemática de si tus sensores «ven» todo lo que ocurre dentro de la planta, aunque algunas variables no se midan directamente.
-  - **Ejemplo:** Con \(A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}\) y \(C = \begin{bmatrix} 1 & 0 \end{bmatrix}\) (medimos posición \(x_1\)), \(\mathcal{O} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\) tiene rango \(2\): medir posición basta para inferir velocidad \(x_2\).
-  - **Error típico:** Creer que medir la velocidad \(x_2\) en un sistema con integrador siempre permite observar la posición \(x_1\); en \(\ddot{y} = u\), medir solo \(\dot{y}\) hace que la posición inicial \(y(0)\) sea completamente inobservable.
-- **Principio de dualidad**
-  - **Definición técnica:** Teorema que establece la equivalencia algebraica entre la observabilidad de \((A, C)\) y la controlabilidad de su sistema dual \((A^T, C^T)\).
-  - **En palabras sencillas:** Observabilidad y controlabilidad son las dos caras de la misma moneda tras transponer las matrices.
-  - **Ejemplo:** `np.linalg.matrix_rank(ct.obsv(A, Cz))` devuelve exactamente el mismo entero que `np.linalg.matrix_rank(ct.ctrb(A.T, Cz.T))`.
-  - **Error típico:** Olvidar transponer \(A\) al aplicar la dualidad y probar `(A, C.T)` en lugar de `(A.T, C.T)`.
 
 </details>
 
@@ -135,8 +107,6 @@ La dualidad establece que \((A, C)\) es observable si y solo si \((A^T, C^T)\) e
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # observabilidad.py
@@ -190,24 +160,12 @@ Al finalizar este tema podrás:
 - Calcular la preganancia de referencia \(\bar{N} = -\bigl(C(A - BK)^{-1}B\bigr)^{-1}\) para lograr error estacionario nulo al escalón.
 - Verificar los polos asignados y la respuesta transitoria (\(M_p\), \(t_s\)) usando SymPy y `python-control`.
 
-> **Problema real:** Un controlador PID clásico en un sistema de orden \(n \ge 3\) no tiene suficientes grados de libertad para ubicar todos los polos del lazo cerrado de forma independiente. Cuando dispones de la medición (o estimación) del vector de estados, la realimentación \(u = -Kx\) otorga exactamente \(n\) parámetros independientes para moldear la dinámica completa según especificaciones de \(M_p\) y \(t_s\).
+**Problema real:** Un controlador PID clásico en un sistema de orden \(n \ge 3\) no tiene suficientes grados de libertad para ubicar todos los polos del lazo cerrado de forma independiente. Cuando dispones de la medición (o estimación) del vector de estados, la realimentación \(u = -Kx\) otorga exactamente \(n\) parámetros independientes para moldear la dinámica completa según especificaciones de \(M_p\) y \(t_s\).
 
-> **Modelo mental:** Si la planta es controlable, aplicar la ley lineal \(u = -Kx + \bar{N}r\) transforma la matriz de dinámica a \((A - BK)\), permitiéndote mover libremente los polos de lazo cerrado mediante igualación polinomial o fórmula de Ackermann y ajustar \(\bar{N}\) para ganancia unitaria en continua. Al realimentar todo el estado, no añades ceros nuevos ni dinámicas parásitas: simplemente reescribes los coeficientes del polinomio característico de la planta.
+**Modelo mental:** Si la planta es controlable, aplicar la ley lineal \(u = -Kx + \bar{N}r\) transforma la matriz de dinámica a \((A - BK)\), permitiéndote mover libremente los polos de lazo cerrado mediante igualación polinomial o fórmula de Ackermann y ajustar \(\bar{N}\) para ganancia unitaria en continua. Al realimentar todo el estado, no añades ceros nuevos ni dinámicas parásitas: simplemente reescribes los coeficientes del polinomio característico de la planta.
 
 #### CÓMO FUNCIONA
 Dado el polinomio deseado \(\phi(s) = s^n + \alpha_1 s^{n-1} + \dots + \alpha_n\) (por ejemplo \(s^2 + 6s + 25\) para polos en \(-3 \pm j4\)), el método directo expande \(\det(sI - A + BK)\) e iguala potencia a potencia con \(\phi(s)\). Como alternativa sistemática válida para cualquier representación controlable de una entrada, la fórmula de Ackermann obtiene \(K = \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix} \mathcal{C}^{-1} \phi(A)\). Finalmente, como \(u = -Kx + r\) no incluye integrador, la ganancia DC cambia a \(-C(A-BK)^{-1}B\); escalar la referencia por \(\bar{N} = -1 / (C(A-BK)^{-1}B)\) restituye ganancia estática unitaria.
-
-#### Glosario del tema
-- **Fórmula de Ackermann**
-  - **Definición técnica:** Expresión cerrada \(K = e_n^T \mathcal{C}^{-1} \phi(A)\) que calcula el vector de realimentación de estados para sistemas SISO controlables, donde \(e_n^T = [0,\dots,0,1]\) y \(\phi(A)\) es el polinomio característico deseado evaluado en la matriz \(A\).
-  - **En palabras sencillas:** Una receta matricial directa para hallar \(K\) sin tener que transformar primero el sistema a forma canónica controlable.
-  - **Ejemplo:** Para \(A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}\) y \(\phi(s) = s^2 + 6s + 25\), Ackermann produce exactamente \(K = [23,\; 3]\).
-  - **Error típico:** Aplicar `ct.acker` en sistemas de orden alto (\(n \ge 8\)) o con varias entradas; para eso es numéricamente superior `ct.place` (algoritmo de Kautsky-Nichols-Van Dooren).
-- **Pregancia de referencia (\(\bar{N}\))**
-  - **Definición técnica:** Factor escalar que multiplica la referencia en \(u = -Kx + \bar{N}r\), calculado como \(\bar{N} = -\bigl(C(A - BK)^{-1}B\bigr)^{-1}\) para garantizar \(y(\infty) = r\) ante un escalón constante.
-  - **En palabras sencillas:** El ajuste de escala en la entrada de referencia para que el sistema se detenga exactamente en el valor pedido y no por debajo.
-  - **Ejemplo:** Al pasar el término independiente de \(2\) a \(25\) con \(K = [23,\; 3]\), la ganancia DC baja a \(1/25\), por lo que \(\bar{N} = 25\).
-  - **Error típico:** Confiar en \(\bar{N}\) para rechazar perturbaciones constantes o errores de modelo; como \(\bar{N}\) actúa en lazo abierto sobre \(r\), cualquier desviación en \(A\) o \(B\) reintroduce error estacionario (para robustez se requiere acción integral).
 
 </details>
 
@@ -215,8 +173,6 @@ Dado el polinomio deseado \(\phi(s) = s^n + \alpha_1 s^{n-1} + \dots + \alpha_n\
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```python
 # ubicacion.py
@@ -257,7 +213,7 @@ print("ganancia estatica =", round(float(ct.dcgain(T)), 6))
 print("Mp =", round(info["Overshoot"], 2), "% ts =", round(info["SettlingTime"], 2), "s")
 ```
 
-> **Trampa común:** Invertir el signo de la realimentación y simular \(A + BK\) en lugar de \(A - BK\) cuando se usa \(u = -Kx\). Ese error desplaza los polos hacia el semiplano derecho en vez de hacia los polos deseados.
+**Trampa común:** Invertir el signo de la realimentación y simular \(A + BK\) en lugar de \(A - BK\) cuando se usa \(u = -Kx\). Ese error desplaza los polos hacia el semiplano derecho en vez de hacia los polos deseados.
 
 #### Ejercicio verificable 3
 Para la misma planta \(A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}\), \(B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\), \(C = \begin{bmatrix} 1 & 0 \end{bmatrix}\), calcula analíticamente el vector de ganancias \(K = [k_1,\; k_2]\) y la preganancia \(\bar{N}\) que ubican los polos del lazo cerrado en \(s = -4 \pm j4\).
@@ -276,4 +232,40 @@ Para la misma planta \(A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}\), \(B
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 26: Observadores](/curso/control-1/26) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Observadores de estado**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Controlabilidad, observabilidad y ubicación de polos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Controlabilidad, observabilidad y ubicación de polos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Controlabilidad, observabilidad y ubicación de polos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

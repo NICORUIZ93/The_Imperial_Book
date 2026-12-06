@@ -1,7 +1,5 @@
 # Módulo 11: APIs con API Gateway
 
-> **De dónde venimos:** En el [Módulo 10: Lambda](/curso/cloud/10) cerraste *Práctica verificable de Lambda*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **APIs con API Gateway**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué es API Gateway y tipos de API — REST, HTTP, WebSocket · Avanzado · 35 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: diferenciar APIs REST, HTTP y WebSocket en API Gateway y crear el contenedor inicial de la API REST para exponer `confirmar-entrega` como endpoint HTTP. Prerrequisitos: Módulo 5 completo.
 
-> **Problema real:** Elegir una API REST completa cuando solo necesitas un proxy HTTP ligero hacia Lambda o intentar hacer streaming bidireccional sobre REST en lugar de WebSocket dispara costos innecesarios o obliga a implementar *polling* ineficiente desde el cliente.
+**Problema real:** Elegir una API REST completa cuando solo necesitas un proxy HTTP ligero hacia Lambda o intentar hacer streaming bidireccional sobre REST en lugar de WebSocket dispara costos innecesarios o obliga a implementar *polling* ineficiente desde el cliente.
 
-> **Modelo mental:** API Gateway funciona como la puerta de entrada gestionada frente a tus backends: termina conexiones TLS, enruta peticiones por método y ruta, aplica límites de tráfico (*throttling*) y traduce peticiones web en eventos hacia Lambda u otros servicios.
+**Modelo mental:** API Gateway funciona como la puerta de entrada gestionada frente a tus backends: termina conexiones TLS, enruta peticiones por método y ruta, aplica límites de tráfico (*throttling*) y traduce peticiones web en eventos hacia Lambda u otros servicios.
 
-#### Glosario del tema
+#### Conceptos clave
 - **REST API (v1):** Modalidad completa de API Gateway con soporte para modelos de validación JSON Schema, plantillas VTL, llaves de API y caché por stage.
 - **HTTP API (v2):** Alternativa optimizada más económica y de menor latencia para integraciones proxy directas con Lambda o backends HTTP con autenticación JWT/OIDC.
 - **WebSocket API:** Canal bidireccional persistente basado en rutas de conexión (`$connect`, `$disconnect`, `$default`) para chats o notificaciones en tiempo real.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: diferenciar APIs REST, HTTP y WebSocket en API G
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Confundir los comandos de `aws apigateway` (para REST API v1) con `aws apigatewayv2` (para HTTP y WebSocket APIs); los IDs generados no son intercambiables entre ambos CLI subcommands.
 
@@ -63,11 +59,11 @@ Lista las APIs REST registradas con `aws apigateway get-rest-apis --query "items
 #### Objetivos
 Al finalizar este tema podrás: estructurar recursos y métodos HTTP en API Gateway, crear el recurso `/entregas` con su método `POST` y comprender por qué API Gateway necesita permiso explícito en la política de recursos de Lambda para invocarla. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Configurar una integración entre API Gateway y Lambda olvidando agregar el permiso `lambda:InvokeFunction` para el principal `apigateway.amazonaws.com` hace que cada llamada HTTP del cliente falle con `500` o `403` por falta de autorización entre servicios.
+**Problema real:** Configurar una integración entre API Gateway y Lambda olvidando agregar el permiso `lambda:InvokeFunction` para el principal `apigateway.amazonaws.com` hace que cada llamada HTTP del cliente falle con `500` o `403` por falta de autorización entre servicios.
 
-> **Modelo mental:** Una API REST se organiza como un árbol de rutas (recursos padre e hijo a partir de `ROOT_ID`) donde cada nodo soporta métodos HTTP (`GET`, `POST`, `PUT`, `DELETE`) y cada ruta desplegada exige tanto enrutamiento en API Gateway como permiso de invocación otorgado en el lado de la función Lambda.
+**Modelo mental:** Una API REST se organiza como un árbol de rutas (recursos padre e hijo a partir de `ROOT_ID`) donde cada nodo soporta métodos HTTP (`GET`, `POST`, `PUT`, `DELETE`) y cada ruta desplegada exige tanto enrutamiento en API Gateway como permiso de invocación otorgado en el lado de la función Lambda.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Recurso (`create-resource`):** Segmento de ruta URL (por ejemplo `/entregas` o `{id}`) anidado bajo el recurso raíz `/` u otro recurso padre.
 - **Método (`put-method`):** Verbo HTTP (`POST`, `GET`, etc.) habilitado sobre un recurso junto con su tipo de autorización (`NONE`, `AWS_IAM`, `COGNITO_USER_POOLS`).
 - **Política basada en recursos (`add-permission`):** Regla adjunta directamente a la función Lambda que autoriza a un servicio específico (`apigateway.amazonaws.com`) y `source-arn` a invocarla.
@@ -78,8 +74,6 @@ Al finalizar este tema podrás: estructurar recursos y métodos HTTP en API Gate
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar el método `OPTIONS` y las cabeceras `Access-Control-Allow-*` cuando un frontend web en navegador llama al endpoint (fallo CORS preflight), o definir mal el `source-arn` en `add-permission` bloqueando la invocación en otro stage o método.
 
@@ -148,9 +142,9 @@ Inspecciona los recursos registrados en tu API con `aws apigateway get-resources
 #### Objetivos
 Al finalizar este tema podrás: conectar el método `POST /entregas` con `confirmar-entrega` mediante integración `AWS_PROXY` y otorgar el permiso `lambda:InvokeFunction` necesario en la política de la función. Prerrequisitos: Tema 2 de este módulo, Módulo 5 completo.
 
-> **Problema real:** Usar integración no-proxy (`AWS`) sin plantillas VTL o devolver un payload sin `statusCode` en integración `AWS_PROXY` rompe la respuesta HTTP con `502 Bad Gateway`, dificultando leer cabeceras, query params y cuerpo original desde Lambda.
+**Problema real:** Usar integración no-proxy (`AWS`) sin plantillas VTL o devolver un payload sin `statusCode` en integración `AWS_PROXY` rompe la respuesta HTTP con `502 Bad Gateway`, dificultando leer cabeceras, query params y cuerpo original desde Lambda.
 
-> **Modelo mental:** En `AWS_PROXY`, API Gateway actúa como un túnel transparente: empaqueta toda la petición HTTP (método, ruta, cabeceras, query string y `body` en bruto) dentro del `event` de Lambda, y espera exactamente `{ statusCode, headers, body }` de regreso para construir la respuesta HTTP al cliente.
+**Modelo mental:** En `AWS_PROXY`, API Gateway actúa como un túnel transparente: empaqueta toda la petición HTTP (método, ruta, cabeceras, query string y `body` en bruto) dentro del `event` de Lambda, y espera exactamente `{ statusCode, headers, body }` de regreso para construir la respuesta HTTP al cliente.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -172,7 +166,7 @@ sequenceDiagram
 2. **Consulta al almacenamiento:** La función Lambda lee el `event`, ejecuta `get-item` o `query` sobre DynamoDB y recibe los items encontrados.
 3. **Respuesta HTTP controlada por Lambda:** Lambda devuelve un JSON con contrato estricto (`{ statusCode: 200, body: JSON }`) y API Gateway lo traduce literalmente a la respuesta HTTP 200 que recibe el cliente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Integración `AWS_PROXY`:** Modo donde API Gateway reenvía el request HTTP íntegro a Lambda sin transformaciones VTL y delega en Lambda el código de estado y cabeceras de respuesta.
 - **`integration-http-method POST`:** Método HTTP interno que API Gateway usa siempre al invocar el endpoint Invoke de AWS Lambda, sin importar si la ruta pública es `GET`, `PUT` o `POST`.
 - **URI de invocación de Lambda:** Dirección ARN interna con formato `arn:aws:apigateway:<region>:lambda:path/2015-03-31/functions/<lambda-arn>/invocations`.
@@ -184,9 +178,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Configurar `--integration-http-method GET` en una ruta pública `GET` hacia Lambda; la API de invocación de AWS Lambda siempre exige `POST`, así que cualquier otro valor falla al desplegar o invocar la integración.
+**Trampa común:** Configurar `--integration-http-method GET` en una ruta pública `GET` hacia Lambda; la API de invocación de AWS Lambda siempre exige `POST`, así que cualquier otro valor falla al desplegar o invocar la integración.
 
 ```
 Integración PROXY (AWS_PROXY):                Integración NO PROXY (AWS):
@@ -225,11 +217,11 @@ Verifica la integración configurada con `aws apigateway get-integration --rest-
 #### Objetivos
 Al finalizar este tema podrás: definir un modelo JSON Schema en API Gateway, asociar un validador de cuerpo (`RequestValidator`) al método `POST /entregas` y rechazar peticiones malformadas en el borde antes de invocar y facturar Lambda. Prerrequisitos: Tema 3 de este módulo.
 
-> **Problema real:** Si un bug en un cliente o un escáner automatizado envía millones de peticiones sin campos obligatorios, dejar que todas lleguen hasta Lambda genera invocaciones inútiles, consumo de memoria y sobrecarga en logs y facturación.
+**Problema real:** Si un bug en un cliente o un escáner automatizado envía millones de peticiones sin campos obligatorios, dejar que todas lleguen hasta Lambda genera invocaciones inútiles, consumo de memoria y sobrecarga en logs y facturación.
 
-> **Modelo mental:** Los Modelos y `RequestValidator` convierten a API Gateway en un guardia de frontera: evalúa el esquema JSON declarado *antes* de llamar a la integración; si el cuerpo no cumple, responde `400 Bad Request` inmediatamente sin despertar la función Lambda.
+**Modelo mental:** Los Modelos y `RequestValidator` convierten a API Gateway en un guardia de frontera: evalúa el esquema JSON declarado *antes* de llamar a la integración; si el cuerpo no cumple, responde `400 Bad Request` inmediatamente sin despertar la función Lambda.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Modelo (`create-model`):** Contrato JSON Schema Draft 04 asociado a un `Content-Type` que describe propiedades obligatorias y tipos permitidos del payload.
 - **`RequestValidator`:** Componente de API Gateway que habilita la validación automática del cuerpo (`--validate-request-body`) y/o parámetros de ruta y query antes de la integración.
 - **`--patch-operations`:** Sintaxis JSON Patch (`op=replace,path=...`) usada para enlazar el `requestValidatorId` y los `requestModels` sobre un método existente.
@@ -241,9 +233,7 @@ Al finalizar este tema podrás: definir un modelo JSON Schema en API Gateway, as
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Crear el modelo y el `RequestValidator` pero olvidar asociar ambos al método (`requestModels` + `requestValidatorId`) o no volver a ejecutar `create-deployment` después del cambio, haciendo que la API siga aceptando cuerpos inválidos.
+**Trampa común:** Crear el modelo y el `RequestValidator` pero olvidar asociar ambos al método (`requestModels` + `requestValidatorId`) o no volver a ejecutar `create-deployment` después del cambio, haciendo que la API siga aceptando cuerpos inválidos.
 
 ```
 Petición POST /tareas con cuerpo malformado
@@ -281,11 +271,11 @@ Vincula el modelo `EntregaModel` al método `POST` mediante `--patch-operations 
 #### Objetivos
 Al finalizar este tema podrás: publicar una instantánea de tu API REST en un stage (`dev`), configurar variables de stage (como `lambdaAlias=produccion`) y verificar el flujo HTTP completo de extremo a extremo contra Floci. Prerrequisitos: Temas 1-4 de este módulo.
 
-> **Problema real:** Modificar rutas, validadores o integraciones en API Gateway y probar inmediatamente la URL publicada produce frustración porque el tráfico sigue viendo la versión anterior hasta que se crea un nuevo `Deployment` asociado al stage.
+**Problema real:** Modificar rutas, validadores o integraciones en API Gateway y probar inmediatamente la URL publicada produce frustración porque el tráfico sigue viendo la versión anterior hasta que se crea un nuevo `Deployment` asociado al stage.
 
-> **Modelo mental:** Un stage (`dev`, `prod`) es un entorno publicado que apunta a una instantánea inmutable (`Deployment`) de la configuración de la API; sus *Stage Variables* funcionan como variables de entorno por etapa (por ejemplo para apuntar al alias de Lambda correspondiente) sin duplicar la definición de rutas.
+**Modelo mental:** Un stage (`dev`, `prod`) es un entorno publicado que apunta a una instantánea inmutable (`Deployment`) de la configuración de la API; sus *Stage Variables* funcionan como variables de entorno por etapa (por ejemplo para apuntar al alias de Lambda correspondiente) sin duplicar la definición de rutas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Deployment (`create-deployment`):** Instantánea compilada de recursos, métodos e integraciones en un momento dado para hacerlos accesibles por red.
 - **Stage (`dev`, `prod`):** Entorno nombrado con URL propia y métricas/límites independientes que apunta a un `Deployment` específico.
 - **Variables de stage:** Pares clave-valor asociados al stage (`stageVariables.lambdaAlias`) que permiten parametrizar integraciones por entorno.
@@ -297,9 +287,7 @@ Al finalizar este tema podrás: publicar una instantánea de tu API REST en un s
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Editar un método o modelo y olvidar ejecutar `aws apigateway create-deployment --stage-name dev` de nuevo; en REST APIs los cambios quedan en borrador y nunca llegan al endpoint publicado sin un nuevo despliegue explícito.
+**Trampa común:** Editar un método o modelo y olvidar ejecutar `aws apigateway create-deployment --stage-name dev` de nuevo; en REST APIs los cambios quedan en borrador y nunca llegan al endpoint publicado sin un nuevo despliegue explícito.
 
 ```
 Configuración actual (recursos, métodos, integraciones)
@@ -343,4 +331,40 @@ curl -i -X POST "$AWS_ENDPOINT_URL/restapis/$API_ID/local/_user_request_/entrega
   -H "Content-Type: application/json" -d '{"envioId":"RF-601"}'
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 12: RDS](/curso/cloud/12) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Bases de datos relacionales con RDS (PostgreSQL real)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **APIs con API Gateway** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **APIs con API Gateway** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **APIs con API Gateway** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

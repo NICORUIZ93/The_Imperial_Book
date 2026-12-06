@@ -1,7 +1,5 @@
 # Módulo 10: API Gateway, patrón BFF y políticas de borde en Node
 
-> **De dónde venimos:** En el [Módulo 9: Observabilidad Node](/curso/node-microservices/9) dejaste listo en `~/labs/node-microservices/aurora-node-ms`: *Logger estructurado JSON con correlación traceId y contador de métricas RED en node-pedidos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/node-microservices/aurora-node-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · API Gateway, patrón BFF y políticas de borde en Node**.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué pertenece al API Gateway y qué pertenece a un BFF · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - adaptar y comprimir payloads por canal: Ahorra batería y datos en móvil
 - establecer timeouts estrictos por llamada agregada: Ningún servicio lento debe colgar toda la vista
 
-> **Antes de empezar:** Una app móvil necesita un JSON compacto con 4 campos; un panel web de administración necesita 20 campos y métricas. Un BFF adapta la respuesta para cada cliente.
+**Problema real:** Un equipo mete reglas de cálculo de impuestos dentro del Gateway y termina creando un monolito gigante en el borde.
 
-> **Problema real:** Un equipo mete reglas de cálculo de impuestos dentro del Gateway y termina creando un monolito gigante en el borde.
-
-> **Modelo mental:** El **Gateway** es el control de seguridad del aeropuerto (TLS, enrutamiento, rate limit); el **BFF** es un recepcionista dedicado que arma la bandeja exacta para móvil o para web, sin cocinar las reglas de negocio.
+**Modelo mental:** El **Gateway** es el control de seguridad del aeropuerto (TLS, enrutamiento, rate limit); el **BFF** es un recepcionista dedicado que arma la bandeja exacta para móvil o para web, sin cocinar las reglas de negocio.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Adaptar y comprimir payloads por canal:** Ahorra batería y datos en móvil.
 3. **Establecer timeouts estrictos por llamada agregada:** Ningún servicio lento debe colgar toda la vista.
 
-#### Glosario del tema
+#### Conceptos clave
 - **BFF (Backend for Frontend):** Servicio de borde dedicado a adaptar y agregar llamadas para un tipo de interfaz concreta (móvil o web).
 
 </details>
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-bff/ficha-producto.mjs` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/node-microservices/aurora-node-ms` (ya tienes `node-pedidos/logger.mjs`, `node-pedidos/traza-contexto.mjs`, `node-pedidos/metricas-red.mjs`) · Comando para probarlo: `node --check node-bff/ficha-producto.mjs`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -75,18 +69,15 @@ node --check node-bff/ficha-producto.mjs
 
 Usando `Promise.allSettled`, si el servicio de reseñas cae o da timeout, el cliente móvil sigue viendo el producto y puede comprar normalmente.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en ficha-producto.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en ficha-producto.mjs
+```
 
 > **Trampa común:** Usar `Promise.all` para combinar datos críticos (producto) con datos opcionales (reseñas): si fallan las reseñas, falla toda la pantalla.
 
-> **Si algo falla:**
-> - **El BFF crece sin control:** Si ves lógica de negocio (`if (cliente.esOro) descuento = ...`) dentro del BFF, muévela al microservicio de dominio correspondiente.
-
-> **Dudas frecuentes:**
-> - *¿Todo proyecto necesita un BFF?* No: incorpóralo cuando las necesidades de móvil, web y terceros divergen claramente.
+**Si algo falla:**
+- **El BFF crece sin control:** Si ves lógica de negocio (`if (cliente.esOro) descuento = ...`) dentro del BFF, muévela al microservicio de dominio correspondiente.
 
 #### Ejercicio verificable 1
 ¿Por qué `Promise.allSettled` es mejor que `Promise.all` en un BFF al combinar un dato crítico (producto) con uno opcional (reseñas)?
@@ -106,11 +97,9 @@ Al terminar este tema sabrás:
 - medir uso real por versión en métricas: Nunca apagues `v1` sin confirmar que el tráfico es casi cero
 - aplicar límites de tamaño de payload en el borde: Detiene abusos antes de que lleguen a los servicios internos
 
-> **Antes de empezar:** Al evolucionar APIs necesitas convivir con versiones `/v1/` y `/v2/` mientras las apps móviles antiguas se actualizan.
+**Problema real:** Despliegas cambios incompatibles en `/api/productos` y todas las apps instaladas en teléfonos dejan de funcionar el mismo día.
 
-> **Problema real:** Despliegas cambios incompatibles en `/api/productos` y todas las apps instaladas en teléfonos dejan de funcionar el mismo día.
-
-> **Modelo mental:** El enrutamiento por versión en el borde dirige `/api/v1/*` a la ruta compatible y `/api/v2/*` a la nueva, midiendo cuándo baja a cero el uso de `v1` para retirarla con seguridad.
+**Modelo mental:** El enrutamiento por versión en el borde dirige `/api/v1/*` a la ruta compatible y `/api/v2/*` a la nueva, midiendo cuándo baja a cero el uso de `v1` para retirarla con seguridad.
 
 #### Cómo funciona
 
@@ -124,7 +113,7 @@ flowchart LR
 2. **Medir uso real por versión en métricas:** Nunca apagues `v1` sin confirmar que el tráfico es casi cero.
 3. **Aplicar límites de tamaño de payload en el borde:** Detiene abusos antes de que lleguen a los servicios internos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Cabecera `Sunset`:** Cabecera HTTP estándar (RFC 8594) que indica la fecha prevista de retiro de un endpoint.
 
 </details>
@@ -133,8 +122,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-bff/versionado.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-bff/package.json` · Comando para probarlo: `node --check node-bff/versionado.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-bff/versionado.mjs`:
 
@@ -153,18 +140,15 @@ node --check node-bff/versionado.mjs
 
 Comunicar retiros por cabeceras estándar y métricas evita sorpresas a equipos integradores.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en versionado.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en versionado.mjs
+```
 
 > **Trampa común:** Mantener 5 versiones vivas simultáneamente durante años por no tener una política clara de retiro.
 
-> **Si algo falla:**
-> - **Versionado en URL vs cabeceras:** El prefijo `/api/v1/` es el más explícito, fácil de cachear y enrutar en gateways.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo NO hace falta crear `/v2/`?* Cuando solo añades campos nuevos opcionales (cambio compatible hacia atrás).
+**Si algo falla:**
+- **Versionado en URL vs cabeceras:** El prefijo `/api/v1/` es el más explícito, fácil de cachear y enrutar en gateways.
 
 #### Ejercicio verificable 2
 ¿Qué cabecera HTTP estándar anuncia a los clientes la fecha programada en que se retirará una versión antigua de un endpoint?
@@ -184,11 +168,9 @@ Al terminar este tema sabrás:
 - propagar el jwt original o emitir un token interno firmado de vida corta: Evita cabeceras planas falsificables
 - exponer solo el borde a internet; mantener `node-catalogo` y `node-pedidos` en red privada: Reduce drásticamente la superficie de ataque
 
-> **Antes de empezar:** El Gateway valida el tráfico externo, pero los servicios internos tampoco deben confiar ciegamente en cabeceras manipulables.
+**Problema real:** Un atacante dentro de la red interna envía `X-User-Role: ADMIN` directamente al puerto interno y el servicio obedece.
 
-> **Problema real:** Un atacante dentro de la red interna envía `X-User-Role: ADMIN` directamente al puerto interno y el servicio obedece.
-
-> **Modelo mental:** En arquitectura Zero-Trust, el borde frena ataques externos y reenvía el token firmado (`Authorization: Bearer ...`) para que cada microservicio verifique la firma criptográfica real.
+**Modelo mental:** En arquitectura Zero-Trust, el borde frena ataques externos y reenvía el token firmado (`Authorization: Bearer ...`) para que cada microservicio verifique la firma criptográfica real.
 
 #### Cómo funciona
 
@@ -202,7 +184,7 @@ flowchart LR
 2. **Propagar el JWT original o emitir un token interno firmado de vida corta:** Evita cabeceras planas falsificables.
 3. **Exponer solo el borde a internet; mantener `node-catalogo` y `node-pedidos` en red privada:** Reduce drásticamente la superficie de ataque.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Trust Boundary:** Frontera donde cambia el nivel de confianza de los datos y deben validarse identidad y entradas.
 
 </details>
@@ -211,8 +193,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-bff/limpiar-cabeceras.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-bff/package.json` · Comando para probarlo: `node --check node-bff/limpiar-cabeceras.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-bff/limpiar-cabeceras.mjs`:
 
@@ -234,18 +214,15 @@ node --check node-bff/limpiar-cabeceras.mjs
 
 Descartar cabeceras `x-internal-*` en la frontera evita inyecciones de identidad desde clientes externos.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en limpiar-cabeceras.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en limpiar-cabeceras.mjs
+```
 
-> **Trampa común:** Publicar los puertos internos (`3001`, `3002`, `5432`) en `0.0.0.0` directo a internet saltándose el Gateway.
+**Trampa común:** Publicar los puertos internos (`3001`, `3002`, `5432`) en `0.0.0.0` directo a internet saltándose el Gateway.
 
-> **Si algo falla:**
-> - **¿mTLS entre BFF y servicios?** En Kubernetes con service mesh o certificados internos, mTLS añade autenticación mutua automática.
-
-> **Dudas frecuentes:**
-> - *¿El BFF puede cachear respuestas públicas?* Sí, respuestas de catálogo público con TTL corto reducen carga en picos.
+**Si algo falla:**
+- **¿mTLS entre BFF y servicios?** En Kubernetes con service mesh o certificados internos, mTLS añade autenticación mutua automática.
 
 #### Ejercicio verificable 3
 ¿Por qué el borde (Gateway/BFF) debe eliminar cabeceras internas como `x-internal-*` recibidas desde internet?
@@ -254,4 +231,40 @@ Descartar cabeceras `x-internal-*` en la frontera evita inyecciones de identidad
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Agregador BFF en Node con degradación parcial vía Promise.allSettled sin bloquear la ficha de producto* dentro de `~/labs/node-microservices/aurora-node-ms`. En el [Módulo 11: Mensajería y datos Node](/curso/node-microservices/11) continuaremos sobre estos mismos archivos para avanzar a **Ruta Node · Mensajería avanzada: Outbox, consumidores idempotentes, Sagas y CQRS**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **API Gateway, patrón BFF y políticas de borde en Node** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **API Gateway, patrón BFF y políticas de borde en Node** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **API Gateway, patrón BFF y políticas de borde en Node** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

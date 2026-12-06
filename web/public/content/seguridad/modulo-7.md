@@ -1,7 +1,5 @@
 # Módulo 7: Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)
 
-> **De dónde venimos:** En el [Módulo 6: APIs, Secretos y Supply Chain](/curso/seguridad/6) dejaste listo en `~/labs/seguridad/aurora-sec`: *Guías operativas y defensas contra Mass Assignment y abuso en APIs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)**.
-
 ## Aprende construyendo
 
 ### Tema 1: Hardening de contenedores: usuario non-root, sistema de archivos solo lectura y cero capabilities extra · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - descartar todas las capabilities de linux (`--cap-drop=all`) y usar filesystem solo lectura: Un atacante no puede instalar binarios maliciosos en tiempo de ejecución
 - documentar el perfil de hardening en `docs/hardening-contenedores.md`: Plantilla reutilizable en Docker y Kubernetes
 
-> **Antes de empezar:** Si un atacante logra ejecutar código dentro de un contenedor que corre como `root`, escalar hacia el host o manipular archivos del contenedor es mucho más fácil.
+**Problema real:** Una imagen Docker corre como `root` con herramientas de red (`curl`, `nc`) instaladas, dando al atacante una caja de herramientas completa.
 
-> **Problema real:** Una imagen Docker corre como `root` con herramientas de red (`curl`, `nc`) instaladas, dando al atacante una caja de herramientas completa.
-
-> **Modelo mental:** Endurecer un contenedor significa quitarle todo lo que no necesita: imagen mínima (*slim*/*distroless*), usuario **non-root**, `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false` y `capabilities: drop: ["ALL"]`.
+**Modelo mental:** Endurecer un contenedor significa quitarle todo lo que no necesita: imagen mínima (*slim*/*distroless*), usuario **non-root**, `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false` y `capabilities: drop: ["ALL"]`.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Descartar todas las capabilities de Linux (`--cap-drop=ALL`) y usar filesystem solo lectura:** Un atacante no puede instalar binarios maliciosos en tiempo de ejecución.
 3. **Documentar el perfil de hardening en `docs/hardening-contenedores.md`:** Plantilla reutilizable en Docker y Kubernetes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Superficie de ataque:** Conjunto total de puntos de entrada, herramientas y privilegios disponibles que un atacante podría aprovechar si compromete un sistema.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/hardening-contenedores.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/supply-chain.md` · Comando para probarlo: `test -f docs/hardening-contenedores.md && echo "Perfil hardening contenedores listo"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/hardening-contenedores.md`:
 
@@ -61,18 +55,15 @@ test -f docs/hardening-contenedores.md && echo "Perfil hardening contenedores li
 
 Estas 3 reglas eliminan la gran mayoría de técnicas post-explotación dentro de contenedores.
 
-> **Salida esperada:**
-> ```text
-> Perfil hardening contenedores listo
-> ```
+**Salida esperada:**
+```text
+Perfil hardening contenedores listo
+```
 
 > **Trampa común:** Montar `/var/run/docker.sock` dentro de un contenedor de aplicación: equivale a darle acceso `root` total sobre todo el servidor físico.
 
-> **Si algo falla:**
-> - **En Kubernetes:** Activa *Pod Security Admission* en modo `restricted` en los namespaces productivos.
-
-> **Dudas frecuentes:**
-> - *¿Qué es una imagen distroless?* Una imagen que contiene únicamente tu binario/runtime y certificados TLS, sin shell (`/bin/sh`) ni gestor de paquetes.
+**Si algo falla:**
+- **En Kubernetes:** Activa *Pod Security Admission* en modo `restricted` en los namespaces productivos.
 
 #### Ejercicio verificable 1
 ¿Por qué montar `/var/run/docker.sock` dentro de un contenedor de aplicación es un riesgo crítico de seguridad?
@@ -92,11 +83,9 @@ Al terminar este tema sabrás:
 - usar mtls (via service mesh o proxies) para tráfico sensible entre microservicios: Cifrado y autenticación mutua en tránsito interno
 - aplicar microsegmentación (`networkpolicies` / security groups) permitiendo solo los puertos exactos necesarios: Detiene movimiento lateral
 
-> **Antes de empezar:** El viejo modelo de «firewall perimetral» confiaba ciegamente en todo lo que ya estaba dentro de la red interna; hoy un solo contenedor comprometido permite movimiento lateral.
+**Problema real:** Un servicio interno acepta llamadas sin autenticación «porque solo viene de la VPC privada», permitiendo a un atacante interno vaciar la base de datos.
 
-> **Problema real:** Un servicio interno acepta llamadas sin autenticación «porque solo viene de la VPC privada», permitiendo a un atacante interno vaciar la base de datos.
-
-> **Modelo mental:** **Zero Trust** significa «nunca confíes por red, verifica siempre identidad criptográfica»: cada servicio demuestra quién es con **mTLS** o **tokens OIDC efímeros** (*Workload Identity / IRSA*), sin llaves estáticas ni confianza implícita por IP.
+**Modelo mental:** **Zero Trust** significa «nunca confíes por red, verifica siempre identidad criptográfica»: cada servicio demuestra quién es con **mTLS** o **tokens OIDC efímeros** (*Workload Identity / IRSA*), sin llaves estáticas ni confianza implícita por IP.
 
 #### Cómo funciona
 
@@ -109,7 +98,7 @@ flowchart LR
 2. **Usar mTLS (via Service Mesh o proxies) para tráfico sensible entre microservicios:** Cifrado y autenticación mutua en tránsito interno.
 3. **Aplicar microsegmentación (`NetworkPolicies` / Security Groups) permitiendo solo los puertos exactos necesarios:** Detiene movimiento lateral.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Zero Trust:** Arquitectura de seguridad que exige autenticación, autorización y cifrado explícitos en cada solicitud independientemente de si proviene de internet o de la red interna.
 - **Movimiento lateral:** Técnica mediante la cual un atacante que compromete un equipo o servicio salta hacia otros sistemas dentro de la red privada.
 
@@ -119,8 +108,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/zero-trust.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/hardening-contenedores.md` · Comando para probarlo: `test -f docs/zero-trust.md && echo "Guia Zero Trust lista"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/zero-trust.md`:
 
@@ -139,18 +126,15 @@ test -f docs/zero-trust.md && echo "Guia Zero Trust lista"
 
 Con Zero Trust, incluso si un componente cae, el atacante queda aislado sin poder saltar al resto del sistema.
 
-> **Salida esperada:**
-> ```text
-> Guia Zero Trust lista
-> ```
+**Salida esperada:**
+```text
+Guia Zero Trust lista
+```
 
 > **Trampa común:** Crear un rol IAM con `"Action": "*", "Resource": "*"` «para que funcione rápido» y olvidarlo así en producción.
 
-> **Si algo falla:**
-> - **Buena práctica Cloud:** Mantén bases de datos y buckets S3/GCS estrictamente privados (*Block Public Access*) sin IP pública.
-
-> **Dudas frecuentes:**
-> - *¿Qué es SPIFFE/SPIRE?* El estándar abierto para emitir certificados mTLS efímeros automáticos a cada microservicio.
+**Si algo falla:**
+- **Buena práctica Cloud:** Mantén bases de datos y buckets S3/GCS estrictamente privados (*Block Public Access*) sin IP pública.
 
 #### Ejercicio verificable 2
 ¿Qué cambia fundamentalmente el enfoque *Zero Trust* respecto a la seguridad perimetral tradicional?
@@ -170,11 +154,9 @@ Al terminar este tema sabrás:
 - cifrar discos, snapshots y backups con llaves kms y separar permisos de borrado: Protege incluso frente a ransomware
 - exponer a internet únicamente el load balancer / cdn + waf: Nunca el puerto 5432, 3306 o 6379
 
-> **Antes de empezar:** Una de las causas #1 de filtraciones masivas de datos no es un exploit sofisticado, sino un bucket S3/GCS o una base de datos dejados públicos por accidente.
+**Problema real:** Un backup de base de datos se sube a un bucket con lectura pública y aparece indexado horas después.
 
-> **Problema real:** Un backup de base de datos se sube a un bucket con lectura pública y aparece indexado horas después.
-
-> **Modelo mental:** Aplica 3 seguros en nube: **Block Public Access** a nivel de cuenta, **cifrado en reposo con KMS** en BD y backups, y **bases de datos exclusivamente en subredes privadas** sin acceso directo desde internet.
+**Modelo mental:** Aplica 3 seguros en nube: **Block Public Access** a nivel de cuenta, **cifrado en reposo con KMS** en BD y backups, y **bases de datos exclusivamente en subredes privadas** sin acceso directo desde internet.
 
 #### Cómo funciona
 
@@ -187,7 +169,7 @@ flowchart LR
 2. **Cifrar discos, snapshots y backups con llaves KMS y separar permisos de borrado:** Protege incluso frente a ransomware.
 3. **Exponer a internet únicamente el Load Balancer / CDN + WAF:** Nunca el puerto 5432, 3306 o 6379.
 
-#### Glosario del tema
+#### Conceptos clave
 - **WAF (Web Application Firewall):** Cortafuegos de capa HTTP que filtra bots maliciosos, escaneos masivos e intentos conocidos de inyección antes de que lleguen a tu aplicación.
 
 </details>
@@ -196,8 +178,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/cloud-seguridad.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/zero-trust.md` · Comando para probarlo: `test -f docs/cloud-seguridad.md && echo "Checklist Cloud segura listo"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/cloud-seguridad.md`:
 
@@ -216,18 +196,15 @@ test -f docs/cloud-seguridad.md && echo "Checklist Cloud segura listo"
 
 Cierra las malas configuraciones cloud que protagonizan la mayoría de brechas reales.
 
-> **Salida esperada:**
-> ```text
-> Checklist Cloud segura listo
-> ```
+**Salida esperada:**
+```text
+Checklist Cloud segura listo
+```
 
-> **Trampa común:** Permitir `0.0.0.0/0` en el Security Group de SSH (puerto 22) o PostgreSQL (puerto 5432) «solo para probar» y dejarlo abierto.
+**Trampa común:** Permitir `0.0.0.0/0` en el Security Group de SSH (puerto 22) o PostgreSQL (puerto 5432) «solo para probar» y dejarlo abierto.
 
-> **Si algo falla:**
-> - **Alternativa moderna a SSH público:** Usa AWS SSM Session Manager, GCP IAP o Tailscale sin abrir el puerto 22 a internet.
-
-> **Dudas frecuentes:**
-> - *¿Un WAF sustituye corregir SQLi/XSS en el código?* Nunca: el WAF es una capa externa útil contra ruido y ataques genéricos, pero la corrección real vive siempre en tu código.
+**Si algo falla:**
+- **Alternativa moderna a SSH público:** Usa AWS SSM Session Manager, GCP IAP o Tailscale sin abrir el puerto 22 a internet.
 
 #### Ejercicio verificable 3
 ¿Por qué los backups críticos deben almacenarse con cifrado e inmutabilidad (*Object Lock / WORM*) y permisos separados?
@@ -236,4 +213,40 @@ Cierra las malas configuraciones cloud que protagonizan la mayoría de brechas r
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Políticas de hardening de contenedores, IAM mínimo privilegio y guía Zero Trust* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 8: DevSecOps e Incidentes](/curso/seguridad/8) continuaremos sobre estos mismos archivos para avanzar a **Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

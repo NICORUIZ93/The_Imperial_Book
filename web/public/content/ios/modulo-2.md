@@ -14,8 +14,6 @@ ruta que comparten varias pantallas. Este módulo enseña dónde vive cada dato,
 **Esquema del módulo:** Tema 1 (`@State`) → Tema 2 (`@Binding`) → Tema 3 (`@Observable` y `@Bindable`) → Tema 4
 (`@Environment` y cuándo se redibuja una vista) → Proyecto 39.
 
-> **De dónde venimos:** En el [Módulo 1: SwiftUI](/curso/ios/1) cerraste *Práctica verificable de SwiftUI*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-2`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Estado y data flow**.
-
 ## Aprende construyendo
 
 ### Tema 1: @State: el estado que pertenece a una vista · Básico · 45 min
@@ -41,42 +39,11 @@ queda en la parada 1.
 Este tema usa **las vistas como `struct`** (Módulo 1, Tema 1), **`struct` y `mutating`** (Módulo 0, Tema 2) y
 **el medidor** (Módulo 1, Tema 2).
 
-#### Glosario del tema
-
-**`@State`**
-- **Definición técnica:** *property wrapper* que guarda un valor fuera del `struct` de la vista, en un almacenamiento que SwiftUI asocia a la **identidad** de esa vista; al cambiar, SwiftUI vuelve a evaluar el `body` de la vista dueña.
-- **En palabras sencillas:** un cajón que SwiftUI le guarda a la vista mientras siga en pantalla.
+#### Conceptos clave
+- **`@State`:** *property wrapper* que guarda un valor fuera del `struct` de la vista, en un almacenamiento que SwiftUI asocia a la **identidad** de esa vista; al cambiar, SwiftUI vuelve a evaluar el `body` de la vista dueña.
 - **Dónde se rompe la comparación:** el valor inicial solo se usa la primera vez; las siguientes veces que se crea el `struct`, SwiftUI ignora el valor inicial y devuelve el guardado.
-- **Ejemplo:** `@State private var cargados = 0` en `PantallaCarga`.
-- **Error típico:** declararlo público e inicializarlo desde afuera esperando que siga al padre.
-
-**identidad de una vista**
-- **Definición técnica:** lo que permite a SwiftUI saber que una vista es «la misma» entre dos evaluaciones: su posición en el árbol (identidad estructural) o un identificador explícito (`id`, `ForEach`).
-- **En palabras sencillas:** el número de casillero de la vista.
+- **identidad de una vista:** lo que permite a SwiftUI saber que una vista es «la misma» entre dos evaluaciones: su posición en el árbol (identidad estructural) o un identificador explícito (`id`, `ForEach`).
 - **Dónde se rompe la comparación:** el `struct` se crea de nuevo muchas veces; la identidad no cambia mientras la posición o el `id` sean los mismos.
-- **Ejemplo:** las tres etiquetas de `PantallaParadas` tienen posiciones distintas, así que tres cajones distintos.
-- **Error típico:** poner un `if` que cambia el tipo de la vista y perder el estado sin querer.
-
-**evaluación de `body`**
-- **Definición técnica:** cada vez que SwiftUI llama al `getter` de `body` para obtener la descripción actual; ocurre cuando cambia algo que la vista leyó o cuando su padre la crea con valores distintos.
-- **En palabras sencillas:** volver a leer la receta.
-- **Dónde se rompe la comparación:** evaluar no es redibujar píxeles: SwiftUI compara el resultado con el anterior y solo toca lo que cambió.
-- **Ejemplo:** la prueba cuenta 1 evaluación al montar y más tras tres toques.
-- **Error típico:** poner trabajo caro (formatear cientos de fechas, filtrar listas grandes) dentro de `body`.
-
-**`.id(_:)`**
-- **Definición técnica:** modificador que da a la vista una identidad explícita; si el valor cambia, SwiftUI la trata como una vista nueva: descarta su estado y crea uno desde el valor inicial.
-- **En palabras sencillas:** cambiarle el número de casillero a propósito.
-- **Dónde se rompe la comparación:** también reinicia animaciones, foco y posición de desplazamiento; no es gratis.
-- **Ejemplo:** `EtiquetaParadaCopiada(…).id(actual)` vuelve a copiar la parada cada vez que cambia.
-- **Error típico:** usar `.id(UUID())`, que crea una vista nueva en cada evaluación.
-
-**fuente de verdad**
-- **Definición técnica:** el único lugar donde vive un dato; las demás vistas reciben su valor (lectura) o un enlace (escritura), nunca una copia que evoluciona aparte.
-- **En palabras sencillas:** un solo dueño por dato.
-- **Dónde se rompe la comparación:** dos fuentes de verdad para lo mismo se desincronizan tarde o temprano.
-- **Ejemplo:** `actual` en `PantallaParadas` es la fuente; la etiqueta que copia en `@State` crea una segunda.
-- **Error típico:** «guardar una copia por si acaso» en la vista hija.
 
 #### CÓMO FUNCIONA
 
@@ -482,19 +449,19 @@ valor recibido           parada 1    parada 3
   muestra lo mismo.
 - El `.id(actual)` lo arregla a costa de crear una vista nueva cada vez: se pierde cualquier otro estado que tuviera.
 
-> **Error común.** Inicializar `@State` desde un parámetro (`_parada = State(initialValue: parada)`) y esperar que
-> siga los cambios del padre. El valor inicial se usa una sola vez. Si la vista solo muestra el dato, recíbelo con
-> `let`; si lo edita, recibe un `@Binding` (Tema 2).
+**Error común.** Inicializar `@State` desde un parámetro (`_parada = State(initialValue: parada)`) y esperar que
+siga los cambios del padre. El valor inicial se usa una sola vez. Si la vista solo muestra el dato, recíbelo con
+`let`; si lo edita, recibe un `@Binding` (Tema 2).
 
-> **Error común.** Sacar el estado a una variable global o a un singleton «para que se pueda cambiar». SwiftUI no se
-> entera del cambio y no vuelve a evaluar nada; además, en Swift 6 una variable global mutable no compila sin
-> aislamiento.
+**Error común.** Sacar el estado a una variable global o a un singleton «para que se pueda cambiar». SwiftUI no se
+entera del cambio y no vuelve a evaluar nada; además, en Swift 6 una variable global mutable no compila sin
+aislamiento.
 
-> **Buena práctica.** Declara `@State` siempre `private`: es de la vista, nadie de afuera debería poder
-> inicializarlo ni leerlo. Así el compilador te avisa si alguien intenta pasárselo.
+**Buena práctica.** Declara `@State` siempre `private`: es de la vista, nadie de afuera debería poder
+inicializarlo ni leerlo. Así el compilador te avisa si alguien intenta pasárselo.
 
-> **Prevenir errores.** Cuando una vista parezca «no actualizarse», mide antes de cambiar código: un `let _ =
-> Medidor.cuerpo("Nombre")` en el `body` dice si se evaluó, y `Medidor.mostrar` dice qué mostró.
+**Prevenir errores.** Cuando una vista parezca «no actualizarse», mide antes de cambiar código: un `let _ =
+Medidor.cuerpo("Nombre")` en el `body` dice si se evaluó, y `Medidor.mostrar` dice qué mostró.
 
 #### Checkpoint 1.1
 Si `PantallaParadas` tuviera un `if actual > 2 { EtiquetaParadaCopiada(…) }`, ¿qué mostraría la etiqueta al aparecer
@@ -507,8 +474,6 @@ después la ruta avanzara a 4, se quedaría en 3.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -583,42 +548,11 @@ nunca se entera de lo que se escribió. La segunda pasa una función `alCambiar`
 
 Este tema usa **`@State` y la fuente de verdad** (Tema 1) y **`struct` como valor** (Módulo 0, Tema 2).
 
-#### Glosario del tema
-
-**`@Binding`**
-- **Definición técnica:** *property wrapper* que no guarda nada: contiene un par «leer / escribir» hacia una fuente de verdad que vive en otro lugar.
-- **En palabras sencillas:** un control remoto del dato del padre.
+#### Conceptos clave
+- **`@Binding`:** *property wrapper* que no guarda nada: contiene un par «leer / escribir» hacia una fuente de verdad que vive en otro lugar.
 - **Dónde se rompe la comparación:** si la fuente desaparece (la vista padre se va), el enlace queda apuntando a nada; por eso solo se pasa hacia abajo.
-- **Ejemplo:** `@Binding var entrega: Entrega` en `FormularioEntrega`.
-- **Error típico:** declarar `@State` en la hija «porque también la cambia».
-
-**`$` (valor proyectado)**
-- **Definición técnica:** el prefijo `$` accede al `projectedValue` del *property wrapper*: en `@State` y en `@Binding` es un `Binding<Valor>`.
-- **En palabras sencillas:** pedir el control remoto en vez del dato.
+- **`$` (valor proyectado):** el prefijo `$` accede al `projectedValue` del *property wrapper*: en `@State` y en `@Binding` es un `Binding<Valor>`.
 - **Dónde se rompe la comparación:** `entrega` es el valor actual; `$entrega` es el enlace; confundirlos da errores de tipo.
-- **Ejemplo:** `FormularioEntrega(entrega: $entrega)`.
-- **Error típico:** pasar `entrega` (una copia) donde se pide un `Binding`.
-
-**enlace a un campo**
-- **Definición técnica:** `Binding` tiene búsqueda dinámica de miembros: `$entrega.recibio` es un `Binding<String>` que lee y escribe solo ese campo de la entrega.
-- **En palabras sencillas:** un control remoto para un solo botón del aparato.
-- **Dónde se rompe la comparación:** escribir el campo reemplaza el `struct` entero en la fuente: quien lea la entrega completa se entera.
-- **Ejemplo:** `TextField("Quién recibe", text: $entrega.recibio)`.
-- **Error típico:** crear `Binding(get:set:)` a mano para algo que ya da `$x.campo`.
-
-**`ForEach($…)`**
-- **Definición técnica:** variante de `ForEach` que recibe un `Binding` a una colección y entrega a cada fila un `Binding` a su elemento.
-- **En palabras sencillas:** un control remoto por cada fila.
-- **Dónde se rompe la comparación:** cada fila puede editar su elemento sin índices, pero ahora recibe un enlace y no un valor: SwiftUI la compara distinto (lo mide este tema).
-- **Ejemplo:** `ForEach($envios) { $envio in FilaConEnlace(envio: $envio) }`.
-- **Error típico:** usar índices (`ForEach(0..<envios.count)`) y que la app se caiga al borrar un elemento.
-
-**`.constant(…)`**
-- **Definición técnica:** `Binding.constant(valor)` crea un enlace que siempre devuelve ese valor e ignora las escrituras.
-- **En palabras sencillas:** un control remoto de juguete.
-- **Dónde se rompe la comparación:** en la vista previa puedes tocar los controles, pero nada cambia.
-- **Ejemplo:** `FormularioEntrega(entrega: .constant(Entrega()))`.
-- **Error típico:** usarlo fuera de vistas previas y preguntarse por qué el campo no deja escribir.
 
 #### CÓMO FUNCIONA
 
@@ -891,18 +825,18 @@ Tres filas; se marca entregada EN-4473 (solo cambia una):
   filas; con valores, **1**, la que cambió. SwiftUI puede comparar dos `Envio` y saltarse las filas iguales, pero no
   puede saber si dos `Binding` nuevos apuntan a lo mismo con el mismo valor, así que evalúa todas.
 
-> **Error común.** Darle a la vista hija su propio `@State` para un dato que el padre necesita. Son dos fuentes de
-> verdad y el padre nunca ve los cambios. Si el padre es el dueño, la hija recibe un `@Binding`.
+**Error común.** Darle a la vista hija su propio `@State` para un dato que el padre necesita. Son dos fuentes de
+verdad y el padre nunca ve los cambios. Si el padre es el dueño, la hija recibe un `@Binding`.
 
-> **Error común.** Recorrer índices (`ForEach(0..<envios.count) { i in … $envios[i] … }`). Si se borra un elemento
-> mientras la fila existe, el índice queda fuera de rango y la app se cierra. Usa `ForEach($envios)`, que identifica
-> cada fila por el `id` del elemento.
+**Error común.** Recorrer índices (`ForEach(0..<envios.count) { i in … $envios[i] … }`). Si se borra un elemento
+mientras la fila existe, el índice queda fuera de rango y la app se cierra. Usa `ForEach($envios)`, que identifica
+cada fila por el `id` del elemento.
 
-> **Buena práctica.** Pasa enlaces solo a las vistas que **editan**. Las que solo muestran reciben valores (`let`):
-> son más fáciles de reutilizar y, como mide este tema, SwiftUI puede saltárselas cuando su valor no cambió.
+**Buena práctica.** Pasa enlaces solo a las vistas que **editan**. Las que solo muestran reciben valores (`let`):
+son más fáciles de reutilizar y, como mide este tema, SwiftUI puede saltárselas cuando su valor no cambió.
 
-> **Prevenir errores.** Pon las reglas del formulario en el `struct` del núcleo (`faltantes`, `esValida`) y pruébalas
-> sin interfaz. La vista solo muestra el resultado; así la regla no se duplica entre el botón y el mensaje.
+**Prevenir errores.** Pon las reglas del formulario en el `struct` del núcleo (`faltantes`, `esValida`) y pruébalas
+sin interfaz. La vista solo muestra el resultado; así la regla no se duplica entre el botón y el mensaje.
 
 #### Checkpoint 2.1
 ¿Qué tipo tiene `$entrega.paquetes` dentro de `FormularioEntrega`?
@@ -914,8 +848,6 @@ campo `paquetes`.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe la entrega
 Crea `Entrega.swift` y sus pruebas en el núcleo; ejecuta `swift test`.
@@ -985,42 +917,11 @@ con `let ruta = RutaDelDia()` dentro de una vista hija, y los cambios desaparece
 
 Este tema usa **`@State` e identidad** (Tema 1), **enlaces** (Tema 2) y **clases y referencias** (Módulo 0, Tema 2).
 
-#### Glosario del tema
-
-**`@Observable`**
-- **Definición técnica:** macro del módulo Observation que convierte cada propiedad almacenada de una clase en una propiedad calculada que registra lecturas (`access`) y avisa de escrituras (`withMutation`) a través de un `ObservationRegistrar`.
-- **En palabras sencillas:** una clase que anota quién miró cada dato y les avisa solo a ellos.
+#### Conceptos clave
+- **`@Observable`:** macro del módulo Observation que convierte cada propiedad almacenada de una clase en una propiedad calculada que registra lecturas (`access`) y avisa de escrituras (`withMutation`) a través de un `ObservationRegistrar`.
 - **Dónde se rompe la comparación:** solo vigila lo que se lee **durante** el seguimiento; si una vista lee un dato en una tarea aparte, no queda registrada.
-- **Ejemplo:** `@MainActor @Observable public final class RutaDelDia`.
-- **Error típico:** marcar una `struct` con `@Observable` (solo sirve para clases).
-
-**seguimiento de accesos**
-- **Definición técnica:** `withObservationTracking(_:onChange:)` ejecuta un closure, registra cada propiedad observable leída y llama a `onChange` **una vez** cuando cambia cualquiera de ellas; SwiftUI lo usa al evaluar cada `body`.
-- **En palabras sencillas:** una lista de «a quién avisar» que se arma leyendo y se usa una sola vez.
+- **seguimiento de accesos:** `withObservationTracking(_:onChange:)` ejecuta un closure, registra cada propiedad observable leída y llama a `onChange` **una vez** cuando cambia cualquiera de ellas; SwiftUI lo usa al evaluar cada `body`.
 - **Dónde se rompe la comparación:** el aviso llega antes del cambio (`willSet`) y una sola vez; para seguir enterándose hay que volver a registrarse, que es lo que hace SwiftUI al evaluar el `body` de nuevo.
-- **Ejemplo:** el programa `Rastreo` en Linux.
-- **Error típico:** pensar que leer una propiedad calculada no registra nada: registra todo lo que la calculada lee.
-
-**`ObservableObject` y `@Published`**
-- **Definición técnica:** el mecanismo anterior, de Combine: la clase tiene un `objectWillChange` que se dispara cuando cambia **cualquier** propiedad `@Published`; las vistas lo observan con `@ObservedObject`, `@StateObject` o `@EnvironmentObject`.
-- **En palabras sencillas:** un timbre general: suena para todos, sin importar qué cambió.
-- **Dónde se rompe la comparación:** sigue funcionando y lo verás en mucho código existente; Apple publica una guía para migrar de `ObservableObject` a `@Observable` (iOS 17 o posterior).
-- **Ejemplo:** `RutaClasica` en este tema.
-- **Error típico:** mezclar `@ObservedObject` con un modelo `@Observable` (no hace falta ningún *wrapper* para leerlo).
-
-**`@Bindable`**
-- **Definición técnica:** *property wrapper* que, sobre un objeto `@Observable`, da enlaces a sus propiedades con `$modelo.propiedad`.
-- **En palabras sencillas:** sacar un control remoto de un campo del modelo compartido.
-- **Dónde se rompe la comparación:** no es dueño de nada ni observa más que una referencia normal; solo sirve para crear enlaces.
-- **Ejemplo:** `@Bindable var ruta: RutaDelDia` y `TextField("Conductor", text: $ruta.conductor)`.
-- **Error típico:** declarar el modelo con `let` y escribir `$ruta.conductor`: no compila.
-
-**`@MainActor`**
-- **Definición técnica:** atributo que aísla un tipo o una función al actor principal: su código corre en el hilo principal y el compilador rechaza accesos desde otros contextos sin `await`.
-- **En palabras sencillas:** «esto solo se toca desde el hilo de la interfaz».
-- **Dónde se rompe la comparación:** no hace lento el código; solo ordena desde dónde se toca. El trabajo pesado se hace fuera y se trae el resultado (Módulo 4).
-- **Ejemplo:** `RutaDelDia` es `@MainActor`, igual que las vistas.
-- **Error típico:** cambiar el modelo desde `Task.detached`, que Swift 6 rechaza al compilar.
 
 #### CÓMO FUNCIONA
 
@@ -1670,21 +1571,21 @@ Sin `@Bindable` no existe `$ruta`: `cannot find '$ruta' in scope`. El `$` lo da 
 propiedad `let` no tiene ninguno. El de la tarea suelta es igual de claro: `main actor-isolated property 'conductor' can not be mutated from a nonisolated context`. La
 corrección es saltar al actor principal (`Task { @MainActor in … }`) antes de tocar el modelo.
 
-> **Error común.** Crear el modelo con `let modelo = RutaDelDia()` dentro de una vista que no es la raíz. Cada vez
-> que el padre la crea de nuevo, nace otro modelo y se pierden los cambios. El dueño guarda el modelo en `@State` (o
-> lo recibe de afuera).
+**Error común.** Crear el modelo con `let modelo = RutaDelDia()` dentro de una vista que no es la raíz. Cada vez
+que el padre la crea de nuevo, nace otro modelo y se pierden los cambios. El dueño guarda el modelo en `@State` (o
+lo recibe de afuera).
 
-> **Error común.** Cambiar el modelo desde `Task.detached` o desde el *callback* de una librería que corre en otro
-> hilo. Con el modelo en `@MainActor`, Swift 6 lo rechaza al compilar, que es justo lo que quieres: salta al actor
-> principal para escribir.
+**Error común.** Cambiar el modelo desde `Task.detached` o desde el *callback* de una librería que corre en otro
+hilo. Con el modelo en `@MainActor`, Swift 6 lo rechaza al compilar, que es justo lo que quieres: salta al actor
+principal para escribir.
 
-> **Buena práctica.** Pasa a cada vista el modelo y deja que lea solo lo que dibuja. Con `@Observable`, el seguimiento
-> por propiedad hace el resto: no hace falta partir el modelo en pedazos para que la lista no se redibuje al cambiar
-> el conductor.
+**Buena práctica.** Pasa a cada vista el modelo y deja que lea solo lo que dibuja. Con `@Observable`, el seguimiento
+por propiedad hace el resto: no hace falta partir el modelo en pedazos para que la lista no se redibuje al cambiar
+el conductor.
 
-> **Prevenir errores.** Cuando un cambio no se refleje, revisa tres cosas: que la clase tenga `@Observable`, que la
-> vista lea la propiedad **en su `body`** (no en un `onAppear` que guarda una copia) y que la escritura no sea un valor
-> igual al anterior, que no avisa.
+**Prevenir errores.** Cuando un cambio no se refleje, revisa tres cosas: que la clase tenga `@Observable`, que la
+vista lea la propiedad **en su `body`** (no en un `onAppear` que guarda una copia) y que la escritura no sea un valor
+igual al anterior, que no avisa.
 
 #### Checkpoint 3.1
 Una vista solo lee `ruta.envios.count`. ¿Se vuelve a evaluar cuando cambia el estado de un envío (sin agregar ni
@@ -1698,8 +1599,6 @@ almacenada aparte.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El modelo y el rastreo
 Crea `RutaDelDia.swift` y `Rastreo/main.swift`; ejecuta `swift build` y `.build/debug/Rastreo`.
@@ -1770,42 +1669,11 @@ ruta en el entorno, la app se cierra al instante.
 
 Este tema usa **`@Observable`** (Tema 3), **`@State` como dueño** (Tema 1) y **Dynamic Type** (Módulo 1, Tema 3).
 
-#### Glosario del tema
-
-**`@Environment`**
-- **Definición técnica:** *property wrapper* que lee un valor del entorno de la vista: un `EnvironmentValues` por *key path* (`\.colorScheme`) o un objeto `@Observable` por su tipo (`RutaDelDia.self`).
-- **En palabras sencillas:** preguntarle al ambiente en vez de pedírselo al padre.
+#### Conceptos clave
+- **`@Environment`:** *property wrapper* que lee un valor del entorno de la vista: un `EnvironmentValues` por *key path* (`\.colorScheme`) o un objeto `@Observable` por su tipo (`RutaDelDia.self`).
 - **Dónde se rompe la comparación:** el valor viene del ancestro más cercano que lo puso; distintas ramas pueden tener valores distintos.
-- **Ejemplo:** `@Environment(\.unidadPeso) private var unidad`.
-- **Error típico:** usarlo para todo, incluso para datos que solo necesita el hijo directo: oculta de qué depende cada vista.
-
-**`EnvironmentValues`**
-- **Definición técnica:** colección de valores que SwiftUI propaga hacia abajo por el árbol; el sistema pone muchos (`colorScheme`, `locale`, `dynamicTypeSize`, `dismiss`) y puedes agregar los tuyos.
-- **En palabras sencillas:** las condiciones del ambiente: luz, idioma, tamaño de letra.
+- **`EnvironmentValues`:** colección de valores que SwiftUI propaga hacia abajo por el árbol; el sistema pone muchos (`colorScheme`, `locale`, `dynamicTypeSize`, `dismiss`) y puedes agregar los tuyos.
 - **Dónde se rompe la comparación:** cambiar un valor del entorno vuelve a evaluar a las vistas que lo leen, no a las que no.
-- **Ejemplo:** `\.colorScheme` es `.dark` en la captura oscura.
-- **Error típico:** leer `\.colorScheme` para elegir colores a mano en vez de usar colores semánticos.
-
-**`@Entry`**
-- **Definición técnica:** macro que, dentro de `extension EnvironmentValues`, crea la clave y la propiedad de un valor propio con su valor por defecto.
-- **En palabras sencillas:** inventar una condición nueva del ambiente en una línea.
-- **Dónde se rompe la comparación:** antes había que escribir un `EnvironmentKey` a mano; el resultado es el mismo.
-- **Ejemplo:** `@Entry var unidadPeso: UnidadPeso = .kilogramos`.
-- **Error típico:** un valor por defecto que esconde que nadie lo configuró; elige uno que sea correcto por sí solo.
-
-**`.environment(objeto)`**
-- **Definición técnica:** modificador que pone un objeto `@Observable` en el entorno de esa rama; las vistas lo leen con `@Environment(Tipo.self)`.
-- **En palabras sencillas:** dejar el modelo en la mesa para que lo tome quien lo necesite.
-- **Dónde se rompe la comparación:** si una vista lo pide y nadie lo puso, no hay valor por defecto: la app se cierra.
-- **Ejemplo:** `PantallaEntorno` pone `ruta` y `DetallePesos` la lee dos niveles más abajo.
-- **Error típico:** abrir una vista en una vista previa o en otra pantalla sin `.environment(…)`.
-
-**diagnóstico de redibujos**
-- **Definición técnica:** medir, en vez de suponer, cuándo se evalúa un `body`: con un contador propio (`let _ = Medidor.cuerpo(…)`) o con `let _ = Self._printChanges()`, que imprime qué dependencia cambió.
-- **En palabras sencillas:** poner un contador en la puerta.
-- **Dónde se rompe la comparación:** `_printChanges` empieza con guion bajo: es una ayuda de depuración, no una API para producción.
-- **Ejemplo:** la tabla de este tema, armada con los números del módulo.
-- **Error típico:** «optimizar» vistas que nunca se volvían a evaluar.
 
 #### CÓMO FUNCIONA
 
@@ -2278,21 +2146,21 @@ Test Suite 'All tests' passed at 2026-11-25 05:57:24.225.
 | Se asigna el mismo valor a una propiedad `@Observable` | `Rastreo` | no avisa |
 | Se modifica un elemento de un arreglo observable | `Rastreo` | avisa siempre |
 
-> **Error común.** Abrir una vista que pide `@Environment(Modelo.self)` sin que ningún ancestro lo haya puesto (una
-> vista previa, una hoja, una pantalla nueva). La app se cierra al evaluar el `body`. Pon el `.environment(…)` en la
-> raíz de cada punto de entrada y en cada vista previa.
+**Error común.** Abrir una vista que pide `@Environment(Modelo.self)` sin que ningún ancestro lo haya puesto (una
+vista previa, una hoja, una pantalla nueva). La app se cierra al evaluar el `body`. Pon el `.environment(…)` en la
+raíz de cada punto de entrada y en cada vista previa.
 
-> **Error común.** Leer `\.colorScheme` para pintar colores a mano (`esquema == .dark ? .white : .black`). Los
-> colores semánticos (`.primary`, `.secondary`, `.background`) ya se adaptan, y así respetas también el contraste
-> aumentado.
+**Error común.** Leer `\.colorScheme` para pintar colores a mano (`esquema == .dark ? .white : .black`). Los
+colores semánticos (`.primary`, `.secondary`, `.background`) ya se adaptan, y así respetas también el contraste
+aumentado.
 
-> **Buena práctica.** Usa el entorno para lo que es transversal (el modelo de la sesión, preferencias, servicios) y
-> parámetros para lo que es de una vista concreta. Una vista que recibe sus datos por parámetro se entiende leyendo
-> su inicializador.
+**Buena práctica.** Usa el entorno para lo que es transversal (el modelo de la sesión, preferencias, servicios) y
+parámetros para lo que es de una vista concreta. Una vista que recibe sus datos por parámetro se entiende leyendo
+su inicializador.
 
-> **Prevenir errores.** Ten una vista previa de cada vista que use el entorno con **su** `.environment(…)`, como
-> «Detalle en kilogramos»: si falta, el lienzo falla igual que la app, pero en tu máquina y no en la de la persona
-> usuaria.
+**Prevenir errores.** Ten una vista previa de cada vista que use el entorno con **su** `.environment(…)`, como
+«Detalle en kilogramos»: si falta, el lienzo falla igual que la app, pero en tu máquina y no en la de la persona
+usuaria.
 
 #### Checkpoint 4.1
 Si `SeccionResumen` pusiera `.environment(\.unidadPeso, .kilogramos)` sobre su `List`, ¿en qué unidad saldrían los
@@ -2305,8 +2173,6 @@ más cerca que `PantallaEntorno`.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La unidad en el núcleo
 Crea `UnidadPeso.swift` y su prueba; ejecuta `swift test`.
@@ -2470,4 +2336,40 @@ qué.
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 3: Navegación](/curso/ios/3) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Navegación**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Estado y flujo de datos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Estado y flujo de datos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Estado y flujo de datos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

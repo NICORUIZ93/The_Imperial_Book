@@ -1,7 +1,5 @@
 # Módulo 26: CI/CD nativo de AWS con CodeBuild y CodeDeploy
 
-> **De dónde venimos:** En el [Módulo 25: Bedrock / IA](/curso/cloud/25) cerraste *Práctica verificable de Bedrock / IA*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **CI/CD nativo de AWS con CodeBuild y CodeDeploy**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: CodeBuild — compilaciones reales dentro de contenedores Docker · Avanzado · 40 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Módulo 2 completo.
 
-> **Problema real:** Un servicio compila en el portátil de un desarrollador porque tiene una versión antigua de OpenSSL instalada globalmente, pero falla al desplegarse porque nunca se ejecutó en un entorno de compilación limpio y reproducible.
+**Problema real:** Un servicio compila en el portátil de un desarrollador porque tiene una versión antigua de OpenSSL instalada globalmente, pero falla al desplegarse porque nunca se ejecutó en un entorno de compilación limpio y reproducible.
 
-> **Modelo mental:** CodeBuild es un ejecutor efímero basado en contenedores: cada `start-build` levanta una imagen Docker limpia, ejecuta tus comandos de compilación en aislamiento, sube únicamente los artefactos declarados a S3 y destruye el contenedor al terminar.
+**Modelo mental:** CodeBuild es un ejecutor efímero basado en contenedores: cada `start-build` levanta una imagen Docker limpia, ejecuta tus comandos de compilación en aislamiento, sube únicamente los artefactos declarados a S3 y destruye el contenedor al terminar.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Proyecto de CodeBuild:** Definición reutilizable que vincula origen del código (`--source`), imagen de compilación (`--environment`), rol de servicio IAM y destino de artefactos (`--artifacts`).
 - **Artefacto de compilación:** Archivo o paquete resultante de la build (por ejemplo `salida.txt` o un `.zip`) que CodeBuild empaqueta y almacena en S3 para las etapas posteriores de despliegue.
 - **`--buildspec-override`:** Parámetro de `start-build` que permite suministrar o sustituir en línea las instrucciones de compilación para esa ejecución puntual.
@@ -35,8 +32,6 @@ Prerrequisitos: Módulo 2 completo.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-24/tema-1-codebuild-real.sh — ejecutar con: bash tema-1-codebuild-real.sh
@@ -100,12 +95,11 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Docker y Node.js; verifica `node --version`.
 
-> **Problema real:** Un `buildspec.yml` incluye `files: ['**/*']` sin `base-directory`; cada compilación empaqueta `node_modules`, archivos `.git` y temporales de 400 MB en S3, ralentizando todos los despliegues y exponiendo archivos internos que no debían publicarse.
+**Problema real:** Un `buildspec.yml` incluye `files: ['**/*']` sin `base-directory`; cada compilación empaqueta `node_modules`, archivos `.git` y temporales de 400 MB en S3, ralentizando todos los despliegues y exponiendo archivos internos que no debían publicarse.
 
-> **Modelo mental:** `buildspec.yml` es una línea de montaje determinista en cuatro estaciones ordenadas (`install → pre_build → build → post_build`): cada fase prepara el terreno para la siguiente y al final solo lo seleccionado por `base-directory` + `files` sale empaquetado hacia S3.
+**Modelo mental:** `buildspec.yml` es una línea de montaje determinista en cuatro estaciones ordenadas (`install → pre_build → build → post_build`): cada fase prepara el terreno para la siguiente y al final solo lo seleccionado por `base-directory` + `files` sale empaquetado hacia S3.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`buildspec.yml`:** Especificación YAML versionada junto al código fuente que declara las fases, comandos y artefactos de una compilación de CodeBuild.
 - **Fases (`install`, `pre_build`, `build`, `post_build`):** Etapas secuenciales que separan instalación de herramientas, preparación/autenticación, compilación principal y empaquetado/verificación (como `sha256sum`).
 - **`base-directory`:** Carpeta raíz relativa desde la que CodeBuild recolecta los archivos listados en `artifacts.files`, evitando arrastrar rutas intermedias o código fuente innecesario.
@@ -116,8 +110,6 @@ Prerrequisitos: Docker y Node.js; verifica `node --version`.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-buildspec && cd ejemplo-buildspec
@@ -202,9 +194,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Un equipo despliega una nueva versión de una función de pagos con `CodeDeployDefault.LambdaAllAtOnce`; un error de deserialización impacta al 100 % de los clientes en el primer segundo en vez de quedar contenido en un 10 % durante una ventana canary.
+**Problema real:** Un equipo despliega una nueva versión de una función de pagos con `CodeDeployDefault.LambdaAllAtOnce`; un error de deserialización impacta al 100 % de los clientes en el primer segundo en vez de quedar contenido en un 10 % durante una ventana canary.
 
-> **Modelo mental:** CodeDeploy separa **dónde despliegas** (la aplicación y su `computePlatform`: `Server`, `Lambda` o `ECS`) de **cómo y con cuánto riesgo despliegas** (el grupo de implementación y su configuración de tráfico `AllAtOnce`, `Canary` o `Linear`).
+**Modelo mental:** CodeDeploy separa **dónde despliegas** (la aplicación y su `computePlatform`: `Server`, `Lambda` o `ECS`) de **cómo y con cuánto riesgo despliegas** (el grupo de implementación y su configuración de tráfico `AllAtOnce`, `Canary` o `Linear`).
 
 #### LA ANALOGÍA
 El grupo de implementación es la flota a reemplazar; la configuración de despliegue decide qué tan rápido (o cuidadosamente) se reemplaza.
@@ -242,8 +234,7 @@ aws deploy list-deployment-configs --query "deploymentConfigsList" --output text
 
 **Cómo crece tu proyecto:** `demo-app` es la aplicación CodeDeploy que gestionará todos los despliegues canary de las funciones Lambda del proyecto integrador.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Aplicación CodeDeploy:** Contenedor lógico vinculado a una plataforma de cómputo fija (`Server`, `Lambda` o `ECS`).
 - **Grupo de implementación (Deployment Group):** Recurso dentro de la aplicación que define el estilo (`BLUE_GREEN` / `IN_PLACE`), el rol IAM y la estrategia de cambio de tráfico.
 - **Configuración de despliegue (`deployment-config`):** Regla que controla la velocidad y el porcentaje del cambio de tráfico (por ejemplo `CodeDeployDefault.LambdaCanary10Percent5Minutes`).
@@ -254,8 +245,6 @@ aws deploy list-deployment-configs --query "deploymentConfigsList" --output text
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-24/tema-3-aplicacion-y-grupo.sh — ejecutar con: bash tema-3-aplicacion-y-grupo.sh
@@ -275,7 +264,7 @@ aws deploy create-deployment-group --application-name demo-app --deployment-grou
   --deployment-style deploymentType=BLUE_GREEN,deploymentOption=WITH_TRAFFIC_CONTROL
 ```
 
-> **Trampa común:** Asociar una configuración de despliegue pensada para ECS (como `CodeDeployDefault.ECSAllAtOnce`) a una aplicación creada con `--compute-platform Lambda`, o intentar eliminar una de las 17 configuraciones predefinidas.
+**Trampa común:** Asociar una configuración de despliegue pensada para ECS (como `CodeDeployDefault.ECSAllAtOnce`) a una aplicación creada con `--compute-platform Lambda`, o intentar eliminar una de las 17 configuraciones predefinidas.
 
 #### Ejercicio verificable 3
 
@@ -300,9 +289,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Tema 3 de este módulo, Módulo 5 (versiones y alias).
 
-> **Problema real:** Un script propio de CI actualiza el alias `live` de una función Lambda directamente a la versión 2 sin pruebas de humo ni rollback automático; la nueva versión carece de una variable de entorno y el 100 % de las confirmaciones de entrega fallan hasta que alguien revierte el alias a mano.
+**Problema real:** Un script propio de CI actualiza el alias `live` de una función Lambda directamente a la versión 2 sin pruebas de humo ni rollback automático; la nueva versión carece de una variable de entorno y el 100 % de las confirmaciones de entrega fallan hasta que alguien revierte el alias a mano.
 
-> **Modelo mental:** En Lambda Blue/Green, las versiones `1` y `2` son artefactos inmutables y el alias `live` es una válvula con porcentaje (`RoutingConfig`): CodeDeploy gira gradualmente la válvula y, si un lifecycle hook de validación reporta `Failed`, la devuelve al 100 % en la versión `1` automáticamente.
+**Modelo mental:** En Lambda Blue/Green, las versiones `1` y `2` son artefactos inmutables y el alias `live` es una válvula con porcentaje (`RoutingConfig`): CodeDeploy gira gradualmente la válvula y, si un lifecycle hook de validación reporta `Failed`, la devuelve al 100 % en la versión `1` automáticamente.
 
 #### LA ANALOGÍA
 El alias Lambda es el puntero que CodeDeploy mueve gradualmente; los lifecycle hooks son catadores que prueban cada lote antes de dejarlo avanzar al resto del tráfico.
@@ -340,8 +329,7 @@ aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Publica dos versiones de la función de confirmación y usa un alias para seleccionar tráfico. Envía peticiones identificables, observa la versión ejecutada y practica volver a la anterior.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`RoutingConfig` de alias Lambda:** Configuración que reparte un porcentaje de invocaciones hacia una versión secundaria durante un despliegue canary o lineal.
 - **AppSpec (`AppSpecContent`):** Documento de despliegue que especifica la función, el alias, `CurrentVersion`, `TargetVersion` y opcionalmente los hooks de validación.
 - **Lifecycle Hook (`BeforeAllowTraffic` / `AfterAllowTraffic`):** Función Lambda de verificación que debe llamar a `PutLifecycleEventHookExecutionStatus` con `Succeeded` o `Failed` para autorizar o revertir el despliegue.
@@ -352,8 +340,6 @@ aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-24/tema-4-canary-lambda.sh — ejecutar con: bash tema-4-canary-lambda.sh
@@ -370,7 +356,7 @@ ID=$(aws deploy create-deployment --application-name demo-app --deployment-group
 aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 ```
 
-> **Trampa común:** Escribir una función de lifecycle hook que verifica la nueva versión pero olvida invocar `PutLifecycleEventHookExecutionStatus`: CodeDeploy quedará esperando hasta agotar el timeout y abortará el despliegue aunque la función nueva esté sana.
+**Trampa común:** Escribir una función de lifecycle hook que verifica la nueva versión pero olvida invocar `PutLifecycleEventHookExecutionStatus`: CodeDeploy quedará esperando hasta agotar el timeout y abortará el despliegue aunque la función nueva esté sana.
 
 #### Ejercicio verificable 4
 
@@ -395,9 +381,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Módulo 22 completo, Módulo 14 (ECS).
 
-> **Problema real:** Un equipo intenta desplegar Blue/Green sobre un servicio ECS creado con el controlador nativo `ECS`; CodeDeploy rechaza el despliegue porque no tiene autoridad sobre el servicio ni una pareja de Target Groups separada para conmutar el listener del ALB.
+**Problema real:** Un equipo intenta desplegar Blue/Green sobre un servicio ECS creado con el controlador nativo `ECS`; CodeDeploy rechaza el despliegue porque no tiene autoridad sobre el servicio ni una pareja de Target Groups separada para conmutar el listener del ALB.
 
-> **Modelo mental:** En ECS Blue/Green, CodeDeploy levanta en paralelo una flota verde completa con la nueva `TaskDefinition`, conmuta atómicamente el listener del ALB del Target Group azul al verde cuando supera validación, y solo elimina el conjunto azul después de promover el verde a `PRIMARY`.
+**Modelo mental:** En ECS Blue/Green, CodeDeploy levanta en paralelo una flota verde completa con la nueva `TaskDefinition`, conmuta atómicamente el listener del ALB del Target Group azul al verde cuando supera validación, y solo elimina el conjunto azul después de promover el verde a `PRIMARY`.
 
 #### LA ANALOGÍA
 Blue/Green es mantener dos flotas completas y mover el letrero del listener hacia la nueva recién cuando está lista, en vez de reemplazar tareas una por una mientras siguen atendiendo tráfico real.
@@ -444,8 +430,7 @@ aws deploy create-deployment-group --application-name demo-app-ecs --deployment-
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara dos revisiones del servicio de seguimiento con grupos objetivo separados. Cambia el listener en laboratorio y demuestra que puedes restaurar el destino anterior sin reconstruir la imagen.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`deploymentController.type: EXTERNAL`:** Configuración del servicio ECS que delega la gestión de conjuntos de tareas y el cambio de tráfico a CodeDeploy en lugar del controlador rolling nativo.
 - **`targetGroupPairInfoList`:** Par de grupos objetivo (azul y verde) más el listener de producción del ALB entre los cuales CodeDeploy conmuta el tráfico.
 - **Promoción a `PRIMARY`:** Paso final en el que el conjunto de tareas verde pasa a ser el activo principal y el conjunto azul anterior puede drenarse y eliminarse.
@@ -456,8 +441,6 @@ aws deploy create-deployment-group --application-name demo-app-ecs --deployment-
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-24/tema-5-blue-green-ecs.sh — ejecutar con: bash tema-5-blue-green-ecs.sh
@@ -480,7 +463,7 @@ aws deploy create-deployment --application-name demo-app --deployment-group-name
   --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"TargetService\":{\"Type\":\"AWS::ECS::Service\",\"Properties\":{\"TaskDefinition\":\"arn:aws:ecs:us-east-1:000000000000:task-definition/rutaflow-planificador-task:2\"}}}]}"}'
 ```
 
-> **Trampa común:** Apuntar `create-deployment` al nombre de aplicación de Lambda (`demo-app`) en vez de la aplicación ECS (`demo-app-ecs`) donde vive `demo-grupo-ecs`, o intentar adjuntar un servicio ECS que no fue creado con `deploymentController.type: EXTERNAL`.
+**Trampa común:** Apuntar `create-deployment` al nombre de aplicación de Lambda (`demo-app`) en vez de la aplicación ECS (`demo-app-ecs`) donde vive `demo-grupo-ecs`, o intentar adjuntar un servicio ECS que no fue creado con `deploymentController.type: EXTERNAL`.
 
 #### Ejercicio verificable 5
 
@@ -502,4 +485,40 @@ aws deploy get-deployment-config --deployment-config-name CodeDeployDefault.Lamb
   --query 'deploymentConfigInfo.trafficRoutingConfig'
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 27: Config, AppConfig y Backup](/curso/cloud/27) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **CI/CD nativo de AWS con CodeBuild y CodeDeploy** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **CI/CD nativo de AWS con CodeBuild y CodeDeploy** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **CI/CD nativo de AWS con CodeBuild y CodeDeploy** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

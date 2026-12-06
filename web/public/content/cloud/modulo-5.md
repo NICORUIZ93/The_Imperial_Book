@@ -1,7 +1,5 @@
 # Módulo 5: Almacenamiento en la nube con S3
 
-> **De dónde venimos:** En el [Módulo 4: IAM](/curso/cloud/4) cerraste *Práctica verificable de IAM*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Almacenamiento en la nube con S3**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Objetos, buckets y su nomenclatura · Intermedio · 30 min
@@ -12,9 +10,9 @@
 #### Objetivos
 Al finalizar este tema podrás: crear un bucket S3 con nomenclatura válida, almacenar un objeto desde cero y verificar su integridad local. Prerrequisitos: Docker y AWS CLI; verifica `aws --version`.
 
-> **Problema real:** En AWS real, los nombres de buckets S3 son globales entre todas las cuentas del mundo; usar nombres genéricos como `imagenes` o `backups` falla con `BucketAlreadyExists`, y subir objetos a un bucket inexistente o mal nombrado rompe pipelines de despliegue con `NoSuchBucket`.
+**Problema real:** En AWS real, los nombres de buckets S3 son globales entre todas las cuentas del mundo; usar nombres genéricos como `imagenes` o `backups` falla con `BucketAlreadyExists`, y subir objetos a un bucket inexistente o mal nombrado rompe pipelines de despliegue con `NoSuchBucket`.
 
-> **Modelo mental:** S3 no es un sistema de archivos jerárquico con carpetas reales, sino un almacén plano clave-valor distribuido: el bucket es el contenedor raíz global y la clave (`fotos/2024/viaje.jpg`) es el identificador único del objeto donde las `/` son solo un prefijo visual.
+**Modelo mental:** S3 no es un sistema de archivos jerárquico con carpetas reales, sino un almacén plano clave-valor distribuido: el bucket es el contenedor raíz global y la clave (`fotos/2024/viaje.jpg`) es el identificador único del objeto donde las `/` son solo un prefijo visual.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -30,7 +28,7 @@ flowchart LR
 2. **Prefijos en lugar de carpetas reales:** Aunque `fotos/2024/viaje.jpg` y `fotos/2024/playa.jpg` se vean agrupados visualmente, S3 no crea directorios físicos; las barras `/` son solo caracteres dentro de la clave que permiten filtrar por prefijo.
 3. **Causa y efecto en diseño:** Porque el acceso se resuelve por clave completa (y no recorriendo un árbol de inodos), S3 escala a millones de objetos en un mismo bucket sin degradar el rendimiento de búsqueda.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Bucket:** Contenedor lógico raíz de S3 cuyo nombre debe ser globalmente único, en minúsculas, sin espacios ni guiones bajos (`_`).
 - **Objeto:** Unidad básica almacenada en S3 compuesta por los bytes del archivo, su clave única y sus metadatos asociados.
 - **Prefijo:** Porción inicial de una clave separada por `/` (como `envio-4471/`) que simula carpetas para filtrar y organizar listados.
@@ -41,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Nombrar un bucket con mayúsculas o guiones bajos (`Pruebas_Entrega`) o intentar `aws s3 cp` sin crear primero el bucket provoca `InvalidBucketName` o `NoSuchBucket`; además, olvidar `--endpoint-url` o `eval $(floci env)` envía la petición a AWS real.
 
@@ -96,9 +92,9 @@ Crea un bucket nuevo con nombre válido `evidencias-rutaflow-01`, sube el archiv
 #### Objetivos
 Al finalizar este tema podrás: subir un objeto con metadatos del sistema y personalizados, inspeccionarlos sin descargar el cuerpo y comprender por qué el `Content-Type` determina cómo lo interpretan navegadores y clientes. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).
 
-> **Problema real:** Subir imágenes, PDFs o paquetes CSS/JS a S3 sin fijar `--content-type` hace que queden registrados como `binary/octet-stream` o un tipo genérico; al abrirlos en el navegador del cliente, en lugar de mostrarse en pantalla se descargan como archivo desconocido.
+**Problema real:** Subir imágenes, PDFs o paquetes CSS/JS a S3 sin fijar `--content-type` hace que queden registrados como `binary/octet-stream` o un tipo genérico; al abrirlos en el navegador del cliente, en lugar de mostrarse en pantalla se descargan como archivo desconocido.
 
-> **Modelo mental:** Cada objeto S3 viaja acompañado de un diccionario de cabeceras HTTP inmutables tras la subida: metadatos gestionados por el sistema (`Content-Type`, `ETag`, `Content-Length`) y metadatos de usuario con prefijo `x-amz-meta-*` consultables con una petición `HEAD`.
+**Modelo mental:** Cada objeto S3 viaja acompañado de un diccionario de cabeceras HTTP inmutables tras la subida: metadatos gestionados por el sistema (`Content-Type`, `ETag`, `Content-Length`) y metadatos de usuario con prefijo `x-amz-meta-*` consultables con una petición `HEAD`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -118,9 +114,8 @@ flowchart TD
 2. **Metadatos personalizados definidos por ti:** En la misma subida puedes adjuntar pares clave-valor con el prefijo `x-amz-meta-` (como `usuario-id` o `categoria`), que S3 almacena junto al objeto y devuelve en una consulta ligera `head-object`.
 3. **Impacto práctico:** Puedes inspeccionar a quién pertenece la factura o verificar si cambió (`ETag`) sin descargar los 245 KB del PDF, y si necesitas cambiar un metadato personalizado deberás sobrescribir o copiar el objeto sobre sí mismo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Content-Type`:** Cabecera MIME (`image/jpeg`, `application/pdf`, `application/json`) que indica al cliente HTTP cómo interpretar los bytes del objeto.
-- **Metadatos `x-amz-meta-*`:** Pares clave-valor definidos por la aplicación al subir el objeto para adjuntar contexto de negocio (como ID de envío o conductor).
 - **`head-object`:** Operación de bajo costo que devuelve exclusivamente los metadatos del objeto sin transferir su contenido binario.
 
 </details>
@@ -129,8 +124,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar modificar los metadatos de un objeto existente sin volver a copiarlo/subirlo (`put-object` o `copy-object --metadata-directive REPLACE`), o buscar claves personalizadas esperando mayúsculas cuando S3 normaliza los nombres de metadatos a minúsculas (`envioid`).
 
@@ -162,9 +155,9 @@ Sube un archivo JSON llamado `manifiesto.json` a `s3://pruebas-entrega/envio-447
 #### Objetivos
 Al finalizar este tema podrás: activar el versionado en un bucket S3, listar el historial de versiones de una clave y recuperar una versión anterior reemplazada o marcada como eliminada por error. Prerrequisitos: Tema 2 completo (el bucket `pruebas-entrega` ya existe).
 
-> **Problema real:** Un script de despliegue o un operador sobrescribe por error un archivo de configuración o borra evidencias legales de entrega; sin versionado activo, la versión previa desaparece instantáneamente y no hay punto de restauración.
+**Problema real:** Un script de despliegue o un operador sobrescribe por error un archivo de configuración o borra evidencias legales de entrega; sin versionado activo, la versión previa desaparece instantáneamente y no hay punto de restauración.
 
-> **Modelo mental:** Con versionado activo, cada clave se convierte en una pila cronológica de versiones inmutables con su `VersionId`: subir no destruye lo anterior sino que apila una versión nueva al frente, y borrar simplemente apila un marcador de borrado (`DeleteMarker`) que oculta las versiones previas hasta que lo retiras.
+**Modelo mental:** Con versionado activo, cada clave se convierte en una pila cronológica de versiones inmutables con su `VersionId`: subir no destruye lo anterior sino que apila una versión nueva al frente, y borrar simplemente apila un marcador de borrado (`DeleteMarker`) que oculta las versiones previas hasta que lo retiras.
 
 #### LA ANALOGÍA
 Versionar es conservar cada edición con su propio identificador, no sobrescribir la historia.
@@ -205,7 +198,7 @@ plantilla nace con el versionado activo que acabás de probar a mano.
 2. **Borrado reversible mediante marcador:** Al ejecutar un borrado sin `VersionId`, S3 inserta un *delete marker* encima de `v2`; un listado o `get-object` normal devuelve `404`, pero `v1` y `v2` siguen intactas y vuelven a ser visibles si eliminas ese marcador.
 3. **Control de costos con ciclo de vida:** Como cada versión histórica ocupa almacenamiento facturable, combinar el versionado con reglas de *lifecycle* garantiza recuperación ante errores humanos sin acumular versiones obsoletas indefinidamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`VersionId`:** Identificador único asignado por S3 a cada revisión guardada de una misma clave cuando el versionado está habilitado.
 - **Marcador de borrado (`DeleteMarker`):** Registro especial sin cuerpo que ocupa la posición más reciente tras un `delete-object`, haciendo que `get-object` sin `VersionId` responda `404`.
 - **Suspensión de versionado:** Estado que detiene la creación de nuevas versiones con ID (usa `null` para nuevas subidas), pero conserva intactas las versiones históricas ya existentes.
@@ -217,9 +210,7 @@ plantilla nace con el versionado activo que acabás de probar a mano.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Asumir que ejecutar `aws s3 rm` sobre un bucket versionado libera espacio de almacenamiento y reduce la factura; en realidad crea un `DeleteMarker` y sigues pagando por todas las versiones anteriores hasta que una regla de ciclo de vida las expire definitivamente.
+**Trampa común:** Asumir que ejecutar `aws s3 rm` sobre un bucket versionado libera espacio de almacenamiento y reduce la factura; en realidad crea un `DeleteMarker` y sigues pagando por todas las versiones anteriores hasta que una regla de ciclo de vida las expire definitivamente.
 
 ```bash
 aws s3api put-bucket-versioning --bucket pruebas-entrega --versioning-configuration Status=Enabled
@@ -251,9 +242,9 @@ Elimina la clave `envio-4471/entrega-001.jpg` con `aws s3 rm s3://pruebas-entreg
 #### Objetivos
 Al finalizar este tema podrás: configurar y verificar una regla de ciclo de vida en S3 para automatizar la transición de objetos hacia capas de almacenamiento más económicas según su antigüedad y prefijo. Prerrequisitos: Tema 3 completo.
 
-> **Problema real:** Conservar millones de fotografías de entregas o logs históricos indefinidamente en clase `Standard` dispara la factura mensual de almacenamiento cuando el 95 % de esos archivos deja de consultarse después del primer mes.
+**Problema real:** Conservar millones de fotografías de entregas o logs históricos indefinidamente en clase `Standard` dispara la factura mensual de almacenamiento cuando el 95 % de esos archivos deja de consultarse después del primer mes.
 
-> **Modelo mental:** Las reglas de ciclo de vida son políticas declarativas que S3 evalúa periódicamente por prefijo o etiqueta: a medida que un objeto envejece, el servicio cambia automáticamente su clase física (de acceso frecuente a infrecuente o archivo profundo) o lo expira sin tocar el código de tu aplicación.
+**Modelo mental:** Las reglas de ciclo de vida son políticas declarativas que S3 evalúa periódicamente por prefijo o etiqueta: a medida que un objeto envejece, el servicio cambia automáticamente su clase física (de acceso frecuente a infrecuente o archivo profundo) o lo expira sin tocar el código de tu aplicación.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -266,7 +257,7 @@ flowchart LR
 2. **Día 30 a Acceso Infrecuente:** Cuando baja la probabilidad de lectura, una regla automática mueve el objeto a una clase más barata por gigabyte almacenado, a cambio de un pequeño recargo cada vez que sí se lee.
 3. **Día 90 a Archivo Profundo:** Los datos históricos o regulatorios pasan a almacenamiento frío de costo mínimo donde recuperar un objeto toma horas en vez de milisegundos, ajustando el gasto al valor operativo real de cada etapa.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Clase de almacenamiento (`StorageClass`):** Nivel tarifario y de disponibilidad de S3 (`STANDARD`, `STANDARD_IA`, `GLACIER_IR`, `DEEP_ARCHIVE`) optimizado según frecuencia de lectura.
 - **Transición (`Transitions`):** Regla que mueve automáticamente un objeto a una clase más económica al cumplirse `Days` días desde su creación.
 - **Expiración (`Expiration`):** Acción de ciclo de vida que elimina definitivamente objetos o versiones antiguas (`NoncurrentVersionExpiration`) tras un umbral de días.
@@ -278,9 +269,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Mover objetos muy pequeños (< 128 KB) a `STANDARD_IA` o leer frecuentemente objetos en archivo profundo; en AWS real, `STANDARD_IA` cobra un mínimo de 128 KB por objeto y 30 días de retención, además de cargos por recuperación de datos.
+**Trampa común:** Mover objetos muy pequeños (< 128 KB) a `STANDARD_IA` o leer frecuentemente objetos en archivo profundo; en AWS real, `STANDARD_IA` cobra un mínimo de 128 KB por objeto y 30 días de retención, además de cargos por recuperación de datos.
 
 Crea el archivo `lifecycle.json`:
 
@@ -315,9 +304,9 @@ Modifica `lifecycle.json` añadiendo dentro de la regla una expiración de versi
 #### Objetivos
 Al finalizar este tema podrás: diferenciar políticas de bucket, ACLs y URLs pre-firmadas, y generar un enlace temporal firmado para compartir un objeto privado sin abrir el bucket al público. Prerrequisitos: Tema 2 completo (objeto `envio-4471/entrega-001.jpg` existente).
 
-> **Problema real:** Abrir un bucket completo como público (`public-read`) para que un usuario vea su foto de entrega expone los documentos de todos los clientes a cualquiera que adivine o enumere las claves, provocando brechas graves de privacidad.
+**Problema real:** Abrir un bucket completo como público (`public-read`) para que un usuario vea su foto de entrega expone los documentos de todos los clientes a cualquiera que adivine o enumere las claves, provocando brechas graves de privacidad.
 
-> **Modelo mental:** Una URL pre-firmada es un pase temporal criptográfico: tu backend o CLI usa sus credenciales IAM para firmar una petición específica (`GET` o `PUT` a una clave exacta) con fecha de expiración; quien recibe la URL puede usarla directamente contra S3 hasta que caduca, sin poseer credenciales AWS ni exponer el bucket.
+**Modelo mental:** Una URL pre-firmada es un pase temporal criptográfico: tu backend o CLI usa sus credenciales IAM para firmar una petición específica (`GET` o `PUT` a una clave exacta) con fecha de expiración; quien recibe la URL puede usarla directamente contra S3 hasta que caduca, sin poseer credenciales AWS ni exponer el bucket.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -331,7 +320,7 @@ flowchart LR
 2. **ACL (mecanismo heredado):** Asigna permisos básicos directamente a un objeto o bucket puntual; suele desactivarse hoy en día porque fragmenta la seguridad y dificulta saber quién tiene acceso.
 3. **URL pre-firmada (acceso temporal acotado):** El backend firma con sus credenciales un enlace HTTP con fecha de expiración exacta, permitiendo que un cliente descargue o suba un único objeto directo a S3 sin recibir credenciales IAM ni hacer público el bucket.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Política de bucket (Bucket Policy):** Documento JSON basado en recursos que define qué identidades pueden ejecutar qué acciones sobre el bucket y sus prefijos.
 - **URL pre-firmada (`presign`):** Enlace HTTPS con firma SigV4 y parámetro `X-Amz-Expires` que delega temporalmente una operación puntual sobre un único objeto.
 - **Block Public Access:** Salvaguarda de S3 que bloquea políticas y ACLs públicas por defecto para evitar exposiciones accidentales de datos.
@@ -343,9 +332,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Configurar un tiempo de expiración (`--expires-in`) demasiado largo en URLs compartidas por correo o chat, o generar la URL con un rol temporal cuya propia sesión expira antes que la firma de la URL (haciendo que el enlace deje de funcionar prematuramente).
+**Trampa común:** Configurar un tiempo de expiración (`--expires-in`) demasiado largo en URLs compartidas por correo o chat, o generar la URL con un rol temporal cuya propia sesión expira antes que la firma de la URL (haciendo que el enlace deje de funcionar prematuramente).
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -564,4 +551,40 @@ aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
 aws s3api list-object-versions --bucket rutaflow-evidencias --prefix guias/g-101.json
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 6: DynamoDB](/curso/cloud/6) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Bases de datos NoSQL con DynamoDB**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Almacenamiento en la nube con S3** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Almacenamiento en la nube con S3** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Almacenamiento en la nube con S3** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

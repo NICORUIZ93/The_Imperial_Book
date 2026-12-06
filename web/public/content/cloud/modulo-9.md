@@ -1,7 +1,5 @@
 # Módulo 9: Observabilidad con CloudWatch: logs, métricas y alarmas
 
-> **De dónde venimos:** En el [Módulo 8: SNS / EventBridge](/curso/cloud/8) cerraste *Práctica verificable de SNS / EventBridge*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Observabilidad con CloudWatch: logs, métricas y alarmas**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Log groups, log streams y correlation ID · Intermedio · 45 min
@@ -19,9 +17,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Módulo 5 completo.*
 
-> **Problema real:** Un cliente de RutaFlow reporta que su envío `env-4471` nunca recibió confirmación, pero hay miles de peticiones concurrentes por minuto. Sin un identificador común en cada línea de log, es imposible saber qué invocación de Lambda o qué mensaje en SQS correspondió a esa entrega específica.
+**Problema real:** Un cliente de RutaFlow reporta que su envío `env-4471` nunca recibió confirmación, pero hay miles de peticiones concurrentes por minuto. Sin un identificador común en cada línea de log, es imposible saber qué invocación de Lambda o qué mensaje en SQS correspondió a esa entrega específica.
 
-> **Modelo mental:** Un log group es el archivador de un servicio (`/rutaflow/confirmar-entrega`), cada log stream es una carpeta de una instancia o ejecución concreta, y el correlation ID es el número de expediente impreso en cada hoja para poder reunir toda la historia de una transacción con una sola búsqueda.
+**Modelo mental:** Un log group es el archivador de un servicio (`/rutaflow/confirmar-entrega`), cada log stream es una carpeta de una instancia o ejecución concreta, y el correlation ID es el número de expediente impreso en cada hoja para poder reunir toda la historia de una transacción con una sola búsqueda.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -35,8 +33,7 @@ flowchart LR
 2. **Continuidad a través de la cola:** La Lambda registra su ejecución con `shipmentId=env-4471` e incluye ese atributo dentro del mensaje enviado a `SQS DeliveryCommands`.
 3. **Trazabilidad extremo a extremo:** Cuando el worker asíncrono procesa el mensaje segundos después, vuelve a imprimir `shipmentId=env-4471`, permitiendo reconstruir en CloudWatch Logs todo el recorrido distribuido con una sola búsqueda.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Log group:** Contenedor lógico en CloudWatch Logs que agrupa streams de una misma aplicación o función y comparte configuración de retención y permisos.
 - **Log stream:** Secuencia cronológica de eventos de log emitidos por una misma fuente concreta (por ejemplo, una instancia de contenedor o ejecución de Lambda).
 - **Correlation ID:** Identificador único (como `shipmentId` o un UUID) generado al inicio de una operación y propagado en todos los logs, encabezados y mensajes derivados para correlacionar una transacción distribuida.
@@ -47,8 +44,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws logs create-log-group --log-group-name /mi-app/backend
@@ -113,9 +108,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Tema 1 de este módulo.*
 
-> **Problema real:** Una actualización defectuosa de la app móvil de conductores empezó a enviar PINs de 4 dígitos en lugar de 6. La Lambda `confirmar-entrega` rechazó cientos de entregas escribiendo `"comando de entrega inválido"` en los logs, pero nadie se enteró hasta que soporte recibió decenas de llamadas porque no existía ninguna métrica ni alarma sobre ese error.
+**Problema real:** Una actualización defectuosa de la app móvil de conductores empezó a enviar PINs de 4 dígitos en lugar de 6. La Lambda `confirmar-entrega` rechazó cientos de entregas escribiendo `"comando de entrega inválido"` en los logs, pero nadie se enteró hasta que soporte recibió decenas de llamadas porque no existía ninguna métrica ni alarma sobre ese error.
 
-> **Modelo mental:** Un metric filter es un lector automático que vigila el flujo de logs y presiona un contador cada vez que detecta una frase clave; la alarma es el timbre conectado a ese contador que suena cuando el ritmo de fallos cruza el umbral definido.
+**Modelo mental:** Un metric filter es un lector automático que vigila el flujo de logs y presiona un contador cada vez que detecta una frase clave; la alarma es el timbre conectado a ese contador que suena cuando el ritmo de fallos cruza el umbral definido.
 
 #### LA ANALOGÍA
 Un metric filter transforma una marca de texto repetida en los logs en un contador numérico observable, sin que tengas que instrumentar manualmente cada punto del código.
@@ -147,8 +142,7 @@ flowchart LR
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Genera un error controlado al confirmar una entrega y haz que active el filtro y la alarma definidos. Registra la demora observada y el enlace al diagnóstico que recibirá la persona de guardia.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Metric filter:** Regla de CloudWatch Logs que evalúa cada línea de log entrante contra un patrón y publica un punto de dato en una métrica de CloudWatch por cada coincidencia.
 - **Namespace (de métricas):** Contenedor lógico (como `RutaFlow` o `MiApp`) que aísla las métricas de una aplicación para evitar colisiones de nombres con otros servicios.
 - **Evaluation periods:** Número de períodos consecutivos durante los cuales la métrica debe infringir el umbral para que una alarma cambie al estado `ALARM`, evitando falsos positivos por picos aislados.
@@ -159,8 +153,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws logs put-metric-filter --log-group-name /mi-app/backend --filter-name ContarErrores --filter-pattern "ERROR" --metric-transformations metricName=Errores,metricNamespace=MiApp,metricValue=1
@@ -202,9 +194,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Node.js y Docker; verifica `node --version`.*
 
-> **Problema real:** Ante una alerta de latencia alta en producción, un equipo empieza a reiniciar contenedores y revisar código al azar sin saber si el fallo está en API Gateway, en la Lambda o en DynamoDB. Ese enfoque improvisado alarga el tiempo de recuperación (MTTR) y suele ocultar la evidencia original del incidente.
+**Problema real:** Ante una alerta de latencia alta en producción, un equipo empieza a reiniciar contenedores y revisar código al azar sin saber si el fallo está en API Gateway, en la Lambda o en DynamoDB. Ese enfoque improvisado alarga el tiempo de recuperación (MTTR) y suele ocultar la evidencia original del incidente.
 
-> **Modelo mental:** Diagnosticar un incidente es como enfocar un microscopio paso a paso: primero detectas el síntoma global (patrón `ERROR`), luego aíslas una muestra completa (`shipmentId`), revisas los signos vitales del sistema (métricas) y finalmente mides cuánto tardó cada órgano en la cadena (segmentos de X-Ray).
+**Modelo mental:** Diagnosticar un incidente es como enfocar un microscopio paso a paso: primero detectas el síntoma global (patrón `ERROR`), luego aíslas una muestra completa (`shipmentId`), revisas los signos vitales del sistema (métricas) y finalmente mides cuánto tardó cada órgano en la cadena (segmentos de X-Ray).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -219,8 +211,7 @@ flowchart TD
 2. **Reconstruir la transacción y su contexto:** Con ese `correlation ID` sigues la secuencia completa entre servicios y consultas el dashboard de métricas para verificar si el pico coincide con saturación de CPU, errores 5xx o un despliegue reciente.
 3. **Aislar el cuello de botella con X-Ray:** Finalmente abres la traza de X-Ray para ver la latencia exacta por segmento (API Gateway, Lambda, DynamoDB) y señalar qué componente provocó la degradación.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Diagnóstico sistemático:** Metodología paso a paso basada en evidencia (síntoma → traza de entidad → contexto de métricas → perfil de latencia) para encontrar la causa raíz sin adivinar.
 - **AWS X-Ray:** Servicio de trazado distribuido que registra el viaje completo de una solicitud a través de múltiples microservicios y desglosa el tiempo consumido por cada segmento y subsegmento.
 - **Segmento (en X-Ray):** Registro de trabajo realizado por un servicio concreto dentro de una traza, incluyendo hora de inicio, duración, estado HTTP y posibles errores o reintentos.
@@ -231,8 +222,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-incidente && cd ejemplo-incidente
@@ -245,7 +234,7 @@ aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter
 aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern '"env-4471"' --query 'events[].message' --output text
 ```
 
-> **Trampa común:** Quedarse únicamente con el filtro `ERROR` y no hacer la segunda consulta por el `shipmentId` afectado. Al ver solo la línea de error pierdes los eventos `INFO` previos (como parámetros recibidos o pasos completados antes del fallo) que explican por qué se produjo la excepción.
+**Trampa común:** Quedarse únicamente con el filtro `ERROR` y no hacer la segunda consulta por el `shipmentId` afectado. Al ver solo la línea de error pierdes los eventos `INFO` previos (como parámetros recibidos o pasos completados antes del fallo) que explican por qué se produjo la excepción.
 
 #### Ejercicio verificable 3
 
@@ -255,4 +244,40 @@ Al ejecutar las dos consultas `filter-log-events` sobre `/rutaflow/confirmar-ent
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 10: Lambda](/curso/cloud/10) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Serverless con Lambda**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Observabilidad con CloudWatch: logs, métricas y alarmas** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Observabilidad con CloudWatch: logs, métricas y alarmas** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Observabilidad con CloudWatch: logs, métricas y alarmas** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

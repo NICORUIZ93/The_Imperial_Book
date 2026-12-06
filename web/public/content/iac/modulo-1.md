@@ -1,7 +1,5 @@
 # Módulo 1: Variables, locals, outputs y validación estricta de entradas
 
-> **De dónde venimos:** En el [Módulo 0: Primeros pasos IaC](/curso/iac/0) dejaste listo en `~/labs/iac/aurora-infra`: *Carpeta viva ~/labs/iac/aurora-infra con tu primer recurso IaC aplicado localmente*. Seguimos trabajando dentro de **la misma carpeta `~/labs/iac/aurora-infra`** de **Infraestructura Tienda Aurora (aurora-infra)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Variables, locals, outputs y validación estricta de entradas**.
-
 ## Aprende construyendo
 
 ### Tema 1: Declarar variables tipadas con bloques validation {} · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - añadir `description` y `validation` en variables clave: Documentación viva y fail-fast
 - marcar contraseñas o tokens con `sensitive = true`: Evita imprimirlos en logs de terminal y CI
 
-> **Antes de empezar:** Para reutilizar el mismo código en `dev`, `staging` y `prod`, nunca escribas nombres fijos dentro de `main.tf`: usa `variables.tf`.
-
-> **Problema real:** Alguien pasa `entorno = "produccion_final"` con una errata y crea recursos con nombres inconsistentes.
-
-> **En palabras sencillas:** Un bloque `validation { condition = contains(["dev","staging","prod"], var.entorno) }` rechaza valores inválidos en 1 segundo durante `plan` antes de llamar a la nube.
+**Problema real:** Alguien pasa `entorno = "produccion_final"` con una errata y crea recursos con nombres inconsistentes.
 
 #### Cómo funciona
 
@@ -34,7 +28,7 @@ flowchart LR
 2. **Añadir `description` y `validation` en variables clave:** Documentación viva y fail-fast.
 3. **Marcar contraseñas o tokens con `sensitive = true`:** Evita imprimirlos en logs de terminal y CI.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`validation {}`:** Bloque dentro de `variable` que impone reglas de negocio antes de ejecutar el `plan`.
 - **`sensitive = true`:** Oculta el valor de la variable u output en la salida de consola (aunque sigue existiendo en el estado).
 
@@ -44,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `variables.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f variables.tf && echo "variables.tf con validacion listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `variables.tf`:
 
@@ -74,18 +66,15 @@ test -f variables.tf && echo "variables.tf con validacion listo"
 
 Cualquier valor fuera de `dev`, `staging` o `prod` fallará inmediatamente con un mensaje claro en español.
 
-> **Salida esperada:**
-> ```text
-> variables.tf con validacion listo
-> ```
+**Salida esperada:**
+```text
+variables.tf con validacion listo
+```
 
 > **Trampa común:** Pensar que `sensitive = true` cifra el secreto dentro de `terraform.tfstate`: solo lo oculta en pantalla.
 
-> **Si algo falla:**
-> - **Pasar variables sin editar archivos:** Usa `TF_VAR_entorno=prod terraform plan` o `-var-file=env/prod.tfvars`.
-
-> **Dudas frecuentes:**
-> - *¿Cuál es el orden de precedencia de variables?* `-var` / `-var-file` en CLI gana sobre `*.auto.tfvars`, que gana sobre `TF_VAR_*`, que gana sobre `default`.
+**Si algo falla:**
+- **Pasar variables sin editar archivos:** Usa `TF_VAR_entorno=prod terraform plan` o `-var-file=env/prod.tfvars`.
 
 #### Ejercicio verificable 1
 ¿Qué ventaja ofrece agregar un bloque `validation { ... }` dentro de una `variable` en Terraform/OpenTofu?
@@ -105,11 +94,7 @@ Al terminar este tema sabrás:
 - definir `tags_comunes` con `managedby = "iac"`, `project`, `env`: Crucial para FinOps y auditoría
 - aprovechar `default_tags` en el provider aws cuando trabajes en aws: Etiqueta automáticamente cada recurso
 
-> **Antes de empezar:** Repetir `"${var.proyecto}-${var.entorno}-api"` en 20 recursos distintos es propenso a erratas. Con `locals` defines esa convención una sola vez.
-
-> **Problema real:** A mitad de mes nadie sabe qué equipo o proyecto generó un gasto de $800 en la factura cloud porque faltaban etiquetas (`tags`).
-
-> **En palabras sencillas:** `locals` son constantes internas calculadas (`prefijo`, `etiquetas_comunes`) que garantizan nombres uniformes y etiquetado FinOps en el 100 % de tus recursos.
+**Problema real:** A mitad de mes nadie sabe qué equipo o proyecto generó un gasto de $800 en la factura cloud porque faltaban etiquetas (`tags`).
 
 #### Cómo funciona
 
@@ -122,7 +107,7 @@ flowchart LR
 2. **Definir `tags_comunes` con `ManagedBy = "iac"`, `Project`, `Env`:** Crucial para FinOps y auditoría.
 3. **Aprovechar `default_tags` en el provider AWS cuando trabajes en AWS:** Etiqueta automáticamente cada recurso.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`locals`:** Bloque para declarar expresiones intermedias con nombre que evitan duplicar fórmulas en tu HCL.
 - **Tags FinOps:** Etiquetas obligatorias de proyecto, entorno y propietario para asignar costes cloud.
 
@@ -132,8 +117,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `locals.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `variables.tf` · Comando para probarlo: `test -f locals.tf && echo "locals.tf listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `locals.tf`:
 
@@ -156,18 +139,15 @@ test -f locals.tf && echo "locals.tf listo"
 
 Ahora cualquier recurso o módulo usa `local.prefijo` y `local.tags_comunes` de forma consistente.
 
-> **Salida esperada:**
-> ```text
-> locals.tf listo
-> ```
+**Salida esperada:**
+```text
+locals.tf listo
+```
 
 > **Trampa común:** Confundir `var.prefijo` con `local.prefijo`: las variables externas se leen con `var.`, las locales con `local.`.
 
-> **Si algo falla:**
-> - **Nota:** Puedes combinar `merge(local.tags_comunes, { Servicio = "api" })` para añadir etiquetas específicas.
-
-> **Dudas frecuentes:**
-> - *¿Se pueden sobreescribir `locals` desde CLI?* No: para valores externos usa `variable`; para cálculos internos usa `locals`.
+**Si algo falla:**
+- **Nota:** Puedes combinar `merge(local.tags_comunes, { Servicio = "api" })` para añadir etiquetas específicas.
 
 #### Ejercicio verificable 2
 ¿Qué diferencia existe entre `variable` y `locals` en HCL?
@@ -187,11 +167,7 @@ Al terminar este tema sabrás:
 - marcar outputs confidenciales con `sensitive = true`: Impide imprimir secretos en logs de CI
 - leer valores desde scripts con `terraform output -raw <nombre>`: Automatización limpia
 
-> **Antes de empezar:** Al terminar `apply`, quieres ver al instante la URL del balanceador, el endpoint de la base de datos o pasar un ID hacia otro módulo o script CI.
-
-> **Problema real:** Abrir la consola web de la nube después de `apply` para copiar a mano la dirección IP creada.
-
-> **En palabras sencillas:** Los `output` son el valor de retorno de tu configuración o módulo, consultables incluso en JSON con `terraform output -json` desde CI.
+**Problema real:** Abrir la consola web de la nube después de `apply` para copiar a mano la dirección IP creada.
 
 #### Cómo funciona
 
@@ -204,7 +180,7 @@ flowchart LR
 2. **Marcar outputs confidenciales con `sensitive = true`:** Impide imprimir secretos en logs de CI.
 3. **Leer valores desde scripts con `terraform output -raw <nombre>`:** Automatización limpia.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`output`:** Declaración que exporta atributos calculados de recursos hacia la terminal, CI o módulos padres.
 
 </details>
@@ -213,8 +189,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `outputs.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `locals.tf`, `main.tf` · Comando para probarlo: `test -f outputs.tf && echo "outputs.tf listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `outputs.tf`:
 
@@ -238,18 +212,15 @@ test -f outputs.tf && echo "outputs.tf listo"
 
 Referenciar `local_file.bienvenida.filename` crea además una dependencia implícita limpia.
 
-> **Salida esperada:**
-> ```text
-> outputs.tf listo
-> ```
+**Salida esperada:**
+```text
+outputs.tf listo
+```
 
-> **Trampa común:** Crear `output` con contraseñas sin `sensitive = true`: quedan impresas en los logs públicos del runner CI.
+**Trampa común:** Crear `output` con contraseñas sin `sensitive = true`: quedan impresas en los logs públicos del runner CI.
 
-> **Si algo falla:**
-> - **Nota:** Los `outputs` de un módulo hijo son la única forma de que el módulo padre lea sus atributos internos.
-
-> **Dudas frecuentes:**
-> - *¿Puedo leer outputs de otro stack IaC?* Sí, usando el `data "terraform_remote_state"` (con cuidado de no acoplar demasiado) o leyendo parámetros desde SSM Parameter Store.
+**Si algo falla:**
+- **Nota:** Los `outputs` de un módulo hijo son la única forma de que el módulo padre lea sus atributos internos.
 
 #### Ejercicio verificable 3
 ¿Qué comando extrae un valor individual de `outputs.tf` sin comillas para usarlo dentro de un script Bash o pipeline CI?
@@ -258,4 +229,40 @@ Referenciar `local_file.bienvenida.filename` crea además una dependencia implí
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *variables.tf con reglas de validación, locals y outputs.tf en aurora-infra* dentro de `~/labs/iac/aurora-infra`. En el [Módulo 2: Estado y grafo IaC](/curso/iac/2) continuaremos sobre estos mismos archivos para avanzar a **El estado (state) por dentro, grafo de dependencias y data sources**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Variables, locals, outputs y validación estricta de entradas** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Variables, locals, outputs y validación estricta de entradas** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Variables, locals, outputs y validación estricta de entradas** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

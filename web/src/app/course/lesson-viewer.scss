@@ -1191,6 +1191,92 @@
 .lesson-markdown ::ng-deep .math-inline .katex { font-size: 1.05em; }
 .lesson-markdown ::ng-deep .katex-display { margin: 0; }
 
+// Figuras técnicas vectoriales (esquemas eléctricos, gráficas matemáticas, parciales)
+.lesson-markdown ::ng-deep img[src*="/content/figures/circuitos/"],
+.lesson-markdown ::ng-deep img[src*="/content/figures/matematicas/"],
+.lesson-markdown ::ng-deep img[src*="/content/figures/senales/"],
+.lesson-markdown ::ng-deep img[src*="/content/figures/parciales/"] {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin: 18px auto;
+  padding: 12px;
+  border: 1px solid $bd;
+  border-radius: $rr;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+// Vista previa visual en vivo (Código + Resultado HTML/CSS/JS)
+.lesson-markdown ::ng-deep .live-preview-widget {
+  margin: 20px 0;
+  border: 1px solid $bd;
+  border-radius: $rr;
+  background: $bg2;
+  overflow: hidden;
+}
+.lesson-markdown ::ng-deep .live-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid $bd;
+  background: $bg;
+}
+.lesson-markdown ::ng-deep .live-preview-title { display: flex; flex-direction: column; gap: 1px; }
+.lesson-markdown ::ng-deep .live-preview-title strong { font: 700 13px/1.2 $sans; color: $ink; }
+.lesson-markdown ::ng-deep .live-preview-title small { font: 500 11px/1.2 $sans; color: $mu; }
+.lesson-markdown ::ng-deep .live-preview-modes { display: flex; gap: 4px; }
+.lesson-markdown ::ng-deep .live-preview-modes button {
+  padding: 4px 9px;
+  border: 1px solid $bd2;
+  border-radius: $rs;
+  background: $wh;
+  color: $ink;
+  font: 600 11.5px/1.2 $sans;
+  cursor: pointer;
+}
+.lesson-markdown ::ng-deep .live-preview-modes button.active {
+  background: $p;
+  color: #ffffff;
+  border-color: $p;
+}
+.lesson-markdown ::ng-deep .live-preview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.lesson-markdown ::ng-deep .live-preview-widget[data-mode="result"] .live-preview-code { display: none; }
+.lesson-markdown ::ng-deep .live-preview-widget[data-mode="result"] .live-preview-grid { grid-template-columns: 1fr; }
+.lesson-markdown ::ng-deep .live-preview-widget[data-mode="code"] .live-preview-stage { display: none; }
+.lesson-markdown ::ng-deep .live-preview-widget[data-mode="code"] .live-preview-grid { grid-template-columns: 1fr; }
+.lesson-markdown ::ng-deep .live-preview-code {
+  margin: 0 !important;
+  padding: 14px !important;
+  border: 0 !important;
+  border-right: 1px solid $bd !important;
+  border-radius: 0 !important;
+  background: #0b1120 !important;
+  color: #e2e8f0 !important;
+  font: 500 12.5px/1.55 $mono !important;
+  overflow-x: auto;
+  max-height: 360px;
+}
+.lesson-markdown ::ng-deep .live-preview-stage { min-height: 200px; background: $wh; }
+.lesson-markdown ::ng-deep iframe.live-preview-frame {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  height: 100%;
+  border: 0;
+}
+@media (max-width: 720px) {
+  .lesson-markdown ::ng-deep .live-preview-grid { grid-template-columns: 1fr; }
+  .lesson-markdown ::ng-deep .live-preview-code { border-right: 0 !important; border-bottom: 1px solid $bd !important; }
+}
+
 @keyframes section-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }

@@ -1,7 +1,5 @@
 # Módulo 4: Colecciones funcionales, lambdas y rendimiento con Sequence
 
-> **De dónde venimos:** En el [Módulo 3: Interfaces y sealed class](/curso/kotlin/3) dejaste listo en `~/labs/kotlin/aurora-kt`: *Jerarquía sellada EstadoPago y estrategias de descuento con interfaces en aurora-kt*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Colecciones funcionales, lambdas y rendimiento con Sequence**.
-
 ## Aprende construyendo
 
 ### Tema 1: Lambdas, trailing lambda y transformaciones con filter y map · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - usar nombres explícitos `{ prod -> ... }` en lambdas anidadas en lugar de `it`: Mantiene la legibilidad
 - preferir `sumof { ... }` para sumar campos numéricos sin desbordamiento: Soporta `Long` directamente
 
-> **Antes de empezar:** En lugar de escribir bucles `for` con listas temporales para filtrar y transformar productos, Kotlin te permite encadenar pasos legibles como una oración.
+**Problema real:** Bucles anidados de 25 líneas con variables acumuladoras difíciles de seguir.
 
-> **Problema real:** Bucles anidados de 25 líneas con variables acumuladoras difíciles de seguir.
-
-> **Modelo mental:** Cuando el último parámetro de una función es una lambda, la sacas fuera de los paréntesis (`productos.filter { it.precio > 2000 }`) y `it` refiere al elemento actual.
+**Modelo mental:** Cuando el último parámetro de una función es una lambda, la sacas fuera de los paréntesis (`productos.filter { it.precio > 2000 }`) y `it` refiere al elemento actual.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Usar nombres explícitos `{ prod -> ... }` en lambdas anidadas en lugar de `it`:** Mantiene la legibilidad.
 3. **Preferir `sumOf { ... }` para sumar campos numéricos sin desbordamiento:** Soporta `Long` directamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Trailing lambda:** Sintaxis de Kotlin que permite escribir la lambda fuera de los paréntesis cuando es el último argumento.
 - **`it`:** Nombre implícito del único parámetro de una lambda corta.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Colecciones.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `EstadosPedido.kt` · Comando para probarlo: `kotlinc Colecciones.kt -include-runtime -d colecciones.jar && java -jar colecciones.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Colecciones.kt`:
 
@@ -70,18 +64,15 @@ kotlinc Colecciones.kt -include-runtime -d colecciones.jar && java -jar coleccio
 
 En 2 líneas declarativas filtraste el catálogo disponible y calculaste el valor exacto del inventario.
 
-> **Salida esperada:**
-> ```text
-> Disponibles: [CAF-001, TEC-003] | Valor inventario: 131520 centavos
-> ```
+**Salida esperada:**
+```text
+Disponibles: [CAF-001, TEC-003] | Valor inventario: 131520 centavos
+```
 
 > **Trampa común:** Anidar 3 lambdas usando `it` dentro de `it`: se vuelve indescifrable; nombra cada parámetro explícitamente cuando anides.
 
-> **Si algo falla:**
-> - **Nota:** `mapNotNull { ... }` combina `map` y descarte de `null` en un solo paso limpio.
-
-> **Dudas frecuentes:**
-> - *¿`filter` modifica la lista original?* No: devuelve una nueva lista inmutable dejando el original intacto.
+**Si algo falla:**
+- **Nota:** `mapNotNull { ... }` combina `map` y descarte de `null` en un solo paso limpio.
 
 #### Ejercicio verificable 1
 ¿Qué operador estándar de colecciones de Kotlin suma los valores `Long` devueltos por una lambda sobre cada elemento?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - agrupar totales por categoría con `groupby` + `mapvalues`: Equivalente funcional al `GROUP BY` de SQL
 - dividir disponibles vs agotados con `val (constock, agotados) = lista.partition { it.stock > 0 }`: Desestructuración limpia en 1 línea
 
-> **Antes de empezar:** Buscar un producto en una `List` con `.find` recorre elemento por elemento (`O(n)`). Indexarlo con `associateBy { it.sku }` te da un `Map<String, Item>` con búsquedas en `O(1)`.
+**Problema real:** Un reporte busca precios dentro de un bucle sobre 10 000 pedidos usando `.find` sobre 5 000 productos (50 millones de comparaciones).
 
-> **Problema real:** Un reporte busca precios dentro de un bucle sobre 10 000 pedidos usando `.find` sobre 5 000 productos (50 millones de comparaciones).
-
-> **Modelo mental:** `groupBy` arma cubetas (`Map<Categoria, List<Item>>`); `associateBy` crea un diccionario por clave única (`Map<Sku, Item>`); `partition` divide la lista en dos mitades `(cumplen, noCumplen)`.
+**Modelo mental:** `groupBy` arma cubetas (`Map<Categoria, List<Item>>`); `associateBy` crea un diccionario por clave única (`Map<Sku, Item>`); `partition` divide la lista en dos mitades `(cumplen, noCumplen)`.
 
 #### Cómo funciona
 
@@ -119,7 +108,7 @@ flowchart LR
 2. **Agrupar totales por categoría con `groupBy` + `mapValues`:** Equivalente funcional al `GROUP BY` de SQL.
 3. **Dividir disponibles vs agotados con `val (conStock, agotados) = lista.partition { it.stock > 0 }`:** Desestructuración limpia en 1 línea.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`associateBy`:** Transforma una colección en un `Map` indexado por la clave devuelta por la lambda.
 - **`partition`:** Divide una lista en un `Pair<List<T>, List<T>>` según un predicado booleano.
 
@@ -129,8 +118,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Agrupaciones.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Colecciones.kt` · Comando para probarlo: `kotlinc Agrupaciones.kt -include-runtime -d agrupaciones.jar && java -jar agrupaciones.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Agrupaciones.kt`:
 
@@ -157,18 +144,15 @@ kotlinc Agrupaciones.kt -include-runtime -d agrupaciones.jar && java -jar agrupa
 
 Tanto `associateBy` como `partition` reemplazan docenas de líneas imperativas por intención cristalina.
 
-> **Salida esperada:**
-> ```text
-> Lookup O(1): Articulo(sku=TEC-003, categoria=Tecnologia, stock=8) | Activos=2 Agotados=1
-> ```
+**Salida esperada:**
+```text
+Lookup O(1): Articulo(sku=TEC-003, categoria=Tecnologia, stock=8) | Activos=2 Agotados=1
+```
 
 > **Trampa común:** Usar `associateBy` cuando existen claves repetidas: la última fila sobrescribe silenciosamente a las anteriores (usa `groupBy` si hay duplicados).
 
-> **Si algo falla:**
-> - **Contar ocurrencias por categoría eficientemente:** `lista.groupingBy { it.categoria }.eachCount()` evita crear listas intermedias.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `flatMap`?* Aplana listas dentro de listas (por ejemplo, todos los ítems de todos los pedidos en una sola lista).
+**Si algo falla:**
+- **Contar ocurrencias por categoría eficientemente:** `lista.groupingBy { it.categoria }.eachCount()` evita crear listas intermedias.
 
 #### Ejercicio verificable 2
 ¿Qué diferencia hay entre `groupBy { it.categoria }` y `associateBy { it.sku }`?
@@ -188,11 +172,9 @@ Al terminar este tema sabrás:
 - usar `.assequence()` en colecciones grandes con múltiples transformaciones o `.first()` / `.take(n)`: Ahorra memoria y CPU
 - terminar la secuencia con una operación terminal (`tolist()`, `first()`, `count()`): Sin operación terminal, la secuencia no ejecuta nada
 
-> **Antes de empezar:** En listas normales, encadenar `.filter().map().take(5)` crea una lista intermedia nueva en memoria en CADA paso. Con `.asSequence()` cada elemento atraviesa toda la tubería uno por uno y se detiene al conseguir 5.
+**Problema real:** Procesar 500 000 registros con 4 pasos de `filter/map` duplica el uso de RAM y dispara pausas del recolector de basura.
 
-> **Problema real:** Procesar 500 000 registros con 4 pasos de `filter/map` duplica el uso de RAM y dispara pausas del recolector de basura.
-
-> **Modelo mental:** `List` es procesar las 500 000 cajas en el paso 1 antes de pasar al paso 2; `Sequence` es una cinta transportadora que procesa elemento por elemento y para en cuanto `take(5)` o `first()` termina.
+**Modelo mental:** `List` es procesar las 500 000 cajas en el paso 1 antes de pasar al paso 2; `Sequence` es una cinta transportadora que procesa elemento por elemento y para en cuanto `take(5)` o `first()` termina.
 
 #### Cómo funciona
 
@@ -205,7 +187,7 @@ flowchart LR
 2. **Usar `.asSequence()` en colecciones grandes con múltiples transformaciones o `.first()` / `.take(n)`:** Ahorra memoria y CPU.
 3. **Terminar la secuencia con una operación terminal (`toList()`, `first()`, `count()`):** Sin operación terminal, la secuencia no ejecuta nada.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Sequence<T>`:** Colección evaluada perezosamente elemento por elemento (equivalente idiomático a `Stream` de Java).
 - **Operación terminal:** Operación final (`toList`, `sum`, `first`) que dispara la evaluación de una `Sequence`.
 
@@ -215,8 +197,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Secuencias.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Agrupaciones.kt` · Comando para probarlo: `kotlinc Secuencias.kt -include-runtime -d secuencias.jar && java -jar secuencias.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Secuencias.kt`:
 
@@ -240,18 +220,15 @@ kotlinc Secuencias.kt -include-runtime -d secuencias.jar && java -jar secuencias
 
 Solo se evaluaron los primeros 6 números del millón gracias a la evaluación perezosa.
 
-> **Salida esperada:**
-> ```text
-> Primeros 3 sin crear lista de 1 millon: [20, 40, 60]
-> ```
+**Salida esperada:**
+```text
+Primeros 3 sin crear lista de 1 millon: [20, 40, 60]
+```
 
-> **Trampa común:** Usar `asSequence()` en una lista de 5 elementos con un solo `.map`: añade sobrecarga innecesaria sin beneficio.
+**Trampa común:** Usar `asSequence()` en una lista de 5 elementos con un solo `.map`: añade sobrecarga innecesaria sin beneficio.
 
-> **Si algo falla:**
-> - **Operaciones con estado (`sorted`):** `sorted()` en una secuencia sí necesita recolectar todos los elementos para ordenar, así que pon `filter` siempre ANTES de `sorted`.
-
-> **Dudas frecuentes:**
-> - *¿Las `Sequence` de Kotlin se pueden recorrer varias veces?* En general sí (a diferencia de Java `Stream` que se agota tras un uso), salvo secuencias ligadas a I/O.
+**Si algo falla:**
+- **Operaciones con estado (`sorted`):** `sorted()` en una secuencia sí necesita recolectar todos los elementos para ordenar, así que pon `filter` siempre ANTES de `sorted`.
 
 #### Ejercicio verificable 3
 ¿Por qué `(1..1_000_000).asSequence().filter(...).take(3).toList()` es mucho más eficiente que hacerlo sin `asSequence()`?
@@ -260,4 +237,40 @@ Solo se evaluaron los primeros 6 números del millón gracias a la evaluación p
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pipeline funcional de analítica de catálogo sobre colecciones en aurora-kt* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 5: Extensiones y Scope Functions](/curso/kotlin/5) continuaremos sobre estos mismos archivos para avanzar a **Funciones de extensión, Scope Functions (let, apply, run, also) y delegados**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Colecciones funcionales, lambdas y rendimiento con Sequence** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Colecciones funcionales, lambdas y rendimiento con Sequence** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Colecciones funcionales, lambdas y rendimiento con Sequence** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

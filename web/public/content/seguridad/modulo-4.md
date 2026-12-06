@@ -1,7 +1,5 @@
 # Módulo 4: Inyecciones (SQLi, Command Injection, SSRF) y validación estricta
 
-> **De dónde venimos:** En el [Módulo 3: JWT, OAuth2 y BOLA](/curso/seguridad/3) dejaste listo en `~/labs/seguridad/aurora-sec`: *Validador estricto de acceso BOLA/RBAC y guía OAuth2+PKCE en aurora-sec*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta**.
-
 ## Aprende construyendo
 
 ### Tema 1: SQL Injection y Command Injection: separar siempre código de datos · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - prohibir `exec` con shell interpolado; usar `execfile(bin, [args])`: Neutraliza Command Injection de raíz
 - validar entradas con lista blanca estricta (regex de formato y longitud máxima): Defensa en profundidad
 
-> **Antes de empezar:** Toda inyección nace del mismo error: **mezclar entrada del usuario dentro de una cadena que luego interpreta un motor** (SQL, Bash, LDAP, HTML).
+**Problema real:** Ejecutar `exec("convert " + nombreArchivo)` permite al atacante subir un archivo llamado `a.png; cat /etc/passwd`.
 
-> **Problema real:** Ejecutar `exec("convert " + nombreArchivo)` permite al atacante subir un archivo llamado `a.png; cat /etc/passwd`.
-
-> **Modelo mental:** Para SQL usa siempre **consultas parametrizadas** (`?` / `$1`); para procesos del sistema evita el shell (`exec`) y usa **`execFile`/`spawn` con arreglo de argumentos** (`["convert", archivo]`) donde los metacaracteres (`;`, `|`, `$()`) son texto inofensivo.
+**Modelo mental:** Para SQL usa siempre **consultas parametrizadas** (`?` / `$1`); para procesos del sistema evita el shell (`exec`) y usa **`execFile`/`spawn` con arreglo de argumentos** (`["convert", archivo]`) donde los metacaracteres (`;`, `|`, `$()`) son texto inofensivo.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Prohibir `exec` con shell interpolado; usar `execFile(bin, [args])`:** Neutraliza Command Injection de raíz.
 3. **Validar entradas con lista blanca estricta (regex de formato y longitud máxima):** Defensa en profundidad.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Command Injection:** Ejecución arbitraria de comandos del sistema operativo provocada por concatenar entrada de usuario en una cadena pasada a un shell.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/anti-inyeccion.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/` · Comando para probarlo: `test -f docs/anti-inyeccion.md && echo "Reglas anti-inyeccion listas"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/anti-inyeccion.md`:
 
@@ -61,18 +55,15 @@ test -f docs/anti-inyeccion.md && echo "Reglas anti-inyeccion listas"
 
 Estas 3 reglas cierran toda la familia clásica de inyecciones en backend.
 
-> **Salida esperada:**
-> ```text
-> Reglas anti-inyeccion listas
-> ```
+**Salida esperada:**
+```text
+Reglas anti-inyeccion listas
+```
 
 > **Trampa común:** Intentar «sanitizar» una inyección quitando comillas o `;` con un `replace` manual (*blacklist*): siempre hay formas de evadirlo; usa APIs parametrizadas.
 
-> **Si algo falla:**
-> - **Nota:** Si usas `spawn`, nunca pongas `{ shell: true }` con argumentos provenientes del usuario.
-
-> **Dudas frecuentes:**
-> - *¿Los ORMs garantizan 0 SQLi?* Solo si no llamas métodos `raw`/`query` concatenando strings.
+**Si algo falla:**
+- **Nota:** Si usas `spawn`, nunca pongas `{ shell: true }` con argumentos provenientes del usuario.
 
 #### Ejercicio verificable 1
 ¿Por qué `execFile("ls", [carpeta])` previene Command Injection mientras `exec("ls " + carpeta)` es vulnerable?
@@ -92,11 +83,9 @@ Al terminar este tema sabrás:
 - guardar archivos subidos renombrados con uuid en almacenamiento de objetos (s3/gcs): Evita colisiones y ejecución accidental
 - probar la función segura en `src/10_defensas_inyeccion.mjs`: Verifica bloqueo real de `../../.env`
 
-> **Antes de empezar:** Si tu API descarga facturas leyendo `path.join(BASE_DIR, req.query.archivo)`, alguien puede enviar `../../.env` y leer tus secretos.
+**Problema real:** Un atacante descarga `.env` o `/etc/passwd` manipulando `../` en el nombre del archivo.
 
-> **Problema real:** Un atacante descarga `.env` o `/etc/passwd` manipulando `../` en el nombre del archivo.
-
-> **Modelo mental:** Resuelve siempre la ruta absoluta (`path.resolve(baseDir, nombre)`) y verifica que empiece estrictamente por `path.resolve(baseDir) + path.sep` (además de preferir IDs UUID en BD en vez de nombres de archivo del usuario).
+**Modelo mental:** Resuelve siempre la ruta absoluta (`path.resolve(baseDir, nombre)`) y verifica que empiece estrictamente por `path.resolve(baseDir) + path.sep` (además de preferir IDs UUID en BD en vez de nombres de archivo del usuario).
 
 #### Cómo funciona
 
@@ -110,7 +99,7 @@ flowchart LR
 2. **Guardar archivos subidos renombrados con UUID en almacenamiento de objetos (S3/GCS):** Evita colisiones y ejecución accidental.
 3. **Probar la función segura en `src/10_defensas_inyeccion.mjs`:** Verifica bloqueo real de `../../.env`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Path Traversal:** Vulnerabilidad que permite leer o sobrescribir archivos fuera de la carpeta autorizada usando secuencias como `../`.
 
 </details>
@@ -119,8 +108,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/10_defensas_inyeccion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/10_defensas_inyeccion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/10_defensas_inyeccion.mjs`:
 
@@ -146,19 +133,16 @@ node src/10_defensas_inyeccion.mjs
 
 Bloquea cualquier intento de escape con `../` y también evita el fallo clásico de prefijo parcial añadiendo `path.sep`.
 
-> **Salida esperada:**
-> ```text
-> Valida: /srv/facturas/f-01.pdf
-> Bloqueo: Path traversal bloqueado
-> ```
+**Salida esperada:**
+```text
+Valida: /srv/facturas/f-01.pdf
+Bloqueo: Path traversal bloqueado
+```
 
 > **Trampa común:** Validar `destino.startsWith(raiz)` sin sumar `path.sep`: permitiría acceder a una carpeta vecina `/srv/facturas_privadas/...`.
 
-> **Si algo falla:**
-> - **Nota adicional:** Si permites descargas de archivos subidos por usuarios, sirve `Content-Disposition: attachment` y un dominio separado (como S3 presigned URL).
-
-> **Dudas frecuentes:**
-> - *¿Basta con hacer `nombre.replace("../", "")`?* NO: `....//` se convierte en `../` tras un solo `replace`. Usa siempre `path.resolve` + comprobación de prefijo.
+**Si algo falla:**
+- **Nota adicional:** Si permites descargas de archivos subidos por usuarios, sirve `Content-Disposition: attachment` y un dominio separado (como S3 presigned URL).
 
 #### Ejercicio verificable 2
 Al validar Path Traversal con `destino.startsWith(...)`, ¿por qué es crucial comprobar `raiz + path.sep` y no solo `raiz`?
@@ -178,11 +162,9 @@ Al terminar este tema sabrás:
 - bloquear rangos privados/link-local y desactivar redirecciones automáticas no validadas: Una URL pública puede responder `302 -> http://169.254.169.254/`
 - activar **imdsv2** obligatorio en aws ec2: Bloquea la mayoría de robos de metadatos por SSRF
 
-> **Antes de empezar:** Si tu servidor permite al usuario pegar una URL (ej. «importar foto de producto desde URL» o webhooks) y tu backend hace `fetch(url)`, el atacante puede poner `http://169.254.169.254/latest/meta-data/` y robar las credenciales IAM de tu servidor AWS/GCP.
+**Problema real:** Un atacante usa una función de vista previa de enlaces para escanear Redis interno (`http://127.0.0.1:6379`) y robar metadatos de la nube.
 
-> **Problema real:** Un atacante usa una función de vista previa de enlaces para escanear Redis interno (`http://127.0.0.1:6379`) y robar metadatos de la nube.
-
-> **Modelo mental:** Defensa contra **SSRF**: permitir solo `https://`, bloquear IPs privadas/loopback/link-local (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.169.254`, `::1`) **después de resolver DNS** (evitando DNS rebinding) y exigir IMDSv2 en AWS.
+**Modelo mental:** Defensa contra **SSRF**: permitir solo `https://`, bloquear IPs privadas/loopback/link-local (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.169.254`, `::1`) **después de resolver DNS** (evitando DNS rebinding) y exigir IMDSv2 en AWS.
 
 #### Cómo funciona
 
@@ -197,7 +179,7 @@ flowchart LR
 2. **Bloquear rangos privados/link-local y desactivar redirecciones automáticas no validadas:** Una URL pública puede responder `302 -> http://169.254.169.254/`.
 3. **Activar **IMDSv2** obligatorio en AWS EC2:** Bloquea la mayoría de robos de metadatos por SSRF.
 
-#### Glosario del tema
+#### Conceptos clave
 - **SSRF:** Vulnerabilidad donde el atacante induce al servidor a hacer peticiones HTTP hacia direcciones internas o servicios de metadatos cloud inaccesibles desde internet.
 - **IMDSv2:** Servicio de metadatos de AWS basado en sesiones PUT con cabecera que bloquea ataques SSRF simples vía GET.
 
@@ -207,8 +189,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/11_anti_ssrf.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/10_defensas_inyeccion.mjs` · Comando para probarlo: `node src/11_anti_ssrf.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/11_anti_ssrf.mjs`:
 
@@ -230,19 +210,16 @@ node src/11_anti_ssrf.mjs
 
 Una lista blanca estricta de dominios HTTPS es la defensa más sólida posible contra SSRF.
 
-> **Salida esperada:**
-> ```text
-> Permitida: true
-> Metadatos: false
-> ```
+**Salida esperada:**
+```text
+Permitida: true
+Metadatos: false
+```
 
-> **Trampa común:** Validar solo el string inicial de la URL pero dejar `fetch(..., { redirect: "follow" })`: un servidor malicioso puede redirigir con `302` hacia `127.0.0.1`.
+**Trampa común:** Validar solo el string inicial de la URL pero dejar `fetch(..., { redirect: "follow" })`: un servidor malicioso puede redirigir con `302` hacia `127.0.0.1`.
 
-> **Si algo falla:**
-> - **Regla:** Usa `redirect: "error"` (o revalida cada destino de redirección) y un proxy de salida aislado si aceptas URLs arbitrarias.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `169.254.169.254`?* Es la IP especial de metadatos de instancia en AWS, GCP y Azure donde los servidores obtienen credenciales temporales IAM.
+**Si algo falla:**
+- **Regla:** Usa `redirect: "error"` (o revalida cada destino de redirección) y un proxy de salida aislado si aceptas URLs arbitrarias.
 
 #### Ejercicio verificable 3
 ¿Por qué una redirección HTTP `302` puede burlar un filtro anti-SSRF si `fetch` sigue redirecciones automáticamente?
@@ -251,4 +228,40 @@ Una lista blanca estricta de dominios HTTPS es la defensa más sólida posible c
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Defensas reales contra Path Traversal y SSRF verificadas en src/10_defensas_inyeccion.mjs* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 5: Seguridad Web](/curso/seguridad/5) continuaremos sobre estos mismos archivos para avanzar a **Seguridad Web: XSS, CSP, CSRF, CORS y cabeceras HTTP defensivas**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

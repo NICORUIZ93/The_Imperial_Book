@@ -2,8 +2,6 @@
 
 Cada tema verifica su garantía con la API real correspondiente: `renderApplication` de `@angular/platform-server` para SSR real, un contraste determinista/no-determinista para hidratación, la API oficial de bloques `@defer` (estado `Error`) y `provideZonelessChangeDetection()` real para el modo sin Zone.js.
 
-> **De dónde venimos:** En el [Módulo 10: Testing](/curso/angular/10) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Performance, SSR y zoneless**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: Server-Side Rendering · Avanzado · 40 min
@@ -17,23 +15,13 @@ Al finalizar este tema podrás:
 - pasar el `BootstrapContext` recibido por `renderApplication` hacia `bootstrapApplication(...)` para evitar el error `NG0401`;
 - comprobar que el servidor entrega contenido ya resuelto antes de ejecutar JavaScript en el navegador.
 
-> **Problema real:** Una página pública de seguimiento de envíos solo usa renderizado en cliente (CSR). Cuando los buscadores o un teléfono con red lenta descargan la URL, reciben un `<app-root></app-root>` vacío y el usuario mira una pantalla en blanco hasta que descarga, parsea y ejecuta todo el bundle JavaScript.
+**Problema real:** Una página pública de seguimiento de envíos solo usa renderizado en cliente (CSR). Cuando los buscadores o un teléfono con red lenta descargan la URL, reciben un `<app-root></app-root>` vacío y el usuario mira una pantalla en blanco hasta que descarga, parsea y ejecuta todo el bundle JavaScript.
 
-> **Modelo mental:** Con Server-Side Rendering (SSR), el mismo código Angular corre primero en el servidor sobre un DOM virtualizado (`@angular/platform-server`): `renderApplication` recibe una función de arranque con su `BootstrapContext`, resuelve plantillas y datos iniciales y devuelve una cadena HTML completa lista para pintarse al instante en el navegador mientras se descarga el JS en segundo plano.
+**Modelo mental:** Con Server-Side Rendering (SSR), el mismo código Angular corre primero en el servidor sobre un DOM virtualizado (`@angular/platform-server`): `renderApplication` recibe una función de arranque con su `BootstrapContext`, resuelve plantillas y datos iniciales y devuelve una cadena HTML completa lista para pintarse al instante en el navegador mientras se descarga el JS en segundo plano.
 
-#### Glosario del tema
-
-**renderApplication**
-- **Definición técnica:** Función de `@angular/platform-server` que ejecuta el arranque de una aplicación Angular standalone en el servidor contra un documento HTML base y devuelve una `Promise<string>` con el HTML serializado.
-- **En palabras sencillas:** El motor que convierte tus componentes Angular en HTML real desde Node.js sin necesidad de un navegador.
-- **Ejemplo:** `const html = await renderApplication((context) => bootstrapApplication(ResumenEnvioComponent, { providers: [] }, context), { document: '<app-resumen-envio></app-resumen-envio>' });`.
-- **Error típico:** Omitir el tercer parámetro `context` (`BootstrapContext`) dentro de `bootstrapApplication(...)` al renderizar en servidor, lo que lanza `NG0401`.
-
-**BootstrapContext**
-- **Definición técnica:** Contexto creado por la plataforma de servidor y pasado al callback de `renderApplication` para vincular la instancia de aplicación con la plataforma Node y la petición actual.
-- **En palabras sencillas:** El pase de plataforma que le dice a `bootstrapApplication` en qué servidor y documento está arrancando.
-- **Ejemplo:** `(context) => bootstrapApplication(ResumenEnvioComponent, { providers: [] }, context)`.
-- **Error típico:** Reutilizar la función `bootstrapApplication(App, appConfig)` del navegador sin aceptar ni reenviar `context` en `main.server.ts`.
+#### Conceptos clave
+- **renderApplication:** Función de `@angular/platform-server` que ejecuta el arranque de una aplicación Angular standalone en el servidor contra un documento HTML base y devuelve una `Promise<string>` con el HTML serializado.
+- **BootstrapContext:** Contexto creado por la plataforma de servidor y pasado al callback de `renderApplication` para vincular la instancia de aplicación con la plataforma Node y la petición actual.
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con renderApplication real de @angular/platform-server (la misma API que usa el servidor de SSR de Angular internamente), que el HTML generado contiene el contenido de datos ya resuelto, sin depender de que ningún JavaScript se ejecute en el navegador.**
@@ -56,8 +44,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir demo-ssr
@@ -136,23 +122,13 @@ Al finalizar este tema podrás:
 - prevenir discrepancias de hidratación (*hydration mismatch*) y caídas en Node.js causadas por valores no deterministas o APIs exclusivas del navegador (`localStorage`, `window`);
 - proteger accesos a APIs del navegador inyectando `PLATFORM_ID` y comprobando `isPlatformBrowser(this.platformId)`.
 
-> **Problema real:** Un servicio lee el tema visual desde `localStorage.getItem('tema')` durante el render inicial. Al activar SSR, Node.js falla con `ReferenceError: localStorage is not defined` o, si se envuelve mal, el servidor renderiza `'claro'` mientras el cliente hidrata `'oscuro'`, provocando un parpadeo visual y error de discrepancia DOM en Angular.
+**Problema real:** Un servicio lee el tema visual desde `localStorage.getItem('tema')` durante el render inicial. Al activar SSR, Node.js falla con `ReferenceError: localStorage is not defined` o, si se envuelve mal, el servidor renderiza `'claro'` mientras el cliente hidrata `'oscuro'`, provocando un parpadeo visual y error de discrepancia DOM en Angular.
 
-> **Modelo mental:** La hidratación consiste en casar el HTML que llegó del servidor con los componentes vivos en el navegador sin destruir y reconstruir los nodos DOM existentes. Para que ese encaje funcione, el árbol que genera el servidor y el árbol inicial que espera el cliente deben ser deterministas e idénticos: cualquier acceso a almacenamiento del navegador o relojes/aleatorios debe diferirse o aislarse tras `isPlatformBrowser(this.platformId)` o ejecutarse tras la hidratación.
+**Modelo mental:** La hidratación consiste en casar el HTML que llegó del servidor con los componentes vivos en el navegador sin destruir y reconstruir los nodos DOM existentes. Para que ese encaje funcione, el árbol que genera el servidor y el árbol inicial que espera el cliente deben ser deterministas e idénticos: cualquier acceso a almacenamiento del navegador o relojes/aleatorios debe diferirse o aislarse tras `isPlatformBrowser(this.platformId)` o ejecutarse tras la hidratación.
 
-#### Glosario del tema
-
-**provideClientHydration()**
-- **Definición técnica:** Función de `@angular/platform-browser` registrada en `app.config.ts` que habilita la hidratación no destructiva del DOM entregado por SSR.
-- **En palabras sencillas:** Le indica a Angular en el navegador que aproveche el HTML enviado por el servidor y solo le conecte los eventos y signals, en lugar de borrarlo y pintarlo de cero.
-- **Ejemplo:** `providers: [provideRouter(routes), provideClientHydration()]`.
-- **Error típico:** Activar SSR en el servidor (`provideServerRendering`) pero omitir `provideClientHydration()` en el cliente, causando un borrado y repintado completo de la pantalla al cargar JS.
-
-**PLATFORM_ID e isPlatformBrowser**
-- **Definición técnica:** Token de inyección de `@angular/core` junto con el guardián `isPlatformBrowser(platformId)` de `@angular/common` para discriminar si el código corre en navegador o en servidor.
-- **En palabras sencillas:** Una comprobación segura para preguntar «¿estoy corriendo dentro de un navegador real?» antes de tocar `localStorage`, `window` o `document`.
-- **Ejemplo:** `if (!isPlatformBrowser(this.platformId)) return 'claro';`.
-- **Error típico:** Comprobar `typeof window !== 'undefined'` en tests bajo jsdom donde `window` y `localStorage` sí existen falsamente aunque `PLATFORM_ID` sea `'server'`.
+#### Conceptos clave
+- **provideClientHydration():** Función de `@angular/platform-browser` registrada en `app.config.ts` que habilita la hidratación no destructiva del DOM entregado por SSR.
+- **PLATFORM_ID e isPlatformBrowser:** Token de inyección de `@angular/core` junto con el guardián `isPlatformBrowser(platformId)` de `@angular/common` para discriminar si el código corre en navegador o en servidor.
 
 #### CÓMO FUNCIONA
 
@@ -167,8 +143,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 **Contexto.** Además del contenido no determinista, la otra causa frecuente de fallos de SSR e hidratación es código que usa APIs que solo existen en el navegador (`localStorage`, `window`) mientras se renderiza en el servidor.
 
@@ -273,23 +247,13 @@ Al finalizar este tema podrás:
 - elegir disparadores declarativos adecuados (`on interaction`, `on viewport`, `on idle`) sin escribir lógica manual de lazy-loading;
 - probar de forma determinista el estado `DeferBlockState.Error` usando `fixture.getDeferBlocks()` en `TestBed`.
 
-> **Problema real:** Un panel incluye una librería de gráficos de 400 KB debajo del pliegue. Aunque el usuario solo entre a consultar un dato rápido, el bundle inicial se vuelve pesado; peor aún, si falla la red al descargar el chunk bajo demanda y el equipo omitió `@error`, el usuario se queda mirando un botón congelado sin explicación.
+**Problema real:** Un panel incluye una librería de gráficos de 400 KB debajo del pliegue. Aunque el usuario solo entre a consultar un dato rápido, el bundle inicial se vuelve pesado; peor aún, si falla la red al descargar el chunk bajo demanda y el equipo omitió `@error`, el usuario se queda mirando un botón congelado sin explicación.
 
-> **Modelo mental:** `@defer` convierte la carga diferida de componentes standalone en una máquina de estados declarativa dentro de la plantilla: comienza mostrando el bloque `@placeholder`, transiciona a `@loading` cuando se cumple el disparador (como `on interaction`) y culmina en el contenido principal (`Complete`) o en la vista de recuperación (`@error`) si el chunk falla al descargarse.
+**Modelo mental:** `@defer` convierte la carga diferida de componentes standalone en una máquina de estados declarativa dentro de la plantilla: comienza mostrando el bloque `@placeholder`, transiciona a `@loading` cuando se cumple el disparador (como `on interaction`) y culmina en el contenido principal (`Complete`) o en la vista de recuperación (`@error`) si el chunk falla al descargarse.
 
-#### Glosario del tema
-
-**@defer (y @placeholder / @loading / @error)**
-- **Definición técnica:** Sintaxis de plantilla de Angular que divide automáticamente en un *chunk* separado los componentes standalone usados dentro del bloque principal y gestiona su ciclo visual de carga bajo demanda.
-- **En palabras sencillas:** Posponer la descarga de una sección pesada hasta que haga falta, definiendo qué mostrar mientras espera, mientras descarga y si falla.
-- **Ejemplo:** `@defer (on interaction) { ... } @placeholder { ... } @loading (minimum 200ms) { ... } @error { ... }`.
-- **Error típico:** Importar el componente diferido y además referenciarlo fuera del `@defer` (por ejemplo, en un `@ViewChild` tipado estáticamente o en otro lugar de la plantilla), lo que impide que Angular lo separe del bundle principal.
-
-**DeferBlockState**
-- **Definición técnica:** Enumeración de `@angular/core/testing` (`Placeholder`, `Loading`, `Complete`, `Error`) aceptada por `DeferBlockFixture.render(state)` para forzar cada estado de un bloque `@defer` en pruebas unitarias.
-- **En palabras sencillas:** El selector de estado que te permite simular en un test qué ve el usuario cuando un bloque diferido está esperando, cargando o ha fallado.
-- **Ejemplo:** `const [bloque] = await fixture.getDeferBlocks(); await bloque.render(DeferBlockState.Error);`.
-- **Error típico:** Probar solo el camino feliz (`Complete`) y dejar sin cobertura el bloque `@error`, descubriendo en producción que no tiene `role="alert"` ni botón de reintento.
+#### Conceptos clave
+- **@defer (y @placeholder / @loading / @error):** Sintaxis de plantilla de Angular que divide automáticamente en un *chunk* separado los componentes standalone usados dentro del bloque principal y gestiona su ciclo visual de carga bajo demanda.
+- **DeferBlockState:** Enumeración de `@angular/core/testing` (`Placeholder`, `Loading`, `Complete`, `Error`) aceptada por `DeferBlockFixture.render(state)` para forzar cada estado de un bloque `@defer` en pruebas unitarias.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -310,8 +274,6 @@ stateDiagram-v2
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -374,7 +336,7 @@ npx ng test --watch=false
 await bloqueDeferido.render(DeferBlockState.____);
 ```
 
-> **Trampa común:** Escribir `@defer (on interaction)` sin un bloque `@placeholder` (o poniendo dentro del placeholder un contenedor sin elementos interactivos claros): `on interaction` requiere contenido sobre el cual el usuario pueda hacer clic o enfocar para disparar la carga.
+**Trampa común:** Escribir `@defer (on interaction)` sin un bloque `@placeholder` (o poniendo dentro del placeholder un contenedor sin elementos interactivos claros): `on interaction` requiere contenido sobre el cual el usuario pueda hacer clic o enfocar para disparar la carga.
 
 #### Ejercicio verificable 3
 Intermedio. En el fragmento `await bloqueDeferido.render(DeferBlockState.____);`, ¿qué valor de `DeferBlockState` debes pasar para verificar en el test el mensaje de fallo dentro de `@error`?
@@ -401,23 +363,13 @@ Al finalizar este tema podrás:
 - configurar `provideZonelessChangeDetection()` en `TestBed` cuando se prueba o migra código existente;
 - utilizar `await fixture.whenStable()` para validar actualizaciones de DOM sin depender de Zone.js ni llamadas forzadas a `detectChanges()`.
 
-> **Problema real:** Una aplicación legacy arrastra `zone.js` (~35 KB) interceptando cada `setTimeout`, `Promise` y listener del navegador. Un ticker de terceros dispara eventos cada 16 ms provocando pasadas innecesarias de detección de cambios por todo el árbol de componentes, degradando el rendimiento y dificultando las pruebas de estabilidad.
+**Problema real:** Una aplicación legacy arrastra `zone.js` (~35 KB) interceptando cada `setTimeout`, `Promise` y listener del navegador. Un ticker de terceros dispara eventos cada 16 ms provocando pasadas innecesarias de detección de cambios por todo el árbol de componentes, degradando el rendimiento y dificultando las pruebas de estabilidad.
 
-> **Modelo mental:** Con Zone.js, Angular no sabe qué cambió cuando termina una operación asíncrona, así que revisa todo el árbol por si acaso. En modo **zoneless**, Angular elimina ese parche global: las vistas solo se programan cuando cambia un `signal` leído por esa plantilla, llega un evento del DOM, emite un `async` pipe o alguien marca explícitamente con `ChangeDetectorRef.markForCheck()`. En proyectos nuevos desde Angular 21, zoneless viene activado por defecto.
+**Modelo mental:** Con Zone.js, Angular no sabe qué cambió cuando termina una operación asíncrona, así que revisa todo el árbol por si acaso. En modo **zoneless**, Angular elimina ese parche global: las vistas solo se programan cuando cambia un `signal` leído por esa plantilla, llega un evento del DOM, emite un `async` pipe o alguien marca explícitamente con `ChangeDetectorRef.markForCheck()`. En proyectos nuevos desde Angular 21, zoneless viene activado por defecto.
 
-#### Glosario del tema
-
-**Zoneless Change Detection**
-- **Definición técnica:** Modo de detección de cambios de Angular que prescinde de `Zone.js` y planifica renderizados exclusivamente a partir de notificaciones reactivas (signals, eventos de plantilla, `async` pipe, `markForCheck`).
-- **En palabras sencillas:** Angular deja de vigilar cada temporizador global y actualiza únicamente cuando un signal o evento avisa que algo cambió.
-- **Ejemplo:** `TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });`.
-- **Error típico:** Mutar propiedades planas de clase dentro de un `setTimeout` o suscripción externa esperando que la vista se entere sin usar `signal()` ni `markForCheck()`.
-
-**provideZonelessChangeDetection()**
-- **Definición técnica:** Proveedor de configuración que habilita el planificador de detección sin Zone.js en aplicaciones heredadas o entornos aislados de `TestBed` (predeterminado automáticamente en proyectos nuevos desde Angular 21+).
-- **En palabras sencillas:** El interruptor para activar el modo sin `Zone.js` en aplicaciones que aún no nacieron zoneless.
-- **Ejemplo:** `providers: [provideZonelessChangeDetection()]` dentro de `TestBed.configureTestingModule`.
-- **Error típico:** Llamar `fixture.detectChanges()` manualmente en cada paso ocultando que una propiedad olvidó ser `signal`, impidiendo detectar que la vista no se actualizaría sola en zoneless real.
+#### Conceptos clave
+- **Zoneless Change Detection:** Modo de detección de cambios de Angular que prescinde de `Zone.js` y planifica renderizados exclusivamente a partir de notificaciones reactivas (signals, eventos de plantilla, `async` pipe, `markForCheck`).
+- **provideZonelessChangeDetection():** Proveedor de configuración que habilita el planificador de detección sin Zone.js en aplicaciones heredadas o entornos aislados de `TestBed` (predeterminado automáticamente en proyectos nuevos desde Angular 21+).
 
 #### LA ANALOGÍA
 **Conceptos clave:** `provideZonelessChangeDetection`, precisión de signals, `fixture.whenStable()`.
@@ -447,13 +399,11 @@ Al finalizar podrás confirmar, con `provideZonelessChangeDetection()` real conf
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 1. Configura un `TestBed` con `providers: [provideZonelessChangeDetection()]` y un componente standalone que muestre `{{ contador() }}` a partir de un `contador = signal(0)`.
 2. Crea el `fixture`, espera el primer pintado con `await fixture.whenStable()`, modifica el valor con `fixture.componentInstance.contador.set(5)` y vuelve a esperar con `await fixture.whenStable()` sin llamar a `detectChanges()`.
 3. Verifica que `fixture.nativeElement.textContent` refleja `'5'`, comprobando que el signal notificó al planificador zoneless por sí solo.
 
-> **Trampa común:** Mantener propiedades planas (`contador = 0`) y esconder el problema en las pruebas llamando a `fixture.detectChanges()` manualmente: el test pasará en `TestBed`, pero en producción zoneless la pantalla jamás se actualizará tras un `setTimeout` o respuesta de red fuera de un signal.
+**Trampa común:** Mantener propiedades planas (`contador = 0`) y esconder el problema en las pruebas llamando a `fixture.detectChanges()` manualmente: el test pasará en `TestBed`, pero en producción zoneless la pantalla jamás se actualizará tras un `setTimeout` o respuesta de red fuera de un signal.
 
 #### Ejercicio verificable 4
 Intermedio. En una prueba configurada con `provideZonelessChangeDetection()`, ¿qué método del `fixture` debes esperar (`await`) tras actualizar un `signal` para comprobar el DOM actualizado sin forzar `detectChanges()`?
@@ -480,29 +430,14 @@ Al finalizar este tema podrás:
 - distinguir por qué mutar un objeto en sitio (`this.envio().estado = ...`) no dispara la actualización frente a reemplazar la referencia con `.update(...)`;
 - elegir con orden de prioridad entre migrar a `signal`, invocar `ChangeDetectorRef.markForCheck()` o recurrir puntualmente a `ChangeDetectionStrategy.Eager`.
 
-> **Problema real:** Un equipo actualiza o copia un componente antiguo a Angular 22 donde un callback de `setTimeout` o una librería externa modifica `this.estado = 'entregado'` en un campo plano, o bien muta una propiedad interna del objeto recibido por `input()`. Como ahora todos los componentes nacen con `OnPush` por defecto, la interfaz queda congelada mostrando `'en ruta'` indefinidamente.
+**Problema real:** Un equipo actualiza o copia un componente antiguo a Angular 22 donde un callback de `setTimeout` o una librería externa modifica `this.estado = 'entregado'` en un campo plano, o bien muta una propiedad interna del objeto recibido por `input()`. Como ahora todos los componentes nacen con `OnPush` por defecto, la interfaz queda congelada mostrando `'en ruta'` indefinidamente.
 
-> **Modelo mental:** Con `OnPush` por defecto, Angular asume que cada componente es una vista disciplinada: solo se vuelve a revisar cuando cambia un `input()` por referencia, ocurre un evento en su propia plantilla, emite un `async` pipe, cambia un `signal` leído en su template o se llama explícitamente a `markForCheck()`. Mutar una propiedad dentro del mismo objeto mantiene idéntica la referencia, por lo que Angular ni se entera; `ChangeDetectionStrategy.Eager` es la válvula de escape temporal para componentes heredados que necesitan revisarse en cada pasada del padre.
+**Modelo mental:** Con `OnPush` por defecto, Angular asume que cada componente es una vista disciplinada: solo se vuelve a revisar cuando cambia un `input()` por referencia, ocurre un evento en su propia plantilla, emite un `async` pipe, cambia un `signal` leído en su template o se llama explícitamente a `markForCheck()`. Mutar una propiedad dentro del mismo objeto mantiene idéntica la referencia, por lo que Angular ni se entera; `ChangeDetectionStrategy.Eager` es la válvula de escape temporal para componentes heredados que necesitan revisarse en cada pasada del padre.
 
-#### Glosario del tema
-
-**OnPush por defecto (Angular 22)**
-- **Definición técnica:** Comportamiento predeterminado de los componentes en Angular 22 por el cual un componente no se revisa en cada ciclo global sino únicamente cuando sus dependencias reactivas (`signal`, `input()`, `async`), eventos locales o `markForCheck()` lo marcan.
-- **En palabras sencillas:** Angular ya no revisa tu componente por defecto en cada clic de otra parte de la app; solo lo repinta cuando recibe un aviso explícito o cambia un dato nuevo.
-- **Ejemplo:** `this.envio.update((e) => ({ ...e, estado: 'entregado' }));` crea un nuevo objeto que sí dispara la actualización.
-- **Error típico:** Mutar el objeto contenido en un signal o input (`this.envio().estado = 'entregado'`) esperando que `FichaEnvio` detecte el cambio.
-
-**ChangeDetectorRef.markForCheck()**
-- **Definición técnica:** Método inyectable en un componente que marca la vista actual y sus ancestros como pendientes de revisión (y programa una pasada de detección en modo zoneless).
-- **En palabras sencillas:** El timbre manual que toca un componente heredado con campos planos para avisar a Angular: «acabo de cambiar por fuera del template, repíntame».
-- **Ejemplo:** `this.estado = nuevo; this.cdr.markForCheck();`.
-- **Error típico:** Olvidar `markForCheck()` tras actualizar una propiedad plana desde una suscripción RxJS manual o un callback de librería externa.
-
-**ChangeDetectionStrategy.Eager**
-- **Definición técnica:** Estrategia explícita de `@Component({ changeDetection: ChangeDetectionStrategy.Eager })` que revierte un componente concreto al comportamiento tradicional (antes `Default`), revisándolo en cada pasada de detección mientras su subárbol se evalúa.
-- **En palabras sencillas:** Una excepción temporal por componente para código heredado que depende de revisiones constantes desde un padre.
-- **Ejemplo:** `@Component({ selector: 'app-legacy', changeDetection: ChangeDetectionStrategy.Eager, ... })`.
-- **Error típico:** Configurar `Eager` de forma global o sin resolver la causa raíz, desperdiciando el ahorro de rendimiento de `OnPush` y sin funcionar siquiera en zoneless si nada programa una pasada.
+#### Conceptos clave
+- **OnPush por defecto (Angular 22):** Comportamiento predeterminado de los componentes en Angular 22 por el cual un componente no se revisa en cada ciclo global sino únicamente cuando sus dependencias reactivas (`signal`, `input()`, `async`), eventos locales o `markForCheck()` lo marcan.
+- **ChangeDetectorRef.markForCheck():** Método inyectable en un componente que marca la vista actual y sus ancestros como pendientes de revisión (y programa una pasada de detección en modo zoneless).
+- **ChangeDetectionStrategy.Eager:** Estrategia explícita de `@Component({ changeDetection: ChangeDetectionStrategy.Eager })` que revierte un componente concreto al comportamiento tradicional (antes `Default`), revisándolo en cada pasada de detección mientras su subárbol se evalúa.
 
 #### CÓMO FUNCIONA
 
@@ -514,8 +449,6 @@ En `legado.ts`, `EstadoLegado` conserva un campo plano `estado`, pero su método
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 **1. Contexto**
 Al copiar un componente de un proyecto anterior a Angular 22, encontrarás campos planos que cambian en callbacks (un `setTimeout`, una suscripción de RxJS, una librería de mapas). La mejor corrección es convertirlos en signals; mientras tanto, hay dos salidas.
@@ -598,7 +531,7 @@ Orden de preferencia: (1) convierte el estado en `signal` (corrige la causa); (2
 **4. Cierra**
 Busca en tu proyecto campos planos que cambian fuera del template y clasifícalos: signal, `markForCheck()` o `Eager`.
 
-> **Trampa común:** Mutar una propiedad interna del objeto contenido en un `signal` (`this.envio().estado = 'entregado'`) en lugar de pasar una nueva referencia con `.update((e) => ({ ...e, ... }))`: la igualdad referencial (`Object.is`) del signal y del `input()` hijo sigue siendo verdadera y la vista no se actualiza.
+**Trampa común:** Mutar una propiedad interna del objeto contenido en un `signal` (`this.envio().estado = 'entregado'`) en lugar de pasar una nueva referencia con `.update((e) => ({ ...e, ... }))`: la igualdad referencial (`Object.is`) del signal y del `input()` hijo sigue siendo verdadera y la vista no se actualiza.
 
 #### Ejercicio verificable 5
 Intermedio. En `ListaFichas`, ¿por qué hacer clic en el botón `Mutar` (`this.envio().estado = 'entregado'`) no actualiza `<app-ficha-envio>`, mientras que `Reemplazar` (`this.envio.update((e) => ({ ...e, estado: 'entregado' }))`) sí lo hace?
@@ -625,23 +558,13 @@ Al finalizar este tema podrás:
 - generar múltiples páginas estáticas para rutas parametrizadas durante `ng build` usando `RenderMode.Prerender` y `getPrerenderParams`;
 - conectar las rutas de servidor en `app.config.server.ts` mediante `provideServerRendering(withRoutes(serverRoutes))`.
 
-> **Problema real:** Una aplicación híbrida renderiza en servidor en cada petición hasta su página estática de "Ayuda" (desperdiciando CPU) y, al mismo tiempo, intenta prerenderizar en build la ruta privada `/panel/**` que depende de cookies de sesión del navegador, provocando redirecciones rotas o fugas de estado entre usuarios.
+**Problema real:** Una aplicación híbrida renderiza en servidor en cada petición hasta su página estática de "Ayuda" (desperdiciando CPU) y, al mismo tiempo, intenta prerenderizar en build la ruta privada `/panel/**` que depende de cookies de sesión del navegador, provocando redirecciones rotas o fugas de estado entre usuarios.
 
-> **Modelo mental:** No toda la aplicación necesita la misma estrategia de renderizado. `app.routes.server.ts` actúa como un enrutador de despacho en el servidor que asigna a cada URL su modo óptimo: `Prerender` (SSG) hornea el HTML una sola vez en `ng build` para páginas públicas estables, `Server` (SSR) genera HTML fresco en cada petición para datos dinámicos con SEO, y `Client` (CSR) entrega el cascarón al navegador para paneles privados autenticados.
+**Modelo mental:** No toda la aplicación necesita la misma estrategia de renderizado. `app.routes.server.ts` actúa como un enrutador de despacho en el servidor que asigna a cada URL su modo óptimo: `Prerender` (SSG) hornea el HTML una sola vez en `ng build` para páginas públicas estables, `Server` (SSR) genera HTML fresco en cada petición para datos dinámicos con SEO, y `Client` (CSR) entrega el cascarón al navegador para paneles privados autenticados.
 
-#### Glosario del tema
-
-**RenderMode (`Prerender`, `Server`, `Client`)**
-- **Definición técnica:** Enumeración de `@angular/ssr` que define en `ServerRoute` si una ruta se genera estáticamente en build (`Prerender`), dinámicamente por petición en Node (`Server`) o solo en el navegador (`Client`).
-- **En palabras sencillas:** La etiqueta que decide por cada URL si se cocina antes de publicar, al momento de pedirla o directamente en el navegador del usuario.
-- **Ejemplo:** `{ path: 'panel/**', renderMode: RenderMode.Client }`.
-- **Error típico:** Marcar rutas privadas autenticadas con `RenderMode.Prerender`, intentando construir HTML estático sin sesión de usuario.
-
-**getPrerenderParams()**
-- **Definición técnica:** Función asíncrona opcional en una `ServerRoute` parametrizada con `RenderMode.Prerender` que devuelve el arreglo de combinaciones de parámetros (`Record<string, string>[]`) a generar en `ng build`.
-- **En palabras sencillas:** La lista de valores concretos (como slugs de ciudades) que Angular necesita conocer al compilar para fabricar un `index.html` por cada uno.
-- **Ejemplo:** `async getPrerenderParams() { return [{ slug: 'bogota' }, { slug: 'medellin' }, { slug: 'cali' }]; }`.
-- **Error típico:** Usar `RenderMode.Prerender` sobre una ruta con parámetros (`ciudades/:slug`) olvidando definir `getPrerenderParams()`, lo que impide a Angular saber qué páginas estáticas generar.
+#### Conceptos clave
+- **RenderMode (`Prerender`, `Server`, `Client`):** Enumeración de `@angular/ssr` que define en `ServerRoute` si una ruta se genera estáticamente en build (`Prerender`), dinámicamente por petición en Node (`Server`) o solo en el navegador (`Client`).
+- **getPrerenderParams():** Función asíncrona opcional en una `ServerRoute` parametrizada con `RenderMode.Prerender` que devuelve el arreglo de combinaciones de parámetros (`Record<string, string>[]`) a generar en `ng build`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -662,8 +585,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 import { RenderMode, ServerRoute } from '@angular/ssr';
@@ -710,7 +631,7 @@ ng build termina con una línea «Prerendered N static routes» y crea dist/acad
 Al pedir /seguimiento/ENV-42 con el servidor SSR, el HTML de la respuesta ya trae el contenido de la página.
 ```
 
-> **Trampa común:** Colocar la ruta comodín `{ path: '**', renderMode: RenderMode.Server }` al principio del arreglo `serverRoutes` en lugar de al final: el primer patrón coincidente gana y anularía los modos específicos de prerenderizado y cliente definidos debajo.
+**Trampa común:** Colocar la ruta comodín `{ path: '**', renderMode: RenderMode.Server }` al principio del arreglo `serverRoutes` en lugar de al final: el primer patrón coincidente gana y anularía los modos específicos de prerenderizado y cliente definidos debajo.
 
 #### Ejercicio verificable 6
 Básico. En `app.routes.server.ts`, ¿qué valor de `RenderMode` debes asignar a `{ path: 'panel/**', ... }` para que el panel privado autenticado se renderice exclusivamente en el navegador del usuario?
@@ -737,23 +658,13 @@ Al finalizar este tema podrás:
 - diferir la descarga e hidratación del JavaScript de secciones no críticas usando `@defer (hydrate on viewport | interaction | idle | when | never)`;
 - comprender la repetición automática de eventos (*event replay*) cuando un usuario interactúa antes de que un bloque termine de hidratarse.
 
-> **Problema real:** Una página de seguimiento renderizada con SSR pinta al instante, pero debajo del pliegue incluye un mapa interactivo pesado. Aunque el usuario nunca baje hasta el mapa, el navegador descarga e hidrata todo su JavaScript al inicio, bloqueando el hilo principal y empeorando el tiempo de respuesta inicial (INP).
+**Problema real:** Una página de seguimiento renderizada con SSR pinta al instante, pero debajo del pliegue incluye un mapa interactivo pesado. Aunque el usuario nunca baje hasta el mapa, el navegador descarga e hidrata todo su JavaScript al inicio, bloqueando el hilo principal y empeorando el tiempo de respuesta inicial (INP).
 
-> **Modelo mental:** La hidratación incremental separa **verse** de **despertarse**: el servidor envía el HTML completo (incluido el mapa, que ya es visible desde el primer milisegundo), pero los bloques marcados con `@defer (hydrate on ...)` permanecen dormidos sin descargar ni ejecutar su JavaScript hasta que se cumple su disparador (`viewport`, `interaction`, `idle`, `when`). Si el usuario hace clic antes de despertar el bloque, Angular graba el evento y lo reproduce en cuanto termina de hidratarse.
+**Modelo mental:** La hidratación incremental separa **verse** de **despertarse**: el servidor envía el HTML completo (incluido el mapa, que ya es visible desde el primer milisegundo), pero los bloques marcados con `@defer (hydrate on ...)` permanecen dormidos sin descargar ni ejecutar su JavaScript hasta que se cumple su disparador (`viewport`, `interaction`, `idle`, `when`). Si el usuario hace clic antes de despertar el bloque, Angular graba el evento y lo reproduce en cuanto termina de hidratarse.
 
-#### Glosario del tema
-
-**Hidratación incremental (`@defer (hydrate on ...)`)**
-- **Definición técnica:** Mecanismo habilitado por defecto en Angular 22 dentro de `provideClientHydration()` que permite renderizar el contenido de un `@defer` en SSR y posponer la descarga e hidratación de su código cliente hasta que se cumpla un disparador `hydrate`.
-- **En palabras sencillas:** Mostrar la sección ya pintada desde el servidor pero descargar e inicializar su JavaScript solo cuando el usuario de verdad se acerque o interactúe con ella.
-- **Ejemplo:** `@defer (hydrate on viewport) { <app-mapa-envio /> }`.
-- **Error típico:** Usar `hydrate never` en componentes con botones o formularios pensando que ahorra recursos: `hydrate never` nunca hidrata el bloque y lo deja estático para siempre.
-
-**Repetición de eventos (Event Replay)**
-- **Definición técnica:** Capacidad integrada junto a la hidratación incremental que captura interacciones del usuario sobre DOM aún no hidratado y las vuelve a despachar sobre el componente una vez completada su hidratación.
-- **En palabras sencillas:** Si el usuario toca un botón antes de que termine de cargar su JavaScript, Angular recuerda ese clic y lo ejecuta apenas el botón despierta.
-- **Ejemplo:** Tocar un bloque con `@defer (hydrate on interaction)` y recibir el efecto del clic automáticamente al finalizar la descarga del chunk.
-- **Error típico:** Intentar implementar la hidratación incremental en una aplicación solo cliente (`--ssr=false`), donde no existe HTML previo del servidor que hidratar.
+#### Conceptos clave
+- **Hidratación incremental (`@defer (hydrate on ...)`):** Mecanismo habilitado por defecto en Angular 22 dentro de `provideClientHydration()` que permite renderizar el contenido de un `@defer` en SSR y posponer la descarga e hidratación de su código cliente hasta que se cumpla un disparador `hydrate`.
+- **Repetición de eventos (Event Replay):** Capacidad integrada junto a la hidratación incremental que captura interacciones del usuario sobre DOM aún no hidratado y las vuelve a despachar sobre el componente una vez completada su hidratación.
 
 #### LA ANALOGÍA
 **Conceptos clave:** hidratación, hidratación incremental (por defecto en Angular 22), `withNoIncrementalHydration`, `@defer (hydrate on ...)`, `hydrate when`, `hydrate never`, repetición de eventos.
@@ -801,13 +712,11 @@ Usa Angular 22 con SSR activo (`npx -y @angular/cli@22 new academia-ssr --ssr --
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 1. Verifica en `src/app/app.config.ts` que `provideClientHydration()` esté registrado en `providers` (sin necesidad de añadir el deprecado `withIncrementalHydration()`).
 2. En la plantilla de la página de seguimiento, envuelve la sección secundaria pesada (por ejemplo el mapa de ruta) con `@defer (hydrate on viewport) { <app-mapa-ruta /> } @placeholder { <p>Mapa de entrega</p> }`.
 3. Compila y ejecuta con SSR (`npm run build && npm run serve:ssr:academia-ssr`), inspecciona la respuesta HTML inicial para comprobar que el mapa viene renderizado desde el servidor y observa en la pestaña *Network* cómo su chunk JS se descarga recién cuando haces scroll hasta él.
 
-> **Trampa común:** Añadir `hydrate never` a un bloque que contiene botones interactivos o enlazar el componente diferido desde fuera del `@defer`: `hydrate never` deja el bloque sin hidratación ni interactividad permanente, y referenciar el componente fuera del bloque impide separarlo en un chunk diferido.
+**Trampa común:** Añadir `hydrate never` a un bloque que contiene botones interactivos o enlazar el componente diferido desde fuera del `@defer`: `hydrate never` deja el bloque sin hidratación ni interactividad permanente, y referenciar el componente fuera del bloque impide separarlo en un chunk diferido.
 
 #### Ejercicio verificable 7
 Intermedio. En Angular 22, si por algún motivo de compatibilidad necesitaras desactivar la hidratación incremental que viene activa por defecto en `provideClientHydration()`, ¿qué función de configuración debes pasarle como argumento?
@@ -823,4 +732,40 @@ En Angular 22 la hidratación incremental es el comportamiento predeterminado de
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 12: Migraciones](/curso/angular/12) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Versiones, compatibilidad y migraciones de Angular**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Performance, SSR y zoneless** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Performance, SSR y zoneless** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Performance, SSR y zoneless** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

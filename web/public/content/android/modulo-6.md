@@ -1,12 +1,8 @@
 # Módulo 6: Inyección de dependencias con Hilt
 
-> **Antes de empezar este módulo.** Hilt necesita su plugin de Gradle, KSP para generar código y que el manifiesto use tu clase `Application`. Con el catálogo del Módulo 0 (Tema 3):
->
-> 
->
-> En `app/src/main/AndroidManifest.xml`, añade `android:name=".MiApp"` a la etiqueta `<application>`; sin él, Android crea un `Application` genérico y Hilt nunca se inicializa. Pulsa **Sync Now**.
+**Antes de empezar este módulo.** Hilt necesita su plugin de Gradle, KSP para generar código y que el manifiesto use tu clase `Application`. Con el catálogo del Módulo 0 (Tema 3):
 
-> **De dónde venimos:** En el [Módulo 5: Room](/curso/android/5) cerraste *Práctica verificable de Room*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Inyección de dependencias con Hilt**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+En `app/src/main/AndroidManifest.xml`, añade `android:name=".MiApp"` a la etiqueta `<application>`; sin él, Android crea un `Application` genérico y Hilt nunca se inicializa. Pulsa **Sync Now**.
 
 ## Aprende construyendo
 
@@ -21,29 +17,14 @@ Al finalizar este tema podrás:
 - declarar dependencias en un `@HiltViewModel` mediante `@Inject constructor` sin instanciarlas manualmente;
 - explicar cómo la inversión de dependencias evita el acoplamiento rígido y habilita pruebas aisladas.
 
-> **Problema real:** En apps sin DI, un `ViewModel` termina construyendo `Retrofit`, `OkHttpClient` y `Room.databaseBuilder` dentro de su propio cuerpo. Eso duplica pools de conexiones HTTP, puede retener contextos erróneos causando fugas de memoria e impide sustituir la red por un fake en pruebas unitarias sin reescribir la clase.
+**Problema real:** En apps sin DI, un `ViewModel` termina construyendo `Retrofit`, `OkHttpClient` y `Room.databaseBuilder` dentro de su propio cuerpo. Eso duplica pools de conexiones HTTP, puede retener contextos erróneos causando fugas de memoria e impide sustituir la red por un fake en pruebas unitarias sin reescribir la clase.
 
-> **Modelo mental:** Hilt funciona como un taller de ensamblaje automático en tiempo de compilación: cada clase solo declara en su `@Inject constructor` qué piezas necesita (no cómo fabricarlas), y el código generado por KSP construye el grafo completo en orden y entrega cada dependencia lista en el momento exacto del ciclo de vida.
+**Modelo mental:** Hilt funciona como un taller de ensamblaje automático en tiempo de compilación: cada clase solo declara en su `@Inject constructor` qué piezas necesita (no cómo fabricarlas), y el código generado por KSP construye el grafo completo en orden y entrega cada dependencia lista en el momento exacto del ciclo de vida.
 
-#### Glosario del tema
-
-**`@HiltAndroidApp`**
-- **Definición técnica:** Anotación de Hilt aplicada a la subclase de `Application` que dispara la generación del componente raíz (`SingletonComponent`) y el grafo base de dependencias de toda la app.
-- **En palabras sencillas:** El interruptor principal que enciende el contenedor de dependencias al arrancar el proceso Android.
-- **Ejemplo:** `@HiltAndroidApp class MiApp : Application()` junto con `android:name=".MiApp"` en `AndroidManifest.xml`.
-- **Error típico:** Anotar la clase `MiApp` pero olvidar declararla en `<application android:name=".MiApp">` dentro del manifiesto, haciendo que Android instancie la `Application` genérica y Hilt falle al iniciar.
-
-**`@HiltViewModel`**
-- **Definición técnica:** Anotación que registra un `ViewModel` en el grafo de `ViewModelComponent` para que Hilt provea sus dependencias de constructor automáticamente al solicitarlo con `hiltViewModel()`.
-- **En palabras sencillas:** La etiqueta que autoriza a Hilt a fabricar e inyectar un `ViewModel` sobreviviente a rotaciones sin que escribas una `ViewModelProvider.Factory` a mano.
-- **Ejemplo:** `@HiltViewModel class TareasViewModelInyectado @Inject constructor(private val repo: TareaRepository) : ViewModel()`.
-- **Error típico:** Intentar obtener un `@HiltViewModel` desde una `Activity` o composable cuyo host no tiene `@AndroidEntryPoint`.
-
-**`@Inject constructor`**
-- **Definición técnica:** Marcador JSR-330 sobre el constructor primario de una clase que indica a Hilt cómo instanciarla y qué parámetros debe resolver del grafo.
-- **En palabras sencillas:** La lista de ingredientes que una clase pide para poder existir, delegando su creación al contenedor.
-- **Ejemplo:** `class TareasViewModelInyectado @Inject constructor(private val repo: TareaRepository) : ViewModel()`.
-- **Error típico:** Aplicar `@Inject constructor` sobre una interfaz o sobre una clase de una librería externa (como `Retrofit`), para las cuales Hilt necesita un `@Module`.
+#### Conceptos clave
+- **`@HiltAndroidApp`:** Anotación de Hilt aplicada a la subclase de `Application` que dispara la generación del componente raíz (`SingletonComponent`) y el grafo base de dependencias de toda la app.
+- **`@HiltViewModel`:** Anotación que registra un `ViewModel` en el grafo de `ViewModelComponent` para que Hilt provea sus dependencias de constructor automáticamente al solicitarlo con `hiltViewModel()`.
+- **`@Inject constructor`:** Marcador JSR-330 sobre el constructor primario de una clase que indica a Hilt cómo instanciarla y qué parámetros debe resolver del grafo.
 
 #### CÓMO FUNCIONA
 
@@ -62,8 +43,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -157,29 +136,14 @@ Al finalizar este tema podrás:
 - instalar módulos en `SingletonComponent` inyectando `@ApplicationContext` sin filtrar referencias de `Activity`;
 - exponer DAOs de Room y servicios de Retrofit desde módulos Hilt desacoplados.
 
-> **Problema real:** Intentar poner `@Inject constructor` en clases de librerías externas (`Retrofit`, `RoomDatabase`) simplemente no compila porque no controlas su código fuente; por otro lado, usar `@Provides` para una interfaz propia obliga a escribir métodos de instanciación manual y genera más código boilerplate en Dagger/Hilt.
+**Problema real:** Intentar poner `@Inject constructor` en clases de librerías externas (`Retrofit`, `RoomDatabase`) simplemente no compila porque no controlas su código fuente; por otro lado, usar `@Provides` para una interfaz propia obliga a escribir métodos de instanciación manual y genera más código boilerplate en Dagger/Hilt.
 
-> **Modelo mental:** Un `@Module` es el catálogo de proveedores que complementa `@Inject`: `@Provides` funciona como una receta explícita para fabricar objetos externos (`Retrofit`, `Room`), mientras `@Binds` es una ficha de equivalencia abstracta que conecta tu interfaz (`TareaRepository`) con su implementación (`TareaRepositoryImpl`) sin crear métodos ni clases extra en runtime.
+**Modelo mental:** Un `@Module` es el catálogo de proveedores que complementa `@Inject`: `@Provides` funciona como una receta explícita para fabricar objetos externos (`Retrofit`, `Room`), mientras `@Binds` es una ficha de equivalencia abstracta que conecta tu interfaz (`TareaRepository`) con su implementación (`TareaRepositoryImpl`) sin crear métodos ni clases extra en runtime.
 
-#### Glosario del tema
-
-**`@Provides`**
-- **Definición técnica:** Anotación sobre funciones de un `@Module` que instruye a Hilt cómo construir instancias de tipos cuya creación requiere configuración manual o pertenece a librerías de terceros.
-- **En palabras sencillas:** La receta paso a paso para fabricar un objeto que Hilt no sabe crear por sí solo.
-- **Ejemplo:** `@Provides @Singleton fun provideDatabase(@ApplicationContext context: Context): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, "tareas.db").build()`.
-- **Error típico:** Usar `@Provides` recibiendo un `Context` sin el calificador `@ApplicationContext` dentro de un módulo instalado en `SingletonComponent`.
-
-**`@Binds`**
-- **Definición técnica:** Anotación sobre un método `abstract` dentro de un `@Module abstract class` que enlaza una interfaz o superclase con una implementación concreta que ya tiene `@Inject constructor`.
-- **En palabras sencillas:** Un alias en tiempo de compilación que dice «cuando pidan este contrato, entrega esta clase».
-- **Ejemplo:** `@Binds abstract fun bindTareaRepository(impl: TareaRepositoryImpl): TareaRepository`.
-- **Error típico:** Escribir cuerpo al método `@Binds` o ponerlo en un `object` en lugar de una `abstract class`.
-
-**`@InstallIn`**
-- **Definición técnica:** Anotación obligatoria en todo `@Module` de Hilt que especifica el componente (y, por tanto, el ciclo de vida máximo) donde estarán disponibles sus proveedores.
-- **En palabras sencillas:** El piso del edificio donde vive el catálogo de dependencias: en `SingletonComponent` vive toda la app.
-- **Ejemplo:** `@Module @InstallIn(SingletonComponent::class) object NetworkModule`.
-- **Error típico:** Olvidar `@InstallIn`, lo que provoca un error de compilación de Hilt al no saber en qué componente registrar el módulo.
+#### Conceptos clave
+- **`@Provides`:** Anotación sobre funciones de un `@Module` que instruye a Hilt cómo construir instancias de tipos cuya creación requiere configuración manual o pertenece a librerías de terceros.
+- **`@Binds`:** Anotación sobre un método `abstract` dentro de un `@Module abstract class` que enlaza una interfaz o superclase con una implementación concreta que ya tiene `@Inject constructor`.
+- **`@InstallIn`:** Anotación obligatoria en todo `@Module` de Hilt que especifica el componente (y, por tanto, el ciclo de vida máximo) donde estarán disponibles sus proveedores.
 
 #### CÓMO FUNCIONA
 
@@ -198,8 +162,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── @Provides (clase EXTERNA, sin @Inject propio) ──┐
@@ -292,29 +254,14 @@ Al finalizar este tema podrás:
 - configurar `HiltTestRunner` con `HiltTestApplication` para ejecutar pruebas instrumentadas con inyección real;
 - sustituir módulos de producción con `@UninstallModules` para inyectar implementaciones de prueba deterministas.
 
-> **Problema real:** Sin scopes claros, cada pantalla puede terminar creando una nueva instancia de base de datos o caché en memoria, o bien retener como `@Singleton` objetos ligeros ligados a una pantalla que nunca se liberan. Además, en tests instrumentados, si se ejecuta el `NetworkModule` real, las pruebas dependen de red externa y se vuelven lentas e intermitentes.
+**Problema real:** Sin scopes claros, cada pantalla puede terminar creando una nueva instancia de base de datos o caché en memoria, o bien retener como `@Singleton` objetos ligeros ligados a una pantalla que nunca se liberan. Además, en tests instrumentados, si se ejecuta el `NetworkModule` real, las pruebas dependen de red externa y se vuelven lentas e intermitentes.
 
-> **Modelo mental:** Un scope es la duración del contrato de reutilización dentro de un componente Hilt: sin scope significa «fabrica uno nuevo cada vez», `@Singleton` comparte una sola instancia durante toda la vida de la app y `@ViewModelScoped` la comparte solo dentro de un `ViewModel` específico. En tests, `@UninstallModules` desenchufa el módulo real para conectar un enchufe falso local al test.
+**Modelo mental:** Un scope es la duración del contrato de reutilización dentro de un componente Hilt: sin scope significa «fabrica uno nuevo cada vez», `@Singleton` comparte una sola instancia durante toda la vida de la app y `@ViewModelScoped` la comparte solo dentro de un `ViewModel` específico. En tests, `@UninstallModules` desenchufa el módulo real para conectar un enchufe falso local al test.
 
-#### Glosario del tema
-
-**`@Singleton`**
-- **Definición técnica:** Scope asociado a `SingletonComponent` que garantiza una única instancia compartida de la dependencia durante toda la vida del proceso de la aplicación.
-- **En palabras sencillas:** Un único ejemplar compartido por toda la app desde que arranca hasta que el sistema cierra el proceso.
-- **Ejemplo:** `@Provides @Singleton fun provideApiService(): ApiService = crearApiService()`.
-- **Error típico:** Aplicar `@Singleton` a una clase cuyo módulo está instalado en `ViewModelComponent`, provocando incompatibilidad de scopes en compilación.
-
-**`@ViewModelScoped`**
-- **Definición técnica:** Scope asociado a `ViewModelComponent` que conserva una única instancia de la dependencia por cada `ViewModel` mientras este sobrevive a cambios de configuración, liberándola en `onCleared()`.
-- **En palabras sencillas:** Una instancia privada para un `ViewModel` concreto que sobrevive a giros de pantalla y muere cuando ese `ViewModel` desaparece.
-- **Ejemplo:** Anotar un caso de uso o caché de pantalla con `@ViewModelScoped` si comparte estado entre varios colaboradores de un mismo `ViewModel`.
-- **Error típico:** Esperar que `@ViewModelScoped` comparta la misma instancia entre dos `ViewModel` distintos o dos pantallas separadas.
-
-**`@UninstallModules`**
-- **Definición técnica:** Anotación de `dagger.hilt.android.testing` usada junto a `@HiltAndroidTest` para excluir uno o más `@Module` de producción del grafo compilado para esa clase de prueba.
-- **En palabras sencillas:** El interruptor de pruebas que desconecta el módulo real de red o base de datos para reemplazarlo por un fake.
-- **Ejemplo:** `@HiltAndroidTest @UninstallModules(NetworkModule::class) class TareasFlowTest`.
-- **Error típico:** Instalar un módulo `@Provides` de reemplazo en el test sin desinstalar el original con `@UninstallModules`, causando un error de enlaces duplicados (`DuplicateBindings`).
+#### Conceptos clave
+- **`@Singleton`:** Scope asociado a `SingletonComponent` que garantiza una única instancia compartida de la dependencia durante toda la vida del proceso de la aplicación.
+- **`@ViewModelScoped`:** Scope asociado a `ViewModelComponent` que conserva una única instancia de la dependencia por cada `ViewModel` mientras este sobrevive a cambios de configuración, liberándola en `onCleared()`.
+- **`@UninstallModules`:** Anotación de `dagger.hilt.android.testing` usada junto a `@HiltAndroidTest` para excluir uno o más `@Module` de producción del grafo compilado para esa clase de prueba.
 
 #### CÓMO FUNCIONA
 
@@ -332,8 +279,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── @Singleton ──────────────────────┐
@@ -419,7 +364,7 @@ class TareasFlowTest {
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-> **Trampa común:** Olvidar registrar `HiltTestRunner` como `testInstrumentationRunner` en `app/build.gradle.kts` o no llamar a `hiltRule.inject()` en `@Before` provoca que las propiedades `@Inject lateinit var` fallen con `UninitializedPropertyAccessException`.
+**Trampa común:** Olvidar registrar `HiltTestRunner` como `testInstrumentationRunner` en `app/build.gradle.kts` o no llamar a `hiltRule.inject()` en `@Before` provoca que las propiedades `@Inject lateinit var` fallen con `UninitializedPropertyAccessException`.
 
 #### Ejercicio verificable 3
 Avanzado. En `TareasFlowTest`, quieres reemplazar `ApiService` de `NetworkModule` por un doble de pruebas definido dentro del test. ¿Qué dos requisitos de Hilt garantizan que no ocurra un error de `DuplicateBindings` ni falle el grafo al ejecutar `connectedDebugAndroidTest`?
@@ -435,4 +380,40 @@ Primero, anotar la clase de test con `@UninstallModules(NetworkModule::class)` p
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 7: Background work](/curso/android/7) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Trabajo en segundo plano**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Inyección de dependencias con Hilt** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Inyección de dependencias con Hilt** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Inyección de dependencias con Hilt** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

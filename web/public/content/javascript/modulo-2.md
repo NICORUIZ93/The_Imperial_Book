@@ -1,7 +1,5 @@
 # Módulo 2: Scope, closures y el modelo de ejecución
 
-> **De dónde venimos:** En el [Módulo 1: Funciones](/curso/javascript/1) cerraste *Práctica verificable de Funciones*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Scope, closures y el modelo de ejecución**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: Scope léxico y closures · Intermedio · 40 min
@@ -17,9 +15,9 @@ Al finalizar este tema podrás:
 - Explicar qué conserva en memoria una función retornada después de finalizar su función creadora.
 - Prevenir fugas de estado compartido entre instancias o *closures* obsoletos (*stale*).
 
-> **Problema real:** Un temporizador o manejador de evento en un panel de seguimiento captura una variable primitiva copiada al inicio (`const guiaActual = envio.guia`) y, tras cambiar de envío seleccionado, sigue enviando peticiones con el identificador antiguo por un *closure stale*.
+**Problema real:** Un temporizador o manejador de evento en un panel de seguimiento captura una variable primitiva copiada al inicio (`const guiaActual = envio.guia`) y, tras cambiar de envío seleccionado, sigue enviando peticiones con el identificador antiguo por un *closure stale*.
 
-> **Modelo mental:** Cuando una función interna se crea dentro de una función externa, guarda una referencia interna (`[[Environment]]`) al entorno léxico del padre. Aunque el *call stack* elimine el marco de ejecución de la función externa al hacer `return`, el *Garbage Collector* mantiene vivo ese entorno mientras la función interna siga siendo alcanzable.
+**Modelo mental:** Cuando una función interna se crea dentro de una función externa, guarda una referencia interna (`[[Environment]]`) al entorno léxico del padre. Aunque el *call stack* elimine el marco de ejecución de la función externa al hacer `return`, el *Garbage Collector* mantiene vivo ese entorno mientras la función interna siga siendo alcanzable.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -32,11 +30,44 @@ flowchart LR
 2. **Retención por *closure*:** Aunque `crearContador()` ya haya retornado y salido del *Call Stack*, las funciones expuestas (`incrementar`, `valor`) conservan su referencia `[[Environment]]` hacia el entorno en el que nacieron.
 3. **Encapsulación sin colisiones:** Llamar `API1.incrementar()` solo altera el entorno A sin tocar B, y ningún código externo puede corromper el estado privado directamente.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Scope léxico:** Regla por la cual la visibilidad de las variables queda determinada por la ubicación física en el código fuente, no por dónde se invoca la función.
 - **Closure (clausura):** Combinación de una función y el entorno léxico donde fue declarada, que le permite recordar variables externas tras finalizar su padre.
 - **Estado encapsulado:** Datos inaccesibles directamente desde fuera que solo pueden leerse o modificarse a través de los métodos expuestos por el *closure*.
+
+#### Vista previa visual: Closure con estado privado (`createCounter`)
+
+Cada contador encierra su propia variable `valor` privada dentro del *scope* léxico; nadie desde fuera puede corromperla directamente:
+
+```preview
+<style>
+  .wrap { display: flex; gap: 12px; flex-wrap: wrap; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 150px; }
+  .num { font-size: 22px; font-weight: 800; color: var(--accent); margin: 6px 0; }
+  button { margin-right: 4px; padding: 4px 10px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; }
+</style>
+<div class="wrap" id="app"></div>
+<script>
+  function createCounter(inicial = 0) {
+    let valor = inicial; // Privado por closure
+    return { inc: () => ++valor, dec: () => --valor, read: () => valor };
+  }
+  function montar(titulo, inicial) {
+    const c = createCounter(inicial);
+    const el = document.createElement('div');
+    el.className = 'box';
+    el.innerHTML = `<strong>${titulo}</strong><div class="num">${c.read()}</div><button data-a="inc">+1</button><button data-a="dec">−1</button>`;
+    const num = el.querySelector('.num');
+    el.onclick = (e) => {
+      if (e.target.dataset.a === 'inc') num.textContent = c.inc();
+      if (e.target.dataset.a === 'dec') num.textContent = c.dec();
+    };
+    document.getElementById('app').appendChild(el);
+  }
+  montar('Bodega Norte', 5);
+  montar('Bodega Sur', 12);
+</script>
+```
 
 </details>
 
@@ -44,8 +75,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-closures
@@ -96,9 +125,9 @@ Al finalizar este tema podrás:
 - Explicar qué es la *Temporal Dead Zone* (TDZ) y por qué protege frente a lecturas prematuras.
 - Ordenar dependencias de arranque de un módulo sin depender de efectos implícitos del *hoisting*.
 
-> **Problema real:** Dos funciones declaradas con `const` se llaman mutuamente durante la inicialización del módulo; una se invoca antes de que la línea de asignación de la segunda se ejecute y detiene la carga de la aplicación con `ReferenceError: Cannot access '...' before initialization`.
+**Problema real:** Dos funciones declaradas con `const` se llaman mutuamente durante la inicialización del módulo; una se invoca antes de que la línea de asignación de la segunda se ejecute y detiene la carga de la aplicación con `ReferenceError: Cannot access '...' before initialization`.
 
-> **Modelo mental:** Todo contexto de ejecución se ejecuta en dos fases: primero la fase de creación registra los identificadores en el entorno léxico (inicializando `var` en `undefined`, registrando `function` completas, y dejando `let`/`const` sin inicializar en la TDZ); luego la fase de ejecución evalúa línea por línea y asigna los valores reales.
+**Modelo mental:** Todo contexto de ejecución se ejecuta en dos fases: primero la fase de creación registra los identificadores en el entorno léxico (inicializando `var` en `undefined`, registrando `function` completas, y dejando `let`/`const` sin inicializar en la TDZ); luego la fase de ejecución evalúa línea por línea y asigna los valores reales.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -111,8 +140,7 @@ flowchart LR
 2. **Bloqueo de lecturas prematuras:** Cualquier intento de leer o asignar ese identificador antes de alcanzar su línea de declaración lanza de inmediato `ReferenceError: Cannot access '...' before initialization`.
 3. **Inicialización en tiempo de ejecución:** Solo cuando la ejecución evalúa la línea `let`/`const`, el *binding* sale de la TDZ, recibe su valor y queda accesible para el resto del bloque.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Hoisting:** Registro anticipado de declaraciones en el entorno léxico durante la fase de creación antes de ejecutar el código línea a línea.
 - **Temporal Dead Zone (TDZ):** Intervalo desde el inicio del bloque hasta la evaluación de la declaración `let`/`const`, durante el cual cualquier lectura o escritura lanza `ReferenceError`.
 - **Initialization (inicialización):** Momento exacto en fase de ejecución en que un binding pasa de estar en TDZ a contener su valor asignado.
@@ -123,8 +151,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-hoisting
@@ -171,9 +197,9 @@ Al finalizar este tema podrás:
 - Reconstruir el orden LIFO en que el *Call Stack* apila y desapila marcos de ejecución.
 - Identificar y corregir recursiones infinitas que provocan `RangeError: Maximum call stack size exceeded`.
 
-> **Problema real:** Una función recursiva que normaliza categorías anidadas recibe un objeto con una referencia circular o sin caso base para nodos vacíos; el *Call Stack* se llena sin liberar marcos y bloquea la pestaña hasta lanzar `Maximum call stack size exceeded`.
+**Problema real:** Una función recursiva que normaliza categorías anidadas recibe un objeto con una referencia circular o sin caso base para nodos vacíos; el *Call Stack* se llena sin liberar marcos y bloquea la pestaña hasta lanzar `Maximum call stack size exceeded`.
 
-> **Modelo mental:** El motor JavaScript es de un solo hilo de ejecución con una única pila de llamadas (*Call Stack*): cada invocación empuja un marco nuevo (*stack frame*) arriba del todo, y cada `return` o excepción no capturada lo desapila en orden estricto LIFO (*Last In, First Out*).
+**Modelo mental:** El motor JavaScript es de un solo hilo de ejecución con una única pila de llamadas (*Call Stack*): cada invocación empuja un marco nuevo (*stack frame*) arriba del todo, y cada `return` o excepción no capturada lo desapila en orden estricto LIFO (*Last In, First Out*).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -194,8 +220,7 @@ sequenceDiagram
 2. **Desapilamiento desde el caso base:** Al alcanzar `factorial(1)`, devuelve `1` y su marco se libera; `factorial(2)` multiplica `2 * 1` y devuelve `2`; finalmente `factorial(3)` calcula `3 * 2` y entrega `6` a `main`.
 3. **Límite físico de la pila:** Si falta el caso base o hay una referencia circular sin corte, los marcos se acumulan sin desapilarse hasta lanzar `RangeError: Maximum call stack size exceeded`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Call Stack:** Pila única LIFO donde el motor registra qué función está ejecutándose actualmente y a dónde debe regresar al terminar.
 - **Stack frame:** Registro en la pila que contiene la función activa, sus argumentos, variables locales y la dirección de retorno.
 - **Stack trace:** Listado impreso de los marcos activos en la pila en el instante en que se lanza un `Error`.
@@ -206,8 +231,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-call-stack
@@ -230,7 +253,7 @@ procesarLote([{ guia: 'RF-20', destino: '' }]);
 node src/pila.js
 ```
 
-> **Trampa común:** Envolver una función asíncrona con `try/catch` síncrono esperando capturar errores ocurridos dentro de un `setTimeout`: cuando el callback del timer corre, el marco original de `try/catch` ya salió del *Call Stack*.
+**Trampa común:** Envolver una función asíncrona con `try/catch` síncrono esperando capturar errores ocurridos dentro de un `setTimeout`: cuando el callback del timer corre, el marco original de `try/catch` ya salió del *Call Stack*.
 
 #### Ejercicio verificable 3
 
@@ -253,9 +276,9 @@ Al finalizar este tema podrás:
 - Preservar el receptor correcto al pasar un método como *callback* usando `.bind()` o funciones flecha.
 - Explicar por qué una *arrow function* nunca cambia su `this` aunque se use `.call()`, `.apply()` o `.bind()`.
 
-> **Problema real:** Un componente o servicio pasa `boton.addEventListener('click', centro.describir)` directamente; al hacer clic, `this` dentro de `describir` apunta al elemento `<button>` (o a `undefined` en modo estricto si se extrae a una variable suelta) en vez de a `centro`, mostrando `undefined: ...` en pantalla.
+**Problema real:** Un componente o servicio pasa `boton.addEventListener('click', centro.describir)` directamente; al hacer clic, `this` dentro de `describir` apunta al elemento `<button>` (o a `undefined` en modo estricto si se extrae a una variable suelta) en vez de a `centro`, mostrando `undefined: ...` en pantalla.
 
-> **Modelo mental:** Para funciones normales (`function`), `this` es un parámetro implícito dinámico que se enlaza en el instante de la invocación según el objeto antes del punto (`obj.fn()` -> `obj`; `fn()` suelta -> `undefined` en modo estricto). Para *arrow functions*, `this` no existe como enlace propio y se resuelve léxicamente hacia el scope padre igual que cualquier variable.
+**Modelo mental:** Para funciones normales (`function`), `this` es un parámetro implícito dinámico que se enlaza en el instante de la invocación según el objeto antes del punto (`obj.fn()` -> `obj`; `fn()` suelta -> `undefined` en modo estricto). Para *arrow functions*, `this` no existe como enlace propio y se resuelve léxicamente hacia el scope padre igual que cualquier variable.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -270,8 +293,7 @@ flowchart TD
 2. **Fijación explícita con `.bind(obj)`:** `fn.bind(obj)` devuelve una nueva función cuyo `this` queda atado permanentemente a `obj`, útil al pasar un método como callback de un listener.
 3. **Enlace léxico en *arrow functions*:** Una función flecha ignora cómo se invoca; hereda de forma permanente el `this` del ámbito circundante donde fue declarada.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Call-site:** Expresión exacta donde se invoca una función, determinante para el enlace de `this` en funciones regulares.
 - **`.bind(receptor)`:** Método que devuelve una nueva función con `this` permanentemente fijado al objeto indicado.
 - **this léxico:** Comportamiento de las *arrow functions* que toman el `this` del ámbito circundante donde fueron creadas.
@@ -282,8 +304,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-this
@@ -309,7 +329,7 @@ console.log(describirBogota('RF-22'));
 node src/this.js
 ```
 
-> **Trampa común:** Definir métodos de un objeto literal con *arrow functions* (`describir: (guia) => `${this.nombre}: ${guia}``): la flecha captura el `this` del módulo (`undefined`), no del objeto `centro`, haciendo que `this.nombre` falle siempre.
+**Trampa común:** Definir métodos de un objeto literal con *arrow functions* (`describir: (guia) => `${this.nombre}: ${guia}``): la flecha captura el `this` del módulo (`undefined`), no del objeto `centro`, haciendo que `this.nombre` falle siempre.
 
 #### Ejercicio verificable 4
 
@@ -332,9 +352,9 @@ Al finalizar este tema podrás:
 - Comparar el coste de memoria y ergonomía entre *factory functions* (métodos por instancia) y clases (métodos en prototipo).
 - Inyectar dependencias (como `generarId`) en una fábrica para facilitar pruebas deterministas.
 
-> **Problema real:** Un servicio exporta un objeto literal singleton con estado mutable compartido entre todas las pruebas unitarias; cuando un test inserta datos, contamina los tests siguientes porque no existe una fábrica que aísle cada instancia en su propio entorno privado.
+**Problema real:** Un servicio exporta un objeto literal singleton con estado mutable compartido entre todas las pruebas unitarias; cuando un test inserta datos, contamina los tests siguientes porque no existe una fábrica que aísle cada instancia en su propio entorno privado.
 
-> **Modelo mental:** Una *factory function* combina un *closure* (donde viven las estructuras internas como `guias = new Map()`) con un objeto público devuelto que expone únicamente operaciones válidas. Al depender solo de funciones y objetos planos, no requiere `new` ni sufre pérdida de `this` si los métodos usan el closure directamente.
+**Modelo mental:** Una *factory function* combina un *closure* (donde viven las estructuras internas como `guias = new Map()`) con un objeto público devuelto que expone únicamente operaciones válidas. Al depender solo de funciones y objetos planos, no requiere `new` ni sufre pérdida de `this` si los métodos usan el closure directamente.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -347,8 +367,7 @@ flowchart LR
 2. **Clases sobre prototipos (`class`):** Una `class` instanciada con `new` almacena los métodos una sola vez en `prototype` y los comparte entre todas las instancias, ahorrando memoria cuando creas miles de objetos.
 3. **Criterio de elección:** Usa fábricas para servicios, repositorios con estado encapsulado o inyección sencilla, y `class` cuando necesites jerarquías de instancias numerosas que compartan métodos vía prototipo.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Factory function:** Función regular que crea y retorna un objeto nuevo sin usar el operador `new`.
 - **Inyección de dependencias:** Pasar colaboradores externos (como `generarId`) como parámetros de la fábrica en lugar de fijarlos internamente.
 - **Copia defensiva:** Devolver `{ ...guia }` al guardar y al leer para impedir que el código consumidor mute la referencia interna almacenada en el `Map`.
@@ -359,8 +378,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-factory
@@ -396,7 +413,7 @@ console.log(repo.listar());
 node src/repositorio.js
 ```
 
-> **Trampa común:** Crear miles de instancias de un objeto de datos pequeño mediante una *factory* que genera 10 métodos nuevos por instancia cuando una `class` compartiría esos 10 métodos en un único `prototype`.
+**Trampa común:** Crear miles de instancias de un objeto de datos pequeño mediante una *factory* que genera 10 métodos nuevos por instancia cuando una `class` compartiría esos 10 métodos en un único `prototype`.
 
 #### Ejercicio verificable 5
 
@@ -419,9 +436,9 @@ Al finalizar este tema podrás:
 - Trazar cómo sube la *Scope Chain* hasta el ámbito global cuando una variable no existe localmente.
 - Comprobar con `console.trace` que el origen de la llamada (*Call Stack*) es independiente del lugar donde se resolvieron las variables (*Scope Chain*).
 
-> **Problema real:** Al depurar un callback ejecutado desde un módulo de utilidades distinto, un desarrollador asume que la función leerá variables declaradas en el archivo invocador (`ejecutarDesdeOtroLugar`) y se sorprende con un `ReferenceError` o un valor distinto.
+**Problema real:** Al depurar un callback ejecutado desde un módulo de utilidades distinto, un desarrollador asume que la función leerá variables declaradas en el archivo invocador (`ejecutarDesdeOtroLugar`) y se sorprende con un `ReferenceError` o un valor distinto.
 
-> **Modelo mental:** El *Call Stack* responde a "¿quién llamó a quién?" (orden dinámico en tiempo de ejecución), mientras la *Scope Chain* responde a "¿dónde se escribió cada función?" (cadena estática de `outer` environments enlazada al definir la función). Cada *Execution Context* posee su propio *Lexical Environment* y una referencia a su entorno léxico externo.
+**Modelo mental:** El *Call Stack* responde a "¿quién llamó a quién?" (orden dinámico en tiempo de ejecución), mientras la *Scope Chain* responde a "¿dónde se escribió cada función?" (cadena estática de `outer` environments enlazada al definir la función). Cada *Execution Context* posee su propio *Lexical Environment* y una referencia a su entorno léxico externo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -434,8 +451,7 @@ flowchart BT
 2. **Orden dinámico en el *Call Stack*:** El *Call Stack* registra quién invocó a quién en tiempo de ejecución, una estructura completamente distinta a la *Scope Chain*.
 3. **Consecuencia al pasar callbacks:** Aunque un callback se ejecute desde otro módulo o utilidad, siempre resuelve sus variables siguiendo su *Scope Chain* léxica original, nunca las variables locales del invocador.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Execution Context:** Estructura interna creada por el motor para evaluar un módulo o invocación de función; gestiona su entorno léxico, `this` y punto de ejecución.
 - **Lexical Environment:** Par compuesto por un *Environment Record* (bindings locales) y una referencia al entorno léxico padre (`outer`).
 - **Scope Chain:** Cadena de búsqueda ascendente desde el entorno léxico actual hacia sus ancestros externos hasta encontrar el identificador o llegar a `null`.
@@ -446,8 +462,6 @@ flowchart BT
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-contextos
@@ -477,7 +491,7 @@ console.log(ejecutarDesdeOtroLugar(procesarBogota));
 node src/contextos.js
 ```
 
-> **Trampa común:** Confundir *Scope Chain* con *Prototype Chain*: la *Scope Chain* resuelve identificadores libres (`prefijo`, `aplicacion`) buscando en entornos léxicos padres; la *Prototype Chain* resuelve propiedades de objetos (`obj.toString`) buscando en `[[Prototype]]`.
+**Trampa común:** Confundir *Scope Chain* con *Prototype Chain*: la *Scope Chain* resuelve identificadores libres (`prefijo`, `aplicacion`) buscando en entornos léxicos padres; la *Prototype Chain* resuelve propiedades de objetos (`obj.toString`) buscando en `[[Prototype]]`.
 
 #### Ejercicio verificable 6
 
@@ -487,4 +501,40 @@ En `src/contextos.js`, si declaras `const prefijo = 'OTRO'` dentro de `ejecutarD
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 3: Objetos y clases](/curso/javascript/3) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Objetos, prototipos y clases**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Scope, closures y el modelo de ejecución** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Scope, closures y el modelo de ejecución** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Scope, closures y el modelo de ejecución** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

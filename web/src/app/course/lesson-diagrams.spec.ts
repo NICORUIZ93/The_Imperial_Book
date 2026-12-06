@@ -5,6 +5,7 @@ import {
   prepareAnimatedFigures,
   prepareArchifyVisuals,
   prepareLazyVideos,
+  prepareLivePreviews,
   prepareMermaidDiagrams,
 } from './lesson-diagrams';
 
@@ -82,5 +83,20 @@ describe('lesson-diagrams', () => {
     btn!.click();
     const iframe = container.querySelector('iframe');
     expect(iframe?.getAttribute('src')).toContain('youtube-nocookie.com/embed/dQw4w9WgXcQ');
+  });
+
+  it('convierte bloques .live-preview-block en visor dividido con iframe srcdoc sincronizado al tema', () => {
+    const container = document.createElement('div');
+    container.innerHTML = '<div class="live-preview-block"><pre class="live-preview-source"><code>&lt;button&gt;Hola&lt;/button&gt;</code></pre></div>';
+    prepareLivePreviews(container, 'light');
+    const widget = container.querySelector<HTMLElement>('figure.live-preview-widget');
+    const iframe = widget?.querySelector<HTMLIFrameElement>('iframe.live-preview-frame');
+    expect(widget).not.toBeNull();
+    expect(iframe?.getAttribute('sandbox')).toBe('allow-scripts');
+    expect(iframe?.srcdoc).toContain('<button>Hola</button>');
+    expect(iframe?.srcdoc).toContain('#ffffff');
+
+    prepareLivePreviews(container, 'dark');
+    expect(iframe?.srcdoc).toContain('#0f172a');
   });
 });

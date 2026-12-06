@@ -1,7 +1,5 @@
 # Módulo 13: Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps
 
-> **De dónde venimos:** En el [Módulo 12: K8s y entrega](/curso/spring-microservices/12) dejaste listo en `~/labs/spring-microservices/aurora-spring-ms`: *Manifiestos Kubernetes completos para pedidos-service con probes Actuator, PDB y estrategia Canary*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-microservices/aurora-spring-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**.
-
 ## Aprende construyendo
 
 ### Tema 1: Documentación viva: ADRs inmutables y diagramas C4 en Git · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - comunicar la arquitectura en niveles C4 (Contexto -> Contenedores -> Componentes) usando Mermaid
 - tratar los ADRs pasados como inmutables (una nueva decisión añade `ADR-002` que sustituye a `ADR-001`)
 
-> **Antes de empezar:** Seis meses después de lanzar `aurora-ms`, un nuevo ingeniero pregunta «¿por qué usamos Outbox con PostgreSQL en vez de RabbitMQ directo?» y nadie recuerda los motivos reales.
+**Problema real:** Las decisiones arquitectónicas viven en chats perdidos o wikis obsoletas; cada año el equipo vuelve a cometer errores ya descartados anteriormente.
 
-> **Problema real:** Las decisiones arquitectónicas viven en chats perdidos o wikis obsoletas; cada año el equipo vuelve a cometer errores ya descartados anteriormente.
-
-> **Modelo mental:** Un **ADR** en `docs/adr/` es el libro de bitácora del capitán: en 30 líneas de Markdown versionadas en Git explica *por qué* se tomó la decisión y qué trade-offs se aceptaron.
+**Modelo mental:** Un **ADR** en `docs/adr/` es el libro de bitácora del capitán: en 30 líneas de Markdown versionadas en Git explica *por qué* se tomó la decisión y qué trade-offs se aceptaron.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Incluir siempre «Consecuencias negativas aceptadas»:** Una decisión sin desventajas documentadas no fue analizada honestamente.
 3. **Dibujar C2 en Mermaid dentro del README:** Se actualiza en segundos y nunca queda encerrado en un archivo binario viejo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **ADR (Architecture Decision Record):** Registro corto e inmutable en Git que captura una decisión técnica relevante, su contexto y sus compromisos.
 - **Modelo C4:** Notación jerárquica de diagramas de arquitectura: Contexto, Contenedores, Componentes y Código.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `docs/adr/0001-database-per-service.md` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat docs/adr/0001-database-per-service.md`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -71,18 +65,15 @@ cat docs/adr/0001-database-per-service.md
 
 En menos de 10 líneas cualquier ingeniero nuevo entiende la regla, el motivo y el costo aceptado.
 
-> **Salida esperada:**
-> ```text
-> ADR-0001 versionado en docs/adr/0001-database-per-service.md
-> ```
+**Salida esperada:**
+```text
+ADR-0001 versionado en docs/adr/0001-database-per-service.md
+```
 
 > **Trampa común:** Editar un ADR aceptado meses atrás borrando la historia: crea siempre un ADR nuevo con estado «Sustituye a ADR-0001».
 
-> **Si algo falla:**
-> - **Nadie actualiza los diagramas:** Mantén diagramas C1 y C2 en Mermaid dentro del mismo repositorio y exige actualizarlos en el PR que agrega un nuevo servicio.
-
-> **Dudas frecuentes:**
-> - *¿Cada pequeña decisión necesita un ADR?* No: solo decisiones difíciles de revertir (protocolos, persistencia, seguridad, división de servicios).
+**Si algo falla:**
+- **Nadie actualiza los diagramas:** Mantén diagramas C1 y C2 en Mermaid dentro del mismo repositorio y exige actualizarlos en el PR que agrega un nuevo servicio.
 
 #### Ejercicio verificable 1
 ¿Por qué un ADR aceptado anteriormente no debe sobrescribirse cuando cambia la arquitectura?
@@ -102,11 +93,9 @@ Al terminar este tema sabrás:
 - ejecutar reglas **ArchUnit** dentro de `./gradlew check` para impedir degradación progresiva
 - combinar ArchUnit con Spring Modulith en cada microservicio
 
-> **Antes de empezar:** Una regla escrita en un documento que nadie verifica se rompe a las dos semanas bajo la presión de una entrega.
+**Problema real:** Un desarrollador inyecta `PedidoRepository` directo en `PedidoController` saltándose las validaciones y transacciones del `@Service`, y pasa desapercibido en revisión.
 
-> **Problema real:** Un desarrollador inyecta `PedidoRepository` directo en `PedidoController` saltándose las validaciones y transacciones del `@Service`, y pasa desapercibido en revisión.
-
-> **Modelo mental:** Una **Fitness Function** con ArchUnit es una alarma automática pegada a `./gradlew test`: verifica el bytecode compilado de tus clases y falla el build en el segundo en que alguien viola una frontera arquitectónica.
+**Modelo mental:** Una **Fitness Function** con ArchUnit es una alarma automática pegada a `./gradlew test`: verifica el bytecode compilado de tus clases y falla el build en el segundo en que alguien viola una frontera arquitectónica.
 
 #### Cómo funciona
 
@@ -121,7 +110,7 @@ flowchart LR
 2. **Prohibir `@Autowired` sobre campos:** `GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION` fuerza inyección por constructor en todo el equipo.
 3. **Verificar capas y ausencia de ciclos:** Garantiza arquitectura limpia sin depender de la memoria humana en cada Code Review.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Fitness Function:** Prueba automatizada que evalúa objetivamente una característica arquitectónica (acoplamiento, capas, latencia, tamaño de imagen).
 - **ArchUnit:** Librería Java que permite escribir aserciones JUnit sobre paquetes, dependencias, anotaciones y capas analizando bytecode.
 
@@ -131,8 +120,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/test/java/com/aurora/pedidos/ArquitecturaArchUnitTest.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.pedidos.ArquitecturaArchUnitTest`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -168,18 +155,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 Si alguien deja un `System.out.println` olvidado o un `@Autowired` en campo privado, `./gradlew test` falla señalando exactamente la clase y línea infractora.
 
-> **Salida esperada:**
-> ```text
-> ArquitecturaArchUnitTest PASSED
-> ```
+**Salida esperada:**
+```text
+ArquitecturaArchUnitTest PASSED
+```
 
 > **Trampa común:** Añadir 50 reglas rígidas de golpe sobre un proyecto legado sin adoptarlas gradualmente (usa `FreezingArchRule` para congelar violaciones antiguas e impedir nuevas).
 
-> **Si algo falla:**
-> - **ArchUnit analiza clases de test y falla en `System.out`:** Incluye `importOptions = ImportOption.DoNotIncludeTests.class` como en el ejemplo.
-
-> **Dudas frecuentes:**
-> - *¿También puede impedir dependencias hacia `java.util.Date`?* Sí: `noClasses().should().dependOnClassesThat().areAssignableTo(java.util.Date.class)`.
+**Si algo falla:**
+- **ArchUnit analiza clases de test y falla en `System.out`:** Incluye `importOptions = ImportOption.DoNotIncludeTests.class` como en el ejemplo.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja tiene expresar reglas de arquitectura como pruebas ArchUnit en CI en vez de solo escribirlas en un manual?
@@ -199,11 +183,9 @@ Al terminar este tema sabrás:
 - evitar el «impuesto de observabilidad» (*Observability Tax*) causado por logs `DEBUG`, alta cardinalidad y 100 % tracing sin muestreo
 - etiquetar cada microservicio (`team`, `service`, `env`) para atribuir costes por dominio
 
-> **Antes de empezar:** Dividir un monolito de 1 GB de RAM en 10 microservicios mal dimensionados de 1 GB cada uno multiplica por 10 la factura mensual si no aplicas disciplina FinOps.
+**Problema real:** La factura mensual de Datadog/CloudWatch supera a la factura de los propios servidores porque todos los microservicios emiten logs verbosos y etiquetas de alta cardinalidad.
 
-> **Problema real:** La factura mensual de Datadog/CloudWatch supera a la factura de los propios servidores porque todos los microservicios emiten logs verbosos y etiquetas de alta cardinalidad.
-
-> **Modelo mental:** **FinOps** es la contabilidad técnica del sistema: cada megabyte de RAM reservado, cada GB de logs y cada serie de métricas cuesta dinero real cada mes; dimensionar por evidencia paga mejoras de arquitectura.
+**Modelo mental:** **FinOps** es la contabilidad técnica del sistema: cada megabyte de RAM reservado, cada GB de logs y cada serie de métricas cuesta dinero real cada mes; dimensionar por evidencia paga mejoras de arquitectura.
 
 #### Cómo funciona
 
@@ -218,7 +200,7 @@ flowchart LR
 2. **Aplicar *tail sampling* en trazas:** Guarda el 100 % de las trazas con error o lentas (>500 ms) y solo 5–10 % de las trazas rápidas exitosas.
 3. **Etiquetar costes por servicio:** Labels Kubernetes `app.kubernetes.io/part-of: aurora-ms` y `owner: equipo-pedidos`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **FinOps:** Práctica cultural y técnica de medir, atribuir y optimizar el coste cloud por unidad de negocio (ej. coste por cada 1,000 pedidos).
 - **Observability Tax:** Crecimiento desproporcionado de la factura de logs, métricas y trazas cuando se ingesta ruido sin control de cardinalidad ni muestreo.
 
@@ -228,8 +210,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `docs/finops-checklist.md` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat docs/finops-checklist.md`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -255,18 +235,15 @@ cat docs/finops-checklist.md
 
 Revisar estos 4 puntos cada trimestre suele reducir entre un 30 % y 60 % la factura de infraestructura y telemetría sin sacrificar fiabilidad.
 
-> **Salida esperada:**
-> ```text
-> Checklist FinOps versionado para aurora-ms
-> ```
+**Salida esperada:**
+```text
+Checklist FinOps versionado para aurora-ms
+```
 
-> **Trampa común:** Recortar `limits.memory` por debajo del Heap + Metaspace real solo para ahorrar unos dólares: provoca `OOMKilled` en horas pico.
+**Trampa común:** Recortar `limits.memory` por debajo del Heap + Metaspace real solo para ahorrar unos dólares: provoca `OOMKilled` en horas pico.
 
-> **Si algo falla:**
-> - **Factura de transferencia de red alta en AWS/GCP:** Mantén servicios con tráfico intenso en la misma región y activa *topology-aware routing* en Kubernetes cuando aplique.
-
-> **Dudas frecuentes:**
-> - *¿Cuál es la mejor métrica FinOps?* Coste unitario de negocio (ej. «USD por cada 10,000 pedidos procesados»), porque permite comparar eficiencia aunque crezca el tráfico.
+**Si algo falla:**
+- **Factura de transferencia de red alta en AWS/GCP:** Mantén servicios con tráfico intenso en la misma región y activa *topology-aware routing* en Kubernetes cuando aplique.
 
 #### Ejercicio verificable 3
 ¿Qué estrategia de muestreo de trazas conserva el 100 % de las peticiones lentas o con error mientras reduce drásticamente el coste de observabilidad?
@@ -275,4 +252,40 @@ Revisar estos 4 puntos cada trimestre suele reducir entre un 30 % y 60 % la fact
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *ADR versionado en Git, Fitness Function ArchUnit en CI y análisis FinOps de observabilidad y cómputo* dentro de `~/labs/spring-microservices/aurora-spring-ms`. En el [Módulo 14: Migración y anti-patrones](/curso/spring-microservices/14) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Anti-patrones y migración segura con Strangler Fig**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

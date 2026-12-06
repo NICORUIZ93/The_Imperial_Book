@@ -1,7 +1,5 @@
 # Módulo 4: Redes en Docker: bridge definida por usuario, DNS interno y aislamiento
 
-> **De dónde venimos:** En el [Módulo 3: Volúmenes y persistencia](/curso/docker/3) dejaste listo en `~/labs/docker/aurora-ops`: *Volumen nombrado aurora-data verificado entre reinicios y borrado de contenedores*. Seguimos trabajando dentro de **la misma carpeta `~/labs/docker/aurora-ops`** de **Tienda Aurora Ops (aurora-ops)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Redes en Docker: bridge definida por usuario, DNS interno y aislamiento**.
-
 ## Aprende construyendo
 
 ### Tema 1: Red bridge personalizada y resolución automática por nombre DNS · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - conectar `aurora-api` sin siquiera publicar puerto al host: Solo es alcanzable dentro de `aurora-net`
 - consultar `http://aurora-api:3000/health` desde otro contenedor en la misma red: Resolución por nombre en vivo
 
-> **Antes de empezar:** En la red `bridge` por defecto los contenedores no se resuelven por nombre. En cuanto creas tu propia red (`docker network create aurora-net`), Docker activa su DNS interno.
+**Problema real:** Un desarrollador busca la IP `172.17.0.2` con `docker inspect` y la pega en su app; al día siguiente el contenedor reinicia con `172.17.0.3` y todo falla.
 
-> **Problema real:** Un desarrollador busca la IP `172.17.0.2` con `docker inspect` y la pega en su app; al día siguiente el contenedor reinicia con `172.17.0.3` y todo falla.
-
-> **Modelo mental:** Una red personalizada es un grupo privado de walkie-talkies: solo llamas «hola `aurora-api`» y el DNS interno de Docker te conecta directo.
+**Modelo mental:** Una red personalizada es un grupo privado de walkie-talkies: solo llamas «hola `aurora-api`» y el DNS interno de Docker te conecta directo.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Conectar `aurora-api` sin siquiera publicar puerto al host:** Solo es alcanzable dentro de `aurora-net`.
 3. **Consultar `http://aurora-api:3000/health` desde otro contenedor en la misma red:** Resolución por nombre en vivo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **User-defined bridge:** Red creada con `docker network create` que habilita resolución DNS automática por nombre de contenedor y aislamiento.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `09_red_dns.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.multistage` · Comando para probarlo: `bash 09_red_dns.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `09_red_dns.sh`:
 
@@ -65,18 +59,15 @@ bash 09_red_dns.sh
 
 Sin exponer ningún puerto `-p` hacia tu máquina, el segundo contenedor habló con `http://aurora-api:3000/health` por nombre.
 
-> **Salida esperada:**
-> ```text
-> {"ok":true,"app":"aurora-ops"}
-> ```
+**Salida esperada:**
+```text
+{"ok":true,"app":"aurora-ops"}
+```
 
 > **Trampa común:** Intentar resolver por nombre en la red `bridge` por defecto sin crear una red personalizada.
 
-> **Si algo falla:**
-> - **`wget: bad address aurora-api`:** Comprueba que ambos contenedores tienen `--network aurora-net`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo funciona el aislamiento entre dos redes?* Dos contenedores en redes distintas (`frontend` y `backend`) no pueden verse salvo que uno (como el API o proxy) esté conectado a ambas.
+**Si algo falla:**
+- **`wget: bad address aurora-api`:** Comprueba que ambos contenedores tienen `--network aurora-net`.
 
 #### Ejercicio verificable 1
 ¿Qué ventaja principal tiene crear una red `bridge` personalizada frente a usar la red `bridge` por defecto de Docker?
@@ -96,11 +87,9 @@ Al terminar este tema sabrás:
 - conectar la api a dos redes: Puente controlado entre borde y datos
 - inspeccionar redes activas con `docker network ls`: Visibilidad total de la topología
 
-> **Antes de empezar:** Tu base de datos nunca necesita salir a internet ni hablar directamente con el proxy público.
+**Problema real:** Un proxy comprometido tiene acceso de red directo a la base de datos interna porque todos los contenedores estaban en la misma red plana.
 
-> **Problema real:** Un proxy comprometido tiene acceso de red directo a la base de datos interna porque todos los contenedores estaban en la misma red plana.
-
-> **Modelo mental:** Crear una red `--internal` es poner la bóveda bancaria en un cuarto sin ventanas al exterior: solo la API autorizada entra por una puerta controlada.
+**Modelo mental:** Crear una red `--internal` es poner la bóveda bancaria en un cuarto sin ventanas al exterior: solo la API autorizada entra por una puerta controlada.
 
 #### Cómo funciona
 
@@ -113,7 +102,7 @@ flowchart LR
 2. **Conectar la API a dos redes:** Puente controlado entre borde y datos.
 3. **Inspeccionar redes activas con `docker network ls`:** Visibilidad total de la topología.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Red `--internal`:** Red Docker aislada que impide tráfico saliente hacia internet o redes externas.
 
 </details>
@@ -122,8 +111,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `10_red_interna.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `09_red_dns.sh` · Comando para probarlo: `bash 10_red_interna.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `10_red_interna.sh`:
 
@@ -142,18 +129,15 @@ bash 10_red_interna.sh
 
 Confirmas `Internal=true`: cualquier base de datos conectada aquí queda aislada del exterior.
 
-> **Salida esperada:**
-> ```text
-> Red=aurora-db-net Internal=true
-> ```
+**Salida esperada:**
+```text
+Red=aurora-db-net Internal=true
+```
 
 > **Trampa común:** Exponer el puerto `5432:5432` de PostgreSQL en `0.0.0.0` en un servidor público en la nube.
 
-> **Si algo falla:**
-> - **Si necesitas acceder a la BD solo desde tu portátil en desarrollo:** Publica `127.0.0.1:5432:5432` para enlazar solo al loopback local.
-
-> **Dudas frecuentes:**
-> - *¿Qué es `--network host`?* Comparte la red del anfitrión sin aislamiento (útil solo en Linux para casos muy específicos de red; rompe portabilidad).
+**Si algo falla:**
+- **Si necesitas acceder a la BD solo desde tu portátil en desarrollo:** Publica `127.0.0.1:5432:5432` para enlazar solo al loopback local.
 
 #### Ejercicio verificable 2
 ¿Por qué en un servidor de desarrollo es más seguro publicar `-p 127.0.0.1:5432:5432` que `-p 5432:5432`?
@@ -173,11 +157,9 @@ Al terminar este tema sabrás:
 - verificar resolución dns y puerto con `nslookup` y `nc -zv`: Separa fallos de DNS de fallos de aplicación
 - diferenciar `econnrefused` (nada escucha en ese puerto) de timeout (firewall/red bloqueada): Diagnóstico inmediato
 
-> **Antes de empezar:** Cuando dos servicios no logran hablar en Docker, tener una rutina de 3 pasos te ahorra horas de adivinanzas.
+**Problema real:** Una app devuelve `ECONNREFUSED` y el equipo reinstala todo sin verificar siquiera si el puerto destino está escuchando.
 
-> **Problema real:** Una app devuelve `ECONNREFUSED` y el equipo reinstala todo sin verificar siquiera si el puerto destino está escuchando.
-
-> **Modelo mental:** El triaje de red sigue siempre 3 preguntas: 1) ¿Resuelve el DNS? 2) ¿Responde el puerto TCP? 3) ¿Responde la ruta HTTP?
+**Modelo mental:** El triaje de red sigue siempre 3 preguntas: 1) ¿Resuelve el DNS? 2) ¿Responde el puerto TCP? 3) ¿Responde la ruta HTTP?
 
 #### Cómo funciona
 
@@ -190,7 +172,7 @@ flowchart LR
 2. **Verificar resolución DNS y puerto con `nslookup` y `nc -zv`:** Separa fallos de DNS de fallos de aplicación.
 3. **Diferenciar `ECONNREFUSED` (nada escucha en ese puerto) de timeout (firewall/red bloqueada):** Diagnóstico inmediato.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ECONNREFUSED`:** El destino respondió activamente que ningún proceso escucha en ese puerto (o escucha solo en `127.0.0.1`).
 
 </details>
@@ -199,8 +181,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `11_diagnostico_red.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `09_red_dns.sh` · Comando para probarlo: `bash 11_diagnostico_red.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `11_diagnostico_red.sh`:
 
@@ -218,18 +198,15 @@ bash 11_diagnostico_red.sh
 
 Inspeccionas la subred real asignada por Docker a `aurora-net` en un segundo.
 
-> **Salida esperada:**
-> ```text
-> Subred=172.x.0.0/16
-> ```
+**Salida esperada:**
+```text
+Subred=172.x.0.0/16
+```
 
-> **Trampa común:** Instalar `curl`, `ping` y `vim` dentro de tu imagen de producción solo para depurar: en lugar de inflar producción, lanza un contenedor temporal `nicolaka/netshoot` en la misma red.
+**Trampa común:** Instalar `curl`, `ping` y `vim` dentro de tu imagen de producción solo para depurar: en lugar de inflar producción, lanza un contenedor temporal `nicolaka/netshoot` en la misma red.
 
-> **Si algo falla:**
-> - **Depurar un contenedor Distroless sin shell:** Usa `docker run --rm --net container:<id> nicolaka/netshoot` para compartir su namespace de red.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito choque de subredes con una VPN corporativa?* Configurando `subnet` explícito en tu red o en `daemon.json`.
+**Si algo falla:**
+- **Depurar un contenedor Distroless sin shell:** Usa `docker run --rm --net container:<id> nicolaka/netshoot` para compartir su namespace de red.
 
 #### Ejercicio verificable 3
 Cuando un contenedor recibe `ECONNREFUSED` al llamar a `http://aurora-api:3000`, ¿qué dos causas probables debes revisar primero?
@@ -238,4 +215,40 @@ Cuando un contenedor recibe `ECONNREFUSED` al llamar a `http://aurora-api:3000`,
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Red privada aurora-net comunicando contenedores por nombre lógico sin exponer puertos internos* dentro de `~/labs/docker/aurora-ops`. En el [Módulo 5: Docker Compose básico](/curso/docker/5) continuaremos sobre estos mismos archivos para avanzar a **Docker Compose básico: orquestar API + PostgreSQL con un solo comando**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Redes en Docker: bridge definida por usuario, DNS interno y aislamiento** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Redes en Docker: bridge definida por usuario, DNS interno y aislamiento** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Redes en Docker: bridge definida por usuario, DNS interno y aislamiento** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 9: Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks
 
-> **De dónde venimos:** En el [Módulo 8: Índices y EXPLAIN](/curso/sql/8) dejaste listo en `~/labs/sql/tienda-aurora`: *Índices estratégicos en aurora.db verificados antes y después con EXPLAIN QUERY PLAN*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks**.
-
 ## Aprende construyendo
 
 ### Tema 1: Propiedades ACID y transacciones atómicas (BEGIN / COMMIT / ROLLBACK) · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - condicionar el descuento de stock con `where sku = ... and stock >= cantidad`: Impide vender stock negativo incluso bajo concurrencia
 - confirmar con `commit;` o deshacer con `rollback;`: Verifica el estado final en `aurora.db`
 
-> **Antes de empezar:** Comprar un producto implica al menos 3 escrituras: crear el pedido, insertar los ítems y restar stock. Si falla la luz en el paso 3, no puede quedar el pedido cobrado sin restar stock.
+**Problema real:** Sin transacción explícita, cada sentencia se guarda sola (*autocommit*) dejando la tienda descuadrada ante cualquier error intermedio.
 
-> **Problema real:** Sin transacción explícita, cada sentencia se guarda sola (*autocommit*) dejando la tienda descuadrada ante cualquier error intermedio.
-
-> **Modelo mental:** ACID significa: **A**tomicidad (todo o nada), **C**onsistencia (las reglas `CHECK`/`FK` siempre se cumplen), **I**solation (dos compras simultáneas no se pisan) y **D**urability (tras `COMMIT`, sobrevive a un apagón).
+**Modelo mental:** ACID significa: **A**tomicidad (todo o nada), **C**onsistencia (las reglas `CHECK`/`FK` siempre se cumplen), **I**solation (dos compras simultáneas no se pisan) y **D**urability (tras `COMMIT`, sobrevive a un apagón).
 
 #### Cómo funciona
 
@@ -35,7 +31,7 @@ flowchart LR
 2. **Condicionar el descuento de stock con `WHERE sku = ... AND stock >= cantidad`:** Impide vender stock negativo incluso bajo concurrencia.
 3. **Confirmar con `COMMIT;` o deshacer con `ROLLBACK;`:** Verifica el estado final en `aurora.db`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **ACID:** Acrónimo de Atomicidad, Consistencia, Aislamiento y Durabilidad en transacciones relacionales.
 - **`ROLLBACK`:** Deshace todos los cambios realizados desde `BEGIN` dejando la BD intacta.
 
@@ -45,8 +41,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `28_transaccion_compra.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 28_transaccion_compra.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `28_transaccion_compra.sql`:
 
@@ -74,19 +68,16 @@ sqlite3 -header -column aurora.db < 28_transaccion_compra.sql
 
 Sofía acaba de hacer su primera compra atómica: si algo hubiera fallado, ni el stock se habría restado ni el pedido habría quedado a medias.
 
-> **Salida esperada:**
-> ```text
-> sku      stock
-> CAF-001  39
-> ```
+**Salida esperada:**
+```text
+sku      stock
+CAF-001  39
+```
 
 > **Trampa común:** Leer `stock` en la aplicación (`SELECT stock`), comprobar `if (stock >= 1)` en Java/JS y luego hacer `UPDATE SET stock = 39`: si dos usuarios compran el último artículo a la vez, ambos leen `1` y venden dos unidades de una sola existente (*Lost Update*).
 
-> **Si algo falla:**
-> - **Bloqueo en SQLite bajo concurrencia:** Activa modo WAL (`PRAGMA journal_mode = WAL;`) para permitir lectores simultáneos mientras hay un escritor.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito Lost Update en PostgreSQL?* Con `UPDATE ... WHERE stock >= $1 RETURNING stock` (actualización atómica) o `SELECT ... FOR UPDATE`.
+**Si algo falla:**
+- **Bloqueo en SQLite bajo concurrencia:** Activa modo WAL (`PRAGMA journal_mode = WAL;`) para permitir lectores simultáneos mientras hay un escritor.
 
 #### Ejercicio verificable 1
 ¿Por qué `UPDATE productos SET stock = stock - 1 WHERE sku = "CAF-001" AND stock >= 1` evita sobreventa concurrente mejor que leer el stock primero en código?
@@ -106,11 +97,9 @@ Al terminar este tema sabrás:
 - usar `repeatable read` para reportes contables consistentes: Toda la transacción lee la misma instantánea de tiempo
 - activar `pragma journal_mode = wal;` en `aurora.db`: Mejora drásticamente lecturas concurrentes en SQLite
 
-> **Antes de empezar:** ¿Qué ve una transacción A mientras la transacción B todavía no ha hecho `COMMIT`? Eso lo define el nivel de aislamiento.
+**Problema real:** Dos reportes financieros corren a la vez que entran pagos y arrojan totales distintos en la misma transacción por lecturas no repetibles.
 
-> **Problema real:** Dos reportes financieros corren a la vez que entran pagos y arrojan totales distintos en la misma transacción por lecturas no repetibles.
-
-> **Modelo mental:** **MVCC** (usado por PostgreSQL y SQLite WAL) saca una «fotografía» instantánea de las filas para que las lecturas no bloqueen a las escrituras ni viceversa.
+**Modelo mental:** **MVCC** (usado por PostgreSQL y SQLite WAL) saca una «fotografía» instantánea de las filas para que las lecturas no bloqueen a las escrituras ni viceversa.
 
 #### Cómo funciona
 
@@ -123,7 +112,7 @@ flowchart LR
 2. **Usar `REPEATABLE READ` para reportes contables consistentes:** Toda la transacción lee la misma instantánea de tiempo.
 3. **Activar `PRAGMA journal_mode = WAL;` en `aurora.db`:** Mejora drásticamente lecturas concurrentes en SQLite.
 
-#### Glosario del tema
+#### Conceptos clave
 - **MVCC:** Control de concurrencia multiversión que mantiene versiones de filas para que lectores y escritores no se bloqueen mutuamente.
 - **Dirty Read:** Leer datos modificados por otra transacción que todavía no hizo `COMMIT` (y podría hacer `ROLLBACK`).
 
@@ -133,8 +122,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `29_wal_y_aislamiento.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 aurora.db < 29_wal_y_aislamiento.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `29_wal_y_aislamiento.sql`:
 
@@ -152,18 +139,15 @@ sqlite3 aurora.db < 29_wal_y_aislamiento.sql
 
 Activar `WAL` + `busy_timeout = 5000` es la configuración de oro para cualquier aplicación real que use SQLite en producción.
 
-> **Salida esperada:**
-> ```text
-> wal
-> ```
+**Salida esperada:**
+```text
+wal
+```
 
 > **Trampa común:** Usar `SERIALIZABLE` globalmente sin preparar la aplicación para reintentar errores de serialización (`SQLSTATE 40001`).
 
-> **Si algo falla:**
-> - **Error `database is locked` en SQLite:** Casi siempre se resuelve activando `journal_mode = WAL` y un `busy_timeout` razonable.
-
-> **Dudas frecuentes:**
-> - *¿Qué es un `SAVEPOINT`?* Un punto de guardado intermedio dentro de una transacción (`ROLLBACK TO sp1`) que deshace solo una parte sin cancelar toda la transacción.
+**Si algo falla:**
+- **Error `database is locked` en SQLite:** Casi siempre se resuelve activando `journal_mode = WAL` y un `busy_timeout` razonable.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja aporta MVCC (o el modo WAL en SQLite) cuando hay muchas consultas de lectura al mismo tiempo que escrituras?
@@ -183,11 +167,9 @@ Al terminar este tema sabrás:
 - conocer bloqueo optimista con columna `version`: `UPDATE ... SET ..., version = version + 1 WHERE id = ? AND version = ?`
 - mantener las transacciones lo más cortas posible: Nunca incluyas llamadas HTTP ni envíos de correo dentro de `BEGIN...COMMIT`
 
-> **Antes de empezar:** Si la transacción A bloquea el producto 1 y espera el producto 2, mientras la transacción B bloquea el producto 2 y espera el producto 1, ambas se congelan eternamente (*Deadlock*).
+**Problema real:** Un carrito con 2 productos genera deadlocks aleatorios en horas pico porque cada usuario los agregó en distinto orden.
 
-> **Problema real:** Un carrito con 2 productos genera deadlocks aleatorios en horas pico porque cada usuario los agregó en distinto orden.
-
-> **Modelo mental:** La regla de oro anti-deadlock es trivial y infalible: **ordena siempre los IDs** (ej. `ORDER BY producto_id ASC`) antes de bloquear o actualizar varias filas en una transacción.
+**Modelo mental:** La regla de oro anti-deadlock es trivial y infalible: **ordena siempre los IDs** (ej. `ORDER BY producto_id ASC`) antes de bloquear o actualizar varias filas en una transacción.
 
 #### Cómo funciona
 
@@ -201,7 +183,7 @@ flowchart LR
 2. **Conocer bloqueo optimista con columna `version`:** `UPDATE ... SET ..., version = version + 1 WHERE id = ? AND version = ?`.
 3. **Mantener las transacciones lo más cortas posible:** Nunca incluyas llamadas HTTP ni envíos de correo dentro de `BEGIN...COMMIT`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Deadlock:** Bloqueo mutuo circular entre dos transacciones que esperan recursos retenidos por la otra.
 - **Bloqueo optimista:** Detecta conflictos al escribir verificando que `version` no cambió desde que se leyó el registro.
 
@@ -211,8 +193,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `30_savepoint_y_version.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 30_savepoint_y_version.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `30_savepoint_y_version.sql`:
 
@@ -235,19 +215,16 @@ sqlite3 -header -column aurora.db < 30_savepoint_y_version.sql
 
 El ajuste dentro de `SAVEPOINT` se revirtió limpiamente manteniendo la transacción sana y el stock de `TAZ-002` intacto en `15`.
 
-> **Salida esperada:**
-> ```text
-> sku      stock
-> TAZ-002  15
-> ```
+**Salida esperada:**
+```text
+sku      stock
+TAZ-002  15
+```
 
-> **Trampa común:** Retener una transacción abierta esperando a que un usuario confirme un formulario en pantalla.
+**Trampa común:** Retener una transacción abierta esperando a que un usuario confirme un formulario en pantalla.
 
-> **Si algo falla:**
-> - **En PostgreSQL para colas de trabajo:** `SELECT ... FOR UPDATE SKIP LOCKED` permite a varios workers tomar tareas distintas sin bloquearse.
-
-> **Dudas frecuentes:**
-> - *¿Bloqueo optimista o pesimista?* Optimista cuando los conflictos son raros (editar perfil); pesimista (`FOR UPDATE`) o `UPDATE` atómico en alta contención (últimas 5 entradas de un concierto).
+**Si algo falla:**
+- **En PostgreSQL para colas de trabajo:** `SELECT ... FOR UPDATE SKIP LOCKED` permite a varios workers tomar tareas distintas sin bloquearse.
 
 #### Ejercicio verificable 3
 ¿Qué práctica sencilla impide que dos transacciones que actualizan múltiples productos caigan en un deadlock?
@@ -256,4 +233,40 @@ El ajuste dentro de `SAVEPOINT` se revirtió limpiamente manteniendo la transacc
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Transacción atómica de compra con control de stock negativo y registro de auditoría en aurora.db* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 10: Vistas y Triggers](/curso/sql/10) continuaremos sobre estos mismos archivos para avanzar a **Vistas (VIEW), Triggers de auditoría y funciones/procedimientos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 3: Formularios](/curso/react/3) cerraste *Práctica verificable de Formularios*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Context API y composición**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: createContext y useContext · Intermedio · 45 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Consumir el valor del contexto en componentes profundos (`BarraSuperior`) con `useContext` sin pasar props a través de niveles intermedios (`PanelEnvios`).
 - Identificar cuándo eliminar prop drilling con Context mejora la mantenibilidad del árbol de componentes.
 
-> **Problema real:** En RutaFlow, `operador` debe llegar desde `App` hasta `NombreOperador`, pasando por cuatro componentes intermedios (`Layout`, `PanelEnvios`, `BarraSuperior`, `MenuUsuario`) que no lo necesitan. Cada cambio en la firma de `operador` obliga a editar todos los niveles intermedios y acopla componentes que deberían ser independientes.
+**Problema real:** En RutaFlow, `operador` debe llegar desde `App` hasta `NombreOperador`, pasando por cuatro componentes intermedios (`Layout`, `PanelEnvios`, `BarraSuperior`, `MenuUsuario`) que no lo necesitan. Cada cambio en la firma de `operador` obliga a editar todos los niveles intermedios y acopla componentes que deberían ser independientes.
 
-> **Modelo mental:** Un Context es un canal de difusión descendente en el árbol de React: un `Provider` publica un valor y cualquier descendiente que invoque `useContext(SesionContext)` busca hacia arriba el `Provider` más cercano y se suscribe automáticamente a sus cambios, saltándose los componentes intermedios.
+**Modelo mental:** Un Context es un canal de difusión descendente en el árbol de React: un `Provider` publica un valor y cualquier descendiente que invoque `useContext(SesionContext)` busca hacia arriba el `Provider` más cercano y se suscribe automáticamente a sus cambios, saltándose los componentes intermedios.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Prop drilling:** Práctica de pasar una prop manualmente a través de múltiples componentes intermedios que solo la reenvían sin usarla.
 - **Provider:** Componente asociado a un contexto que inyecta `value` a todo su subárbol y notifica a los consumidores cuando esa referencia cambia.
 - **useContext:** Hook que suscribe un componente al valor del `Provider` más cercano en el árbol (o al valor por defecto de `createContext` si no hay `Provider` encima).
@@ -57,14 +54,35 @@ graph TD
 2. **Difusión desde un `Provider`:** Al crear el canal con `createContext` y envolver el subárbol con `<Provider value={...}>`, el valor queda disponible para toda la rama descendente.
 3. **Consumo directo con `useContext`:** Tanto `BarraSuperior` como `NombreOperador` leen `operador` directamente mediante `useContext`, suscribiéndose automáticamente a sus cambios sin ensuciar las props de los componentes intermedios.
 
+#### Vista previa visual: Context API (Tema compartido sin *prop drilling*)
+
+```preview
+<style>
+  .shell { padding: 12px; border-radius: 10px; border: 1px solid var(--border); transition: all .2s; }
+  .shell.alt { background: #1e1b4b; color: #eef2ff; border-color: #6366f1; }
+  .nested { margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px dashed currentColor; font-size: 12px; }
+  button { padding: 5px 10px; border-radius: 6px; border: 0; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+</style>
+<div class="shell" id="provider">
+  <button id="toggle">Alternar ThemeContext</button>
+  <div class="nested">Nivel 1 (Layout) → <div class="nested">Nivel 2 (Sidebar) → <div class="nested">Nivel 3 (Consumer lee: <strong id="val">estándar</strong> sin props intermedias)</div></div></div>
+</div>
+<script>
+  let alt = false;
+  document.getElementById('toggle').onclick = () => {
+    alt = !alt;
+    document.getElementById('provider').classList.toggle('alt', alt);
+    document.getElementById('val').textContent = alt ? 'índigo alto contraste' : 'estándar';
+  };
+</script>
+```
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const ThemeContext = createContext({ tema: 'claro', setTema: () => {} });
@@ -141,12 +159,11 @@ Al finalizar este tema podrás:
 - Explicar por qué todos los consumidores de un Context se re-renderizan cuando cambia el objeto `value`, aunque solo lean una propiedad que no cambió.
 - Decidir cuándo separar contextos o mover un estado fuera de Context para mantener fluida la interfaz.
 
-> **Problema real:** Un desarrollador agrega `filtroBusqueda` al mismo `SesionContext` donde vive `operador`. Cada vez que el usuario teclea una letra en `CampoBusqueda`, se crea un nuevo objeto `value={{ operador, filtroBusqueda, setFiltroBusqueda }}` y se re-renderizan `BarraSuperior` y todos los demás consumidores de sesión, degradando el rendimiento al escribir.
+**Problema real:** Un desarrollador agrega `filtroBusqueda` al mismo `SesionContext` donde vive `operador`. Cada vez que el usuario teclea una letra en `CampoBusqueda`, se crea un nuevo objeto `value={{ operador, filtroBusqueda, setFiltroBusqueda }}` y se re-renderizan `BarraSuperior` y todos los demás consumidores de sesión, degradando el rendimiento al escribir.
 
-> **Modelo mental:** Context no tiene suscripción selectiva por campo: React compara el `value` del `Provider` con `Object.is` y fuerza el re-render de **cada** componente que llamó a `useContext` sobre ese contexto, sin importar qué propiedad desestructuró. Por eso Context funciona muy bien para datos globales poco cambiantes y mal para estados de alta frecuencia compartidos en un mismo objeto.
+**Modelo mental:** Context no tiene suscripción selectiva por campo: React compara el `value` del `Provider` con `Object.is` y fuerza el re-render de **cada** componente que llamó a `useContext` sobre ese contexto, sin importar qué propiedad desestructuró. Por eso Context funciona muy bien para datos globales poco cambiantes y mal para estados de alta frecuencia compartidos en un mismo objeto.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Consumidor de contexto:** Todo componente que invoca `useContext(MiContext)` y queda suscrito a cualquier cambio de referencia en el `value` del `Provider`.
 - **Re-render en cascada:** Propagación de renders a múltiples componentes no relacionados que consumen un mismo contexto sobrecargado.
 - **Separación de contextos:** Técnica de dividir un contexto monolítico en contextos más pequeños según su frecuencia de cambio (por ejemplo, sesión por un lado y filtros o estado local por otro).
@@ -157,8 +174,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Context apropiado: tema, idioma, usuario autenticado (cambia poco, se lee en muchos lugares)
@@ -226,12 +241,11 @@ Al finalizar este tema podrás:
 - Ofrecer una API declarativa y flexible para quien consume el componente sin exponerle props de configuración rígidas ni gestión manual de estado.
 - Distinguir cuándo elegir componentes compuestos, render props o hooks personalizados para compartir lógica de UI.
 
-> **Problema real:** Un componente `<Pestanias tabs={[{ titulo, contenido }]} />` basado en un array rígido de props crece con decenas de opciones (`renderHeader`, `iconos`, `extraClass`) en cuanto cada pantalla necesita insertar un botón o un badge distinto entre las pestañas, volviéndose imposible de mantener.
+**Problema real:** Un componente `<Pestanias tabs={[{ titulo, contenido }]} />` basado en un array rígido de props crece con decenas de opciones (`renderHeader`, `iconos`, `extraClass`) en cuanto cada pantalla necesita insertar un botón o un badge distinto entre las pestañas, volviéndose imposible de mantener.
 
-> **Modelo mental:** En el patrón de componentes compuestos, el componente padre (`Pestanias`) posee el estado y un Context interno, mientras los subcomponentes (`Pestanias.Panel`) se comunican implícitamente con él a través de ese Context. Quien usa el componente controla libremente el JSX y el orden, y la coordinación ocurre bajo el capó.
+**Modelo mental:** En el patrón de componentes compuestos, el componente padre (`Pestanias`) posee el estado y un Context interno, mientras los subcomponentes (`Pestanias.Panel`) se comunican implícitamente con él a través de ese Context. Quien usa el componente controla libremente el JSX y el orden, y la coordinación ocurre bajo el capó.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Componente compuesto (Compound Component):** Conjunto de componentes diseñados para trabajar juntos compartiendo estado implícito vía Context (como `<Pestanias>` y `<Pestanias.Panel>`).
 - **Render prop:** Patrón en el que un componente recibe una función como prop (o `children`) para delegar cómo renderizar ciertos datos calculados internamente.
 - **Custom hook:** Función cuyo nombre comienza por `use` que encapsula y reutiliza lógica con estado o efectos entre distintos componentes sin acoplar su marcado.
@@ -267,8 +281,6 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```jsx
 import { createContext, useContext, useState } from 'react';
 
@@ -303,7 +315,7 @@ export default function App() {
 npm run dev
 ```
 
-> **Trampa común:** Usar `Pestanias.Panel` fuera de `<Pestanias>` sin validar el contexto: conviene añadir una comprobación `if (!ctx) throw new Error('Pestanias.Panel debe usarse dentro de <Pestanias>')` para dar un fallo claro en desarrollo.
+**Trampa común:** Usar `Pestanias.Panel` fuera de `<Pestanias>` sin validar el contexto: conviene añadir una comprobación `if (!ctx) throw new Error('Pestanias.Panel debe usarse dentro de <Pestanias>')` para dar un fallo claro en desarrollo.
 
 #### Ejercicio verificable 3
 
@@ -313,4 +325,40 @@ En `Pestanias`, ¿qué pasaría si en `App` montaras dos grupos `<Pestanias>` in
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 5: React Router](/curso/react/5) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **React Router — navegación**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Context API y composición** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Context API y composición** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Context API y composición** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

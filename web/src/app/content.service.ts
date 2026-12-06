@@ -18,6 +18,7 @@ const CONTENT_FIGURE_ATTR = /(<(?:img|source|a)\b[^>]*(?:src|href)=["'])content\
 // crea el <iframe> real vía DOM API después del render (mismo motivo que
 // mermaid.run() se llama fuera del binding de Angular).
 const ANATOMY_BLOCK = /<pre><code class="language-anatomy">([\s\S]*?)<\/code><\/pre>/g;
+const PREVIEW_BLOCK = /<pre><code class="language-preview">([\s\S]*?)<\/code><\/pre>/g;
 const slugPattern = /^[a-z0-9-]+$/;
 export const ANATOMY_SLUG_CLASS_PREFIX = 'anatomy-figure--';
 
@@ -33,9 +34,10 @@ marked.use({
     {
       name: 'mathBlock',
       level: 'block',
-      start: (src: string) => src.match(/^ {0,3}\\\[/m)?.index,
+      start: (src: string) => src.match(/^ {0,3}(?:\\\[|\$\$)/m)?.index,
       tokenizer(src: string) {
-        const match = /^ {0,3}\\\[([\s\S]+?)\\\][ \t]*(?:\n+|$)/.exec(src);
+        const match = /^ {0,3}\\\[([\s\S]+?)\\\][ \t]*(?:\n+|$)/.exec(src)
+          ?? /^ {0,3}\$\$([\s\S]+?)\$\$[ \t]*(?:\n+|$)/.exec(src);
         return match ? { type: 'mathBlock', raw: match[0], text: match[1].trim() } : undefined;
       },
       renderer: (token) => `<div class="math math-display">${escapeTex(token['text'] as string)}</div>\n`,
@@ -83,6 +85,7 @@ export class ContentService {
     const withoutRepeatedTitle = raw.replace(/^#{1,2}\s+[^\n]*\n+/, '');
     const html = (marked.parse(withoutRepeatedTitle, { async: false }) as string)
       .replace(MERMAID_BLOCK, '<pre class="mermaid">$1</pre>')
+      .replace(PREVIEW_BLOCK, '<div class="live-preview-block"><pre class="live-preview-source"><code class="language-html">$1</code></pre></div>')
       .replace(ANATOMY_BLOCK, (match, figureName) => {
         const slug = figureName.trim();
         if (!slugPattern.test(slug)) return match;

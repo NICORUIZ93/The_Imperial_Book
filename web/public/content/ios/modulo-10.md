@@ -14,8 +14,6 @@ VoiceOver, en modo oscuro y con buen contraste, comprobándolo con pruebas.
 **Esquema del módulo:** Tema 1 (medir: reloj, `measure` y signposts) → Tema 2 (VoiceOver y auditoría de
 accesibilidad) → Tema 3 (Dynamic Type) → Tema 4 (contraste, modo oscuro y guías de interfaz) → Proyecto 47.
 
-> **De dónde venimos:** En el [Módulo 9: Testing](/curso/ios/9) cerraste *Práctica verificable de Testing*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-10`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Performance, accesibilidad y HIG**.
-
 ## Aprende construyendo
 
 ### Tema 1: Medir antes de optimizar: reloj, `measure` y signposts · Intermedio · 45 min
@@ -40,42 +38,11 @@ apuesta.
 
 Este tema usa **las colecciones y los cierres** (Módulo 0) y **las pruebas alojadas** (Módulo 9).
 
-#### Glosario del tema
-
-**reloj monotónico**
-- **Definición técnica:** `ContinuousClock`: un reloj que solo avanza (no lo cambian la hora del sistema ni la zona horaria); `reloj.measure { … }` devuelve un `Duration`.
-- **En palabras sencillas:** un cronómetro que nadie puede adelantar.
+#### Conceptos clave
+- **reloj monotónico:** `ContinuousClock`: un reloj que solo avanza (no lo cambian la hora del sistema ni la zona horaria); `reloj.measure { … }` devuelve un `Duration`.
 - **Dónde se rompe la comparación:** mide tiempo de pared, incluidas las pausas del sistema; no dice dónde se fue el tiempo.
-- **Ejemplo:** `Medicion.medir("lento") { … }` con 5 repeticiones.
-- **Error típico:** restar dos `Date()`: la hora del sistema puede saltar.
-
-**mediana**
-- **Definición técnica:** el valor del medio de las muestras ordenadas; a diferencia del promedio, una muestra atípica (la primera, con cachés frías, o una interrupción) no la mueve.
-- **En palabras sencillas:** el tiempo «normal», sin contar el día malo.
+- **mediana:** el valor del medio de las muestras ordenadas; a diferencia del promedio, una muestra atípica (la primera, con cachés frías, o una interrupción) no la mueve.
 - **Dónde se rompe la comparación:** con 5 muestras sigue habiendo ruido; dos ejecuciones dan números distintos.
-- **Ejemplo:** `mediana 867.2 ms` frente a `mediana 22.4 ms`.
-- **Error típico:** medir una sola vez y sacar conclusiones de diferencias del 10 %.
-
-**compilación `release`**
-- **Definición técnica:** compilar con optimizaciones (`swift run -c release`, o el esquema en *Release*); *debug* desactiva la optimización para poder depurar.
-- **En palabras sencillas:** medir el coche con el motor de verdad, no con el de prácticas.
-- **Dónde se rompe la comparación:** *debug* no frena todo igual: tu código se frena mucho, las bibliotecas del sistema ya vienen optimizadas.
-- **Ejemplo:** en *debug*, filtrar por barrio parece costar más del doble (60,2 ms frente a 27,6 ms); en *release*, 26,1 frente a 22,4.
-- **Error típico:** optimizar lo que en *debug* parece lento y en *release* no lo es.
-
-**`measure` y línea base**
-- **Definición técnica:** método de `XCTestCase` que ejecuta un bloque varias veces (5 por defecto) con métricas (`XCTClockMetric`, `XCTCPUMetric`, `XCTMemoryMetric`…) e informa promedio y desviación; en Xcode se puede fijar una línea base y la prueba falla si empeora.
-- **En palabras sencillas:** el cronómetro oficial de las pruebas.
-- **Dónde se rompe la comparación:** solo existe en XCTest (no en Swift Testing) y la línea base es por dispositivo.
-- **Ejemplo:** `testResumenLento` y `testResumenRapido` en `RendimientoTests.swift`.
-- **Error típico:** fijar la línea base en el simulador de tu Mac y compararla en la máquina de integración continua.
-
-**signpost**
-- **Definición técnica:** marca de intervalo con nombre que la app emite con `OSSignposter` (`withIntervalSignpost`, o `beginInterval`/`endInterval`) en un subsistema y categoría; Instruments y el registro del sistema la muestran en la línea de tiempo.
-- **En palabras sencillas:** un banderín de «empieza» y «termina» en la cinta del tiempo.
-- **Dónde se rompe la comparación:** cuesta casi nada si nadie escucha, pero solo marca; la duración y el contexto los muestra la herramienta.
-- **Ejemplo:** `senales.withIntervalSignpost("resumen lento") { … }`.
-- **Error típico:** usar `print` con tiempos: no aparece en Instruments y se queda en el código de producción.
 
 #### CÓMO FUNCIONA
 
@@ -549,18 +516,18 @@ signpost-name: resumen rápido
   inicio y fin; para ver la duración de cada intervalo, el archivo `.trace` se abre en Instruments, o se usa
   `log show --signpost` como arriba.
 
-> **Error común.** Medir en *debug* o con el depurador conectado. Tu código queda varias veces más lento y el de las
-> bibliotecas no, así que cambia **dónde** parece estar el problema. Mide en *release* y sin depurador.
+**Error común.** Medir en *debug* o con el depurador conectado. Tu código queda varias veces más lento y el de las
+bibliotecas no, así que cambia **dónde** parece estar el problema. Mide en *release* y sin depurador.
 
-> **Error común.** Optimizar por intuición. Aquí la intuición señalaba el `filter`, y cambiarlo ahorraba menos del
-> 1 %. Mide cada decisión por separado antes de tocar código.
+**Error común.** Optimizar por intuición. Aquí la intuición señalaba el `filter`, y cambiarlo ahorraba menos del
+1 %. Mide cada decisión por separado antes de tocar código.
 
-> **Buena práctica.** Crea los formateadores una vez y reutilízalos (una propiedad `static`, o los `FormatStyle`,
-> que el sistema guarda en caché). Lo mismo con `DateFormatter`, `JSONDecoder` y expresiones regulares.
+**Buena práctica.** Crea los formateadores una vez y reutilízalos (una propiedad `static`, o los `FormatStyle`,
+que el sistema guarda en caché). Lo mismo con `DateFormatter`, `JSONDecoder` y expresiones regulares.
 
-> **Prevenir errores.** Deja una prueba que compare la versión optimizada con la sencilla (`mismoResultado`) y una
-> medición con línea base en la integración continua. La optimización no puede cambiar el resultado, y el
-> rendimiento no puede empeorar sin que alguien lo vea.
+**Prevenir errores.** Deja una prueba que compare la versión optimizada con la sencilla (`mismoResultado`) y una
+medición con línea base en la integración continua. La optimización no puede cambiar el resultado, y el
+rendimiento no puede empeorar sin que alguien lo vea.
 
 #### Checkpoint 1.1
 Con 20 000 entregas en *release*, ¿cuánto se ahorra cambiando solo la agrupación, y cuánto cambiando solo el
@@ -572,8 +539,6 @@ Respuesta: la agrupación sola ahorra 1,6 ms (de 867,2 a 865,6); el formateador 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-10` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -655,42 +620,11 @@ tiene que deslizar varias veces y adivinar.
 
 Este tema usa **las vistas y modificadores** (Módulo 1) y **XCUITest** (Módulo 9, Tema 4).
 
-#### Glosario del tema
-
-**etiqueta de accesibilidad**
-- **Definición técnica:** `accessibilityLabel`: el texto que VoiceOver lee como nombre de un elemento; por defecto es el texto visible, o el nombre del símbolo en una imagen.
-- **En palabras sencillas:** cómo se llama el elemento cuando no se puede ver.
+#### Conceptos clave
+- **etiqueta de accesibilidad:** `accessibilityLabel`: el texto que VoiceOver lee como nombre de un elemento; por defecto es el texto visible, o el nombre del símbolo en una imagen.
 - **Dónde se rompe la comparación:** no es un identificador para pruebas (`accessibilityIdentifier`, Módulo 9): esta se lee en voz alta y se traduce.
-- **Ejemplo:** `.accessibilityLabel("Llamar a \(entrega.destinatario)")`.
-- **Error típico:** repetir el tipo en la etiqueta («botón llamar»): VoiceOver ya dice «botón».
-
-**elemento combinado**
-- **Definición técnica:** `.accessibilityElement(children: .combine)` une las etiquetas de los hijos en un elemento; `.ignore` los oculta y usa solo la etiqueta que le pongas; `.contain` los deja como un grupo navegable.
-- **En palabras sencillas:** leer la tarjeta de una vez, no palabra por palabra.
+- **elemento combinado:** `.accessibilityElement(children: .combine)` une las etiquetas de los hijos en un elemento; `.ignore` los oculta y usa solo la etiqueta que le pongas; `.contain` los deja como un grupo navegable.
 - **Dónde se rompe la comparación:** con `.combine`, el orden y la puntuación los decide SwiftUI; con `.ignore` y una etiqueta propia los decides tú.
-- **Ejemplo:** la parte de texto de `TarjetaBuena`, con `.ignore` y `etiquetaAccesible`.
-- **Error típico:** combinar también el botón: deja de poder activarse por separado.
-
-**rasgos (traits)**
-- **Definición técnica:** propiedades que dicen qué es y cómo se comporta un elemento (`.isButton`, `.isHeader`, `.isSelected`…); VoiceOver las anuncia y los rotores las usan para navegar.
-- **En palabras sencillas:** la clase de cosa que es.
-- **Dónde se rompe la comparación:** `Button` y `Toggle` ya traen los suyos; un `Text` con `onTapGesture` no es un botón para VoiceOver.
-- **Ejemplo:** `.accessibilityAddTraits(.isHeader)` en el título de una sección.
-- **Error típico:** usar `onTapGesture` en lugar de `Button`.
-
-**acción de accesibilidad**
-- **Definición técnica:** `.accessibilityAction(named:)` agrega una acción al menú de acciones de VoiceOver (se elige deslizando arriba o abajo) sin un botón visible.
-- **En palabras sencillas:** atajos para quien no ve los botones pequeños.
-- **Dónde se rompe la comparación:** no reemplaza al botón para quien no usa VoiceOver.
-- **Ejemplo:** «Marcar entregada» como acción de la tarjeta (Paso 4).
-- **Error típico:** esconder acciones importantes solo en gestos de deslizar, sin acción de accesibilidad.
-
-**auditoría de accesibilidad**
-- **Definición técnica:** `XCUIApplication.performAccessibilityAudit(for:_:)` (iOS 17+, XCUITest) revisa la pantalla actual y reporta problemas de contraste, área táctil, descripción, Dynamic Type, texto cortado, rasgos y detección de elementos.
-- **En palabras sencillas:** un revisor automático que mira la pantalla con ojos de accesibilidad.
-- **Dónde se rompe la comparación:** solo revisa la pantalla abierta y no entiende si la frase tiene sentido; el orden de lectura y la utilidad los revisa una persona con VoiceOver.
-- **Ejemplo:** `try app.performAccessibilityAudit { problema in … }`.
-- **Error típico:** devolver `true` en el manejador para todo y nunca mirar la lista.
 
 #### CÓMO FUNCIONA
 
@@ -1240,17 +1174,17 @@ Test Case '-[PruebasUI.AccesibilidadUITests testEtiquetasVoiceOver]' passed (12.
   `phone.fill`, en el idioma del sistema) y miden 13,7 × 13 pt: el área que cuenta es la del dibujo, no el
   `.frame(width: 24, height: 24)`, porque el marco está fuera del botón.
 
-> **Error común.** Dejar que VoiceOver lea el símbolo `$` y los números pegados («$52000»). Escribe la moneda en
-> palabras y usa el separador de miles del idioma en la etiqueta.
+**Error común.** Dejar que VoiceOver lea el símbolo `$` y los números pegados («$52000»). Escribe la moneda en
+palabras y usa el separador de miles del idioma en la etiqueta.
 
-> **Error común.** Usar el color como única forma de mostrar el estado (el círculo azul o verde). Quien no
-> distingue esos colores, o quien usa VoiceOver, no recibe la información. Escribe el estado.
+**Error común.** Usar el color como única forma de mostrar el estado (el círculo azul o verde). Quien no
+distingue esos colores, o quien usa VoiceOver, no recibe la información. Escribe el estado.
 
-> **Buena práctica.** Prueba la etiqueta como lógica (Linux, milisegundos) y verifica en una prueba de interfaz que
-> la vista la usa. Luego recorre la pantalla una vez con VoiceOver real antes de publicar.
+**Buena práctica.** Prueba la etiqueta como lógica (Linux, milisegundos) y verifica en una prueba de interfaz que
+la vista la usa. Luego recorre la pantalla una vez con VoiceOver real antes de publicar.
 
-> **Prevenir errores.** Ejecuta la auditoría en cada pantalla nueva dentro de la integración continua y exige cero
-> problemas, salvo los que anotes como conocidos con su motivo.
+**Prevenir errores.** Ejecuta la auditoría en cada pantalla nueva dentro de la integración continua y exige cero
+problemas, salvo los que anotes como conocidos con su motivo.
 
 #### Checkpoint 2.1
 ¿Por qué el monto visible de la tarjeta buena lleva `.accessibilityHidden(true)`?
@@ -1262,8 +1196,6 @@ veces, la segunda con el símbolo.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-10` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-10` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La frase
 Crea `Accesibilidad.swift` y las pruebas de etiquetas, y ejecuta `swift test --filter Etiquetas`.
@@ -1336,42 +1268,11 @@ no crecen. Si los cambias a `.headline` sin más, crecen, pero la fila horizonta
 Este tema usa **los stacks y `@Environment`** (Módulos 1 y 2), y **las capturas con una ventana de la app** (Módulo
 9, Tema 4).
 
-#### Glosario del tema
-
-**Dynamic Type**
-- **Definición técnica:** el sistema de tamaños de texto de iOS: la persona elige una categoría (de `xSmall` a `xxxLarge`, y cinco más de accesibilidad, `accessibilityMedium` a `accessibilityExtraExtraExtraLarge`) y las fuentes con estilo de texto se escalan.
-- **En palabras sencillas:** el control de volumen del texto.
+#### Conceptos clave
+- **Dynamic Type:** el sistema de tamaños de texto de iOS: la persona elige una categoría (de `xSmall` a `xxxLarge`, y cinco más de accesibilidad, `accessibilityMedium` a `accessibilityExtraExtraExtraLarge`) y las fuentes con estilo de texto se escalan.
 - **Dónde se rompe la comparación:** solo crece lo que usa estilos de texto o métricas escaladas; lo fijo se queda igual.
-- **Ejemplo:** el argumento `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` abre la app con el tamaño más grande.
-- **Error típico:** probar solo con el tamaño por defecto (`large`).
-
-**estilo de texto**
-- **Definición técnica:** `Font.TextStyle` (`.largeTitle`, `.headline`, `.body`, `.subheadline`, `.caption`…): un tamaño y peso relativos que el sistema escala con Dynamic Type.
-- **En palabras sencillas:** decir «esto es un título» en lugar de «esto mide 15».
+- **estilo de texto:** `Font.TextStyle` (`.largeTitle`, `.headline`, `.body`, `.subheadline`, `.caption`…): un tamaño y peso relativos que el sistema escala con Dynamic Type.
 - **Dónde se rompe la comparación:** `.system(size: 15)` también es una fuente del sistema, pero no escala.
-- **Ejemplo:** `.font(.headline.monospacedDigit())` para la guía.
-- **Error típico:** `.font(.system(size:))` en todo el texto «para que se vea igual que en el diseño».
-
-**`@ScaledMetric`**
-- **Definición técnica:** envoltorio de propiedad que escala un número con Dynamic Type, relativo a un estilo de texto (`@ScaledMetric(relativeTo: .body) var tamanoIcono = 22.0`).
-- **En palabras sencillas:** que el icono crezca al mismo ritmo que el texto que acompaña.
-- **Dónde se rompe la comparación:** la escala no es lineal ni idéntica para todos los estilos; la calcula `UIFontMetrics`.
-- **Ejemplo:** el icono de estado de `TarjetaBuena`.
-- **Error típico:** iconos fijos al lado de texto enorme: quedan diminutos y desalineados.
-
-**tamaños de accesibilidad y `AnyLayout`**
-- **Definición técnica:** `dynamicTypeSize.isAccessibilitySize` es verdadero en las cinco categorías de accesibilidad; `AnyLayout` envuelve un `Layout` (`HStackLayout`, `VStackLayout`) y permite cambiar de uno a otro conservando la identidad de las vistas hijas.
-- **En palabras sencillas:** con letra enorme, apilar en vez de poner al lado.
-- **Dónde se rompe la comparación:** cambiar entre `HStack` y `VStack` con un `if` crea vistas nuevas y pierde su estado; `AnyLayout` no.
-- **Ejemplo:** `tamanoTexto.isAccessibilitySize ? AnyLayout(VStackLayout(…)) : AnyLayout(HStackLayout(…))`.
-- **Error típico:** poner `.lineLimit(1)` para que «quepa»: corta justo la información.
-
-**rasgos de la ventana**
-- **Definición técnica:** la `UITraitCollection` que UIKit pasa a cada vista (tamaño del texto, modo claro u oscuro…); `traitOverrides` (iOS 17+) la cambia para un controlador y sus hijos.
-- **En palabras sencillas:** la configuración que hereda todo lo que hay en la ventana.
-- **Dónde se rompe la comparación:** cambiar solo el entorno de SwiftUI (`.environment(\.sizeCategory, …)`) no alcanza a las partes de UIKit, como la barra de navegación.
-- **Ejemplo:** `anfitrion.traitOverrides.preferredContentSizeCategory = tamanoTexto` en `CapturaRasgos.swift`.
-- **Error típico:** sacar conclusiones de una captura donde el título no creció porque solo se cambió el entorno.
 
 #### CÓMO FUNCIONA
 
@@ -1633,19 +1534,19 @@ icono de 22 pt con texto ax5: 62,0 pt
 - La auditoría del Tema 2 se ejecutó también con el tamaño máximo (`testAuditoriaTextoEnorme`); sus hallazgos de
   «Dynamic Type» y «texto cortado» son la versión automática de lo que se ve en estas capturas.
 
-> **Error común.** Cambiar el tamaño del texto solo con `.environment(\.sizeCategory, …)` en una captura. La
-> parte de SwiftUI crece, pero la barra de navegación y otras partes de UIKit no, y la captura no representa lo que
-> verá la persona. Cambia los rasgos (`traitOverrides`) o abre la app con el argumento de lanzamiento.
+**Error común.** Cambiar el tamaño del texto solo con `.environment(\.sizeCategory, …)` en una captura. La
+parte de SwiftUI crece, pero la barra de navegación y otras partes de UIKit no, y la captura no representa lo que
+verá la persona. Cambia los rasgos (`traitOverrides`) o abre la app con el argumento de lanzamiento.
 
-> **Error común.** `.lineLimit(1)` en el nombre o la dirección para que la fila «no se rompa». Con texto grande,
-> corta justo lo que la persona necesitaba leer. Deja que el texto ocupe varias líneas y cambia el diseño.
+**Error común.** `.lineLimit(1)` en el nombre o la dirección para que la fila «no se rompa». Con texto grande,
+corta justo lo que la persona necesitaba leer. Deja que el texto ocupe varias líneas y cambia el diseño.
 
-> **Buena práctica.** Ten capturas comparadas (Módulo 9) de cada componente con el texto por defecto y con
-> `accessibilityExtraExtraExtraLarge`. Un cambio que rompe el tamaño grande se ve en el *pull request*.
+**Buena práctica.** Ten capturas comparadas (Módulo 9) de cada componente con el texto por defecto y con
+`accessibilityExtraExtraExtraLarge`. Un cambio que rompe el tamaño grande se ve en el *pull request*.
 
-> **Prevenir errores.** Usa en el simulador el tamaño de texto grande mientras desarrollas una pantalla
-> (*Ajustes › Accesibilidad › Pantalla y tamaño de texto*, o el panel *Environment Overrides* de Xcode). Si se ve
-> bien grande, casi siempre se ve bien normal.
+**Prevenir errores.** Usa en el simulador el tamaño de texto grande mientras desarrollas una pantalla
+(*Ajustes › Accesibilidad › Pantalla y tamaño de texto*, o el panel *Environment Overrides* de Xcode). Si se ve
+bien grande, casi siempre se ve bien normal.
 
 #### Checkpoint 3.1
 ¿Por qué `TarjetaBuena` usa `AnyLayout` en lugar de `if isAccessibilitySize { VStack { … } } else { HStack { … } }`?
@@ -1658,8 +1559,6 @@ colocan.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-10` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-10` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La tarjeta que crece
 Escribe `TarjetaBuena` con estilos de texto, `@ScaledMetric` y `AnyLayout`. Mírala en la vista previa de Xcode con
@@ -1730,42 +1629,11 @@ guantes o en movimiento, se toca la fila en lugar del botón.
 
 Este tema usa **las capturas del Tema 3** y **la auditoría del Tema 2**.
 
-#### Glosario del tema
-
-**razón de contraste**
-- **Definición técnica:** (L1 + 0,05) / (L2 + 0,05), con L1 y L2 las luminancias relativas del color más claro y del más oscuro; va de 1:1 a 21:1. WCAG 2 pide al menos 4,5:1 para texto normal, 3:1 para texto grande (18 pt, o 14 pt en negrita) y 3:1 para iconos y otros elementos que no son texto.
-- **En palabras sencillas:** cuánto se distingue el texto del fondo.
+#### Conceptos clave
+- **razón de contraste:** (L1 + 0,05) / (L2 + 0,05), con L1 y L2 las luminancias relativas del color más claro y del más oscuro; va de 1:1 a 21:1. WCAG 2 pide al menos 4,5:1 para texto normal, 3:1 para texto grande (18 pt, o 14 pt en negrita) y 3:1 para iconos y otros elementos que no son texto.
 - **Dónde se rompe la comparación:** es una fórmula; no considera el grosor de la fuente ni el brillo de la pantalla al sol.
-- **Ejemplo:** el gris #8E8E93 sobre blanco: 3,26:1.
-- **Error típico:** elegir colores «a ojo» en un monitor brillante.
-
-**luminancia relativa**
-- **Definición técnica:** la luminosidad percibida de un color sRGB: cada canal se convierte a lineal y se pondera (0,2126 rojo, 0,7152 verde, 0,0722 azul).
-- **En palabras sencillas:** cuánta luz parece tener un color; el verde pesa mucho más que el azul.
+- **luminancia relativa:** la luminosidad percibida de un color sRGB: cada canal se convierte a lineal y se pondera (0,2126 rojo, 0,7152 verde, 0,0722 azul).
 - **Dónde se rompe la comparación:** con colores con transparencia hay que mezclar primero con el fondo.
-- **Ejemplo:** el azul #007AFF da 4,02:1 sobre blanco aunque «se ve oscuro».
-- **Error típico:** calcular el contraste de un color con transparencia como si fuera opaco.
-
-**color semántico**
-- **Definición técnica:** un color nombrado por su función (`.primary`, `.secondary`, `Color(.systemBackground)`, `Color(.label)`) que el sistema resuelve según el modo, el contraste aumentado y la plataforma.
-- **En palabras sencillas:** «el color del texto principal», no «negro».
-- **Dónde se rompe la comparación:** se adapta, pero no garantiza 4,5:1: el gris secundario del sistema en claro, mezclado con blanco, da 3,44:1.
-- **Ejemplo:** `.foregroundStyle(.secondary)`, que la primera versión de la tarjeta buena usaba para el barrio.
-- **Error típico:** `.foregroundColor(.black)` en texto: en modo oscuro queda negro sobre negro.
-
-**color dinámico**
-- **Definición técnica:** un `UIColor(dynamicProvider:)` (o un color con variantes en el catálogo de recursos) que devuelve un valor distinto según los rasgos, por ejemplo `userInterfaceStyle`.
-- **En palabras sencillas:** un color con dos versiones, de día y de noche.
-- **Dónde se rompe la comparación:** hay que comprobar el contraste de **cada** versión contra **su** fondo.
-- **Ejemplo:** `Color(claro: Paleta.verde.claro, oscuro: Paleta.verde.oscuro)`.
-- **Error típico:** oscurecer un color para el modo claro y usar el mismo en el oscuro.
-
-**área táctil mínima**
-- **Definición técnica:** las guías de interfaz humana de Apple (HIG) piden un área de toque de al menos 44 × 44 puntos para los controles, aunque el dibujo sea más pequeño.
-- **En palabras sencillas:** el botón puede verse pequeño, pero el dedo necesita espacio.
-- **Dónde se rompe la comparación:** agrandar el dibujo no es lo mismo que agrandar el área; `contentShape` define el área.
-- **Ejemplo:** `.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())`.
-- **Error típico:** `.frame(width: 24, height: 24)` en el botón.
 
 #### CÓMO FUNCIONA
 
@@ -2074,17 +1942,17 @@ La segunda ronda abre la app con `-oscuro YES`, que aplica `.preferredColorSchem
   gris secundario. Por eso la versión final usa `Color.textoSecundario` (#6E6E73 en claro, 5,07:1; #98989D en
   oscuro, 7,31:1), probado en el núcleo. El área táctil solo falló en la mala.
 
-> **Error común.** Colores fijos en texto (`.black`, `Color(red:green:blue:)`) en una app que soporta modo oscuro.
-> En las capturas se vio: negro sobre negro. Usa colores semánticos o dinámicos y captura siempre los dos modos.
+**Error común.** Colores fijos en texto (`.black`, `Color(red:green:blue:)`) en una app que soporta modo oscuro.
+En las capturas se vio: negro sobre negro. Usa colores semánticos o dinámicos y captura siempre los dos modos.
 
-> **Error común.** Confiar en que un color «del sistema» siempre tiene buen contraste. El azul y el gris secundario
-> del sistema no llegan a 4,5:1 sobre blanco. Mide los colores de texto, también los del sistema.
+**Error común.** Confiar en que un color «del sistema» siempre tiene buen contraste. El azul y el gris secundario
+del sistema no llegan a 4,5:1 sobre blanco. Mide los colores de texto, también los del sistema.
 
-> **Buena práctica.** Guarda la paleta como datos (`Paleta`, o el catálogo de colores) y prueba su contraste en la
-> integración continua. Un color nuevo que no pase falla antes de llegar a una pantalla.
+**Buena práctica.** Guarda la paleta como datos (`Paleta`, o el catálogo de colores) y prueba su contraste en la
+integración continua. Un color nuevo que no pase falla antes de llegar a una pantalla.
 
-> **Prevenir errores.** Revisa cada pantalla con *Aumentar contraste* y *Reducir transparencia* activados (panel
-> *Environment Overrides* de Xcode) y con la auditoría automática. Lo que pasa en el modo normal puede fallar ahí.
+**Prevenir errores.** Revisa cada pantalla con *Aumentar contraste* y *Reducir transparencia* activados (panel
+*Environment Overrides* de Xcode) y con la auditoría automática. Lo que pasa en el modo normal puede fallar ahí.
 
 #### Checkpoint 4.1
 El azul #007AFF da 4,02:1 sobre blanco. ¿Sirve para escribir «Pendiente» en texto normal? ¿Y para el icono de estado?
@@ -2095,8 +1963,6 @@ Respuesta: para el texto normal no (4,02 < 4,5). Para el icono sí: los elemento
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-10` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-10` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El contraste
 Crea `Contraste.swift` y `ContrasteTests.swift` y ejecuta `swift test --filter Contraste`.
@@ -2189,4 +2055,40 @@ que revisó una persona con VoiceOver real.
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 11: Publicación](/curso/ios/11) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Publicación en App Store**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Rendimiento, accesibilidad y guías de interfaz de Apple** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Rendimiento, accesibilidad y guías de interfaz de Apple** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Rendimiento, accesibilidad y guías de interfaz de Apple** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

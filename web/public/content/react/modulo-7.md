@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 6: Data fetching](/curso/react/6) cerraste *Práctica verificable de Data fetching*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Gestión de estado global**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: Zustand — stores mínimos sin boilerplate · Intermedio · 40 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Suscribir componentes (`BarraFiltro`, `PanelEnvios`) únicamente a la porción de estado que necesitan mediante selectores (`state => state.zona`).
 - Comparar el rendimiento de suscripción selectiva de Zustand frente a un Context API compartido.
 
-> **Problema real:** Un componente consume el store haciendo `const { zona } = useFiltroStore()` sin selector. Aunque ese componente solo muestra `zona`, cada vez que otra parte de la app actualiza un contador o notificación en el mismo store, el componente se re-renderiza innecesariamente porque está suscrito al objeto completo del store.
+**Problema real:** Un componente consume el store haciendo `const { zona } = useFiltroStore()` sin selector. Aunque ese componente solo muestra `zona`, cada vez que otra parte de la app actualiza un contador o notificación en el mismo store, el componente se re-renderiza innecesariamente porque está suscrito al objeto completo del store.
 
-> **Modelo mental:** Un store de Zustand vive fuera del árbol de React y expone un hook basado en `useSyncExternalStore`. Cuando pasas un selector (`state => state.zona`), Zustand compara el valor seleccionado anterior con el nuevo y solo re-renderiza ese componente si su porción específica cambió.
+**Modelo mental:** Un store de Zustand vive fuera del árbol de React y expone un hook basado en `useSyncExternalStore`. Cuando pasas un selector (`state => state.zona`), Zustand compara el valor seleccionado anterior con el nuevo y solo re-renderiza ese componente si su porción específica cambió.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Store:** Contenedor externo al árbol de componentes que mantiene estado compartido y funciones (`set`, `get`) para actualizarlo.
 - **Selector:** Función (`state => state.zona`) pasada al hook del store que extrae un subconjunto mínimo del estado para lograr re-renders selectivos.
 - **Sin Provider:** Característica de Zustand donde cualquier componente puede importar y usar el hook del store directamente sin envolver la aplicación en proveedores de contexto.
@@ -56,8 +53,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const useCarrito = create((set, get) => ({
@@ -136,12 +131,11 @@ Al finalizar este tema podrás:
 - Leer y actualizar estado global desde `BarraFiltro` y `PanelEnvios` usando `useSelector` y `useDispatch`.
 - Evaluar el equilibrio entre la estructura y trazabilidad de Redux Toolkit (acciones tipadas, DevTools, middleware) y la menor ceremonia de Zustand.
 
-> **Problema real:** Un equipo adopta Redux Toolkit para un único filtro de zona en una app pequeña y termina manteniendo archivos de slices, actions, store y `<Provider>` por cada pequeño estado de UI; a la inversa, en un equipo grande con flujos complejos y auditoría de acciones, omitir una arquitectura predecible con acciones nombradas dificulta rastrear qué evento mutó el estado en Redux DevTools.
+**Problema real:** Un equipo adopta Redux Toolkit para un único filtro de zona en una app pequeña y termina manteniendo archivos de slices, actions, store y `<Provider>` por cada pequeño estado de UI; a la inversa, en un equipo grande con flujos complejos y auditoría de acciones, omitir una arquitectura predecible con acciones nombradas dificulta rastrear qué evento mutó el estado en Redux DevTools.
 
-> **Modelo mental:** Redux Toolkit organiza el estado global en un único árbol dividido en *slices* (porciones por dominio). Los componentes nunca modifican el estado directamente: despachan objetos de acción (`dispatch(setZona('norte'))`) que el reducer procesa de forma predecible usando Immer por debajo para producir un nuevo estado inmutable.
+**Modelo mental:** Redux Toolkit organiza el estado global en un único árbol dividido en *slices* (porciones por dominio). Los componentes nunca modifican el estado directamente: despachan objetos de acción (`dispatch(setZona('norte'))`) que el reducer procesa de forma predecible usando Immer por debajo para producir un nuevo estado inmutable.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Slice:** Módulo creado con `createSlice` que agrupa el nombre, el `initialState`, los reducers y los action creators de un dominio específico.
 - **Immer:** Librería integrada en Redux Toolkit que permite escribir sintaxis aparentemente mutable (`state.zona = action.payload`) dentro de los reducers mientras genera actualizaciones inmutables seguras.
 - **useDispatch / useSelector:** Hooks de `react-redux` para enviar acciones al store y suscribirse selectivamente a una porción del estado global.
@@ -152,8 +146,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const carritoSlice = createSlice({
@@ -234,12 +226,11 @@ Al finalizar este tema podrás:
 - Diagnosticar los problemas ocultos de copiar respuestas de API dentro de un store de cliente como `useFiltroStore`.
 - Evitar la sobre-ingeniería manteniendo en `useState` local todo estado que solo concierne a un componente o su subárbol inmediato.
 
-> **Problema real:** Un equipo guarda la lista `envios` proveniente de la API dentro de `useFiltroStore` en Zustand. Al poco tiempo aparecen datos desactualizados cuando otro operador entrega un paquete, no hay deduplicación ni revalidación al volver a la pestaña, y el equipo termina reimplementando manualmente caché, `isLoading`, `error` y timeouts que TanStack Query ya resolvía.
+**Problema real:** Un equipo guarda la lista `envios` proveniente de la API dentro de `useFiltroStore` en Zustand. Al poco tiempo aparecen datos desactualizados cuando otro operador entrega un paquete, no hay deduplicación ni revalidación al volver a la pestaña, y el equipo termina reimplementando manualmente caché, `isLoading`, `error` y timeouts que TanStack Query ya resolvía.
 
-> **Modelo mental:** El estado de servidor es una **caché local de datos ajenos** que pueden cambiar sin que tu navegador lo sepa (necesita frescura, invalidación y reintentos); el estado de cliente es **propiedad exclusiva del navegador** (tema, filtros globales, modal abierto). Usar la herramienta adecuada para cada categoría evita duplicar fuentes de verdad.
+**Modelo mental:** El estado de servidor es una **caché local de datos ajenos** que pueden cambiar sin que tu navegador lo sepa (necesita frescura, invalidación y reintentos); el estado de cliente es **propiedad exclusiva del navegador** (tema, filtros globales, modal abierto). Usar la herramienta adecuada para cada categoría evita duplicar fuentes de verdad.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Estado de servidor:** Datos persistidos remotamente de los que el cliente solo mantiene una copia temporal susceptible de quedar obsoleta (requiere caché e invalidación).
 - **Estado global de cliente:** Estado puramente de UI compartido por ramas lejanas del árbol sin respaldo en servidor (como el filtro de zona activo o el tema visual).
 - **Estado local de UI:** Estado efímero que solo afecta a un componente (como si un modal o menú desplegable está abierto) y pertenece a `useState`.
@@ -253,8 +244,6 @@ Si el dato vive en un servidor remoto y necesita cache/revalidación (la lista d
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Estado de servidor (API, cache, expiración) → TanStack Query
@@ -290,7 +279,7 @@ npm install zustand
 npm run dev
 ```
 
-> **Trampa común:** Subir un estado puramente local (como `modalConfirmacionAbierto`) a un store global de Zustand «por si acaso»: eso acopla un componente sencillo al store global y hace que el modal se quede abierto si el usuario navega a otra pantalla y regresa sin resetearlo manualmente.
+**Trampa común:** Subir un estado puramente local (como `modalConfirmacionAbierto`) a un store global de Zustand «por si acaso»: eso acopla un componente sencillo al store global y hace que el modal se quede abierto si el usuario navega a otra pantalla y regresa sin resetearlo manualmente.
 
 #### Ejercicio verificable 3
 
@@ -313,12 +302,11 @@ Al finalizar este tema podrás:
 - Comprobar cómo XState ignora estructuralmente transiciones inválidas (como recibir `EXITO` estando en `inactivo`).
 - Construir estado atómico y átomos derivados con `atom`, `useAtom` y `useAtomValue` de Jotai como alternativa descentralizada a un store único.
 
-> **Problema real:** En un flujo de confirmación implementado con `useReducer`, un doble clic o una respuesta tardía despacha `EXITO` cuando la UI ya volvió a `inactivo` o `CONFIRMAR` cuando ya está en `confirmando`, disparando dos peticiones simultáneas de entrega porque el reducer acepta cualquier acción en cualquier estado.
+**Problema real:** En un flujo de confirmación implementado con `useReducer`, un doble clic o una respuesta tardía despacha `EXITO` cuando la UI ya volvió a `inactivo` o `CONFIRMAR` cuando ya está en `confirmando`, disparando dos peticiones simultáneas de entrega porque el reducer acepta cualquier acción en cualquier estado.
 
-> **Modelo mental:** Jotai descompone el estado global en piezas mínimas (átomos) que se componen de abajo hacia arriba con dependencias reactivas automáticas. XState, en cambio, restringe el espacio de estados a un grafo explícito: cada estado declara exactamente qué eventos acepta y a qué estado transita, haciendo imposibles los estados inválidos por diseño.
+**Modelo mental:** Jotai descompone el estado global en piezas mínimas (átomos) que se componen de abajo hacia arriba con dependencias reactivas automáticas. XState, en cambio, restringe el espacio de estados a un grafo explícito: cada estado declara exactamente qué eventos acepta y a qué estado transita, haciendo imposibles los estados inválidos por diseño.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Máquina de estados finitos (FSM):** Modelo matemático con un conjunto finito de estados y transiciones explícitas disparadas por eventos, donde estar en exactamente un estado a la vez garantiza reglas estrictas de flujo.
 - **Átomo (Jotai):** Unidad mínima e independiente de estado global (`atom(valor)`) a la que los componentes se suscriben de forma granular sin selectores manuales.
 - **Átomo derivado:** Átomo de solo lectura (`atom(get => ...)`) cuyo valor se recalcula automáticamente cuando cambian los átomos de los que depende.
@@ -368,8 +356,6 @@ stateDiagram-v2
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { createMachine } from 'xstate';
@@ -434,7 +420,7 @@ export default function App() {
 }
 ```
 
-> **Trampa común:** Crear un `atom(...)` o `createMachine(...)` dentro del cuerpo de un componente funcional en lugar de a nivel de módulo: en cada render se crea una instancia nueva del átomo o la máquina, reiniciando su estado y rompiendo la compartición entre componentes.
+**Trampa común:** Crear un `atom(...)` o `createMachine(...)` dentro del cuerpo de un componente funcional en lugar de a nivel de módulo: en cada render se crea una instancia nueva del átomo o la máquina, reiniciando su estado y rompiendo la compartición entre componentes.
 
 #### Ejercicio verificable 4
 
@@ -444,4 +430,40 @@ En `maquinaConfirmacion`, si la aplicación acaba de cargar (`estado.value === '
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 8: TypeScript + React](/curso/react/8) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **TypeScript con React**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Gestión de estado global** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Gestión de estado global** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Gestión de estado global** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

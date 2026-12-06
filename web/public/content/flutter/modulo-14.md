@@ -1,7 +1,5 @@
 # Módulo 14: Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml
 
-> **De dónde venimos:** En el [Módulo 13: Generación de código y features](/curso/flutter/13) dejaste listo en `~/labs/flutter/aurora-app`: *Modelos inmutables con copyWith/igualdad/JSON generados y estructura feature-first para catálogo y carrito*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml**.
-
 ## Aprende construyendo
 
 ### Tema 1: Traducciones tipadas con archivos ARB y flutter gen-l10n · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - escribir cadenas con parámetros y plurales ICU en `app_es.arb` y `app_en.arb`
 - consumir textos con `AppLocalizations.of(context)!.productosEnCarrito(n)` sin claves mágicas
 
-> **Antes de empezar:** Si dejas textos en español escritos directamente en cada `Text("Comprar")`, cuando Tienda Aurora abra en Estados Unidos o Brasil tendrás que buscar y reemplazar cientos de archivos a mano.
+**Problema real:** Una app traduce cadenas concatenando `"Tienes " + n.toString() + " productos"`, produciendo `"Tienes 1 productos"` y rompiendo el orden gramatical en otros idiomas.
 
-> **Problema real:** Una app traduce cadenas concatenando `"Tienes " + n.toString() + " productos"`, produciendo `"Tienes 1 productos"` y rompiendo el orden gramatical en otros idiomas.
-
-> **Modelo mental:** Los archivos ARB + `gen-l10n` son un diccionario compilado: Flutter genera una clase `AppLocalizations` con métodos tipados; si falta una traducción o un parámetro, el compilador avisa antes de publicar.
+**Modelo mental:** Los archivos ARB + `gen-l10n` son un diccionario compilado: Flutter genera una clase `AppLocalizations` con métodos tipados; si falta una traducción o un parámetro, el compilador avisa antes de publicar.
 
 #### Cómo funciona
 
@@ -33,8 +29,7 @@ flowchart LR
 2. **Definir plurales con sintaxis ICU:** `{count, plural, =0{Carrito vacío} =1{1 producto} other{{count} productos}}`.
 3. **Registrar `localizationsDelegates` y `supportedLocales` en `MaterialApp`:** Flutter adapta incluso botones del sistema (`Cancelar`, calendarios y dirección RTL).
 
-#### Glosario del tema
-- **ARB (*Application Resource Bundle*):** Formato JSON estándar que usa Flutter para almacenar traducciones y metadatos de parámetros.
+#### Conceptos clave
 - **Plurales ICU:** Sintaxis internacional para expresar reglas gramaticales de cantidad (`=0`, `=1`, `other`) por idioma.
 
 </details>
@@ -43,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/l10n/app_es.arb` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter gen-l10n`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -82,18 +75,15 @@ flutter gen-l10n
 
 Cada clave con `{param}` declara su tipo en `@clave.placeholders`, de modo que `AppLocalizations` genera `String productosEnCarrito(int cantidad)` con seguridad de tipos.
 
-> **Salida esperada:**
-> ```text
-> AppLocalizations generada sin claves faltantes
-> ```
+**Salida esperada:**
+```text
+AppLocalizations generada sin claves faltantes
+```
 
 > **Trampa común:** Concatenar fragmentos traducidos por separado (`l10n.tienes + " $n " + l10n.productos`): rompe el orden de palabras en idiomas como japonés o alemán.
 
-> **Si algo falla:**
-> - **`AppLocalizations.of(context)` devuelve `null`:** Comprueba que incluiste `AppLocalizations.localizationsDelegates` en `MaterialApp` y que el `context` está debajo de `MaterialApp`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo pruebo la app en inglés sin cambiar el idioma del teléfono?* Pasa `locale: const Locale("en")` temporalmente en `MaterialApp` o en tu `testWidgets`.
+**Si algo falla:**
+- **`AppLocalizations.of(context)` devuelve `null`:** Comprueba que incluiste `AppLocalizations.localizationsDelegates` en `MaterialApp` y que el `context` está debajo de `MaterialApp`.
 
 #### Ejercicio verificable 1
 ¿Por qué debemos usar plurales ICU en archivos ARB en lugar de concatenar cadenas con `if (n == 1)` en el widget?
@@ -113,11 +103,9 @@ Al terminar este tema sabrás:
 - formatear fechas con `DateFormat.yMMMd(locale)` respetando orden día/mes de cada país
 - centralizar formateadores para evitar inconsistencias visuales en toda la app
 
-> **Antes de empezar:** En `es_ES` el precio se muestra `14,90 €` y la fecha `5 dic 2026`; en `en_US` es `$14.90` y `Dec 5, 2026`. Nunca formatees dinero ni fechas concatenando puntos o comas a mano.
+**Problema real:** Un cliente en Estados Unidos lee `04/05/2026` como 5 de abril cuando la tienda quiso decir 4 de mayo, generando reclamos por retrasos ficticios.
 
-> **Problema real:** Un cliente en Estados Unidos lee `04/05/2026` como 5 de abril cuando la tienda quiso decir 4 de mayo, generando reclamos por retrasos ficticios.
-
-> **Modelo mental:** Almacena siempre dinero en centavos (`int`) y fechas en UTC (`DateTime.utc`), y convierte al formato regional del usuario únicamente en el último instante al pintar la pantalla.
+**Modelo mental:** Almacena siempre dinero en centavos (`int`) y fechas en UTC (`DateTime.utc`), y convierte al formato regional del usuario únicamente en el último instante al pintar la pantalla.
 
 #### Cómo funciona
 
@@ -132,7 +120,7 @@ flowchart LR
 2. **Crear un helper `FormatoAurora` con el `locale` actual:** Así todas las tarjetas, tickets y resúmenes comparten el mismo formato.
 3. **Evitar `double` para sumar dinero:** Divide entre `100.0` únicamente al pasar el valor a `NumberFormat`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`NumberFormat.simpleCurrency`:** Formateador del paquete `intl` que coloca símbolo, separador de miles y decimales según región.
 - **`DateFormat.yMMMd`:** Patrón regional de fecha con mes abreviado sin ambigüedad entre día y mes.
 
@@ -142,8 +130,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/core/formato_aurora.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -180,18 +166,15 @@ flutter analyze
 
 Pasar `fechaUtc.toLocal()` antes de formatear asegura que el cliente vea la hora de entrega en su zona horaria y no en UTC.
 
-> **Salida esperada:**
-> ```text
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+No issues found!
+```
 
 > **Trampa común:** Formatear fechas numéricas `dd/MM/yyyy` para todos los países: en inglés estadounidense se interpreta al revés (`MM/dd/yyyy`). Usar `yMMMd` elimina toda ambigüedad.
 
-> **Si algo falla:**
-> - **`LocaleDataException: Locale data has not been initialized`:** Llama a `await initializeDateFormatting(localeTag)` antes de usar `DateFormat` en código fuera de `MaterialApp`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo obtengo el `localeTag` actual desde un widget?* Con `Localizations.localeOf(context).toLanguageTag()`.
+**Si algo falla:**
+- **`LocaleDataException: Locale data has not been initialized`:** Llama a `await initializeDateFormatting(localeTag)` antes de usar `DateFormat` en código fuera de `MaterialApp`.
 
 #### Ejercicio verificable 2
 ¿Por qué debemos guardar fechas en UTC y dinero en centavos (`int`), convirtiéndolos solo en la capa de presentación?
@@ -211,11 +194,9 @@ Al terminar este tema sabrás:
 - habilitar reglas clave de rendimiento y seguridad (`prefer_const_constructors`, `unawaited_futures`, `cancel_subscriptions`)
 - ejecutar `dart analyze --fatal-infos` y `dart format --set-exit-if-changed` como puerta de calidad
 
-> **Antes de empezar:** Dart incluye uno de los analizadores estáticos más potentes del ecosistema, pero la configuración por defecto deja pasar `dynamic` implícitos y `Future` olvidados sin `await`.
+**Problema real:** Un `Future` que guarda el carrito en disco se llama sin `await` y falla silenciosamente; el bug pasa revisión porque nadie vio ningún aviso en el editor.
 
-> **Problema real:** Un `Future` que guarda el carrito en disco se llama sin `await` y falla silenciosamente; el bug pasa revisión porque nadie vio ningún aviso en el editor.
-
-> **Modelo mental:** `analysis_options.yaml` es un revisor automático incansable que revisa cada línea antes de que llegue a code review, atrapando fugas de suscripciones, `const` olvidados y tipos `dynamic` peligrosos.
+**Modelo mental:** `analysis_options.yaml` es un revisor automático incansable que revisa cada línea antes de que llegue a code review, atrapando fugas de suscripciones, `const` olvidados y tipos `dynamic` peligrosos.
 
 #### Cómo funciona
 
@@ -231,7 +212,7 @@ flowchart LR
 2. **Activar `unawaited_futures` y `cancel_subscriptions`:** Previene bugs asíncronos silenciosos y fugas de `StreamSubscription`.
 3. **Excluir archivos generados (`**/*.g.dart`, `**/*.freezed.dart`):** Evita ruido falso en código generado por `build_runner`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`strict-casts`:** Impide asignar un `dynamic` a un tipo concreto sin conversión o comprobación explícita.
 - **`unawaited_futures`:** Lint que avisa cuando llamas una función `async` sin `await` ni envolverla explícitamente en `unawaited(...)`.
 
@@ -241,8 +222,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `analysis_options.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `dart analyze --fatal-infos`.
 
 Asegúrate de estar dentro de `~/labs/flutter/aurora-app` y Configura `analysis_options.yaml` en la raíz de `~/labs/flutter/aurora-app` con reglas de calidad profesional:
 
@@ -279,18 +258,15 @@ dart analyze --fatal-infos
 
 Elevar `unawaited_futures` y `cancel_subscriptions` a `error` impide que código con fugas de streams o llamadas asíncronas perdidas pase la validación.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora-app... No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora-app... No issues found!
+```
 
-> **Trampa común:** Llenar el código de `// ignore: ...` sin motivo para silenciar el analizador en lugar de arreglar la causa raíz.
+**Trampa común:** Llenar el código de `// ignore: ...` sin motivo para silenciar el analizador en lugar de arreglar la causa raíz.
 
-> **Si algo falla:**
-> - **Muchos avisos al activar modo estricto en un proyecto existente:** Ejecuta `dart fix --apply` primero para corregir automáticamente la mayoría de reglas simples (como `prefer_const_constructors`).
-
-> **Dudas frecuentes:**
-> - *¿Cómo indico intencionalmente que un `Future` no necesita `await`?* Importa `dart:async` y envuélvelo en `unawaited(miFuturo())` para documentar la intención.
+**Si algo falla:**
+- **Muchos avisos al activar modo estricto en un proyecto existente:** Ejecuta `dart fix --apply` primero para corregir automáticamente la mayoría de reglas simples (como `prefer_const_constructors`).
 
 #### Ejercicio verificable 3
 ¿Qué comando aplica automáticamente correcciones seguras sugeridas por los lints de `analysis_options.yaml`?
@@ -299,4 +275,40 @@ Elevar `unawaited_futures` y `cancel_subscriptions` a `error` impide que código
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Archivos app_es.arb y app_en.arb con plurales/fechas locales y analysis_options.yaml estricto en cero avisos* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 15: Isolates y Dart FFI](/curso/flutter/15) continuaremos sobre estos mismos archivos para avanzar a **Rendimiento nativo: Isolates para cómputo pesado sin trabar UI y Dart FFI**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

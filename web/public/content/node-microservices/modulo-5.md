@@ -1,7 +1,5 @@
 # Módulo 5: Caché distribuida, locks y sesiones stateless con Redis en Node.js
 
-> **De dónde venimos:** En el [Módulo 4: Testing Node](/curso/node-microservices/4) dejaste probada la validación y los contratos de `node-pedidos` dentro de `~/labs/node-microservices/aurora-node-ms`. Ahora aceleramos las lecturas del catálogo y protegemos operaciones críticas concurrentes usando **Redis** compartido entre réplicas.
-
 ## Aprende construyendo
 
 ### Tema 1: Patrón Cache-Aside con Redis, TTL y jitter en Node.js · Intermedio · 45 min
@@ -12,9 +10,9 @@
 #### Objetivos
 Al finalizar este tema podrás: implementar Cache-Aside sobre Redis en Node.js con TTL aleatorio (*jitter*), invalidación explícita tras escrituras y degradación limpia si Redis no responde.
 
-> **Problema real:** Cuando escalas `node-catalogo` a 6 réplicas, un `Map` en memoria de Node genera datos inconsistentes entre réplicas y, tras un reinicio, todas las peticiones golpean PostgreSQL simultáneamente provocando un efecto estampida (*cache stampede*).
+**Problema real:** Cuando escalas `node-catalogo` a 6 réplicas, un `Map` en memoria de Node genera datos inconsistentes entre réplicas y, tras un reinicio, todas las peticiones golpean PostgreSQL simultáneamente provocando un efecto estampida (*cache stampede*).
 
-> **Modelo mental:** Redis actúa como memoria ultrarrápida compartida por todas las réplicas. En **Cache-Aside**, el servicio consulta primero Redis; si hay *miss*, lee de PostgreSQL, guarda el JSON serializado con un TTL + *jitter* aleatorio y devuelve el resultado.
+**Modelo mental:** Redis actúa como memoria ultrarrápida compartida por todas las réplicas. En **Cache-Aside**, el servicio consulta primero Redis; si hay *miss*, lee de PostgreSQL, guarda el JSON serializado con un TTL + *jitter* aleatorio y devuelve el resultado.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -31,30 +29,17 @@ flowchart LR
 2. **Relleno controlado (MISS):** ante ausencia, consultas la fuente de verdad (PostgreSQL) y guardas en Redis con TTL + variación aleatoria (*jitter*) para evitar expiraciones masivas simultáneas.
 3. **Degradación elegante:** si Redis se cae temporalmente, el catch registra el fallo y lee directo de PostgreSQL en vez de tumbar toda la API con `500`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Cache-Aside:** Estrategia donde la aplicación lee primero de caché y, ante fallo, carga desde la base de datos y repuebla la caché.
 - **TTL con jitter:** Tiempo de vida base más un porcentaje aleatorio (ej. 60 s + 0–15 s) que dispersa las expiraciones en el tiempo.
 - **Cache Stampede:** Tormenta de consultas idénticas a la base de datos cuando una clave popular expira bajo tráfico alto.
 
-> **En 60 segundos:** **Qué resuelve:** latencia baja y menos carga en PostgreSQL al compartir estado cacheado entre múltiples réplicas Node. **Úsalo** en lecturas frecuentes como catálogo o perfiles. **Evita** cachear sin TTL o tumbar la API si Redis falla.
-
-> **Sí vs No:**
-> - Sí — Usa claves con prefijo y versión (`catalogo:v1:producto:42`), TTL con jitter y fallback limpio a PostgreSQL.
-> - No — Guardar sesiones o caché crítica en un `Map` local en RAM cuando tienes más de 1 instancia.
-
-> **Predice antes de ejecutar:** Si 5.000 claves de catálogo se cargan a la vez con un TTL exacto de 300 segundos sin jitter, ¿qué pasa exactamente a los 5 minutos?
->
-> Respuesta: **Las 5.000 claves expiran al mismo segundo**, provocando un pico súbito de consultas simultáneas a PostgreSQL (*thundering herd* / *cache stampede*).
-
-> **Consejo de comunidad y producción:** Usa prefijos de versión en las claves (`v1:`) para poder cambiar el formato JSON de un despliegue a otro sin errores de deserialización. Referente en YouTube: [ByteByteGo](https://www.youtube.com/@ByteByteGo).
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Microservicios Node (aurora-node-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas ahora: `node-catalogo/cache-aside.mjs`.
 
 Crea el archivo `node-catalogo/cache-aside.mjs` con un adaptador Cache-Aside desacoplado (funciona con cliente Redis real o en memoria para pruebas rápidas):
 
@@ -128,9 +113,9 @@ Ejecuta `node node-catalogo/cache-aside.mjs` y comprueba qué valor imprime para
 #### Objetivos
 Al finalizar este tema podrás: prevenir condiciones de carrera entre réplicas Node (como doble descuento de inventario o doble ejecución de un cron) usando locks distribuidos con `SET NX PX` y liberación verificada por token.
 
-> **Problema real:** Si dos instancias de `node-pedidos` ejecutan al mismo tiempo el cobro del pedido `P-900` o un job de cierre diario, ambos procesos leen saldo suficiente y cobran dos veces al cliente.
+**Problema real:** Si dos instancias de `node-pedidos` ejecutan al mismo tiempo el cobro del pedido `P-900` o un job de cierre diario, ambos procesos leen saldo suficiente y cobran dos veces al cliente.
 
-> **Modelo mental:** Un lock distribuido es un testigo atómico con fecha de caducidad (`SET lock:P-900 <token> NX PX 5000`). Solo quien posee el token exacto puede borrar la clave al terminar, evitando liberar el lock de otro trabajador si la pausa del proceso superó el TTL.
+**Modelo mental:** Un lock distribuido es un testigo atómico con fecha de caducidad (`SET lock:P-900 <token> NX PX 5000`). Solo quien posee el token exacto puede borrar la clave al terminar, evitando liberar el lock de otro trabajador si la pausa del proceso superó el TTL.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -150,18 +135,17 @@ sequenceDiagram
 2. **Token único (UUID):** identifica inequívocamente al dueño actual del lock.
 3. **Liberación condicional atómica:** un script Lua compara el token antes de hacer `DEL` para nunca borrar el lock adquirido por otro worker.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`SET NX PX`:** Comando atómico de Redis que crea una clave solo si no existe y fija su expiración en milisegundos.
 - **Token de propiedad:** UUID generado por cada intento de lock para verificar quién tiene permiso de liberarlo.
 - **Fencing Token:** Número monótono creciente enviado al almacén final (PostgreSQL) para rechazar escrituras tardías de un worker congelado.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Microservicios Node (aurora-node-ms)** · Carpeta `~/labs/node-microservices/aurora-node-ms` · Archivo que creas ahora: `node-pedidos/lock-distribuido.mjs`.
 
 ```js
 // node-pedidos/lock-distribuido.mjs
@@ -228,9 +212,9 @@ Ejecuta `node node-pedidos/lock-distribuido.mjs` y comprueba qué ocurre con las
 #### Objetivos
 Al finalizar este tema podrás: diseñar servicios Node 100 % *stateless* (sin sesiones ni archivos temporales locales) y combinar invalidación por evento con TTL corto para mantener coherencia entre réplicas.
 
-> **Problema real:** Guardar carritos de compra o sesiones de usuario en memoria del proceso Node rompe el login en cuanto el balanceador de carga envía la siguiente petición a otra réplica.
+**Problema real:** Guardar carritos de compra o sesiones de usuario en memoria del proceso Node rompe el login en cuanto el balanceador de carga envía la siguiente petición a otra réplica.
 
-> **Modelo mental:** Un microservicio escalable trata cada contenedor como desechable (*cattle, not pets*): el estado efímero compartido vive en Redis, el estado durable vive en PostgreSQL y los archivos binarios viven en Object Storage (S3/Floci).
+**Modelo mental:** Un microservicio escalable trata cada contenedor como desechable (*cattle, not pets*): el estado efímero compartido vive en Redis, el estado durable vive en PostgreSQL y los archivos binarios viven en Object Storage (S3/Floci).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -247,17 +231,16 @@ flowchart TB
 2. **Invalidación explícita:** cuando `catalogo` actualiza un precio, borra `catalogo:v1:producto:<id>` y emite un evento para otros consumidores.
 3. **Límite de memoria (`maxmemory-policy`):** configura `allkeys-lru` en instancias exclusivas de caché, pero **nunca** mezcles caché evictable con colas o locks críticos en el mismo Redis sin aislar políticas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Stateless:** Servicio que no guarda estado de sesión en la memoria del proceso, permitiendo agregar o destruir réplicas libremente.
 - **`allkeys-lru`:** Política de Redis que expulsa las claves menos usadas recientemente cuando se alcanza el límite de memoria.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Microservicios Node (aurora-node-ms)** · Carpeta `~/labs/node-microservices/aurora-node-ms` · Archivo que creas ahora: `node-catalogo/compose-redis.yaml`.
 
 Crea `node-catalogo/compose-redis.yaml` para levantar Redis 7 con límite de memoria explícito y política LRU segura para caché:
 
@@ -279,7 +262,7 @@ services:
 docker compose -f node-catalogo/compose-redis.yaml config --services
 ```
 
-> **Trampa común:** Usar la misma instancia de Redis con `allkeys-lru` para guardar sesiones activas, rate limits y locks distribuidos; bajo presión de memoria, Redis puede expulsar tu lock activo antes de que expire su TTL.
+**Trampa común:** Usar la misma instancia de Redis con `allkeys-lru` para guardar sesiones activas, rate limits y locks distribuidos; bajo presión de memoria, Redis puede expulsar tu lock activo antes de que expire su TTL.
 
 #### Ejercicio verificable 3
 Valida el archivo con `docker compose -f node-catalogo/compose-redis.yaml config --services` y verifica qué política de expulsión de memoria se configuró para el caché.
@@ -287,4 +270,40 @@ Valida el archivo con `docker compose -f node-catalogo/compose-redis.yaml config
 **Respuesta esperada:** El comando devuelve `redis-cache` y la política configurada es `allkeys-lru`.
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 6: Comunicación Node](/curso/node-microservices/6) conectarás `node-pedidos` con `node-catalogo` usando `fetch` con `AbortSignal.timeout`, gRPC y eventos asíncronos.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Caché distribuida, locks y sesiones stateless con Redis en Node.js** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Caché distribuida, locks y sesiones stateless con Redis en Node.js** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Caché distribuida, locks y sesiones stateless con Redis en Node.js** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

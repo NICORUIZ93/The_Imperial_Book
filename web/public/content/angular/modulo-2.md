@@ -2,8 +2,6 @@
 
 Cada tema verifica su garantía con espías reales contando invocaciones: memoización real de `computed()`, detección real de mutación in-place vs referencia nueva, los puentes oficiales `toSignal`/`toObservable`, y la precisión real del grafo de dependencias que hace viable eliminar Zone.js.
 
-> **De dónde venimos:** En el [Módulo 1: Componentes](/curso/angular/1) cerraste *Práctica verificable de Componentes*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Signals — el nuevo modelo de reactividad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: signal(), computed() y effect() · Básico · 35 min
@@ -17,29 +15,14 @@ Al finalizar este tema podrás:
 - comprobar con un espía real (`vi.fn()`) que `computed()` memoiza sus resultados y solo recalcula cuando cambia una dependencia leída;
 - evitar bucles infinitos o trabajo redundante diferenciando derivación pura (`computed`) de efectos secundarios (`effect`).
 
-> **Problema real:** Un componente expone un getter `get costoEnvio()` en TypeScript; cada clic, scroll o evento del navegador obliga a Angular a reejecutar la función una y otra vez aunque la cantidad de paquetes no haya cambiado, desperdiciando CPU y acoplando cálculos pesados al ciclo de detección de cambios.
+**Problema real:** Un componente expone un getter `get costoEnvio()` en TypeScript; cada clic, scroll o evento del navegador obliga a Angular a reejecutar la función una y otra vez aunque la cantidad de paquetes no haya cambiado, desperdiciando CPU y acoplando cálculos pesados al ciclo de detección de cambios.
 
-> **Modelo mental:** `signal` es una celda reactiva que notifica sus cambios; `computed` es una fórmula de hoja de cálculo que recuerda su último resultado y solo se recalcula bajo demanda cuando alguna celda leída cambió; `effect` es un observador terminal que reacciona para sincronizar el mundo exterior (logs, `localStorage`, DOM), nunca para derivar otro estado.
+**Modelo mental:** `signal` es una celda reactiva que notifica sus cambios; `computed` es una fórmula de hoja de cálculo que recuerda su último resultado y solo se recalcula bajo demanda cuando alguna celda leída cambió; `effect` es un observador terminal que reacciona para sincronizar el mundo exterior (logs, `localStorage`, DOM), nunca para derivar otro estado.
 
-#### Glosario del tema
-
-**`signal<T>(valorInicial)`**
-- **Definición técnica:** Primitiva reactiva de `@angular/core` que envuelve un valor en un contenedor observable síncrono notificable mediante `.set()` o `.update()`.
-- **En palabras sencillas:** Una caja con memoria que avisa automáticamente a quienes la leen cada vez que reemplazas su contenido.
-- **Ejemplo:** `const paquetes = signal(3); paquetes.update(n => n + 1);`.
-- **Error típico:** Intentar leer el valor escribiendo `paquetes` sin paréntesis en expresiones o plantillas, obteniendo la referencia a la función señal en lugar del número.
-
-**`computed(() => ...)`**
-- **Definición técnica:** Señal derivada de solo lectura que rastrea dinámicamente las señales invocadas durante su ejecución y memoiza el resultado con evaluación perezosa (*lazy*).
-- **En palabras sencillas:** Un cálculo automático inteligente que guarda su respuesta en caché y no vuelve a trabajar hasta que cambie alguno de los datos que usó.
-- **Ejemplo:** `const costoEnvio = computed(() => paquetes() * 5);`.
-- **Error típico:** Provocar efectos secundarios (peticiones HTTP o `.set()` de otra señal) dentro de `computed()`, rompiendo su pureza determinista.
-
-**`effect(() => ...)`**
-- **Definición técnica:** Primitiva que programa una operación secundaria cada vez que cambia alguna señal leída dentro de su callback, vinculada automáticamente a un contexto de inyección para su limpieza.
-- **En palabras sencillas:** Un disparador automático para tareas externas (como guardar en `localStorage` o registrar logs) cuando cambia una señal.
-- **Ejemplo:** `effect(() => console.log('contador cambió a', contador()));`.
-- **Error típico:** Usar `effect()` para copiar o transformar el valor de una señal en otra señal cuando debería usarse `computed()` o `linkedSignal()`.
+#### Conceptos clave
+- **`signal<T>(valorInicial)`:** Primitiva reactiva de `@angular/core` que envuelve un valor en un contenedor observable síncrono notificable mediante `.set()` o `.update()`.
+- **`computed(() => ...)`:** Señal derivada de solo lectura que rastrea dinámicamente las señales invocadas durante su ejecución y memoiza el resultado con evaluación perezosa (*lazy*).
+- **`effect(() => ...)`:** Primitiva que programa una operación secundaria cada vez que cambia alguna señal leída dentro de su callback, vinculada automáticamente a un contexto de inyección para su limpieza.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -53,14 +36,50 @@ flowchart LR
 2. **Derivación memoizada (`computed`):** Al leer `contador()` dentro de `computed(() => contador() * 2)`, Angular registra la dependencia y cachea el resultado; el cálculo solo se repite si `contador` cambia y alguien vuelve a leer `doble()`.
 3. **Efectos secundarios controlados (`effect`):** `effect()` también rastrea automáticamente los signals leídos en su cuerpo para ejecutar tareas externas (logs, sincronización con almacenamiento o DOM) después de que el estado cambie.
 
+#### Vista previa visual: Reactividad con `signal()` y `computed()`
+
+Al actualizar `cantidad`, el estado derivado (`subtotal`, `iva` y `total`) se recalcula de forma determinista y sin efectos secundarios:
+
+```preview
+<style>
+  .box { max-width: 340px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: grid; gap: 8px; }
+  .ctrl { display: flex; gap: 8px; align-items: center; }
+  button { padding: 4px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; font-weight: 700; }
+  .line { display: flex; justify-content: space-between; font-size: 13px; }
+  .tot { font-weight: 800; color: var(--accent); border-top: 1px solid var(--border); padding-top: 6px; }
+</style>
+<div class="box">
+  <div class="ctrl">
+    <span><code>cantidad()</code>:</span>
+    <button id="dec">−</button><strong id="q">2</strong><button id="inc">+</button>
+  </div>
+  <div class="line"><span><code>subtotal()</code> ($40 c/u)</span><span id="sub"></span></div>
+  <div class="line"><span><code>iva()</code> (19%)</span><span id="iva"></span></div>
+  <div class="line tot"><span><code>total()</code> (computed)</span><span id="tot"></span></div>
+</div>
+<script>
+  let cantidad = 2;
+  const precio = 40;
+  function update() {
+    const subtotal = cantidad * precio;
+    const iva = subtotal * 0.19;
+    document.getElementById('q').textContent = cantidad;
+    document.getElementById('sub').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('iva').textContent = '$' + iva.toFixed(2);
+    document.getElementById('tot').textContent = '$' + (subtotal + iva).toFixed(2);
+  }
+  document.getElementById('inc').onclick = () => { cantidad += 1; update(); };
+  document.getElementById('dec').onclick = () => { if (cantidad > 1) { cantidad -= 1; update(); } };
+  update();
+</script>
+```
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 const contador = signal(0);
@@ -151,23 +170,13 @@ Al finalizar este tema podrás:
 - demostrar con un espía real que mutar un array con `.push()` dentro de un `signal` no invalida `computed()`, mientras `.update(l => [...l, nuevo])` sí dispara la reactividad;
 - aplicar patrones de actualización inmutable para arrays y objetos almacenados en señales.
 
-> **Problema real:** Un servicio guarda la lista del carrito en `signal<Item[]>([])` y añade productos con `this.carrito().push(item)`. Aunque los datos ya están en el array en memoria, el contador del header y el total del pedido no se actualizan en pantalla hasta que ocurre otra interacción no relacionada.
+**Problema real:** Un servicio guarda la lista del carrito en `signal<Item[]>([])` y añade productos con `this.carrito().push(item)`. Aunque los datos ya están en el array en memoria, el contador del header y el total del pedido no se actualizan en pantalla hasta que ocurre otra interacción no relacionada.
 
-> **Modelo mental:** Un `signal` vigila la etiqueta de la caja (la referencia en memoria), no abre la caja para revisar cada tornillo dentro: si metes un objeto nuevo con `.push()` en el mismo array, la dirección de memoria sigue siendo idéntica y Angular asume que nada cambió; para avisar al grafo reactivo debes entregar una copia nueva con `.update(...)`.
+**Modelo mental:** Un `signal` vigila la etiqueta de la caja (la referencia en memoria), no abre la caja para revisar cada tornillo dentro: si metes un objeto nuevo con `.push()` en el mismo array, la dirección de memoria sigue siendo idéntica y Angular asume que nada cambió; para avisar al grafo reactivo debes entregar una copia nueva con `.update(...)`.
 
-#### Glosario del tema
-
-**Igualdad por referencia (`Object.is`)**
-- **Definición técnica:** Criterio de comparación por defecto de `signal()` para decidir si el nuevo valor asignado difiere del anterior y debe propagar notificaciones a consumidores (`computed`, `effect`, plantillas).
-- **En palabras sencillas:** La regla por la que Angular considera que dos arrays u objetos son "iguales" si ocupan la misma dirección en memoria, aunque hayas cambiado sus elementos por dentro.
-- **Ejemplo:** `paquetes.set(paquetes())` o `paquetes().push(x)` conservan la misma referencia y producen `0` notificaciones.
-- **Error típico:** Mutar una propiedad anidada como `usuario().nombre = 'Ana'` esperando que `computed` o la vista `OnPush` reaccionen al cambio.
-
-**Actualización inmutable con `.update()`**
-- **Definición técnica:** Método de `WritableSignal<T>` que recibe el valor actual y retorna una nueva instancia (mediante spread `[...lista, item]`, `.map()`, `.filter()` o `{ ...obj, prop }`), garantizando una nueva referencia en memoria.
-- **En palabras sencillas:** Crear una versión nueva del array o del objeto con el cambio aplicado en vez de tachar el original.
-- **Ejemplo:** `paquetes.update((lista) => [...lista, { id: 1, peso: 2 }]);`.
-- **Error típico:** Hacer `paquetes.update(lista => { lista.push(x); return lista; })`, lo cual sigue devolviendo exactamente la misma referencia mutada y tampoco notifica el cambio.
+#### Conceptos clave
+- **Igualdad por referencia (`Object.is`):** Criterio de comparación por defecto de `signal()` para decidir si el nuevo valor asignado difiere del anterior y debe propagar notificaciones a consumidores (`computed`, `effect`, plantillas).
+- **Actualización inmutable con `.update()`:** Método de `WritableSignal<T>` que recibe el valor actual y retorna una nueva instancia (mediante spread `[...lista, item]`, `.map()`, `.filter()` o `{ ...obj, prop }`), garantizando una nueva referencia en memoria.
 
 #### REGLA PRÁCTICA
 Un signal detecta cambio por referencia, no por contenido: si llamas a un método que muta el array en el mismo lugar (`push`, `splice`, `sort` in-place), la referencia no cambió y nadie se entera. Siempre reemplaza con una copia nueva (`update(lista => [...lista, x])`) cuando el valor sea un array u objeto dentro de un signal.
@@ -178,8 +187,6 @@ Un signal detecta cambio por referencia, no por contenido: si llamas a un métod
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── tareas().push(x) ────────┐   MISMA referencia de array
@@ -280,29 +287,14 @@ Al finalizar este tema podrás:
 - convertir un `Observable` en señal de solo lectura con `toSignal()` eliminando suscripciones manuales y fugas de memoria;
 - exponer una señal como flujo RxJS con `toObservable()` y respetar la exigencia de contexto de inyección mediante `runInInjectionContext`.
 
-> **Problema real:** Un buscador en tiempo real mezcla `BehaviorSubject`, suscripciones manuales en `ngOnInit` sin `takeUntilDestroyed()`, y variables booleanas duplicadas para reflejar el último resultado, provocando peticiones superpuestas y fugas de memoria al cambiar de ruta.
+**Problema real:** Un buscador en tiempo real mezcla `BehaviorSubject`, suscripciones manuales en `ngOnInit` sin `takeUntilDestroyed()`, y variables booleanas duplicadas para reflejar el último resultado, provocando peticiones superpuestas y fugas de memoria al cambiar de ruta.
 
-> **Modelo mental:** Los `Signals` representan "qué valor hay ahora" de forma síncrona y sin estado de suscripción; los `Observables` representan "una secuencia de eventos en el tiempo" con cancelación y operadores (`debounceTime`, `switchMap`). `toSignal()` y `toObservable()` son los adaptadores oficiales entre ambos mundos.
+**Modelo mental:** Los `Signals` representan "qué valor hay ahora" de forma síncrona y sin estado de suscripción; los `Observables` representan "una secuencia de eventos en el tiempo" con cancelación y operadores (`debounceTime`, `switchMap`). `toSignal()` y `toObservable()` son los adaptadores oficiales entre ambos mundos.
 
-#### Glosario del tema
-
-**`toSignal(observable$, options)`**
-- **Definición técnica:** Función de `@angular/core/rxjs-interop` que se suscribe automáticamente a un `Observable`, expone su último valor emitido como un `Signal<T>` síncrono y cancela la suscripción cuando se destruye el `DestroyRef` del contexto de inyección.
-- **En palabras sencillas:** El puente que convierte un flujo RxJS en una señal lista para leer en cualquier plantilla o `computed()` sin hacer `.subscribe()` manual.
-- **Ejemplo:** `const resultadosSignal = toSignal(resultados$, { initialValue: [] });`.
-- **Error típico:** Llamar a `toSignal()` sobre un `Observable` asíncrono sin `{ initialValue: ... }` ni `{ requireSync: true }`, obteniendo tipo `T | undefined` y posibles lecturas `undefined` antes de la primera emisión.
-
-**`toObservable(signal)`**
-- **Definición técnica:** Función de `@angular/core/rxjs-interop` que crea un `Observable<T>` respaldado por un `effect()` interno, emitiendo cada vez que la señal cambia de valor tras estabilizarse.
-- **En palabras sencillas:** El adaptador que convierte una señal en un stream RxJS para poder encadenarle `debounceTime` o `switchMap`.
-- **Ejemplo:** `toObservable(textoBusqueda).pipe(debounceTime(300), switchMap(...))`.
-- **Error típico:** Esperar que `toObservable()` emita síncronamente cada asignación intermedia si llamas `.set('a')` y `.set('b')` en el mismo bloque síncrono; al basarse en `effect()`, solo emite el último valor estabilizado (`'b'`).
-
-**`runInInjectionContext`**
-- **Definición técnica:** Utilidad de `@angular/core` que ejecuta una función otorgándole acceso temporal al `Injector` suministrado cuando se invoca fuera de un constructor o inicializador de campo.
-- **En palabras sencillas:** El permiso temporal para usar `toSignal()`, `toObservable()` o `inject()` dentro de métodos llamados después de construir la clase.
-- **Ejemplo:** `runInInjectionContext(this.injector, () => toSignal(this.estado$, { initialValue: 'desconectado' }));`.
-- **Error típico:** Invocar `toSignal()` dentro de un método normal sin `Injector` ni `runInInjectionContext`, provocando el error `NG0203`.
+#### Conceptos clave
+- **`toSignal(observable$, options)`:** Función de `@angular/core/rxjs-interop` que se suscribe automáticamente a un `Observable`, expone su último valor emitido como un `Signal<T>` síncrono y cancela la suscripción cuando se destruye el `DestroyRef` del contexto de inyección.
+- **`toObservable(signal)`:** Función de `@angular/core/rxjs-interop` que crea un `Observable<T>` respaldado por un `effect()` interno, emitiendo cada vez que la señal cambia de valor tras estabilizarse.
+- **`runInInjectionContext`:** Utilidad de `@angular/core` que ejecuta una función otorgándole acceso temporal al `Injector` suministrado cuando se invoca fuera de un constructor o inicializador de campo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -324,8 +316,6 @@ Usa un signal para estado síncrono simple que se lee directamente; usa un Obser
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 // Signal: estado síncrono simple, leído directamente
@@ -391,7 +381,7 @@ describe('toSignal() real puentea un Observable hacia lectura sincrona', () => {
 npx ng test --watch=false
 ```
 
-> **Trampa común:** Llamar a `toSignal(miObservable$)` dentro de un método que se ejecuta repetidas veces (como un clic o `ngOnChanges`) sin conservar la instancia: cada invocación crea una nueva suscripción ligada al ciclo de vida del componente padre en vez de reutilizar una sola señal declarativa como campo de clase.
+**Trampa común:** Llamar a `toSignal(miObservable$)` dentro de un método que se ejecuta repetidas veces (como un clic o `ngOnChanges`) sin conservar la instancia: cada invocación crea una nueva suscripción ligada al ciclo de vida del componente padre en vez de reutilizar una sola señal declarativa como campo de clase.
 
 #### Ejercicio verificable 3
 Básico. ¿Qué función de `@angular/core/rxjs-interop` convierte un `Observable` en una señal de solo lectura manejando automáticamente la suscripción y la desuscripción al destruir el contexto?
@@ -418,23 +408,13 @@ Al finalizar este tema podrás:
 - comprobar con espías reales que el grafo de dependencias de señales notifica únicamente al `effect()` o vista que leyó la señal modificada;
 - identificar cómo `TestBed.tick()` / `fixture.whenStable()` permiten verificar efectos y renders sin depender de `Zone.js`.
 
-> **Problema real:** En aplicaciones grandes con `Zone.js`, un simple `mousemove` o temporizador de análisis en segundo plano dispara recorridos de detección de cambios por árboles enteros de componentes que no tienen relación con ese evento, degradando la fluidez y añadiendo ~30 KB de polyfills globales.
+**Problema real:** En aplicaciones grandes con `Zone.js`, un simple `mousemove` o temporizador de análisis en segundo plano dispara recorridos de detección de cambios por árboles enteros de componentes que no tienen relación con ese evento, degradando la fluidez y añadiendo ~30 KB de polyfills globales.
 
-> **Modelo mental:** `Zone.js` es una alarma general en todo el edificio: cada vez que cualquier puerta suena, un guardia revisa cada habitación por si acaso algo cambió. El modelo `zoneless` con señales instala un sensor en cada cable exacto: si cambia `pedido`, solo despiertan los `effect()`, `computed()` y vistas que realmente leyeron `pedido()`.
+**Modelo mental:** `Zone.js` es una alarma general en todo el edificio: cada vez que cualquier puerta suena, un guardia revisa cada habitación por si acaso algo cambió. El modelo `zoneless` con señales instala un sensor en cada cable exacto: si cambia `pedido`, solo despiertan los `effect()`, `computed()` y vistas que realmente leyeron `pedido()`.
 
-#### Glosario del tema
-
-**Detección de cambios `Zoneless`**
-- **Definición técnica:** Modo de ejecución de Angular (`provideZonelessChangeDetection()`, habilitado por defecto en proyectos nuevos modernos) que prescinde de `Zone.js` y planifica actualizaciones de vista únicamente ante notificaciones explícitas de señales, eventos de plantilla, `AsyncPipe` o `markForCheck()`.
-- **En palabras sencillas:** Hacer que Angular actualice solo las partes de la pantalla que recibieron un aviso directo, sin vigilar cada `setTimeout` o evento global del navegador.
-- **Ejemplo:** Cambiar `pedido.set('PED-002')` actualiza solo las vistas que leen `pedido()`.
-- **Error típico:** Mutar una propiedad normal de clase (`this.titulo = 'Nuevo'`) dentro de un `setTimeout` o callback externo en una app `zoneless`, haciendo que la UI nunca se entere porque no es un `signal` ni llamó a `markForCheck()`.
-
-**Grafo de dependencias reactivas**
-- **Definición técnica:** Estructura interna dirigida de productores (`signal`, `computed`) y consumidores (`computed`, `effect`, plantillas) construida dinámicamente en cada lectura síncrona de señales.
-- **En palabras sencillas:** El mapa exacto de quién depende de quién, que permite saber al instante qué trozos de código deben reejecutarse cuando cambia un dato.
-- **Ejemplo:** `effect(() => alCambiarPedido(pedido()))` queda enlazado únicamente al nodo `pedido`, nunca a `filtroBusqueda`.
-- **Error típico:** Suponer que cualquier cambio de señal en un servicio dispara todos los `effect()` del componente; solo se disparan los consumidores que leyeron esa señal concreta.
+#### Conceptos clave
+- **Detección de cambios `Zoneless`:** Modo de ejecución de Angular (`provideZonelessChangeDetection()`, habilitado por defecto en proyectos nuevos modernos) que prescinde de `Zone.js` y planifica actualizaciones de vista únicamente ante notificaciones explícitas de señales, eventos de plantilla, `AsyncPipe` o `markForCheck()`.
+- **Grafo de dependencias reactivas:** Estructura interna dirigida de productores (`signal`, `computed`) y consumidores (`computed`, `effect`, plantillas) construida dinámicamente en cada lectura síncrona de señales.
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con espías reales contando invocaciones sobre DOS signals independientes, que el grafo de dependencias de signals es preciso: un effect() solo se dispara por el signal específico del que depende, nunca por cambios en signals no relacionados — la base real que hace viable eliminar Zone.js.**
@@ -445,8 +425,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Con Zone.js (historico) ─────────┐  cualquier evento/timer/peticion
@@ -517,7 +495,7 @@ npx ng test --watch=false
 TestBed.____();
 ```
 
-> **Trampa común:** En pruebas `zoneless` o con efectos programados, olvidar llamar a `TestBed.tick()` (o `await fixture.whenStable()`) antes de hacer `expect(...)` sobre un `effect()`: los efectos en Angular se ejecutan de forma planificada (asíncrona en el ciclo de detección/flush), no de manera inmediata justo en la línea de `.set()`.
+**Trampa común:** En pruebas `zoneless` o con efectos programados, olvidar llamar a `TestBed.tick()` (o `await fixture.whenStable()`) antes de hacer `expect(...)` sobre un `effect()`: los efectos en Angular se ejecutan de forma planificada (asíncrona en el ciclo de detección/flush), no de manera inmediata justo en la línea de `.set()`.
 
 #### Ejercicio verificable 4
 Básico. Si tienes dos efectos independientes, uno leyendo `pedido()` y otro leyendo `filtroBusqueda()`, y ejecutas `pedido.set('PED-002')` seguido de `TestBed.tick()`, ¿cuántas veces se dispara el efecto asociado a `filtroBusqueda`?
@@ -544,23 +522,13 @@ Al finalizar este tema podrás:
 - comprobar cómo un cambio en la señal fuente (`stockDisponible`) restablece automáticamente el valor derivado de `linkedSignal`;
 - diferenciar cuándo elegir `computed()` (solo lectura) frente a `linkedSignal()` (escritura local + reseteo automático ante cambios de fuente).
 
-> **Problema real:** Un selector de cantidad inicia en `1` cuando hay stock, el usuario lo cambia manualmente a `3`, y luego selecciona otro producto o almacén con `stock = 0`: si usabas `signal(1)`, la cantidad queda atrapada en `3` inválido; si usabas `computed()`, el usuario ni siquiera podía escribir `3` porque `computed` es de solo lectura.
+**Problema real:** Un selector de cantidad inicia en `1` cuando hay stock, el usuario lo cambia manualmente a `3`, y luego selecciona otro producto o almacén con `stock = 0`: si usabas `signal(1)`, la cantidad queda atrapada en `3` inválido; si usabas `computed()`, el usuario ni siquiera podía escribir `3` porque `computed` es de solo lectura.
 
-> **Modelo mental:** `linkedSignal` es un `computed` con borrador editable: mientras la señal de origen no cambie, funciona como un `WritableSignal` normal donde el usuario puede llamar `.set()` o `.update()`; en cuanto cambia la señal de origen, la fórmula vuelve a evaluarse y reinicia el valor de manera coherente.
+**Modelo mental:** `linkedSignal` es un `computed` con borrador editable: mientras la señal de origen no cambie, funciona como un `WritableSignal` normal donde el usuario puede llamar `.set()` o `.update()`; en cuanto cambia la señal de origen, la fórmula vuelve a evaluarse y reinicia el valor de manera coherente.
 
-#### Glosario del tema
-
-**`linkedSignal`**
-- **Definición técnica:** Función de `@angular/core` que crea una `WritableSignal<T>` vinculada a una expresión fuente reactiva, recalculando y sobrescribiendo su valor cada vez que dicha fuente cambia.
-- **En palabras sencillas:** Una señal que calcula su valor automático a partir de otra señal, pero deja que el usuario lo edite temporalmente mientras el origen no cambie.
-- **Ejemplo:** `cantidad = linkedSignal(() => Math.min(this.stockDisponible(), 1));`.
-- **Error típico:** Usar un `effect()` que hace `.set()` sobre otro `signal()` para sincronizar valores cuando cambia una selección, generando ciclos de render extra y riesgo de `ExpressionChanged` / bucles.
-
-**Override manual en `linkedSignal`**
-- **Definición técnica:** Asignación directa mediante `.set()` o `.update()` sobre la señal devuelta por `linkedSignal()`, válida hasta la siguiente invalidación de su señal fuente.
-- **En palabras sencillas:** La edición temporal que hace el usuario (por ejemplo, escribir `3` en el input) antes de que cambie el producto o el stock padre.
-- **Ejemplo:** `(input)="cantidad.set(+$event.target.value)"`.
-- **Error típico:** Esperar que la edición manual persista cuando cambia la señal fuente; si necesitas conservar el valor previo al calcular el nuevo, debes usar la sobrecarga con `{ source, computation: (src, prev) => ... }`.
+#### Conceptos clave
+- **`linkedSignal`:** Función de `@angular/core` que crea una `WritableSignal<T>` vinculada a una expresión fuente reactiva, recalculando y sobrescribiendo su valor cada vez que dicha fuente cambia.
+- **Override manual en `linkedSignal`:** Asignación directa mediante `.set()` o `.update()` sobre la señal devuelta por `linkedSignal()`, válida hasta la siguiente invalidación de su señal fuente.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -580,8 +548,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -604,7 +570,7 @@ ng serve
 cantidad = linkedSignal(____);
 ```
 
-> **Trampa común:** Usar `linkedSignal(() => this.stockDisponible() > 0 ? 1 : 0)` cuando en realidad querías ajustar el valor previo del usuario al nuevo máximo (`Math.min(prev, stock)`): la forma corta con una sola función no recibe el valor anterior; para conservarlo dentro de límites usa la forma explícita `linkedSignal({ source: this.stockDisponible, computation: (stock, prev) => ... })`.
+**Trampa común:** Usar `linkedSignal(() => this.stockDisponible() > 0 ? 1 : 0)` cuando en realidad querías ajustar el valor previo del usuario al nuevo máximo (`Math.min(prev, stock)`): la forma corta con una sola función no recibe el valor anterior; para conservarlo dentro de límites usa la forma explícita `linkedSignal({ source: this.stockDisponible, computation: (stock, prev) => ... })`.
 
 #### Ejercicio verificable 5
 Básico. Si `stockDisponible` inicia en `5`, `cantidad = linkedSignal(() => Math.min(this.stockDisponible(), 1))` vale `1`, luego el usuario ejecuta `cantidad.set(3)` y finalmente `stockDisponible.set(0)`, ¿qué valor devuelve `cantidad()` tras ese último cambio?
@@ -631,29 +597,14 @@ Al finalizar este tema podrás:
 - leer directamente sus señales de estado integradas (`.isLoading()`, `.hasValue()`, `.value()`, `.error()`) en la plantilla sin flags booleanos manuales;
 - prevenir condiciones de carrera (*race conditions*) cuando cambia `conductorId` antes de que termine la petición anterior.
 
-> **Problema real:** Un usuario hace clic rápido en el conductor `c-1` (petición lenta de 2s) y enseguida en `c-2` (petición rápida de 200ms). Sin cancelación automática ni control de versión, la respuesta tardía de `c-1` llega al final y sobrescribe la pantalla mientras el título dice `c-2`.
+**Problema real:** Un usuario hace clic rápido en el conductor `c-1` (petición lenta de 2s) y enseguida en `c-2` (petición rápida de 200ms). Sin cancelación automática ni control de versión, la respuesta tardía de `c-1` llega al final y sobrescribe la pantalla mientras el título dice `c-2`.
 
-> **Modelo mental:** `resource()` y `httpResource()` actúan como un `computed()` asíncrono con cancelación integrada: observan las señales leídas en `params` (o en la función URL), abortan automáticamente la petición anterior vía `AbortSignal`/cancelación HTTP cuando cambian los parámetros y exponen el estado completo de carga, éxito o error como señales nativas.
+**Modelo mental:** `resource()` y `httpResource()` actúan como un `computed()` asíncrono con cancelación integrada: observan las señales leídas en `params` (o en la función URL), abortan automáticamente la petición anterior vía `AbortSignal`/cancelación HTTP cuando cambian los parámetros y exponen el estado completo de carga, éxito o error como señales nativas.
 
-#### Glosario del tema
-
-**`resource({ params, loader })`**
-- **Definición técnica:** Primitiva reactiva de `@angular/core` que ejecuta un `loader` asíncrono cada vez que cambia el valor retornado por la función reactiva `params`, abortando ejecuciones previas en vuelo mediante `abortSignal`.
-- **En palabras sencillas:** Un cargador de datos ligado a señales que vuelve a pedir la información cuando cambian tus filtros y descarta respuestas viejas.
-- **Ejemplo:** `resource({ params: () => this.conductorId(), loader: ({ params, abortSignal }) => ... })`.
-- **Error típico:** Mutar objetos manualmente con el resultado de `fetch` dentro de un `effect()` en lugar de usar `resource()` o `httpResource()`, exponiendo la app a condiciones de carrera y estados inconsistentes.
-
-**`httpResource<T>(() => url)`**
-- **Definición técnica:** Especialización de `resource()` en `@angular/common/http` integrada con `HttpClient` y sus interceptores registrados, que cancela la petición HTTP previa cuando la función URL cambia sus señales dependientes.
-- **En palabras sencillas:** La versión de `resource()` conectada directamente a `HttpClient` para pedir endpoints JSON con solo pasar una función de URL.
-- **Ejemplo:** `conductor = httpResource<Conductor>(() => `/api/conductores/${this.conductorId()}`);`.
-- **Error típico:** Leer `conductor.value()` sin verificar `conductor.hasValue()` o manejar `conductor.error()`, o intentar usarlo para mutaciones `POST`/`DELETE` cuando `httpResource` está diseñado para lecturas reactivas (`GET`).
-
-**`.hasValue()` y `.isLoading()`**
-- **Definición técnica:** Señales de solo lectura del `ResourceRef` que actúan como *type guard* para saber si existe un valor válido disponible (`hasValue()`) o si hay una carga activa en curso (`isLoading()`).
-- **En palabras sencillas:** Los indicadores automáticos que sustituyen a las clásicas variables booleanas `cargando = true` y `datos !== null`.
-- **Ejemplo:** `@if (conductor.isLoading()) { ... } @if (conductor.hasValue()) { {{ conductor.value().nombre }} }`.
-- **Error típico:** Llamar `conductor.value()` dentro de un `@if (conductor.error())` o antes de comprobar `hasValue()`: cuando el recurso está en error, leer `.value()` puede retornar `undefined` o propagar el estado según la versión.
+#### Conceptos clave
+- **`resource({ params, loader })`:** Primitiva reactiva de `@angular/core` que ejecuta un `loader` asíncrono cada vez que cambia el valor retornado por la función reactiva `params`, abortando ejecuciones previas en vuelo mediante `abortSignal`.
+- **`httpResource<T>(() => url)`:** Especialización de `resource()` en `@angular/common/http` integrada con `HttpClient` y sus interceptores registrados, que cancela la petición HTTP previa cuando la función URL cambia sus señales dependientes.
+- **`.hasValue()` y `.isLoading()`:** Señales de solo lectura del `ResourceRef` que actúan como *type guard* para saber si existe un valor válido disponible (`hasValue()`) o si hay una carga activa en curso (`isLoading()`).
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás usar resource() y su variante httpResource() (integrada con HttpClient) para traer los datos de un conductor de forma reactiva ligada a un signal conductorId, con estado de carga/error automático y sin condición de carrera cuando el id cambia antes de que la petición anterior termine.**
@@ -681,8 +632,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -731,7 +680,7 @@ export class ConductorPanel {
 }
 ```
 
-> **Trampa común:** Pasar `httpResource()` para operaciones de envío/escritura (como guardar un formulario al pulsar un botón): los recursos reactivos están pensados para sincronizar lecturas declarativas ligadas al estado; para mutaciones (`POST`, `PUT`, `DELETE`) sigue usando `HttpClient` disparado por la acción del usuario.
+**Trampa común:** Pasar `httpResource()` para operaciones de envío/escritura (como guardar un formulario al pulsar un botón): los recursos reactivos están pensados para sincronizar lecturas declarativas ligadas al estado; para mutaciones (`POST`, `PUT`, `DELETE`) sigue usando `HttpClient` disparado por la acción del usuario.
 
 #### Ejercicio verificable 6
 Básico. Si `conductorId` cambia de `'c-1'` a `'c-2'` mientras la petición HTTP de `'c-1'` todavía está pendiente, ¿qué hace `httpResource` con la petición anterior en curso para evitar condiciones de carrera?
@@ -747,4 +696,40 @@ Cancela automáticamente la petición anterior en curso de `'c-1'` antes de inic
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 3: DI](/curso/angular/3) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Servicios e inyección de dependencias**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Signals — el nuevo modelo de reactividad** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Signals — el nuevo modelo de reactividad** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Signals — el nuevo modelo de reactividad** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

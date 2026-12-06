@@ -1,7 +1,5 @@
 # Módulo 12: Recuperación ante desastres y proyecto final master de Git
 
-> **De dónde venimos:** En el [Módulo 11: Flujos de equipo](/curso/git/11) dejaste listo en `~/labs/git/aurora-repo`: *Documento de estrategia de ramas y flujo de entrega continua en aurora-repo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Recuperación ante desastres y proyecto final master de Git**.
-
 ## Aprende construyendo
 
 ### Tema 1: Protocolo de emergencia ante fuga de secretos o borrado accidental · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - practicar que tu hook `.githooks/pre-commit` bloquea secretos: Prevención activa
 - comprobar que `git status` está 100 % limpio: Cero cambios sin control
 
-> **Antes de empezar:** Saber qué hacer en los primeros 5 minutos tras un `push` con una contraseña real o un borrado accidental evita que un susto se convierta en catástrofe.
+**Problema real:** Un equipo pasa 2 horas intentando reescribir Git para borrar una API key sin rotarla primero: en 30 segundos los bots ya la habían robado.
 
-> **Problema real:** Un equipo pasa 2 horas intentando reescribir Git para borrar una API key sin rotarla primero: en 30 segundos los bots ya la habían robado.
-
-> **Modelo mental:** Regla #1 ante secreto filtrado: **primero rotar/revocar la clave en el proveedor**, y **segundo** limpiar el historial con `git-filter-repo` y avisar al equipo para reclonar.
+**Modelo mental:** Regla #1 ante secreto filtrado: **primero rotar/revocar la clave en el proveedor**, y **segundo** limpiar el historial con `git-filter-repo` y avisar al equipo para reclonar.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Practicar que tu hook `.githooks/pre-commit` bloquea secretos:** Prevención activa.
 3. **Comprobar que `git status` está 100 % limpio:** Cero cambios sin control.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git-filter-repo`:** Herramienta oficial recomendada para purgar archivos o secretos de todo el historial Git de forma rápida y segura.
 - **Secret Scanning:** Detección automatizada (GitHub Secret Scanning / Gitleaks / TruffleHog) que alerta en segundos ante tokens expuestos.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/emergencias-git.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.githooks/pre-commit` · Comando para probarlo: `git add docs/emergencias-git.md && git commit -m "docs: agregar runbook de emergencias Git"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `docs/emergencias-git.md`:
 
@@ -62,18 +56,15 @@ git add docs/emergencias-git.md && git commit -m "docs: agregar runbook de emerg
 
 Este runbook de 3 puntos resume las 3 emergencias reales que todo equipo enfrenta alguna vez.
 
-> **Salida esperada:**
-> ```text
-> [main ...] docs: agregar runbook de emergencias Git
-> ```
+**Salida esperada:**
+```text
+[main ...] docs: agregar runbook de emergencias Git
+```
 
 > **Trampa común:** Pensar que hacer un segundo commit borrando la contraseña (`git rm .env`) la elimina del repositorio: sigue visible para siempre en el commit anterior.
 
-> **Si algo falla:**
-> - **Activa prevención:** En GitHub habilita *Push Protection* para bloquear automáticamente secretos antes de que entren al servidor.
-
-> **Dudas frecuentes:**
-> - *¿Por qué nunca basta solo con `git-filter-repo`?* Porque en repos públicos los bots scrapean commits en segundos; la clave filtrada debe considerarse comprometida siempre.
+**Si algo falla:**
+- **Activa prevención:** En GitHub habilita *Push Protection* para bloquear automáticamente secretos antes de que entren al servidor.
 
 #### Ejercicio verificable 1
 Si subes por accidente una contraseña real a GitHub, ¿cuál es el PRIMER paso obligatorio antes incluso de limpiar el historial de Git?
@@ -93,11 +84,9 @@ Al terminar este tema sabrás:
 - crear tag anotado `v1.1.0` y subirlo a `origin`: Sin sobreescribir `v1.0.0`
 - verificar historial completo con `git log --oneline --decorate -n 10`: Verás ambos tags (`v1.0.0` y `v1.1.0`) y `origin/main` alineados
 
-> **Antes de empezar:** Cerramos el ciclo profesional actualizando `CHANGELOG.md`, etiquetando `v1.1.0` anotado y empujando commits y etiqueta al remoto `origin`.
+**Problema real:** Dejar commits y tags locales sin sincronizar hace que tu trabajo no sea visible para CI ni para el equipo.
 
-> **Problema real:** Dejar commits y tags locales sin sincronizar hace que tu trabajo no sea visible para CI ni para el equipo.
-
-> **Modelo mental:** Una entrega completa termina con árbol limpio, tag anotado `v1.1.0` y sincronización confirmada contra `origin`.
+**Modelo mental:** Una entrega completa termina con árbol limpio, tag anotado `v1.1.0` y sincronización confirmada contra `origin`.
 
 #### Cómo funciona
 
@@ -110,7 +99,7 @@ flowchart LR
 2. **Crear tag anotado `v1.1.0` y subirlo a `origin`:** Sin sobreescribir `v1.0.0`.
 3. **Verificar historial completo con `git log --oneline --decorate -n 10`:** Verás ambos tags (`v1.0.0` y `v1.1.0`) y `origin/main` alineados.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Release anotado:** Etiqueta oficial inmutable vinculada al commit final verificado y documentado en el changelog.
 - **Árbol limpio:** Estado donde `git status` no muestra cambios sin rastrear ni sin guardar.
 
@@ -120,8 +109,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `26_release_final.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `docs/emergencias-git.md`, `remote:origin` · Comando para probarlo: `bash 26_release_final.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `26_release_final.sh`:
 
@@ -143,18 +130,15 @@ bash 26_release_final.sh
 
 Ves `HEAD -> main, tag: v1.1.0, origin/main` completamente alineados y sincronizados.
 
-> **Salida esperada:**
-> ```text
-> <sha> (HEAD -> main, tag: v1.1.0, origin/main) ...
-> ```
+**Salida esperada:**
+```text
+<sha> (HEAD -> main, tag: v1.1.0, origin/main) ...
+```
 
 > **Trampa común:** Olvidar hacer `git push` de los nuevos commits antes de empujar un tag que apunta a ellos.
 
-> **Si algo falla:**
-> - **Comprobar que el remoto tiene exactamente lo mismo:** `git ls-remote --tags origin`.
-
-> **Dudas frecuentes:**
-> - *¿Qué curso continúa naturalmente después de Git?* [CI/CD](/curso/cicd/0) para automatizar pruebas, escaneos y despliegues en cada push y tag.
+**Si algo falla:**
+- **Comprobar que el remoto tiene exactamente lo mismo:** `git ls-remote --tags origin`.
 
 #### Ejercicio verificable 2
 ¿Qué indica la decoración `(HEAD -> main, tag: v1.1.0, origin/main)` al lado del último commit en `git log --oneline --decorate`?
@@ -174,11 +158,9 @@ Al terminar este tema sabrás:
 - confirmar presencia de tags `v1.0.0` y `v1.1.0`: Historial versionado
 - confirmar sincronización exacta con `origin/main`: Cero commits pendientes
 
-> **Antes de empezar:** Verificamos con un script final que tu repositorio cumple todos los estándares profesionales: integridad `fsck`, hooks activos, `.gitignore`, `.gitattributes`, `CODEOWNERS`, plantilla de PR, tags y cero basura.
+**Problema real:** Muchos cursos terminan sin comprobar que todo lo construido sigue íntegro y coherente.
 
-> **Problema real:** Muchos cursos terminan sin comprobar que todo lo construido sigue íntegro y coherente.
-
-> **Modelo mental:** Una auditoría final automatizada confirma en 1 segundo que dominas Git de cero absoluto hasta prácticas de ingeniería senior.
+**Modelo mental:** Una auditoría final automatizada confirma en 1 segundo que dominas Git de cero absoluto hasta prácticas de ingeniería senior.
 
 #### Cómo funciona
 
@@ -191,7 +173,7 @@ flowchart LR
 2. **Confirmar presencia de tags `v1.0.0` y `v1.1.0`:** Historial versionado.
 3. **Confirmar sincronización exacta con `origin/main`:** Cero commits pendientes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Auditoría de repositorio:** Comprobación automática de higiene, integridad criptográfica y políticas de colaboración.
 - **Higiene Git:** Conjunto de prácticas (commits atómicos, `.gitignore`, hooks, tags y ramas limpias) que hacen mantenible un proyecto a largo plazo.
 
@@ -201,8 +183,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `27_auditoria_final.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `26_release_final.sh`, `.githooks/pre-commit` · Comando para probarlo: `bash 27_auditoria_final.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `27_auditoria_final.sh`:
 
@@ -223,20 +203,17 @@ bash 27_auditoria_final.sh
 
 Todo en verde: completaste Git de cero a master sobre tu repositorio real `~/labs/git/aurora-repo`.
 
-> **Salida esperada:**
-> ```text
-> Tags: v1.0.0 v1.1.0
-> HooksPath: .githooks
-> Estado: ## main...origin/main
-> ```
+**Salida esperada:**
+```text
+Tags: v1.0.0 v1.1.0
+HooksPath: .githooks
+Estado: ## main...origin/main
+```
 
-> **Trampa común:** Dejar archivos temporales de práctica sin commitear ni ignorar.
+**Trampa común:** Dejar archivos temporales de práctica sin commitear ni ignorar.
 
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Linux](/curso/linux/0), [Docker](/curso/docker/0) y [CI/CD](/curso/cicd/0).
-
-> **Dudas frecuentes:**
-> - *¿Ya puedo colaborar en cualquier proyecto open-source o empresa?* Sí: dominas flujo diario, conflictos, rebase, reflog, bisect, hooks, worktrees y Trunk-Based.
+**Si algo falla:**
+- **Siguientes cursos recomendados:** [Linux](/curso/linux/0), [Docker](/curso/docker/0) y [CI/CD](/curso/cicd/0).
 
 #### Ejercicio verificable 3
 ¿Qué tres herramientas de Git aprendidas en este curso te salvan cuando algo sale mal: una para localizar el commit culpable de un bug, otra para anular un commit público y otra para rescatar un `reset --hard` local?
@@ -245,4 +222,40 @@ Todo en verde: completaste Git de cero a master sobre tu repositorio real `~/lab
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Repositorio Tienda Aurora (aurora-repo)** dentro de `~/labs/git/aurora-repo` con *Repositorio aurora-repo auditado, etiquetado v1.1.0, sincronizado con origin y manual de emergencias* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Recuperación ante desastres y proyecto final master de Git** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Recuperación ante desastres y proyecto final master de Git** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Recuperación ante desastres y proyecto final master de Git** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

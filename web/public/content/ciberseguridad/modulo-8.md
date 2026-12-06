@@ -1,7 +1,5 @@
 # Módulo 8: Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar
 
-> **De dónde venimos:** Ya tienes la lista de servicios y versiones devuelta por Nmap. Ahora aprenderás a traducir una versión a riesgo real priorizable.
-
 ## Objetivos de aprendizaje
 - Diferenciar CWE (tipo de debilidad), CVE (vulnerabilidad concreta) y CVSS (severidad numérica).
 - Clasificar hallazgos por criticidad CVSS (Baja, Media, Alta, Crítica) ajustada al contexto real.
@@ -14,9 +12,9 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** Los escáneres automáticos escupen cientos de alertas con falsos positivos; reportarlas sin validar destruye la credibilidad del auditor.
+**Problema real:** Los escáneres automáticos escupen cientos de alertas con falsos positivos; reportarlas sin validar destruye la credibilidad del auditor.
 
-> **Modelo mental:** **CWE** es la enfermedad ("inyección SQL"), **CVE** es el caso clínico registrado (`CVE-2024-XXXX`) y **CVSS** es la escala de urgencia de triaje (0.1 a 10.0).
+**Modelo mental:** **CWE** es la enfermedad ("inyección SQL"), **CVE** es el caso clínico registrado (`CVE-2024-XXXX`) y **CVSS** es la escala de urgencia de triaje (0.1 a 10.0).
 
 #### Cómo funciona
 
@@ -36,19 +34,9 @@ flowchart LR
 | **4.0 – 6.9** | Media | Requiere condiciones extra o privilegio previo | 30 días |
 | **0.1 – 3.9** | Baja | Información útil con impacto acotado | 90 días |
 
-> **En 60 segundos:** Versión → CVE → Validar falso positivo → CVSS + exposición real. Nunca lances un exploit sin leer primero qué hace exactamente.
-
-> **Sí vs No:**
-> - **Sí:** Comprobar si la distribución Linux aplicó *backport* de parches antes de marcar un CVE por número de versión.
-> - **No:** Pegar la salida cruda de un escáner automático como si fuera un informe de auditoría.
-
-> **Predice antes de ejecutar:** Ubuntu 22.04 reporta `OpenSSH 8.9p1 Ubuntu-3ubuntu0.10`, pero un escáner marca un CVE antiguo de `8.9p1`. ¿Por qué puede ser un falso positivo?
->
-> **Respuesta:** Por **backporting**: Debian/Ubuntu mantienen el número base `8.9p1` pero aplican el parche de seguridad en el sufijo (`ubuntu0.10`).
-
 > **Trampa común:** Ejecutar scripts de GitHub que prometen "PoC de CVE reciente" sin leer el código: muchos repositorios falsos contienen malware dirigido a pentesters.
 
-#### Glosario del tema
+#### Conceptos clave
 - **CVE:** Identificador público único asignado a una vulnerabilidad concreta de software (`CVE-AÑO-NÚMERO`).
 - **Backporting:** Práctica de distribuciones Linux de aplicar parches de seguridad modernos sobre una versión base estable sin cambiar su número principal.
 
@@ -58,8 +46,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que creas ahora: `src/cvss_triaje.py` · Comando de verificación: `python3 src/cvss_triaje.py`.
 
 **Paso 1 — Crea `src/cvss_triaje.py` para clasificar hallazgos con prioridad contextual:**
 ```bash
@@ -92,64 +78,43 @@ Ejecuta `python3 src/cvss_triaje.py`. ¿Cuál hallazgo queda en prioridad 1 y qu
 
 </details>
 
+### Tema 2: Ejercicios prácticos Red Team / Blue Team · Aplicación · 25 min
 
-### Tema 2: Taller guiado Red Team vs Blue Team y verificación rápida · Aplicación · 25 min
+#### Ejercicio 1 (Nivel 1 · Diagnóstico defensivo)
+En el contexto de **Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar**, identifica qué vector de exposición aparece si un servicio local se enlaza a `0.0.0.0` en lugar de `127.0.0.1` sin reglas de firewall y cómo verificarlo con un comando estándar de red.
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary>Ver solución paso a paso</summary>
 
-> **Problema real:** Entender la teoría de *Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar* sin cruzar la vista del atacante (Red Team) con la del defensor (Blue Team) deja puntos ciegos al operar en entornos reales.
-
-> **Modelo mental:** Todo control de seguridad tiene dos caras de la misma moneda: cómo un atacante intenta aprovechar una mala configuración y qué telemetría o regla defensiva cierra esa puerta de raíz.
-
-#### Cómo funciona
-
-En este taller de refuerzo contrastas los pasos ofensivos de auditoría de **Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar** con las contramedidas verificables de Blue Team. Cada comprobación deja una evidencia reproducible dentro de `~/labs/ciberseguridad/aurora-cyber`.
-
-| Perspectiva | Qué busca o valida | Evidencia o control resultante |
-|---|---|---|
-| **Red Team (Auditoría)** | Comprueba exposición real y reproducibilidad dentro del alcance autorizado | Salida guardada de `python3 src/cvss_triaje.py` |
-| **Blue Team (Defensa)** | Reduce superficie de ataque, endurece permisos y genera alerta en logs | Regla verificable y configuración en `src/cvss_triaje.py` |
-| **Purple Team (Cierre)** | Repite la prueba tras aplicar el parche (retest) para confirmar mitigación | Checklist firmado en bitácora del laboratorio |
-
-> **En 60 segundos:** Nunca cierres un tema solo leyendo: reproduce la prueba en tu laboratorio local, anota el resultado real y confirma qué defensa lo bloquea.
-
-> **Sí vs No:**
-> - **Sí:** Guardar la salida exacta de tus comandos en `evidencias/` o `docs/` para poder auditar el antes y el después.
-> - **No:** Dar por seguro un sistema sin repetir la prueba de verificación tras cambiar una configuración.
-
-> **Trampa común:** Asumir que un control funciona porque "se cambió el archivo de configuración", sin reiniciar el servicio ni re-ejecutar la prueba verificable.
-
-#### Glosario del tema
-- **Retest de verificación:** Repetición controlada de la prueba técnica después de aplicar una corrección para confirmar que el riesgo quedó cerrado.
-- **Evidencia reproducible:** Comando exacto, fecha UTC y salida capturada que permite a cualquier compañero obtener el mismo resultado.
+1. **Riesgo (Red Team):** Enlazar a `0.0.0.0` expone el puerto en todas las interfaces de red (no solo en el equipo local), permitiendo escaneos o acceso lateral desde otros hosts de la subred.
+2. **Verificación:** Ejecuta `ss -tulnp` (Linux) o `lsof -iTCP -sTCP:LISTEN -P -n` (macOS) para comprobar la dirección exacta en la que escucha cada proceso.
+3. **Mitigación (Blue Team):** Restringe el servicio a `127.0.0.1` o detrás de un proxy inverso con TLS y reglas de firewall explícitas (`ufw default deny incoming`).
 
 </details>
 
+#### Ejercicio 2 (Nivel 2 · Retest y verificación reproducible)
+Describe el ciclo mínimo **Auditar → Mitigar → Retest** aplicado a **Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar** y por qué nunca debe cerrarse un hallazgo sin repetir exactamente la prueba original.
+
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
+1. **Auditar (antes):** Ejecuta la prueba controlada en tu laboratorio local (`~/labs/ciberseguridad/aurora-cyber`) y observa el fallo o exposición exacta.
+2. **Mitigar:** Aplica la corrección (validación de entrada, permisos mínimos, cifrado o regla defensiva) y reinicia el servicio si aplica.
+3. **Retest (después):** Vuelve a correr exactamente la misma prueba y confirma que el comportamiento inseguro dejó de reproducirse y que el evento quedó registrado en logs.
 
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que actualizas ahora: `docs/bitacora-progreso.md` · Comando de verificación: `tail -n 6 docs/bitacora-progreso.md`.
+</details>
 
-**Paso 1 — Registra la evidencia verificable de este módulo en tu bitácora viva:**
-```bash
-cd ~/labs/ciberseguridad/aurora-cyber
-printf -- "- [Módulo 8] %s | Artefacto: src/cvss_triaje.py | Verificado OK\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> docs/bitacora-progreso.md
-tail -n 6 docs/bitacora-progreso.md
-```
+#### Ejercicio 3 (Nivel 3 · Criterio de defensa en profundidad)
+Para **Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar**, propón dos capas independientes de control (una preventiva y una detectiva) que eviten un punto único de fallo.
 
-#### Ejercicio verificable 2
+<details>
+<summary>Ver solución paso a paso</summary>
 
-Explica en dos líneas en tu bitácora qué señal concreta en logs o configuración demuestra que el control principal del **Módulo 8** está activo y funcionando.
-
-**Respuesta esperada:** Una entrada fechada en UTC dentro de `docs/bitacora-progreso.md` vinculada al artefacto `src/cvss_triaje.py` y a la comprobación reproducible `python3 src/cvss_triaje.py`.
+1. **Capa preventiva:** Principio de mínimo privilegio + validación estricta de entradas/configuraciones para impedir la explotación inicial.
+2. **Capa detectiva:** Registro estructurado de eventos de seguridad (autenticaciones fallidas, cambios de permisos o respuestas HTTP 401/403/500 anómalas) con alertas ante umbrales inusuales.
 
 </details>
 
 ## Bibliografía recomendada para profundizar
 - **El Libro Blanco del Hacker (2ª ed.)** — Pablo Gutiérrez Salazar, Cap. 7 (Gestión y análisis de vulnerabilidades).
 - **Ciberseguridad — Curso práctico** — Cap. 4 (Evaluación de riesgos y CVSS).
-
-> **Hacia dónde vamos:** Con tus vulnerabilidades validadas y priorizadas, en el [Módulo 9: Explotación controlada](/curso/ciberseguridad/9) practicarás las tres puertas de entrada más comunes en laboratorio local.

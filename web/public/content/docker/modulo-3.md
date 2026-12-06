@@ -1,7 +1,5 @@
 # Módulo 3: Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs
 
-> **De dónde venimos:** En el [Módulo 2: Multi-stage y caché](/curso/docker/2) dejaste listo en `~/labs/docker/aurora-ops`: *Dockerfile multi-stage optimizado en app/Dockerfile.multistage con imagen final mínima*. Seguimos trabajando dentro de **la misma carpeta `~/labs/docker/aurora-ops`** de **Tienda Aurora Ops (aurora-ops)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs**.
-
 ## Aprende construyendo
 
 ### Tema 1: Por qué el disco del contenedor es efímero y cómo crear un volumen nombrado · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - escribir un archivo desde un contenedor efímero `--rm`: Luego el contenedor se borra
 - leer el mismo archivo desde un segundo contenedor nuevo: Demuestras persistencia real
 
-> **Antes de empezar:** Si guardas archivos dentro de un contenedor sin volumen, en cuanto haces `docker rm` esos datos se borran para siempre.
+**Problema real:** Un equipo despliega PostgreSQL en Docker sin volumen y al actualizar la imagen pierde toda la base de datos de clientes.
 
-> **Problema real:** Un equipo despliega PostgreSQL en Docker sin volumen y al actualizar la imagen pierde toda la base de datos de clientes.
-
-> **Modelo mental:** El disco interno del contenedor es una pizarra borrable; un **volumen nombrado** es un disco duro externo enchufado por USB que sobrevive aunque cambies el contenedor entero.
+**Modelo mental:** El disco interno del contenedor es una pizarra borrable; un **volumen nombrado** es un disco duro externo enchufado por USB que sobrevive aunque cambies el contenedor entero.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Escribir un archivo desde un contenedor efímero `--rm`:** Luego el contenedor se borra.
 3. **Leer el mismo archivo desde un segundo contenedor nuevo:** Demuestras persistencia real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Volumen nombrado:** Almacenamiento gestionado por Docker fuera del ciclo de vida del contenedor, ideal para bases de datos.
 
 </details>
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `06_volumen_persistente.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 06_volumen_persistente.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `06_volumen_persistente.sh`:
 
@@ -63,18 +57,15 @@ bash 06_volumen_persistente.sh
 
 El primer contenedor escribió el archivo y desapareció; el segundo contenedor nuevo encontró intacto `Pedido #1 guardado`.
 
-> **Salida esperada:**
-> ```text
-> Pedido #1 guardado
-> ```
+**Salida esperada:**
+```text
+Pedido #1 guardado
+```
 
 > **Trampa común:** Ejecutar `docker volume prune` o `docker compose down -v` en producción: la bandera `-v` destruye los volúmenes y borra tu base de datos.
 
-> **Si algo falla:**
-> - **Permisos al montar volumen con usuario `non-root`:** Ajusta el dueño de la carpeta en el entrypoint o usa el UID correcto.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo usar `tmpfs`?* Para datos temporales muy sensibles en RAM que nunca deben tocar el disco duro.
+**Si algo falla:**
+- **Permisos al montar volumen con usuario `non-root`:** Ajusta el dueño de la carpeta en el entrypoint o usa el UID correcto.
 
 #### Ejercicio verificable 1
 ¿Qué ocurre con los datos guardados en un volumen nombrado cuando eliminas el contenedor con `docker rm`?
@@ -94,11 +85,9 @@ Al terminar este tema sabrás:
 - distinguir bind mount (desarrollo/configs) vs volumen nombrado (bases de datos/producción): Cada tipo tiene su propósito claro
 - verificar lectura directa del código local: Confirma que el contenedor ve `server.mjs` sin reconstruir
 
-> **Antes de empezar:** Mientras desarrollas quieres editar código en tu editor y verlo reflejado dentro del contenedor sin reconstruir la imagen cada segundo.
+**Problema real:** Un contenedor en desarrollo modifica accidentalmente archivos de configuración del anfitrión porque el bind mount tenía permiso de escritura.
 
-> **Problema real:** Un contenedor en desarrollo modifica accidentalmente archivos de configuración del anfitrión porque el bind mount tenía permiso de escritura.
-
-> **Modelo mental:** Un **bind mount** comparte una carpeta exacta de tu computadora con el contenedor; añadir `:ro` (*read-only*) le pone un cristal protector para que el contenedor solo pueda leerla.
+**Modelo mental:** Un **bind mount** comparte una carpeta exacta de tu computadora con el contenedor; añadir `:ro` (*read-only*) le pone un cristal protector para que el contenedor solo pueda leerla.
 
 #### Cómo funciona
 
@@ -111,7 +100,7 @@ flowchart LR
 2. **Distinguir bind mount (desarrollo/configs) vs volumen nombrado (bases de datos/producción):** Cada tipo tiene su propósito claro.
 3. **Verificar lectura directa del código local:** Confirma que el contenedor ve `server.mjs` sin reconstruir.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Bind mount:** Montaje directo de una ruta específica del sistema anfitrión dentro del contenedor.
 
 </details>
@@ -120,8 +109,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `07_bind_mount.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/server.mjs` · Comando para probarlo: `bash 07_bind_mount.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `07_bind_mount.sh`:
 
@@ -139,21 +126,18 @@ bash 07_bind_mount.sh
 
 El contenedor lee directamente los archivos de `./app` en modo solo lectura (`:ro`).
 
-> **Salida esperada:**
-> ```text
-> Dockerfile
-> Dockerfile.multistage
-> package.json
-> server.mjs
-> ```
+**Salida esperada:**
+```text
+Dockerfile
+Dockerfile.multistage
+package.json
+server.mjs
+```
 
 > **Trampa común:** Montar `.:/app` en desarrollo pisando el `node_modules` compilado dentro de la imagen (solución: añadir volumen anónimo `-v /app/node_modules`).
 
-> **Si algo falla:**
-> - **En Windows PowerShell:** Sustituye `$(pwd)` por `${PWD}`.
-
-> **Dudas frecuentes:**
-> - *¿Debo usar bind mounts de código fuente en producción?* No: en producción el código siempre viaja empaquetado dentro de la imagen inmutable.
+**Si algo falla:**
+- **En Windows PowerShell:** Sustituye `$(pwd)` por `${PWD}`.
 
 #### Ejercicio verificable 2
 ¿Qué garantiza añadir `:ro` al final de un montaje `-v ./config:/etc/app:ro`?
@@ -173,11 +157,9 @@ Al terminar este tema sabrás:
 - respaldar `aurora-data` con un contenedor auxiliar `alpine`: Funciona igual en macOS, Linux y Windows
 - listar el contenido del `.tar.gz` para comprobarlo: Verifica que `registro.txt` está dentro del archivo
 
-> **Antes de empezar:** Si guardas tu base de datos en un volumen nombrado, necesitas saber extraer un respaldo comprimido (`.tar.gz`) y restaurarlo en otro servidor.
+**Problema real:** Se migra de servidor y nadie sabe dónde guarda Docker físicamente los archivos del volumen.
 
-> **Problema real:** Se migra de servidor y nadie sabe dónde guarda Docker físicamente los archivos del volumen.
-
-> **Modelo mental:** Lanzas un contenedor temporal `alpine` que monta el volumen `aurora-data` y tu carpeta local `./backups`, comprime `/data` en un `.tar.gz` y sale limpio.
+**Modelo mental:** Lanzas un contenedor temporal `alpine` que monta el volumen `aurora-data` y tu carpeta local `./backups`, comprime `/data` en un `.tar.gz` y sale limpio.
 
 #### Cómo funciona
 
@@ -190,7 +172,7 @@ flowchart LR
 2. **Respaldar `aurora-data` con un contenedor auxiliar `alpine`:** Funciona igual en macOS, Linux y Windows.
 3. **Listar el contenido del `.tar.gz` para comprobarlo:** Verifica que `registro.txt` está dentro del archivo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Contenedor auxiliar de backup:** Contenedor efímero `--rm` que monta un volumen en solo lectura para empaquetarlo sin depender de rutas internas del daemon.
 
 </details>
@@ -199,8 +181,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `08_backup_volumen.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `06_volumen_persistente.sh` · Comando para probarlo: `bash 08_backup_volumen.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `08_backup_volumen.sh`:
 
@@ -220,19 +200,16 @@ bash 08_backup_volumen.sh
 
 Comprimiste el volumen montado en modo solo lectura y verificaste su contenido real con `tar -tzf`.
 
-> **Salida esperada:**
-> ```text
-> ./
-> ./registro.txt
-> ```
+**Salida esperada:**
+```text
+./
+./registro.txt
+```
 
-> **Trampa común:** Respaldar un volumen de PostgreSQL en vivo solo con `tar` mientras hay escrituras: para bases SQL usa `pg_dump` dentro del contenedor de Postgres para consistencia transaccional.
+**Trampa común:** Respaldar un volumen de PostgreSQL en vivo solo con `tar` mientras hay escrituras: para bases SQL usa `pg_dump` dentro del contenedor de Postgres para consistencia transaccional.
 
-> **Si algo falla:**
-> - **Restaurar en otro servidor:** Crea el volumen destino y corre `tar -xzf /backup/aurora-data.tar.gz -C /data`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar `docker cp`?* Para un archivo suelto sí, pero `tar` conserva permisos, enlaces y directorios completos.
+**Si algo falla:**
+- **Restaurar en otro servidor:** Crea el volumen destino y corre `tar -xzf /backup/aurora-data.tar.gz -C /data`.
 
 #### Ejercicio verificable 3
 Para una base de datos PostgreSQL activa en un volumen Docker, ¿por qué conviene usar `pg_dump` antes que copiar archivos crudos con `tar`?
@@ -241,4 +218,40 @@ Para una base de datos PostgreSQL activa en un volumen Docker, ¿por qué convie
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Volumen nombrado aurora-data verificado entre reinicios y borrado de contenedores* dentro de `~/labs/docker/aurora-ops`. En el [Módulo 4: Redes y DNS interno](/curso/docker/4) continuaremos sobre estos mismos archivos para avanzar a **Redes en Docker: bridge definida por usuario, DNS interno y aislamiento**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

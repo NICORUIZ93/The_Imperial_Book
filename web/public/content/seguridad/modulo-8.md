@@ -1,7 +1,5 @@
 # Módulo 8: Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes
 
-> **De dónde venimos:** En el [Módulo 7: Cloud y Zero Trust](/curso/seguridad/7) dejaste listo en `~/labs/seguridad/aurora-sec`: *Políticas de hardening de contenedores, IAM mínimo privilegio y guía Zero Trust*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes**.
-
 ## Aprende construyendo
 
 ### Tema 1: Logs de auditoría de seguridad (Audit Trail) y detección temprana de anomalías · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - jamás registrar contraseñas, tokens, claves api ni números de tarjeta en logs: Evita convertir tus logs en una brecha secundaria
 - implementar un generador de eventos de auditoría en `src/15_audit_log.mjs`: Verificación ejecutable real
 
-> **Antes de empezar:** Cuando ocurre un acceso no autorizado, los logs de auditoría responden las 5 preguntas forenses: **quién, qué hizo, sobre qué recurso, cuándo y desde dónde**.
+**Problema real:** Alguien cambió permisos de administrador a las 3 a. m., pero el sistema solo guardó `INFO request ok` sin actor ni objeto afectado.
 
-> **Problema real:** Alguien cambió permisos de administrador a las 3 a. m., pero el sistema solo guardó `INFO request ok` sin actor ni objeto afectado.
-
-> **Modelo mental:** Un buen **Audit Log** registra eventos sensibles (login exitoso/fallido, cambio de rol, descarga masiva, revocación de tokens) en formato JSON estructurado, **sin secretos ni PII cruda**, enviado a almacenamiento central de solo anexado (*append-only*).
+**Modelo mental:** Un buen **Audit Log** registra eventos sensibles (login exitoso/fallido, cambio de rol, descarga masiva, revocación de tokens) en formato JSON estructurado, **sin secretos ni PII cruda**, enviado a almacenamiento central de solo anexado (*append-only*).
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Jamás registrar contraseñas, tokens, claves API ni números de tarjeta en logs:** Evita convertir tus logs en una brecha secundaria.
 3. **Implementar un generador de eventos de auditoría en `src/15_audit_log.mjs`:** Verificación ejecutable real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Audit Trail (Registro de auditoría):** Historial cronológico inmutable de acciones relevantes para seguridad y cumplimiento normativo.
 - **SIEM:** Plataforma centralizada que agrega eventos de seguridad y dispara alertas ante patrones sospechosos (ej. 500 logins fallidos seguidos de 1 éxito).
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/15_audit_log.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/15_audit_log.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/15_audit_log.mjs`:
 
@@ -70,18 +64,15 @@ node src/15_audit_log.mjs
 
 Cada evento de auditoría queda estructurado, trazable y libre de datos secretos.
 
-> **Salida esperada:**
-> ```text
-> {"ts":"...","tipo":"AUDIT","actorId":"usr_admin","accion":"ROLE_UPDATED",...}
-> ```
+**Salida esperada:**
+```text
+{"ts":"...","tipo":"AUDIT","actorId":"usr_admin","accion":"ROLE_UPDATED",...}
+```
 
 > **Trampa común:** Guardar logs de auditoría únicamente en disco local del servidor comprometido: lo primero que hace un atacante es borrarlos.
 
-> **Si algo falla:**
-> - **Regla:** Reenvía los audit logs en tiempo real a una cuenta/almacén centralizado donde la aplicación solo tenga permiso de escritura (*append*), nunca de borrado.
-
-> **Dudas frecuentes:**
-> - *¿Qué alerta es oro puro en seguridad?* Múltiples errores `401/403` desde la misma IP o un cambio de permisos de administrador fuera de horario.
+**Si algo falla:**
+- **Regla:** Reenvía los audit logs en tiempo real a una cuenta/almacén centralizado donde la aplicación solo tenga permiso de escritura (*append*), nunca de borrado.
 
 #### Ejercicio verificable 1
 ¿Por qué los registros de auditoría de seguridad deben enviarse a un almacén central con permisos de solo escritura (*append-only*)?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - ajustar reglas sast para evitar fatiga de falsos positivos: Si un escáner genera 400 alertas falsas, el equipo terminará ignorándolo
 - acompañar herramientas automáticas con pruebas negativas de negocio (bola/rbac): Los escáneres no entienden tus reglas de negocio; tus tests sí
 
-> **Antes de empezar:** Confiar en una revisión de seguridad manual una vez al año deja miles de commits sin verificar entre auditorías.
+**Problema real:** Un equipo descubre un fallo crítico de SQLi y un token filtrado 6 meses después de haber llegado a producción.
 
-> **Problema real:** Un equipo descubre un fallo crítico de SQLi y un token filtrado 6 meses después de haber llegado a producción.
-
-> **Modelo mental:** Combina 4 escáneres automáticos rápidos en CI: **Secret Scanning** (gitleaks), **SCA** (dependencias con Trivy/OSV), **SAST** (análisis estático de tu código con Semgrep/CodeQL) y **DAST** (pruebas activas contra staging como OWASP ZAP).
+**Modelo mental:** Combina 4 escáneres automáticos rápidos en CI: **Secret Scanning** (gitleaks), **SCA** (dependencias con Trivy/OSV), **SAST** (análisis estático de tu código con Semgrep/CodeQL) y **DAST** (pruebas activas contra staging como OWASP ZAP).
 
 #### Cómo funciona
 
@@ -118,7 +107,7 @@ flowchart LR
 2. **Ajustar reglas SAST para evitar fatiga de falsos positivos:** Si un escáner genera 400 alertas falsas, el equipo terminará ignorándolo.
 3. **Acompañar herramientas automáticas con pruebas negativas de negocio (BOLA/RBAC):** Los escáneres no entienden tus reglas de negocio; tus tests sí.
 
-#### Glosario del tema
+#### Conceptos clave
 - **SAST vs DAST:** SAST analiza tu código fuente sin ejecutarlo buscando patrones inseguros; DAST prueba la aplicación corriendo desde fuera enviando peticiones como un atacante.
 
 </details>
@@ -127,8 +116,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/devsecops-pipeline.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/cloud-seguridad.md` · Comando para probarlo: `test -f docs/devsecops-pipeline.md && echo "Guia DevSecOps lista"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/devsecops-pipeline.md`:
 
@@ -147,18 +134,15 @@ test -f docs/devsecops-pipeline.md && echo "Guia DevSecOps lista"
 
 Integras la seguridad al ritmo normal del desarrollo sin convertirte en un cuello de botella.
 
-> **Salida esperada:**
-> ```text
-> Guia DevSecOps lista
-> ```
+**Salida esperada:**
+```text
+Guia DevSecOps lista
+```
 
 > **Trampa común:** Bloquear todos los deploys por vulnerabilidades «Low» sin contexto en dependencias solo de desarrollo (`devDependencies` de tests): paraliza al equipo sin mejorar el riesgo real.
 
-> **Si algo falla:**
-> - **Priorización inteligente:** Evalúa explotabilidad real (*reachability*), exposición a internet y severidad CVSS/EPSS.
-
-> **Dudas frecuentes:**
-> - *¿Qué es EPSS?* Una métrica que estima la probabilidad real de que un CVE sea explotado activamente en internet en los próximos 30 días.
+**Si algo falla:**
+- **Priorización inteligente:** Evalúa explotabilidad real (*reachability*), exposición a internet y severidad CVSS/EPSS.
 
 #### Ejercicio verificable 2
 ¿Qué diferencia práctica existe entre **SAST**, **SCA** y **DAST** dentro de un pipeline DevSecOps?
@@ -178,11 +162,9 @@ Al terminar este tema sabrás:
 - preservar logs y snapshots antes de apagar o destruir instancias comprometidas: Sin evidencia no podrás saber qué datos salieron ni cerrar la puerta real
 - documentar el playbook en `docs/playbook-incidentes.md`: Listo para actuar bajo presión
 
-> **Antes de empezar:** Incluso las organizaciones más maduras sufren incidentes; lo que separa una crisis controlada de un desastre irreversible es tener un **playbook ensayado**.
+**Problema real:** Se detecta una filtración de credenciales a medianoche y nadie sabe a quién avisar, qué rotar primero ni cómo preservar evidencia sin destruir pistas.
 
-> **Problema real:** Se detecta una filtración de credenciales a medianoche y nadie sabe a quién avisar, qué rotar primero ni cómo preservar evidencia sin destruir pistas.
-
-> **Modelo mental:** El ciclo NIST de respuesta a incidentes sigue 4 fases claras: **1) Detectar y triar**, **2) Contener** (revocar llaves/sesiones, aislar instancia sin borrar evidencias), **3) Erradicar y recuperar** (corregir causa raíz, rotar secretos, restaurar limpio) y **4) Postmortem**.
+**Modelo mental:** El ciclo NIST de respuesta a incidentes sigue 4 fases claras: **1) Detectar y triar**, **2) Contener** (revocar llaves/sesiones, aislar instancia sin borrar evidencias), **3) Erradicar y recuperar** (corregir causa raíz, rotar secretos, restaurar limpio) y **4) Postmortem**.
 
 #### Cómo funciona
 
@@ -195,7 +177,7 @@ flowchart LR
 2. **Preservar logs y snapshots antes de apagar o destruir instancias comprometidas:** Sin evidencia no podrás saber qué datos salieron ni cerrar la puerta real.
 3. **Documentar el playbook en `docs/playbook-incidentes.md`:** Listo para actuar bajo presión.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Contención:** Acciones inmediatas para detener la propagación o fuga de datos de un ataque activo (ej. revocar tokens, bloquear cuenta/IP, aislar pod) preservando evidencia forense.
 
 </details>
@@ -204,8 +186,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/playbook-incidentes.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/15_audit_log.mjs`, `docs/devsecops-pipeline.md` · Comando para probarlo: `test -f docs/playbook-incidentes.md && echo "Playbook incidentes listo"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/playbook-incidentes.md`:
 
@@ -225,18 +205,15 @@ test -f docs/playbook-incidentes.md && echo "Playbook incidentes listo"
 
 Saber exactamente qué pasos seguir bajo estrés ahorra horas críticas durante un incidente real.
 
-> **Salida esperada:**
-> ```text
-> Playbook incidentes listo
-> ```
+**Salida esperada:**
+```text
+Playbook incidentes listo
+```
 
-> **Trampa común:** Reiniciar o destruir el servidor infectado inmediatamente sin capturar logs ni corregir la puerta de entrada: pierdes toda la evidencia y el atacante entra de nuevo en 10 minutos.
+**Trampa común:** Reiniciar o destruir el servidor infectado inmediatamente sin capturar logs ni corregir la puerta de entrada: pierdes toda la evidencia y el atacante entra de nuevo en 10 minutos.
 
-> **Si algo falla:**
-> - **Nota legal:** Muchas jurisdicciones (GDPR, leyes locales de protección de datos) exigen notificar brechas de datos personales en plazos estrictos (ej. 72 horas).
-
-> **Dudas frecuentes:**
-> - *¿Qué es un ejercicio *Tabletop*?* Un simulacro de 60 minutos en equipo («se filtró una API key de pagos, ¿qué hacemos paso a paso?») para detectar huecos del playbook antes de un incidente real.
+**Si algo falla:**
+- **Nota legal:** Muchas jurisdicciones (GDPR, leyes locales de protección de datos) exigen notificar brechas de datos personales en plazos estrictos (ej. 72 horas).
 
 #### Ejercicio verificable 3
 Al detectar un servidor comprometido, ¿por qué debes aislarlo y preservar logs/snapshots en lugar de simplemente borrarlo y recrearlo de inmediato?
@@ -245,4 +222,40 @@ Al detectar un servidor comprometido, ¿por qué debes aislarlo y preservar logs
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Registrador de auditoría seguro src/15_audit_log.mjs y playbook de respuesta a incidentes* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 9: STRIDE y Proyecto final](/curso/seguridad/9) continuaremos sobre estos mismos archivos para avanzar a **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -14,8 +14,6 @@ Tema 4 (CSS y accesibilidad) → Proyecto 3 → Tema 5 (proyecto integrador).
 variables, condiciones, bucles, métodos y mapas (Módulo 1). Comprueba `java --version`, `jwebserver --version` y
 `curl --version` antes de empezar. `jwebserver` viene con el JDK: si `java` funciona, ya lo tienes.
 
-> **De dónde venimos:** En el [Módulo 2: Datos y algoritmos](/curso/foundations/2) cerraste *Práctica verificable de Datos y algoritmos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Fundamentos de web, redes y accesibilidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
-
 ## Aprende construyendo
 
 ### Tema 1: De una URL al servidor: red, DNS, IP y puertos · Básico · 50 min
@@ -37,70 +35,9 @@ La coordinadora de RutaFlow escribe `http://127.0.0.1:8000/` en el navegador y v
 escribe lo mismo en su equipo y recibe «no se puede conectar». Es la misma URL. ¿Qué pasa entre escribir la dirección
 y ver la página, y en qué paso se rompió para él?
 
-#### Glosario del tema
-
-**red**
-- **Definición técnica:** conjunto de dispositivos conectados que intercambian datos siguiendo reglas comunes; Internet es una red de redes.
-- **En palabras sencillas:** el sistema de carreteras por donde viajan los datos entre computadores.
-- **Dónde se rompe la comparación:** los datos no viajan enteros como un camión: se parten en paquetes que pueden ir por caminos distintos.
-- **Ejemplo:** tu computador y el servidor de RutaFlow se comunican por Internet; dos programas en tu equipo, por una red interna.
-- **Error típico:** creer que «sin Internet no hay red»: un servidor local funciona aunque el wifi esté apagado.
-
-**cliente y servidor**
-- **Definición técnica:** el cliente es el programa que inicia una comunicación y pide algo; el servidor es el programa que espera peticiones y responde.
-- **En palabras sencillas:** el cliente es quien pregunta en la ventanilla; el servidor es quien atiende detrás.
-- **Dónde se rompe la comparación:** «servidor» es un papel, no una máquina: tu portátil puede ser cliente y servidor a la vez.
-- **Ejemplo:** `curl` (cliente) pide `/` y `jwebserver` (servidor) devuelve `index.html`.
-- **Error típico:** cerrar la terminal del servidor y seguir probando desde el cliente: sin servidor no hay quien responda.
-
-**URL**
-- **Definición técnica:** localizador uniforme de recursos; texto con la forma `protocolo://host:puerto/ruta?consulta` que identifica un recurso y cómo pedirlo.
-- **En palabras sencillas:** la dirección completa de algo en la web: a quién preguntar, por qué puerta y qué pedir.
-- **Dónde se rompe la comparación:** una dirección postal no dice cómo hablar; la URL sí lo dice con su protocolo (`http`, `https`).
-- **Ejemplo:** en `http://127.0.0.1:8000/envios/RF-4471`, el host es `127.0.0.1`, el puerto `8000` y la ruta `/envios/RF-4471`.
-- **Error típico:** olvidar el puerto: `http://127.0.0.1/` va al puerto 80, no al 8000 donde escucha tu servidor.
-
-**dirección IP**
-- **Definición técnica:** número que identifica a un dispositivo dentro de una red; en IPv4 son cuatro números de 0 a 255 separados por puntos.
-- **En palabras sencillas:** el número de casa de un computador en la red.
-- **Dónde se rompe la comparación:** un mismo equipo puede tener varias IP a la vez, una por cada red a la que está conectado.
-- **Ejemplo:** `127.0.0.1` es la IP con la que un equipo se habla a sí mismo.
-- **Error típico:** compartir `127.0.0.1` con un compañero: en su equipo esa IP apunta a **su** máquina, no a la tuya.
-
-**localhost**
-- **Definición técnica:** nombre reservado que se resuelve a la interfaz de bucle local (`127.0.0.1` en IPv4); el tráfico nunca sale del equipo.
-- **En palabras sencillas:** «yo mismo»: la forma de que tu computador se llame a sí mismo.
-- **Dónde se rompe la comparación:** cada equipo tiene su propio localhost; no es un lugar compartido.
-- **Ejemplo:** `getent hosts localhost` muestra `127.0.0.1       localhost`.
-- **Error típico:** probar en localhost y suponer que otros equipos ya pueden entrar a tu servidor.
-
-**DNS**
-- **Definición técnica:** sistema de nombres de dominio; servicio distribuido que traduce nombres como `ejemplo.com` a direcciones IP.
-- **En palabras sencillas:** la agenda de contactos de Internet: buscas el nombre y obtienes el número.
-- **Dónde se rompe la comparación:** la agenda no está en un solo lugar: tu equipo pregunta a varios servidores y guarda respuestas un tiempo.
-- **Ejemplo:** `InetAddress.getByName("localhost")` devuelve `127.0.0.1`; con un nombre inexistente lanza `UnknownHostException`.
-- **Error típico:** escribir mal el dominio y pensar que «el servidor está caído», cuando el nombre ni siquiera se resolvió.
-
-**puerto**
-- **Definición técnica:** número de 0 a 65535 que identifica a qué programa entregar los datos dentro de un equipo; un servidor «escucha» en un puerto.
-- **En palabras sencillas:** si la IP es el edificio, el puerto es el número de apartamento.
-- **Dónde se rompe la comparación:** dos programas no pueden escuchar en el mismo puerto e IP a la vez; el segundo falla al arrancar.
-- **Ejemplo:** `jwebserver -p 8000` escucha en el puerto 8000; HTTP usa el 80 por defecto y HTTPS el 443.
-- **Error típico:** arrancar dos servidores en el 8000: el segundo termina con `java.net.BindException: Address already in use`.
-
-**protocolo**
-- **Definición técnica:** conjunto de reglas que fija el formato y el orden de los mensajes entre dos programas.
-- **En palabras sencillas:** el idioma y los modales de una conversación: quién habla primero y cómo se dice cada cosa.
-- **Dónde se rompe la comparación:** las personas toleran errores de gramática; un protocolo no: un mensaje mal formado se rechaza.
-- **Ejemplo:** HTTP es el protocolo de la web; lo estudiarás en el Tema 2. En la URL aparece al inicio: `http://`.
-- **Error típico:** pedir `https://127.0.0.1:8000/` a un servidor que solo habla `http`: la conexión falla.
-
-**curl**
-- **Definición técnica:** programa de línea de comandos que actúa como cliente de red y transfiere datos con una URL.
-- **En palabras sencillas:** un navegador sin pantalla: pide la página y te muestra el texto que llega.
-- **Dónde se rompe la comparación:** a diferencia del navegador, no ejecuta JavaScript ni dibuja la página.
-- **Ejemplo:** `curl -i http://127.0.0.1:8000/` muestra la respuesta con sus cabeceras (opción `-i`).
-- **Error típico:** leer el error `curl: (7)` como «página no encontrada»; significa que ni siquiera hubo conexión.
+#### Conceptos clave
+- **red:** conjunto de dispositivos conectados que intercambian datos siguiendo reglas comunes; Internet es una red de redes.
+- **cliente y servidor:** el cliente es el programa que inicia una comunicación y pide algo; el servidor es el programa que espera peticiones y responde.
 
 #### CÓMO FUNCIONA
 Abrir una URL son cuatro pasos. El cliente separa la URL en sus partes. Luego resuelve el nombre del host a una IP
@@ -266,19 +203,19 @@ curl: (7) Failed to connect to 127.0.0.1 port 8001 after 0 ms: Couldn't connect 
 - `HTTP/1.1 200 OK` significa «encontré lo que pediste». El `Content-length: 173` coincide con el tamaño de `index.html`. Los nombres de cabecera no distinguen mayúsculas: `Content-length` y `Content-Length` son la misma.
 - En el puerto 8001 no hubo respuesta de ningún servidor: el fallo ocurrió antes, en el paso 3.
 
-> **Error común.** Arrancar el servidor dos veces en el mismo puerto. El segundo intento termina con
-> `Error: server config failed: java.net.BindException: Address already in use`. Busca la terminal donde ya corre
-> el primero o usa otro puerto: `jwebserver -p 8080 -b 127.0.0.1`.
+**Error común.** Arrancar el servidor dos veces en el mismo puerto. El segundo intento termina con
+`Error: server config failed: java.net.BindException: Address already in use`. Busca la terminal donde ya corre
+el primero o usa otro puerto: `jwebserver -p 8080 -b 127.0.0.1`.
 
-> **Error común.** Confundir `curl: (7) Failed to connect ... Couldn't connect to server` con una página no
-> encontrada. El código 7 dice que nadie respondió en ese puerto. Revisa que el servidor esté corriendo y el puerto
-> de la URL.
+**Error común.** Confundir `curl: (7) Failed to connect ... Couldn't connect to server` con una página no
+encontrada. El código 7 dice que nadie respondió en ese puerto. Revisa que el servidor esté corriendo y el puerto
+de la URL.
 
-> **Buena práctica.** Escribe `-b 127.0.0.1` mientras practicas, aunque hoy `jwebserver` ya use esa dirección por defecto. Con `-b 0.0.0.0` el servidor acepta conexiones de toda
-> tu red y expone los archivos de la carpeta a cualquiera conectado.
+**Buena práctica.** Escribe `-b 127.0.0.1` mientras practicas, aunque hoy `jwebserver` ya use esa dirección por defecto. Con `-b 0.0.0.0` el servidor acepta conexiones de toda
+tu red y expone los archivos de la carpeta a cualquiera conectado.
 
-> **Prevenir errores.** Ante un fallo, recorre los pasos en orden: ¿el nombre resuelve?, ¿el puerto responde?, ¿qué
-> código devolvió? Cada pregunta descarta una causa antes de tocar el código.
+**Prevenir errores.** Ante un fallo, recorre los pasos en orden: ¿el nombre resuelve?, ¿el puerto responde?, ¿qué
+código devolvió? Cada pregunta descarta una causa antes de tocar el código.
 
 #### Checkpoint 1.1
 El compañero de la coordinadora abrió `http://127.0.0.1:8000/` en su propio equipo y vio «no se puede conectar».
@@ -287,12 +224,74 @@ El compañero de la coordinadora abrió `http://127.0.0.1:8000/` en su propio eq
 Respuesta: en el paso 3, la conexión. `127.0.0.1` siempre apunta al equipo que hace la petición. En el equipo del
 compañero no hay ningún servidor escuchando en el puerto 8000.
 
+#### Vista previa visual 1: HTML semántico + Box Model (`border-box`) + Flexbox y Grid
+
+Observa cómo un marcado limpio (`<header>`, `<main>`, `<article>`, `<button>`) combinado con `box-sizing: border-box` y **CSS Grid** se adapta automáticamente sin romper medidas:
+
+```preview
+<style>
+  .page { display: grid; gap: 12px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  article { background: var(--card); border: 2px solid var(--border); border-radius: 8px; padding: 12px; }
+  article h4 { margin: 0 0 4px; font-size: 14px; }
+  article p { margin: 0 0 8px; font-size: 12px; opacity: .85; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px; background: var(--accent); color: #fff; }
+  .toggle { border: 1px solid var(--accent); background: transparent; color: var(--fg); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  .debug article { outline: 2px dashed #f59e0b; outline-offset: 2px; }
+</style>
+<div class="page" id="demo">
+  <header>
+    <strong>Tienda Aurora · Seguimiento</strong>
+    <button class="toggle" id="btn">Mostrar cajas (Box Model)</button>
+  </header>
+  <main class="cards">
+    <article><h4>Guía #RF-104</h4><p>En reparto local</p><span class="tag">A tiempo</span></article>
+    <article><h4>Guía #RF-108</h4><p>Bodega central</p><span class="tag">Empacado</span></article>
+    <article><h4>Guía #RF-112</h4><p>Entregado 14:20</p><span class="tag">Completo</span></article>
+  </main>
+</div>
+<script>
+  const demo = document.getElementById('demo');
+  document.getElementById('btn').onclick = () => demo.classList.toggle('debug');
+</script>
+```
+
+#### Vista previa visual 2: Formulario accesible con `<label>`, foco visible y validación nativa
+
+```preview
+<style>
+  form { display: grid; gap: 8px; max-width: 320px; background: var(--card); padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+  label { font-size: 12px; font-weight: 600; display: block; margin-bottom: 3px; }
+  input { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); }
+  input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button { background: var(--accent); color: #fff; border: 0; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  .msg { font-size: 12px; min-height: 18px; }
+</style>
+<form id="f" novalidate>
+  <div>
+    <label for="guia">Número de guía (ej. RF-2026)</label>
+    <input id="guia" name="guia" required pattern="RF-[0-9]{4}" placeholder="RF-1045" aria-describedby="ayuda" />
+  </div>
+  <button type="submit">Consultar envío</button>
+  <div id="ayuda" class="msg" role="status" aria-live="polite"></div>
+</form>
+<script>
+  const f = document.getElementById('f'), msg = document.getElementById('ayuda');
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    const val = f.guia.value.trim();
+    msg.textContent = /^RF-\d{4}$/.test(val)
+      ? '✓ Guía ' + val + ' válida: estado En tránsito.'
+      : '⚠ Formato requerido: RF- seguido de 4 dígitos (ej. RF-1045).';
+  };
+</script>
+```
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea la carpeta y entra en ella:
@@ -370,77 +369,9 @@ La app móvil de RutaFlow consulta el estado de un envío y crea envíos nuevos.
 tenemos que enviar exactamente y qué nos van a devolver si la guía no existe?». En el Tema 1 viste que el servidor
 responde. Ahora necesitas un **acuerdo escrito** sobre qué se pide y qué se responde.
 
-#### Glosario del tema
-
-**HTTP**
-- **Definición técnica:** protocolo de transferencia de hipertexto; protocolo de texto en el que el cliente envía una petición y el servidor devuelve una respuesta.
-- **En palabras sencillas:** el idioma con el que el navegador y el servidor se piden y entregan páginas y datos.
-- **Dónde se rompe la comparación:** HTTP no recuerda conversaciones anteriores: cada petición llega sola, sin memoria de la previa.
-- **Ejemplo:** la primera línea `GET / HTTP/1.1` dice método, ruta y versión del protocolo.
-- **Error típico:** creer que HTTPS es otro protocolo distinto; es HTTP viajando dentro de una conexión cifrada.
-
-**petición**
-- **Definición técnica:** mensaje que el cliente envía al servidor: línea de inicio (método, ruta, versión), cabeceras, una línea vacía y un cuerpo opcional.
-- **En palabras sencillas:** el formulario de solicitud que entregas en la ventanilla.
-- **Dónde se rompe la comparación:** la ventanilla puede pedirte aclaraciones; el servidor solo ve lo que viene en el mensaje.
-- **Ejemplo:** `> GET /envios/RF-101 HTTP/1.1` seguido de `> Host: 127.0.0.1:8000`.
-- **Error típico:** olvidar que la línea vacía separa cabeceras y cuerpo; sin ella el servidor no sabe dónde empieza el cuerpo.
-
-**método HTTP**
-- **Definición técnica:** verbo de la petición que indica la acción deseada: `GET` obtiene, `POST` crea, `PUT` reemplaza, `PATCH` modifica en parte, `DELETE` borra.
-- **En palabras sencillas:** el verbo de la frase: «dame», «crea», «cambia», «borra».
-- **Dónde se rompe la comparación:** el verbo es una promesa, no una garantía: el servidor decide qué hace con cada método.
-- **Ejemplo:** `curl -X POST ... /envios` crea un envío; `curl /envios` usa `GET` por defecto.
-- **Error típico:** usar un método que el servidor no acepta: `DELETE` en la API del tema devuelve `405 Method Not Allowed`.
-
-**cabecera**
-- **Definición técnica:** línea `Nombre: valor` de una petición o respuesta que aporta metadatos sobre el mensaje.
-- **En palabras sencillas:** la información escrita en el sobre, no en la carta: tipo de contenido, tamaño, fecha.
-- **Dónde se rompe la comparación:** algunas cabeceras cambian el comportamiento: `Content-Type` decide cómo se interpreta el cuerpo.
-- **Ejemplo:** `Content-Type: application/json; charset=utf-8` anuncia que el cuerpo es JSON en UTF-8.
-- **Error típico:** enviar JSON sin `-H 'Content-Type: application/json'`; curl lo etiqueta como formulario y algunos servidores lo rechazan.
-
-**cuerpo**
-- **Definición técnica:** contenido del mensaje que va después de la línea vacía; su longitud la declara la cabecera `Content-Length`.
-- **En palabras sencillas:** la carta dentro del sobre: los datos de verdad.
-- **Dónde se rompe la comparación:** muchas peticiones no llevan cuerpo; un `GET` normal va «con el sobre vacío».
-- **Ejemplo:** en el `POST` del tema, el cuerpo es `{"guia": "RF-102"}`.
-- **Error típico:** declarar un `Content-Length` distinto del tamaño real; el receptor corta el cuerpo o espera bytes que nunca llegan.
-
-**respuesta**
-- **Definición técnica:** mensaje del servidor: línea de estado (versión, código, frase), cabeceras, línea vacía y cuerpo opcional.
-- **En palabras sencillas:** el sobre que te devuelven en la ventanilla con el resultado del trámite.
-- **Dónde se rompe la comparación:** siempre hay una por petición; no existe «no contestar» en HTTP, salvo que la conexión se corte.
-- **Ejemplo:** `HTTP/1.1 404 Not Found` con el cuerpo `{"error": "Envío no encontrado", "code": 404}`.
-- **Error típico:** mirar solo el cuerpo y no la línea de estado; un cuerpo bonito puede venir con un código de error.
-
-**código de estado**
-- **Definición técnica:** número de tres cifras en la línea de estado; la primera cifra da la clase: 2xx éxito, 3xx redirección, 4xx error del cliente, 5xx error del servidor.
-- **En palabras sencillas:** el sello del trámite: aprobado, mal diligenciado o «se nos cayó el sistema».
-- **Dónde se rompe la comparación:** un 404 no es un fallo de la comunicación: es una respuesta correcta que informa que el recurso no existe.
-- **Ejemplo:** `200 OK`, `201 Created`, `400 Bad Request`, `404 Not Found`, `405 Method Not Allowed`, `500 Internal Server Error`.
-- **Error típico:** devolver `200` con un mensaje de error en el cuerpo; los clientes y monitores creen que todo salió bien.
-
-**JSON**
-- **Definición técnica:** notación de objetos de JavaScript; formato de texto para datos con objetos `{}`, listas `[]`, textos, números, booleanos y `null`.
-- **En palabras sencillas:** una forma estándar de escribir datos como texto, parecida a un `Map` escrito con llaves.
-- **Dónde se rompe la comparación:** JSON exige comillas dobles en claves y textos; imprimir un `Map` de Java da `{guia=RF-101}`, que no es JSON.
-- **Ejemplo:** el texto `{"guia": "RF-101"}` es un objeto JSON con un campo `guia`.
-- **Error típico:** enviar `guia=RF-103` creyendo que es JSON; la API del tema lo rechaza con `400`.
-
-**API**
-- **Definición técnica:** interfaz de programación de aplicaciones; conjunto de operaciones que un programa ofrece a otros, con sus entradas, salidas y errores.
-- **En palabras sencillas:** el menú de un restaurante: qué puedes pedir, cómo pedirlo y qué te traen.
-- **Dónde se rompe la comparación:** un menú no avisa qué pasa si pides mal; una buena API documenta también sus errores.
-- **Ejemplo:** `GET /envios`, `GET /envios/{guia}` y `POST /envios` forman la API del tema.
-- **Error típico:** cambiar la forma de una respuesta sin avisar; los clientes que dependen de ella se rompen.
-
-**idempotencia**
-- **Definición técnica:** propiedad de una operación que produce el mismo efecto en el servidor si se repite una o muchas veces.
-- **En palabras sencillas:** pulsar dos veces el botón del ascensor no lo llama dos veces.
-- **Dónde se rompe la comparación:** idempotente no significa «misma respuesta»: un `GET` repetido puede mostrar datos nuevos si alguien más cambió algo.
-- **Ejemplo:** `GET`, `PUT` y `DELETE` son idempotentes por contrato; `POST` no lo es.
-- **Error típico:** reintentar un `POST` automáticamente tras un corte de red y crear el envío dos veces.
+#### Conceptos clave
+- **HTTP:** protocolo de transferencia de hipertexto; protocolo de texto en el que el cliente envía una petición y el servidor devuelve una respuesta.
+- **petición:** mensaje que el cliente envía al servidor: línea de inicio (método, ruta, versión), cabeceras, una línea vacía y un cuerpo opcional.
 
 #### CÓMO FUNCIONA
 HTTP es un intercambio de texto con forma fija. El cliente abre la conexión del Tema 1 y escribe la petición. El
@@ -668,17 +599,17 @@ $ curl -s http://127.0.0.1:8000/envios
 - Cliente y servidor hablan HTTP/1.1: `left intact` indica que la conexión quedó abierta para reutilizarla en otra petición.
 - Las dos consultas a `/envios` dejan el servidor igual: dos `GET` no crean ni borran nada.
 
-> **Error común.** Olvidar un campo obligatorio del cuerpo. Con `-d '{"codigo": "RF-104"}'` la expresión regular no
-> encuentra la guía y la línea 55 falla: la terminal del servidor muestra
-> `error atendiendo la petición: java.lang.IllegalStateException: No match found`. El cliente no recibe respuesta y ve
-> `curl: (52) Empty reply from server`. Ese mensaje significa «la conexión se cortó sin respuesta»: revisa el registro
-> del servidor, no el cliente.
+**Error común.** Olvidar un campo obligatorio del cuerpo. Con `-d '{"codigo": "RF-104"}'` la expresión regular no
+encuentra la guía y la línea 55 falla: la terminal del servidor muestra
+`error atendiendo la petición: java.lang.IllegalStateException: No match found`. El cliente no recibe respuesta y ve
+`curl: (52) Empty reply from server`. Ese mensaje significa «la conexión se cortó sin respuesta»: revisa el registro
+del servidor, no el cliente.
 
-> **Buena práctica.** Responde los errores con el código correcto y un cuerpo JSON con la misma forma siempre:
-> `{"error": "...", "code": 404}`. Los clientes pueden leer el error sin adivinar.
+**Buena práctica.** Responde los errores con el código correcto y un cuerpo JSON con la misma forma siempre:
+`{"error": "...", "code": 404}`. Los clientes pueden leer el error sin adivinar.
 
-> **Prevenir errores.** Escribe el contrato (método, ruta, códigos posibles) antes del código, como en el razonamiento.
-> Luego prueba cada fila con `curl -i` y compara el código recibido con el acordado.
+**Prevenir errores.** Escribe el contrato (método, ruta, códigos posibles) antes del código, como en el razonamiento.
+Luego prueba cada fila con `curl -i` y compara el código recibido con el acordado.
 
 #### Checkpoint 2.1
 ¿Por qué `404 Not Found` cuenta como una respuesta válida y `curl: (52) Empty reply from server` no?
@@ -690,8 +621,6 @@ Respuesta: el 404 es un mensaje HTTP completo: línea de estado, cabeceras y cue
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el contrato
 En un archivo `contrato.md`, anota en una tabla: método, ruta, cuerpo de entrada y códigos posibles para listar,
@@ -761,77 +690,9 @@ Un repartidor de RutaFlow usa un lector de pantalla porque tiene baja visión. E
 «campo de texto, obligatorio», pero no le dice **qué** escribir. Visualmente todo parece correcto. ¿Qué le falta al
 HTML para que la página tenga sentido sin verla?
 
-#### Glosario del tema
-
-**HTML**
-- **Definición técnica:** lenguaje de marcado de hipertexto; describe la estructura y el significado del contenido de una página con etiquetas.
-- **En palabras sencillas:** el esqueleto de la página: dice qué es un título, qué es un párrafo y qué es un botón.
-- **Dónde se rompe la comparación:** no es un lenguaje de programación: no tiene variables ni bucles; solo describe.
-- **Ejemplo:** `<h1>RutaFlow</h1>` marca el texto como título principal.
-- **Error típico:** olvidar `<!doctype html>` al inicio; el navegador pasa a un modo de compatibilidad antiguo.
-
-**elemento y atributo**
-- **Definición técnica:** un elemento es una etiqueta de apertura, su contenido y su cierre; un atributo es un par `nombre="valor"` dentro de la apertura que lo configura.
-- **En palabras sencillas:** el elemento es la pieza; el atributo, la etiqueta adhesiva con sus datos.
-- **Dónde se rompe la comparación:** algunos elementos no tienen cierre ni contenido, como `<input>` o `<meta>`.
-- **Ejemplo:** en `<input id="guia" name="guia" required>`, `id`, `name` y `required` son atributos.
-- **Error típico:** repetir el mismo `id` en dos elementos; `getElementById` solo encuentra el primero.
-
-**HTML semántico**
-- **Definición técnica:** uso de elementos que expresan el papel del contenido (`header`, `main`, `section`, `nav`, `button`) en lugar de contenedores genéricos (`div`, `span`).
-- **En palabras sencillas:** ponerle a cada parte el nombre de lo que es, no solo una caja sin rótulo.
-- **Dónde se rompe la comparación:** se ve igual en pantalla; la diferencia la notan el lector de pantalla, el teclado y los buscadores.
-- **Ejemplo:** `<main>` le dice al lector de pantalla «aquí empieza el contenido principal» y permite saltar directo ahí.
-- **Error típico:** hacer un botón con `<div onclick>`: no recibe foco con Tab ni se activa con Enter.
-
-**formulario**
-- **Definición técnica:** elemento `<form>` que agrupa campos y, al enviarse, construye una petición HTTP con sus valores según `action` (ruta) y `method` (`get` o `post`).
-- **En palabras sencillas:** la hoja que el usuario llena; al pulsar el botón, el navegador la manda al servidor.
-- **Dónde se rompe la comparación:** solo se envían los campos con atributo `name`; un campo sin `name` se llena pero se pierde.
-- **Ejemplo:** con `method="get"`, enviar el formulario pide `/?guia=RF-4471&prioridad=alta&urgente=si`.
-- **Error típico:** usar `method="get"` para datos sensibles; quedan escritos en la URL y en el historial.
-
-**label**
-- **Definición técnica:** elemento `<label>` que da nombre accesible a un campo, ya sea con `for="id-del-campo"` o envolviendo el campo.
-- **En palabras sencillas:** el rótulo del campo, unido a él para que todos sepan qué va ahí.
-- **Dónde se rompe la comparación:** un texto cerca del campo no es un rótulo: el navegador no los relaciona aunque estén juntos.
-- **Ejemplo:** `<label for="guia">Número de guía</label>` y `<input id="guia">`; al pulsar el texto, el foco va al campo.
-- **Error típico:** escribir `<p>Número de guía</p>` en vez de `<label>`; el lector de pantalla anuncia un campo sin nombre.
-
-**DOM**
-- **Definición técnica:** modelo de objetos del documento; árbol de objetos que el navegador construye a partir del HTML y que los programas pueden leer y cambiar.
-- **En palabras sencillas:** el árbol genealógico de la página: cada elemento es hijo del que lo contiene.
-- **Dónde se rompe la comparación:** el DOM no es el archivo: si JavaScript lo cambia, la página cambia y el archivo sigue igual.
-- **Ejemplo:** `form#form-envio` es hijo de `section` y padre de `input#guia`.
-- **Error típico:** buscar un elemento antes de que el navegador lo haya creado; la búsqueda devuelve `null`.
-
-**selector**
-- **Definición técnica:** patrón de texto que identifica elementos del DOM: por etiqueta (`button`), por clase (`.productos`) o por id (`#guia`).
-- **En palabras sencillas:** la descripción para encontrar a alguien en el árbol: «el que se llama guia».
-- **Dónde se rompe la comparación:** un selector puede coincidir con muchos elementos; `querySelector` devuelve solo el primero.
-- **Ejemplo:** `document.querySelector("#form-envio")` devuelve el formulario.
-- **Error típico:** olvidar el `#`: `querySelector("form-envio")` busca una etiqueta `<form-envio>` y devuelve `null`.
-
-**JavaScript**
-- **Definición técnica:** lenguaje de programación que ejecutan los navegadores (y Node.js fuera de ellos); puede leer y modificar el DOM.
-- **En palabras sencillas:** el lenguaje que le da comportamiento a la página: reaccionar, validar, cambiar textos.
-- **Dónde se rompe la comparación:** no tiene relación con Java salvo el nombre.
-- **Ejemplo:** `node prueba_validacion.js` ejecuta JavaScript en la terminal, sin navegador.
-- **Error típico:** usar `document` en Node.js; termina con `ReferenceError: document is not defined`.
-
-**evento**
-- **Definición técnica:** señal que el navegador emite cuando algo ocurre (clic, tecla, envío de formulario); una función registrada con `addEventListener` reacciona a ella.
-- **En palabras sencillas:** un timbre: cuando suena, se ejecuta la función que dejaste preparada.
-- **Dónde se rompe la comparación:** algunos eventos traen una acción por defecto que la función puede cancelar con `preventDefault()`.
-- **Ejemplo:** `formulario.addEventListener("submit", ...)` reacciona cuando se intenta enviar.
-- **Error típico:** escuchar `click` en el botón en vez de `submit` en el formulario; Enter en un campo no pasa por el clic.
-
-**validación**
-- **Definición técnica:** comprobación de que un dato cumple las reglas esperadas antes de usarlo, con un mensaje claro si no las cumple.
-- **En palabras sencillas:** revisar la hoja antes de recibirla: «aquí falta un dato».
-- **Dónde se rompe la comparación:** validar en el navegador ayuda al usuario, pero no protege al servidor: cualquiera puede enviar la petición con `curl`.
-- **Ejemplo:** `validarGuia("rf-4471")` devuelve `"La guía debe tener la forma RF-123."`.
-- **Error típico:** validar solo en el navegador y confiar en el dato en el servidor sin revisarlo de nuevo.
+#### Conceptos clave
+- **HTML:** lenguaje de marcado de hipertexto; describe la estructura y el significado del contenido de una página con etiquetas.
+- **elemento y atributo:** un elemento es una etiqueta de apertura, su contenido y su cierre; un atributo es un par `nombre="valor"` dentro de la apertura que lo configura.
 
 #### CÓMO FUNCIONA
 El navegador descarga el HTML con la petición del Tema 2. Luego lo lee de arriba abajo y construye el DOM. El
@@ -1111,18 +972,18 @@ En el navegador se observa lo siguiente: con el campo vacío, `required` hace qu
 aviso y el evento no llega a la función. Con `rf-4471`, el envío se cancela y debajo del botón aparece «La guía debe
 tener la forma RF-123.». Este comportamiento se describe, no se capturó con una herramienta.
 
-> **Error común.** Ejecutar en Node.js un archivo que usa `document` sin comprobarlo antes. Node termina con
-> `ReferenceError: document is not defined`. El mensaje dice que ese nombre no existe fuera del navegador. La línea 9
-> de `validacion.js` evita el problema.
+**Error común.** Ejecutar en Node.js un archivo que usa `document` sin comprobarlo antes. Node termina con
+`ReferenceError: document is not defined`. El mensaje dice que ese nombre no existe fuera del navegador. La línea 9
+de `validacion.js` evita el problema.
 
-> **Error común.** Olvidar el atributo `name`. El campo se ve y se llena, pero no aparece en la URL enviada.
-> Si en el registro del servidor falta `guia=...`, revisa el `name` antes que el JavaScript.
+**Error común.** Olvidar el atributo `name`. El campo se ve y se llena, pero no aparece en la URL enviada.
+Si en el registro del servidor falta `guia=...`, revisa el `name` antes que el JavaScript.
 
-> **Buena práctica.** Primero HTML semántico y `label`, después JavaScript. Un formulario bien marcado funciona y se
-> entiende aunque el script no cargue.
+**Buena práctica.** Primero HTML semántico y `label`, después JavaScript. Un formulario bien marcado funciona y se
+entiende aunque el script no cargue.
 
-> **Prevenir errores.** Ejecuta `RevisarLabels.java` cada vez que agregues un campo. Detecta el campo sin nombre antes
-> de que lo descubra un usuario.
+**Prevenir errores.** Ejecuta `RevisarLabels.java` cada vez que agregues un campo. Detecta el campo sin nombre antes
+de que lo descubra un usuario.
 
 #### Checkpoint 3.1
 En el árbol de `ArbolDom.java`, ¿quién es el padre de `input#urgente` y por qué no aparece al mismo nivel que `input#guia`?
@@ -1134,8 +995,6 @@ Respuesta: su padre es un `label`. La casilla está escrita **dentro** del `labe
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la página
 En una carpeta `formulario`, guarda `index.html` y `validacion.js` del tema. En la carpeta de arriba, guarda `Html.java`, `ArbolDom.java` y `RevisarLabels.java`.
@@ -1213,77 +1072,9 @@ La página de tarifas de RutaFlow usa texto gris claro `#CCCCCC` sobre fondo bla
 celular, bajo el sol, los repartidores no la leen. El diseñador dice que «se ve bien». ¿Cómo se decide con un
 número, y no a ojo, si un color se puede leer?
 
-#### Glosario del tema
-
-**CSS**
-- **Definición técnica:** hojas de estilo en cascada; lenguaje que describe la presentación de un documento HTML: colores, tipografía, tamaños y distribución.
-- **En palabras sencillas:** la ropa y la decoración del esqueleto HTML.
-- **Dónde se rompe la comparación:** la ropa no cambia el cuerpo; CSS sí puede ocultar contenido o cambiar su orden visual.
-- **Ejemplo:** `<link rel="stylesheet" href="estilos.css">` conecta la hoja de estilos con la página.
-- **Error típico:** escribir mal la ruta del archivo; el servidor responde `404` y la página carga sin estilos, sin ningún aviso visible.
-
-**regla CSS**
-- **Definición técnica:** bloque formado por un selector y una lista de declaraciones `propiedad: valor;` entre llaves.
-- **En palabras sencillas:** una orden: «a estos elementos, ponles estas características».
-- **Dónde se rompe la comparación:** varias reglas pueden apuntar al mismo elemento; no gana la primera, gana la de mayor prioridad.
-- **Ejemplo:** `body { margin: 0; line-height: 1.6; }`.
-- **Error típico:** olvidar el `;` entre declaraciones; el navegador descarta la declaración rota sin mostrar error.
-
-**cascada**
-- **Definición técnica:** algoritmo que decide qué declaración se aplica cuando varias compiten: compara origen e importancia, luego especificidad y, por último, el orden de aparición.
-- **En palabras sencillas:** el reglamento para resolver órdenes que se contradicen.
-- **Dónde se rompe la comparación:** algunas propiedades, como `color`, también se **heredan** de padres a hijos si nadie las define.
-- **Ejemplo:** si `p { color: red; }` aparece dos veces con colores distintos, gana la que está más abajo.
-- **Error típico:** agregar reglas al final del archivo «para que ganen» sin entender por qué no se aplicaban.
-
-**especificidad**
-- **Definición técnica:** peso de un selector calculado como (ids, clases y pseudoclases, etiquetas); se comparan de izquierda a derecha.
-- **En palabras sencillas:** qué tan precisa es la orden: «el botón con id enviar» pesa más que «cualquier botón».
-- **Dónde se rompe la comparación:** no es una suma: un solo id `(1, 0, 0)` gana a diez clases `(0, 10, 0)`.
-- **Ejemplo:** `button:focus-visible` pesa `(0, 1, 1)` y gana a `button`, que pesa `(0, 0, 1)`.
-- **Error típico:** usar ids para dar estilo; luego cuesta mucho sobrescribir esas reglas.
-
-**modelo de caja**
-- **Definición técnica:** cada elemento se dibuja como una caja con contenido, relleno (`padding`), borde (`border`) y margen (`margin`); `box-sizing` decide si el ancho incluye relleno y borde.
-- **En palabras sencillas:** cada elemento es una caja de cartón con su relleno, su pared y su espacio alrededor.
-- **Dónde se rompe la comparación:** los márgenes verticales de dos cajas vecinas pueden fusionarse en uno solo.
-- **Ejemplo:** con `* { box-sizing: border-box; }`, un `width: 100%` ya incluye el `padding`.
-- **Error típico:** poner `width: 100%` y `padding` sin `border-box`; la caja se sale del contenedor.
-
-**layout responsive**
-- **Definición técnica:** distribución que se adapta al ancho de la pantalla con unidades relativas, cuadrículas flexibles y media queries, sin una versión por dispositivo.
-- **En palabras sencillas:** una página que se reacomoda sola: tres columnas en el portátil y una en el celular.
-- **Dónde se rompe la comparación:** sin `<meta name="viewport">` el celular finge ser una pantalla ancha y nada se reacomoda.
-- **Ejemplo:** `repeat(auto-fit, minmax(15rem, 1fr))` crea tantas columnas de al menos 15rem como quepan.
-- **Error típico:** fijar anchos en píxeles (`width: 960px`); en un celular aparece desplazamiento horizontal.
-
-**media query**
-- **Definición técnica:** bloque `@media (condición) { ... }` cuyas reglas solo se aplican si el dispositivo cumple la condición.
-- **En palabras sencillas:** reglas con un «si»: «si la pantalla mide menos de 40rem, haz esto».
-- **Dónde se rompe la comparación:** mide la ventana, no el dispositivo; un portátil con la ventana angosta también la activa.
-- **Ejemplo:** `@media (max-width: 40rem) { body { font-size: 1.125rem; } }`.
-- **Error típico:** olvidar cerrar la llave de la media query; las reglas que siguen quedan dentro y solo funcionan en pantallas pequeñas.
-
-**accesibilidad**
-- **Definición técnica:** propiedad de un producto digital que pueden usar personas con discapacidad visual, auditiva, motriz o cognitiva; la norma de referencia es WCAG, con niveles A, AA y AAA.
-- **En palabras sencillas:** que la página sirva a todos, también a quien no ve bien, no usa ratón o no oye.
-- **Dónde se rompe la comparación:** no es un extra para pocos: buen contraste y teclado ayudan también a quien usa el celular al sol o tiene el brazo ocupado.
-- **Ejemplo:** el nivel AA de WCAG exige contraste de al menos 4.5:1 para texto normal.
-- **Error típico:** declarar «accesible» sin medir nada; la accesibilidad se verifica con números y pruebas.
-
-**contraste**
-- **Definición técnica:** razón entre la luminancia relativa del color más claro y la del más oscuro, `(L1 + 0.05) / (L2 + 0.05)`, de 1:1 a 21:1.
-- **En palabras sencillas:** cuánto se distingue el texto del fondo.
-- **Dónde se rompe la comparación:** dos colores «muy distintos» como rojo y verde pueden tener contraste bajo.
-- **Ejemplo:** `#333333` sobre blanco da 12.63:1; `#CCCCCC` sobre blanco, 1.61:1.
-- **Error típico:** decidir a ojo en una pantalla con mucho brillo; la cifra no depende de tu pantalla.
-
-**foco visible**
-- **Definición técnica:** indicador visual del elemento que recibe las teclas; la pseudoclase `:focus-visible` lo estiliza cuando el usuario navega con teclado.
-- **En palabras sencillas:** el cursor de quien usa Tab: muestra dónde estás parado.
-- **Dónde se rompe la comparación:** con ratón no hace falta y por eso a algunos les estorba; para quien usa teclado es imprescindible.
-- **Ejemplo:** `button:focus-visible { outline: 3px solid #6d5dfc; }`.
-- **Error típico:** escribir `outline: none` para quitar «el borde feo»; quien navega con teclado queda a ciegas.
+#### Conceptos clave
+- **CSS:** hojas de estilo en cascada; lenguaje que describe la presentación de un documento HTML: colores, tipografía, tamaños y distribución.
+- **regla CSS:** bloque formado por un selector y una lista de declaraciones `propiedad: valor;` entre llaves.
 
 #### CÓMO FUNCIONA
 El navegador descarga el HTML y, por cada `<link rel="stylesheet">`, pide la hoja de estilos con otra petición HTTP.
@@ -1470,16 +1261,16 @@ En el navegador se observa: con la ventana ancha, tres tarjetas en fila. Al ango
 a una; por debajo de 40rem, además, la letra crece. Al pulsar Tab, cada botón muestra un borde morado. Esto se describe; no es una
 captura de herramienta.
 
-> **Error común.** Escribir mal el nombre de la hoja: `href="estilo.css"`. La página carga sin estilos y no aparece
-> ningún mensaje en pantalla. `curl -I http://127.0.0.1:8000/estilo.css` revela la causa: `HTTP/1.1 404 Not Found`.
+**Error común.** Escribir mal el nombre de la hoja: `href="estilo.css"`. La página carga sin estilos y no aparece
+ningún mensaje en pantalla. `curl -I http://127.0.0.1:8000/estilo.css` revela la causa: `HTTP/1.1 404 Not Found`.
 
-> **Error común.** Quitar el contorno con `:focus { outline: none; }`. No hay mensaje de error: el síntoma es que al
-> pulsar Tab no ves dónde estás. Prueba siempre la página solo con teclado.
+**Error común.** Quitar el contorno con `:focus { outline: none; }`. No hay mensaje de error: el síntoma es que al
+pulsar Tab no ves dónde estás. Prueba siempre la página solo con teclado.
 
-> **Buena práctica.** Guarda los colores medidos en un solo lugar y anota su contraste junto a cada uno. Así nadie
-> cambia un color sin volver a medirlo.
+**Buena práctica.** Guarda los colores medidos en un solo lugar y anota su contraste junto a cada uno. Así nadie
+cambia un color sin volver a medirlo.
 
-> **Prevenir errores.** Antes de aprobar un color, ejecuta `Contraste.java` con el par texto y fondo. Si da menos de 4.5:1 para texto normal, no se usa.
+**Prevenir errores.** Antes de aprobar un color, ejecuta `Contraste.java` con el par texto y fondo. Si da menos de 4.5:1 para texto normal, no se usa.
 
 #### Checkpoint 4.1
 Un enlace tiene dos reglas: `.productos a { color: #767676; }` y `a { color: #333333; }`, esta última escrita después. ¿De qué color se ve?
@@ -1491,8 +1282,6 @@ orden, así que la segunda pierde aunque esté después.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la carpeta `sitio`
 Guarda `index.html` y `estilos.css` del Problema resuelto 4.2.
@@ -1580,49 +1369,9 @@ Los clientes de RutaFlow llaman a preguntar «¿dónde está mi paquete?». La e
 código del envío y consulten. Debe servir en celular, con lector de pantalla y solo con teclado. Además, el jefe pide
 **pruebas** de que funciona, no un «a mí me abre». ¿Cómo construyes la página y cómo demuestras que cumple?
 
-#### Glosario del tema
-
-**cadena de consulta**
-- **Definición técnica:** parte de la URL después de `?`, formada por pares `nombre=valor` separados por `&`, con los caracteres especiales codificados.
-- **En palabras sencillas:** los datos extra que viajan pegados a la dirección.
-- **Dónde se rompe la comparación:** no cambia el recurso que se pide; el servidor decide si la lee o la ignora.
-- **Ejemplo:** en `/?codigo=ENV-42`, la cadena de consulta es `codigo=ENV-42`.
-- **Error típico:** poner datos privados en ella; quedan en el historial del navegador y en los registros del servidor.
-
-**servidor de archivos estáticos**
-- **Definición técnica:** servidor HTTP que responde cada ruta con el archivo correspondiente del disco, sin ejecutar lógica propia.
-- **En palabras sencillas:** un archivador: le pides un archivo por su nombre y te lo entrega tal cual.
-- **Dónde se rompe la comparación:** no «entiende» el formulario: ignora la cadena de consulta y devuelve la misma página.
-- **Ejemplo:** `jwebserver` responde `/?codigo=ENV-42` con el mismo `index.html` que `/`.
-- **Error típico:** esperar que el servidor estático busque el envío; para eso hace falta una API como la del Tema 2.
-
-**orden de foco**
-- **Definición técnica:** secuencia en que la tecla Tab recorre los elementos enfocables (enlaces, botones y campos); por defecto sigue el orden del HTML.
-- **En palabras sencillas:** el camino que sigue quien usa teclado al saltar de un control a otro.
-- **Dónde se rompe la comparación:** CSS puede mover cosas en pantalla sin cambiar ese camino, y el salto se vuelve confuso.
-- **Ejemplo:** en la página del tema, el orden es `input#codigo -> button`.
-- **Error típico:** usar `tabindex` con números positivos para «arreglar» el orden; rompe la secuencia natural.
-
-**auditoría de accesibilidad**
-- **Definición técnica:** revisión sistemática de una página contra criterios verificables (por ejemplo, de WCAG) que produce una lista de hallazgos.
-- **En palabras sencillas:** una lista de chequeo que se pasa a la página, punto por punto, con resultado OK o FALLA.
-- **Dónde se rompe la comparación:** un script automático solo revisa lo que se puede contar; la prueba con teclado y lector de pantalla sigue siendo manual.
-- **Ejemplo:** `java Auditar.java seguimiento-html/index.html` termina con `resultado: 6/6 revisiones superadas`.
-- **Error típico:** creer que 6/6 significa «totalmente accesible»; significa que pasó esas seis revisiones.
-
-**código de salida**
-- **Definición técnica:** número entero que un programa entrega al sistema operativo al terminar; `0` significa éxito y cualquier otro valor, fallo.
-- **En palabras sencillas:** el pulgar arriba o abajo que deja un programa al cerrar.
-- **Dónde se rompe la comparación:** no se ve en pantalla; hay que pedirlo con `echo $?` justo después del comando.
-- **Ejemplo:** `Auditar.java` termina con `System.exit(1)` si alguna revisión falla.
-- **Error típico:** mirar solo el texto impreso; las herramientas automáticas deciden por el código de salida.
-
-**evidencia**
-- **Definición técnica:** registro reproducible (comando, salida, fecha y versión) que demuestra que un sistema cumple un requisito.
-- **En palabras sencillas:** la prueba guardada que cualquiera puede repetir y obtener lo mismo.
-- **Dónde se rompe la comparación:** una captura de pantalla muestra, pero no se puede repetir; un comando con su salida sí.
-- **Ejemplo:** `evidencia.txt` con las cabeceras de `curl -sI` y el resultado de `Auditar.java`.
-- **Error típico:** guardar la salida sin el comando que la produjo; nadie sabe cómo repetirla.
+#### Conceptos clave
+- **cadena de consulta:** parte de la URL después de `?`, formada por pares `nombre=valor` separados por `&`, con los caracteres especiales codificados.
+- **servidor de archivos estáticos:** servidor HTTP que responde cada ruta con el archivo correspondiente del disco, sin ejecutar lógica propia.
 
 #### CÓMO FUNCIONA
 El proyecto junta los cuatro temas en una sola página. El HTML semántico y el `label` vienen del Tema 3. La cuadrícula
@@ -1863,18 +1612,18 @@ resultado: 6/6 revisiones superadas
 - `java ../Auditar.java` funciona desde dentro de la carpeta: Java busca `Html.java` junto a `Auditar.java`, no en la carpeta actual.
 - En `evidencia.txt`, `>` crea el archivo y `>>` agrega al final sin borrar lo anterior.
 
-> **Error común.** Abrir `index.html` con doble clic y probar el formulario. La barra de direcciones muestra
-> `file:///...` y no pasa por ningún servidor: no habrá cabeceras ni registro. Sirve la carpeta y entra por
-> `http://127.0.0.1:8000/`.
+**Error común.** Abrir `index.html` con doble clic y probar el formulario. La barra de direcciones muestra
+`file:///...` y no pasa por ningún servidor: no habrá cabeceras ni registro. Sirve la carpeta y entra por
+`http://127.0.0.1:8000/`.
 
-> **Error común.** Ejecutar `java Auditar.java index.html` desde una carpeta equivocada. Java termina con
-> `Exception in thread "main" java.nio.file.NoSuchFileException: index.html`. Comprueba con `pwd` dónde estás o pasa la ruta completa.
+**Error común.** Ejecutar `java Auditar.java index.html` desde una carpeta equivocada. Java termina con
+`Exception in thread "main" java.nio.file.NoSuchFileException: index.html`. Comprueba con `pwd` dónde estás o pasa la ruta completa.
 
-> **Buena práctica.** Guarda en la evidencia el comando, la fecha y la versión además de la salida. Quien la lea
-> debe poder repetirla y obtener lo mismo.
+**Buena práctica.** Guarda en la evidencia el comando, la fecha y la versión además de la salida. Quien la lea
+debe poder repetirla y obtener lo mismo.
 
-> **Prevenir errores.** Ejecuta `Auditar.java` antes de cada entrega y revisa su código de salida. Si da 1, no se
-> entrega: primero se corrige.
+**Prevenir errores.** Ejecuta `Auditar.java` antes de cada entrega y revisa su código de salida. Si da 1, no se
+entrega: primero se corrige.
 
 #### Checkpoint 5.1
 `Auditar.java` da 6/6 en la página del tema. ¿Significa eso que la página es accesible para cualquier persona?
@@ -1886,8 +1635,6 @@ teclado, escucharla con un lector de pantalla y medir el contraste de cada color
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Parte de una carpeta vacía
 Crea `seguimiento-html` y guarda dentro el `index.html` del Problema resuelto 5.1. No necesitas JavaScript ni un framework.
@@ -1936,4 +1683,40 @@ y salidas es lo que se adjunta en un ticket o en una revisión de código para d
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 4: Algoritmos clásicos](/curso/foundations/4) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Algoritmos clásicos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Fundamentos de web, redes y accesibilidad** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Fundamentos de web, redes y accesibilidad** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Fundamentos de web, redes y accesibilidad** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

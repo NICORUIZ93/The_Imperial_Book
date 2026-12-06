@@ -7,8 +7,6 @@ Todo lo que ves en este curso supone sistemas lineales. Los reales casi nunca lo
 - Encontrar un punto de equilibrio.
 - Linealizar con la serie de Taylor y obtener una \(G(s)\) válida cerca de ese punto.
 
-> **De dónde venimos:** En el [Módulo 8: Sistemas físicos](/curso/control-1/8) cerraste *Práctica verificable de Sistemas físicos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Linealización**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: La idea de la linealización: aproximar con la recta tangente · Avanzado · 45 min
@@ -33,63 +31,11 @@ Sin embargo, un operador no lleva el tanque de vacío a lleno: lo mantiene cerca
 
 Linealizar es exactamente eso: cambiar la curva por su recta tangente en el punto de operación. El resultado no es el sistema, es una aproximación válida mientras las desviaciones sean pequeñas.
 
-#### Glosario del tema
-
-**sistema no lineal**
-- **Definición técnica:** sistema cuya salida no es una combinación lineal de sus entradas y estados; el principio de superposición no se cumple.
-- **En palabras sencillas:** un sistema donde duplicar la entrada no duplica exactamente la salida.
+#### Conceptos clave
+- **sistema no lineal:** sistema cuya salida no es una combinación lineal de sus entradas y estados; el principio de superposición no se cumple.
 - **Dónde se rompe la comparación:** no significa «caótico» ni «imposible»; muchos sistemas no lineales son perfectamente predecibles en un rango.
-- **Ejemplo:** el caudal de salida de un tanque, proporcional a \(\sqrt{h}\), es no lineal.
-- **Error típico:** aplicar superposición a un sistema no lineal y esperar que la suma de respuestas coincida.
-
-**punto de equilibrio**
-- **Definición técnica:** estado y entrada constantes que hacen que todas las derivadas del sistema sean cero.
-- **En palabras sencillas:** una situación donde el sistema se queda quieto si nadie lo molesta.
+- **punto de equilibrio:** estado y entrada constantes que hacen que todas las derivadas del sistema sean cero.
 - **Dónde se rompe la comparación:** equilibrio no es sinónimo de estabilidad; un péndulo invertido está en equilibrio y se cae con cualquier soplo.
-- **Ejemplo:** en el tanque, \(q_{\text{in}}=C\sqrt{h_0}\) define el equilibrio de altura \(h_0\).
-- **Error típico:** elegir un punto que no es equilibrio y linealizar alrededor de él.
-
-**punto de operación**
-- **Definición técnica:** valores nominales de estado y entrada alrededor de los cuales se estudia el sistema; suele coincidir con un equilibrio.
-- **En palabras sencillas:** el nivel de trabajo habitual, no necesariamente el punto donde el sistema nace.
-- **Dónde se rompe la comparación:** puede cambiar con la producción; el mismo sistema tiene varios puntos de operación.
-- **Ejemplo:** mantener el tanque en \(4\) m durante el turno diurno y en \(2\) m durante la noche.
-- **Error típico:** linealizar en un punto y usar el modelo en otro sin recalcular.
-
-**serie de Taylor**
-- **Definición técnica:** expansión de una función derivable en potencias de la desviación respecto a un punto, \(f(x_0+\delta)=f(x_0)+f'(x_0)\delta+\cdots\).
-- **En palabras sencillas:** describir una curva con su valor, su pendiente y correcciones cada vez más pequeñas.
-- **Dónde se rompe la comparación:** la igualdad solo es exacta con infinitos términos; al cortar en el primero queda una aproximación.
-- **Ejemplo:** \(\sqrt{h_0+\delta}\approx\sqrt{h_0}+\delta/(2\sqrt{h_0})\).
-- **Error típico:** olvidar el término de primer orden y quedarse solo con \(f(x_0)\).
-
-**jacobiano**
-- **Definición técnica:** matriz de derivadas parciales de un campo vectorial; generaliza la pendiente al caso de varias variables.
-- **En palabras sencillas:** la tabla que dice cuánto cambia cada salida cuando cambia cada entrada.
-- **Dónde se rompe la comparación:** no es una matriz de ganancias constantes; se evalúa en el punto de operación.
-- **Ejemplo:** en \(\dot x=f(x,u)\), el jacobiano respecto a \(x\) da la matriz \(A\) del modelo lineal.
-- **Error típico:** confundir la matriz \(A\) con el jacobiano evaluado en otro punto.
-
-**modelo linealizado**
-- **Definición técnica:** ecuación lineal en las variables de desviación que aproxima al sistema cerca de un punto de operación.
-- **En palabras sencillas:** la recta tangente convertida en ecuación diferencial.
-- **Dónde se rompe la comparación:** solo vale localmente; lejos del punto, el error crece y el modelo deja de representar al sistema.
-- **Ejemplo:** \(\dot{\delta h}= -0{,}075\,\delta h+0{,}5\,\delta q\) para el tanque en \(h_0=4\) m.
-- **Error típico:** usarlo para grandes cambios de consigna sin comprobar el error.
-
-**rango de validez**
-- **Definición técnica:** conjunto de desviaciones para las cuales el error del modelo lineal se mantiene dentro de una tolerancia aceptada.
-- **En palabras sencillas:** la zona alrededor del punto donde la recta todavía se parece a la curva.
-- **Dónde se rompe la comparación:** no es un número único; depende de la tolerancia que exijas y de la entrada.
-- **Ejemplo:** para el tanque, un cambio de caudal de \(0{,}1\) m³/s produce alrededor de \(3{,}6\) % de error.
-- **Error típico:** declarar un rango sin medir el error contra el modelo no lineal.
-
-**ganancia programada**
-- **Definición técnica:** técnica de control que ajusta los parámetros del controlador según el punto de operación.
-- **En palabras sencillas:** cambiar las reglas del controlador a medida que el sistema se mueve por distintas zonas.
-- **Dónde se rompe la comparación:** no elimina la no linealidad; la reparte en varios modelos lineales.
-- **Ejemplo:** un controlador de nivel con ganancias distintas para \(2\) m y \(6\) m.
-- **Error típico:** programar ganancias sin garantizar continuidad entre zonas.
 
 #### CÓMO FUNCIONA
 
@@ -239,11 +185,11 @@ error relativo = 3.61 %
 - Líneas 12–14: ambos modelos avanzan con el mismo paso; el no lineal usa \(\sqrt{h}\), el lineal usa \(a\).
 - Línea 22: el error relativo se mide contra el cambio total de altura, no contra la altura absoluta.
 
-> **Error común.** Comparar la altura absoluta del modelo lineal con la del no lineal y concluir que el modelo es malo. La comparación correcta es entre las desviaciones: el modelo lineal parte de \(h_0\) y describe \(\delta h\).
+**Error común.** Comparar la altura absoluta del modelo lineal con la del no lineal y concluir que el modelo es malo. La comparación correcta es entre las desviaciones: el modelo lineal parte de \(h_0\) y describe \(\delta h\).
 
-> **Error común.** Usar \(q_0=C\sqrt{h_0}\) con \(h_0\) en centímetros y \(C\) calibrado en metros. Las unidades deben ser coherentes antes de linealizar.
+**Error común.** Usar \(q_0=C\sqrt{h_0}\) con \(h_0\) en centímetros y \(C\) calibrado en metros. Las unidades deben ser coherentes antes de linealizar.
 
-> **Buena práctica.** Antes de confiar en el modelo, simula dos o tres amplitudes de escalón y mide el error relativo. Si el error supera la tolerancia en la amplitud de trabajo, reduce el intervalo o divide el rango en varios puntos de operación.
+**Buena práctica.** Antes de confiar en el modelo, simula dos o tres amplitudes de escalón y mide el error relativo. Si el error supera la tolerancia en la amplitud de trabajo, reduce el intervalo o divide el rango en varios puntos de operación.
 
 #### Checkpoint 9.1
 Si el tanque trabajara en \(h_0=1\) m en vez de \(4\) m, ¿qué pasaría con la constante de tiempo y con la ganancia?
@@ -254,8 +200,6 @@ Respuesta: como \(\tau\propto\sqrt{h_0}\) y \(K\propto\sqrt{h_0}\), ambas se red
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Linealizar el péndulo
 El péndulo sin fricción cumple:
@@ -329,4 +273,40 @@ La linealización también explica fallos típicos: un controlador sintonizado p
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 10: Espacio de estados](/curso/control-1/10) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Introducción al espacio de estados**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Linealización** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Linealización** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Linealización** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

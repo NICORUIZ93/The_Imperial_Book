@@ -1,7 +1,5 @@
 # Módulo 9: Observabilidad y manejo de errores en producción
 
-> **De dónde venimos:** En el [Módulo 8: Async avanzado](/curso/node/8) cerraste *Práctica verificable de Async avanzado*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Observabilidad y manejo de errores en producción**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
-
 ## Aprende construyendo
 
 ### Tema 1: Logging estructurado · Intermedio · 45 min
@@ -15,9 +13,9 @@ Al finalizar este tema podrás:
 - Controlar la verbosidad en tiempo de ejecución mediante `LOG_LEVEL` sin modificar el código desplegado.
 - Aplicar una lista blanca (*allowlist*) de campos para impedir que secretos (`authorization`, `sessionToken`) se filtren en los registros.
 
-> **Problema real:** Cuando un incidente ocurre en producción con miles de peticiones concurrentes, buscar entre líneas de texto libre generadas con `console.log` impide filtrar por `requestId` o `errorCode`, y volcar objetos `req` completos filtra tokens y contraseñas a los agregadores de logs.
+**Problema real:** Cuando un incidente ocurre en producción con miles de peticiones concurrentes, buscar entre líneas de texto libre generadas con `console.log` impide filtrar por `requestId` o `errorCode`, y volcar objetos `req` completos filtra tokens y contraseñas a los agregadores de logs.
 
-> **Modelo mental:** Cada log es un evento estructurado JSON en una sola línea con campos estables (`timestamp`, `level`, `message`, `requestId`, `errorCode`) filtrado por nivel mínimo (`LOG_LEVEL`) y por una lista explícita de campos permitidos antes de escribirse a `stdout`.
+**Modelo mental:** Cada log es un evento estructurado JSON en una sola línea con campos estables (`timestamp`, `level`, `message`, `requestId`, `errorCode`) filtrado por nivel mínimo (`LOG_LEVEL`) y por una lista explícita de campos permitidos antes de escribirse a `stdout`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -33,28 +31,12 @@ flowchart LR
 2. **Lista blanca de campos seguros:** Si pasa el umbral, solo se conservan las claves presentes en `camposPermitidos`, evitando filtrar contraseñas, tokens o datos personales que alguien haya pasado por descuido.
 3. **Salida JSON por líneas a `stdout`:** El evento se serializa con `JSON.stringify(evento) + '\n'` y se escribe en `process.stdout` para que recolectores de logs (Docker, Kubernetes, CloudWatch) lo indexen y busquen por campo sin expresiones regulares frágiles.
 
-#### Glosario del tema
-
-- **Logging estructurado (NDJSON)**
-  - **Definición técnica:** Registro de eventos serializados como un objeto JSON válido por línea (Newline-Delimited JSON) con esquema consistente de campos.
-  - **En palabras sencillas:** Escribir cada log como un objeto JSON en una línea para que herramientas como Datadog, Loki o Elastic puedan filtrarlo como una tabla.
-  - **Ejemplo:** `{"timestamp":"2026-01-01T00:00:00.000Z","level":"error","message":"consulta fallida","errorCode":"DB_TIMEOUT"}`.
-  - **Error típico:** Usar `console.log("Error en ruta", req.url, err)` mezclando texto libre y saltos de línea que rompen el parser del colector de logs.
-
-- **Lista blanca de campos (*Allowlist* / Redacción)**
-  - **Definición técnica:** Política de serialización que solo copia propiedades explícitamente autorizadas (`camposPermitidos`) y descarta cualquier otra clave potencialmente sensible.
-  - **En palabras sencillas:** Decidir de antemano exactamente qué datos pueden salir en el log para que nunca se escape un token o una contraseña por accidente.
-  - **Ejemplo:** Filtrar `fields` con `camposPermitidos.filter(...)`, omitiendo automáticamente `authorization` y `sessionToken`.
-  - **Error típico:** Confiar solo en una lista negra (*denylist*) pequeña; el día que alguien añade `apiKey` o `cookie`, se filtra en texto plano.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-logging
@@ -149,9 +131,9 @@ Al finalizar este tema podrás:
 - Validar formato y longitud de cabeceras `x-request-id` externas para evitar inyección de logs o abuso de memoria.
 - Correlacionar todos los eventos de una misma petición concurrente en los registros estructurados.
 
-> **Problema real:** Cuando dos usuarios reportan un error `500` en el mismo segundo, los logs de sus peticiones se intercalan en `stdout` y resulta imposible reconstruir qué pasos ejecutó exactamente la solicitud fallida.
+**Problema real:** Cuando dos usuarios reportan un error `500` en el mismo segundo, los logs de sus peticiones se intercalan en `stdout` y resulta imposible reconstruir qué pasos ejecutó exactamente la solicitud fallida.
 
-> **Modelo mental:** El Correlation ID (`x-request-id`) es el hilo conductor de una petición: si el cliente o gateway envía uno válido y acotado se adopta, de lo contrario se genera con `randomUUID()`, se incluye en cada evento del ciclo de vida y se devuelve al cliente para soporte y trazabilidad.
+**Modelo mental:** El Correlation ID (`x-request-id`) es el hilo conductor de una petición: si el cliente o gateway envía uno válido y acotado se adopta, de lo contrario se genera con `randomUUID()`, se incluye en cada evento del ciclo de vida y se devuelve al cliente para soporte y trazabilidad.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -167,28 +149,12 @@ flowchart LR
 2. **Generación de respaldo:** Si la cabecera falta o es inválida (evitando inyección de saltos de línea o abuso de memoria), Node genera un nuevo identificador único con `crypto.randomUUID()`.
 3. **Propagación bidireccional:** Ese `requestId` se adjunta a cada log emitido durante la petición y se devuelve en la cabecera de respuesta para que el cliente o soporte pueda localizar toda la secuencia de eventos en segundos.
 
-#### Glosario del tema
-
-- **Correlation ID (`x-request-id`)**
-  - **Definición técnica:** Identificador opaco propagado a través de cabeceras HTTP y registros de aplicación que agrupa todos los logs y llamadas generados por una misma operación.
-  - **En palabras sencillas:** Un número de ticket único para cada petición HTTP que aparece en todos sus logs.
-  - **Ejemplo:** `curl -i -H 'x-request-id: demo-1' http://127.0.0.1:3000/entregas/RF-1` devuelve `x-request-id: demo-1` y etiqueta cada evento con `"requestId":"demo-1"`.
-  - **Error típico:** Aceptar cualquier string arbitrario de cliente en `x-request-id` sin validar longitud ni caracteres, permitiendo *log forging* (inyectar saltos de línea falsos) o payloads gigantes.
-
-- **Validación en frontera de cabecera**
-  - **Definición técnica:** Comprobación sintáctica (expresión regular y longitud máxima) aplicada a metadatos HTTP controlados por el cliente antes de propagarlos a logs o cabeceras de salida.
-  - **En palabras sencillas:** Revisar que el ID que envía el cliente sea corto y seguro antes de confiar en él; si no lo es, generar uno nuevo.
-  - **Ejemplo:** `/^[A-Za-z0-9._:-]{1,64}$/.test(externo)`.
-  - **Error típico:** Rechazar la petición completa con `500` cuando el cliente no envía `x-request-id` en lugar de generar un UUID automáticamente.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-correlation-id
@@ -283,9 +249,9 @@ Al finalizar este tema podrás:
 - Validar esquemas y consultas GraphQL de forma programática usando el paquete `graphql`.
 - Elegir el estilo de contrato adecuado según los requisitos de clientes, caché HTTP, tipado fuerte y latencia entre servicios.
 
-> **Problema real:** Un equipo elige GraphQL o gRPC por moda sin evaluar sus implicaciones operativas, o mantiene endpoints REST sin contrato documentado donde un cambio de nombre de campo rompe silenciosamente a clientes móviles en producción.
+**Problema real:** Un equipo elige GraphQL o gRPC por moda sin evaluar sus implicaciones operativas, o mantiene endpoints REST sin contrato documentado donde un cambio de nombre de campo rompe silenciosamente a clientes móviles en producción.
 
-> **Modelo mental:** REST modela recursos sobre verbos, códigos y caché HTTP; GraphQL expone un grafo fuertemente tipado donde el cliente pide exactamente los campos que necesita; gRPC usa Protobuf binario sobre HTTP/2 para comunicación servicio-a-servicio de baja latencia y contratos estrictos.
+**Modelo mental:** REST modela recursos sobre verbos, códigos y caché HTTP; GraphQL expone un grafo fuertemente tipado donde el cliente pide exactamente los campos que necesita; gRPC usa Protobuf binario sobre HTTP/2 para comunicación servicio-a-servicio de baja latencia y contratos estrictos.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -299,28 +265,12 @@ flowchart TB
 2. **GraphQL orientado a la consulta:** Expone un esquema fuertemente tipado donde el cliente pide exactamente los campos que necesita en una sola petición, reduciendo *over-fetching* cuando conviven clientes móviles y web muy distintos.
 3. **gRPC para comunicación de alto rendimiento:** Serializa contratos en Protobuf binario sobre HTTP/2 con soporte nativo para *streaming* bidireccional, lo que reduce latencia y ancho de banda entre microservicios internos.
 
-#### Glosario del tema
-
-- **Contrato de API (Schema / Spec)**
-  - **Definición técnica:** Especificación formal verificable (OpenAPI para REST, SDL para GraphQL, `.proto` para gRPC) que fija tipos, operaciones y errores acordados entre servidor y clientes.
-  - **En palabras sencillas:** El acuerdo escrito y verificable que garantiza que cliente y servidor hablan el mismo idioma.
-  - **Ejemplo:** El esquema SDL `type Paquete { id: ID! estado: String! }` validado contra `query ConsultarPaquete($id: ID!)`.
-  - **Error típico:** Tratar el código del controlador como única fuente de documentación, rompiendo clientes externos al renombrar un campo JSON.
-
-- **Over-fetching / Under-fetching**
-  - **Definición técnica:** Problema en APIs de respuesta fija donde un endpoint devuelve más datos de los que necesita la vista (*over-fetching*) o obliga a encadenar múltiples peticiones para completar una pantalla (*under-fetching*).
-  - **En palabras sencillas:** Traer demasiados datos innecesarios o tener que hacer cinco llamadas seguidas para armar una sola pantalla.
-  - **Ejemplo:** En GraphQL el cliente pide únicamente `{ id estado }` en `ConsultarPaquete` aunque el tipo `Paquete` tenga veinte campos adicionales.
-  - **Error típico:** Adoptar GraphQL sin limitar profundidad ni complejidad de consultas, exponiendo el backend a consultas anidadas abusivas (problema N+1 y DoS).
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-contratos-api
@@ -372,7 +322,7 @@ query ConsultarPaquete($id: ID!) {
 }
 ```
 
-> **Trampa común:** En GraphQL, asumir que los errores de aplicación se reflejan automáticamente en códigos HTTP `404` o `400` como en REST. GraphQL suele responder HTTP `200 OK` con un arreglo `errors` en el JSON, por lo que tu observabilidad debe inspeccionar los errores GraphQL y no solo el código HTTP.
+**Trampa común:** En GraphQL, asumir que los errores de aplicación se reflejan automáticamente en códigos HTTP `404` o `400` como en REST. GraphQL suele responder HTTP `200 OK` con un arreglo `errors` en el JSON, por lo que tu observabilidad debe inspeccionar los errores GraphQL y no solo el código HTTP.
 
 #### Ejercicio verificable 3
 Compara el contrato REST (`GET /paquetes/RF-1`) con el esquema GraphQL del ejemplo: ¿cómo indica cada uno que un paquete no existe y qué ocurre si en `ConsultarPaquete` pides un campo `peso` que no está declarado en `type Paquete`?
@@ -399,9 +349,9 @@ Al finalizar este tema podrás:
 - Aplicar un plazo máximo de apagado (`setTimeout(...).unref()`) con `server.closeAllConnections()` para evitar procesos colgados indefinidamente.
 - Registrar fallos fatales (`uncaughtException`, `unhandledRejection`) y terminar el proceso para que el orquestador lo reinicie en estado limpio.
 
-> **Problema real:** Durante un despliegue en Docker o Kubernetes, matar el proceso abruptamente corta peticiones HTTP a mitad de respuesta y deja transacciones incompletas; en el extremo opuesto, ignorar un `uncaughtException` deja al servidor corriendo en un estado corrupto con fugas de recursos.
+**Problema real:** Durante un despliegue en Docker o Kubernetes, matar el proceso abruptamente corta peticiones HTTP a mitad de respuesta y deja transacciones incompletas; en el extremo opuesto, ignorar un `uncaughtException` deja al servidor corriendo en un estado corrupto con fugas de recursos.
 
-> **Modelo mental:** El *graceful shutdown* sigue tres pasos ordenados ante `SIGTERM`: cerrar la puerta (`server.close` + `closeIdleConnections`), esperar a que terminen las peticiones activas dentro de un plazo acotado y cerrar pools/timers antes de salir. En cambio, ante una excepción no capturada el proceso ya no es confiable: registra el error fatal y sal con código distinto de cero para que el supervisor levante una réplica limpia.
+**Modelo mental:** El *graceful shutdown* sigue tres pasos ordenados ante `SIGTERM`: cerrar la puerta (`server.close` + `closeIdleConnections`), esperar a que terminen las peticiones activas dentro de un plazo acotado y cerrar pools/timers antes de salir. En cambio, ante una excepción no capturada el proceso ya no es confiable: registra el error fatal y sal con código distinto de cero para que el supervisor levante una réplica limpia.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -420,28 +370,12 @@ flowchart TD
 2. **Corte de seguridad por plazo:** Si alguna petición queda colgada más allá del *timeout* configurado, el proceso fuerza el cierre de las conexiones restantes y termina con error para evitar bloquear un despliegue indefinidamente.
 3. **Fallo rápido ante excepciones fatales:** Si ocurre una excepción no capturada, el estado en memoria ya no es confiable; en lugar de seguir sirviendo datos corruptos, registra el fallo en los logs y termina para que el supervisor levante una instancia limpia.
 
-#### Glosario del tema
-
-- **Graceful shutdown (Apagado ordenado)**
-  - **Definición técnica:** Procedimiento de terminación controlado al recibir `SIGTERM`/`SIGINT` que detiene la escucha de nuevas conexiones, completa las peticiones en vuelo y libera recursos (BD, colas, timers) antes de finalizar el proceso.
-  - **En palabras sencillas:** Cerrar la tienda sin echar a los clientes que ya están pagando en caja, y luego apagar las luces.
-  - **Ejemplo:** `server.close(...)`, `server.closeIdleConnections()` y `cerrarRecursos()` en `apagar(signal)`.
-  - **Error típico:** Llamar a `process.exit(0)` inmediatamente dentro del handler de `SIGTERM`, abortando todas las respuestas HTTP activas.
-
-- **`timer.unref()`**
-  - **Definición técnica:** Método de los temporizadores de Node.js que indica al Event Loop que no mantenga vivo el proceso únicamente por ese timer si no quedan otros handles activos.
-  - **En palabras sencillas:** Un temporizador de emergencia que se activa si algo se atasca, pero no impide que Node salga antes si todo cerró bien.
-  - **Ejemplo:** `plazo.unref()` sobre el `setTimeout` de 5000 ms del apagado.
-  - **Error típico:** Olvidar `clearTimeout(plazo)` o `plazo.unref()`, haciendo que el servidor tarde siempre los 5 segundos completos en terminar aunque ya no haya conexiones.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-shutdown
@@ -537,7 +471,7 @@ curl http://127.0.0.1:3000/lenta
 kill -TERM 12345
 ```
 
-> **Trampa común:** Atrapar `uncaughtException` solo para loguear el error y continuar sirviendo peticiones como si nada hubiera pasado. Según la documentación oficial de Node.js, tras una excepción no capturada el estado interno del proceso es indefinido y continuar ejecutándolo es inseguro; hay que registrar el fallo y salir con código `1`.
+**Trampa común:** Atrapar `uncaughtException` solo para loguear el error y continuar sirviendo peticiones como si nada hubiera pasado. Según la documentación oficial de Node.js, tras una excepción no capturada el estado interno del proceso es indefinido y continuar ejecutándolo es inseguro; hay que registrar el fallo y salir con código `1`.
 
 #### Ejercicio verificable 4
 Si lanzas `curl http://127.0.0.1:3000/lenta` (que demora 1500 ms) y 300 ms después envías `kill -TERM <PID>`, ¿qué recibe `curl` y qué secuencia de eventos JSON imprime el servidor en `stdout`?
@@ -564,9 +498,9 @@ Al finalizar este tema podrás:
 - Publicar y suscribir eventos de instrumentación desacoplados usando `node:diagnostics_channel`.
 - Comprobar el aislamiento de contexto cuando dos peticiones asíncronas con distintas duraciones se ejecutan concurrentemente.
 
-> **Problema real:** Pasar `requestId` y `logger` manualmente como parámetro por cinco capas de funciones (`controller -> service -> repository -> helper`) contamina las firmas del dominio, y acoplar la capa de datos directamente a una librería de métricas dificulta mantenerla y probarla.
+**Problema real:** Pasar `requestId` y `logger` manualmente como parámetro por cinco capas de funciones (`controller -> service -> repository -> helper`) contamina las firmas del dominio, y acoplar la capa de datos directamente a una librería de métricas dificulta mantenerla y probarla.
 
-> **Modelo mental:** `AsyncLocalStorage` crea una "burbuja" de contexto que viaja automáticamente a través de promesas y timers nacidos dentro de `contexto.run(store, fn)`, mientras que `diagnostics_channel` actúa como un bus síncrono de costo casi nulo para emitir señales de observabilidad sin que el emisor sepa quién escucha.
+**Modelo mental:** `AsyncLocalStorage` crea una "burbuja" de contexto que viaja automáticamente a través de promesas y timers nacidos dentro de `contexto.run(store, fn)`, mientras que `diagnostics_channel` actúa como un bus síncrono de costo casi nulo para emitir señales de observabilidad sin que el emisor sepa quién escucha.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -585,28 +519,12 @@ sequenceDiagram
 2. **Finalización fuera de orden sin mezcla:** Aunque `ENV-2` (`req-B`) termina antes que la consulta lenta `ENV-1` (`req-A`), `getStore()` dentro de cada continuación recupera exactamente el contexto de quien originó la llamada.
 3. **Observabilidad desacoplada:** Al emitir `diagnostics_channel.publish()`, el suscriptor de observabilidad recibe cada evento ya correlacionado con su `req-B` o `req-A` sin tener que arrastrar el `requestId` como parámetro manual en todas las funciones.
 
-#### Glosario del tema
-
-- **`AsyncLocalStorage` (`node:async_hooks`)**
-  - **Definición técnica:** Primitiva nativa de Node.js que mantiene un almacén de datos aislado por cadena de ejecución asíncrona (`run` / `getStore`), equivalente al almacenamiento local de hilo (*thread-local*) en modelos basados en Event Loop.
-  - **En palabras sencillas:** Una mochila invisible que acompaña automáticamente a cada petición a través de todos sus `await` sin mezclarse con otras peticiones concurrentes.
-  - **Ejemplo:** `contexto.run({ requestId }, async () => { ... })` y luego `contexto.getStore()?.requestId` dentro de `log()`.
-  - **Error típico:** Mutar un objeto global compartido o asumir que `getStore()` siempre existe fuera de `run()` sin manejar `undefined` (`?.`).
-
-- **`diagnostics_channel`**
-  - **Definición técnica:** Módulo nativo de publicación/suscripción con canales nombrados pensado para instrumentación y telemetría con sobrecarga mínima cuando no hay suscriptores (`channel.hasSubscribers`).
-  - **En palabras sencillas:** Un canal interno de avisos técnicos que permite medir consultas o eventos sin importar el logger ni el SDK de métricas dentro del código de negocio.
-  - **Ejemplo:** `if (canalConsultas.hasSubscribers) canalConsultas.publish({ codigo, demoraMs });`.
-  - **Error típico:** Construir objetos pesados antes de comprobar `hasSubscribers` o usar `diagnostics_channel` para lógica de negocio crítica en lugar de observabilidad.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -659,7 +577,7 @@ node contexto.mjs
 [sin-contexto] fuera de cualquier petición
 ```
 
-> **Trampa común:** Invocar `diagnostics_channel.publish(...)` de forma asíncrona desde un timer externo o cola desvinculada esperando que conserve el contexto de `AsyncLocalStorage`, o lanzar excepciones sin controlar dentro de un suscriptor de `diagnostics_channel` (lo que propaga el fallo al código de negocio que publicó el evento).
+**Trampa común:** Invocar `diagnostics_channel.publish(...)` de forma asíncrona desde un timer externo o cola desvinculada esperando que conserve el contexto de `AsyncLocalStorage`, o lanzar excepciones sin controlar dentro de un suscriptor de `diagnostics_channel` (lo que propaga el fallo al código de negocio que publicó el evento).
 
 #### Ejercicio verificable 5
 En `contexto.mjs`, ¿por qué el suscriptor de `diagnostics_channel` imprime `[req-B]` para `ENV-2` y `[req-A]` para `ENV-1` aunque `consultarRuta` nunca recibió `requestId` por parámetro y `req-B` terminó antes que `req-A`?
@@ -686,9 +604,9 @@ Al finalizar este tema podrás:
 - Inicializar OpenTelemetry (`NodeSDK`) antes de cargar Express y emitir spans personalizados con atributos y manejo de errores.
 - Cerrar correctamente el SDK de telemetría (`sdk.shutdown()`) durante el apagado del servidor para no perder trazas en búfer.
 
-> **Problema real:** Los logs individuales cuentan qué ocurrió en una petición, pero no permiten ver en tiempo real la tasa de error, la latencia p95 por ruta ni en qué tramo exacto (HTTP, consulta SQL o llamada externa) se perdió el tiempo de una solicitud lenta.
+**Problema real:** Los logs individuales cuentan qué ocurrió en una petición, pero no permiten ver en tiempo real la tasa de error, la latencia p95 por ruta ni en qué tramo exacto (HTTP, consulta SQL o llamada externa) se perdió el tiempo de una solicitud lenta.
 
-> **Modelo mental:** Las métricas Prometheus (`Counter`, `Histogram`) agregan tendencias numéricas baratas etiquetadas por plantilla de ruta (`req.route?.path`, nunca por URL cruda con IDs), mientras que las trazas OpenTelemetry (`Span`) reconstruyen el árbol temporal de una petición concreta siempre que el SDK arranque antes que los módulos instrumentados.
+**Modelo mental:** Las métricas Prometheus (`Counter`, `Histogram`) agregan tendencias numéricas baratas etiquetadas por plantilla de ruta (`req.route?.path`, nunca por URL cruda con IDs), mientras que las trazas OpenTelemetry (`Span`) reconstruyen el árbol temporal de una petición concreta siempre que el SDK arranque antes que los módulos instrumentados.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -704,34 +622,12 @@ flowchart LR
 2. **Doble señal por cada petición:** Cada request HTTP actualiza contadores e histogramas de latencia en `prom-client` (expuestos en `/metrics` para scraping de Prometheus) y simultáneamente genera un *span* de OpenTelemetry con ruta, estado y duración.
 3. **Vaciado limpio en `SIGTERM`:** Al apagarse, el servidor cierra conexiones entrantes con `server.close` y espera a `sdk.shutdown()` para enviar los últimos *spans* en búfer al colector en lugar de perder las trazas del incidente.
 
-#### Glosario del tema
-
-- **Cardinalidad de etiquetas (Label cardinality)**
-  - **Definición técnica:** Número total de combinaciones únicas de valores posibles en las etiquetas (`labelNames`) de una métrica Prometheus; cada combinación crea una serie temporal distinta en memoria.
-  - **En palabras sencillas:** Cuántas variantes distintas tiene una etiqueta; si metes el ID de cada usuario o paquete como etiqueta, llenas la memoria de Prometheus y de tu proceso Node.
-  - **Ejemplo:** Usar `req.route?.path ?? "unmatched"` (`"/paquetes/:id"`) en lugar de `req.originalUrl` (`"/paquetes/99182"`).
-  - **Error típico:** Etiquetar métricas con `req.url`, `userId` o `requestId`, provocando explosión de series temporales y caídas por memoria.
-
-- **Histograma (`client.Histogram`)**
-  - **Definición técnica:** Tipo de métrica que clasifica observaciones (como duración en segundos) en cubetas (*buckets*) acumulativas predefinidas para calcular percentiles (p50, p95, p99) en Prometheus.
-  - **En palabras sencillas:** Contar cuántas peticiones tardaron menos de 50 ms, 100 ms, 250 ms, etc., para medir la latencia real sin guardar cada número suelto.
-  - **Ejemplo:** `buckets: [0.05, 0.1, 0.25, 0.5, 1, 2]` en `app_http_request_duration_seconds`.
-  - **Error típico:** Calcular solo el promedio de latencia; un promedio de 120 ms puede ocultar que el 5 % de los usuarios espera 4 segundos.
-
-- **Span de OpenTelemetry**
-  - **Definición técnica:** Unidad básica de una traza distribuida que representa una operación con nombre, marca de inicio/fin, atributos, eventos y estado (`OK` o `ERROR`).
-  - **En palabras sencillas:** Un cronómetro etiquetado que mide un paso concreto dentro de una petición y registra si falló.
-  - **Ejemplo:** `const span = trace.getTracer("api-entregas").startSpan("paquetes.consultar"); ... finally { span.end(); }`.
-  - **Error típico:** Crear un span y olvidar `span.end()` en un bloque `finally`, provocando fugas de memoria y trazas que nunca se exportan.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-observabilidad
@@ -859,7 +755,7 @@ process.once("SIGTERM", () => {
 });
 ```
 
-> **Trampa común:** Importar `app.js` (que carga `express` y `http`) con `import` estático antes de iniciar `NodeSDK`. La auto-instrumentación de OpenTelemetry necesita registrar sus hooks antes de que se carguen los módulos objetivo; por eso el arranque importa dinámicamente `./telemetry.js` primero y `./app.js` después.
+**Trampa común:** Importar `app.js` (que carga `express` y `http`) con `import` estático antes de iniciar `NodeSDK`. La auto-instrumentación de OpenTelemetry necesita registrar sus hooks antes de que se carguen los módulos objetivo; por eso el arranque importa dinámicamente `./telemetry.js` primero y `./app.js` después.
 
 #### Ejercicio verificable 6
 En `src/app.js`, ¿por qué el middleware de métricas usa `req.route?.path ?? "unmatched"` en lugar de `req.path` o `req.url`, y qué verías en `/metrics` tras consultar `/paquetes/RF-1` y `/paquetes/RF-2`?
@@ -875,4 +771,40 @@ Usar `req.route?.path` agrupa ambas peticiones bajo la misma etiqueta `route="/p
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 10: Seguridad](/curso/node/10) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Seguridad en Node**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Observabilidad y manejo de errores en producción** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Observabilidad y manejo de errores en producción** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Observabilidad y manejo de errores en producción** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

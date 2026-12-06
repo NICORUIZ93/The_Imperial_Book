@@ -1,155 +1,125 @@
-# Módulo 17: Electrónica secuencial (flip-flops, contadores) y Capstone de instrumentación
+# Módulo 17: Electrónica secuencial (flip-flops, contadores) e integración de sistemas
 
-> **De dónde venimos:** Dominas lógica combinacional. Ahora añades reloj y memoria (flip-flops y máquinas de estado) y cierras todo el curso con un diseño completo de instrumentación.
+Añadirás memoria y reloj a la lógica digital mediante flip-flops síncronos, contadores y máquinas de estado finitas.
 
-## Objetivos de aprendizaje
-- Diferenciar circuitos combinacionales de secuenciales (dependientes del estado previo y reloj).
-- Comprender flip-flops D y JK disparados por flanco, contadores y máquinas de estado (FSM).
-- Integrar toda la cadena física (sensor → filtro → Op-Amp → ADC → lógica) en tu Capstone verificable.
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Flip-Flops, máquinas de estado (FSM) y Capstone integrador · Experto · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Un circuito combinacional olvida todo al soltar el botón; un sistema real (semáforo, cerradura, bomba con histéresis) necesita recordar en qué estado está.
-
-> **Modelo mental:** Un **Flip-Flop D** es una cámara fotográfica disparada por el flanco del reloj: ignora cambios intermedios y guarda la foto exacta de \(D\) en la salida \(Q\) justo cuando el reloj sube de 0 a 1.
-
-#### Cómo funciona
-
-Uniendo flip-flops con lógica combinacional construyes una **Máquina de Estados Finita (FSM)**: en cada ciclo de reloj, el estado siguiente depende del estado actual más las entradas. Con todo lo aprendido en los 18 módulos, ya dominas cada bloque físico de una cadena de control real: sensor analógico → filtro RC antialiasing → Op-Amp acondicionador → ADC → lógica digital/PLC.
+A diferencia de un circuito combinacional, un circuito **secuencial** recuerda su estado previo usando celdas de memoria sincronizadas por un reloj (**Flip-Flops**). Un **Flip-Flop D** copia la entrada \(D\) a la salida \(Q\) exactamente en el **flanco de subida** (\(\uparrow\)) del reloj. Con \(k\) flip-flops se pueden codificar hasta \(2^k\) estados distintos.
 
 \[
-Q_{n+1} = D \; (\text{en flanco } \uparrow \text{ de CLK}), \qquad \text{Estados máximos con } k \text{ flip-flops} = 2^k
+Q_{n+1} = D \quad (\text{en } \uparrow \text{CLK}), \qquad N_{\text{estados}} \le 2^k, \qquad f_{\text{out}} = \frac{f_{\text{CLK}}}{2^k}
 \]
 
-```mermaid
-flowchart LR
-  Sens["Sensor físico"] --> Filt["Filtro RC pasa-bajos"]
-  Filt --> Op["Op-Amp ganancia / offset"]
-  Op --> ADC["ADC (muestreo digital)"]
-  ADC --> FSM["Lógica / FSM / PLC -> Actuador MOSFET"]
-```
+![Símbolo de Flip-Flop D disparado por flanco y diagrama temporal](/content/figures/circuitos/m17-flipflop-d.svg)
 
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **En 60 segundos:** Secuencial = combinacional + memoria (flip-flops sincronizados por reloj). Con \(k\) flip-flops representas hasta \(2^k\) estados.
+#### Ejemplo 1: Número mínimo de flip-flops y divisor de frecuencia
 
-> **Sí vs No:**
-> - **Sí:** Sincronizar todos los flip-flops al mismo reloj global (diseño síncrono) para evitar glitches.
-> - **No:** Usar salidas de compuertas lógicas como señal de reloj de otros flip-flops (causa fallos de sincronización).
+Diseña un contador de décadas (0 a 9, módulo 10) y calcula la frecuencia de salida de un divisor binario de 4 bits con reloj de \(16\,\text{kHz}\).
 
-> **Predice antes de ejecutar:** ¿Cuántos flip-flops necesitas como mínimo para construir un contador de 0 a 9 (10 estados, década BCD)?
->
-> **Respuesta:** **4 flip-flops**, porque \(2^3 = 8 < 10\) no alcanza y \(2^4 = 16 \ge 10\).
+**Desarrollo paso a paso:**
 
-> **Trampa común:** Olvidar definir un estado de reinicio (`RESET`) seguro en tu máquina de estados al encender el circuito.
+\[
+\begin{aligned}
+2^3 = 8 < 10 \le 2^4 = 16 &\implies \text{Se requieren } \mathbf{4\text{ flip-flops}} \\
+f_{\text{out}} &= \frac{16\,\text{kHz}}{2^4} = \frac{16\,\text{kHz}}{16} = 1\,\text{kHz}
+\end{aligned}
+\]
 
-#### Glosario del tema
-- **Flip-Flop D:** Celda de memoria síncrona de 1 bit que copia la entrada \(D\) a \(Q\) en el flanco activo del reloj.
-- **FSM:** Máquina de estados finita: modelo matemático de transición entre estados discretos ante eventos.
+#### Ejemplo 2: Máquina de estados con histéresis para control de bomba
 
-</details>
+Una bomba se enciende si el nivel cae a \(\le 20\%\) y se apaga al llegar a \(\ge 80\%\). Determina su estado ante la secuencia de niveles \(50\%, 18\%, 45\%, 82\%, 60\%\) partiendo de APAGADA.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+**Desarrollo paso a paso:**
 
-#### Implementación paso a paso
+\[
+\begin{aligned}
+50\% &\to \text{APAGADA} \;(\text{conserva estado}) \\
+18\% &\to \text{ENCENDIDA} \;(\le 20\%) \\
+45\% &\to \text{ENCENDIDA} \;(\text{memoria activa}) \\
+82\% &\to \text{APAGADA} \;(\ge 80\%) \\
+60\% &\to \text{APAGADA} \;(\text{histéresis evita encendidos repetidos})
+\end{aligned}
+\]
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `scripts/verificar_electronica.py` · Comando de verificación: `python3 scripts/verificar_electronica.py`.
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-**Paso 1 — Crea y ejecuta `scripts/verificar_electronica.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > scripts/verificar_electronica.py
-# Capstone integrador: verifica cadena completa DC -> AC -> BJT -> OpAmp -> FSM
-import math
-# 1. Divisor + Ohm
-assert abs(12 * (2000 / 3000) - 8.0) < 1e-9
-# 2. RC 1*tau
-assert abs(10 * (1 - math.exp(-1)) - 6.3212) < 1e-3
-# 3. Resonancia RLC (10mH, 10uF)
-f0 = 1 / (2 * math.pi * math.sqrt(10e-3 * 10e-6))
-assert abs(f0 - 503.29) < 0.1
-# 4. Op-Amp inversor con carga 25k
-assert abs((-10.0) - (-1.0 * 100e3 / 10e3)) < 1e-9
-# 5. FSM control bomba (histéresis nivel bajo=20%, alto=80%)
-estado = "APAGADA"
-for nivel in [50, 18, 45, 82, 60]:
-    if nivel <= 20: estado = "BOMBA_ON"
-    elif nivel >= 80: estado = "APAGADA"
-    print(f"  Nivel {nivel:2d}% -> {estado}")
-print("CAPSTONE CIRCUITOS Y ELECTRÓNICA: 100% VERIFICADO.")
-EOF
-python3 scripts/verificar_electronica.py
-```
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-#### Ejercicio verificable 1
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-Ejecuta `python3 scripts/verificar_electronica.py` y observa por qué la bomba sigue encendida en 45 % pero apagada en 60 %.
-
-**Respuesta esperada:** Porque la FSM tiene **memoria (histéresis)**: en 45 % venía de encenderse al caer a 18 %; en 60 % venía de apagarse al llegar a 82 %.
-
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | Estados posibles con 3 flip-flops | \(2^3 = 8\) estados (0 a 7) |
-| **2** | Frecuencia de salida de un Flip-Flop T (toggle) con reloj de 1 kHz | \(500\text{ Hz}\) (divisor por 2) |
-| **3** | Diferencia entre latch y flip-flop | Latch sensible a nivel; flip-flop sensible a flanco |
-| **4** | Flip-flops mínimos para un reloj de 0 a 59 segundos | 6 flip-flops (\(2^6 = 64 \ge 60\)) |
-| **5** | ¿Qué bloque físico se usa para aislar un filtro RC de un ADC? | Op-Amp seguidor de voltaje (buffer) |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+¿Cuántos estados máximos codifican 5 flip-flops?
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 17] %s | Script: scripts/verificar_electronica.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Qué curso sigue ahora en tu ruta lineal hacia Control 1 (Ogata)?
-
-**Respuesta esperada:** [Señales, Sistemas y Automatización](/curso/senales-sistemas/0) (12 módulos: LTI, Laplace, Fourier, Z, GRAFCET, PLC y SCADA/DCS).
+\[
+\begin{aligned}
+2^5 = 32 \text{ estados (del } 0 \text{ al } 31\text{)}
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Fundamentos de Sistemas Digitales (9ª ed.)** — Thomas L. Floyd, Cap. 7–8 (Flip-flops y contadores).
-- **Fundamentos de Circuitos Eléctricos (5ª ed.)** — Alexander & Sadiku (Repaso integral).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** ¡Completaste los 18 módulos de **Circuitos y Electrónica**! Avanza ahora hacia [Señales, Sistemas y Automatización](/curso/senales-sistemas/0) para dominar Laplace, Fourier, Transformada Z y PLCs antes de Ogata.
+Un Flip-Flop T (toggle) recibe \(f_{\text{CLK}} = 1\,\text{kHz}\). ¿Cuál es la frecuencia en \(Q\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+f_Q = \frac{1000}{2} = 500\,\text{Hz}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+¿Cuántos flip-flops mínimos necesita un contador de segundos (0 a 59, módulo 60)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+2^5 = 32 < 60 \le 2^6 = 64 \implies 6\text{ flip-flops}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Un registro de desplazamiento de 8 bits recibe datos serie a \(f_{\text{CLK}} = 1\,\text{MHz}\). ¿Cuánto tarda en cargarse un byte completo?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+T_{\text{byte}} = 8 \times T_{\text{CLK}} = 8 \times 1\,\mu\text{s} = 8\,\mu\text{s}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Conecta toda la cadena: un sensor entrega \(0\text{–}100\,\text{mV}\) con ruido HF y quieres leerlo en un ADC de \(0\text{–}5\,\text{V}\). ¿Qué dos etapas analógicas van antes del ADC y con qué ganancia?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\text{1) Filtro pasa-bajos RC antialiasing} \quad + \quad \text{2) Op-Amp no inversor de ganancia } A_v = \frac{5\,\text{V}}{0.1\,\text{V}} = 50
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Floyd, *Fundamentos de Sistemas Digitales* (9ª ed.), Caps. 7–8. Siguiente curso: [Señales, Sistemas y Automatización](/curso/senales-sistemas/0).

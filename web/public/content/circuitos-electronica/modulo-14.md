@@ -1,146 +1,129 @@
 # Módulo 14: Amplificadores operacionales ideales y controladores analógicos P/PI/PD
 
-> **De dónde venimos:** Con transistores claros, pasas al circuito integrado que permite diseñar amplificadores, sumadores e integradores exactos con dos simples reglas: el Op-Amp.
+Aplicarás las dos reglas de oro del Op-Amp ideal, resolverás el problema real con carga \(R_L = 25\,\text{k}\Omega\) y construirás bloques PID analógicos.
 
-## Objetivos de aprendizaje
-- Aplicar las dos reglas de oro del Op-Amp ideal con realimentación negativa.
-- Resolver paso a paso el ejercicio real de tu captura: inversor con carga \(R_L = 25\text{ k}\Omega\) (\(V_o = -10\text{ V}, I_L = 0.4\text{ mA}, I_o = 0.5\text{ mA}\)).
-- Reconocer bloques analógicos P, I, D y PI con Op-Amps usados en Control 1 (Módulo 7).
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Las 2 reglas de oro, Op-Amp inversor con carga y bloques PID · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Muchos estudiantes saben \(V_o = -\frac{R_f}{R_{in}} V_{in}\), pero fallan cuando les preguntan cuánta corriente total \(I_o\) entrega la salida del Op-Amp con una carga \(R_L\) conectada.
-
-> **Modelo mental:** Con realimentación negativa, el Op-Amp ajusta su salida como un servo obediente hasta lograr que sus dos entradas tengan el mismo voltaje (\(v_- = v_+\)), sin tragar corriente por ellas (\(i_- = i_+ = 0\)).
-
-#### Cómo funciona
-
-En el inversor del ejercicio real (\(V_{in} = 1\text{ V}, R_{in} = 10\text{ k}\Omega, R_f = 100\text{ k}\Omega, R_L = 25\text{ k}\Omega\)): por tierra virtual \(v_- = 0\text{ V}\), así que \(I_{in} = 1\text{ V}/10\text{ k}\Omega = 0.1\text{ mA}\), que pasa íntegra por \(R_f\) dando \(V_o = -10\text{ V}\). La corriente en la carga es \(I_L = 10\text{ V}/25\text{ k}\Omega = 0.4\text{ mA}\). Aplicando LKC en el nodo de salida: **\(I_o = I_f + I_L = 0.1 + 0.4 = 0.5\text{ mA}\)**.
+Con **realimentación negativa** y sin saturar, un Op-Amp ideal cumple dos reglas exactas: (1) **cortocircuito virtual** entre entradas (\(v_- = v_+\)) y (2) **corrientes de entrada nulas** (\(i_- = i_+ = 0\)). La corriente de **salida** \(I_o\) NO es nula: se halla aplicando LKC en el nodo de salida.
 
 \[
-v_- = v_+, \quad i_- = i_+ = 0, \qquad V_o = -\frac{R_f}{R_{in}}V_{in}, \qquad H_{\text{PI}}(s) = -\frac{R_f + \frac{1}{sC}}{R_{in}}
+v_- = v_+, \quad i_- = i_+ = 0, \qquad A_{v,\text{inv}} = -\frac{R_f}{R_{\text{in}}}, \qquad A_{v,\text{no-inv}} = 1 + \frac{R_f}{R_1}
 \]
 
-```mermaid
-flowchart LR
-  Vin["Vin = +1 V"] --> Rin["Rin = 10 kΩ (I=0.1 mA)"]
-  Rin --> Vm["Nodo v- = 0 V (tierra virtual)"]
-  Vm --> Rf["Rf = 100 kΩ"]
-  Rf --> Vo["Vo = -10 V (Io = 0.1 + 0.4 = 0.5 mA)"]
-  Vo --> RL["Carga RL = 25 kΩ (IL = 0.4 mA)"]
-```
+![Esquema de Op-Amp ideal inversor con carga RL de 25 kΩ](/content/figures/circuitos/m14-opamp-inversor-carga.svg)
 
-[Simulador Interactivo: Amplificador Operacional Inversor en vivo (Pestaña 2)](/visuals/temas/ingenieria/electronica-lab.html)
+[Simulador interactivo: Op-Amp Inversor y Saturación ±12 V (Pestaña 2)](/visuals/temas/ingenieria/electronica-lab.html)
 
-> **En 60 segundos:** Realimentación negativa → \(v_- = v_+\) y \(i_- = i_+ = 0\). Inversor: \(-R_f/R_{in}\); no inversor: \(1 + R_f/R_1\). La salida nunca supera los rieles de alimentación.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Aplicar LKC en el nodo de salida del Op-Amp (\(I_o = I_f + I_L\)) y verificar que \(|V_o| < V_{sat}\).
-> - **No:** Suponer que la corriente de salida \(I_o\) del Op-Amp es cero (solo las corrientes de *entrada* son cero).
+#### Ejemplo 1: Problema real — Op-Amp ideal inversor con carga \(R_L = 25\,\text{k}\Omega\)
 
-> **Predice antes de ejecutar:** ¿Qué ganancia tiene un Op-Amp **no inversor** con \(R_1 = 10\text{ k}\Omega\) y \(R_f = 90\text{ k}\Omega\)?
->
-> **Respuesta:** \(A_v = 1 + \frac{90}{10} = +10\) (sin invertir la fase y con altísima impedancia de entrada).
+Del circuito de la imagen (\(V_i = 1\,\text{V}\), \(R_{\text{in}} = 10\,\text{k}\Omega\), \(R_f = 100\,\text{k}\Omega\), \(R_L = 25\,\text{k}\Omega\)), halla \(I\), \(V_o\), \(I_L\) y la corriente de salida \(I_o\).
 
-> **Trampa común:** Aplicar \(v_- = v_+\) en un comparador en lazo abierto o con realimentación positiva: las reglas de oro SOLO valen con **realimentación negativa** y sin saturación.
+![Problema real — Op-Amp ideal inversor con carga \(R_L = 25\,\text{k}\Omega\)](/content/figures/parciales/opamp-inversor-carga.png)
 
-#### Glosario del tema
-- **Tierra virtual:** Nodo inversor mantenido a 0 V por la acción de realimentación negativa del Op-Amp aunque no toque tierra física.
-- **Seguidor de voltaje (Buffer):** Op-Amp con ganancia +1 que aísla dos etapas eliminando el efecto de carga.
+**Desarrollo paso a paso:**
 
-</details>
+\[
+\begin{aligned}
+\text{1) Tierra virtual: } v_p &= 0\,\text{V} \implies v_n = 0\,\text{V} \\
+\text{2) Corriente de entrada y realimentación: } I &= \frac{V_i - v_n}{10\,\text{k}\Omega} = \frac{1 - 0}{10\,\text{k}\Omega} = 0.1\,\text{mA} \\
+\text{3) Voltaje de salida: } V_o &= -\frac{R_f}{R_{\text{in}}}V_i = -\frac{100\,\text{k}}{10\,\text{k}}(1\,\text{V}) = \mathbf{-10\,\text{V}} \\
+\text{4) Corriente en la carga: } |I_L| &= \frac{|V_o|}{R_L} = \frac{10\,\text{V}}{25\,\text{k}\Omega} = \mathbf{0.4\,\text{mA}} \;(\text{subiendo desde tierra}) \\
+\text{5) LKC en el nodo de salida: } I_o &= I + |I_L| = 0.1\,\text{mA} + 0.4\,\text{mA} = \mathbf{0.5\,\text{mA}}
+\end{aligned}
+\]
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+#### Ejemplo 2: Controlador analógico PI con Op-Amp (puente a Control 1)
 
-#### Implementación paso a paso
+Un Op-Amp inversor tiene \(R_{\text{in}} = 10\,\text{k}\Omega\) y en la realimentación \(R_f = 50\,\text{k}\Omega\) en serie con \(C = 2\,\mu\text{F}\). Halla \(H(s) = V_o(s)/V_i(s)\).
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/15_opamps.py` · Comando de verificación: `python3 src/15_opamps.py`.
+**Desarrollo paso a paso:**
 
-**Paso 1 — Crea y ejecuta `src/15_opamps.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/15_opamps.py
-# Ejercicio real de captura: Op-Amp inversor con carga RL = 25 kΩ
-Vin, Rin, Rf, RL = 1.0, 10e3, 100e3, 25e3
-I_in = Vin / Rin
-Vo = -I_in * Rf
-IL = abs(Vo) / RL
-Io = I_in + IL
-print(f"Vo = {Vo:.1f} V | I_f = {I_in*1e3:.2f} mA | I_L = {IL*1e3:.2f} mA | I_o = {Io*1e3:.2f} mA")
-EOF
-python3 src/15_opamps.py
-```
+\[
+\begin{aligned}
+Z_f(s) &= R_f + \frac{1}{sC} \implies H(s) = -\frac{Z_f(s)}{R_{\text{in}}} = -\left(\frac{R_f}{R_{\text{in}}} + \frac{1}{R_{\text{in}} C s}\right) \\
+H(s) &= -\left(5 + \frac{1}{(10^4)(2\times 10^{-6}) s}\right) = -\left(5 + \frac{50}{s}\right) \;\left(K_p = 5,\; K_i = 50\right)
+\end{aligned}
+\]
 
-#### Ejercicio verificable 1
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-Ejecuta `src/15_opamps.py` y confirma \(V_o = -10.0\text{ V}\), \(I_L = 0.40\text{ mA}\), \(I_o = 0.50\text{ mA}\).
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-**Respuesta esperada:** `Vo = -10.0 V | I_f = 0.10 mA | I_L = 0.40 mA | I_o = 0.50 mA`.
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | Inversor \(R_{in}=2\text{ k}\Omega, R_f=20\text{ k}\Omega \implies A_v\) | \(-10\) |
-| **2** | No inversor \(R_1=5\text{ k}\Omega, R_f=20\text{ k}\Omega \implies A_v\) | \(+5\) |
-| **3** | Seguidor de tensión (\(V_o\) conectado directo a \(v_-\)) | \(A_v = +1\) (buffer aislador) |
-| **4** | Inversor con \(C\) en realimentación y \(R\) en entrada | Integrador: \(H(s) = -\frac{1}{RCs}\) |
-| **5** | ¿Qué pasa si calculas \(V_o = -18\text{ V}\) con alimentación \(\pm 12\text{ V}\)? | Se satura aproximadamente en \(-12\text{ V}\) |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Calcula \(V_o\) de un inversor con \(R_{\text{in}} = 2\,\text{k}\Omega\), \(R_f = 20\,\text{k}\Omega\) y \(V_i = 0.4\,\text{V}\).
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 14] %s | Script: src/15_opamps.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Qué impedancia \(Z_f(s)\) en la realimentación de un Op-Amp inversor implementa un controlador Proporcional-Integral (PI)?
-
-**Respuesta esperada:** Una resistencia \(R_f\) en serie con un capacitor \(C\): \(Z_f(s) = R_f + \frac{1}{sC}\).
+\[
+\begin{aligned}
+V_o &= -\frac{20}{2}(0.4) = -4.0\,\text{V}
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Diseño con Amplificadores Operacionales (3ª ed.)** — Sergio Franco, Cap. 1–2.
-- **Ingeniería de Control Moderna (5ª ed.)** — Ogata, Cap. 3 (Controladores con Op-Amps).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora combinas Op-Amps, Zener y microcontroladores en el [Módulo 15: Filtros activos, fuentes reguladas y Arduino](/curso/circuitos-electronica/15).
+Calcula la ganancia de un **no inversor** con \(R_1 = 5\,\text{k}\Omega\) y \(R_f = 20\,\text{k}\Omega\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+A_v &= 1 + \frac{20}{5} = +5
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+En un sumador inversor con \(R_f = 10\,\text{k}\Omega\), \(R_1 = 5\,\text{k}\Omega\) (\(V_1 = 1\,\text{V}\)) y \(R_2 = 10\,\text{k}\Omega\) (\(V_2 = 3\,\text{V}\)), calcula \(V_o\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+V_o &= -R_f\left(\frac{V_1}{R_1} + \frac{V_2}{R_2}\right) = -10\,\text{k}\left(\frac{1}{5\,\text{k}} + \frac{3}{10\,\text{k}}\right) = -5\,\text{V}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+El inversor del Ejercicio 1 se alimenta con \(\pm 12\,\text{V}\) y recibe \(V_i = 2\,\text{V}\). ¿Cuál es la salida real?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+V_{o,\text{teórico}} &= -10(2) = -20\,\text{V} \implies \text{se satura en } V_o \approx -12\,\text{V}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Si al Op-Amp del Problema Real le cambias la carga a \(R_L = 5\,\text{k}\Omega\), calcula la nueva corriente total de salida \(I_o\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+|I_L| &= \frac{10\,\text{V}}{5\,\text{k}\Omega} = 2.0\,\text{mA} \implies I_o = 0.1 + 2.0 = 2.1\,\text{mA}
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Coughlin & Driscoll, *Amplificadores Operacionales* (5ª ed.), Caps. 1–3; Sergio Franco, Cap. 1–2.

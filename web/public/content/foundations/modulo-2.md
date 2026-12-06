@@ -21,8 +21,6 @@ Al terminar este módulo podrás:
 8. Programación dinámica — resolver una vez, recordar el resultado.
 9. Proyecto 2: gestor de inventario con análisis de rendimiento.
 
-> **De dónde venimos:** En el [Módulo 1: Lógica y programación](/curso/foundations/1) cerraste *Práctica verificable de Lógica y programación*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Estructuras de datos, algoritmos y complejidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
-
 ## Aprende construyendo
 
 ### Tema 1: Elegir estructuras según las operaciones · Básico · 50 min
@@ -45,77 +43,9 @@ recorre la lista buscando su guía. Un compañero propuso guardar «la posición
 Funcionó hasta que se entregó el primer envío: desde ese momento, el sistema mostraba el destino de otro
 cliente. ¿Dónde conviene guardar los envíos para encontrarlos por guía sin errores?
 
-#### Glosario del tema
-
-**estructura de datos**
-- **Definición técnica:** forma de organizar varios valores en memoria que define qué operaciones son posibles y cuánto trabajo cuesta cada una.
-- **En palabras sencillas:** el mueble donde guardas las cosas: un estante, un archivador con etiquetas o una caja.
-- **Dónde se rompe la comparación:** un mueble no cambia de precio; una estructura hace barata una operación y cara otra.
-- **Ejemplo:** guardar guías en una lista o en un mapa cambia cómo las buscas.
-- **Error típico:** elegir la estructura por costumbre, sin preguntarte qué operación se repetirá más.
-
-**lista**
-- **Definición técnica:** secuencia ordenada de valores (`List`); conserva el orden de inserción y admite repetidos. `ArrayList` es la implementación que puede crecer.
-- **En palabras sencillas:** una fila numerada: cada cosa tiene su puesto.
-- **Dónde se rompe la comparación:** en una fila real nadie cambia de puesto si otro se va; en una lista, al borrar uno, los de atrás corren.
-- **Ejemplo:** `List<String> envios = new ArrayList<>(List.of("RF-101", "RF-102"));`; `envios.add("RF-103")` agrega al final.
-- **Error típico:** confundir la posición de un elemento con su identidad, como en el problema de este tema.
-
-**índice**
-- **Definición técnica:** número entero que indica la posición de un elemento en una secuencia; en Java empieza en `0`.
-- **En palabras sencillas:** el número del puesto en la fila.
-- **Dónde se rompe la comparación:** en una fila real el primero es el 1; en Java el primero es el 0.
-- **Ejemplo:** en `List.of("RF-101", "RF-102")`, `envios.get(1)` es `"RF-102"`.
-- **Error típico:** pedir `envios.get(2)` en una lista de 2 elementos produce `IndexOutOfBoundsException: Index 2 out of bounds for length 2`.
-
-**mapa**
-- **Definición técnica:** colección de pares clave-valor (`Map`) que localiza un valor a partir de su clave sin recorrer los demás. `HashMap` no garantiza orden; `LinkedHashMap` conserva el orden de inserción.
-- **En palabras sencillas:** un archivador con pestañas: buscas la pestaña por su nombre y abres directo.
-- **Dónde se rompe la comparación:** un archivador puede tener dos pestañas iguales; un mapa nunca repite una clave.
-- **Ejemplo:** `estado.put("RF-101", "pendiente")`; `estado.get("RF-101")` devuelve `"pendiente"`.
-- **Error típico:** usar sin comprobar el resultado de una clave que no existe: `get` devuelve `null` y el método siguiente falla con `NullPointerException`.
-
-**clave**
-- **Definición técnica:** valor único dentro de un mapa que identifica a otro valor; también lo usan los conjuntos. Debe tener bien definidos `equals` y `hashCode` (Tema 6).
-- **En palabras sencillas:** el nombre de la pestaña del archivador.
-- **Dónde se rompe la comparación:** si la clave cambia después de guardarla, el mapa ya no la encuentra.
-- **Ejemplo:** en `estado.put("RF-101", "pendiente")`, la clave es `"RF-101"`.
-- **Error típico:** usar como clave un objeto mutable y modificarlo después: el valor queda guardado pero inencontrable.
-
-**tipo genérico (`List<String>`)**
-- **Definición técnica:** tipo que se completa con otro entre `< >`; dice qué guarda la colección y el compilador lo vigila.
-- **En palabras sencillas:** la etiqueta de la caja dice «solo textos» o «solo envíos».
-- **Dónde se rompe la comparación:** `< >` solo admite objetos: para números se usa `Integer` o `Double`, no `int` ni `double`.
-- **Ejemplo:** `Map<String, Envio> porGuia` guarda envíos con su guía como clave.
-- **Error típico:** escribir `List<int>`: no compila (`unexpected type`).
-
-**conjunto**
-- **Definición técnica:** colección de valores únicos (`Set`) que responde rápido si un valor pertenece o no; `HashSet` no tiene orden ni posiciones.
-- **En palabras sencillas:** una bolsa donde cada cosa aparece una sola vez.
-- **Dónde se rompe la comparación:** en una bolsa puedes meter dos manzanas iguales; en un conjunto, la segunda desaparece.
-- **Ejemplo:** `new HashSet<>(List.of("Cali", "Cali", "Pasto"))` queda con 2 elementos; `ciudades.contains("Cali")` da `true`.
-- **Error típico:** pedir una posición: `ciudades.get(0)` no compila (`cannot find symbol`). Y `Set.of("Cali", "Cali")` falla al ejecutar con `IllegalArgumentException: duplicate element: Cali`.
-
-**record**
-- **Definición técnica:** clase compacta e inmutable que agrupa un número fijo de valores con nombre (Módulo 1, Tema 1).
-- **En palabras sencillas:** un sobre sellado con datos que siempre van juntos.
-- **Dónde se rompe la comparación:** un sobre se puede abrir y cambiar; para «cambiar» un record creas otro nuevo.
-- **Ejemplo:** `Coordenada coordenada = new Coordenada(4.61, -74.08)`; `coordenada.latitud()` da `4.61`.
-- **Error típico:** asignar a un componente: `coordenada.latitud = 5` no compila (`cannot assign a value to final variable`).
-
-**mutable**
-- **Definición técnica:** propiedad de un objeto cuyo contenido puede cambiar después de creado sin crear otro objeto; lo contrario es inmutable.
-- **En palabras sencillas:** algo que puedes editar en el sitio, como una libreta; lo inmutable es como algo impreso.
-- **Dónde se rompe la comparación:** una variable que apunta a algo inmutable sí se puede reasignar a otro valor.
-- **Ejemplo:** `ArrayList`, `HashMap` y `HashSet` son mutables; `String`, los records y las listas de `List.of` son inmutables.
-- **Error típico:** intentar agregar a una lista de `List.of(...)`: `UnsupportedOperationException`. Para una lista que crece, `new ArrayList<>(List.of(...))`.
-
-**null**
-- **Definición técnica:** valor especial de Java que significa «no apunta a ningún objeto»; es lo que devuelve `Map.get` para una clave inexistente.
-- **En palabras sencillas:** una casilla vacía.
-- **Dónde se rompe la comparación:** no produce error hasta que le pides algo: llamar un método sobre `null` lanza `NullPointerException`.
-- **Ejemplo:** `porGuia.get("RF-999")` devuelve `null` porque esa guía no existe.
-- **Error típico:** usar el resultado sin comprobarlo: `porGuia.get("RF-999").destino()` termina con `NullPointerException`.
+#### Conceptos clave
+- **estructura de datos:** forma de organizar varios valores en memoria que define qué operaciones son posibles y cuánto trabajo cuesta cada una.
+- **lista:** secuencia ordenada de valores (`List`); conserva el orden de inserción y admite repetidos. `ArrayList` es la implementación que puede crecer.
 
 #### CÓMO FUNCIONA
 Antes de elegir, escribe la operación que tu programa hará miles de veces. Si importan el orden o la posición,
@@ -191,13 +121,13 @@ latitud: 4.61 | longitud: -74.08
 - Línea 19: `contains` pregunta si el valor pertenece al conjunto.
 - Líneas 21–22: los componentes del record se leen con sus métodos `latitud()` y `longitud()`.
 
-> **Error común.** Pedir una clave que no existe y usar el resultado. `porGuia.get("RF-999").destino()` termina con
-> `NullPointerException: Cannot invoke "...destino()" because the return value of "java.util.Map.get(Object)" is null`.
-> El mensaje dice exactamente qué fue `null`. Si la ausencia es normal, compruébala antes o usa
-> `getOrDefault`.
+**Error común.** Pedir una clave que no existe y usar el resultado. `porGuia.get("RF-999").destino()` termina con
+`NullPointerException: Cannot invoke "...destino()" because the return value of "java.util.Map.get(Object)" is null`.
+El mensaje dice exactamente qué fue `null`. Si la ausencia es normal, compruébala antes o usa
+`getOrDefault`.
 
-> **Error común.** Tratar un conjunto como lista. `ciudades.get(0)` no compila: un conjunto no tiene posiciones,
-> solo pertenencia.
+**Error común.** Tratar un conjunto como lista. `ciudades.get(0)` no compila: un conjunto no tiene posiciones,
+solo pertenencia.
 
 #### Problema resuelto 1.2
 Reproduce el fallo del problema: guarda la posición de `RF-102`, entrega `RF-101` y vuelve a consultar.
@@ -250,11 +180,11 @@ guía inexistente con get: null
 - Línea 21: la clave `"RF-102"` sigue apuntando al envío correcto, sin importar qué se borre.
 - Línea 22: `get` devuelve `null` para una guía inexistente.
 
-> **Buena práctica.** Identifica los datos por un valor propio y estable (guía, cédula, código), no por su posición.
-> Las posiciones cambian cada vez que alguien inserta o borra.
+**Buena práctica.** Identifica los datos por un valor propio y estable (guía, cédula, código), no por su posición.
+Las posiciones cambian cada vez que alguien inserta o borra.
 
-> **Prevenir errores.** Cuando construyas un mapa desde una lista, compara `porGuia.size()` con
-> `envios.size()`. Si difieren, había claves repetidas y algunos datos se perdieron.
+**Prevenir errores.** Cuando construyas un mapa desde una lista, compara `porGuia.size()` con
+`envios.size()`. Si difieren, había claves repetidas y algunos datos se perdieron.
 
 #### Checkpoint 1.1
 Tras `envios.remove(0)` en el Problema resuelto 1.2, ¿qué produce `envios.get(2)`?
@@ -270,8 +200,6 @@ Respuesta: un conjunto. Solo importa la pertenencia (`visitadas.contains(ciudad)
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/estructuras` y entra con `cd ~/labs/estructuras`.
@@ -339,42 +267,9 @@ La planificadora de rutas de RutaFlow edita el recorrido del día y a veces se e
 solicitudes de recogida deben atenderse en el **orden en que llegaron**. Son dos reglas opuestas: ¿qué
 estructura respeta cada una?
 
-#### Glosario del tema
-
-**tipo abstracto de datos**
-- **Definición técnica:** descripción de una colección por las operaciones que ofrece y sus reglas, sin fijar cómo se guardan los datos por dentro.
-- **En palabras sencillas:** el contrato de un servicio: dice qué puedes pedir, no cómo se hace en la cocina.
-- **Dónde se rompe la comparación:** el contrato no menciona tiempos, pero la implementación que elijas sí decide cuánto tarda.
-- **Ejemplo:** una pila se define por «apilar» y «desapilar»; por dentro puede usar un `ArrayList`.
-- **Error típico:** dejar los datos internos sin `private` y que otro código los toque directamente, rompiendo la regla que el tipo promete.
-
-**pila (LIFO)**
-- **Definición técnica:** tipo abstracto de datos donde solo se agrega y se quita por el mismo extremo, la cima; sigue la regla LIFO (*last in, first out*).
-- **En palabras sencillas:** una torre de platos: pones arriba y sacas de arriba.
-- **Dónde se rompe la comparación:** en una torre real puedes sacar un plato del medio con cuidado; en una pila, no.
-- **Ejemplo:** con una lista, `add` apila y `removeLast()` desapila el último.
-- **Error típico:** desapilar una pila vacía: `removeLast()` produce `NoSuchElementException`.
-
-**cola (FIFO)**
-- **Definición técnica:** tipo abstracto de datos donde se agrega por un extremo y se quita por el otro; sigue la regla FIFO (*first in, first out*).
-- **En palabras sencillas:** la fila del banco: el primero que llega es el primero que atienden.
-- **Dónde se rompe la comparación:** en un banco alguien se puede colar; en una cola el orden de llegada es la única regla.
-- **Ejemplo:** solicitudes de recogida: entra Ana, luego Beto; sale primero Ana.
-- **Error típico:** implementarla con `lista.remove(0)`, que funciona pero se vuelve lenta cuando la cola crece.
-
-**ArrayDeque**
-- **Definición técnica:** clase `java.util.ArrayDeque`, cola de dos extremos que agrega y quita por ambos lados sin mover el resto de los elementos; se usa a través del tipo `Deque`.
-- **En palabras sencillas:** una fila con puerta adelante y atrás: entrar y salir no obliga a nadie a moverse.
-- **Dónde se rompe la comparación:** no tiene acceso por posición: no hay `get(5000)`.
-- **Ejemplo:** `recogidas.addLast("Ana")` agrega atrás; `recogidas.pollFirst()` saca de adelante.
-- **Error típico:** sacar de una cola vacía: `pollFirst()` devuelve `null` en silencio, y `removeFirst()` lanza `NoSuchElementException`.
-
-**System.nanoTime**
-- **Definición técnica:** método que devuelve un contador de nanosegundos con la mayor precisión del sistema; restando dos lecturas se obtiene cuánto duró un trozo de código.
-- **En palabras sencillas:** un cronómetro: lo lees al empezar, lo lees al terminar y restas.
-- **Dónde se rompe la comparación:** el número por sí solo no es una hora del día; solo sirve la resta.
-- **Ejemplo:** `long inicio = System.nanoTime(); ... double segundos = (System.nanoTime() - inicio) / 1e9;`.
-- **Error típico:** medir una sola vez algo que dura microsegundos; el ruido del sistema y el compilador JIT de Java dominan y la cifra engaña.
+#### Conceptos clave
+- **tipo abstracto de datos:** descripción de una colección por las operaciones que ofrece y sus reglas, sin fijar cómo se guardan los datos por dentro.
+- **pila (LIFO):** tipo abstracto de datos donde solo se agrega y se quita por el mismo extremo, la cima; sigue la regla LIFO (*last in, first out*).
 
 #### CÓMO FUNCIONA
 Una pila y una cola guardan lo mismo; cambia **por dónde sale** el siguiente elemento. En la pila sale el más
@@ -463,12 +358,12 @@ tras 1 rehacer:   deshacer = [A, B] rehacer = [C]
 - Línea 32: una sola línea hace el «Deshacer» completo: saca de una pila y apila en la otra.
 - Línea 36: el «Rehacer» devuelve `B`, el último deshecho, a la pila de deshacer.
 
-> **Error común.** Pulsar «Deshacer» sin nada que deshacer. `deshacer.desapilar()` con la pila vacía termina con
-> `NoSuchElementException`, con `at Deshacer$Pila.desapilar(Deshacer.java:10)` en la traza. Comprueba antes con
-> `estaVacia()` y desactiva el botón.
+**Error común.** Pulsar «Deshacer» sin nada que deshacer. `deshacer.desapilar()` con la pila vacía termina con
+`NoSuchElementException`, con `at Deshacer$Pila.desapilar(Deshacer.java:10)` en la traza. Comprueba antes con
+`estaVacia()` y desactiva el botón.
 
-> **Ingeniería de software.** Encerrar la lista dentro de `Pila` permite cambiar la implementación (por un
-> `ArrayDeque`, por ejemplo) sin tocar el código que usa `apilar` y `desapilar`.
+**Ingeniería de software.** Encerrar la lista dentro de `Pila` permite cambiar la implementación (por un
+`ArrayDeque`, por ejemplo) sin tocar el código que usa `apilar` y `desapilar`.
 
 #### Problema resuelto 2.2
 Atiende las recogidas en orden de llegada y compara el tiempo de vaciar una cola con `ArrayList` y con `ArrayDeque`.
@@ -527,11 +422,11 @@ n=200000: ArrayList.remove(0) 1.5960 s | ArrayDeque.pollFirst() 0.0003 s
 - `%.4f` escribe el número con 4 decimales usando el idioma de tu sistema: en un equipo configurado en español
   verás `0,3920` con coma en vez de punto. Es el mismo número.
 
-> **Rendimiento.** Tus segundos serán distintos, pero la proporción se repite: con `ArrayList.remove(0)`, duplicar los
-> datos multiplica el tiempo por cerca de 4. En el Tema 4 aprenderás a nombrar ese crecimiento.
+**Rendimiento.** Tus segundos serán distintos, pero la proporción se repite: con `ArrayList.remove(0)`, duplicar los
+datos multiplica el tiempo por cerca de 4. En el Tema 4 aprenderás a nombrar ese crecimiento.
 
-> **Buena práctica.** Si necesitas sacar por adelante, usa `ArrayDeque` desde el principio. Cambiar de estructura
-> cuando el sistema ya está lento cuesta mucho más.
+**Buena práctica.** Si necesitas sacar por adelante, usa `ArrayDeque` desde el principio. Cambiar de estructura
+cuando el sistema ya está lento cuesta mucho más.
 
 #### Checkpoint 2.1
 Partiendo de la última línea de la salida de `Deshacer.java`, pulsas «Deshacer» una vez más. ¿Cómo quedan las pilas?
@@ -542,8 +437,6 @@ Respuesta: `deshacer = [A]` y `rehacer = [C, B]`. Sale `B` de la cima de deshace
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/pila-cola` y entra con `cd ~/labs/pila-cola`.
@@ -608,42 +501,9 @@ RutaFlow guarda las horas límite de entrega de 1000 envíos, ordenadas de menor
 pregunta a cada rato si hay un envío que venza a cierta hora. Revisar los 1000 uno por uno funciona, pero es
 lento. ¿Se puede aprovechar que el arreglo está ordenado? ¿Y qué pasa si alguien lo entrega desordenado?
 
-#### Glosario del tema
-
-**búsqueda lineal**
-- **Definición técnica:** algoritmo que compara el objetivo con cada elemento de la secuencia, del primero al último, hasta encontrarlo o agotarla.
-- **En palabras sencillas:** buscar un nombre en una lista leyendo renglón por renglón.
-- **Dónde se rompe la comparación:** una persona salta con la vista; el programa compara cada elemento, sin excepción.
-- **Ejemplo:** buscar `1501` entre 1000 valores donde no está cuesta 1000 comparaciones.
-- **Error típico:** devolver `-1` dentro del bucle, en el primer elemento distinto, en vez de después de revisarlos todos.
-
-**búsqueda binaria**
-- **Definición técnica:** algoritmo para secuencias ordenadas que compara el objetivo con el elemento central y descarta la mitad donde no puede estar, hasta encontrarlo o vaciar el rango.
-- **En palabras sencillas:** buscar una palabra en el diccionario abriendo por la mitad y quedándote con la mitad correcta.
-- **Dónde se rompe la comparación:** en papel abres «más o menos» por la mitad; el programa calcula el centro exacto con la división entera `/` entre dos `int`.
-- **Ejemplo:** buscar `1501` entre 1000 valores ordenados cuesta 10 comparaciones.
-- **Error típico:** aplicarla a un arreglo desordenado: no falla, devuelve una respuesta equivocada.
-
-**precondición**
-- **Definición técnica:** condición que debe cumplirse antes de llamar a un método para que su resultado sea correcto; si no se cumple, el método no promete nada.
-- **En palabras sencillas:** el requisito de entrada, como «el horno debe estar caliente antes de meter el pan».
-- **Dónde se rompe la comparación:** con el horno frío notas el problema; con una precondición rota el programa suele seguir sin avisar.
-- **Ejemplo:** la búsqueda binaria exige que `valores` esté ordenado de menor a mayor.
-- **Error típico:** no escribirla en ningún lado y suponer que quien llama la conoce.
-
-**postcondición**
-- **Definición técnica:** condición que el método garantiza al terminar, siempre que la precondición se haya cumplido.
-- **En palabras sencillas:** lo que el método promete entregar.
-- **Dónde se rompe la comparación:** la promesa solo vale si se cumplió el requisito de entrada.
-- **Ejemplo:** «si devuelve `i >= 0`, entonces `valores[i] == objetivo`; si devuelve `-1`, el objetivo no está».
-- **Error típico:** devolver `-1` para «no está» y también para «hubo un error», mezclando dos significados.
-
-**invariante de ciclo**
-- **Definición técnica:** afirmación que es verdadera antes de cada vuelta de un bucle; si se mantiene y el bucle termina, permite demostrar el resultado.
-- **En palabras sencillas:** una regla que el bucle nunca rompe, como «si el objetivo existe, está entre `izquierda` y `derecha`».
-- **Dónde se rompe la comparación:** no es una regla que pongas para el bucle: es algo que demuestras que el bucle cumple.
-- **Ejemplo:** `assert !estaEntre(valores, objetivo, 0, n - 1) || estaEntre(valores, objetivo, izquierda, derecha);`.
-- **Error típico:** escribir `derecha = medio` en vez de `medio - 1`: el rango puede no achicarse y el bucle no termina.
+#### Conceptos clave
+- **búsqueda lineal:** algoritmo que compara el objetivo con cada elemento de la secuencia, del primero al último, hasta encontrarlo o agotarla.
+- **búsqueda binaria:** algoritmo para secuencias ordenadas que compara el objetivo con el elemento central y descarta la mitad donde no puede estar, hasta encontrarlo o vaciar el rango.
 
 #### CÓMO FUNCIONA
 La búsqueda lineal no necesita nada del arreglo. Por eso, en el peor caso, compara todos los elementos.
@@ -768,10 +628,10 @@ objetivo 1501 | lineal: (-1, 1000) | binaria: (-1, 10)
 - Línea 32: con `java Busquedas.java`, Java ejecuta el `main` de la primera clase del archivo y busca `Resultado` en `Resultado.java`, en la misma carpeta.
 - Salida: para `1501`, la lineal hizo 1000 comparaciones y la binaria 10.
 
-> **Error común.** Ordenar números guardados como texto. Las guías `"RF-9"`, `"RF-10"` y `"RF-2"` ordenadas con
-> `Collections.sort` quedan `[RF-10, RF-2, RF-9]`: los `String` se comparan carácter por carácter, y `'1'` va
-> antes que `'2'` y que `'9'`. Una binaria sobre ese orden busca con otro criterio que el tuyo. Normaliza los
-> datos (por ejemplo, el número de la guía como `int`) antes de ordenar y buscar.
+**Error común.** Ordenar números guardados como texto. Las guías `"RF-9"`, `"RF-10"` y `"RF-2"` ordenadas con
+`Collections.sort` quedan `[RF-10, RF-2, RF-9]`: los `String` se comparan carácter por carácter, y `'1'` va
+antes que `'2'` y que `'9'`. Una binaria sobre ese orden busca con otro criterio que el tuyo. Normaliza los
+datos (por ejemplo, el número de la guía como `int`) antes de ordenar y buscar.
 
 #### Problema resuelto 3.2
 Reproduce el fallo silencioso de buscar en un arreglo desordenado y protege el método con su precondición.
@@ -833,11 +693,11 @@ rechazado: precondición violada: el arreglo no está ordenado
 - Líneas 24–25: `clone()` copia el arreglo y `Arrays.sort` ordena la copia; el original queda como estaba.
 - Línea 26: con el arreglo ordenado, `{2, 5, 9, 12, 20}`, el `2` aparece en la posición 0.
 
-> **Rendimiento.** Comprobar el orden recorre todo el arreglo, así que cuesta tanto como una búsqueda lineal.
-> Hazlo una vez, al recibir los datos, y no en cada búsqueda.
+**Rendimiento.** Comprobar el orden recorre todo el arreglo, así que cuesta tanto como una búsqueda lineal.
+Hazlo una vez, al recibir los datos, y no en cada búsqueda.
 
-> **Prevenir errores.** Escribe la precondición en la primera línea del método, como comentario o como
-> `if` que lanza una excepción. Quien use el método la verá antes de llamarlo.
+**Prevenir errores.** Escribe la precondición en la primera línea del método, como comentario o como
+`if` que lanza una excepción. Quien use el método la verá antes de llamarlo.
 
 #### Problema resuelto 3.3
 Traza la búsqueda binaria en `{2, 5, 9, 12, 20}` y comprueba el invariante en cada vuelta.
@@ -901,8 +761,8 @@ resultado: -1
 - Ningún `assert` falló: el invariante se mantuvo en todas las vueltas.
 - El `assert` recorre el arreglo, así que solo sirve para estudiar o probar, no para producción.
 
-> **Error común.** Si cambias la línea 13 por un invariante falso y ejecutas con `java -ea`, el programa se
-> detiene con `Exception in thread "main" java.lang.AssertionError`. Sin `-ea`, la misma línea no hace nada.
+**Error común.** Si cambias la línea 13 por un invariante falso y ejecutas con `java -ea`, el programa se
+detiene con `Exception in thread "main" java.lang.AssertionError`. Sin `-ea`, la misma línea no hace nada.
 
 #### Checkpoint 3.1
 En `{2, 5, 9, 12, 20}`, ¿cuántas comparaciones hace la binaria para encontrar `9`?
@@ -918,8 +778,6 @@ Respuesta: porque cada comparación descarta la mitad del rango, no un solo elem
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/busqueda` y entra con `cd ~/labs/busqueda`.
@@ -985,70 +843,9 @@ En producción llegan 4000 guías por lote y el mismo código tarda varias veces
 cambió el código: cambió `n`. ¿Cómo se predice, antes de llegar a producción, cuánto crecerá el trabajo de un
 programa cuando crecen sus datos?
 
-#### Glosario del tema
-
-**complejidad temporal**
-- **Definición técnica:** función `T(n)` que indica cuántas operaciones elementales ejecuta un algoritmo para una entrada de tamaño `n`.
-- **En palabras sencillas:** cuánto trabajo extra da el programa cada vez que le das más datos.
-- **Dónde se rompe la comparación:** no mide segundos; dos máquinas con el mismo `T(n)` tardan distinto.
-- **Ejemplo:** recorrer un arreglo de `n` pesos sumándolos hace del orden de `n` operaciones.
-- **Error típico:** confundirla con el tiempo medido en tu computador, que depende del hardware y de lo que esté corriendo.
-
-**operación elemental**
-- **Definición técnica:** instrucción cuyo costo no depende de `n`, como una asignación, una comparación o una suma de dos números; se cuenta como 1.
-- **En palabras sencillas:** el paso mínimo que vas a contar, como contar escalones en vez de medir metros.
-- **Dónde se rompe la comparación:** no toda línea de Java es elemental: `lista.contains(x)` recorre la lista entera.
-- **Ejemplo:** en `total = total + peso;` cuentas 1 operación.
-- **Error típico:** contar `Collections.sort(lista)` o `lista.remove(0)` como 1 operación, cuando por dentro hacen muchas.
-
-**peor caso y mejor caso**
-- **Definición técnica:** el peor caso es la entrada de tamaño `n` que obliga al máximo de operaciones; el mejor caso, la que necesita el mínimo.
-- **En palabras sencillas:** el peor día y el mejor día posibles para el algoritmo, con la misma cantidad de datos.
-- **Dónde se rompe la comparación:** el mejor caso casi nunca sirve para planear; se diseña pensando en el peor.
-- **Ejemplo:** la búsqueda lineal acierta al primer intento (mejor caso) o revisa los `n` (peor caso).
-- **Error típico:** medir solo con datos fáciles y concluir que el algoritmo es rápido.
-
-**notación O grande**
-- **Definición técnica:** `T(n)` es `O(f(n))` si existen constantes `c > 0` y `n0` tales que `T(n) <= c · f(n)` para todo `n >= n0`.
-- **En palabras sencillas:** una etiqueta que dice cómo crece el trabajo cuando `n` se hace grande, ignorando detalles pequeños.
-- **Dónde se rompe la comparación:** es un techo, no una medida exacta: `O(n)` no dice cuántos segundos tarda.
-- **Ejemplo:** `3n + 1` es `O(n)`, porque `3n + 1 <= 4n` para todo `n >= 1`.
-- **Error típico:** decir «es O(n), así que siempre es rápido»; con constantes enormes, un `O(n)` puede ser lento.
-
-**logaritmo**
-- **Definición técnica:** `log2(n)` es el exponente al que hay que elevar 2 para obtener `n`; equivale a cuántas veces se puede dividir `n` entre 2 hasta llegar a 1.
-- **En palabras sencillas:** cuántas veces partes por la mitad un montón hasta que queda uno.
-- **Dónde se rompe la comparación:** si `n` no es potencia de 2, el resultado tiene decimales y se redondea según el algoritmo.
-- **Ejemplo:** `log2(8) = 3`, porque `2 · 2 · 2 = 8`; `log2(1024) = 10`.
-- **Error típico:** creer que `O(log n)` crece como `O(n)`: con `n = 1 000 000`, `log2(n)` es apenas 20.
-
-**complejidad espacial**
-- **Definición técnica:** cantidad de memoria adicional que usa un algoritmo en función de `n`, sin contar la entrada.
-- **En palabras sencillas:** cuánto espacio extra de mesa necesitas para trabajar.
-- **Dónde se rompe la comparación:** la memoria se recupera al terminar; el tiempo gastado, no.
-- **Ejemplo:** `new HashSet<>(guias)` crea un conjunto con hasta `n` elementos: espacio `O(n)`.
-- **Error típico:** ganar tiempo creando estructuras enormes y quedarte sin memoria con datos reales.
-
-**ordenamiento**
-- **Definición técnica:** algoritmo que reorganiza una secuencia para que cada elemento sea menor o igual que el siguiente según una comparación.
-- **En palabras sencillas:** poner en fila de menor a mayor, como ordenar cartas en la mano.
-- **Dónde se rompe la comparación:** con cartas ves todo de un vistazo; el programa solo compara dos valores a la vez.
-- **Ejemplo:** `Arrays.sort` deja `{7, 3, 9, 1}` como `[1, 3, 7, 9]`.
-- **Error típico:** ordenar una lista creada con `List.of(...)`: es inmutable y `Collections.sort` lanza `UnsupportedOperationException`. Cópiala antes con `new ArrayList<>(...)`.
-
-**recursión**
-- **Definición técnica:** técnica en la que un método se llama a sí mismo con una versión más pequeña del problema; cada llamada pendiente queda en la pila de llamadas.
-- **En palabras sencillas:** resolver una tarea pidiéndole a alguien igual a ti que resuelva una parte más pequeña.
-- **Dónde se rompe la comparación:** las llamadas no son personas en paralelo: esperan una encima de otra, como la pila del Tema 2.
-- **Ejemplo:** `factorial(4) = 4 · factorial(3)`.
-- **Error típico:** olvidar el caso base: produce `java.lang.StackOverflowError`.
-
-**caso base**
-- **Definición técnica:** condición de un método recursivo que devuelve un resultado sin volver a llamarse; detiene la recursión.
-- **En palabras sencillas:** el escalón donde la escalera termina.
-- **Dónde se rompe la comparación:** si cada llamada no se acerca al caso base, la escalera nunca termina.
-- **Ejemplo:** `if (n <= 1) return 1;` en el factorial.
-- **Error típico:** un caso base que nunca se alcanza, como `n == 0` cuando `n` baja de 2 en 2 desde un impar.
+#### Conceptos clave
+- **complejidad temporal:** función `T(n)` que indica cuántas operaciones elementales ejecuta un algoritmo para una entrada de tamaño `n`.
+- **operación elemental:** instrucción cuyo costo no depende de `n`, como una asignación, una comparación o una suma de dos números; se cuenta como 1.
 
 #### CÓMO FUNCIONA
 **Paso 1: contar.** Toma un método que suma pesos y guarda el mayor. Cuenta cada operación elemental. Antes
@@ -1232,9 +1029,9 @@ $ java Crecimiento.java
 - Salida: al duplicar `n`, la lineal se duplica y la cuadrática se multiplica por 4.
 - Con `n = 1024`, la cuadrática hace 1 048 576 pasos; la binaria, 11.
 
-> **Error común.** Creer que una línea de Java es una operación elemental. `if (guias.contains(guia))` dentro de
-> un `for (String guia : nuevas)` parece un solo bucle, pero `contains` sobre un `ArrayList` recorre la lista:
-> el total es `O(n²)`.
+**Error común.** Creer que una línea de Java es una operación elemental. `if (guias.contains(guia))` dentro de
+un `for (String guia : nuevas)` parece un solo bucle, pero `contains` sobre un `ArrayList` recorre la lista:
+el total es `O(n²)`.
 
 #### Problema resuelto 4.3
 Mide el tiempo real de dos validadores de guías repetidas con 10 000, 20 000 y 40 000 guías.
@@ -1306,9 +1103,9 @@ n=40000: anidado 0.1486 s | con HashSet 0.004918 s
 - Líneas 33–35: `System.nanoTime()` da un reloj en nanosegundos; la resta, dividida entre `1e9`, da segundos.
 - Salida: el tiempo anidado se multiplica por cerca de 4 al duplicar `n`; el del `HashSet`, por cerca de 2. Tus números serán otros, y con el sistema en español saldrán con coma decimal.
 
-> **Rendimiento.** Para estimar el tiempo con más datos, mide en dos tamaños y mira la razón. Una razón cercana a
-> 2 al duplicar sugiere `O(n)`; cercana a 4, `O(n²)`. Con 1000 veces más guías, un `O(n²)` tardaría un millón de veces más.
-> Repite la medición varias veces: un tiempo suelto puede salir alto porque la JVM estaba haciendo otra cosa.
+**Rendimiento.** Para estimar el tiempo con más datos, mide en dos tamaños y mira la razón. Una razón cercana a
+2 al duplicar sugiere `O(n)`; cercana a 4, `O(n²)`. Con 1000 veces más guías, un `O(n²)` tardaría un millón de veces más.
+Repite la medición varias veces: un tiempo suelto puede salir alto porque la JVM estaba haciendo otra cosa.
 
 #### Problema resuelto 4.4
 Ordena pesos con inserción y con mezcla, comprueba que coinciden con `Arrays.sort` y cuenta sus comparaciones.
@@ -1421,9 +1218,9 @@ n=4000: inserción 3,977,484 comparaciones | mezcla 42,764
 - Línea 64: `%,9d` agrupa miles con coma; `Locale.ROOT` fija ese formato aunque tu sistema esté en español.
 - Salida: al duplicar `n`, inserción multiplica sus comparaciones por cerca de 4; mezcla, por poco más de 2.
 
-> **Buena práctica.** En código real usa `Arrays.sort` o `List.sort`. Están afinados para cada tipo de dato y
-> probados por millones de programas: para objetos usan TimSort, `O(n log n)` en el peor caso. Escribe tus
-> propios ordenamientos solo para aprender.
+**Buena práctica.** En código real usa `Arrays.sort` o `List.sort`. Están afinados para cada tipo de dato y
+probados por millones de programas: para objetos usan TimSort, `O(n log n)` en el peor caso. Escribe tus
+propios ordenamientos solo para aprender.
 
 #### Problema resuelto 4.5
 Traza las llamadas recursivas de `factorial(4)`.
@@ -1472,9 +1269,9 @@ resultado: 24
 - Línea 17: la primera llamada empieza en el nivel `0`.
 - Salida: las llamadas bajan hasta `factorial(1)` y luego los resultados suben en orden inverso, como una pila.
 
-> **Error común.** Olvidar el caso base. Con `long f(long n) { return n * f(n - 1); }`, la llamada `f(4)` termina con
-> `Exception in thread "main" java.lang.StackOverflowError`, seguido de muchas líneas `at SinBase.f(SinBase.java:2)`.
-> La pila de llamadas de Java tiene un tamaño fijo; cuando se llena, el programa se detiene.
+**Error común.** Olvidar el caso base. Con `long f(long n) { return n * f(n - 1); }`, la llamada `f(4)` termina con
+`Exception in thread "main" java.lang.StackOverflowError`, seguido de muchas líneas `at SinBase.f(SinBase.java:2)`.
+La pila de llamadas de Java tiene un tamaño fijo; cuando se llena, el programa se detiene.
 
 #### Checkpoint 4.1
 Un método tiene un bucle de `n` vueltas y, después, otro bucle de `n` vueltas con un bucle interno de `n` vueltas. ¿Cuál es su O grande?
@@ -1490,8 +1287,6 @@ Respuesta: 12. Duplicar `n` agrega solo una división a la mitad.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/complejidad` y entra con `cd ~/labs/complejidad`.
@@ -1561,56 +1356,9 @@ Un arreglo ordenado permite búsqueda binaria, pero insertar en medio corre todo
 con `remove(0)` en el Tema 2. ¿Existe una estructura que se mantenga ordenada al insertar y que siga buscando
 descartando mitades?
 
-#### Glosario del tema
-
-**árbol**
-- **Definición técnica:** estructura de datos jerárquica formada por nodos conectados, donde cada nodo tiene un solo padre, salvo la raíz, y no hay ciclos.
-- **En palabras sencillas:** un organigrama: una persona arriba y, debajo, quienes dependen de ella.
-- **Dónde se rompe la comparación:** en informática el árbol se dibuja al revés: la raíz arriba y las hojas abajo.
-- **Ejemplo:** las carpetas de tu computador forman un árbol.
-- **Error típico:** conectar un nodo con un antepasado: deja de ser árbol y los recorridos no terminan.
-
-**nodo**
-- **Definición técnica:** objeto que guarda un valor y referencias a otros nodos; en un árbol binario, a un hijo izquierdo y uno derecho.
-- **En palabras sencillas:** una caja con un dato y dos flechas que señalan a otras cajas.
-- **Dónde se rompe la comparación:** una flecha puede no apuntar a nada: en Java vale `null`.
-- **Ejemplo:** `new Nodo(50)` crea un nodo con `valor = 50`, `izq = null` y `der = null`.
-- **Error típico:** leer `nodo.izq.valor` cuando `nodo.izq` es `null`: produce `NullPointerException`.
-
-**raíz**
-- **Definición técnica:** único nodo del árbol que no tiene padre; todo recorrido empieza en él.
-- **En palabras sencillas:** la persona de arriba del organigrama.
-- **Dónde se rompe la comparación:** en un BST la raíz es el primer valor insertado, no el más importante.
-- **Ejemplo:** al insertar `50, 30, 70`, la raíz es `50`.
-- **Error típico:** olvidar actualizar `raiz` al insertar en un árbol vacío: el árbol sigue vacío.
-
-**hoja**
-- **Definición técnica:** nodo sin hijos: sus dos referencias valen `null`.
-- **En palabras sencillas:** quien no tiene a nadie debajo en el organigrama.
-- **Dónde se rompe la comparación:** una hoja deja de serlo en cuanto le insertas un hijo.
-- **Ejemplo:** en el árbol del tema, `20`, `40`, `60` y `80` son hojas.
-- **Error típico:** tratar `null` como si fuera una hoja; `null` es la ausencia de nodo.
-
-**árbol binario de búsqueda**
-- **Definición técnica:** árbol binario donde, para cada nodo, todos los valores del subárbol izquierdo son menores y todos los del derecho son mayores (BST, *binary search tree*).
-- **En palabras sencillas:** un árbol donde cada nodo dice «los menores, a mi izquierda; los mayores, a mi derecha».
-- **Dónde se rompe la comparación:** la regla se cumple con todo el subárbol, no solo con el hijo directo.
-- **Ejemplo:** buscar `60` desde `50`: mayor, a la derecha; `70`: menor, a la izquierda; `60`: encontrado.
-- **Error típico:** modificar el valor de un nodo después de insertarlo y romper la regla de orden.
-
-**altura**
-- **Definición técnica:** número de nodos del camino más largo desde la raíz hasta una hoja; el árbol vacío tiene altura 0.
-- **En palabras sencillas:** cuántos pisos tiene el organigrama.
-- **Dónde se rompe la comparación:** algunos libros cuentan aristas en vez de nodos y obtienen una unidad menos.
-- **Ejemplo:** el árbol `50, 30, 70, 20, 40, 60, 80` tiene altura 3.
-- **Error típico:** suponer que la altura es siempre `log2(n)`: con datos ordenados puede llegar a `n`.
-
-**recorrido en orden**
-- **Definición técnica:** forma de visitar todos los nodos de un árbol binario: subárbol izquierdo, nodo actual, subárbol derecho (*inorder*).
-- **En palabras sencillas:** leer el árbol de izquierda a derecha, como si lo aplastaras sobre una línea.
-- **Dónde se rompe la comparación:** solo en un BST el resultado sale ordenado; en otro árbol, no.
-- **Ejemplo:** el recorrido en orden del árbol del tema da `[20, 30, 40, 50, 60, 70, 80]`.
-- **Error típico:** visitar el nodo antes que su subárbol izquierdo: el resultado ya no sale ordenado.
+#### Conceptos clave
+- **árbol:** estructura de datos jerárquica formada por nodos conectados, donde cada nodo tiene un solo padre, salvo la raíz, y no hay ciclos.
+- **nodo:** objeto que guarda un valor y referencias a otros nodos; en un árbol binario, a un hijo izquierdo y uno derecho.
 
 #### CÓMO FUNCIONA
 Para **insertar**, empieza en la raíz y compara. Si el valor es menor, baja a la izquierda; si es mayor, a la
@@ -1749,13 +1497,13 @@ en orden: [20, 30, 40, 50, 60, 70, 80]
 - Línea 57: la altura de un nodo es 1 más la mayor altura de sus dos hijos.
 - Líneas 66–72: el recorrido en orden visita izquierda, nodo y derecha; por eso la lista sale ordenada.
 
-> **Error común.** Leer el hijo sin comprobar que existe. Con `Bst.Nodo n = new Bst.Nodo(50);`, la expresión
-> `n.izq.valor` termina con `java.lang.NullPointerException: Cannot read field "valor" because "<local1>.izq" is null`.
-> El mensaje dice qué campo intentaste leer y qué referencia era `null` (`<local1>` es la variable `n`).
-> Comprueba `if (nodo != null)` antes de bajar.
+**Error común.** Leer el hijo sin comprobar que existe. Con `Bst.Nodo n = new Bst.Nodo(50);`, la expresión
+`n.izq.valor` termina con `java.lang.NullPointerException: Cannot read field "valor" because "<local1>.izq" is null`.
+El mensaje dice qué campo intentaste leer y qué referencia era `null` (`<local1>` es la variable `n`).
+Comprueba `if (nodo != null)` antes de bajar.
 
-> **Buena práctica.** Compara con `null` usando `==` y `!=`. Para comparar el contenido de dos objetos usa
-> `equals`, pero nunca sobre una referencia que pueda ser `null`: `x.equals(y)` con `x` nulo lanza la misma excepción.
+**Buena práctica.** Compara con `null` usando `==` y `!=`. Para comparar el contenido de dos objetos usa
+`equals`, pero nunca sobre una referencia que pueda ser `null`: `x.equals(y)` con `x` nulo lanza la misma excepción.
 
 #### Problema resuelto 5.2
 Inserta los mismos 511 códigos dos veces: en orden creciente y mezclados. Compara alturas y comparaciones promedio.
@@ -1819,12 +1567,12 @@ comparaciones promedio, mezclados: 9.8
 - Línea 30: `511.0` fuerza una división con decimales; `%.1f` muestra un decimal (con coma si tu sistema está en español) y `%n` termina la línea.
 - Salida: con datos ordenados, una búsqueda promedio revisa 256 nodos; mezclados, unos 10.
 
-> **Error común.** Insertar muchos datos ordenados en un BST recursivo. Con 10 000 códigos en orden creciente, el
-> insertado del Problema resuelto 5.1 termina con `java.lang.StackOverflowError` en `Bst.insertar`: cada piso
-> es una llamada pendiente y la pila se llena.
+**Error común.** Insertar muchos datos ordenados en un BST recursivo. Con 10 000 códigos en orden creciente, el
+insertado del Problema resuelto 5.1 termina con `java.lang.StackOverflowError` en `Bst.insertar`: cada piso
+es una llamada pendiente y la pila se llena.
 
-> **Rendimiento.** Un BST sin control de equilibrio es `O(log n)` solo en promedio con datos al azar. Los árboles
-> autobalanceados (AVL, rojo-negro) reorganizan los nodos al insertar y garantizan `O(log n)` en el peor caso.
+**Rendimiento.** Un BST sin control de equilibrio es `O(log n)` solo en promedio con datos al azar. Los árboles
+autobalanceados (AVL, rojo-negro) reorganizan los nodos al insertar y garantizan `O(log n)` en el peor caso.
 
 #### Checkpoint 5.1
 Insertas `40, 20, 60, 10` en un BST vacío. ¿Cuál es la raíz, cuáles son las hojas y cuál es la altura?
@@ -1835,8 +1583,6 @@ Respuesta: raíz `40`; hojas `10` y `60`; altura 3, por el camino `40 → 20 →
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/arboles` y entra con `cd ~/labs/arboles`.
@@ -1899,56 +1645,9 @@ En el Tema 1 usaste un `HashMap` para encontrar el estado de una guía sin recor
 búsqueda binaria necesitaba unas 10 comparaciones con 1000 guías. El mapa parece necesitar una sola.
 ¿Cómo llega directo a la guía sin compararla con las demás? ¿Y hay casos en que esa promesa falla?
 
-#### Glosario del tema
-
-**función hash**
-- **Definición técnica:** función que convierte una clave en un número entero de forma determinista: la misma clave siempre produce el mismo número.
-- **En palabras sencillas:** una receta que convierte un texto en un número, siempre el mismo para el mismo texto.
-- **Dónde se rompe la comparación:** dos textos distintos pueden dar el mismo número; la receta no garantiza números únicos.
-- **Ejemplo:** `hashTexto("RF-4471")` devuelve `74822501715`.
-- **Error típico:** usar el hash como identificador único de un registro: dos claves distintas pueden compartirlo.
-
-**tabla hash**
-- **Definición técnica:** estructura que guarda pares clave-valor en un arreglo de posiciones y calcula la posición de cada clave con `hash(clave) % capacidad`.
-- **En palabras sencillas:** un casillero numerado donde la receta te dice en qué casilla dejar y buscar cada cosa.
-- **Dónde se rompe la comparación:** en un casillero cada casilla tiene una cosa; aquí una casilla puede tener varias.
-- **Ejemplo:** `HashMap` y `HashSet` de Java son tablas hash.
-- **Error típico:** esperar que `HashMap` conserve el orden de inserción; si lo necesitas, usa `LinkedHashMap`, como en el Tema 1.
-
-**cubeta**
-- **Definición técnica:** cada posición del arreglo interno de una tabla hash; contiene los pares cuyas claves caen en esa posición (*bucket*).
-- **En palabras sencillas:** una casilla del casillero.
-- **Dónde se rompe la comparación:** una casilla real tiene tamaño fijo; una cubeta con encadenamiento crece lo necesario.
-- **Ejemplo:** `new TablaHash(8)` empieza con 8 cubetas vacías: `[[], [], …]`.
-- **Error típico:** crear las cubetas con `Collections.nCopies(8, new ArrayList<>())`: las 8 posiciones apuntan a la **misma** lista.
-
-**colisión**
-- **Definición técnica:** situación en la que dos claves distintas obtienen la misma posición en la tabla.
-- **En palabras sencillas:** dos paquetes asignados a la misma casilla.
-- **Dónde se rompe la comparación:** no es un error: es normal y la tabla debe manejarlo.
-- **Ejemplo:** con capacidad 1, todas las claves chocan en la cubeta 0.
-- **Error típico:** sobrescribir el valor anterior al haber colisión y perder datos de otra clave.
-
-**encadenamiento**
-- **Definición técnica:** técnica para resolver colisiones guardando en cada cubeta una lista de pares; al buscar, se recorre solo esa lista.
-- **En palabras sencillas:** si dos paquetes caen en la misma casilla, los pones en fila dentro de ella.
-- **Dónde se rompe la comparación:** si la fila crece mucho, buscar vuelve a ser recorrer, como en una lista.
-- **Ejemplo:** la cubeta 3 guarda `[Par[clave=RF-4471, valor=entregado]]`.
-- **Error típico:** comparar solo posiciones y no claves: dentro de una cubeta hay que preguntar `par.clave().equals(clave)`.
-
-**factor de carga**
-- **Definición técnica:** cociente entre elementos guardados y cubetas: `cantidad / capacidad`; indica cuántos elementos hay por cubeta en promedio.
-- **En palabras sencillas:** qué tan lleno está el casillero.
-- **Dónde se rompe la comparación:** un promedio bajo no garantiza que ninguna cubeta esté llena; depende del reparto.
-- **Ejemplo:** 3 guías en 8 cubetas dan `0.375`.
-- **Error típico:** no agrandar la tabla: `HashMap` la duplica sola cuando el factor de carga pasa de `0.75`.
-
-**`equals` y `hashCode`**
-- **Definición técnica:** los dos métodos que usa `HashMap` con cada clave: `hashCode` elige la cubeta y `equals` confirma que es la misma clave. Dos objetos iguales según `equals` deben tener el mismo `hashCode`.
-- **En palabras sencillas:** `hashCode` dice en qué casilla buscar; `equals` dice si lo que hay ahí es lo que buscas.
-- **Dónde se rompe la comparación:** si una clave cambia después de guardarla, su `hashCode` cambia y la tabla la busca en otra casilla.
-- **Ejemplo:** `String`, `Integer` y los `record` ya traen `equals` y `hashCode` correctos y no cambian: son buenas claves.
-- **Error típico:** usar como clave una lista y luego modificarla: `get` devuelve `null` aunque el par siga en la tabla.
+#### Conceptos clave
+- **función hash:** función que convierte una clave en un número entero de forma determinista: la misma clave siempre produce el mismo número.
+- **tabla hash:** estructura que guarda pares clave-valor en un arreglo de posiciones y calcula la posición de cada clave con `hash(clave) % capacidad`.
 
 #### CÓMO FUNCIONA
 Una tabla hash hace tres pasos para guardar o buscar:
@@ -2071,14 +1770,14 @@ factor de carga: 0.375
 - Línea 50: una clave ausente lanza `NoSuchElementException`. `HashMap.get`, en cambio, devuelve `null`.
 - Salida: hay 3 elementos, no 4, porque `RF-4471` se actualizó. El factor de carga es `3 / 8`.
 
-> **Error común.** Modificar una clave después de guardarla. Si usas una `List<String>` como clave de un `HashMap`
-> y luego le agregas un elemento, `get` con esa misma lista devuelve `null`, aunque `size()` siga diciendo `1`:
-> el `hashCode` de la lista cambió y el mapa busca en otra cubeta. Usa claves que no cambian: `String`, `Integer`
-> o un `record` con campos inmutables.
+**Error común.** Modificar una clave después de guardarla. Si usas una `List<String>` como clave de un `HashMap`
+y luego le agregas un elemento, `get` con esa misma lista devuelve `null`, aunque `size()` siga diciendo `1`:
+el `hashCode` de la lista cambió y el mapa busca en otra cubeta. Usa claves que no cambian: `String`, `Integer`
+o un `record` con campos inmutables.
 
-> **Error común.** Crear las cubetas con `new ArrayList<>(Collections.nCopies(8, new ArrayList<>()))`. No hay
-> mensaje de error: las 8 posiciones son la misma lista y cada elemento aparece en todas. Al agregar `RF-4471` en
-> la cubeta 3, imprimir las cubetas muestra `[[RF-4471], [RF-4471], …]`. Crea cada lista con `new` dentro de un bucle, como en las líneas 23–25.
+**Error común.** Crear las cubetas con `new ArrayList<>(Collections.nCopies(8, new ArrayList<>()))`. No hay
+mensaje de error: las 8 posiciones son la misma lista y cada elemento aparece en todas. Al agregar `RF-4471` en
+la cubeta 3, imprimir las cubetas muestra `[[RF-4471], [RF-4471], …]`. Crea cada lista con `new` dentro de un bucle, como en las líneas 23–25.
 
 #### Problema resuelto 6.2
 Guarda 1000 guías con 1, 64 y 2048 cubetas. Mide la peor búsqueda en cada caso.
@@ -2141,9 +1840,9 @@ capacidad 2048: factor de carga   0.488 | peor búsqueda    4 comparaciones
 - Salida: con 64 cubetas, la peor cubeta tiene 39 claves aunque el promedio sea 15.625: el reparto no es perfecto.
 - Salida: con 2048 cubetas, ninguna búsqueda pasa de 4 comparaciones.
 
-> **Rendimiento.** El `O(1)` de una tabla hash es un promedio que depende de mantener bajo el factor de carga.
-> `HashMap` lo vigila por ti y duplica su capacidad cuando hace falta. Además, si una cubeta acumula muchas
-> claves, la convierte en un árbol rojo-negro, así que su peor caso queda en `O(log n)`.
+**Rendimiento.** El `O(1)` de una tabla hash es un promedio que depende de mantener bajo el factor de carga.
+`HashMap` lo vigila por ti y duplica su capacidad cuando hace falta. Además, si una cubeta acumula muchas
+claves, la convierte en un árbol rojo-negro, así que su peor caso queda en `O(log n)`.
 
 #### Problema resuelto 6.3
 Compara `hashTexto` con el `hashCode` que Java ya trae para `String`.
@@ -2175,8 +1874,8 @@ hashTexto("RF-4471"):      74822501715
 - Línea 5: convertir el `long` a `int` con `(int)` deja los mismos 32 bits de abajo: el resultado es idéntico al de `hashCode`.
 - Ejecuta el programa varias veces: los tres números no cambian.
 
-> **Prevenir errores.** Que `String.hashCode` sea estable no lo vuelve una huella segura: es fácil fabricar dos
-> textos con el mismo `hashCode`. Para una huella que identifique un contenido, usa `MessageDigest` con SHA-256.
+**Prevenir errores.** Que `String.hashCode` sea estable no lo vuelve una huella segura: es fácil fabricar dos
+textos con el mismo `hashCode`. Para una huella que identifique un contenido, usa `MessageDigest` con SHA-256.
 
 #### Checkpoint 6.1
 Una tabla tiene 10 cubetas y 25 elementos. ¿Cuál es su factor de carga y qué indica?
@@ -2187,8 +1886,6 @@ Respuesta: `2.5`. En promedio cada cubeta guarda 2,5 elementos; ya conviene agra
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/hash` y entra con `cd ~/labs/hash`.
@@ -2252,56 +1949,9 @@ RutaFlow opera entre un depósito y cuatro ciudades. No todas tienen vía direct
 necesita dos respuestas: ¿a qué ciudades se puede llegar desde el depósito? y ¿cuál es la ruta con menos
 tramos hasta la ciudad E? Un árbol no sirve: aquí hay varios caminos hacia el mismo lugar.
 
-#### Glosario del tema
-
-**grafo**
-- **Definición técnica:** estructura formada por un conjunto de vértices y un conjunto de aristas que conectan pares de vértices; a diferencia de un árbol, admite ciclos.
-- **En palabras sencillas:** un mapa de ciudades con las carreteras que las unen.
-- **Dónde se rompe la comparación:** un grafo no guarda distancias ni posiciones en el mapa, salvo que las agregues.
-- **Ejemplo:** la red de RutaFlow: depósito, B, C, D y E con sus vías.
-- **Error típico:** recorrerlo como si fuera un árbol, sin recordar lo visitado, y dar vueltas en un ciclo.
-
-**vértice**
-- **Definición técnica:** cada elemento del grafo que puede conectarse con otros; también se llama nodo.
-- **En palabras sencillas:** cada ciudad del mapa.
-- **Dónde se rompe la comparación:** un vértice puede ser cualquier cosa: una persona, una página web, una tarea.
-- **Ejemplo:** `"Deposito"` y `"D"` son vértices.
-- **Error típico:** usar un vértice que no está en el grafo: `red.get("Pasto")` devuelve `null` y recorrerlo produce `NullPointerException`.
-
-**arista**
-- **Definición técnica:** conexión entre dos vértices; puede ser no dirigida (sirve en ambos sentidos) o dirigida (solo en uno).
-- **En palabras sencillas:** la carretera entre dos ciudades.
-- **Dónde se rompe la comparación:** una arista dirigida es una vía de un solo sentido; en el mapa no siempre se ve.
-- **Ejemplo:** `B — D` es una arista no dirigida de la red.
-- **Error típico:** anotar una arista no dirigida solo en uno de sus dos vértices.
-
-**lista de adyacencia**
-- **Definición técnica:** representación de un grafo como un mapa que asocia cada vértice con la lista de sus vecinos.
-- **En palabras sencillas:** para cada ciudad, la lista de ciudades a las que llega directo.
-- **Dónde se rompe la comparación:** no dice cuántos kilómetros hay; para eso cada vecino necesitaría un peso.
-- **Ejemplo:** `"D", List.of("B", "C", "E")`.
-- **Error típico:** olvidar una ciudad sin vecinos; debe aparecer con lista vacía, como `"F", List.of()`.
-
-**BFS (recorrido en anchura)**
-- **Definición técnica:** recorrido que visita primero todos los vecinos del vértice inicial, luego los vecinos de esos, y así por niveles; usa una cola (*breadth-first search*).
-- **En palabras sencillas:** una onda en el agua: primero lo que está a un tramo, luego lo que está a dos.
-- **Dónde se rompe la comparación:** la onda avanza en todas direcciones a la vez; BFS visita un vértice por turno, en orden de cola.
-- **Ejemplo:** desde el depósito visita `B` y `C` antes que `D`.
-- **Error típico:** marcar visitado al sacar de la cola y no al meter: el mismo vértice entra varias veces.
-
-**DFS (recorrido en profundidad)**
-- **Definición técnica:** recorrido que avanza por un camino hasta no poder seguir y luego retrocede al último punto con opciones; usa una pila o recursión (*depth-first search*).
-- **En palabras sencillas:** explorar un laberinto siguiendo un pasillo hasta el fondo antes de probar otro.
-- **Dónde se rompe la comparación:** en un laberinto puedes perderte; DFS recuerda dónde estuvo con el conjunto de visitados.
-- **Ejemplo:** desde el depósito va a `B`, luego a `D`, luego a `C`, y retrocede para ir a `E`.
-- **Error típico:** olvidar el conjunto de visitados: en un ciclo termina con `StackOverflowError`.
-
-**camino más corto**
-- **Definición técnica:** secuencia de aristas que conecta dos vértices con el menor número de aristas posible (en un grafo sin pesos).
-- **En palabras sencillas:** la ruta con menos tramos, aunque no sea la de menos kilómetros.
-- **Dónde se rompe la comparación:** con distancias distintas en cada tramo, menos tramos no significa menos kilómetros; ahí se usa el algoritmo de Dijkstra.
-- **Ejemplo:** `Deposito → B → D → E`, con 3 tramos.
-- **Error típico:** usar DFS para buscarlo: DFS encuentra **un** camino, no necesariamente el más corto.
+#### Conceptos clave
+- **grafo:** estructura formada por un conjunto de vértices y un conjunto de aristas que conectan pares de vértices; a diferencia de un árbol, admite ciclos.
+- **vértice:** cada elemento del grafo que puede conectarse con otros; también se llama nodo.
 
 #### CÓMO FUNCIONA
 Los dos recorridos comparten un esqueleto: sacar un vértice pendiente, visitarlo y agregar sus vecinos no vistos.
@@ -2408,16 +2058,16 @@ DFS: [Deposito, B, D, C, E]
 - Línea 45: la llamada recursiva avanza al primer vecino no visitado antes de mirar los demás.
 - Salida: BFS visita `C` antes que `D`; DFS llega a `D` por `B` y desde ahí va a `C`.
 
-> **Error común.** Recorrer sin conjunto de visitados. En la red `Map.of("A", List.of("B"), "B", List.of("A"))`,
-> un DFS que llama a cada vecino sin comprobar termina con `java.lang.StackOverflowError`: va de `A` a `B` y
-> de `B` a `A` sin fin.
+**Error común.** Recorrer sin conjunto de visitados. En la red `Map.of("A", List.of("B"), "B", List.of("A"))`,
+un DFS que llama a cada vecino sin comprobar termina con `java.lang.StackOverflowError`: va de `A` a `B` y
+de `B` a `A` sin fin.
 
-> **Error común.** Empezar en un vértice que no existe. `Grafos.bfs(Grafos.RED, "Pasto")` termina con
-> `NullPointerException: Cannot invoke "java.util.List.iterator()" because the return value of "java.util.Map.get(Object)" is null`
-> en la línea 25: `get` no encontró la ciudad y devolvió `null`. Comprueba antes con `grafo.containsKey(inicio)`.
+**Error común.** Empezar en un vértice que no existe. `Grafos.bfs(Grafos.RED, "Pasto")` termina con
+`NullPointerException: Cannot invoke "java.util.List.iterator()" because the return value of "java.util.Map.get(Object)" is null`
+en la línea 25: `get` no encontró la ciudad y devolvió `null`. Comprueba antes con `grafo.containsKey(inicio)`.
 
-> **Buena práctica.** Pasa el grafo como parámetro (`bfs(grafo, inicio)`) en vez de leer siempre la constante
-> `RED`. Así el mismo método sirve para otra red y se puede probar.
+**Buena práctica.** Pasa el grafo como parámetro (`bfs(grafo, inicio)`) en vez de leer siempre la constante
+`RED`. Así el mismo método sirve para otra red y se puede probar.
 
 #### Problema resuelto 7.2
 Encuentra la ruta con menos tramos del depósito a `E`, y a una ciudad `F` sin vías.
@@ -2491,8 +2141,8 @@ Deposito -> F: []
 - Líneas 31–34: se reconstruye de `E` hacia atrás siguiendo los padres y `Collections.reverse` invierte la lista.
 - Líneas 40–41: `new HashMap<>(Grafos.RED)` copia la red en un mapa modificable y agrega `F` sin vecinos.
 
-> **Prevenir errores.** Prueba siempre el caso de destino inalcanzable. Es el caso límite de un grafo y el que
-> más se olvida.
+**Prevenir errores.** Prueba siempre el caso de destino inalcanzable. Es el caso límite de un grafo y el que
+más se olvida.
 
 #### Checkpoint 7.1
 Si en la red agregas una vía directa `Deposito — E`, ¿cuál es la nueva ruta más corta a `E`?
@@ -2503,8 +2153,6 @@ Respuesta: `[Deposito, E]`, con un solo tramo. BFS la encuentra en el primer niv
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/grafos` y entra con `cd ~/labs/grafos`.
@@ -2567,49 +2215,9 @@ La bodega de RutaFlow empaca pedidos en cajas de 1, 4 y 5 kg, y cada caja cuesta
 debe usar el **mínimo** de cajas. La regla intuitiva, «usa siempre la caja más grande que quepa», da 5 + 1 + 1 + 1:
 cuatro cajas. Pero 4 + 4 son solo dos. ¿Cómo encontrar siempre el mínimo sin probar todas las combinaciones?
 
-#### Glosario del tema
-
-**subproblema**
-- **Definición técnica:** instancia más pequeña del mismo problema cuya solución sirve para construir la solución del problema original.
-- **En palabras sencillas:** una versión reducida de la misma pregunta.
-- **Dónde se rompe la comparación:** no cualquier pedazo sirve; debe ser el mismo tipo de pregunta, con datos más chicos.
-- **Ejemplo:** para saber el mínimo de cajas de 8 kg, sirve saber el de 7, 4 y 3 kg.
-- **Error típico:** definir subproblemas que no se acercan al caso base y nunca terminan.
-
-**subproblemas superpuestos**
-- **Definición técnica:** propiedad de un problema cuya recursión resuelve el mismo subproblema muchas veces por caminos distintos.
-- **En palabras sencillas:** hacer la misma cuenta una y otra vez porque nadie anotó el resultado.
-- **Dónde se rompe la comparación:** en el ordenamiento por mezcla las mitades no se repiten; ahí no hay superposición y memorizar no ayuda.
-- **Ejemplo:** `fib(30)` ingenuo calcula `fib(2)` más de 500 000 veces.
-- **Error típico:** memorizar resultados de un problema sin repeticiones: gastas memoria sin ganar tiempo.
-
-**memoización**
-- **Definición técnica:** técnica que guarda en un mapa el resultado de cada llamada según sus argumentos y lo devuelve sin recalcular si se repiten.
-- **En palabras sencillas:** anotar cada respuesta en una libreta y consultarla antes de volver a calcular.
-- **Dónde se rompe la comparación:** la libreta ocupa memoria: `O(n)` de espacio extra.
-- **Ejemplo:** `if (memo.containsKey(n)) return memo.get(n);`.
-- **Error típico:** guardar el memo en un campo y reutilizarlo para otro problema: devuelve resultados viejos que no corresponden.
-
-**programación dinámica**
-- **Definición técnica:** método para resolver problemas con subproblemas superpuestos y subestructura óptima: cada subproblema se resuelve una sola vez y se combina para obtener la solución.
-- **En palabras sencillas:** dividir en preguntas pequeñas, responder cada una una vez y construir la respuesta grande con ellas.
-- **Dónde se rompe la comparación:** «dinámica» no significa que cambie en el tiempo; es un nombre histórico.
-- **Ejemplo:** `mejor[8] = 1 + mínimo(mejor[7], mejor[4], mejor[3])`.
-- **Error típico:** aplicarla sin escribir antes la relación entre un problema y sus subproblemas.
-
-**tabulación**
-- **Definición técnica:** forma de programación dinámica que llena una tabla de abajo hacia arriba, desde los casos base, sin recursión.
-- **En palabras sencillas:** completar una tabla en orden, de modo que cada casilla usa casillas ya llenas.
-- **Dónde se rompe la comparación:** calcula todos los subproblemas, incluso los que la respuesta final no necesitaba.
-- **Ejemplo:** `for (int p = 1; p <= peso; p++)` llena `mejor[1]`, `mejor[2]`, … hasta `mejor[peso]`.
-- **Error típico:** recorrer la tabla en un orden en que una casilla necesita otra que todavía está vacía.
-
-**algoritmo voraz**
-- **Definición técnica:** estrategia que en cada paso toma la opción que parece mejor en ese momento, sin reconsiderarla (*greedy*).
-- **En palabras sencillas:** decidir siempre lo que conviene ahora, sin pensar en después.
-- **Dónde se rompe la comparación:** con monedas de 1, 5 y 10, lo mejor ahora es lo óptimo al final; con cajas de 1, 4 y 5, no.
-- **Ejemplo:** para 8 kg toma 5 y luego tres de 1: cuatro cajas.
-- **Error típico:** suponer que es óptimo sin buscar un contraejemplo.
+#### Conceptos clave
+- **subproblema:** instancia más pequeña del mismo problema cuya solución sirve para construir la solución del problema original.
+- **subproblemas superpuestos:** propiedad de un problema cuya recursión resuelve el mismo subproblema muchas veces por caminos distintos.
 
 #### CÓMO FUNCIONA
 Mira `fib(5) = fib(4) + fib(3)`. A su vez, `fib(4) = fib(3) + fib(2)`. `fib(3)` ya aparece dos veces, y cada
@@ -2698,14 +2306,14 @@ fib(30) memoizado: 832040 | 59 llamadas | 0.000100 s
 - Líneas 24–25: se calcula una vez y se anota con `put`.
 - Salida: el mismo resultado con 2 692 537 llamadas contra 59. El tiempo baja de milisegundos a microsegundos; tus tiempos serán otros.
 
-> **Error común.** Memoizar con recursión un `n` muy grande. `fibMemo(100_000)` termina con
-> `java.lang.StackOverflowError`: la primera bajada encadena 100 000 llamadas pendientes. La tabulación del
-> Problema resuelto 8.2 no tiene ese límite. (Además, desde `fib(93)` el resultado ya no cabe en un `long` y
-> se desborda sin avisar, como el `hashCode` del Tema 6.)
+**Error común.** Memoizar con recursión un `n` muy grande. `fibMemo(100_000)` termina con
+`java.lang.StackOverflowError`: la primera bajada encadena 100 000 llamadas pendientes. La tabulación del
+Problema resuelto 8.2 no tiene ese límite. (Además, desde `fib(93)` el resultado ya no cabe en un `long` y
+se desborda sin avisar, como el `hashCode` del Tema 6.)
 
-> **Prevenir errores.** No escribas `long valor = memo.get(n);` sin comprobar antes con `containsKey`. Si la
-> clave no está, `get` devuelve `null`, y convertir `null` en `long` termina con
-> `NullPointerException: Cannot invoke "java.lang.Long.longValue()" because the return value of "java.util.Map.get(Object)" is null`.
+**Prevenir errores.** No escribas `long valor = memo.get(n);` sin comprobar antes con `containsKey`. Si la
+clave no está, `get` devuelve `null`, y convertir `null` en `long` termina con
+`NullPointerException: Cannot invoke "java.lang.Long.longValue()" because the return value of "java.util.Map.get(Object)" is null`.
 
 #### Problema resuelto 8.2
 Encuentra el mínimo de cajas de 1, 4 y 5 kg para 8 y 13 kg. Compáralo con la estrategia voraz.
@@ -2778,8 +2386,8 @@ $ java Cajas.java
 - Líneas 34–37: se recorre `eleccion` desde el peso total hacia 0 para saber qué cajas se usaron.
 - Salida: para 8 kg, voraz usa 4 cajas y la programación dinámica 2. Para 13 kg, 5 contra 3.
 
-> **Rendimiento.** Probar todas las combinaciones de cajas crece de forma exponencial con el peso. La tabla hace
-> `peso · 3` comprobaciones: para 1000 kg son 3000.
+**Rendimiento.** Probar todas las combinaciones de cajas crece de forma exponencial con el peso. La tabla hace
+`peso · 3` comprobaciones: para 1000 kg son 3000.
 
 #### Checkpoint 8.1
 ¿Cuál es el mínimo de cajas para 12 kg y cuál da la estrategia voraz?
@@ -2790,8 +2398,6 @@ Respuesta: programación dinámica da 3 (`4 + 4 + 4`); voraz da 4 (`5 + 5 + 1 + 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/dinamica` y entra con `cd ~/labs/dinamica`.
@@ -3014,4 +2620,40 @@ palabras, de por qué cada tiempo creció como creció. Declara tu versión de J
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 3: Web y redes](/curso/foundations/3) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Fundamentos de web, redes y accesibilidad**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Estructuras de datos, algoritmos y complejidad** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Estructuras de datos, algoritmos y complejidad** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Estructuras de datos, algoritmos y complejidad** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 2: Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster
 
-> **De dónde venimos:** En el [Módulo 1: Deployments y Rollouts](/curso/kubernetes/1) dejaste listo en `~/labs/kubernetes/aurora-k8s`: *Deployment manifests/02-deployment.yaml con 2 réplicas y RollingUpdate sin caídas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kubernetes/aurora-k8s`** de **Plataforma Tienda Aurora K8s (aurora-k8s)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster**.
-
 ## Aprende construyendo
 
 ### Tema 1: Por qué los Pods necesitan un Service: IP virtual fija y balanceo automático · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - alinear `selector.app: aurora-api` con las labels del deployment: Kubernetes rellena automáticamente `EndpointSlices` solo con Pods `Ready`
 - conocer el nombre dns completo `aurora-api.aurora.svc.cluster.local`: Dentro del mismo namespace basta escribir `http://aurora-api`
 
-> **Antes de empezar:** Cada vez que un Deployment recrea un Pod, nace con una IP nueva. Un `Service` crea una dirección estable y reparte el tráfico entre todos los Pods sanos que coincidan con su `selector`.
-
-> **Problema real:** Apuntar a la IP directa de un Pod hace que todo falle en el primer reinicio.
-
-> **En palabras sencillas:** Un `Service` es el número telefónico único de la central de Tienda Aurora: aunque cambien los empleados (Pods) que contestan detrás, los clientes siempre llaman a `http://aurora-api`.
+**Problema real:** Apuntar a la IP directa de un Pod hace que todo falle en el primer reinicio.
 
 #### Cómo funciona
 
@@ -34,10 +28,9 @@ flowchart LR
 2. **Alinear `selector.app: aurora-api` con las labels del Deployment:** Kubernetes rellena automáticamente `EndpointSlices` solo con Pods `Ready`.
 3. **Conocer el nombre DNS completo `aurora-api.aurora.svc.cluster.local`:** Dentro del mismo namespace basta escribir `http://aurora-api`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ClusterIP`:** Tipo de Service por defecto que asigna una IP estable privada dentro del clúster.
 - **CoreDNS:** Servidor DNS interno de Kubernetes que resuelve nombres de Services a sus IPs virtuales.
-
 
 [Laboratorio visual interactivo: Escala réplicas y simula caídas de Pods en vivo](/visuals/temas/kubernetes/cluster-replicas-selfheal.html)
 
@@ -47,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/03-service.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/02-deployment.yaml` · Comando para probarlo: `test -f manifests/03-service.yaml && echo "Service aurora-api listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/03-service.yaml`:
 
@@ -76,18 +67,15 @@ test -f manifests/03-service.yaml && echo "Service aurora-api listo"
 
 Cualquier otro servicio dentro del namespace `aurora` ya puede llamar simplemente a `http://aurora-api` sin conocer ninguna IP.
 
-> **Salida esperada:**
-> ```text
-> Service aurora-api listo
-> ```
+**Salida esperada:**
+```text
+Service aurora-api listo
+```
 
 > **Trampa común:** Poner un `selector` con una errata (`app: aurora_api` en vez de `aurora-api`): el Service se crea sin error pero `kubectl get endpoints` sale vacío.
 
-> **Si algo falla:**
-> - **Diagnosticar tráfico que no llega al Service:** Ejecuta `kubectl -n aurora get endpoints aurora-api` y verifica que lista las IPs de tus Pods.
-
-> **Dudas frecuentes:**
-> - *¿Cómo pruebo un `ClusterIP` desde mi portátil en desarrollo?* Con `kubectl -n aurora port-forward svc/aurora-api 8080:80`.
+**Si algo falla:**
+- **Diagnosticar tráfico que no llega al Service:** Ejecuta `kubectl -n aurora get endpoints aurora-api` y verifica que lista las IPs de tus Pods.
 
 #### Ejercicio verificable 1
 Si un Service se crea correctamente pero `kubectl get endpoints` aparece vacío, ¿cuál es la causa más habitual?
@@ -107,11 +95,7 @@ Al terminar este tema sabrás:
 - evitar `nodeport` (puertos `30000-32767`) en producción directa: Solo útil para laboratorio o debajo de un balanceador
 - conocer `headless service` para bases de datos y kafka: Devuelve las IPs individuales de cada Pod en DNS
 
-> **Antes de empezar:** Kubernetes ofrece varios tipos de Service según quién necesita conectarse: servicios internos, tráfico externo o bases de datos distribuidas.
-
-> **Problema real:** Crear 15 Services de tipo `LoadBalancer` en la nube dispara la factura mensual pagando 15 balanceadores públicos distintos.
-
-> **En palabras sencillas:** Usa `ClusterIP` para todos tus microservicios internos, un único `Ingress`/`Gateway` para entrada HTTP pública, y `Headless` (`clusterIP: None`) cuando un `StatefulSet` necesita hablar con cada réplica por su DNS propio (`db-0`, `db-1`).
+**Problema real:** Crear 15 Services de tipo `LoadBalancer` en la nube dispara la factura mensual pagando 15 balanceadores públicos distintos.
 
 #### Cómo funciona
 
@@ -126,7 +110,7 @@ flowchart LR
 2. **Evitar `NodePort` (puertos `30000-32767`) en producción directa:** Solo útil para laboratorio o debajo de un balanceador.
 3. **Conocer `Headless Service` para bases de datos y Kafka:** Devuelve las IPs individuales de cada Pod en DNS.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`LoadBalancer`:** Tipo de Service que aprovisiona un balanceador de carga externo en el proveedor cloud.
 - **Headless Service:** Service con `clusterIP: None` que permite descubrimiento directo Pod a Pod vía DNS.
 
@@ -136,8 +120,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/tipos-service.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f docs/tipos-service.md && echo "Guia Services lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/tipos-service.md`:
 
@@ -156,18 +138,15 @@ test -f docs/tipos-service.md && echo "Guia Services lista"
 
 Elegir `ClusterIP` + un único `Ingress` ahorra miles de dólares al año en balanceadores cloud redundantes.
 
-> **Salida esperada:**
-> ```text
-> Guia Services lista
-> ```
+**Salida esperada:**
+```text
+Guia Services lista
+```
 
 > **Trampa común:** Exponer tu base de datos con `type: LoadBalancer` dejándola abierta a internet.
 
-> **Si algo falla:**
-> - **Nota:** En `port: 80` vs `targetPort: 3000`, `port` es el puerto del Service y `targetPort` es el puerto donde escucha tu contenedor.
-
-> **Dudas frecuentes:**
-> - *¿Qué componente realiza el balanceo dentro de los nodos?* `kube-proxy` (usando iptables/IPVS) o un CNI eBPF moderno como Cilium.
+**Si algo falla:**
+- **Nota:** En `port: 80` vs `targetPort: 3000`, `port` es el puerto del Service y `targetPort` es el puerto donde escucha tu contenedor.
 
 #### Ejercicio verificable 2
 ¿Por qué es mejor exponer 10 microservicios HTTP detrás de un solo Ingress/Gateway con Services `ClusterIP` en lugar de crear 10 Services `LoadBalancer`?
@@ -187,11 +166,7 @@ Al terminar este tema sabrás:
 - usar `kubectl port-forward` para depurar sin abrir puertos públicos: Túnel cifrado temporal desde tu portátil
 - probar conectividad interna lanzando un pod efímero `kubectl run --rm -it`: Cero herramientas extra en tus imágenes de producción
 
-> **Antes de empezar:** Si `pedidos` vive en el namespace `ventas` y necesita hablar con `aurora-api` en el namespace `aurora`, debe usar el nombre calificado `aurora-api.aurora.svc.cluster.local`.
-
-> **Problema real:** Un servicio funciona en el mismo namespace, lo mueven a otro namespace y falla con `Name or service not known`.
-
-> **En palabras sencillas:** Dentro de casa dices «Ana» (`aurora-api`); si llamas desde otra casa dices nombre y dirección (`aurora-api.aurora.svc.cluster.local`, o abreviado `aurora-api.aurora`).
+**Problema real:** Un servicio funciona en el mismo namespace, lo mueven a otro namespace y falla con `Name or service not known`.
 
 #### Cómo funciona
 
@@ -205,7 +180,7 @@ flowchart LR
 2. **Usar `kubectl port-forward` para depurar sin abrir puertos públicos:** Túnel cifrado temporal desde tu portátil.
 3. **Probar conectividad interna lanzando un Pod efímero `kubectl run --rm -it`:** Cero herramientas extra en tus imágenes de producción.
 
-#### Glosario del tema
+#### Conceptos clave
 - **FQDN en K8s:** Nombre DNS completo `<servicio>.<namespace>.svc.cluster.local`.
 - **`kubectl port-forward`:** Reenvía un puerto local hacia un Pod o Service privado del clúster de forma segura.
 
@@ -215,8 +190,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/dns-y-port-forward.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f docs/dns-y-port-forward.md && echo "Guia DNS K8s lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/dns-y-port-forward.md`:
 
@@ -235,18 +208,15 @@ test -f docs/dns-y-port-forward.md && echo "Guia DNS K8s lista"
 
 Nunca necesitas cambiar un Service a `LoadBalancer` solo para probarlo desde tu computadora: `port-forward` resuelve eso en 1 segundo.
 
-> **Salida esperada:**
-> ```text
-> Guia DNS K8s lista
-> ```
+**Salida esperada:**
+```text
+Guia DNS K8s lista
+```
 
-> **Trampa común:** Usar `kubectl port-forward` como solución permanente para servir tráfico de usuarios reales.
+**Trampa común:** Usar `kubectl port-forward` como solución permanente para servir tráfico de usuarios reales.
 
-> **Si algo falla:**
-> - **Diagnóstico DNS rápido:** `kubectl -n aurora run nettest --rm -it --image=busybox:1.36 -- nslookup aurora-api`.
-
-> **Dudas frecuentes:**
-> - *¿Afecta `ndots: 5` al rendimiento DNS?* En servicios con muchas llamadas externas a internet, terminar dominios externos o ajustar `dnsConfig` reduce consultas DNS innecesarias.
+**Si algo falla:**
+- **Diagnóstico DNS rápido:** `kubectl -n aurora run nettest --rm -it --image=busybox:1.36 -- nslookup aurora-api`.
 
 #### Ejercicio verificable 3
 ¿Cuál es el nombre DNS completo (FQDN) del Service `aurora-api` ubicado en el namespace `aurora`?
@@ -255,4 +225,40 @@ Nunca necesitas cambiar un Service a `LoadBalancer` solo para probarlo desde tu 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Service ClusterIP manifests/03-service.yaml enrutando tráfico a aurora-api* dentro de `~/labs/kubernetes/aurora-k8s`. En el [Módulo 3: ConfigMaps y Secrets](/curso/kubernetes/3) continuaremos sobre estos mismos archivos para avanzar a **ConfigMaps, Secrets y configuración desacoplada de la imagen**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

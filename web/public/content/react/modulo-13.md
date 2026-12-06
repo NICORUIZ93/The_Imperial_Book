@@ -4,8 +4,6 @@
 
 **Proyecto del módulo:** todos los temas trabajan en un proyecto Next.js 16 nuevo, `rutaflow-next`, creado en el Tema 1 sin carpeta `src` (el alias `@/` apunta a la raíz). Usa Node 24 LTS.
 
-> **De dónde venimos:** En el [Módulo 12: Producción React](/curso/react/12) cerraste *Práctica verificable de Producción React*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: Next.js ISR, Metadata y Proxy (antes Middleware) · Avanzado · 45 min
@@ -21,12 +19,11 @@ Al finalizar este tema podrás:
 - Configurar páginas públicas con ISR (`revalidate = 60`), generación estática controlada (`generateStaticParams`, `dynamicParams = false`) y metadatos dinámicos (`generateMetadata`).
 - Comprobar en modo producción (`npm run build && npm run start`) la regeneración periódica del HTML público y la protección del panel privado.
 
-> **Problema real:** Un equipo confió únicamente en la presencia de la cookie `session` en el Proxy/Middleware para proteger `/panel`. Un atacante envió una cookie falsa `session=cualquier-cosa`, superó el Proxy sin redirección y accedió a datos privados porque el layout y las acciones del servidor no verificaban la firma de la sesión con `auth()`.
+**Problema real:** Un equipo confió únicamente en la presencia de la cookie `session` en el Proxy/Middleware para proteger `/panel`. Un atacante envió una cookie falsa `session=cualquier-cosa`, superó el Proxy sin redirección y accedió a datos privados porque el layout y las acciones del servidor no verificaban la firma de la sesión con `auth()`.
 
-> **Modelo mental:** En Next.js 16, `proxy.ts` es un filtro liviano de navegación antes de entrar a la ruta (ideal para redirigir rápido si no hay cookie), pero nunca sustituye la autenticación y autorización criptográfica cerca de los datos (`PanelLayout` / Server Actions). En paralelo, ISR (`revalidate = 60`) sirve HTML estático ultrarrápido para rutas públicas como seguimiento de envíos y lo regenera en segundo plano al expirar la ventana.
+**Modelo mental:** En Next.js 16, `proxy.ts` es un filtro liviano de navegación antes de entrar a la ruta (ideal para redirigir rápido si no hay cookie), pero nunca sustituye la autenticación y autorización criptográfica cerca de los datos (`PanelLayout` / Server Actions). En paralelo, ISR (`revalidate = 60`) sirve HTML estático ultrarrápido para rutas públicas como seguimiento de envíos y lo regenera en segundo plano al expirar la ventana.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Proxy (antes Middleware):** Función ejecutada antes de completar una petición en rutas coincidentes con `matcher`, útil para redirecciones optimistas o reescrituras de URL, no como única capa de seguridad.
 - **ISR (Incremental Static Regeneration):** Estrategia que prerrenderiza HTML estático y lo revalida automáticamente en el servidor tras `revalidate` segundos sin reconstruir todo el sitio.
 - **`generateMetadata`:** Función asíncrona exportada por una ruta de App Router para calcular dinámicamente `<title>` y metadatos SEO en el servidor antes de enviar el HTML.
@@ -37,8 +34,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npx create-next-app@latest rutaflow-next --ts --app --no-src-dir --use-npm --yes
@@ -140,12 +135,11 @@ Al finalizar este tema podrás:
 - Cargar tipografías mediante `next/font/google` en `app/layout.tsx` para autoalojar la fuente en tiempo de build y eliminar peticiones bloqueantes externas.
 - Medir la mejora en estabilidad visual (CLS) y optimización automática de formato/tamaño en un build de producción.
 
-> **Problema real:** La vista de detalle de entrega usaba una etiqueta `<img>` sin dimensiones y un `<link>` externo a Google Fonts. En conexiones móviles 3G, el texto saltaba al cargarse la fuente (FOUT) y la foto empujaba el botón "Confirmar entrega" 300 px hacia abajo justo cuando el operador iba a pulsarlo, disparando el CLS.
+**Problema real:** La vista de detalle de entrega usaba una etiqueta `<img>` sin dimensiones y un `<link>` externo a Google Fonts. En conexiones móviles 3G, el texto saltaba al cargarse la fuente (FOUT) y la foto empujaba el botón "Confirmar entrega" 300 px hacia abajo justo cuando el operador iba a pulsarlo, disparando el CLS.
 
-> **Modelo mental:** El navegador necesita conocer la relación de aspecto de una imagen antes de descargar sus píxeles para reservar su caja en el layout; `next/image` exige `width` y `height` (o `fill`) además de servir formatos modernos (WebP/AVIF) y carga diferida. Por su parte, `next/font` descarga los archivos de fuente durante `npm run build`, los sirve desde tu propio dominio y genera métricas de respaldo (`size-adjust`) que eliminan saltos tipográficos.
+**Modelo mental:** El navegador necesita conocer la relación de aspecto de una imagen antes de descargar sus píxeles para reservar su caja en el layout; `next/image` exige `width` y `height` (o `fill`) además de servir formatos modernos (WebP/AVIF) y carga diferida. Por su parte, `next/font` descarga los archivos de fuente durante `npm run build`, los sirve desde tu propio dominio y genera métricas de respaldo (`size-adjust`) que eliminan saltos tipográficos.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **CLS (Cumulative Layout Shift):** Métrica de Core Web Vitals que mide desplazamientos inesperados de elementos visibles mientras carga la página.
 - **`next/image`:** Componente optimizado de Next.js que redimensiona imágenes bajo demanda, aplica formatos modernos y reserva espacio mediante `width` y `height`.
 - **`next/font`:** Sistema de carga de fuentes en tiempo de build que elimina round-trips externos a servidores de fuentes y minimiza el cambio de diseño al intercambiar la tipografía.
@@ -156,8 +150,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm run build
@@ -207,12 +199,11 @@ Al finalizar este tema podrás:
 - Enlazar automáticamente el rol `dialog`, el foco inicial y `aria-labelledby` entre el contenedor del modal y su encabezado `<h2>`.
 - Contrastar la experiencia en lector de pantalla y teclado entre un `<div>` plano y un diálogo respaldado por primitivas de React Aria.
 
-> **Problema real:** Un modal de confirmación de entrega construido como un `<div>` con `position: fixed` no tenía `role="dialog"` ni `aria-labelledby` ni movía el foco al abrirse. Un usuario de teclado seguía tabulando por los botones ocultos detrás del fondo oscuro y activó accidentalmente una acción de otra fila.
+**Problema real:** Un modal de confirmación de entrega construido como un `<div>` con `position: fixed` no tenía `role="dialog"` ni `aria-labelledby` ni movía el foco al abrirse. Un usuario de teclado seguía tabulando por los botones ocultos detrás del fondo oscuro y activó accidentalmente una acción de otra fila.
 
-> **Modelo mental:** Los patrones interactivos complejos (diálogos, combobox, menús) tienen decenas de reglas ARIA y de teclado difíciles de mantener a mano. React Aria separa el comportamiento accesible y el estado (`useDialog`) de la capa visual: tú controlas el marcado y el CSS, mientras el hook inyecta los atributos ARIA exactos (`role`, `tabIndex`, `aria-labelledby`) y gestiona el foco sobre el `ref`.
+**Modelo mental:** Los patrones interactivos complejos (diálogos, combobox, menús) tienen decenas de reglas ARIA y de teclado difíciles de mantener a mano. React Aria separa el comportamiento accesible y el estado (`useDialog`) de la capa visual: tú controlas el marcado y el CSS, mientras el hook inyecta los atributos ARIA exactos (`role`, `tabIndex`, `aria-labelledby`) y gestiona el foco sobre el `ref`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Primitiva headless (`react-aria`):** Librería de hooks accesibles sin estilos impuestos que aporta semántica ARIA, interacciones de teclado y gestión de foco.
 - **`dialogProps` y `titleProps`:** Conjuntos de atributos generados por `useDialog` que conectan el contenedor del diálogo (`role="dialog"`, `tabIndex={-1}`, `aria-labelledby`) con el `id` del título `<h2>`.
 - **Trampa de foco (focus management):** Comportamiento esperado en modales que coloca el foco dentro del diálogo al abrirse y lo devuelve al disparador al cerrarse.
@@ -223,8 +214,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm run build
@@ -253,7 +242,7 @@ export function ConfirmarEntregaDialog({ onConfirm, onClose }: Props) {
 }
 ```
 
-> **Trampa común:** Olvidar pasar `{...titleProps}` al `<h2>` (rompiendo el enlace `aria-labelledby` del diálogo) o no propagar `ref={ref}` al `<div>` raíz que recibe `{...dialogProps}`, impidiendo que `useDialog` gestione el foco del modal.
+**Trampa común:** Olvidar pasar `{...titleProps}` al `<h2>` (rompiendo el enlace `aria-labelledby` del diálogo) o no propagar `ref={ref}` al `<div>` raíz que recibe `{...dialogProps}`, impidiendo que `useDialog` gestione el foco del modal.
 
 #### Ejercicio verificable 3
 
@@ -276,12 +265,11 @@ Al finalizar este tema podrás:
 - Configurar el atributo `lang={locale}` y la dirección de lectura `dir={dir}` (`rtl` o `ltr`) en `app/[locale]/layout.tsx` de forma determinista en el servidor.
 - Detectar y diagnosticar errores por claves de traducción faltantes entre locales en rutas internacionalizadas.
 
-> **Problema real:** Una aplicación concatenaba `${count === 1 ? 'envío' : 'envíos'}` en JSX. Al expandirse a árabe, la interfaz mostraba formas gramaticalmente incorrectas (el árabe distingue 0, 1, 2, pocos y muchos) y los márgenes fijos (`margin-left`) desalinearon toda la navegación al cambiar a escritura de derecha a izquierda (`rtl`).
+**Problema real:** Una aplicación concatenaba `${count === 1 ? 'envío' : 'envíos'}` en JSX. Al expandirse a árabe, la interfaz mostraba formas gramaticalmente incorrectas (el árabe distingue 0, 1, 2, pocos y muchos) y los márgenes fijos (`margin-left`) desalinearon toda la navegación al cambiar a escritura de derecha a izquierda (`rtl`).
 
-> **Modelo mental:** Internacionalizar no es solo sustituir strings: las reglas de pluralización y la direccionalidad son propiedades lingüísticas que varían por idioma. Usar mensajes ICU delega la selección de categoría plural al estándar Unicode CLDR, mientras establecer `<html lang={locale} dir={dir}>` desde el Server Component `LocaleLayout` asegura que el primer HTML del servidor ya llegue con la dirección correcta y sin flashes ni mismatches.
+**Modelo mental:** Internacionalizar no es solo sustituir strings: las reglas de pluralización y la direccionalidad son propiedades lingüísticas que varían por idioma. Usar mensajes ICU delega la selección de categoría plural al estándar Unicode CLDR, mientras establecer `<html lang={locale} dir={dir}>` desde el Server Component `LocaleLayout` asegura que el primer HTML del servidor ya llegue con la dirección correcta y sin flashes ni mismatches.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Formato ICU MessageFormat:** Estándar para plantillas de traducción con soporte nativo de pluralización (`{count, plural, ...}`), selección y formateo dependiente del locale.
 - **RTL (Right-to-Left):** Dirección de escritura de derecha a izquierda (como árabe o hebreo), activada con `dir="rtl"` en `<html>` y acompañada de propiedades CSS lógicas (`margin-inline-start`).
 - **Segmento dinámico `[locale]`:** Carpeta de App Router (`app/[locale]/layout.tsx`) que extrae el idioma desde la URL en el servidor para renderizar HTML localizado y consistente con el cliente.
@@ -292,8 +280,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm run build
@@ -323,7 +309,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 }
 ```
 
-> **Trampa común:** Programar plurales con ternarios (`count === 1 ? ... : ...`) en lugar de sintaxis ICU, o cambiar `document.documentElement.dir = 'rtl'` dentro de un `useEffect` en el cliente, lo que provoca un parpadeo de inversión de pantalla tras la hidratación.
+**Trampa común:** Programar plurales con ternarios (`count === 1 ? ... : ...`) en lugar de sintaxis ICU, o cambiar `document.documentElement.dir = 'rtl'` dentro de un `useEffect` en el cliente, lo que provoca un parpadeo de inversión de pantalla tras la hidratación.
 
 #### Ejercicio verificable 4
 
@@ -333,4 +319,40 @@ Al comparar el mensaje ICU en español y en árabe del tema, ¿por qué el catá
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 14: Proyecto final](/curso/react/14) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador — SPA con datos reales**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

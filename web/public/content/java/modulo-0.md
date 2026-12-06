@@ -1,7 +1,5 @@
 # Módulo 0: Tu primer programa en Java: hablar con la computadora desde cero
 
-> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/java/tienda-aurora` construyendo paso a paso **Tienda Aurora Java (tienda-aurora)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué es un programa y tu primer saludo en pantalla · Básico · 35 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - comprobar que tienes Java instalado en tu computadora
 - crear tu primer archivo `Hola.java` de 5 líneas y verlo responder en pantalla
 
-> **Antes de empezar:** Nunca has programado y está perfecto. Una computadora es muy rápida, pero no adivina nada: solo hace exactamente lo que le escribes línea por línea, como una receta de cocina.
-
-> **Problema real:** Quien abre un libro técnico tradicional se encuentra con 15 palabras raras antes de ver siquiera un «Hola» en su pantalla y se bloquea pensando que programar es imposible.
-
-> **En palabras sencillas:** Imagina que le escribes una nota a un robot cocinero. Tu archivo `Hola.java` es esa nota en texto normal; `javac` la traduce a idioma de robot y `java` le dice al robot: «¡empieza a leer desde el punto de inicio (`main`)!».
+**Problema real:** Quien abre un libro técnico tradicional se encuentra con 15 palabras raras antes de ver siquiera un «Hola» en su pantalla y se bloquea pensando que programar es imposible.
 
 #### Cómo funciona
 
@@ -33,25 +27,9 @@ flowchart LR
 2. **Crear un archivo con el mismo nombre que la clase:** Si dentro escribes `public class Hola`, el archivo debe llamarse exactamente `Hola.java` (con H mayúscula).
 3. **Traducir y ejecutar:** Primero ejecutas `javac Hola.java` para comprobar que no hay errores de escritura, y luego `java Hola` para ver el resultado.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Programa:** Lista ordenada de instrucciones escritas en un archivo de texto que la computadora ejecuta paso a paso.
 - **`System.out.println(...)`:** La instrucción de Java que significa simplemente «escribe este mensaje en la pantalla y pasa a la siguiente línea».
-
-
-[Laboratorio visual interactivo: Pipeline de compilación y ejecución en la JVM](/visuals/temas/java/modulo-0-jvm-pipeline.html)
-
-
-> **En 60 segundos:** **Qué resuelve:** construir sistemas backend robustos, tipados y de altísimo rendimiento sobre la JVM. **Úsalo** en banca, e-commerce, APIs críticas y microservicios. **Evita** aprender Java copiando boilerplate viejo de Java 8 cuando Java 21+ tiene `record`, pattern matching y Virtual Threads.
-
-> **Sí vs No:**
-> - Sí — Empieza con programas mínimos de 5 líneas, usa `record` para datos inmutables, `BigDecimal`/centavos para dinero y `equals()` para comparar `String`.
-> - No — Comparar textos con `==` (`"hola" == input`), tragar excepciones con `catch (Exception e) {}` vacío o mezclar 10 librerías antes de dominar POO.
-
-> **Predice antes de ejecutar:** En Java, si haces `String a = new String("aurora"); String b = new String("aurora");`, ¿qué imprime `System.out.println(a == b)`?
->
-> Respuesta: `false`. Porque `==` compara si apuntan a la **misma dirección de memoria**, no si tienen el mismo texto. Para contenido usa siempre `a.equals(b)`.
-
-> **Consejo de comunidad y producción:** Creadores como **Amigoscode** y seniors de Java en Reddit insisten en dos hábitos de oro desde el día 1: escribe pruebas pequeñas con JUnit apenas aprendas métodos, y domina colecciones (`List`, `Map`, `Set`) + `Optional` antes de saltar a Spring Boot. Referentes en YouTube: [Amigoscode](https://www.youtube.com/@amigoscode) · [MoureDev](https://www.youtube.com/@mouredev).
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -68,12 +46,13 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **JDK 25 LTS (E
 java --version && javac --version
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
-
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
 
 #### Evolución moderna (Java 1.0 → Java 25 LTS) y Patrón Observer
 - **Hoja de ruta de versiones:** de las clases básicas y colecciones (Java 1.0–5) a Lambdas/Streams (Java 8), `var` y HTTP Client (Java 11), `record`/`sealed` (Java 17), **Virtual Threads** y Pattern Matching (Java 21) hasta las mejoras de productividad, rendimiento y concurrencia estructurada de **Java 25 LTS**.
 - **Patrón Observer en arquitectura Java:** desacopla un emisor de eventos (*Subject*) de múltiples suscriptores (*Listeners*) mediante una interfaz funcional (`Consumer<Evento>`), evitando dependencias circulares antes de saltar a eventos de Spring o Kafka.
+
+[Laboratorio visual interactivo: Pipeline de compilación y ejecución en la JVM](/visuals/temas/java/modulo-0-jvm-pipeline.html)
 
 </details>
 
@@ -81,8 +60,6 @@ java --version && javac --version
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `Hola.java` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/java/tienda-aurora` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `javac Hola.java && java Hola`.
 
 **Paso 1 — Crea la carpeta del proyecto** (solo la primera vez):
 
@@ -108,19 +85,16 @@ javac Hola.java && java Hola
 
 No te preocupes todavía por memorizar `public static void main`. Por ahora solo recuerda esto: todo lo que pongas dentro de las llaves `{ ... }` de `main` se ejecuta en orden cuando corres `java Hola`.
 
-> **Salida esperada:**
-> ```text
-> Hola, bienvenido a Tienda Aurora
-> ```
+**Salida esperada:**
+```text
+Hola, bienvenido a Tienda Aurora
+```
 
 > **Trampa común:** Guardar el archivo como `hola.java` en minúscula cuando dentro dice `class Hola`: Java distingue mayúsculas de minúsculas y te pedirá que coincidan exactamente.
 
-> **Si algo falla:**
-> - **`javac: command not found`:** Descarga Java 21 LTS (Eclipse Temurin) en adoptium.net, instálalo y abre una terminal nueva.
-> - **Falta un punto y coma `;`:** En Java, cada orden dentro de `main` termina con `;`, igual que el punto final de una oración.
-
-> **Dudas frecuentes:**
-> - *¿Necesito un editor caro para empezar?* No, puedes usar VS Code o IntelliJ IDEA Community (ambos gratis) o cualquier editor de texto.
+**Si algo falla:**
+- **`javac: command not found`:** Descarga Java 21 LTS (Eclipse Temurin) en adoptium.net, instálalo y abre una terminal nueva.
+- **Falta un punto y coma `;`:** En Java, cada orden dentro de `main` termina con `;`, igual que el punto final de una oración.
 
 #### Ejercicio verificable 1
 Si creas una clase llamada `Saludo`, ¿cómo debe llamarse exactamente su archivo en disco?
@@ -140,11 +114,7 @@ Al terminar este tema sabrás:
 - guardar textos (`String`), números enteros (`int`) y respuestas de sí/no (`boolean`)
 - mostrar los valores guardados combinando texto y números en pantalla
 
-> **Antes de empezar:** Si quieres que tu programa recuerde el nombre de un producto o cuántas unidades compró alguien, necesitas lugares donde guardar esos datos mientras el programa corre.
-
-> **Problema real:** Escribir los datos fijos en cada mensaje obliga a cambiar todo el programa cada vez que varía un precio o una cantidad.
-
-> **En palabras sencillas:** Una **variable** es una caja con una etiqueta pegada afuera (su nombre) y una regla de qué puede entrar dentro (su tipo): en una caja `String` solo entran textos entre comillas, en una caja `int` solo entran números enteros y en una caja `boolean` solo entra `true` (sí) o `false` (no).
+**Problema real:** Escribir los datos fijos en cada mensaje obliga a cambiar todo el programa cada vez que varía un precio o una cantidad.
 
 #### Cómo funciona
 
@@ -160,7 +130,7 @@ flowchart LR
 2. **Hacer cuentas simples:** Puedes sumar (`+`), restar (`-`), multiplicar (`*`) y dividir (`/`) el contenido de tus cajas numéricas.
 3. **Proteger lo que no debe cambiar:** Si escribes `final` delante (`final int IVA = 19;`), cierras la caja con candado para no cambiarla por error.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Variable:** Espacio en memoria con nombre y tipo donde tu programa guarda un dato (como un precio o un nombre).
 - **`String` / `int` / `boolean`:** Los tres tipos básicos más usados: texto (`"Cafe"`), número entero (`15`) y verdadero/falso (`true`).
 
@@ -170,8 +140,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CajasProducto.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `Hola.java`) · Comando para probarlo: `javac CajasProducto.java && java CajasProducto`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y crea el archivo `CajasProducto.java` guardando el primer producto de Tienda Aurora:
 
@@ -200,20 +168,17 @@ javac CajasProducto.java && java CajasProducto
 
 Primero creamos 4 cajas (`producto`, `precioDolares`, `cantidad`, `disponible`). Luego creamos una quinta caja `total` multiplicando `precioDolares * cantidad` y mostramos todo en pantalla.
 
-> **Salida esperada:**
-> ```text
-> Producto: Cafe en grano
-> Disponible: true
-> Total a pagar: $30
-> ```
+**Salida esperada:**
+```text
+Producto: Cafe en grano
+Disponible: true
+Total a pagar: $30
+```
 
 > **Trampa común:** Intentar guardar un texto dentro de una caja `int` (`int edad = "20";`): Java te detendrá antes de ejecutar para protegerte de errores.
 
-> **Si algo falla:**
-> - **`incompatible types: String cannot be converted to int`:** Quitale las comillas al número (`20` en lugar de `"20"`).
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar decimales como `14.90`?* Sí, existe `double`, y en el siguiente tema verás un truco profesional muy sencillo para manejar centavos sin que fallen los redondeos.
+**Si algo falla:**
+- **`incompatible types: String cannot be converted to int`:** Quitale las comillas al número (`20` en lugar de `"20"`).
 
 #### Ejercicio verificable 2
 ¿Qué tipo de variable usarías en Java para guardar si un producto está disponible (`true` o `false`)?
@@ -233,11 +198,7 @@ Al terminar este tema sabrás:
 - limpiar y transformar textos con `.trim()`, `.toUpperCase()` y `.length()`
 - comparar textos correctamente usando `.equals(...)` en vez de `==`
 
-> **Antes de empezar:** Ya sabes guardar palabras y números. Ahora darás un pequeño paso muy útil: trabajar bien con textos (como nombres que el usuario escribió con espacios de más) y con precios con centavos.
-
-> **Problema real:** En computación, sumar `0.10 + 0.20` con decimales binarios (`double`) da `0.30000000000000004`; y comparar dos textos con `==` a veces dice que son distintos aunque tengan las mismas letras.
-
-> **En palabras sencillas:** Piensa en pagar con monedas de 1 centavo: `14.90` dólares son exactamente `1490` centavos (un número entero que nunca pierde redondeo). Y para comparar dos palabras en Java, pregúntale a una palabra si tiene las mismas letras que la otra con `.equals(...)`.
+**Problema real:** En computación, sumar `0.10 + 0.20` con decimales binarios (`double`) da `0.30000000000000004`; y comparar dos textos con `==` a veces dice que son distintos aunque tengan las mismas letras.
 
 #### Cómo funciona
 
@@ -251,7 +212,7 @@ flowchart LR
 2. **Limpiar textos antes de compararlos:** `.trim()` quita espacios sobrantes a los lados y `.toUpperCase()` pasa todo a mayúsculas.
 3. **Comparar textos con `.equals(...)`:** Escribe `codigo.equals("CAF-001")`, nunca `codigo == "CAF-001"`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`long`:** Caja para números enteros muy grandes (perfecta para guardar dinero en centavos sin errores de decimal).
 - **`.equals(...)`:** Método de `String` que compara el contenido real letra por letra entre dos textos.
 
@@ -261,8 +222,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `EtiquetaPrecio.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `Hola.java`, `CajasProducto.java`) · Comando para probarlo: `javac EtiquetaPrecio.java && java EtiquetaPrecio`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y crea `EtiquetaPrecio.java` limpiando un código de producto y calculando un total exacto en centavos:
 
@@ -292,20 +251,17 @@ javac EtiquetaPrecio.java && java EtiquetaPrecio
 
 `totalCentavos / 100` obtiene los dólares enteros (`29`) y `totalCentavos % 100` obtiene los centavos restantes (`80`), logrando siempre `$29.80` exacto.
 
-> **Salida esperada:**
-> ```text
-> Codigo limpio: CAF-001
-> Es el cafe principal?: true
-> Total exacto: $29.80
-> ```
+**Salida esperada:**
+```text
+Codigo limpio: CAF-001
+Es el cafe principal?: true
+Total exacto: $29.80
+```
 
-> **Trampa común:** Comparar dos textos con `==`: en Java `==` pregunta si son la misma caja en memoria, no si tienen las mismas letras.
+**Trampa común:** Comparar dos textos con `==`: en Java `==` pregunta si son la misma caja en memoria, no si tienen las mismas letras.
 
-> **Si algo falla:**
-> - **El código limpio no cambia la variable original:** En Java los textos no se modifican por dentro; siempre guarda el resultado en una variable (`String codigoLimpio = codigoEscrito.trim();`).
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `%02d` en `printf`?* Imprime un número entero siempre con 2 dígitos rellenando con cero a la izquierda (por ejemplo `5` centavos sale como `05`).
+**Si algo falla:**
+- **El código limpio no cambia la variable original:** En Java los textos no se modifican por dentro; siempre guarda el resultado en una variable (`String codigoLimpio = codigoEscrito.trim();`).
 
 #### Ejercicio verificable 3
 ¿Qué método debes usar en Java para comparar si dos `String` contienen exactamente las mismas letras?
@@ -314,4 +270,40 @@ javac EtiquetaPrecio.java && java EtiquetaPrecio
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Tu carpeta ~/labs/java/tienda-aurora creada con tus primeros 3 programas Java funcionando* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 1: Control de flujo y métodos](/curso/java/1) continuaremos sobre estos mismos archivos para avanzar a **Control de flujo, métodos y arreglos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Tu primer programa en Java: hablar con la computadora desde cero** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Tu primer programa en Java: hablar con la computadora desde cero** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Tu primer programa en Java: hablar con la computadora desde cero** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

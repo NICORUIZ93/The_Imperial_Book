@@ -1,7 +1,5 @@
 # Módulo 32: DevOps y este curso — del laboratorio a la nube
 
-> **De dónde venimos:** En el [Módulo 31: Resiliencia cloud](/curso/cloud/31) cerraste *Práctica verificable de Resiliencia cloud*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **DevOps y este curso — del laboratorio a la nube**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: De cloud local a un proveedor cloud real · Avanzado · 20 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: identificar exactamente las dos piezas de configuración que cambian al migrar un proyecto Terraform desde Floci local hacia una cuenta AWS real (eliminación del endpoint personalizado local y sustitución de credenciales ficticias por roles IAM reales de mínimo privilegio).
 
-> **Problema real:** Copiar un bloque `provider "aws"` de laboratorio a producción olvidando un `endpoints { s3 = ... }` o claves estáticas hardcodeadas provoca despliegues fallidos en CI/CD o exposición crítica de credenciales de larga duración.
+**Problema real:** Copiar un bloque `provider "aws"` de laboratorio a producción olvidando un `endpoints { s3 = ... }` o claves estáticas hardcodeadas provoca despliegues fallidos en CI/CD o exposición crítica de credenciales de larga duración.
 
-> **Modelo mental:** La lógica declarativa de recursos (`resource`, `variable`, `output`) permanece idéntica entre Floci y la nube real; únicamente cambia la capa de conectividad e identidad en el `provider` (de endpoint local `http://localhost:4566` + `test/test` a resolución estándar por `region` + roles IAM temporales).
+**Modelo mental:** La lógica declarativa de recursos (`resource`, `variable`, `output`) permanece idéntica entre Floci y la nube real; únicamente cambia la capa de conectividad e identidad en el `provider` (de endpoint local `http://localhost:4566` + `test/test` a resolución estándar por `region` + roles IAM temporales).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Override de endpoint en Terraform:** Bloque `endpoints { ... }` dentro del proveedor AWS que redirige las llamadas de API hacia un servidor local como Floci.
 - **Rol IAM de mínimo privilegio:** Identidad temporal que concede exclusivamente las acciones y recursos necesarios para que Terraform ejecute el despliegue en producción.
 - **Paridad declarativa:** Propiedad de la infraestructura como código donde los módulos de recursos no cambian al cambiar de entorno, solo sus variables y proveedor.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: identificar exactamente las dos piezas de config
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Dejar `skip_credentials_validation = true` o claves estáticas en los archivos `.tf` compartidos de producción en lugar de aislar las diferencias en archivos `.tfvars` o perfiles de entorno separados.
 ```
@@ -103,11 +99,11 @@ Ejecuta la comparación `diff` entre `bucket-config-floci.txt` y `bucket-config-
 #### Objetivos
 Al finalizar este tema podrás: implementar el ciclo completo de gestión de secretos cloud-native desde su almacenamiento cifrado en Secrets Manager hasta su recuperación e inyección dinámica en tiempo de ejecución sin escribir secretos en archivos versionados.
 
-> **Problema real:** Subir por error un archivo `.env` o una clave API en texto plano a un repositorio Git compromete la credencial de forma permanente en el historial y obliga a rotaciones de emergencia en todos los entornos.
+**Problema real:** Subir por error un archivo `.env` o una clave API en texto plano a un repositorio Git compromete la credencial de forma permanente en el historial y obliga a rotaciones de emergencia en todos los entornos.
 
-> **Modelo mental:** En producción los secretos nunca viajan dentro del código ni de la imagen Docker; residen en un almacén gestionado (`Secrets Manager` / `Key Vault` / `Secret Manager`) y el pipeline o contenedor autenticado por rol IAM los solicita bajo demanda justo al arrancar.
+**Modelo mental:** En producción los secretos nunca viajan dentro del código ni de la imagen Docker; residen en un almacén gestionado (`Secrets Manager` / `Key Vault` / `Secret Manager`) y el pipeline o contenedor autenticado por rol IAM los solicita bajo demanda justo al arrancar.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Almacén de secretos gestionado:** Servicio cloud (como AWS Secrets Manager) que cifra valores sensibles en reposo con KMS, controla accesos por IAM y registra auditoría de cada lectura.
 - **Inyección en tiempo de ejecución:** Práctica de pasar credenciales como variables de entorno en memoria al iniciar un proceso o contenedor sin persistirlas en disco dentro del repositorio.
 - **Rotación de secretos:** Renovación periódica y automatizada de claves o contraseñas almacenadas sin necesidad de recompilar ni redeployar manualmente la aplicación.
@@ -118,8 +114,6 @@ Al finalizar este tema podrás: implementar el ciclo completo de gestión de sec
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Recuperar un secreto en el pipeline y volcarlo en un archivo `.env` dentro del artefacto o imprimir su valor completo en los logs de CI (`echo "$SECRETO"`), exponiéndolo en el historial de builds.
 ```
@@ -165,11 +159,11 @@ Ejecuta el flujo completo creando el secreto `mi-api/api-key`, inyectándolo en 
 #### Objetivos
 Al finalizar este tema podrás: diferenciar entre soporte sintáctico multi-proveedor en Terraform y portabilidad real entre nubes, encapsulando diferencias internas tras una misma interfaz de variables y outputs en módulos reutilizables.
 
-> **Problema real:** Escribir código Terraform duplicado por cada nube o creer que un mismo recurso `aws_s3_bucket` funciona en Azure o GCP genera acoplamiento fuerte, inconsistencias de nombres y migraciones traumáticas.
+**Problema real:** Escribir código Terraform duplicado por cada nube o creer que un mismo recurso `aws_s3_bucket` funciona en Azure o GCP genera acoplamiento fuerte, inconsistencias de nombres y migraciones traumáticas.
 
-> **Modelo mental:** La portabilidad en IaC sigue el principio de abstracción de interfaces: el módulo raíz consume contratos estables (`nombre_archivo`, `contenido`, `output ruta`), mientras cada submódulo traduce ese contrato a las convenciones y recursos nativos del proveedor destino.
+**Modelo mental:** La portabilidad en IaC sigue el principio de abstracción de interfaces: el módulo raíz consume contratos estables (`nombre_archivo`, `contenido`, `output ruta`), mientras cada submódulo traduce ese contrato a las convenciones y recursos nativos del proveedor destino.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Interfaz de módulo:** Conjunto de variables de entrada (`variable`) y salidas (`output`) que define cómo los consumidores interactúan con un módulo sin conocer su implementación interna.
 - **Encapsulamiento de proveedor:** Diseño donde los nombres de recursos específicos y particularidades de cada nube quedan aislados dentro de submódulos dedicados.
 - **Output unificado:** Valor expuesto con el mismo nombre desde módulos heterogéneos para permitir automatización común aguas arriba.
@@ -181,9 +175,8 @@ Al finalizar este tema podrás: diferenciar entre soporte sintáctico multi-prov
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Intentar crear una mega-abstracción genérica que oculte características esenciales de cada proveedor (como políticas IAM o clases de almacenamiento específicas), terminando en un "mínimo común denominador" rígido lleno de condicionales frágiles.
 
-> **Trampa común:** Intentar crear una mega-abstracción genérica que oculte características esenciales de cada proveedor (como políticas IAM o clases de almacenamiento específicas), terminando en un "mínimo común denominador" rígido lleno de condicionales frágiles.
 ```
 ┌── "Terraform soporta múltiples providers" ┐   ┌── "Mi infraestructura es realmente portable" ┐
 │ Puedo escribir código para AWS Y Azure          │   │ Requiere módulos con la MISMA interfaz               │
@@ -266,11 +259,11 @@ Añade en `main.tf` un módulo adicional o modifica el `contenido` de entrada ma
 #### Objetivos
 Al finalizar este tema podrás: construir y ejecutar una checklist automatizada de salida a producción (*Production Readiness Review*) que valide de manera objetiva evidencias de observabilidad, seguridad, resiliencia y documentación antes de liberar tráfico.
 
-> **Problema real:** Realizar lanzamientos a producción basados en confirmaciones verbales ("ya probamos que levanta") deja servicios en vivo sin logs estructurados, sin runbooks de emergencia y con archivos `.env` olvidados en el repositorio.
+**Problema real:** Realizar lanzamientos a producción basados en confirmaciones verbales ("ya probamos que levanta") deja servicios en vivo sin logs estructurados, sin runbooks de emergencia y con archivos `.env` olvidados en el repositorio.
 
-> **Modelo mental:** Una checklist de salida a producción solo es confiable cuando se convierte en una puerta ejecutable (exit code `0` o `1`): cada criterio debe comprobar un artefacto concreto verificable por máquina, no una opinión subjetiva.
+**Modelo mental:** Una checklist de salida a producción solo es confiable cuando se convierte en una puerta ejecutable (exit code `0` o `1`): cada criterio debe comprobar un artefacto concreto verificable por máquina, no una opinión subjetiva.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Production Readiness Review (PRR):** Revisión formal previa al pase a producción que verifica requisitos mínimos de operación, seguridad, observabilidad y recuperación.
 - **Compuerta de calidad (Quality Gate):** Paso automatizado en CI/CD que bloquea el despliegue si alguna verificación obligatoria retorna un código de salida distinto de cero.
 - **Runbook de incidentes:** Guía operativa paso a paso que indica síntomas, comandos de diagnóstico y procedimientos de rollback para resolver fallos en guardia.
@@ -282,9 +275,8 @@ Al finalizar este tema podrás: construir y ejecutar una checklist automatizada 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Mantener una checklist extensa en un documento estático que nadie actualiza ni ejecuta antes de los despliegues, o marcar como cumplida la resiliencia sin haber probado realmente el procedimiento de rollback.
 
-> **Trampa común:** Mantener una checklist extensa en un documento estático que nadie actualiza ni ejecuta antes de los despliegues, o marcar como cumplida la resiliencia sin haber probado realmente el procedimiento de rollback.
 ```
 ┌──────────────────────────────────────────┐
 │      Checklist de salida a producción         │
@@ -354,11 +346,11 @@ Crea los artefactos faltantes `proyecto-simulado/healthcheck.md` (documentando l
 #### Objetivos
 Al finalizar este tema podrás: explicar el modelo de reconciliación continua *pull-based* de GitOps (ArgoCD/FluxCD) frente al despliegue tradicional *push-based*, demostrando mediante un bucle de verificación cómo el controlador corrige automáticamente derivas manuales fuera de Git.
 
-> **Problema real:** Cuando un operador ejecuta un `kubectl edit` o `kubectl scale` manual en caliente para resolver una urgencia sin actualizar el repositorio, el estado del clúster diverge de Git (*configuration drift*) y el siguiente despliegue o reinicio revierte el cambio inesperadamente provocando otra caída.
+**Problema real:** Cuando un operador ejecuta un `kubectl edit` o `kubectl scale` manual en caliente para resolver una urgencia sin actualizar el repositorio, el estado del clúster diverge de Git (*configuration drift*) y el siguiente despliegue o reinicio revierte el cambio inesperadamente provocando otra caída.
 
-> **Modelo mental:** En GitOps el repositorio Git es la única fuente de verdad y las credenciales de escritura sobre el clúster nunca salen al exterior en CI: un agente dentro del clúster compara continuamente el estado deseado (Git) contra el estado vivo y reconcilia cualquier divergencia.
+**Modelo mental:** En GitOps el repositorio Git es la única fuente de verdad y las credenciales de escritura sobre el clúster nunca salen al exterior en CI: un agente dentro del clúster compara continuamente el estado deseado (Git) contra el estado vivo y reconcilia cualquier divergencia.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Reconciliación pull-based:** Ciclo continuo donde un controlador dentro del clúster extrae la configuración declarada desde Git y ajusta los recursos vivos para igualarlos.
 - **Deriva de configuración (Drift):** Diferencia no registrada entre lo ejecutado en el clúster vivo y los manifiestos versionados en la rama principal de Git.
 - **Fuente única de verdad (SSOT):** Principio operativo donde todo cambio autorizado a producción debe quedar registrado como commit en Git antes de aplicarse.
@@ -370,9 +362,8 @@ Al finalizar este tema podrás: explicar el modelo de reconciliación continua *
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Permitir acceso manual `kubectl apply` a producción junto con ArgoCD/FluxCD con auto-sync habilitado sin educar al equipo: el agente revertirá el parche de emergencia en segundos si el cambio no se hizo primero mediante commit en Git.
 
-> **Trampa común:** Permitir acceso manual `kubectl apply` a producción junto con ArgoCD/FluxCD con auto-sync habilitado sin educar al equipo: el agente revertirá el parche de emergencia en segundos si el cambio no se hizo primero mediante commit en Git.
 ```
 ┌── CD tradicional (push) ──────────────┐   ┌── GitOps (pull) ────────────────────┐
 │ Pipeline CI/CD ──▶ kubectl apply           │   │ Repositorio Git (estado deseado)         │
@@ -436,11 +427,11 @@ Actualiza `deployment-mi-api.yaml` en el repositorio Git simulado a `replicas: 5
 #### Objetivos
 Al finalizar este tema podrás: diseñar una interfaz mínima de autoservicio propia de una Internal Developer Platform (IDP) que estandarice creación de repositorios, CI de seguridad, `Dockerfile` y manifiestos de Kubernetes con healthchecks para múltiples equipos sin duplicar configuración manual.
 
-> **Problema real:** Cuando cada equipo de producto arma desde cero sus propios pipelines, Dockerfiles y manifiestos de Kubernetes, se multiplican errores repetidos de seguridad, ausencia de probes de salud y una carga cognitiva enorme que frena la entrega de software.
+**Problema real:** Cuando cada equipo de producto arma desde cero sus propios pipelines, Dockerfiles y manifiestos de Kubernetes, se multiplican errores repetidos de seguridad, ausencia de probes de salud y una carga cognitiva enorme que frena la entrega de software.
 
-> **Modelo mental:** Una IDP trata la plataforma interna como un producto con *Golden Paths* (caminos dorados): ofrece plantillas de autoservicio parametrizadas que empaquetan las mejores prácticas de seguridad, observabilidad y despliegue sin impedir que el equipo se concentre en su lógica de negocio.
+**Modelo mental:** Una IDP trata la plataforma interna como un producto con *Golden Paths* (caminos dorados): ofrece plantillas de autoservicio parametrizadas que empaquetan las mejores prácticas de seguridad, observabilidad y despliegue sin impedir que el equipo se concentre en su lógica de negocio.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Internal Developer Platform (IDP):** Conjunto integrado de herramientas, plantillas y flujos de autoservicio construidos por el equipo de plataforma para acelerar el ciclo de vida de las aplicaciones.
 - **Golden Path (Camino dorado):** Ruta soportada, preconfigurada y recomendada para crear, probar y desplegar un servicio cumpliendo estándares corporativos por defecto.
 - **Autoservicio gobernado:** Capacidad de un desarrollador para aprovisionar infraestructura o pipelines en minutos mediante entradas simples sin tickets manuales ni pérdida de cumplimiento.
@@ -452,9 +443,8 @@ Al finalizar este tema podrás: diseñar una interfaz mínima de autoservicio pr
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Construir una IDP tan rígida que bloquee necesidades legítimas de los equipos sin ofrecer puntos de extensión, o tan compleja de usar que los desarrolladores prefieran esquivarla copiando scripts viejos.
 
-> **Trampa común:** Construir una IDP tan rígida que bloquee necesidades legítimas de los equipos sin ofrecer puntos de extensión, o tan compleja de usar que los desarrolladores prefieran esquivarla copiando scripts viejos.
 ```
 ┌── Sin IDP ──────────────────────────┐   ┌── Con IDP ───────────────────────────┐
 │ Equipo A construye su pipeline desde cero  │   │ Equipos A, B y C usan la MISMA plataforma  │
@@ -537,11 +527,11 @@ Extiende `crear-servicio.sh` para incluir una `readinessProbe` junto a `liveness
 #### Objetivos
 Al finalizar este tema podrás: aplicar prácticas FinOps en infraestructura como código mediante `default_tags` obligatorios en Terraform, presupuestos segmentados por etiqueta de entorno con alertas pronosticadas (`FORECASTED`) y consultas de costo agrupadas en Cost Explorer. Prerrequisitos: Terraform con proveedor AWS y emulador local o cuenta de pruebas con créditos.
 
-> **Problema real:** Cuando decenas de microservicios comparten una cuenta sin etiquetado uniforme, la factura mensual aparece como un bloque opaco donde nadie sabe qué entorno (pruebas o producción) o qué equipo disparó el consumo hasta que el mes termina.
+**Problema real:** Cuando decenas de microservicios comparten una cuenta sin etiquetado uniforme, la factura mensual aparece como un bloque opaco donde nadie sabe qué entorno (pruebas o producción) o qué equipo disparó el consumo hasta que el mes termina.
 
-> **Modelo mental:** FinOps técnico une tres piezas en cadena: `default_tags` garantiza atribución automática en cada recurso desde su nacimiento, `aws_budgets_budget` filtra por etiqueta (`user:entorno$...`) alertando sobre el *ritmo proyectado* (`FORECASTED` > 80%), y Cost Explorer traduce etiquetas en reportes de gasto por unidad de negocio.
+**Modelo mental:** FinOps técnico une tres piezas en cadena: `default_tags` garantiza atribución automática en cada recurso desde su nacimiento, `aws_budgets_budget` filtra por etiqueta (`user:entorno$...`) alertando sobre el *ritmo proyectado* (`FORECASTED` > 80%), y Cost Explorer traduce etiquetas en reportes de gasto por unidad de negocio.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`default_tags` (Terraform):** Bloque a nivel de proveedor AWS que inyecta automáticamente un conjunto obligatorio de etiquetas (`proyecto`, `entorno`, `equipo`) en todos los recursos compatibles.
 - **Alerta `FORECASTED`:** Notificación de AWS Budgets que se dispara cuando la proyección estadística indica que el gasto superará el umbral antes de fin de mes.
 - **Etiqueta de asignación de costos:** Etiqueta activada en facturación para desglosar métricas como `UnblendedCost` por proyecto, entorno o centro de costo en Cost Explorer.
@@ -566,9 +556,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Crear etiquetas en Terraform con nombres inconsistentes (`Env` vs `entorno`) o olvidar activar las etiquetas definidas por el usuario como *Cost Allocation Tags* en la consola de facturación, haciendo que `cost_filter` o `group-by` devuelvan grupos vacíos.
+**Trampa común:** Crear etiquetas en Terraform con nombres inconsistentes (`Env` vs `entorno`) o olvidar activar las etiquetas definidas por el usuario como *Cost Allocation Tags* en la consola de facturación, haciendo que `cost_filter` o `group-by` devuelvan grupos vacíos.
 
 ```hcl
 provider "aws" {
@@ -627,4 +615,40 @@ Ejecuta `terraform plan -var entorno=produccion` comparando el cambio en `limit_
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 33: Cloud Master](/curso/cloud/33) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Cloud Master: plataforma, seguridad, datos y FinOps**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **DevOps y este curso — del laboratorio a la nube** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **DevOps y este curso — del laboratorio a la nube** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **DevOps y este curso — del laboratorio a la nube** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

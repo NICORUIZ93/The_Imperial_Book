@@ -4,8 +4,6 @@ Una SPA puede aprobar el flujo feliz y aun desaparecer ante un error de render, 
 
 **Servidor del módulo:** los temas 1 y 2 se ejecutan en `aurora-react` (`npm run dev`, `http://localhost:5173`; `npm test` usa el Vitest configurado en el módulo 0). Los temas 3 y 4 necesitan servidor y se ejecutan en el proyecto Next.js `app` del módulo 10 (`http://localhost:3000`).
 
-> **De dónde venimos:** En el [Módulo 11: Next.js](/curso/react/11) cerraste *Práctica verificable de Next.js*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **React en producción — resiliencia, accesibilidad y seguridad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: Diseñar estados de carga, error y recuperación · Avanzado · 45 min
@@ -21,12 +19,11 @@ Al finalizar este tema podrás:
 - Diferenciar el estado de carga normal (promesa pendiente en `Suspense`) del estado de fallo (promesa rechazada capturada por `ErrorBoundary`).
 - Diseñar recuperación real en el reintento cambiando o invalidando el recurso fallido en lugar de volver a leer la misma promesa rechazada en caché.
 
-> **Problema real:** Un error de red en `DetalleEnvio` no estaba contenido por un `ErrorBoundary`; la excepción subió hasta la raíz y dejó toda la aplicación en blanco, ocultando incluso la barra de navegación para cambiar a otro envío. Al añadir el boundary, el botón "Intentar de nuevo" seguía leyendo la misma promesa rechazada del `Map` y nunca lograba recuperarse.
+**Problema real:** Un error de red en `DetalleEnvio` no estaba contenido por un `ErrorBoundary`; la excepción subió hasta la raíz y dejó toda la aplicación en blanco, ocultando incluso la barra de navegación para cambiar a otro envío. Al añadir el boundary, el botón "Intentar de nuevo" seguía leyendo la misma promesa rechazada del `Map` y nunca lograba recuperarse.
 
-> **Modelo mental:** `Suspense` y `ErrorBoundary` son fronteras complementarias del árbol React: `Suspense` atrapa promesas pendientes para mostrar un esqueleto, mientras `ErrorBoundary` atrapa excepciones de render (o promesas rechazadas en `use(...)`) y aísla el daño a esa sección. Para que `resetErrorBoundary` funcione, la precondición o entrada en caché que falló debe renovarse antes de re-renderizar.
+**Modelo mental:** `Suspense` y `ErrorBoundary` son fronteras complementarias del árbol React: `Suspense` atrapa promesas pendientes para mostrar un esqueleto, mientras `ErrorBoundary` atrapa excepciones de render (o promesas rechazadas en `use(...)`) y aísla el daño a esa sección. Para que `resetErrorBoundary` funcione, la precondición o entrada en caché que falló debe renovarse antes de re-renderizar.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`ErrorBoundary`:** Componente frontera que intercepta errores lanzados durante el render de sus descendientes, renderiza un `fallback` seguro y permite reportar el `componentStack` en `onError`.
 - **`resetKeys`:** Lista de valores (por ejemplo `[envioId]`) que reinicia automáticamente el `ErrorBoundary` cuando el usuario navega a otro envío sin necesidad de pulsar reintentar.
 - **Recuperación de recurso:** Acción de limpiar la entrada fallida en caché o invalidar la query antes de ejecutar `resetErrorBoundary`, evitando re-lanzar inmediatamente la misma promesa rechazada.
@@ -67,8 +64,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```tsx
 <ErrorBoundary
@@ -178,12 +173,11 @@ Al finalizar este tema podrás:
 - Conservar elementos HTML nativos y anunciar errores de validación de forma programática en lugar de depender únicamente de cambios de color.
 - Verificar que el flujo de teclado y lector de pantalla mantiene nombre, rol, estado y retroalimentación asociada en formularios de React.
 
-> **Problema real:** El formulario de confirmación de entrega pintaba el borde del campo PIN en rojo cuando fallaba, sin `aria-invalid` ni `aria-describedby` ni manejo de foco. Quienes usaban teclado o lector de pantalla pulsaban "Confirmar" sin recibir ningún aviso de por qué el formulario no avanzaba.
+**Problema real:** El formulario de confirmación de entrega pintaba el borde del campo PIN en rojo cuando fallaba, sin `aria-invalid` ni `aria-describedby` ni manejo de foco. Quienes usaban teclado o lector de pantalla pulsaban "Confirmar" sin recibir ningún aviso de por qué el formulario no avanzaba.
 
-> **Modelo mental:** La accesibilidad en React nace de la semántica del DOM generado: cada campo compuesto (`CampoPin`) debe conservar su `<label>` asociado por `id`, reflejar su validez mediante `aria-invalid`, enlazar el texto de error con `aria-describedby` y mover el foco al primer campo inválido al fallar el envío.
+**Modelo mental:** La accesibilidad en React nace de la semántica del DOM generado: cada campo compuesto (`CampoPin`) debe conservar su `<label>` asociado por `id`, reflejar su validez mediante `aria-invalid`, enlazar el texto de error con `aria-describedby` y mover el foco al primer campo inválido al fallar el envío.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`aria-invalid`:** Atributo ARIA booleano que informa a tecnologías de asistencia que el valor actual de un campo falló la validación.
 - **`aria-describedby`:** Atributo que referencia el `id` de uno o más nodos (como `${id}-error`) para que el lector de pantalla lea el mensaje de error junto con el campo.
 - **Gestión de foco:** Práctica de trasladar el foco con `ref.current?.focus()` al campo con error o a un resumen de errores tras un envío inválido para que el usuario de teclado pueda corregir de inmediato.
@@ -194,8 +188,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```tsx
 function Field({ id, label, error, ...props }: FieldProps) {
@@ -279,12 +271,11 @@ Al finalizar este tema podrás:
 - Minimizar los datos enviados desde Server Components hacia Client Components mediante DTOs serializables que nunca filtren secretos ni campos privados.
 - Aplicar defensa en profundidad frente a XSS evitando HTML sin sanitizar en `dangerouslySetInnerHTML`, validando esquemas de URL y usando CSP.
 
-> **Problema real:** Un panel administrativo ocultaba el botón "Confirmar entrega" si `usuario.rol !== 'operador'`, pero la Server Action no verificaba sesión ni rol en el servidor. Además, un Server Component pasaba el objeto completo `usuario` (incluyendo `passwordHash` y tokens internos) como prop a un Client Component, exponiéndolo en el payload RSC del navegador.
+**Problema real:** Un panel administrativo ocultaba el botón "Confirmar entrega" si `usuario.rol !== 'operador'`, pero la Server Action no verificaba sesión ni rol en el servidor. Además, un Server Component pasaba el objeto completo `usuario` (incluyendo `passwordHash` y tokens internos) como prop a un Client Component, exponiéndolo en el payload RSC del navegador.
 
-> **Modelo mental:** Cliente y servidor comparten JSX, pero nunca comparten confianza. Todo lo que cruza `"use client"` es visible para cualquiera que inspeccione la red del navegador, y toda Server Action es un endpoint HTTP público que debe autenticar, autorizar y validar cada entrada como si viniera de un cliente hostil.
+**Modelo mental:** Cliente y servidor comparten JSX, pero nunca comparten confianza. Todo lo que cruza `"use client"` es visible para cualquiera que inspeccione la red del navegador, y toda Server Action es un endpoint HTTP público que debe autenticar, autorizar y validar cada entrada como si viniera de un cliente hostil.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **DTO mínimo en frontera RSC:** Objeto plano reducido únicamente a los campos públicos necesarios antes de pasarlo como prop de un Server Component a un Client Component.
 - **Sanitización contextual:** Limpieza de HTML no confiable mediante una librería mantenida y política explícita antes de inyectarlo en `dangerouslySetInnerHTML`, complementada con CSP/Trusted Types.
 - **Autorización en servidor:** Verificación explícita dentro de cada Server Action (`requireSession()` + `authorize(...)`) de que el usuario autenticado tiene permiso sobre el recurso concreto.
@@ -341,12 +332,10 @@ CSP/Trusted Types cubren DOM completo
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Objetivo observable
 Al finalizar vas a auditar la Server Action `confirmarEntregaAction` (Módulo 10) para confirmar que autentica y autoriza dentro de la propia función, no solo ocultando el botón en el cliente. Prerrequisitos: Tema 2 de este módulo.
 
-> **Trampa común:** Validar solo que `session` exista (`requireSession()`) sin comprobar si ese `session.userId` tiene permiso sobre ese `taskId` o `envioId` concreto (vulnerabilidad IDOR), o sanitizar HTML con expresiones regulares caseras en lugar de un sanitizador dedicado.
+**Trampa común:** Validar solo que `session` exista (`requireSession()`) sin comprobar si ese `session.userId` tiene permiso sobre ese `taskId` o `envioId` concreto (vulnerabilidad IDOR), o sanitizar HTML con expresiones regulares caseras en lugar de un sanitizador dedicado.
 
 #### Ejercicio verificable 3
 
@@ -369,12 +358,11 @@ Al finalizar este tema podrás:
 - Formatear fechas y monedas de forma determinista con `Intl.DateTimeFormat` e `Intl.NumberFormat` para que el HTML del servidor y el primer render del cliente coincidan exactamente.
 - Planificar despliegues medibles con presupuestos de JS, telemetría RUM por deployment ID, canary y rollback compatible.
 
-> **Problema real:** `FechaEntrega` formateaba `"2026-11-20T03:30:00Z"` sin especificar `timeZone`. El servidor en UTC renderizó `"20 de noviembre de 2026"`, pero el navegador de un operador en Bogotá (`America/Bogota`, UTC-5) calculó `"19 de noviembre de 2026"` durante la hidratación, provocando un error de *hydration mismatch* y un salto visible de fecha en pantalla.
+**Problema real:** `FechaEntrega` formateaba `"2026-11-20T03:30:00Z"` sin especificar `timeZone`. El servidor en UTC renderizó `"20 de noviembre de 2026"`, pero el navegador de un operador en Bogotá (`America/Bogota`, UTC-5) calculó `"19 de noviembre de 2026"` durante la hidratación, provocando un error de *hydration mismatch* y un salto visible de fecha en pantalla.
 
-> **Modelo mental:** La hidratación no "reemplaza" el HTML del servidor: React recorre el DOM existente esperando que coincida nodo a nodo con el primer render del cliente para adjuntar listeners. Cualquier fuente no determinista (`Date.now()`, `Math.random()`, zona horaria implícita o `localStorage` durante el render) rompe ese contrato; la solución es decidir el contexto (`locale`, `userTimeZone`) una sola vez y pasarlo serializado.
+**Modelo mental:** La hidratación no "reemplaza" el HTML del servidor: React recorre el DOM existente esperando que coincida nodo a nodo con el primer render del cliente para adjuntar listeners. Cualquier fuente no determinista (`Date.now()`, `Math.random()`, zona horaria implícita o `localStorage` durante el render) rompe ese contrato; la solución es decidir el contexto (`locale`, `userTimeZone`) una sola vez y pasarlo serializado.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Hydration mismatch:** Discrepancia entre el HTML generado por SSR en el servidor y el árbol producido en el primer render del cliente, que fuerza trabajo extra o provoca estado visual inconsistente.
 - **Determinismo de render:** Propiedad por la cual el mismo componente con las mismas props produce exactamente la misma salida en el servidor y en el navegador.
 - **RUM (Real User Monitoring):** Medición continua de métricas reales (LCP, INP, CLS) en navegadores de usuarios finales, etiquetada por ruta y *deployment ID*.
@@ -448,8 +436,6 @@ graph LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```tsx
 const price = new Intl.NumberFormat(locale, {
   style: 'currency',
@@ -491,7 +477,7 @@ export default function PaginaFecha() {
 npm run dev
 ```
 
-> **Trampa común:** Silenciar el error colocando `suppressHydrationWarning` en contenedores grandes en lugar de corregir la causa raíz (como pasar `timeZone: userTimeZone` de forma explícita), ocultando bugs de fechas erróneas o handlers asociados al nodo equivocado.
+**Trampa común:** Silenciar el error colocando `suppressHydrationWarning` en contenedores grandes en lugar de corregir la causa raíz (como pasar `timeZone: userTimeZone` de forma explícita), ocultando bugs de fechas erróneas o handlers asociados al nodo equivocado.
 
 #### Ejercicio verificable 4
 
@@ -514,12 +500,11 @@ Al finalizar este tema podrás:
 - Aplicar el codemod oficial (`npx codemod@latest react/19/migration-recipe`) para actualizar patrones como `ReactDOM.render` -> `createRoot`, `forwardRef` -> `ref` como prop y `defaultProps` -> valores por defecto en parámetros.
 - Validar la migración en una rama aislada mediante `npm test`, `npm run build` y un recorrido funcional.
 
-> **Problema real:** Un equipo saltó directamente de React 18.2 a React 19 en la rama principal sin pasar por 18.3 ni correr codemods; la aplicación falló en tiempo de ejecución en producción porque un punto de entrada antiguo aún usaba `ReactDOM.render` y varios componentes dependían de `defaultProps` en funciones.
+**Problema real:** Un equipo saltó directamente de React 18.2 a React 19 en la rama principal sin pasar por 18.3 ni correr codemods; la aplicación falló en tiempo de ejecución en producción porque un punto de entrada antiguo aún usaba `ReactDOM.render` y varios componentes dependían de `defaultProps` en funciones.
 
-> **Modelo mental:** Migrar de versión mayor en React es un proceso incremental guiado por señales: React 18.3 mantiene compatibilidad pero imprime avisos exactos de todo lo que desaparecerá en React 19; los codemods automatizan la refactorización mecánica sobre el AST y la suite de pruebas + build confirman que no quedan regresiones antes de fusionar.
+**Modelo mental:** Migrar de versión mayor en React es un proceso incremental guiado por señales: React 18.3 mantiene compatibilidad pero imprime avisos exactos de todo lo que desaparecerá en React 19; los codemods automatizan la refactorización mecánica sobre el AST y la suite de pruebas + build confirman que no quedan regresiones antes de fusionar.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **React 18.3 (versión puente):** Release idéntica en comportamiento a 18.2 que añade advertencias explícitas (`will be removed in React 19`) para localizar APIs obsoletas antes de actualizar.
 - **Codemod:** Script de transformación automática de código fuente (como `react/19/migration-recipe`) que reescribe patrones obsoletos de forma sistemática.
 - **`ref` como prop:** Simplificación introducida en React 19 que permite recibir `ref` directamente en las props de un componente funcional sin envolverlo en `forwardRef`.
@@ -544,8 +529,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 // ANTES (React 18 y anteriores):
@@ -588,7 +571,7 @@ Con React 18.3, la consola muestra avisos «will be removed in React 19» para c
 Después del codemod y de React 19: npm test pasa y npm run build termina sin errores.
 ```
 
-> **Trampa común:** Saltarse el paso intermedio de React 18.3 o asumir que el codemod cubre el 100 % de los casos (como librerías de terceros incompatibles o tipos de `@types/react`), fusionando sin revisar los cambios generados ni ejecutar `npm test && npm run build`.
+**Trampa común:** Saltarse el paso intermedio de React 18.3 o asumir que el codemod cubre el 100 % de los casos (como librerías de terceros incompatibles o tipos de `@types/react`), fusionando sin revisar los cambios generados ni ejecutar `npm test && npm run build`.
 
 #### Ejercicio verificable 5
 
@@ -611,4 +594,40 @@ npm run build
 
 3. **Proyecto de ampliación:** toma una vista del proyecto Next.js con Server Component + formulario con `useActionState`, añade `ErrorBoundary` de recuperación con reintento y verifica el flujo completo sin JavaScript y con red lenta 3G.
 
-> **Hacia dónde vamos:** En el [Módulo 13: Next.js en producción](/curso/react/13) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **React en producción — resiliencia, accesibilidad y seguridad** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **React en producción — resiliencia, accesibilidad y seguridad** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **React en producción — resiliencia, accesibilidad y seguridad** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

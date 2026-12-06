@@ -1,150 +1,114 @@
-# Módulo 11: Vectores en R² y R³ y sistemas de ecuaciones lineales (Gauss-Jordan)
+# Módulo 11: Vectores y sistemas de ecuaciones lineales (Gauss-Jordan)
 
-> **De dónde venimos:** Dominas números complejos. Ahora resolverás con método cualquier sistema de 2×2 o 3×3 salido de mallas de Kirchhoff, nodos o equilibrio mecánico.
+Resolverás sistemas \(2\times 2\) y \(3\times 3\) procedentes de mallas, nodos y estática usando eliminación de Gauss-Jordan.
 
-## Objetivos de aprendizaje
-- Operar vectores (suma, magnitud, producto punto y ortogonalidad).
-- Plantear sistemas lineales en matriz aumentada \([A \mid b]\).
-- Resolver sistemas 2×2 y 3×3 mediante eliminación de Gauss-Jordan paso a paso.
+### Tema 1: Teoría puntual y representación visual
 
-## Aprende construyendo
-
-### Tema 1: Vectores, producto punto y eliminación de Gauss-Jordan · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Un circuito con 3 mallas genera 3 ecuaciones simultáneas; despejar a ciegas por sustitución produce cadenas interminables de errores de signo.
-
-> **Modelo mental:** Un sistema 2×2 son dos rectas buscando su punto de cruce. Gauss-Jordan hace operaciones limpias de fila (intercambiar, escalar, sumar múltiplos) para dejar una escalera donde las incógnitas salen despejadas solas.
-
-#### Cómo funciona
-
-Escribe los coeficientes en una matriz aumentada \([A \mid b]\). Haz ceros debajo de cada pivote diagonal (eliminación hacia adelante) y luego despeja de abajo hacia arriba (o haz ceros arriba para Gauss-Jordan). En vectores, el **producto punto** \(\mathbf{u}\cdot\mathbf{v} = \sum u_i v_i = |u||v|\cos\theta\) vale 0 exactamente cuando los vectores son perpendiculares.
+Un sistema lineal \(A\mathbf{x} = \mathbf{b}\) se resuelve aplicando operaciones elementales sobre filas de la matriz aumentada \([A \mid \mathbf{b}]\) hasta lograr forma escalonada reducida. En vectores, el producto punto \(\mathbf{u}\cdot\mathbf{v} = \sum u_i v_i\) vale cero exactamente cuando son perpendiculares.
 
 \[
-\mathbf{u} \cdot \mathbf{v} = u_1 v_1 + u_2 v_2 + u_3 v_3 = |\mathbf{u}||\mathbf{v}|\cos\theta
+\mathbf{u}\cdot\mathbf{v} = u_1 v_1 + u_2 v_2 + u_3 v_3 = |\mathbf{u}||\mathbf{v}|\cos\theta
 \]
 
-```mermaid
-flowchart LR
-  Sys["Sistema 3×3 (Kirchhoff)"] --> Aug["Matriz aumentada [A | b]"]
-  Aug --> Piv["Hacer ceros bajo pivotes (Gauss)"]
-  Piv --> Sol["Sustitución hacia atrás -> I1, I2, I3"]
-```
+![Sistemas lineales como intersección de rectas](/content/figures/matematicas/recta-y-parabola.svg)
 
-> **En 60 segundos:** Gauss convierte cualquier sistema lineal \(Ax=b\) en una escalera triangular fácil de resolver. Producto punto = 0 equivale a perpendicularidad.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Comprobar siempre la solución sustituyendo los valores hallados en TODAS las ecuaciones originales.
-> - **No:** Modificar una fila olvidando aplicar exactamente la misma operación al término independiente de la columna derecha.
+#### Ejemplo 1: Eliminación de Gauss en sistema de mallas
 
-> **Predice antes de ejecutar:** Si al reducir una matriz aumentada aparece la fila \([0 \; 0 \; 0 \mid 5]\), ¿qué significa?
->
-> **Respuesta:** Representa \(0 = 5\) (contradicción): el sistema es **inconsistente** y no tiene solución.
+Resuelve \(2I_1 - I_2 = 5\), \(-I_1 + 3I_2 = 5\).
 
-> **Trampa común:** Elegir un pivote igual a 0: si ocurre, simplemente intercambia esa fila con otra inferior que tenga pivote distinto de cero.
+\[
+\begin{aligned}
+\left(\begin{array}{cc|c} 2 & -1 & 5 \\ -1 & 3 & 5 \end{array}\right) \xrightarrow{2F_2 + F_1} \left(\begin{array}{cc|c} 2 & -1 & 5 \\ 0 & 5 & 15 \end{array}\right) \\ I_2 &= 3\,\text{A}, \qquad 2I_1 - 3 = 5 \implies I_1 = 4\,\text{A}
+\end{aligned}
+\]
 
-#### Glosario del tema
-- **Matriz aumentada:** Matriz que agrupa los coeficientes del sistema junto a la columna de términos independientes.
-- **Pivote:** Primer elemento distinto de cero en una fila usado para anular los elementos debajo de él.
+#### Ejemplo 2: Producto punto y ángulo entre vectores
 
-</details>
+Halla el ángulo entre \(\mathbf{u} = (1, 1)\) y \(\mathbf{v} = (1, 0)\).
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+\[
+\begin{aligned}
+\cos\theta &= \frac{1(1) + 1(0)}{\sqrt{2}\cdot 1} = \frac{1}{\sqrt{2}} \implies \theta = 45^\circ
+\end{aligned}
+\]
 
-#### Implementación paso a paso
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-> **Origen del ejemplo:** Proyecto **Aurora Math Lab (aurora-math)** · Carpeta única `~/labs/matematicas-base/aurora-math` · Archivo que creas ahora: `src/12_vectores_gauss.py` · Comando de verificación: `python3 src/12_vectores_gauss.py`.
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-**Paso 1 — Crea la carpeta viva y escribe `src/12_vectores_gauss.py`:**
-```bash
-mkdir -p ~/labs/matematicas-base/aurora-math/{src,scripts}
-cd ~/labs/matematicas-base/aurora-math
-cat << 'EOF' > src/12_vectores_gauss.py
-def gauss(A, b):
-    n = len(b)
-    M = [row[:] + [b[i]] for i, row in enumerate(A)]
-    for i in range(n):
-        piv = M[i][i]
-        M[i] = [v / piv for v in M[i]]
-        for j in range(n):
-            if j != i:
-                f = M[j][i]
-                M[j] = [M[j][k] - f * M[i][k] for k in range(n + 1)]
-    return [M[i][-1] for i in range(n)]
-
-# Ejemplo: 2x + y = 7, x - y = 2 -> x=3, y=1
-print("Solución [x, y] =", gauss([[2.0, 1.0], [1.0, -1.0]], [7.0, 2.0]))
-EOF
-python3 src/12_vectores_gauss.py
-```
-
-#### Ejercicio verificable 1
-
-Resuelve por Gauss el sistema \(2I_1 - I_2 = 5\), \(-I_1 + 3I_2 = 5\) y verifica que \((2, -1)\) y \((1, 2)\) son ortogonales.
-
-**Respuesta esperada:** \(I_1 = 4\text{ A}, I_2 = 3\text{ A}\). Producto punto \(2(1) + (-1)(2) = 0\) (ortogonales).
-
-</details>
-
-### Tema 2: Batería de agilidad graduada (5 problemas con solución paso a paso) · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** En Cálculo, Circuitos y Control (Ogata) no te frenan los conceptos profundos, sino dudar 40 segundos en un signo, un despeje o un complejo. La agilidad mecánica libera tu mente para el problema de ingeniería.
-
-> **Modelo mental:** Practicar matemáticas es como tocar escalas musicales: primero despacio y exacto, luego a velocidad fluida sin mirar las notas.
-
-#### Cómo funciona
-
-Resuelve primero los 5 problemas en papel sin mirar la columna derecha; luego comprueba cada respuesta y anota en tu cuaderno de errores cualquier fallo de signo o despeje para repetirlo en 48 horas.
-
-| # | Problema de agilidad | Resultado exacto y clave rápida |
-|---|---|---|
-| **1** | Magnitud de \((3, 4, 0)\) | \(5\) |
-| **2** | Producto punto \((1,2,3)\cdot(4,-1,2)\) | \(4 - 2 + 6 = 8\) |
-| **3** | Resolver \(x+y=10, x-y=4\) | \(x=7, y=3\) |
-| **4** | Resolver \(3x+2y=12, x+y=5\) | \(x=2, y=3\) |
-| **5** | ¿Son ortogonales \((3, -6)\) y \((2, 1)\)? | Sí, \(3(2)+(-6)(1)=0\) |
-
-
-> **En 60 segundos:** Completa la batería de 5 ejercicios en menos de 8 minutos con 100 % de precisión antes de avanzar al siguiente módulo.
-
-> **Trampa común:** Leer la solución creyendo que "ya la entendiste" sin haber resuelto el ejercicio a mano con lápiz y papel.
-
-#### Glosario del tema
-- **Agilidad algebraica:** Capacidad de transformar expresiones matemáticas sin errores de signo en pocos segundos.
-- **Verificación simbólica:** Comprobación de tu resultado manual usando Python/SymPy para detectar fallos ocultos.
-
-</details>
+Calcula \((1, 2, 3)\cdot(4, -1, 2)\).
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Math Lab (aurora-math)** · Carpeta única `~/labs/matematicas-base/aurora-math` · Archivo que actualizas ahora: `docs/bitacora-agilidad.md` · Comando de verificación: `tail -n 5 docs/bitacora-agilidad.md`.
-
-**Paso 1 — Registra tu tiempo y precisión en la batería de agilidad:**
-```bash
-mkdir -p ~/labs/matematicas-base/aurora-math/docs
-cd ~/labs/matematicas-base/aurora-math
-printf -- "- [Módulo 11] %s | Batería 5/5 verificada\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-agilidad.md
-tail -n 5 docs/bitacora-agilidad.md
-```
-
-#### Ejercicio verificable 2
-
-¿Qué indica una fila completa de ceros \([0 \; 0 \; 0 \mid 0]\) al terminar Gauss?
-
-**Respuesta esperada:** Que una ecuación era redundante (dependiente) y el sistema tiene **infinitas soluciones** (si no hay contradicciones).
+\[
+\begin{aligned}
+4 - 2 + 6 = 8
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Álgebra Lineal y sus Aplicaciones (4ª ed.)** — David C. Lay, Cap. 1.1–1.3 (Sistemas lineales y reducción por filas).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora condensarás estos sistemas en álgebra matricial y determinantes en el [Módulo 12: Matrices y determinantes](/curso/matematicas-base/12).
+Resuelve \(x + y = 10\), \(x - y = 4\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+2x = 14 \implies x = 7, \quad y = 3
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Comprueba si \((3, -6)\) y \((2, 1)\) son ortogonales.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+(3)(2) + (-6)(1) = 0 \implies \text{Sí, son ortogonales}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Resuelve por Gauss \(3x + 2y = 12\), \(x + y = 5\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+x = 2, \quad y = 3
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Resuelve el sistema \(3\times 3\): \(x + y + z = 6\), \(2y + z = 5\), \(z = 3\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+z = 3 \implies 2y = 2 \implies y = 1 \implies x = 6 - 1 - 3 = 2
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Lay, *Álgebra Lineal y sus Aplicaciones* (4ª ed.), Cap. 1.1–1.3.

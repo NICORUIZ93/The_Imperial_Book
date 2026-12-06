@@ -1,8 +1,6 @@
 # Módulo 6: Reducción de diagramas de bloques y regla de Mason
 
-> Los sistemas reales tienen lazos dentro de lazos, puntos de suma encadenados y múltiples perturbaciones. Aquí aprendes a simplificar bloques sin alterar su matemática y a resolver cualquier grafo de una sola pasada con la fórmula de ganancia de Mason.
-
-> **De dónde venimos:** En el [Módulo 5: Sistemas de control](/curso/control-1/5) cerraste *Práctica verificable de Sistemas de control*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Reducción de diagramas de bloques y regla de Mason**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
+Los sistemas reales tienen lazos dentro de lazos, puntos de suma encadenados y múltiples perturbaciones. Aquí aprendes a simplificar bloques sin alterar su matemática y a resolver cualquier grafo de una sola pasada con la fórmula de ganancia de Mason.
 
 ## Aprende construyendo
 
@@ -19,18 +17,13 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `álgebra de bloques`, `lazo cerrado`, `punto de suma`, `punto de bifurcación`
 
-> **Problema real:** Un diagrama tiene dos lazos cruzados que se superponen sobre un bloque \(G_2\). Intentar aplicar la fórmula \(\frac{G}{1+GH}\) sin separar primero los lazos da un resultado completamente equivocado.
+**Problema real:** Un diagrama tiene dos lazos cruzados que se superponen sobre un bloque \(G_2\). Intentar aplicar la fórmula \(\frac{G}{1+GH}\) sin separar primero los lazos da un resultado completamente equivocado.
 
-> **Modelo mental:** Mover un punto de suma o bifurcación en un diagrama de bloques es como mover un peaje antes o después de un multiplicador de tarifa: si la señal que entra por el ramal se saltaba el bloque \(G\), al mover el nodo debes compensar multiplicando o dividiendo por \(G\) en ese ramal.
+**Modelo mental:** Mover un punto de suma o bifurcación en un diagrama de bloques es como mover un peaje antes o después de un multiplicador de tarifa: si la señal que entra por el ramal se saltaba el bloque \(G\), al mover el nodo debes compensar multiplicando o dividiendo por \(G\) en ese ramal.
 
-#### Glosario del tema
-
-**lazo cerrado estándar**
-- **Definición técnica:** Interconexión de bloque directo \(G(s)\) con retroalimentación negativa \(H(s)\), cuya función de transferencia equivalente es \(T(s) = \frac{G(s)}{1 + G(s)H(s)}\).
-- **En palabras sencillas:** La fórmula fundamental para colapsar un bucle de control completo en un solo bloque equivalente.
+#### Conceptos clave
+- **lazo cerrado estándar:** Interconexión de bloque directo \(G(s)\) con retroalimentación negativa \(H(s)\), cuya función de transferencia equivalente es \(T(s) = \frac{G(s)}{1 + G(s)H(s)}\).
 - **Dónde se rompe la comparación:** Si la retroalimentación entra con signo **positivo** (\(+\)) al punto de suma, el denominador cambia a \(1 - G(s)H(s)\).
-- **Ejemplo:** Con \(G_2\) y \(H\) en lazo interno negativo, su equivalente es \(\frac{G_2}{1 + G_2 H}\).
-- **Error típico:** Poner siempre \(1 + GH\) en el denominador sin mirar el signo \(+\) o \(-\) en el punto de suma.
 
 #### CÓMO FUNCIONA
 
@@ -59,8 +52,6 @@ Respuesta: \(T = \frac{G_1 G_2}{1 + G_2 H + G_1 G_2}\).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -104,9 +95,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `grafo de flujo de señal`, `nodo`, `rama`, `trayectoria directa`
 
-> **Problema real:** Un diagrama industrial tiene 5 sumadores cruzados; mover bloques a mano toma media hoja y cualquier error de álgebra arruina el resultado.
+**Problema real:** Un diagrama industrial tiene 5 sumadores cruzados; mover bloques a mano toma media hoja y cualquier error de álgebra arruina el resultado.
 
-> **Modelo mental:** En un diagrama de bloques las cajas son las operaciones y las flechas son señales; en un grafo de flujo le das la vuelta: cada punto (nodo) es una variable señal y cada flecha lleva impresa su ganancia.
+**Modelo mental:** En un diagrama de bloques las cajas son las operaciones y las flechas son señales; en un grafo de flujo le das la vuelta: cada punto (nodo) es una variable señal y cada flecha lleva impresa su ganancia.
 
 #### CÓMO FUNCIONA
 
@@ -125,8 +116,6 @@ Respuesta: Un nodo representa una señal (variable), y una flecha dirigida repre
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -169,9 +158,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `regla de Mason`, `determinante Δ`, `lazos que no se tocan`, `cofactor Δₖ`
 
-> **Problema real:** Tienes un sistema con dos lazos separados por bloques sin compartir nodos, y además un camino paralelo *feedforward*. Reducirlo moviendo bloques es muy propenso a errores.
+**Problema real:** Tienes un sistema con dos lazos separados por bloques sin compartir nodos, y además un camino paralelo *feedforward*. Reducirlo moviendo bloques es muy propenso a errores.
 
-> **Modelo mental:** La regla de Mason es la regla de Cramer visual: \(\Delta\) cuenta 1 menos la suma de todos los bucles, más los productos de bucles que no comparten ningún nodo, y cada \(\Delta_k\) repite esa cuenta ignorando los bucles que tocan la ruta \(P_k\).
+**Modelo mental:** La regla de Mason es la regla de Cramer visual: \(\Delta\) cuenta 1 menos la suma de todos los bucles, más los productos de bucles que no comparten ningún nodo, y cada \(\Delta_k\) repite esa cuenta ignorando los bucles que tocan la ruta \(P_k\).
 
 #### CÓMO FUNCIONA
 
@@ -180,7 +169,7 @@ Al terminar este tema podrás:
 Dos lazos **se tocan** si comparten al menos **un nodo**. Si \(L_1 = -G_1 H_1\) y \(L_2 = -G_2 H_2\) no comparten nodos:
 \[\Delta = 1 - (L_1 + L_2) + L_1 L_2 = (1 + G_1 H_1)(1 + G_2 H_2)\]
 
-> **Trampa común:** Olvidar el signo \(+\) en la suma de productos de pares de lazos disjuntos (\(+ \sum L_i L_j\)), o incluir un producto de dos lazos que sí comparten algún nodo.
+**Trampa común:** Olvidar el signo \(+\) en la suma de productos de pares de lazos disjuntos (\(+ \sum L_i L_j\)), o incluir un producto de dos lazos que sí comparten algún nodo.
 
 #### Checkpoint 3.1
 ¿Qué condición debe cumplirse para que \(L_1 L_2\) aparezca en el cálculo de \(\Delta\) en la regla de Mason?
@@ -191,8 +180,6 @@ Respuesta: Que los lazos \(L_1\) y \(L_2\) no compartan ningún nodo en común.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -239,16 +226,16 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `superposición`, `perturbación`, `rechazo a perturbaciones`
 
-> **Problema real:** Un control de crucero mantiene \(80\text{ km/h}\) en autopista plana (\(R(s)\)), pero al subir una pendiente (\(D(s)\)) el coche pierde velocidad porque no analizaste la sensibilidad frente a perturbaciones de carga.
+**Problema real:** Un control de crucero mantiene \(80\text{ km/h}\) en autopista plana (\(R(s)\)), pero al subir una pendiente (\(D(s)\)) el coche pierde velocidad porque no analizaste la sensibilidad frente a perturbaciones de carga.
 
-> **Modelo mental:** Como el sistema es lineal, la salida total es la suma exacta de dos efectos independientes: qué hace el volante ante tu orden \(R(s)\) (con viento cero) más qué desvía la ráfaga de viento \(D(s)\) (con volante fijo en cero).
+**Modelo mental:** Como el sistema es lineal, la salida total es la suma exacta de dos efectos independientes: qué hace el volante ante tu orden \(R(s)\) (con viento cero) más qué desvía la ráfaga de viento \(D(s)\) (con volante fijo en cero).
 
 #### CÓMO FUNCIONA
 
 \[Y(s) = \left.\frac{Y(s)}{R(s)}\right|_{D=0} R(s) + \left.\frac{Y(s)}{D(s)}\right|_{R=0} D(s)\]
 Al aumentar la ganancia \(K\) delante del punto donde entra la perturbación, el denominador \(s + 1 + K\) reduce el error causado por \(D(s)\).
 
-> **Trampa común:** Al anular \(R(s) = 0\) en un sumador con signo negativo \((-)\), ¡conserva el signo menos en el lazo de realimentación! No conviertas el sumador en un cable directo sin signo.
+**Trampa común:** Al anular \(R(s) = 0\) en un sumador con signo negativo \((-)\), ¡conserva el signo menos en el lazo de realimentación! No conviertas el sumador en un cable directo sin signo.
 
 #### Checkpoint 4.1
 En \(Y(s)/D(s) = \frac{1}{s + 1 + K}\) con \(K = 9\), ¿cuál es el valor en estado estacionario ante un escalón unitario \(D(s) = 1/s\)?
@@ -259,8 +246,6 @@ Respuesta: \(\lim_{s\to 0} s \cdot \frac{1}{s(s+10)} = 0.1\).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -295,4 +280,40 @@ Por el principio de superposición, fijas \(R(s) = 0\) (conservando el signo del
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 7: Circuitos y op-amps](/curso/control-1/7) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Circuitos y amplificadores operacionales**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Reducción de diagramas de bloques y regla de Mason** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Reducción de diagramas de bloques y regla de Mason** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Reducción de diagramas de bloques y regla de Mason** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

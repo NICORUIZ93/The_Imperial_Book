@@ -1,7 +1,5 @@
 # Módulo 8: Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs
 
-> **De dónde venimos:** En el [Módulo 7: SQS](/curso/cloud/7) cerraste *Práctica verificable de SQS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: El patrón fan-out con SNS · Intermedio · 45 min
@@ -19,9 +17,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Módulo 5 completo.*
 
-> **Problema real:** En RutaFlow, cuando `confirmar-entrega` llamaba directamente por HTTP al servicio de SMS y al servicio de analítica, una caída del panel de métricas bloqueaba la confirmación de entrega al conductor y obligaba a reescribir la Lambda cada vez que nacía un nuevo consumidor (facturación, auditoría, webhooks).
+**Problema real:** En RutaFlow, cuando `confirmar-entrega` llamaba directamente por HTTP al servicio de SMS y al servicio de analítica, una caída del panel de métricas bloqueaba la confirmación de entrega al conductor y obligaba a reescribir la Lambda cada vez que nacía un nuevo consumidor (facturación, auditoría, webhooks).
 
-> **Modelo mental:** Un topic SNS es un megáfono con lista de suscriptores: el publicador anuncia una sola vez lo que ocurrió (`shipmentId=env-4471, estado=entregado`) y no sabe ni le importa cuántos oyentes hay ni cómo procesa cada uno su copia.
+**Modelo mental:** Un topic SNS es un megáfono con lista de suscriptores: el publicador anuncia una sola vez lo que ocurrió (`shipmentId=env-4471, estado=entregado`) y no sabe ni le importa cuántos oyentes hay ni cómo procesa cada uno su copia.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -36,8 +34,7 @@ flowchart LR
 2. **Distribución paralela (*fan-out*):** SNS replica automáticamente esa copia a todos los suscriptores registrados a la vez: la cola SQS para procesamiento confiable, la Lambda para notificaciones inmediatas y el canal de Email para alertas.
 3. **Extensibilidad sin cambios en el origen:** Si mañana necesitas auditar o indexar el mismo evento, basta suscribir un nuevo destino al Topic sin modificar ni redesplegar al publicador.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Fan-out:** Patrón de mensajería en el que un único mensaje publicado en un topic se replica automáticamente hacia múltiples suscriptores independientes en paralelo.
 - **Topic SNS:** Canal lógico de publicación/suscripción gestionado que recibe eventos de productores y los empuja (push) a todos los endpoints suscritos.
 - **Resource-based policy (en SQS):** Política JSON adjunta a una cola SQS que autoriza explícitamente a un servicio externo (como `sns.amazonaws.com` desde un `aws:SourceArn` concreto) a invocar `sqs:SendMessage`.
@@ -48,8 +45,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws sns create-topic --name mis-alertas
@@ -103,9 +98,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Tema 1 de este módulo.*
 
-> **Problema real:** Si todos los cambios de estado de `ShipmentEvents` (`creado`, `en_ruta`, `reprogramado`, `entregado`) se envían a una Lambda notificadora y el filtro vive dentro del código, la Lambda se invoca innecesariamente en cada transición, generando costes extra, ruido en logs y riesgo de enviar SMS duplicados o erróneos al cliente.
+**Problema real:** Si todos los cambios de estado de `ShipmentEvents` (`creado`, `en_ruta`, `reprogramado`, `entregado`) se envían a una Lambda notificadora y el filtro vive dentro del código, la Lambda se invoca innecesariamente en cada transición, generando costes extra, ruido en logs y riesgo de enviar SMS duplicados o erróneos al cliente.
 
-> **Modelo mental:** EventBridge es una central de clasificación postal por reglas JSON: los paquetes entran al bus con etiquetas estructuradas (`Source`, `DetailType`, `Detail`) y cada regla inspecciona el sobre de forma declarativa para reenviar solo lo que coincide con su patrón.
+**Modelo mental:** EventBridge es una central de clasificación postal por reglas JSON: los paquetes entran al bus con etiquetas estructuradas (`Source`, `DetailType`, `Detail`) y cada regla inspecciona el sobre de forma declarativa para reenviar solo lo que coincide con su patrón.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -121,8 +116,7 @@ flowchart LR
 2. **Evaluación declarativa de reglas:** La regla `SoloEntregados` inspecciona el patrón `detail.estado == entregado` directamente dentro de EventBridge, sin necesidad de ejecutar una Lambda solo para filtrar.
 3. **Enrutamiento selectivo:** El evento que coincide dispara el destino configurado (por ejemplo enviar un SMS), mientras el evento `en_ruta` simplemente se descarta para esa regla, ahorrando invocaciones y manteniendo la lógica limpia.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Event Bus:** Canal centralizado de EventBridge que recibe eventos JSON estructurados de múltiples fuentes (servicios AWS, aplicaciones propias o SaaS) y los evalúa contra sus reglas.
 - **Event Pattern:** Documento JSON declarativo asociado a una regla que especifica los valores exactos (en arrays) que deben coincidir en campos como `source`, `detail-type` o `detail` para activar los destinos.
 - **Detail / DetailType:** Metadatos estándar de un evento en EventBridge: `DetailType` nombra el tipo de evento (ej. `CambioEstado`) y `Detail` contiene la carga útil JSON serializada como string.
@@ -133,8 +127,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws events create-event-bus --name mi-bus
@@ -180,9 +172,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Tema 1 de este módulo.*
 
-> **Problema real:** Durante una ventana de mantenimiento de 20 minutos del microservicio de SMS en RutaFlow, una suscripción directa HTTP/Lambda habría agotado reintentos o saturado errores, perdiendo notificaciones de entregas completadas. Con SQS interpuesto entre SNS y el trabajador, los mensajes esperan intactos en la cola hasta que el servicio vuelve a estar sano.
+**Problema real:** Durante una ventana de mantenimiento de 20 minutos del microservicio de SMS en RutaFlow, una suscripción directa HTTP/Lambda habría agotado reintentos o saturado errores, perdiendo notificaciones de entregas completadas. Con SQS interpuesto entre SNS y el trabajador, los mensajes esperan intactos en la cola hasta que el servicio vuelve a estar sano.
 
-> **Modelo mental:** SNS reparte las copias al instante, pero no guarda buzón; SQS es el buzón persistente de cada destinatario. Juntos permiten que cada consumidor procese a su propio ritmo y sobreviva a caídas sin afectar ni al productor ni a los demás suscriptores.
+**Modelo mental:** SNS reparte las copias al instante, pero no guarda buzón; SQS es el buzón persistente de cada destinatario. Juntos permiten que cada consumidor procese a su propio ritmo y sobreviva a caídas sin afectar ni al productor ni a los demás suscriptores.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -195,8 +187,7 @@ flowchart LR
 2. **Resiliencia ante consumidores caídos:** A diferencia de suscribir un endpoint directo a SNS, cada cola SQS retiene los mensajes de forma duradera si su servicio consumidor está apagado o saturado.
 3. **Aislamiento de ritmos y fallos:** Si el Suscriptor 1 se retrasa o falla, su cola acumula y reintenta sus mensajes (o los manda a su DLQ) sin frenar ni afectar en nada al Suscriptor 2.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Durabilidad desacoplada (SNS + SQS):** Patrón en el que SNS realiza el fan-out y cada suscriptor posee su propia cola SQS que persiste los mensajes hasta ser consumidos y eliminados explícitamente.
 - **ApproximateNumberOfMessages:** Atributo de SQS que indica cuántos mensajes visibles están esperando en la cola para ser procesados por un consumidor.
 - **Azure Event Hubs:** Plataforma gestionada de ingesta de streaming de eventos en Azure basada en particiones y grupos de consumidores, orientada a telemetría y flujos continuos de alto volumen con reproducción por offset.
@@ -208,15 +199,13 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```bash
 aws sns publish --topic-arn "$TOPIC_ARN" --message '{"shipmentId":"env-5002","estado":"entregado"}'
 aws sns publish --topic-arn "$TOPIC_ARN" --message '{"shipmentId":"env-5003","estado":"entregado"}'
 aws sqs get-queue-attributes --queue-url "$NOTIF_Q" --attribute-names ApproximateNumberOfMessages
 ```
 
-> **Trampa común:** Confiar en `receive-message` sin eliminar (`delete-message`) los mensajes tras procesarlos o asumir que `ApproximateNumberOfMessages` refleja mensajes que ya están "en vuelo" (`ApproximateNumberOfMessagesNotVisible`). Si un consumidor lee un mensaje y falla sin borrarlo, reaparecerá tras el `VisibilityTimeout`.
+**Trampa común:** Confiar en `receive-message` sin eliminar (`delete-message`) los mensajes tras procesarlos o asumir que `ApproximateNumberOfMessages` refleja mensajes que ya están "en vuelo" (`ApproximateNumberOfMessagesNotVisible`). Si un consumidor lee un mensaje y falla sin borrarlo, reaparecerá tras el `VisibilityTimeout`.
 
 #### Ejercicio verificable 3
 
@@ -226,4 +215,40 @@ Después de publicar los eventos de `env-5002` y `env-5003` en `$TOPIC_ARN` sin 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 9: CloudWatch](/curso/cloud/9) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Observabilidad con CloudWatch: logs, métricas y alarmas**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

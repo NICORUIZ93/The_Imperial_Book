@@ -1,7 +1,5 @@
 # Módulo 1: ReplicaSets, Deployments y actualizaciones sin tiempo de inactividad
 
-> **De dónde venimos:** En el [Módulo 0: Primeros pasos K8s](/curso/kubernetes/0) dejaste listo en `~/labs/kubernetes/aurora-k8s`: *Carpeta ~/labs/kubernetes/aurora-k8s con tu primer manifiesto Pod validado*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kubernetes/aurora-k8s`** de **Plataforma Tienda Aurora K8s (aurora-k8s)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **ReplicaSets, Deployments y actualizaciones sin tiempo de inactividad**.
-
 ## Aprende construyendo
 
 ### Tema 1: Cómo un Deployment garantiza réplicas vivas y auto-reparación · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - configurar `strategy.type: rollingupdate` con `maxunavailable: 0`: Asegura que nunca baja la capacidad durante un despliegue
 - guardar `manifests/02-deployment.yaml` en tu proyecto vivo: Será la base de todos los módulos siguientes
 
-> **Antes de empezar:** En lugar de crear Pods a mano, creas un `Deployment` con `replicas: 2`. Si un Pod o un servidor muere, el controlador crea uno nuevo automáticamente.
-
-> **Problema real:** Borrar un Pod suelto deja el servicio caído hasta que alguien lo recrea manualmente.
-
-> **En palabras sencillas:** El `Deployment` es el gerente de turno: gestiona un `ReplicaSet` que vigila constantemente que haya exactamente 2 Pods con la etiqueta `app: aurora-api` encendidos.
+**Problema real:** Borrar un Pod suelto deja el servicio caído hasta que alguien lo recrea manualmente.
 
 #### Cómo funciona
 
@@ -33,7 +27,7 @@ flowchart LR
 2. **Configurar `strategy.type: RollingUpdate` con `maxUnavailable: 0`:** Asegura que nunca baja la capacidad durante un despliegue.
 3. **Guardar `manifests/02-deployment.yaml` en tu proyecto vivo:** Será la base de todos los módulos siguientes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Deployment`:** Controlador declarativo que gestiona réplicas de Pods stateless, actualizaciones progresivas y rollbacks.
 - **`ReplicaSet`:** Objeto gestionado por el Deployment encargado de mantener el número exacto de réplicas vivas.
 
@@ -43,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/02-deployment.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/00-namespace.yaml` · Comando para probarlo: `test -f manifests/02-deployment.yaml && echo "Deployment aurora-api listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/02-deployment.yaml`:
 
@@ -84,18 +76,15 @@ test -f manifests/02-deployment.yaml && echo "Deployment aurora-api listo"
 
 Con `maxSurge: 1` y `maxUnavailable: 0`, Kubernetes levanta primero un Pod nuevo sano antes de apagar uno viejo.
 
-> **Salida esperada:**
-> ```text
-> Deployment aurora-api listo
-> ```
+**Salida esperada:**
+```text
+Deployment aurora-api listo
+```
 
 > **Trampa común:** Usar `image: aurora/api:latest` en un Deployment: Kubernetes no detecta cambio de texto en el YAML al hacer `apply` y no dispara actualización.
 
-> **Si algo falla:**
-> - **Disparar siempre con tag inmutable:** Usa `:1.0.1` o `:sha-90cf765` para despliegues deterministas.
-
-> **Dudas frecuentes:**
-> - *¿Para qué sirve `revisionHistoryLimit: 5`?* Limita cuántos ReplicaSets antiguos conserva el Deployment para rollbacks.
+**Si algo falla:**
+- **Disparar siempre con tag inmutable:** Usa `:1.0.1` o `:sha-90cf765` para despliegues deterministas.
 
 #### Ejercicio verificable 1
 En un `RollingUpdate`, ¿qué garantiza fijar `maxUnavailable: 0` y `maxSurge: 1`?
@@ -115,11 +104,7 @@ Al terminar este tema sabrás:
 - consultar historial con `kubectl rollout history`: Muestra revisiones previas disponibles
 - revertir en emergencia con `kubectl rollout undo deployment/aurora-api`: Recuperación inmediata
 
-> **Antes de empezar:** Despliegas la versión `2.0.0`, sube la tasa de errores y necesitas volver a `1.9.0` en 5 segundos.
-
-> **Problema real:** Intentar revertir reconstruyendo desde Git bajo presión de un incidente toma 15 minutos con el sitio caído.
-
-> **En palabras sencillas:** Como el `Deployment` conserva el `ReplicaSet` anterior en espera, `kubectl rollout undo` vuelve a escalar la versión previa en segundos.
+**Problema real:** Intentar revertir reconstruyendo desde Git bajo presión de un incidente toma 15 minutos con el sitio caído.
 
 #### Cómo funciona
 
@@ -132,7 +117,7 @@ flowchart LR
 2. **Consultar historial con `kubectl rollout history`:** Muestra revisiones previas disponibles.
 3. **Revertir en emergencia con `kubectl rollout undo deployment/aurora-api`:** Recuperación inmediata.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`kubectl rollout status`:** Espera y reporta si un despliegue progresivo terminó con éxito o falló.
 - **`kubectl rollout undo`:** Revierte un Deployment a la revisión anterior (o `--to-revision=N`).
 
@@ -142,8 +127,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/rollout-commands.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/02-deployment.yaml` · Comando para probarlo: `test -f docs/rollout-commands.md && echo "Comandos rollout documentados"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/rollout-commands.md`:
 
@@ -162,18 +145,15 @@ test -f docs/rollout-commands.md && echo "Comandos rollout documentados"
 
 Combinar `apply` + `rollout status` en CI garantiza que tu despliegue nunca «mienta» diciendo verde cuando los Pods no arrancaron.
 
-> **Salida esperada:**
-> ```text
-> Comandos rollout documentados
-> ```
+**Salida esperada:**
+```text
+Comandos rollout documentados
+```
 
 > **Trampa común:** Cambiar un Deployment sin tener `readinessProbe`: Kubernetes cree que el Pod nuevo está listo al segundo 0 aunque tu app tarde 10 segundos en iniciar.
 
-> **Si algo falla:**
-> - **Nota:** En el Módulo 4 añadiremos `readinessProbe` y `startupProbe` reales al Deployment.
-
-> **Dudas frecuentes:**
-> - *¿En GitOps (Argo CD) también uso `rollout undo` manual?* En GitOps haces `git revert` del commit de manifiesto para que Git siga siendo la fuente única de verdad.
+**Si algo falla:**
+- **Nota:** En el Módulo 4 añadiremos `readinessProbe` y `startupProbe` reales al Deployment.
 
 #### Ejercicio verificable 2
 ¿Qué comando de `kubectl` espera a que un Deployment termine su RollingUpdate y falla si supera el tiempo límite?
@@ -193,11 +173,7 @@ Al terminar este tema sabrás:
 - usar `--dry-run=client` para validar sintaxis antes de tocar el clúster: Cero sorpresas
 - conservar toda la infraestructura declarada en git: Base de GitOps
 
-> **Antes de empezar:** Puedes escalar temporalmente con `kubectl scale`, pero en producción profesional el número de réplicas lo gestiona el YAML o un `HorizontalPodAutoscaler` (Módulo 8).
-
-> **Problema real:** Escalar a mano con `kubectl scale --replicas=5` y olvidarlo: en el próximo `kubectl apply`, el YAML vuelve a bajarlo a `2` en pleno pico.
-
-> **En palabras sencillas:** Si usas HPA (autoescalado automático), **omite** el campo `replicas:` del YAML del Deployment para no pelear con el HPA.
+**Problema real:** Escalar a mano con `kubectl scale --replicas=5` y olvidarlo: en el próximo `kubectl apply`, el YAML vuelve a bajarlo a `2` en pleno pico.
 
 #### Cómo funciona
 
@@ -210,7 +186,7 @@ flowchart LR
 2. **Usar `--dry-run=client` para validar sintaxis antes de tocar el clúster:** Cero sorpresas.
 3. **Conservar toda la infraestructura declarada en Git:** Base de GitOps.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`--dry-run=client`:** Valida o genera manifiestos localmente sin modificar el clúster.
 - **Idempotencia:** Aplicar el mismo YAML 1 o 10 veces deja exactamente el mismo estado final.
 
@@ -220,8 +196,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `scripts/validar_yaml.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/02-deployment.yaml` · Comando para probarlo: `bash scripts/validar_yaml.sh`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -245,20 +219,17 @@ bash scripts/validar_yaml.sh
 
 Mantener manifiestos numerados y versionados hace obvio el orden de lectura y aplicación.
 
-> **Salida esperada:**
-> ```text
-> manifests/00-namespace.yaml
-> manifests/01-pod.yaml
-> manifests/02-deployment.yaml
-> ```
+**Salida esperada:**
+```text
+manifests/00-namespace.yaml
+manifests/01-pod.yaml
+manifests/02-deployment.yaml
+```
 
-> **Trampa común:** Editar recursos en vivo con `kubectl edit` en producción sin reflejar el cambio en Git.
+**Trampa común:** Editar recursos en vivo con `kubectl edit` en producción sin reflejar el cambio en Git.
 
-> **Si algo falla:**
-> - **Regla de oro:** Si lo cambiaste en el clúster, cámbialo en Git primero.
-
-> **Dudas frecuentes:**
-> - *¿`apply` o `create`?* Siempre `kubectl apply -f`, porque `create` falla si el recurso ya existe.
+**Si algo falla:**
+- **Regla de oro:** Si lo cambiaste en el clúster, cámbialo en Git primero.
 
 #### Ejercicio verificable 3
 ¿Por qué debes omitir el campo `replicas` del YAML de un Deployment cuando gestionas el escalado con un `HorizontalPodAutoscaler`?
@@ -267,4 +238,40 @@ Mantener manifiestos numerados y versionados hace obvio el orden de lectura y ap
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Deployment manifests/02-deployment.yaml con 2 réplicas y RollingUpdate sin caídas* dentro de `~/labs/kubernetes/aurora-k8s`. En el [Módulo 2: Services y DNS K8s](/curso/kubernetes/2) continuaremos sobre estos mismos archivos para avanzar a **Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **ReplicaSets, Deployments y actualizaciones sin tiempo de inactividad** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **ReplicaSets, Deployments y actualizaciones sin tiempo de inactividad** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **ReplicaSets, Deployments y actualizaciones sin tiempo de inactividad** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

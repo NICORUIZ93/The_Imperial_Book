@@ -14,8 +14,6 @@ capturas que detectan cambios visuales y pruebas que usan la app como una person
 **Esquema del módulo:** Tema 1 (Swift Testing y XCTest) → Tema 2 (pruebas parametrizadas, rasgos y código
 asíncrono) → Tema 3 (dobles de prueba) → Tema 4 (capturas comparadas y XCUITest) → Proyecto 46.
 
-> **De dónde venimos:** En el [Módulo 8: MVVM](/curso/ios/8) cerraste *Práctica verificable de MVVM*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-9`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Testing en iOS**.
-
 ## Aprende construyendo
 
 ### Tema 1: Swift Testing y XCTest: la misma regla en los dos marcos · Intermedio · 40 min
@@ -39,42 +37,11 @@ Compila, la app funciona y el paquete de 1,2 kg deja de cobrar 1 500 pesos. Nadi
 
 Este tema usa **los errores con `throws`** (Módulo 0) y **los paquetes de Swift con `swift test`** (Módulo 0, «Prepara el proyecto»).
 
-#### Glosario del tema
-
-**`@Test` y `@Suite`**
-- **Definición técnica:** macros de Swift Testing que marcan una función (libre o dentro de un tipo) como prueba y un tipo como grupo de pruebas; aceptan un nombre legible y rasgos (Tema 2).
-- **En palabras sencillas:** la etiqueta «esto es una prueba» y la carpeta que las agrupa.
+#### Conceptos clave
+- **`@Test` y `@Suite`:** macros de Swift Testing que marcan una función (libre o dentro de un tipo) como prueba y un tipo como grupo de pruebas; aceptan un nombre legible y rasgos (Tema 2).
 - **Dónde se rompe la comparación:** cada prueba de una `@Suite` recibe una instancia nueva del tipo; nada se comparte entre pruebas salvo lo `static`.
-- **Ejemplo:** `@Test("cada kilo adicional iniciado cuesta 1 500") func kiloAdicionalIniciado()`.
-- **Error típico:** escribir `func testAlgo()` en una `struct` sin `@Test` y creer que corre: sin la macro, Swift Testing no la ve.
-
-**`#expect`**
-- **Definición técnica:** macro que evalúa una condición y, si es falsa, registra un fallo con la expresión y los valores de sus partes; la prueba sigue ejecutándose.
-- **En palabras sencillas:** «compruébalo y, si está mal, anótalo y sigue».
+- **`#expect`:** macro que evalúa una condición y, si es falsa, registra un fallo con la expresión y los valores de sus partes; la prueba sigue ejecutándose.
 - **Dónde se rompe la comparación:** solo muestra los valores de las partes que pudo evaluar por separado; con `try` dentro, a veces no puede (lo verás abajo).
-- **Ejemplo:** `#expect(costo == 7_500)` → `costo → 6000`, `7_500 → 7500`.
-- **Error típico:** comparar `Double` con `==` después de operar: falla por el último decimal.
-
-**`#require`**
-- **Definición técnica:** macro que comprueba una condición o desenvuelve un opcional y, si falla, registra el fallo **y lanza**, así que la prueba termina ahí; se usa con `try`.
-- **En palabras sencillas:** «sin esto no tiene sentido seguir».
-- **Dónde se rompe la comparación:** detiene la prueba actual, no las demás.
-- **Ejemplo:** `let primera = try #require(Entrega.ejemplos.first)`.
-- **Error típico:** usar `!` para desenvolver en una prueba: si es `nil`, se cae todo el proceso de pruebas, no solo esa.
-
-**`XCTestCase` y `XCTAssert…`**
-- **Definición técnica:** el marco anterior: una clase que hereda de `XCTestCase`, métodos que empiezan por `test` y una función de aserción por cada comparación (`XCTAssertEqual`, `XCTAssertThrowsError`, `XCTUnwrap`…).
-- **En palabras sencillas:** el mismo trabajo con más ceremonia.
-- **Dónde se rompe la comparación:** sigue siendo necesario para XCUITest y para `measure` (Módulo 10); Swift Testing no los reemplaza.
-- **Ejemplo:** `XCTAssertEqual(try Tarifa.costo(pesoKg: 1.2, zona: .centro), 7_500)`.
-- **Error típico:** usar `XCTAssert…` dentro de una función `@Test`: el fallo se convierte en un aviso y la prueba **pasa**.
-
-**pruebas alojadas (hosted tests)**
-- **Definición técnica:** un paquete de pruebas que se carga dentro del proceso de la app (la app anfitriona) en el simulador, con `@testable import` para ver lo `internal`.
-- **En palabras sencillas:** las pruebas viajan dentro de la app y la usan por dentro.
-- **Dónde se rompe la comparación:** la app arranca de verdad (su `App`, su primera pantalla) antes de las pruebas.
-- **Ejemplo:** el objetivo `Pruebas` de `RutaPruebas.xcodeproj`, con las pruebas del núcleo copiadas.
-- **Error típico:** hacer trabajo pesado o de red al arrancar la app: retrasa (o rompe) todas las pruebas alojadas.
 
 #### CÓMO FUNCIONA
 
@@ -465,18 +432,18 @@ $ ./demo_error.sh xctassert_en_test migradaAMedias
 - La aserción de XCTest dentro de `@Test` no hizo fallar nada: Swift Testing la registró como dos avisos (`⚠︎ … Issue
   recorded` y `An API was misused`) y marcó la prueba como **pasada** (`passed … with 2 warnings`).
 
-> **Error común.** Poner la llamada con `try` dentro de `#expect`. El fallo se registra, pero sin el valor que
-> importa (`<not evaluated>`). Guarda el resultado en una constante y compara la constante.
+**Error común.** Poner la llamada con `try` dentro de `#expect`. El fallo se registra, pero sin el valor que
+importa (`<not evaluated>`). Guarda el resultado en una constante y compara la constante.
 
-> **Error común.** Migrar de XCTest a Swift Testing a medias. Como se vio, `XCTAssertEqual` dentro de `@Test` no
-> hace fallar la prueba: la marca como pasada «with 2 warnings» y el error queda escondido. Cambia cada `XCTAssert…`
-> por `#expect` o `#require` al mover la prueba.
+**Error común.** Migrar de XCTest a Swift Testing a medias. Como se vio, `XCTAssertEqual` dentro de `@Test` no
+hace fallar la prueba: la marca como pasada «with 2 warnings» y el error queda escondido. Cambia cada `XCTAssert…`
+por `#expect` o `#require` al mover la prueba.
 
-> **Buena práctica.** Un comportamiento por prueba y un nombre que lo diga en español («cada kilo adicional
-> iniciado cuesta 1 500»). Cuando falle, el nombre ya explica qué regla se rompió.
+**Buena práctica.** Un comportamiento por prueba y un nombre que lo diga en español («cada kilo adicional
+iniciado cuesta 1 500»). Cuando falle, el nombre ya explica qué regla se rompió.
 
-> **Prevenir errores.** Escribe primero la prueba del borde (1,0 y 1,01 kg; 30 y 31 kg). Los errores de redondeo y
-> de límites viven ahí, no en el caso típico.
+**Prevenir errores.** Escribe primero la prueba del borde (1,0 y 1,01 kg; 30 y 31 kg). Los errores de redondeo y
+de límites viven ahí, no en el caso típico.
 
 #### Checkpoint 1.1
 Si `#require(Entrega.ejemplos.first)` falla, ¿se ejecuta el `#expect` de la línea siguiente? ¿Y las otras pruebas de
@@ -489,8 +456,6 @@ independiente.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -569,42 +534,11 @@ hace que el primer fallo esconda a los demás y que el informe no diga cuál fal
 
 Este tema usa **`async`/`await`, `Task` y la cancelación** (Módulo 4) y **las pruebas del Tema 1**.
 
-#### Glosario del tema
-
-**prueba parametrizada**
-- **Definición técnica:** una función `@Test(arguments: …)` con parámetros; Swift Testing la ejecuta una vez por argumento (o por combinación) y cada ejecución es un caso independiente, con su propio resultado.
-- **En palabras sencillas:** una tabla de casos con una sola función que la recorre.
+#### Conceptos clave
+- **prueba parametrizada:** una función `@Test(arguments: …)` con parámetros; Swift Testing la ejecuta una vez por argumento (o por combinación) y cada ejecución es un caso independiente, con su propio resultado.
 - **Dónde se rompe la comparación:** los argumentos deben ser `Sendable`; los casos pueden correr en paralelo.
-- **Ejemplo:** `@Test(arguments: ["EN-447", "EN-44711", …]) func guiasInvalidas(texto: String)`.
-- **Error típico:** un `for` dentro de una prueba normal: si falla el tercero, el informe no dice cuál era.
-
-**`zip` frente a combinaciones**
-- **Definición técnica:** con dos colecciones en `arguments:`, Swift Testing prueba todas las combinaciones (producto cartesiano); con `zip(a, b)`, solo los pares en la misma posición.
-- **En palabras sencillas:** «todos con todos» o «cada uno con su pareja».
+- **`zip` frente a combinaciones:** con dos colecciones en `arguments:`, Swift Testing prueba todas las combinaciones (producto cartesiano); con `zip(a, b)`, solo los pares en la misma posición.
 - **Dónde se rompe la comparación:** el producto crece rápido: 3 × 4 son 12 casos; 10 × 10, 100.
-- **Ejemplo:** `zip(["EN-4471", …], [4471, …])`: 4 casos, no 16.
-- **Error típico:** pasar entradas y resultados esperados como dos colecciones sin `zip`: se prueban parejas que no van juntas.
-
-**rasgos (traits)**
-- **Definición técnica:** un valor que se pasa a `@Test` o `@Suite` para cambiar cómo se ejecuta o se filtra: `.tags(…)`, `.timeLimit(.minutes(1))`, `.serialized`, `.disabled("motivo")`, `.enabled(if:)`, `.bug(…)`.
-- **En palabras sencillas:** las instrucciones pegadas en la carpeta de la prueba.
-- **Dónde se rompe la comparación:** `.serialized` solo afecta a las pruebas de esa suite, no a todo el proceso.
-- **Ejemplo:** `@Suite("FuenteHTTP…", .serialized)` porque sus pruebas comparten un estado estático.
-- **Error típico:** desactivar una prueba que falla con `.disabled` sin motivo ni fecha.
-
-**`confirmation`**
-- **Definición técnica:** función de Swift Testing que da un objeto para «confirmar» que algo ocurrió, y falla si al terminar el bloque se confirmó un número distinto de veces que `expectedCount`.
-- **En palabras sencillas:** un contador de «me avisaron».
-- **Dónde se rompe la comparación:** el evento tiene que ocurrir **antes** de que termine el bloque; no espera a nada que siga corriendo después.
-- **Ejemplo:** `await confirmation(expectedCount: 2) { avisar in … { _ in avisar() } }`.
-- **Error típico:** usarla para un *callback* que llega más tarde, en otra tarea, sin esperarlo dentro del bloque.
-
-**`XCTestExpectation`**
-- **Definición técnica:** el equivalente en XCTest: `expectation(description:)`, `fulfill()` cuando ocurre y `await fulfillment(of:timeout:)` para esperar con un límite.
-- **En palabras sencillas:** la misma idea, con espera explícita.
-- **Dónde se rompe la comparación:** sí espera hasta el `timeout`; `confirmation` no.
-- **Ejemplo:** `testAvisos` en `AsincronasTests.swift`.
-- **Error típico:** usar `wait(for:)` (síncrono) dentro de una prueba `async`; en Swift 6 se usa `await fulfillment(of:)`.
 
 #### CÓMO FUNCIONA
 
@@ -1050,17 +984,17 @@ Note: Some test targets reported failures:
   cargador lo deja pasar en lugar de usar la copia local.
 - La versión XCTest del aviso (`AsincronasXCTests.testAvisos`) usa `expectation` y `await fulfillment(of:timeout:)`.
 
-> **Error común.** Un `for` con `#expect` dentro de una prueba normal. Falla igual, pero el informe no dice con qué
-> valor, y con `#require` el primer fallo detiene los demás casos. Usa `arguments:`.
+**Error común.** Un `for` con `#expect` dentro de una prueba normal. Falla igual, pero el informe no dice con qué
+valor, y con `#require` el primer fallo detiene los demás casos. Usa `arguments:`.
 
-> **Error común.** Probar la cancelación «a ojo». Si el código atrapa `CancellationError` con un `catch` general y
-> usa la copia local, la pantalla muestra datos viejos al salir de ella. La prueba `cancelar` lo detecta.
+**Error común.** Probar la cancelación «a ojo». Si el código atrapa `CancellationError` con un `catch` general y
+usa la copia local, la pantalla muestra datos viejos al salir de ella. La prueba `cancelar` lo detecta.
 
-> **Buena práctica.** Cuando aparezca un caso real que rompió algo (la guía con salto de línea del escáner), agrégalo
-> a la tabla antes de arreglarlo: falla, arreglas, pasa, y queda para siempre.
+**Buena práctica.** Cuando aparezca un caso real que rompió algo (la guía con salto de línea del escáner), agrégalo
+a la tabla antes de arreglarlo: falla, arreglas, pasa, y queda para siempre.
 
-> **Prevenir errores.** Pon `.timeLimit` en las suites asíncronas. Una prueba que espera algo que nunca llega no
-> falla: se queda colgada, y la integración continua se detiene sin explicar por qué.
+**Prevenir errores.** Pon `.timeLimit` en las suites asíncronas. Una prueba que espera algo que nunca llega no
+falla: se queda colgada, y la integración continua se detiene sin explicar por qué.
 
 #### Checkpoint 2.1
 Con `@Test(arguments: Zona.allCases, [0.1, 1.0, 7.3, 30.0])`, ¿cuántos casos hay? ¿Y con
@@ -1072,8 +1006,6 @@ Respuesta: 12 (3 × 4) y 3: `zip` se detiene en la colección más corta (las 3 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La guía y su tabla
 Crea `Guia.swift` y `ParametrizadasTests.swift` y ejecuta `swift test --filter Parametrizadas`.
@@ -1146,49 +1078,11 @@ escribía antes como una clase con una lista mutable ya no compila.
 Este tema usa **los protocolos** (Módulo 0), **los actores y `Sendable`** (Módulo 4), **`URLSession`** (Módulo 5) y
 **la inyección por inicializador** (Módulo 8).
 
-#### Glosario del tema
-
-**doble de prueba**
-- **Definición técnica:** cualquier objeto que reemplaza a una dependencia real durante una prueba, con el mismo protocolo; se inyecta por el inicializador.
-- **En palabras sencillas:** el actor de reparto que reemplaza al protagonista en la escena peligrosa.
+#### Conceptos clave
+- **doble de prueba:** cualquier objeto que reemplaza a una dependencia real durante una prueba, con el mismo protocolo; se inyecta por el inicializador.
 - **Dónde se rompe la comparación:** el doble solo sirve si el código depende del protocolo, no del tipo concreto (`any FuenteEntregas`, no `FuenteHTTP`).
-- **Ejemplo:** `CargadorRuta(fuente: FuenteFija(…), almacen: AlmacenEnMemoria())`.
-- **Error típico:** crear la dependencia dentro del tipo (`let fuente = FuenteHTTP()`): ya no se puede cambiar.
-
-**stub**
-- **Definición técnica:** doble que devuelve respuestas fijas preparadas por la prueba, sin lógica ni memoria.
-- **En palabras sencillas:** una grabadora que siempre dice lo mismo.
+- **stub:** doble que devuelve respuestas fijas preparadas por la prueba, sin lógica ni memoria.
 - **Dónde se rompe la comparación:** no sirve para saber **cómo** lo llamaron.
-- **Ejemplo:** `FuenteFija(resultado: .failure(.sinConexion))`.
-- **Error típico:** meterle lógica condicional al stub hasta que necesita sus propias pruebas.
-
-**fake**
-- **Definición técnica:** implementación que funciona de verdad pero con un atajo que la hace inadecuada para producción (en memoria en lugar de disco).
-- **En palabras sencillas:** un almacén de juguete que sí guarda.
-- **Dónde se rompe la comparación:** puede comportarse distinto del real en casos raros (disco lleno, permisos).
-- **Ejemplo:** `actor AlmacenEnMemoria` con un diccionario.
-- **Error típico:** no probar nunca el almacén real porque «el fake ya funciona».
-
-**spy**
-- **Definición técnica:** doble que, además de responder, registra las llamadas que recibe para que la prueba las consulte después.
-- **En palabras sencillas:** un testigo que anota quién vino y qué pidió.
-- **Dónde se rompe la comparación:** en Swift 6 su registro es estado compartido entre tareas: debe ser un actor o estar protegido.
-- **Ejemplo:** `actor FuenteEspia` con `rutasPedidas`.
-- **Error típico:** comprobar llamadas que no le importan a nadie; la prueba se rompe con cada refactorización.
-
-**mock**
-- **Definición técnica:** doble que lleva dentro las expectativas sobre cómo debe usarse y las verifica él mismo.
-- **En palabras sencillas:** un inspector que trae la lista de lo que no se puede hacer.
-- **Dónde se rompe la comparación:** en Swift sin bibliotecas de *mocking*, la frontera con el spy es difusa; importa más qué compruebas que el nombre.
-- **Ejemplo:** `AlmacenQueNoDebeGuardar` y su `verificar()`.
-- **Error típico:** usar mocks para todo: las pruebas describen la implementación y no el resultado.
-
-**`URLProtocol`**
-- **Definición técnica:** clase abstracta de Foundation que atiende peticiones de URL; una subclase con `canInit(with:)` y `startLoading()`, puesta en `URLSessionConfiguration.protocolClasses`, responde en lugar de la red.
-- **En palabras sencillas:** un falso servidor dentro del propio proceso, que contesta lo que la prueba preparó.
-- **Dónde se rompe la comparación:** la sesión es real (cabeceras, códigos, decodificación); solo el transporte es falso, así que no prueba la red ni el servidor de verdad.
-- **Ejemplo:** `configuracion.protocolClasses = [ProtocoloFalso.self]` antes de crear `URLSession(configuration: configuracion)`.
-- **Error típico:** cambiar `protocolClasses` después de crear la sesión: la sesión copia la configuración al crearse y la petición sale a la red real.
 
 #### CÓMO FUNCIONA
 
@@ -1686,18 +1580,18 @@ En el simulador, las tres pasaron (de `ronda1/pruebas_2`):
   clase con una propiedad `var` no protegida no puede serlo. Las salidas son un actor (`FuenteEspia`) o una clase
   con el estado dentro de un `Mutex` (como `ProtocoloFalso`).
 
-> **Error común.** «Arreglar» el error del espía con `@unchecked Sendable`. Compila, pero si dos tareas llaman a la
-> vez, la lista se corrompe y la prueba falla una de cada tantas veces. Usa un actor.
+**Error común.** «Arreglar» el error del espía con `@unchecked Sendable`. Compila, pero si dos tareas llaman a la
+vez, la lista se corrompe y la prueba falla una de cada tantas veces. Usa un actor.
 
-> **Error común.** Probar con la red real «porque es más realista». La prueba falla cuando el servidor de pruebas
-> se cae o cuando no hay internet en la integración continua, y nunca puede provocar un 503. La red real se prueba
-> aparte, en pocas pruebas de integración.
+**Error común.** Probar con la red real «porque es más realista». La prueba falla cuando el servidor de pruebas
+se cae o cuando no hay internet en la integración continua, y nunca puede provocar un 503. La red real se prueba
+aparte, en pocas pruebas de integración.
 
-> **Buena práctica.** Prefiere stubs y fakes y comprueba **resultados** (el resumen, lo guardado). Usa spies y mocks
-> solo cuando la llamada misma es el requisito («no sobrescribir la copia si falla»).
+**Buena práctica.** Prefiere stubs y fakes y comprueba **resultados** (el resumen, lo guardado). Usa spies y mocks
+solo cuando la llamada misma es el requisito («no sobrescribir la copia si falla»).
 
-> **Prevenir errores.** Haz que los protocolos de dependencias hereden de `Sendable` desde el principio. El
-> compilador te obliga entonces a que los dobles también lo sean, como se vio con el espía.
+**Prevenir errores.** Haz que los protocolos de dependencias hereden de `Sendable` desde el principio. El
+compilador te obliga entonces a que los dobles también lo sean, como se vio con el espía.
 
 #### Checkpoint 3.1
 ¿Qué doble usarías para comprobar que, sin red y sin copia, el error que llega a la pantalla es el original
@@ -1710,8 +1604,6 @@ Respuesta: un stub que falle con `.sinConexion` y un fake vacío; la prueba comp
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Protocolos y cargador
 Crea `CargadorRuta.swift` con los dos protocolos y el cargador, y `Dobles.swift` en las pruebas.
@@ -1785,49 +1677,11 @@ note.
 
 Este tema usa **las pruebas alojadas** (Tema 1), **`@Observable`** (Módulo 2) y **la navegación** (Módulo 3).
 
-#### Glosario del tema
-
-**captura comparada (golden) o snapshot**
-- **Definición técnica:** prueba que dibuja una vista con datos y tamaño fijos, la convierte en imagen y la compara con una imagen de referencia aprobada antes; falla si difieren más que un umbral.
-- **En palabras sencillas:** una foto de cómo debe verse, comparada cada vez.
+#### Conceptos clave
+- **captura comparada (golden) o snapshot:** prueba que dibuja una vista con datos y tamaño fijos, la convierte en imagen y la compara con una imagen de referencia aprobada antes; falla si difieren más que un umbral.
 - **Dónde se rompe la comparación:** detecta **cualquier** cambio, querido o no; alguien tiene que decidir si se actualiza la referencia.
-- **Ejemplo:** `compararConReferencia(TarjetaEntrega(…), "ios9-tarjeta-pendiente", ancho: 390, alto: 110)`.
-- **Error típico:** comparar capturas hechas en simuladores o versiones de iOS distintos: las fuentes cambian unos píxeles.
-
-**imagen de referencia**
-- **Definición técnica:** el PNG aprobado contra el que se compara; vive en el repositorio, junto a las pruebas, y se revisa en cada cambio como el código.
-- **En palabras sencillas:** la foto oficial.
+- **imagen de referencia:** el PNG aprobado contra el que se compara; vive en el repositorio, junto a las pruebas, y se revisa en cada cambio como el código.
 - **Dónde se rompe la comparación:** si se graba con un error visual, la prueba protege el error.
-- **Ejemplo:** `app/Referencias/ios9-tarjeta-pendiente.png`.
-- **Error típico:** regrabar todas las referencias para «arreglar» las pruebas sin mirar qué cambió.
-
-**umbral**
-- **Definición técnica:** cuánto puede diferir un canal de color (aquí, 2 de 255) para que el píxel cuente como igual, y qué fracción de píxeles distintos se tolera (aquí, 0).
-- **En palabras sencillas:** el margen de «parecido es igual».
-- **Dónde se rompe la comparación:** un umbral alto deja pasar cambios reales pequeños, como un punto de relleno.
-- **Ejemplo:** `ComparadorPixeles.comparar(a, b, umbralCanal: 2)`.
-- **Error típico:** subir el umbral cada vez que una prueba falla.
-
-**XCUITest**
-- **Definición técnica:** pruebas de interfaz de XCTest que corren en **otro proceso**: abren la app, la manejan con toques y teclado a través del árbol de accesibilidad (`XCUIApplication`, `XCUIElement`) y comprueban lo que se ve.
-- **En palabras sencillas:** un robot que usa la app como una persona.
-- **Dónde se rompe la comparación:** no ve el código ni el estado interno; solo lo que la accesibilidad expone. Y es lento.
-- **Ejemplo:** `app.buttons["Marcar entregada"].tap()`.
-- **Error típico:** buscar elementos por el texto visible, que cambia con el idioma o el diseño.
-
-**identificador de accesibilidad**
-- **Definición técnica:** `accessibilityIdentifier`: una cadena para las pruebas que VoiceOver no lee y que no cambia con el idioma.
-- **En palabras sencillas:** el número de serie del elemento.
-- **Dónde se rompe la comparación:** no reemplaza la etiqueta de accesibilidad (Módulo 10); son cosas distintas.
-- **Ejemplo:** `.accessibilityIdentifier("fila-EN-4472")`.
-- **Error típico:** repetir el mismo identificador en todas las filas.
-
-**`build-for-testing`**
-- **Definición técnica:** acción de `xcodebuild` que compila la app y sus paquetes de pruebas sin ejecutarlos; `test-without-building` ejecuta después esas pruebas, las veces que haga falta, sin recompilar.
-- **En palabras sencillas:** preparar la cocina una vez y servir varios platos sin volver a encender el horno.
-- **Dónde se rompe la comparación:** si cambias el código, lo ya compilado queda viejo: hay que volver a ejecutar `build-for-testing`.
-- **Ejemplo:** `xcodebuild build-for-testing -scheme RutaPruebas -destination "$DESTINO"` y luego `xcodebuild test-without-building` con los mismos argumentos.
-- **Error típico:** editar una prueba y ejecutar solo `test-without-building`: corre la versión anterior y el cambio no se ve.
 
 #### CÓMO FUNCIONA
 
@@ -2785,29 +2639,29 @@ golden ios9-tarjeta-entregada-oscura: 6117 de 171600 píxeles distintos
   vista llama al modelo. El código de arriba ya trae la corrección (cargar solo si el estado es `.cargando`); esa
   versión **no se volvió a ejecutar en el simulador** para esta edición, así que no hay pantallazo de la lista.
 
-> **Error común.** Grabar la referencia y darla por buena sin mirarla. Pasó aquí: la primera referencia salió
-> cortada por el área segura y la segunda ejecución la confirmó con 0 píxeles distintos. La primera ejecución falla
-> a propósito para obligar a abrir la imagen; ábrela.
+**Error común.** Grabar la referencia y darla por buena sin mirarla. Pasó aquí: la primera referencia salió
+cortada por el área segura y la segunda ejecución la confirmó con 0 píxeles distintos. La primera ejecución falla
+a propósito para obligar a abrir la imagen; ábrela.
 
-> **Error común.** Cargar datos en `.task` (u `.onAppear`) sin preguntar si ya se cargaron. La vista aparece de nuevo
-> al volver de una navegación, y la recarga borra lo que la persona hizo. XCUITest lo encontró aquí; la prueba del
-> modelo no.
+**Error común.** Cargar datos en `.task` (u `.onAppear`) sin preguntar si ya se cargaron. La vista aparece de nuevo
+al volver de una navegación, y la recarga borra lo que la persona hizo. XCUITest lo encontró aquí; la prueba del
+modelo no.
 
-> **Error común.** Escribir la prueba de interfaz con el texto que **crees** que expone la vista. El identificador
-> `estado` estaba en un `Text` dentro de `LabeledContent`, y XCUITest leyó «Estado, Pendiente». Antes de escribir
-> la comparación, mira el árbol de accesibilidad (con el *Accessibility Inspector* o `print(app.debugDescription)`).
+**Error común.** Escribir la prueba de interfaz con el texto que **crees** que expone la vista. El identificador
+`estado` estaba en un `Text` dentro de `LabeledContent`, y XCUITest leyó «Estado, Pendiente». Antes de escribir
+la comparación, mira el árbol de accesibilidad (con el *Accessibility Inspector* o `print(app.debugDescription)`).
 
-> **Error común.** Capturar con `ImageRenderer`. Para vistas sueltas funciona, pero `List` y `NavigationStack`
-> salen como un signo amarillo de prohibido: no se dibujan fuera de una ventana. Por eso la captura usa una
-> `UIWindow` de la app anfitriona y `drawHierarchy`.
+**Error común.** Capturar con `ImageRenderer`. Para vistas sueltas funciona, pero `List` y `NavigationStack`
+salen como un signo amarillo de prohibido: no se dibujan fuera de una ventana. Por eso la captura usa una
+`UIWindow` de la app anfitriona y `drawHierarchy`.
 
-> **Buena práctica.** Compila una vez con `build-for-testing` y ejecuta con `test-without-building` (o
-> `-only-testing:Pruebas` para no lanzar XCUITest): la integración continua repite pruebas sin recompilar, y se
-> separan las rápidas de las lentas.
+**Buena práctica.** Compila una vez con `build-for-testing` y ejecuta con `test-without-building` (o
+`-only-testing:Pruebas` para no lanzar XCUITest): la integración continua repite pruebas sin recompilar, y se
+separan las rápidas de las lentas.
 
-> **Prevenir errores.** Fija todo lo que cambia la imagen y no es tu código: simulador y versión de iOS, escala,
-> rango de color, tamaño del texto, modo claro u oscuro, idioma y datos. Y guarda en el repositorio la versión de
-> Xcode con la que se grabaron las referencias.
+**Prevenir errores.** Fija todo lo que cambia la imagen y no es tu código: simulador y versión de iOS, escala,
+rango de color, tamaño del texto, modo claro u oscuro, idioma y datos. Y guarda en el repositorio la versión de
+Xcode con la que se grabaron las referencias.
 
 #### Checkpoint 4.1
 ¿Por qué la prueba de interfaz busca `app.descendants(matching: .any)["fila-EN-4472"]` y no
@@ -2820,8 +2674,6 @@ texto visible podría repetirse (en el título del detalle, por ejemplo) o cambi
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El comparador
 Crea `ComparadorPixeles.swift` y `ComparadorTests.swift` en el núcleo y ejecuta `swift test --filter Comparador`.
@@ -2914,4 +2766,40 @@ prueba, qué dobles usa y cuánto tarda cada grupo.
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 10: Performance y HIG](/curso/ios/10) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Performance, accesibilidad y HIG**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Pruebas en iOS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Pruebas en iOS** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Pruebas en iOS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

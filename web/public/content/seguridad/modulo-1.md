@@ -1,7 +1,5 @@
 # Módulo 1: Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS
 
-> **De dónde venimos:** En el [Módulo 0: Fundamentos Seguridad](/curso/seguridad/0) dejaste listo en `~/labs/seguridad/aurora-sec`: *Carpeta viva ~/labs/seguridad/aurora-sec con utilidades criptográficas iniciales*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS**.
-
 ## Aprende construyendo
 
 ### Tema 1: Codificación (Base64) vs Hashing (SHA-256) vs Cifrado vs Firma (HMAC) · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - verificar la firma con `compararseguro` (tiempo constante): Reutiliza tu módulo anterior
 - nunca usar md5 ni sha-1 para seguridad (están rotos): Usa SHA-256 o SHA-3
 
-> **Antes de empezar:** Mezclar estas 4 palabras es una de las mayores fuentes de vulnerabilidades en software.
-
-> **Problema real:** Alguien «cifra» datos con Base64 o guarda contraseñas con SHA-256 puro sin sal.
-
-> **En palabras sencillas:** **Base64** solo cambia formato (cualquiera lo revierte); **SHA-256** es una huella de un solo sentido para integridad; **HMAC** es una huella firmada con llave secreta para autenticar webhooks; **Cifrado** (AES-GCM) es reversible solo con la llave.
+**Problema real:** Alguien «cifra» datos con Base64 o guarda contraseñas con SHA-256 puro sin sal.
 
 #### Cómo funciona
 
@@ -32,9 +26,8 @@ flowchart LR
 2. **Verificar la firma con `compararSeguro` (tiempo constante):** Reutiliza tu módulo anterior.
 3. **Nunca usar MD5 ni SHA-1 para seguridad (están rotos):** Usa SHA-256 o SHA-3.
 
-#### Glosario del tema
+#### Conceptos clave
 - **HMAC:** Código de autenticación de mensaje basado en hash + clave secreta que garantiza integridad y origen.
-
 
 ![Flujo animado OAuth 2.0 + PKCE](content/figures/animados/oauth2-pkce.svg)
 
@@ -44,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/04_hmac_webhook.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/03_timing_safe.mjs` · Comando para probarlo: `node src/04_hmac_webhook.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/04_hmac_webhook.mjs`:
 
@@ -72,18 +63,15 @@ node src/04_hmac_webhook.mjs
 
 Combinas HMAC-SHA256 + `timingSafeEqual` exactamente como Stripe o GitHub verifican sus webhooks.
 
-> **Salida esperada:**
-> ```text
-> Firma valida: true
-> ```
+**Salida esperada:**
+```text
+Firma valida: true
+```
 
 > **Trampa común:** Usar `sha256(secreto + payload)` en vez de `createHmac`: vulnerable a ataques de extensión de longitud.
 
-> **Si algo falla:**
-> - **Prevención de replay en webhooks:** Incluye además un `timestamp` firmado y rechaza webhooks con más de 5 minutos de antigüedad.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar SHA-256 directo para contraseñas de usuarios?* NO: SHA-256 es demasiado rápido (GPU prueba miles de millones/s); para contraseñas usa Argon2id o scrypt (Módulo 2).
+**Si algo falla:**
+- **Prevención de replay en webhooks:** Incluye además un `timestamp` firmado y rechaza webhooks con más de 5 minutos de antigüedad.
 
 #### Ejercicio verificable 1
 ¿Por qué `HMAC-SHA256` sirve para validar webhooks pero `SHA-256` simple sin clave no?
@@ -103,11 +91,7 @@ Al terminar este tema sabrás:
 - guardar `iv`, `authtag` y `ciphertext` juntos: El `iv` no es secreto, pero debe ser único
 - probar cifrado y descifrado real en `src/05_aes_gcm.mjs`: Verifica que alterar 1 byte hace fallar el descifrado
 
-> **Antes de empezar:** Cuando sí necesitas guardar un dato confidencial y poder recuperarlo después (cifrado en reposo), usa SIEMPRE cifrado autenticado (**AES-256-GCM** o **ChaCha20-Poly1305**).
-
-> **Problema real:** Usar el antiguo modo `AES-ECB` (deja ver patrones) o reutilizar el mismo `IV`/nonce en AES-GCM rompe completamente la confidencialidad.
-
-> **En palabras sencillas:** AES-256-GCM entrega 3 piezas: un **`iv` aleatorio nuevo** en cada cifrado (12 bytes), el **texto cifrado** y una **`authTag`** (sello que detecta cualquier manipulación antes de descifrar).
+**Problema real:** Usar el antiguo modo `AES-ECB` (deja ver patrones) o reutilizar el mismo `IV`/nonce en AES-GCM rompe completamente la confidencialidad.
 
 #### Cómo funciona
 
@@ -120,7 +104,7 @@ flowchart LR
 2. **Guardar `iv`, `authTag` y `ciphertext` juntos:** El `iv` no es secreto, pero debe ser único.
 3. **Probar cifrado y descifrado real en `src/05_aes_gcm.mjs`:** Verifica que alterar 1 byte hace fallar el descifrado.
 
-#### Glosario del tema
+#### Conceptos clave
 - **AEAD (AES-256-GCM):** Cifrado autenticado que garantiza simultáneamente confidencialidad e integridad mediante una etiqueta de autenticación (`authTag`).
 - **IV / Nonce:** Vector de inicialización aleatorio de un solo uso que hace que cifrar dos veces el mismo texto produzca resultados completamente distintos.
 
@@ -130,8 +114,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/05_aes_gcm.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/05_aes_gcm.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/05_aes_gcm.mjs`:
 
@@ -161,18 +143,15 @@ node src/05_aes_gcm.mjs
 
 Cifrado real AEAD con clave de 256 bits, IV aleatorio de 96 bits y verificación de integridad `authTag`.
 
-> **Salida esperada:**
-> ```text
-> Descifrado: Direccion entrega: Calle Aurora 123
-> ```
+**Salida esperada:**
+```text
+Descifrado: Direccion entrega: Calle Aurora 123
+```
 
 > **Trampa común:** Reutilizar un IV fijo (`Buffer.alloc(12, 0)`) en AES-GCM: permite recuperar la clave de autenticación y romper el cifrado.
 
-> **Si algo falla:**
-> - **En la nube:** Para producción usa *Envelope Encryption* con AWS KMS / GCP KMS (la llave maestra nunca sale del HSM).
-
-> **Dudas frecuentes:**
-> - *¿Qué es cifrado asimétrico?* Par de clave pública/privada (RSA/ECDSA/Ed25519), usado en TLS, SSH y firmas JWT.
+**Si algo falla:**
+- **En la nube:** Para producción usa *Envelope Encryption* con AWS KMS / GCP KMS (la llave maestra nunca sale del HSM).
 
 #### Ejercicio verificable 2
 ¿Qué consecuencia crítica tiene reutilizar el mismo `IV` (nonce) con la misma clave en AES-256-GCM?
@@ -192,11 +171,7 @@ Al terminar este tema sabrás:
 - enviar cabecera `strict-transport-security: max-age=31536000; includesubdomains` (hsts): Impide ataques de degradación a HTTP
 - jamás desactivar validación de certificados (`node_tls_reject_unauthorized=0`): Anula toda protección contra suplantación
 
-> **Antes de empezar:** En internet pública (Wi-Fi de cafés, routers) cualquiera en medio puede leer o alterar tráfico HTTP sin cifrar (*Man-in-the-Middle*).
-
-> **Problema real:** Una API acepta `http://` sin redirigir o desactiva la verificación de certificados en clientes internos.
-
-> **En palabras sencillas:** En **TLS 1.3**, el servidor demuestra su identidad con un certificado firmado por una CA, acuerdan una llave de sesión efímera con Diffie-Hellman (garantizando *Perfect Forward Secrecy*) y cifran todo el canal con AES-GCM/ChaCha20.
+**Problema real:** Una API acepta `http://` sin redirigir o desactiva la verificación de certificados en clientes internos.
 
 #### Cómo funciona
 
@@ -209,7 +184,7 @@ flowchart LR
 2. **Enviar cabecera `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HSTS):** Impide ataques de degradación a HTTP.
 3. **Jamás desactivar validación de certificados (`NODE_TLS_REJECT_UNAUTHORIZED=0`):** Anula toda protección contra suplantación.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Perfect Forward Secrecy (PFS):** Propiedad de TLS 1.3 donde incluso si alguien roba la llave privada del servidor mañana, no puede descifrar tráfico grabado hoy.
 - **HSTS:** Cabecera HTTP que ordena al navegador conectarse exclusivamente por HTTPS durante el tiempo indicado.
 
@@ -219,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/tls-hsts.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/` · Comando para probarlo: `test -f docs/tls-hsts.md && echo "Checklist TLS listo"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/tls-hsts.md`:
 
@@ -240,18 +213,15 @@ test -f docs/tls-hsts.md && echo "Checklist TLS listo"
 
 Proteges el 100 % del tráfico en tránsito contra escuchas y suplantación.
 
-> **Salida esperada:**
-> ```text
-> Checklist TLS listo
-> ```
+**Salida esperada:**
+```text
+Checklist TLS listo
+```
 
-> **Trampa común:** Habilitar `HSTS` con `includeSubDomains` sin verificar antes que todos tus subdominios tienen HTTPS válido.
+**Trampa común:** Habilitar `HSTS` con `includeSubDomains` sin verificar antes que todos tus subdominios tienen HTTPS válido.
 
-> **Si algo falla:**
-> - **Nota:** Empieza con `max-age=300` para probar y luego sube a `31536000` (1 año).
-
-> **Dudas frecuentes:**
-> - *¿Qué es mTLS?* TLS mutuo donde tanto el servidor como el cliente presentan certificados válidos (muy usado entre microservicios internos).
+**Si algo falla:**
+- **Nota:** Empieza con `max-age=300` para probar y luego sube a `31536000` (1 año).
 
 #### Ejercicio verificable 3
 ¿Qué propiedad de TLS 1.3 garantiza que robar hoy la llave privada de un servidor NO permita descifrar tráfico HTTPS capturado en el pasado?
@@ -260,4 +230,40 @@ Proteges el 100 % del tráfico en tránsito contra escuchas y suplantación.
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Utilidades verificables de HMAC-SHA256 y cifrado autenticado AES-256-GCM* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 2: Contraseñas y Sesiones](/curso/seguridad/2) continuaremos sobre estos mismos archivos para avanzar a **Contraseñas seguras (Argon2/scrypt) y gestión de sesiones/cookies**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

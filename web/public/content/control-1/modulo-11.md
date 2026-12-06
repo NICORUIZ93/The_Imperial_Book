@@ -1,8 +1,6 @@
 # Módulo 11: Sistemas de primer orden y retardo
 
-> El modelo dinámico más simple de la naturaleza: un tanque que se llena, un circuito RC o un horno que se calienta. Aprende a leer \(K\) y \(\tau\) de cualquier ecuación o gráfica experimental y a manejar sistemas con tiempo muerto \(e^{-Ts}\).
-
-> **De dónde venimos:** En el [Módulo 10: Espacio de estados](/curso/control-1/10) cerraste *Práctica verificable de Espacio de estados*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Sistemas de primer orden y retardo**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
+El modelo dinámico más simple de la naturaleza: un tanque que se llena, un circuito RC o un horno que se calienta. Aprende a leer \(K\) y \(\tau\) de cualquier ecuación o gráfica experimental y a manejar sistemas con tiempo muerto \(e^{-Ts}\).
 
 ## Aprende construyendo
 
@@ -19,18 +17,13 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `ganancia estática K`, `constante de tiempo τ`, `forma estándar`
 
-> **Problema real:** Ves \(G(s) = \frac{10}{2s + 5}\) y alguien te pregunta «¿a cuánto llega con un escalón unitario y cuánto tarda en estabilizarse?». Responder \(10\) es un fallo típico porque el denominador no estaba normalizado a `+ 1`.
+**Problema real:** Ves \(G(s) = \frac{10}{2s + 5}\) y alguien te pregunta «¿a cuánto llega con un escalón unitario y cuánto tarda en estabilizarse?». Responder \(10\) es un fallo típico porque el denominador no estaba normalizado a `+ 1`.
 
-> **Modelo mental:** \(K\) dice **adónde llega** el horno por cada grado/voltio de entrada (altura final), y \(\tau\) dice **qué tan lento** es en llegar: a menor \(\tau\), más rápido reacciona.
+**Modelo mental:** \(K\) dice **adónde llega** el horno por cada grado/voltio de entrada (altura final), y \(\tau\) dice **qué tan lento** es en llegar: a menor \(\tau\), más rápido reacciona.
 
-#### Glosario del tema
-
-**constante de tiempo (\(\tau\))**
-- **Definición técnica:** Parámetro en segundos que acompaña a \(s\) en la forma normalizada \(G(s) = \frac{K}{\tau s + 1}\), inverso de la magnitud del polo (\(\tau = 1/|p|\)).
-- **En palabras sencillas:** El reloj natural del sistema: en \(1\tau\) alcanza el 63.2% del cambio total, y en \(4\tau\) llega casi al final (~98.2%).
+#### Conceptos clave
+- **constante de tiempo (\(\tau\)):** Parámetro en segundos que acompaña a \(s\) en la forma normalizada \(G(s) = \frac{K}{\tau s + 1}\), inverso de la magnitud del polo (\(\tau = 1/|p|\)).
 - **Dónde se rompe la comparación:** Solo puedes leer \(\tau\) como el coeficiente de \(s\) después de hacer que el término independiente del denominador valga exactamente `1`.
-- **Ejemplo:** En \(G(s) = \frac{10}{2s + 5}\), divides todo por 5: \(\frac{2}{0.4s + 1} \implies K = 2, \tau = 0.4\text{ s}\).
-- **Error típico:** Leer \(K = 10\) y \(\tau = 2\) sin dividir entre el término constante \(5\).
 
 #### CÓMO FUNCIONA
 
@@ -43,15 +36,12 @@ Normaliza \(G(s) = \frac{12}{6s + 3}\) e indica \(K\) y \(\tau\).
 
 Respuesta: Dividiendo entre 3 queda \(\frac{4}{2s + 1}\), luego \(K = 4\) y \(\tau = 2\text{ s}\).
 
-
 [Simulador Interactivo de Control (Ogata): Plano s, 2.º Orden, PID y Lugar de las Raíces](/visuals/temas/ingenieria/control-lab.html)
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -119,8 +109,6 @@ Respuesta: \(t_s \approx 4\tau = 4 \times 0.5 = 2\text{ s}\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Código y verificación
 ```python
 # verificacion.py
@@ -163,9 +151,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `tiempo muerto`, `retardo puro`, `e^(-Ts)`
 
-> **Problema real:** Abres la llave de agua caliente de la ducha y durante 4 segundos sigue saliendo agua fría antes de cambiar de golpe, haciendo que te pases de rosca moviendo el grifo.
+**Problema real:** Abres la llave de agua caliente de la ducha y durante 4 segundos sigue saliendo agua fría antes de cambiar de golpe, haciendo que te pases de rosca moviendo el grifo.
 
-> **Modelo mental:** Un retardo puro \(e^{-Ts}\) es una cinta transportadora de \(T\) segundos: lo que entra hoy llega exactamente con la misma forma \(T\) segundos después, sin deformarse ni atenuarse, pero demasiado tarde para reaccionar rápido.
+**Modelo mental:** Un retardo puro \(e^{-Ts}\) es una cinta transportadora de \(T\) segundos: lo que entra hoy llega exactamente con la misma forma \(T\) segundos después, sin deformarse ni atenuarse, pero demasiado tarde para reaccionar rápido.
 
 #### CÓMO FUNCIONA
 
@@ -173,7 +161,7 @@ Por la propiedad de traslación en el tiempo de Laplace:
 \[\mathcal{L}\{f(t - T)u(t - T)\} = e^{-Ts}F(s)\]
 Por lo tanto, si \(G(s) = \frac{K e^{-Ts}}{\tau s + 1}\), la salida al escalón es cero para \(t < T\), y para \(t \ge T\) sigue exactamente \(K(1 - e^{-(t-T)/\tau})\).
 
-> **Trampa común:** Escribir \(y_0(t - T)\) sin el escalón \(u(t - T)\): para \(t < T\) la salida DEBE ser cero físico, no evaluada hacia atrás con valores negativos.
+**Trampa común:** Escribir \(y_0(t - T)\) sin el escalón \(u(t - T)\): para \(t < T\) la salida DEBE ser cero físico, no evaluada hacia atrás con valores negativos.
 
 #### Checkpoint 3.1
 Si un horno con \(K = 2, \tau = 4\text{ s}\) tiene un retardo de \(1.5\text{ s}\), ¿cuánto vale \(y(t)\) en \(t = 1.0\text{ s}\)?
@@ -184,8 +172,6 @@ Respuesta: \(y(1.0) = 0\), porque todavía no ha transcurrido el tiempo muerto \
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -238,7 +224,7 @@ Ante un escalón de amplitud \(A\):
 2. Si la curva despega en \(t = T > 0\), anota el retardo \(T\).
 3. Busca el tiempo transcurrido desde \(T\) hasta alcanzar el 63.2% de \(\Delta y\): ese intervalo es \(\tau\).
 
-> **Trampa común:** Dividir \(y(\infty)\) sin considerar la amplitud \(A\) del escalón aplicado (si aplicaste \(A = 5\text{ V}\) y la salida subió \(10\text{ unidades}\), \(K = 10/5 = 2\), no \(10\)).
+**Trampa común:** Dividir \(y(\infty)\) sin considerar la amplitud \(A\) del escalón aplicado (si aplicaste \(A = 5\text{ V}\) y la salida subió \(10\text{ unidades}\), \(K = 10/5 = 2\), no \(10\)).
 
 #### Checkpoint 4.1
 Un escalón de amplitud \(A = 2\) produce \(y(\infty) = 12\) y alcanza \(7.58\) a los \(3\text{ s}\) sin retardo. ¿Cuáles son \(K\) y \(\tau\)?
@@ -249,8 +235,6 @@ Respuesta: \(K = 12/2 = 6\), y como \(7.58/12 \approx 0.632\), \(\tau \approx 3\
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -287,4 +271,40 @@ Intermedio. Si aplicas un escalón de amplitud \(A = 2\) y la salida estabiliza 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 12: Segundo orden](/curso/control-1/12) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Sistemas de segundo orden**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Sistemas de primer orden y retardo** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Sistemas de primer orden y retardo** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Sistemas de primer orden y retardo** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

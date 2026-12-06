@@ -1,7 +1,5 @@
 # Módulo 27: Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup
 
-> **De dónde venimos:** En el [Módulo 26: CodeBuild y CodeDeploy](/curso/cloud/26) cerraste *Práctica verificable de CodeBuild y CodeDeploy*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: AWS Config — rastrear reglas sobre tus recursos · Avanzado · 30 min
@@ -19,9 +17,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Módulo 2 completo.
 
-> **Problema real:** Alguien desactiva el versionado en el bucket `pruebas-entrega` durante una limpieza manual y borra evidencias críticas sin que salte ninguna alerta, porque no existía una regla de AWS Config auditando continuamente el cumplimiento de los buckets.
+**Problema real:** Alguien desactiva el versionado en el bucket `pruebas-entrega` durante una limpieza manual y borra evidencias críticas sin que salte ninguna alerta, porque no existía una regla de AWS Config auditando continuamente el cumplimiento de los buckets.
 
-> **Modelo mental:** AWS Config separa el catálogo de políticas (reglas y paquetes de conformidad), la captura de cambios (grabador) y el veredicto de cumplimiento; en Floci validas la definición del plano de control, pero `INSUFFICIENT_DATA` te recuerda que la evaluación real solo ocurre en AWS.
+**Modelo mental:** AWS Config separa el catálogo de políticas (reglas y paquetes de conformidad), la captura de cambios (grabador) y el veredicto de cumplimiento; en Floci validas la definición del plano de control, pero `INSUFFICIENT_DATA` te recuerda que la evaluación real solo ocurre en AWS.
 
 #### LA ANALOGÍA
 Una regla de Config es un checklist ("este bucket debe tener versionado"); el grabador conserva evidencia de qué recursos existen; el estado de cumplimiento agrupa el resultado de aplicar el checklist a cada uno.
@@ -58,8 +56,7 @@ aws configservice describe-compliance-by-config-rule --config-rule-names demo-s3
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Define una regla de configuración para los recursos de evidencias. Introduce una desviación controlada y registra tanto el resultado de evaluación como la corrección aplicada al recurso afectado.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Config Rule (`PutConfigRule`):** Regla administrada o personalizada que declara una condición de cumplimiento esperada sobre recursos AWS (como `S3_BUCKET_VERSIONING_ENABLED`).
 - **Configuration Recorder:** Componente de AWS Config que registra cambios de configuración de los tipos de recursos seleccionados.
 - **Conformance Pack:** Colección versionada de reglas de AWS Config y acciones de remediación que se despliega como una unidad de gobierno reutilizable.
@@ -70,8 +67,6 @@ aws configservice describe-compliance-by-config-rule --config-rule-names demo-s3
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-1-config-rule.sh — ejecutar con: bash tema-1-config-rule.sh
@@ -110,9 +105,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Módulo 24 completo.
 
-> **Problema real:** Un proveedor externo de mapas se cae y obliga a activar el modo mantenimiento en la API de seguimiento; como el flag está hardcodeado en el código, el equipo pierde 25 minutos esperando compilación, pruebas y despliegue completo para detener los errores.
+**Problema real:** Un proveedor externo de mapas se cae y obliga a activar el modo mantenimiento en la API de seguimiento; como el flag está hardcodeado en el código, el equipo pierde 25 minutos esperando compilación, pruebas y despliegue completo para detener los errores.
 
-> **Modelo mental:** AppConfig trata la configuración dinámica como un artefacto versionado independiente del binario: creas versiones inmutables (`VersionNumber: 1, 2, ...`) dentro de un perfil y las promueves o reviertes hacia un entorno mediante una estrategia de despliegue auditable.
+**Modelo mental:** AppConfig trata la configuración dinámica como un artefacto versionado independiente del binario: creas versiones inmutables (`VersionNumber: 1, 2, ...`) dentro de un perfil y las promueves o reviertes hacia un entorno mediante una estrategia de despliegue auditable.
 
 #### LA ANALOGÍA
 AppConfig es un archivador por aplicación, entorno y perfil: cada cambio de configuración queda versionado y auditable, como un despliegue de código, no como sobrescribir un archivo a mano.
@@ -152,8 +147,7 @@ aws appconfig create-hosted-configuration-version --application-id "$APP_ID" \
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Controla la activación de un proveedor de notificaciones mediante configuración versionada. Prueba un despliegue gradual y una reversión manteniendo el mismo artefacto de aplicación.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Perfil de configuración (`ConfigurationProfile`):** Define el origen del contenido (como `--location-uri hosted`) y el formato/validación del documento de configuración.
 - **Versión alojada (`HostedConfigurationVersion`):** Instantánea inmutable y numerada (`VersionNumber`) del contenido JSON/YAML almacenado directamente en AppConfig.
 - **Estrategia de despliegue (`DeploymentStrategy`):** Regla que controla la velocidad de propagación y el tiempo de horneado (bake time) al publicar una versión de configuración en un entorno.
@@ -164,8 +158,6 @@ aws appconfig create-hosted-configuration-version --application-id "$APP_ID" \
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-2-appconfig.sh — ejecutar con: bash tema-2-appconfig.sh
@@ -211,9 +203,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Tema 2 de este módulo.
 
-> **Problema real:** Un consumidor de `AppConfigData` sobrescribe su configuración en memoria con el cuerpo devuelto por cada llamada a `GetLatestConfiguration`; en la segunda consulta sin cambios, la API devuelve cuerpo vacío para ahorrar ancho de banda y la aplicación borra todos sus feature flags en caliente.
+**Problema real:** Un consumidor de `AppConfigData` sobrescribe su configuración en memoria con el cuerpo devuelto por cada llamada a `GetLatestConfiguration`; en la segunda consulta sin cambios, la API devuelve cuerpo vacío para ahorrar ancho de banda y la aplicación borra todos sus feature flags en caliente.
 
-> **Modelo mental:** `AppConfigData` funciona como un cursor de lectura incremental: abres una sesión una sola vez (`StartConfigurationSession`) y en cada polling entregas el último token recibido para obtener un nuevo token y, únicamente si hubo un despliegue nuevo, el payload actualizado.
+**Modelo mental:** `AppConfigData` funciona como un cursor de lectura incremental: abres una sesión una sola vez (`StartConfigurationSession`) y en cada polling entregas el último token recibido para obtener un nuevo token y, únicamente si hubo un despliegue nuevo, el payload actualizado.
 
 #### LA ANALOGÍA
 La sesión de AppConfigData entrega un token; cada consulta posterior con ese token devuelve solo lo que cambió desde la última vez, como suscribirte a las actualizaciones de un documento en vez de redescargarlo entero.
@@ -257,8 +249,7 @@ aws appconfigdata get-latest-configuration --configuration-token "$TOKEN"
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Haz que el consumidor consulte configuración usando el protocolo del plano de datos. Registra versión y renovación de la sesión sin interpretar una respuesta sin cambios como una configuración vacía.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **AppConfigData:** API del plano de datos dedicada a que las aplicaciones en ejecución lean configuración desplegada con bajo overhead.
 - **Token de configuración (`InitialConfigurationToken` / `NextPollConfigurationToken`):** Cursor de sesión que se rota en cada llamada a `GetLatestConfiguration` para identificar qué versión ya posee el cliente.
 - **Respuesta vacía sin cambios:** Comportamiento estándar de `GetLatestConfiguration` cuando no hubo despliegues nuevos desde el último token; el cliente debe conservar en memoria su última configuración válida.
@@ -269,8 +260,6 @@ aws appconfigdata get-latest-configuration --configuration-token "$TOKEN"
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-3-appconfigdata.sh — ejecutar con: bash tema-3-appconfigdata.sh
@@ -297,7 +286,7 @@ TOKEN=$(aws appconfigdata start-configuration-session \
 aws appconfigdata get-latest-configuration --configuration-token "$TOKEN"
 ```
 
-> **Trampa común:** Reutilizar el `InitialConfigurationToken` una segunda vez en vez del nuevo token devuelto por `get-latest-configuration` (los tokens son de un solo uso), o abrir una sesión nueva en cada petición HTTP en lugar de mantener una sesión por instancia.
+**Trampa común:** Reutilizar el `InitialConfigurationToken` una segunda vez en vez del nuevo token devuelto por `get-latest-configuration` (los tokens son de un solo uso), o abrir una sesión nueva en cada petición HTTP en lugar de mantener una sesión por instancia.
 
 #### Ejercicio verificable 3
 
@@ -322,9 +311,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Módulo 4 completo.
 
-> **Problema real:** Una organización configura snapshots manuales en RDS pero olvida activar respaldos para su nueva tabla DynamoDB `ShipmentEvents`; tras una migración fallida que borra registros, descubren que no existe ningún punto de recuperación disponible.
+**Problema real:** Una organización configura snapshots manuales en RDS pero olvida activar respaldos para su nueva tabla DynamoDB `ShipmentEvents`; tras una migración fallida que borra registros, descubren que no existe ningún punto de recuperación disponible.
 
-> **Modelo mental:** AWS Backup desacopla tres piezas en cadena: la **bóveda** define dónde y bajo qué protección se guardan los puntos de recuperación, el **plan** define cuándo y cuánto tiempo se conservan, y la **selección** vincula qué ARNs concretos quedan cubiertos por ese plan.
+**Modelo mental:** AWS Backup desacopla tres piezas en cadena: la **bóveda** define dónde y bajo qué protección se guardan los puntos de recuperación, el **plan** define cuándo y cuánto tiempo se conservan, y la **selección** vincula qué ARNs concretos quedan cubiertos por ese plan.
 
 #### LA ANALOGÍA
 Una bóveda guarda los puntos de recuperación; un plan define cuándo y con qué frecuencia respaldar; una selección asigna recursos concretos (por ARN) a ese plan — una sola póliza en vez de varias independientes por servicio.
@@ -364,8 +353,7 @@ aws backup create-backup-selection --backup-plan-id "$PLAN_ID" --backup-selectio
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Asigna retención y objetivos de recuperación a los datos de entregas. Selecciona los recursos cubiertos y demuestra una restauración de prueba; una política creada sin recuperación observada no cierra el incremento.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Bóveda de respaldo (`BackupVault`):** Contenedor lógico donde AWS Backup almacena, organiza y protege los puntos de recuperación generados.
 - **Plan de respaldo (`BackupPlan`):** Política con una o más reglas que fijan frecuencia (`ScheduleExpression`), bóveda destino y ciclo de retención (`Lifecycle`).
 - **Selección de respaldo (`BackupSelection`):** Asociación entre un plan de respaldo, un rol IAM y los ARNs (o etiquetas) de los recursos que deben protegerse.
@@ -376,8 +364,6 @@ aws backup create-backup-selection --backup-plan-id "$PLAN_ID" --backup-selectio
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-4-backup-plan.sh — ejecutar con: bash tema-4-backup-plan.sh
@@ -398,7 +384,7 @@ aws backup create-backup-selection --backup-plan-id "$PLAN_ID" --backup-selectio
   '{"SelectionName":"shipment-events","IamRoleArn":"arn:aws:iam::000000000000:role/backup-role","Resources":["arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents"]}'
 ```
 
-> **Trampa común:** Crear la bóveda y el plan de respaldo pero omitir `create-backup-selection` (o escribir un ARN con región/cuenta equivocada), dejando el plan activo pero protegiendo cero recursos reales.
+**Trampa común:** Crear la bóveda y el plan de respaldo pero omitir `create-backup-selection` (o escribir un ARN con región/cuenta equivocada), dejando el plan activo pero protegiendo cero recursos reales.
 
 #### Ejercicio verificable 4
 
@@ -423,9 +409,9 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: Tema 4 de este módulo.
 
-> **Problema real:** Un script de migración dispara `start-backup-job` y ejecuta inmediatamente `ALTER TABLE` sin esperar a que el job alcance `COMPLETED`; el respaldo falla a mitad de camino y la migración corrompe la tabla sin punto de retorno válido.
+**Problema real:** Un script de migración dispara `start-backup-job` y ejecuta inmediatamente `ALTER TABLE` sin esperar a que el job alcance `COMPLETED`; el respaldo falla a mitad de camino y la migración corrompe la tabla sin punto de retorno válido.
 
-> **Modelo mental:** Un job de respaldo es una máquina de estados asíncrona (`CREATED → RUNNING → COMPLETED`) cuya salida solo es confiable al llegar al estado terminal `COMPLETED`, momento en que el punto de recuperación queda protegido en la bóveda impidiendo borrados accidentales.
+**Modelo mental:** Un job de respaldo es una máquina de estados asíncrona (`CREATED → RUNNING → COMPLETED`) cuya salida solo es confiable al llegar al estado terminal `COMPLETED`, momento en que el punto de recuperación queda protegido en la bóveda impidiendo borrados accidentales.
 
 #### LA ANALOGÍA
 El estado del job de respaldo es un semáforo (`CREATED → RUNNING → COMPLETED`) que te dice si ya es seguro continuar con la migración o si todavía hay que esperar.
@@ -467,8 +453,7 @@ aws backup describe-backup-vault --backup-vault-name demo-boveda --query 'Number
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Sigue un trabajo de respaldo desde solicitud hasta estado terminal. Simula o registra un fallo y comprueba que la automatización no anuncia éxito mientras el trabajo continúe pendiente.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Backup Job (`StartBackupJob`):** Ejecución puntual de copia de seguridad que transiciona por `CREATED`, `RUNNING` y un estado terminal (`COMPLETED`, `FAILED` o `ABORTED`).
 - **Punto de recuperación (`RecoveryPoint`):** Instantánea registrada en la bóveda al completarse un job; su presencia impide eliminar la bóveda accidentalmente.
 - **`StopBackupJob`:** Operación que cancela definitivamente un trabajo en curso (no lo pausa ni permite reanudarlo).
@@ -479,8 +464,6 @@ aws backup describe-backup-vault --backup-vault-name demo-boveda --query 'Number
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 # archivo: src/labs/modulo-25/tema-5-ciclo-de-vida.sh — ejecutar con: bash tema-5-ciclo-de-vida.sh
@@ -504,7 +487,7 @@ sleep 4
 aws backup describe-backup-job --backup-job-id "$JOB_ID" --query 'State'
 ```
 
-> **Trampa común:** Considerar que el código de salida `0` de `start-backup-job` significa que la copia ya terminó, o intentar borrar una bóveda con puntos de recuperación sin eliminar antes los puntos (lo que devuelve `InvalidRequestException`).
+**Trampa común:** Considerar que el código de salida `0` de `start-backup-job` significa que la copia ya terminó, o intentar borrar una bóveda con puntos de recuperación sin eliminar antes los puntos (lo que devuelve `InvalidRequestException`).
 
 #### Ejercicio verificable 5
 
@@ -541,12 +524,11 @@ Al finalizar este tema podrás:
 
 Prerrequisitos: archivos, JSON, terminal y `jq`. Es un ejemplo independiente local desde una carpeta vacía; no necesita credenciales ni servicios cloud.
 
-> **Problema real:** Un equipo confía durante meses en alertas verdes de «backup completado»; el día que necesita restaurar producción descubre que el cron llevaba semanas exportando un archivo JSON vacío (`[]`) debido a un error de permisos silenciado.
+**Problema real:** Un equipo confía durante meses en alertas verdes de «backup completado»; el día que necesita restaurar producción descubre que el cron llevaba semanas exportando un archivo JSON vacío (`[]`) debido a un error de permisos silenciado.
 
-> **Modelo mental:** Un respaldo no verificado es solo una hipótesis: restaurar siempre en un destino separado y validar dos niveles —huella criptográfica (integridad exacta) y consultas de negocio (`jq`, validez semántica)— convierte una copia en una garantía real de recuperación.
+**Modelo mental:** Un respaldo no verificado es solo una hipótesis: restaurar siempre en un destino separado y validar dos niveles —huella criptográfica (integridad exacta) y consultas de negocio (`jq`, validez semántica)— convierte una copia en una garantía real de recuperación.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Simulacro de restauración:** Prueba periódica en la que una copia de seguridad se restaura en un entorno o ruta aislada para confirmar que los datos son recuperables y útiles.
 - **Huella SHA-256 (`shasum -a 256`):** Resumen criptográfico determinista de un archivo; cualquier cambio de un solo byte produce un hash distinto, delatando corrupción o truncamiento.
 - **Destino separado:** Ruta o base de datos temporal usada durante la prueba de restauración para evitar sobrescribir o dañar los datos activos de producción.
@@ -557,8 +539,6 @@ Prerrequisitos: archivos, JSON, terminal y `jq`. Es un ejemplo independiente loc
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir simulacro-backup
@@ -598,7 +578,7 @@ Contenido y estructura recuperados: ENV-42
 Corrupción detectada
 ```
 
-> **Trampa común:** Probar la restauración sobrescribiendo directamente el archivo o la base de datos de producción en lugar de usar un destino separado, o validar solo que el archivo existe y no está vacío (`-s`) sin comprobar su hash ni su contenido estructurado.
+**Trampa común:** Probar la restauración sobrescribiendo directamente el archivo o la base de datos de producción en lugar de usar un destino separado, o validar solo que el archivo existe y no está vacío (`-s`) sin comprobar su hash ni su contenido estructurado.
 
 #### Ejercicio verificable 6
 
@@ -608,4 +588,40 @@ En `restaurar.sh`, ¿por qué el script copia `envios.backup.json` hacia `restau
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 28: Transfer Family](/curso/cloud/28) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Transferencia de archivos gestionada con Transfer Family**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

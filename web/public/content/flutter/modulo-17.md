@@ -1,7 +1,5 @@
 # Módulo 17: Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento
 
-> **De dónde venimos:** En el [Módulo 16: Compras y suscripciones](/curso/flutter/16) dejaste listo en `~/labs/flutter/aurora-app`: *Servicio de compras y suscripciones con listener desde el arranque, restauración y validación server-side*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento**.
-
 ## Aprende construyendo
 
 ### Tema 1: Consentimiento de privacidad (UMP / ATT) e inicialización segura del SDK · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - usar exclusivamente **IDs de prueba oficiales** durante desarrollo y testing
 - inicializar `MobileAds.instance.initialize()` sin bloquear la primera pantalla
 
-> **Antes de empezar:** Cargar anuncios reales en tu teléfono de desarrollo o ignorar el consentimiento de privacidad puede suspender tu cuenta de AdMob permanentemente.
+**Problema real:** Un desarrollador prueba su app con el ID real de producción y hace clic varias veces para comprobar que funciona: AdMob detecta tráfico inválido y bloquea la cuenta.
 
-> **Problema real:** Un desarrollador prueba su app con el ID real de producción y hace clic varias veces para comprobar que funciona: AdMob detecta tráfico inválido y bloquea la cuenta.
-
-> **Modelo mental:** La regla de oro en anuncios es doble: privacidad primero (pide consentimiento antes de inicializar anuncios personalizados) e IDs de prueba siempre en modo Debug (`kDebugMode`).
+**Modelo mental:** La regla de oro en anuncios es doble: privacidad primero (pide consentimiento antes de inicializar anuncios personalizados) e IDs de prueba siempre en modo Debug (`kDebugMode`).
 
 #### Cómo funciona
 
@@ -34,18 +30,12 @@ flowchart LR
 2. **Respetar a usuarios de pago:** Si `derechoMembresia.estaVigenteEn(ahora)` es `true`, ni siquiera solicites anuncios.
 3. **Declarar `GADApplicationIdentifier` en `Info.plist` y `AndroidManifest.xml`:** Sin él la app se cierra inmediatamente al arrancar.
 
-#### Glosario del tema
-- **UMP (*User Messaging Platform*):** SDK oficial de Google para recabar consentimiento GDPR/CCPA antes de servir anuncios personalizados.
-- **ATT (*App Tracking Transparency*):** Diálogo obligatorio de iOS antes de acceder al identificador publicitario (`IDFA`).
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/anuncios/config_anuncios.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -88,18 +78,15 @@ flutter analyze
 
 Al evaluar `kDebugMode` dentro de un helper centralizado, es imposible que un desarrollador lance anuncios reales por accidente mientras depura.
 
-> **Salida esperada:**
-> ```text
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+No issues found!
+```
 
 > **Trampa común:** Hacer clic en anuncios reales de tu propia app para probar el flujo: viola las políticas de AdMob y puede cerrar tu cuenta.
 
-> **Si algo falla:**
-> - **Crash inmediato al abrir la app tras agregar `google_mobile_ads`:** Verifica la etiqueta `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" .../>` en `AndroidManifest.xml` y `GADApplicationIdentifier` en `Info.plist`.
-
-> **Dudas frecuentes:**
-> - *¿Qué pasa si el usuario rechaza el seguimiento personalizado?* Todavía puedes mostrar anuncios no personalizados o simplemente mostrar tu invitación a Aurora Club.
+**Si algo falla:**
+- **Crash inmediato al abrir la app tras agregar `google_mobile_ads`:** Verifica la etiqueta `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" .../>` en `AndroidManifest.xml` y `GADApplicationIdentifier` en `Info.plist`.
 
 #### Ejercicio verificable 1
 ¿Por qué debemos usar siempre los IDs oficiales de prueba de Google mientras `kDebugMode` es verdadero?
@@ -119,11 +106,9 @@ Al terminar este tema sabrás:
 - liberar siempre el `BannerAd` en `dispose()` para evitar fugas de vistas nativas
 - ocultar el espacio completamente si el usuario tiene membresía Aurora Club activa
 
-> **Antes de empezar:** Nada molesta más a un usuario que ir a pulsar "Ver carrito" y que justo en ese milisegundo aparezca un banner empujando el botón hacia arriba y provocando un clic accidental.
+**Problema real:** Una pantalla inserta el banner dinámicamente cuando termina de cargar: toda la lista salta 50 px y los usuarios se quejan en las reseñas.
 
-> **Problema real:** Una pantalla inserta el banner dinámicamente cuando termina de cargar: toda la lista salta 50 px y los usuarios se quejan en las reseñas.
-
-> **Modelo mental:** Un contenedor de banner bien diseñado reserva su hueco fijo (`SizedBox(height: 50)`) cuando corresponde mostrar anuncios, y desaparece limpiamente (`SizedBox.shrink()`) para usuarios premium o en caso de fallo permanente.
+**Modelo mental:** Un contenedor de banner bien diseñado reserva su hueco fijo (`SizedBox(height: 50)`) cuando corresponde mostrar anuncios, y desaparece limpiamente (`SizedBox.shrink()`) para usuarios premium o en caso de fallo permanente.
 
 #### Cómo funciona
 
@@ -138,7 +123,7 @@ flowchart LR
 2. **Mantener el `SizedBox` de altura fija mientras carga:** Evita que el resto de la pantalla brinque cuando llega el anuncio.
 3. **Ejecutar `_banner?.dispose()` en `dispose()`:** Los anuncios usan `PlatformView` nativos que consumen mucha RAM si no se liberan.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Layout shift:** Desplazamiento inesperado de controles en pantalla cuando aparece contenido tardío.
 - **`BannerAd.dispose()`:** Método obligatorio para liberar la vista nativa asociada al anuncio cuando se destruye el widget.
 
@@ -148,8 +133,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/anuncios/espacio_banner_widget.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -201,18 +184,15 @@ flutter analyze
 
 Envolver el espacio inferior en `SafeArea(top: false)` impide que el banner se solape con la barra de gestos de iOS o Android.
 
-> **Salida esperada:**
-> ```text
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+No issues found!
+```
 
 > **Trampa común:** Poner anuncios intersticiales (pantalla completa) justo antes de pagar o en mitad de una tarea crítica: hunde la conversión y las valoraciones de la app.
 
-> **Si algo falla:**
-> - **El banner se recorta en pantallas pequeñas:** Usa `AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width)` en vez de un ancho fijo.
-
-> **Dudas frecuentes:**
-> - *¿Dónde conviene ubicar un anuncio sin dañar la experiencia?* En pausas naturales (por ejemplo, pie de pantalla de exploración o tras completar un flujo secundario), jamás interrumpiendo el checkout.
+**Si algo falla:**
+- **El banner se recorta en pantallas pequeñas:** Usa `AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width)` en vez de un ancho fijo.
 
 #### Ejercicio verificable 2
 ¿Por qué es importante reservar una altura fija para el banner y liberar el `BannerAd` en `dispose()`?
@@ -232,11 +212,9 @@ Al terminar este tema sabrás:
 - entender cuándo un anuncio recompensado (*rewarded ad*) aporta valor real al usuario
 - separar la política de frecuencia en una clase pura y testeable
 
-> **Antes de empezar:** Si decides usar anuncios de pantalla completa o recompensados (por ejemplo, ver un anuncio voluntario para desbloquear un tema visual extra), debes controlar con rigor la frecuencia para no expulsar a tus usuarios.
+**Problema real:** Cada vez que el usuario entra y sale de un producto aparece un anuncio a pantalla completa, provocando un 40 % de desinstalaciones en la primera semana.
 
-> **Problema real:** Cada vez que el usuario entra y sale de un producto aparece un anuncio a pantalla completa, provocando un 40 % de desinstalaciones en la primera semana.
-
-> **Modelo mental:** Un controlador de frecuencia es un semáforo con reloj: garantiza que pasen al menos N minutos y M interacciones naturales antes de permitir otro anuncio.
+**Modelo mental:** Un controlador de frecuencia es un semáforo con reloj: garantiza que pasen al menos N minutos y M interacciones naturales antes de permitir otro anuncio.
 
 #### Cómo funciona
 
@@ -251,7 +229,7 @@ flowchart LR
 2. **Precargar el anuncio antes de mostrarlo:** Si aún no está listo cuando llega la pausa, sigue sin bloquear la navegación.
 3. **Probar la regla de cooldown con pruebas unitarias:** Inyecta `DateTime` para verificar límites exactos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Frequency capping:** Límite máximo de anuncios mostrados a un usuario dentro de una ventana de tiempo.
 - **Rewarded ad:** Anuncio opcional que el usuario elige ver voluntariamente a cambio de una recompensa clara.
 
@@ -261,8 +239,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/features/anuncios/politica_frecuencia_anuncios.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -305,18 +281,15 @@ flutter analyze
 
 La clase no depende del SDK publicitario, de modo que puedes probar cada ventana de tiempo en menos de 1 milisegundo.
 
-> **Salida esperada:**
-> ```text
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+No issues found!
+```
 
-> **Trampa común:** Mostrar un spinner bloqueando la pantalla mientras descargas un anuncio intersticial: si no estaba precargado, déjalo pasar sin hacer esperar al usuario.
+**Trampa común:** Mostrar un spinner bloqueando la pantalla mientras descargas un anuncio intersticial: si no estaba precargado, déjalo pasar sin hacer esperar al usuario.
 
-> **Si algo falla:**
-> - **El anuncio tarda en cargar en conexiones lentas:** Precárgalo en segundo plano tras cerrar el anuncio anterior y verifica `anuncio != null` antes de mostrarlo.
-
-> **Dudas frecuentes:**
-> - *¿Qué ofrece mejor experiencia: intersticiales o recompensados?* Los anuncios recompensados suelen tener mejor aceptación y retención porque el usuario elige verlos voluntariamente.
+**Si algo falla:**
+- **El anuncio tarda en cargar en conexiones lentas:** Precárgalo en segundo plano tras cerrar el anuncio anterior y verifica `anuncio != null` antes de mostrarlo.
 
 #### Ejercicio verificable 3
 ¿Qué debe hacer la app si llega un punto donde pensaba mostrar un anuncio intersticial pero aún no se terminó de precargar?
@@ -325,4 +298,40 @@ La clase no depende del SDK publicitario, de modo que puedes probar cada ventana
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Contenedor de banner con altura reservada, conmutador sin anuncios para Aurora Club y flujo de consentimiento* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 18: Producción y publicación](/curso/flutter/18) continuaremos sobre estos mismos archivos para avanzar a **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

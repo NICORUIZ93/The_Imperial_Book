@@ -1,7 +1,5 @@
 # Módulo 20: Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado
 
-> **De dónde venimos:** En el [Módulo 19: Cognito / Auth](/curso/cloud/19) cerraste *Práctica verificable de Cognito / Auth*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Streams vs colas · Avanzado · 45 min
@@ -12,9 +10,9 @@
 #### Objetivos
 Al finalizar este tema podrás: transmitir la ubicación GPS real de un conductor de RutaFlow por un stream de Kinesis para que múltiples consumidores independientes la lean a su propio ritmo, distinguiendo cuándo usar un stream frente a una cola SQS. Prerrequisitos: Módulo 4 completo.
 
-> **Problema real:** Un sistema de rastreo GPS envía las coordenadas de 2,000 conductores por una cola SQS. En cuanto el servicio del mapa en vivo lee y borra un mensaje, el evento desaparece: cuando el equipo de analítica o el detector de desvíos intenta consumir esas mismas coordenadas, ya no existen; y si un consumidor cae 10 minutos, no puede rebobinar ni recuperar las lecturas recientes. Con un stream (AWS Kinesis Data Streams, Apache Kafka o Google Cloud Pub/Sub con retención), cada evento permanece durante el periodo de retención para ser leído por múltiples aplicaciones de forma independiente y en orden por clave de partición.
+**Problema real:** Un sistema de rastreo GPS envía las coordenadas de 2,000 conductores por una cola SQS. En cuanto el servicio del mapa en vivo lee y borra un mensaje, el evento desaparece: cuando el equipo de analítica o el detector de desvíos intenta consumir esas mismas coordenadas, ya no existen; y si un consumidor cae 10 minutos, no puede rebobinar ni recuperar las lecturas recientes. Con un stream (AWS Kinesis Data Streams, Apache Kafka o Google Cloud Pub/Sub con retención), cada evento permanece durante el periodo de retención para ser leído por múltiples aplicaciones de forma independiente y en orden por clave de partición.
 
-> **Modelo mental:** Una cola (SQS) es un buzón destructivo de trabajo pendiente (un mensaje -> un worker -> se borra). Un stream (Kinesis) es una cinta de registro inmutable (*append-only log*) dividida en **shards** (particiones de capacidad y ordenamiento): los productores publican con una `partition-key` (ej. `conductor-c891`) para garantizar orden cronológico por conductor dentro de un shard, y cada consumidor avanza su propio cursor (`ShardIterator` / checkpoint) sin borrar los datos para los demás lectores durante las 24 h–365 días de retención.
+**Modelo mental:** Una cola (SQS) es un buzón destructivo de trabajo pendiente (un mensaje -> un worker -> se borra). Un stream (Kinesis) es una cinta de registro inmutable (*append-only log*) dividida en **shards** (particiones de capacidad y ordenamiento): los productores publican con una `partition-key` (ej. `conductor-c891`) para garantizar orden cronológico por conductor dentro de un shard, y cada consumidor avanza su propio cursor (`ShardIterator` / checkpoint) sin borrar los datos para los demás lectores durante las 24 h–365 días de retención.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -30,7 +28,7 @@ flowchart LR
 #### REGLA PRÁCTICA
 Si solo un consumidor debe procesar cada mensaje y luego puede descartarse, usa una cola (SQS). Si varios consumidores independientes necesitan leer el mismo evento (cada uno a su propio ritmo), usa un stream (Kinesis/Kafka).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Shard (Kinesis):** Unidad básica de capacidad y ordenamiento en Kinesis Data Streams (hasta 1 MB/s o 1,000 registros/s de entrada y 2 MB/s de salida por shard en modo provisionado).
 - **Partition Key:** Clave proporcionada por el productor (ej. `conductor-c891`) cuyo hash determina a qué shard va el registro, preservando el orden estricto de todos los eventos de esa entidad.
 - **Shard Iterator:** Puntero temporal que indica desde qué posición del shard leer (`TRIM_HORIZON` desde lo más antiguo retenido, `LATEST` desde lo nuevo, o `AT_SEQUENCE_NUMBER`).
@@ -41,8 +39,6 @@ Si solo un consumidor debe procesar cada mensaje y luego puede descartarse, usa 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar una `partition-key` constante o de muy baja cardinalidad (como `"todos"` o `"ruta-unica"`) cuando el stream tiene varios shards: todo el tráfico caerá en un único shard causando *hot partition* y errores `ProvisionedThroughputExceededException`, mientras los demás shards quedan ociosos. Además, usar `LATEST` al iniciar una prueba CLI después de haber ejecutado `put-record` devolverá cero registros; para leer eventos ya escritos, debes usar `TRIM_HORIZON`.
 
@@ -74,9 +70,9 @@ Publica dos registros en `rutaflow-ubicacion-conductores` usando dos `partition-
 #### Objetivos
 Al finalizar este tema podrás: modelar el mismo topic de ubicaciones del Tema 1 sobre Amazon MSK (Kafka gestionado), configurar particiones y coordinar dos **consumer groups** independientes (`mapa-en-vivo` y `alertas-desvio`) sin interferencia ni pérdida de paralelismo. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Al crecer el volumen de eventos GPS, un único consumidor del servicio de mapas ya no alcanza a procesar los mensajes al ritmo al que llegan y su retraso (*consumer lag*) sube a varios minutos, mostrando conductores en ubicaciones viejas. Si simplemente levantas dos instancias del mismo consumidor sin consumer groups ni múltiples particiones, o bien ambas procesan los mismos mensajes duplicados o una instancia queda completamente ociosa sin recibir particiones.
+**Problema real:** Al crecer el volumen de eventos GPS, un único consumidor del servicio de mapas ya no alcanza a procesar los mensajes al ritmo al que llegan y su retraso (*consumer lag*) sube a varios minutos, mostrando conductores en ubicaciones viejas. Si simplemente levantas dos instancias del mismo consumidor sin consumer groups ni múltiples particiones, o bien ambas procesan los mismos mensajes duplicados o una instancia queda completamente ociosa sin recibir particiones.
 
-> **Modelo mental:** En Apache Kafka (y MSK / Azure Event Hubs for Kafka), un **Topic** se divide en **Particiones** que permiten paralelismo horizontal, y los lectores se organizan en **Consumer Groups**: (1) *dentro* de un mismo grupo (`mapa-en-vivo`), Kafka reparte las particiones equitativamente entre los consumidores activos (como máximo tantos consumidores activos como particiones tenga el topic); (2) *entre* grupos distintos (`mapa-en-vivo` vs `alertas-desvio`), cada grupo mantiene sus propios offsets independientes y recibe una copia lógica completa del stream sin bloquear ni retrasar al otro.
+**Modelo mental:** En Apache Kafka (y MSK / Azure Event Hubs for Kafka), un **Topic** se divide en **Particiones** que permiten paralelismo horizontal, y los lectores se organizan en **Consumer Groups**: (1) *dentro* de un mismo grupo (`mapa-en-vivo`), Kafka reparte las particiones equitativamente entre los consumidores activos (como máximo tantos consumidores activos como particiones tenga el topic); (2) *entre* grupos distintos (`mapa-en-vivo` vs `alertas-desvio`), cada grupo mantiene sus propios offsets independientes y recibe una copia lógica completa del stream sin bloquear ni retrasar al otro.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -97,7 +93,7 @@ flowchart TD
 2. **Independencia entre grupos distintos:** `Consumer Group B` se suscribe al mismo topic y lee las mismas 3 particiones manteniendo su propio puntero (*offset*), sin avanzar ni retrasar lo que ve el `Group A`.
 3. **Regla de escalado:** Dentro de un mismo grupo no sirve agregar más consumidores que particiones (sobrarían inactivos), pero puedes sumar tantos *consumer groups* independientes como casos de uso necesiten los mismos eventos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Consumer Group:** Conjunto de instancias consumidoras que comparten un `group.id` para repartirse las particiones de un topic y hacer seguimiento independiente de su progreso (offsets).
 - **Consumer Lag:** Diferencia entre el último offset producido en una partición (`LOG-END-OFFSET`) y el último offset confirmado por un consumer group (`CURRENT-OFFSET`).
 - **Rebalanceo de particiones:** Proceso automático mediante el cual Kafka reasigna particiones entre los miembros de un consumer group cuando un consumidor entra, cae o se escala.
@@ -108,8 +104,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear un topic con 1 sola partición (`--partitions 1`, el valor por defecto en muchos setups) y luego desplegar 4 réplicas del microservicio en el mismo consumer group esperando multiplicar por 4 el rendimiento: 3 de las 4 instancias permanecerán completamente inactivas porque una partición solo puede asignarse a un único consumidor dentro del mismo grupo. Otra trampa en AWS MSK real es olvidar configurar subredes privadas y Security Groups para el puerto `9092`/`9094` (TLS), dejando a los productores sin conectividad al bootstrap broker.
 
@@ -141,9 +135,9 @@ Crea el topic `ubicacion-conductores` con `--partitions 3`, produce 3 mensajes c
 #### Objetivos
 Al finalizar este tema podrás: decidir qué parte del flujo de ubicaciones de RutaFlow necesita Kinesis Data Streams (procesamiento en tiempo real) y cuál se resuelve con Amazon Data Firehose (entrega serverless a S3/warehouse sin consumidores propios), comparando además con alternativas gestionadas como Google Cloud Managed Service for Apache Kafka y Pub/Sub. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Un equipo mantiene un cluster ECS de trabajadores Python 24/7 leyendo Kinesis Data Streams únicamente para agrupar eventos JSON y volcarlos cada 5 minutos en un bucket S3 de histórico para analítica posterior. Pagan cómputo continuo, gestionan checkpoints en DynamoDB y sufren caídas cuando sube el volumen, cuando un delivery stream de Kinesis Data Firehose hace exactamente esa agrupación (buffering por tamaño/tiempo), compresión y escritura en S3 sin una sola línea de código consumidor ni servidores que administrar.
+**Problema real:** Un equipo mantiene un cluster ECS de trabajadores Python 24/7 leyendo Kinesis Data Streams únicamente para agrupar eventos JSON y volcarlos cada 5 minutos en un bucket S3 de histórico para analítica posterior. Pagan cómputo continuo, gestionan checkpoints en DynamoDB y sufren caídas cuando sube el volumen, cuando un delivery stream de Kinesis Data Firehose hace exactamente esa agrupación (buffering por tamaño/tiempo), compresión y escritura en S3 sin una sola línea de código consumidor ni servidores que administrar.
 
-> **Modelo mental:** La pregunta clave es **"¿necesito reaccionar en milisegundos con lógica propia o solo entregar datos a un almacén?"**: **Kinesis Data Streams** (o GCP Managed Kafka / Pub/Sub con suscriptores) te da control de lectura en tiempo real (< 1 s), múltiples consumidores con replay y procesamiento por código propio; **Kinesis Data Firehose** es un ducto totalmente gestionado (*zero-admin*) con entrega casi en tiempo real (buffer configurable de 60–900 s o 1–128 MB) directo a S3, Redshift, OpenSearch o Snowflake, opcionalmente transformando registros al vuelo con Lambda o convirtiendo a Parquet.
+**Modelo mental:** La pregunta clave es **"¿necesito reaccionar en milisegundos con lógica propia o solo entregar datos a un almacén?"**: **Kinesis Data Streams** (o GCP Managed Kafka / Pub/Sub con suscriptores) te da control de lectura en tiempo real (< 1 s), múltiples consumidores con replay y procesamiento por código propio; **Kinesis Data Firehose** es un ducto totalmente gestionado (*zero-admin*) con entrega casi en tiempo real (buffer configurable de 60–900 s o 1–128 MB) directo a S3, Redshift, OpenSearch o Snowflake, opcionalmente transformando registros al vuelo con Lambda o convirtiendo a Parquet.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -159,7 +153,7 @@ flowchart LR
 #### REGLA PRÁCTICA
 Si solo necesitas entregar los datos a un destino fijo (S3, un warehouse) sin procesarlos tú mismo, usa Firehose y evita escribir un consumidor. Si necesitas lógica de procesamiento personalizada en tiempo real sobre cada registro, usa Kinesis Data Streams.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Amazon Data Firehose:** Servicio *serverless* de ingesta y entrega continua que agrupa, comprime o convierte datos en streaming y los deposita automáticamente en S3, Redshift u otros destinos analíticos sin código consumidor.
 - **Buffering Hints (Tamaño / Intervalo):** Parámetros de Firehose (`SizeInMBs` y `IntervalInSeconds`) que determinan cuánto acumula antes de escribir un archivo en S3; equilibra latencia de llegada frente a evitar miles de archivos diminutos.
 - **GCP Managed Service for Apache Kafka / Pub/Sub:** Equivalentes en Google Cloud para streaming gestionado compatible con Kafka o mensajería global pub/sub con suscripciones push/pull y entrega directa a BigQuery/Cloud Storage.
@@ -171,9 +165,7 @@ Si solo necesitas entregar los datos a un destino fijo (S3, un warehouse) sin pr
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Esperar visibilidad instantánea en S3 tras ejecutar `aws firehose put-record` y asumir que falló cuando el bucket aparece vacío a los 5 segundos: Firehose retiene los datos en memoria hasta alcanzar el umbral de buffer configurado (por defecto 5 MB o 300 segundos, mínimo 60 s en AWS real). Otra trampa frecuente es olvidar el rol IAM con permisos `s3:PutObject` y `s3:AbortMultipartUpload` sobre el bucket destino, haciendo que los registros queden atascados en el buffer y reintenten indefinidamente.
+**Trampa común:** Esperar visibilidad instantánea en S3 tras ejecutar `aws firehose put-record` y asumir que falló cuando el bucket aparece vacío a los 5 segundos: Firehose retiene los datos en memoria hasta alcanzar el umbral de buffer configurado (por defecto 5 MB o 300 segundos, mínimo 60 s en AWS real). Otra trampa frecuente es olvidar el rol IAM con permisos `s3:PutObject` y `s3:AbortMultipartUpload` sobre el bucket destino, haciendo que los registros queden atascados en el buffer y reintenten indefinidamente.
 
 ```bash
 aws s3 mb s3://rutaflow-ubicaciones-historico
@@ -189,4 +181,40 @@ Envía tres ubicaciones distintas mediante `aws firehose put-record` hacia `ubic
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 21: Firehose y Pipes](/curso/cloud/21) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Streaming e integración avanzada — Firehose y EventBridge Pipes**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

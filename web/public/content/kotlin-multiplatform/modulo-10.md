@@ -1,7 +1,5 @@
 # Módulo 10: Proyecto integrador — app KMP completa
 
-> **De dónde venimos:** En el [Módulo 9: KMP Master](/curso/kotlin-multiplatform/9) cerraste *Práctica verificable de KMP Master*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Proyecto integrador — app KMP completa**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
-
 ## Aprende construyendo
 
 ### Tema 1: Arquitectura del proyecto integrador · Avanzado · 45 min
@@ -16,9 +14,9 @@ Al finalizar este tema podrás:
 - Delimitar con precisión qué responsabilidades pertenecen al núcleo compartido y cuáles deben permanecer en las apps nativas.
 - Verificar que la arquitectura completa compila y pasa sus pruebas comunes con `./gradlew :shared:allTests`.
 
-> **Problema real:** En una app KMP que crece sin fronteras claras, un desarrollador coloca referencias de `android.content.Context` o tipos de `UIKit` dentro de `dominio/`, o duplica reglas de validación dentro de los ViewModels de SwiftUI y Compose. A los pocos meses, un cambio menor en las tareas exige tocar tres módulos distintos y rompe la compilación de iOS.
+**Problema real:** En una app KMP que crece sin fronteras claras, un desarrollador coloca referencias de `android.content.Context` o tipos de `UIKit` dentro de `dominio/`, o duplica reglas de validación dentro de los ViewModels de SwiftUI y Compose. A los pocos meses, un cambio menor en las tareas exige tocar tres módulos distintos y rompe la compilación de iOS.
 
-> **Modelo mental:** La arquitectura del proyecto integrador sigue una separación en capas concéntricas: `dominio/` contiene modelos y casos de uso puros sin dependencias de plataforma; `data/` implementa los repositorios combinando Ktor y SQLDelight; `commonTest/` valida esas reglas con fakes; y `androidApp` / `iosApp` son capas finas de UI que consumen `shared` sin reimplementar lógica de negocio.
+**Modelo mental:** La arquitectura del proyecto integrador sigue una separación en capas concéntricas: `dominio/` contiene modelos y casos de uso puros sin dependencias de plataforma; `data/` implementa los repositorios combinando Ktor y SQLDelight; `commonTest/` valida esas reglas con fakes; y `androidApp` / `iosApp` son capas finas de UI que consumen `shared` sin reimplementar lógica de negocio.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -33,8 +31,7 @@ flowchart TD
 2. **Implementación en `data/` y pruebas rápidas en `commonTest`:** `TareaRepositoryImpl` implementa los contratos del dominio combinando Ktor y SQLDelight, mientras `commonTest` inyecta *fakes* en memoria contra esos mismos contratos.
 3. **Presentación delgada por plataforma:** Tanto `androidApp` como `iosApp` consumen el repositorio/casos de uso compartidos y se enfocan exclusivamente en renderizado nativo, navegación e interacción del usuario.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Capa `dominio/`:** Paquete en `commonMain` que agrupa entidades de negocio, interfaces de repositorio y casos de uso independientes de red, base de datos o UI.
 - **Capa `data/`:** Implementación concreta de los contratos del dominio en `commonMain` (como `TareaRepositoryImpl`) que coordina Ktor y SQLDelight.
 - **Capa de presentación nativa (`androidApp` / `iosApp`):** Módulos específicos de plataforma encargados únicamente del renderizado, navegación y ciclo de vida visual, delegando las reglas al módulo `shared`.
@@ -45,8 +42,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 shared/src/
@@ -93,9 +88,9 @@ Al finalizar este tema podrás:
 - Garantizar atomicidad al persistir lotes de tareas mediante `db.tareaQueries.transaction { ... }`.
 - Proveer degradación elegante *offline* devolviendo los datos de SQLDelight cuando la llamada HTTP falla.
 
-> **Problema real:** Un repartidor abre la lista de entregas dentro de un sótano sin cobertura móvil. Si el repositorio intenta llamar a `/tareas` sin fallback a caché local (o persiste registros uno por uno fuera de una transacción y la app se cierra a mitad del guardado), el usuario ve una pantalla de error vacía o una lista parcialmente corrupta.
+**Problema real:** Un repartidor abre la lista de entregas dentro de un sótano sin cobertura móvil. Si el repositorio intenta llamar a `/tareas` sin fallback a caché local (o persiste registros uno por uno fuera de una transacción y la app se cierra a mitad del guardado), el usuario ve una pantalla de error vacía o una lista parcialmente corrupta.
 
-> **Modelo mental:** La base de datos local SQLDelight actúa como la fuente única de lectura para la UI (*single source of truth* local): cuando hay red, el repositorio descarga los datos remotos con Ktor, los actualiza atómicamente dentro de una transacción y luego lee el resultado consolidado desde SQLDelight; cuando la red falla, captura la excepción y lee directamente la última instantánea válida almacenada en caché.
+**Modelo mental:** La base de datos local SQLDelight actúa como la fuente única de lectura para la UI (*single source of truth* local): cuando hay red, el repositorio descarga los datos remotos con Ktor, los actualiza atómicamente dentro de una transacción y luego lee el resultado consolidado desde SQLDelight; cuando la red falla, captura la excepción y lee directamente la última instantánea válida almacenada en caché.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -110,8 +105,7 @@ flowchart TD
 2. **Escritura atómica en caché local:** Si la red responde correctamente, los DTOs se mapean y guardan en bloque dentro de una `transaction { ... }` de SQLDelight para no dejar la base de datos a medias si la app se cierra.
 3. **Lectura única con *fallback* offline:** Tanto tras actualizar la caché como cuando la petición lanza una excepción de red, el método devuelve siempre `selectTodas()` desde SQLDelight, garantizando que la pantalla muestre los últimos datos válidos incluso sin cobertura.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Transacción SQLDelight (`transaction { ... }`):** Bloque atómico que agrupa múltiples escrituras en SQLite para que se apliquen todas juntas o ninguna, acelerando además la inserción masiva.
 - **Fallback offline:** Estrategia de resiliencia que, ante un fallo de red o timeout, sirve los datos previamente persistidos en caché local en lugar de bloquear al usuario.
 - **DTO (`TareaDTO`):** Objeto de transferencia de datos que representa el esquema JSON de la API remota y se mapea antes de guardarse o exponerse al dominio.
@@ -122,8 +116,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 class TareaRepositoryImpl(
@@ -180,9 +172,9 @@ Al finalizar este tema podrás:
 - Evaluar el trade-off entre mantener UI nativa en Android/iOS (Jetpack Compose + SwiftUI) o adoptar Compose Multiplatform para compartir también pantallas.
 - Documentar una decisión de arquitectura basada en evidencia y no en la premisa irreal de compartir el 100 % del código.
 
-> **Problema real:** Un equipo adopta KMP con la meta rígida de "compartir el 100 % de la app", forzando abstracciones frágiles para gestos nativos, navegación o widgets del sistema operativo. El costo de mantener esos puentes termina superando el tiempo ahorrado, cuando compartir el núcleo (dominio, red y persistencia) ya eliminaba la duplicación más propensa a bugs.
+**Problema real:** Un equipo adopta KMP con la meta rígida de "compartir el 100 % de la app", forzando abstracciones frágiles para gestos nativos, navegación o widgets del sistema operativo. El costo de mantener esos puentes termina superando el tiempo ahorrado, cuando compartir el núcleo (dominio, red y persistencia) ya eliminaba la duplicación más propensa a bugs.
 
-> **Modelo mental:** La fortaleza de Kotlin Multiplatform es la compartición incremental y pragmática: compartir lógica de negocio, networking y persistencia elimina redundancia pura y divergencias entre plataformas; la capa de UI es una palanca opcional donde cada equipo elige entre máxima fidelidad nativa (Android/iOS) o máxima velocidad de entrega compartida (Compose Multiplatform).
+**Modelo mental:** La fortaleza de Kotlin Multiplatform es la compartición incremental y pragmática: compartir lógica de negocio, networking y persistencia elimina redundancia pura y divergencias entre plataformas; la capa de UI es una palanca opcional donde cada equipo elige entre máxima fidelidad nativa (Android/iOS) o máxima velocidad de entrega compartida (Compose Multiplatform).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -196,8 +188,7 @@ flowchart LR
 2. **Presentación nativa donde aporta fidelidad:** `androidApp` e `iosApp` pueden conservar UI nativa (Jetpack Compose y SwiftUI) para respetar al máximo gestos, navegación y guías de cada sistema operativo.
 3. **UI compartida como decisión opcional:** Si el equipo prioriza velocidad de entrega sobre personalización extrema por plataforma, puede activar Compose Multiplatform sobre el mismo núcleo sin reescribir la capa de datos.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Compartición incremental:** Capacidad de adoptar KMP empezando por un módulo de dominio/datos sin reescribir la UI existente de Android o iOS.
 - **Redundancia pura:** Código idéntico en reglas de negocio, serialización o caché que, si se escribe dos veces (Kotlin y Swift), duplica esfuerzo y genera bugs divergentes.
 - **Trade-off fidelidad vs. velocidad:** Decisión arquitectónica explícita entre UI nativa por plataforma (fidelidad total a guías de Apple/Google) y Compose Multiplatform (un único árbol de UI para ambas).
@@ -208,8 +199,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Compartido (redundancia pura si se duplicara): lógica de negocio, networking, persistencia
@@ -225,7 +214,7 @@ Decisión de arquitectura del equipo: UI nativa (fidelidad) vs Compose Multiplat
 ./gradlew :shared:allTests
 ```
 
-> **Trampa común:** Tratar la elección entre UI nativa y Compose Multiplatform como un dogma binario para toda la aplicación. Muchas apps en producción comparten el núcleo KMP en toda la app y usan UI nativa en pantallas críticas de plataforma (mapas, cámara, pagos) mientras adoptan Compose Multiplatform en flujos de formularios o listados internos.
+**Trampa común:** Tratar la elección entre UI nativa y Compose Multiplatform como un dogma binario para toda la aplicación. Muchas apps en producción comparten el núcleo KMP en toda la app y usan UI nativa en pantallas críticas de plataforma (mapas, cámara, pagos) mientras adoptan Compose Multiplatform en flujos de formularios o listados internos.
 
 #### Ejercicio verificable 3
 Según la auditoría del proyecto integrador, ¿qué tres capas representan redundancia pura si se duplican entre Android e iOS, y qué criterio guía la decisión sobre la capa de UI?
@@ -234,4 +223,40 @@ Según la auditoría del proyecto integrador, ¿qué tres capas representan redu
 
 </details>
 
-> **Hacia dónde vamos:** Has completado todo el recorrido de **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** dentro de `~/labs/kotlin-multiplatform/aurora-kmp`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto integrador — app KMP completa** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto integrador — app KMP completa** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto integrador — app KMP completa** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

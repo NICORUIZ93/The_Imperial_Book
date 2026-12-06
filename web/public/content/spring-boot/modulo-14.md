@@ -1,7 +1,5 @@
 # Módulo 14: Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC
 
-> **De dónde venimos:** En el [Módulo 13: Spring Batch](/curso/spring-boot/13) dejaste listo en `~/labs/spring-boot/aurora-api`: *Job nocturno de cierre de facturación por chunks de 100 registros con skip de filas inválidas y reinicio seguro*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**.
-
 ## Aprende construyendo
 
 ### Tema 1: Mono, Flux, operadores reactivos y la regla de oro de no bloquear · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - componer tuberías no bloqueantes con `map`, `flatMap` y `onErrorResume`
 - entender por qué llamar a `.block()` o JDBC bloqueante dentro del event loop de Netty congela todo el servidor
 
-> **Antes de empezar:** WebFlux corre sobre **Netty** con muy pocos hilos de *event loop* (normalmente 1 por núcleo de CPU). Ningún hilo del event loop puede quedarse esperando a red o disco.
+**Problema real:** Un equipo adopta WebFlux pero llama a un repositorio JPA/JDBC bloqueante dentro de un controlador reactivo: los 8 hilos de Netty se quedan bloqueados y el rendimiento cae peor que con Tomcat.
 
-> **Problema real:** Un equipo adopta WebFlux pero llama a un repositorio JPA/JDBC bloqueante dentro de un controlador reactivo: los 8 hilos de Netty se quedan bloqueados y el rendimiento cae peor que con Tomcat.
-
-> **Modelo mental:** El event loop de Netty es un único camarero ultrarrápido que jamás se detiene a cocinar: toma una orden (`Mono`), la pasa a la cocina asíncrona (`flatMap`) y atiende a otra mesa; si lo pones a esperar (`.block()`), todo el restaurante se paraliza.
+**Modelo mental:** El event loop de Netty es un único camarero ultrarrápido que jamás se detiene a cocinar: toma una orden (`Mono`), la pasa a la cocina asíncrona (`flatMap`) y atiende a otra mesa; si lo pones a esperar (`.block()`), todo el restaurante se paraliza.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Usar `flatMap` para llamadas asíncronas:** `map` transforma valores en memoria; `flatMap` encadena otro `Mono`/`Flux`.
 3. **Suscribir o devolver a WebFlux:** Al igual que `Stream`, un `Mono` no hace nada hasta que alguien se suscribe (WebFlux se suscribe por ti al devolverlo desde el controlador).
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Mono<T>` / `Flux<T>`:** Publicadores de Project Reactor que representan secuencias asíncronas de 0..1 (`Mono`) o 0..N (`Flux`) elementos con soporte de backpressure.
 - **Backpressure:** Mecanismo por el cual el consumidor indica al productor cuántos elementos puede procesar sin saturar su memoria.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/reactivo/StreamPedidosController.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -93,18 +87,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 `flujoEventos` emite 5 eventos SSE (`text/event-stream`) uno por segundo sin retener ningún hilo bloqueado mientras espera cada segundo.
 
-> **Salida esperada:**
-> ```text
-> data:{"secuencia":1,"estado":"EN_PROCESO"} ... hasta secuencia 5
-> ```
+**Salida esperada:**
+```text
+data:{"secuencia":1,"estado":"EN_PROCESO"} ... hasta secuencia 5
+```
 
 > **Trampa común:** Mezclar `spring-boot-starter-web` y `spring-boot-starter-webflux` en el mismo proyecto: Spring Boot prioriza Tomcat/MVC salvo configuración explícita.
 
-> **Si algo falla:**
-> - **Detectar bloqueos ocultos en tests:** Usa la librería `BlockHound` en pruebas para que falle inmediatamente si alguna librería intenta bloquear un hilo de Netty.
-
-> **Dudas frecuentes:**
-> - *¿Debo migrar mi API MVC + JPA a WebFlux?* Solo si necesitas streaming masivo (SSE/WebSockets) o proxies/gateways de altísima concurrencia y toda tu cadena de datos es reactiva (R2DBC/Redis reactivo). Para CRUD con JPA, Spring MVC + Virtual Threads es superior.
+**Si algo falla:**
+- **Detectar bloqueos ocultos en tests:** Usa la librería `BlockHound` en pruebas para que falle inmediatamente si alguna librería intenta bloquear un hilo de Netty.
 
 #### Ejercicio verificable 1
 ¿Por qué nunca debes llamar a `.block()` ni a JDBC/JPA bloqueante dentro de un hilo del event loop de WebFlux/Netty?
@@ -124,11 +115,9 @@ Al terminar este tema sabrás:
 - componer llamadas HTTP remotas con `WebClient` sin bloquear hilos
 - aplicar `.timeout(Duration)` y `.onErrorResume(...)` sobre tuberías Reactor
 
-> **Antes de empezar:** JDBC es síncrono por especificación. Si decides usar WebFlux, la persistencia debe usar **R2DBC** (`ReactiveCrudRepository`) y las llamadas HTTP deben usar **`WebClient`**.
+**Problema real:** Un desarrollador reemplaza `RestClient` por `WebClient` pero llama `.block()` al final para quedarse con un `String`, obteniendo la complejidad de Reactor sin ninguno de sus beneficios.
 
-> **Problema real:** Un desarrollador reemplaza `RestClient` por `WebClient` pero llama `.block()` al final para quedarse con un `String`, obteniendo la complejidad de Reactor sin ninguno de sus beneficios.
-
-> **Modelo mental:** La reactividad es todo o nada en la tubería: desde la entrada HTTP hasta la BD (`R2DBC`) y clientes (`WebClient`) todo encadena `Mono`/`Flux` sin romper el flujo no bloqueante.
+**Modelo mental:** La reactividad es todo o nada en la tubería: desde la entrada HTTP hasta la BD (`R2DBC`) y clientes (`WebClient`) todo encadena `Mono`/`Flux` sin romper el flujo no bloqueante.
 
 #### Cómo funciona
 
@@ -143,7 +132,7 @@ flowchart LR
 2. **Acotar tiempo con `.timeout(Duration.ofSeconds(3))`:** Cancela automáticamente la suscripción aguas abajo si el proveedor no responde.
 3. **Recuperar con `.onErrorResume(...)`:** Devuelve un `Mono` alternativo limpio ante errores de red.
 
-#### Glosario del tema
+#### Conceptos clave
 - **R2DBC:** Especificación *Reactive Relational Database Connectivity* para drivers SQL no bloqueantes compatibles con Reactor.
 - **`WebClient`:** Cliente HTTP no bloqueante de Spring WebFlux que devuelve `Mono` y `Flux`.
 
@@ -153,8 +142,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/reactivo/CotizadorReactivo.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -187,18 +174,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 Si `precioRemoto` tarda más de 2 segundos o emite un error, `.onErrorResume(...)` entrega `precioRespaldo` sin bloquear ningún hilo.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** Llamar `.subscribe()` manualmente dentro de un controlador WebFlux sin devolver el `Mono`: la respuesta HTTP regresa vacía antes de que termine el trabajo y los errores se pierden.
 
-> **Si algo falla:**
-> - **El código dentro de `flatMap` nunca corre:** Verifica que retornaste el `Mono`/`Flux` al caller (o lo probaste con `StepVerifier`).
-
-> **Dudas frecuentes:**
-> - *¿R2DBC tiene lazy loading y caché de primer nivel como Hibernate?* No: R2DBC es mucho más cercano a `JdbcClient`/Spring Data JDBC que a Hibernate.
+**Si algo falla:**
+- **El código dentro de `flatMap` nunca corre:** Verifica que retornaste el `Mono`/`Flux` al caller (o lo probaste con `StepVerifier`).
 
 #### Ejercicio verificable 2
 ¿Qué especificación sustituye a JDBC cuando necesitas acceso SQL no bloqueante en Spring WebFlux?
@@ -218,11 +202,9 @@ Al terminar este tema sabrás:
 - simular el paso del tiempo en pruebas con `StepVerifier.withVirtualTime(...)` sin esperar segundos reales
 - probar endpoints WebFlux con `WebTestClient`
 
-> **Antes de empezar:** Probar un `Flux.interval(Duration.ofSeconds(1)).take(5)` esperando 5 segundos reales hace las pruebas lentas y frágiles. `StepVerifier.withVirtualTime` adelanta el reloj virtual en milisegundos.
+**Problema real:** Un test reactivo usa `Thread.sleep(6000)` y falla aleatoriamente en CI cuando la máquina está ocupada.
 
-> **Problema real:** Un test reactivo usa `Thread.sleep(6000)` y falla aleatoriamente en CI cuando la máquina está ocupada.
-
-> **Modelo mental:** `StepVerifier` es un microscopio paso a paso para `Mono` y `Flux`: te deja afirmar exactamente qué elemento sale, cuándo ocurre un error y avanzar el reloj virtual sin dormir el hilo.
+**Modelo mental:** `StepVerifier` es un microscopio paso a paso para `Mono` y `Flux`: te deja afirmar exactamente qué elemento sale, cuándo ocurre un error y avanzar el reloj virtual sin dormir el hilo.
 
 #### Cómo funciona
 
@@ -236,7 +218,7 @@ flowchart LR
 2. **Terminar siempre con `.verifyComplete()` o `.verifyError(...)`:** Sin `.verify*()`, `StepVerifier` nunca se suscribe y el test pasa falsamente sin comprobar nada.
 3. **Usar `withVirtualTime` para `delayElements`/`interval`:** Ejecuta tests temporales en milisegundos de forma 100 % determinista.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`StepVerifier`:** Utilidad de `reactor-test` para probar paso a paso cualquier `Mono` o `Flux`.
 - **`WebTestClient`:** Cliente de pruebas para endpoints WebFlux (análogo reactivo a `MockMvc`).
 
@@ -246,8 +228,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/reactivo/CotizadorReactivoTest.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.reactivo.CotizadorReactivoTest`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -285,18 +265,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 `StepVerifier.create(...)` se suscribe al `Mono`, afirma que emite `1490L` y confirma que finaliza limpio con `verifyComplete()`.
 
-> **Salida esperada:**
-> ```text
-> CotizadorReactivoTest > devuelveRespaldoCuandoFallaElRemoto() PASSED
-> ```
+**Salida esperada:**
+```text
+CotizadorReactivoTest > devuelveRespaldoCuandoFallaElRemoto() PASSED
+```
 
-> **Trampa común:** Olvidar `.verifyComplete()` al final de `StepVerifier`: la prueba aparece verde sin haber ejecutado ni una aserción.
+**Trampa común:** Olvidar `.verifyComplete()` al final de `StepVerifier`: la prueba aparece verde sin haber ejecutado ni una aserción.
 
-> **Si algo falla:**
-> - **`StepVerifier` se cuelga en un `Flux` infinito:** Limita el flujo con `.take(n)` o `.thenCancel().verify()`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar `WebTestClient` contra un controlador MVC normal?* Sí, `WebTestClient` funciona tanto con WebFlux como con servidores MVC.
+**Si algo falla:**
+- **`StepVerifier` se cuelga en un `Flux` infinito:** Limita el flujo con `.take(n)` o `.thenCancel().verify()`.
 
 #### Ejercicio verificable 3
 ¿Qué ocurre si creas una cadena con `StepVerifier.create(mono).expectNext(10)` pero olvidas llamar `.verifyComplete()` al final?
@@ -305,4 +282,40 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Endpoints reactivos con Mono/Flux, Server-Sent Events (SSE) y pruebas con StepVerifier* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 15: Spring GraphQL](/curso/spring-boot/15) continuaremos sobre estos mismos archivos para avanzar a **APIs flexibles con Spring for GraphQL y DataLoader**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

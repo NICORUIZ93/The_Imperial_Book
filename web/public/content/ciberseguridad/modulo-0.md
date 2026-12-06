@@ -1,7 +1,5 @@
 # Módulo 0: Fundamentos del computador, Linux esencial y laboratorio aislado desde cero
 
-> **De dónde venimos:** Empiezas Ciberseguridad desde cero absoluto, sin dar por instalada ninguna herramienta ni conocida ninguna palabra técnica. Construirás tu entorno completo y tu carpeta viva `~/labs/ciberseguridad/aurora-cyber` paso a paso.
-
 ## Objetivos de aprendizaje
 - Instalar desde cero Python 3, curl, Nmap y Docker en Windows, macOS o Linux y comprobar su funcionamiento.
 - Entender cómo representa el computador los datos (bits, bytes, binario, hexadecimal), procesos y permisos Linux.
@@ -14,9 +12,9 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** Muchos estudiantes abandonan en la primera semana porque los tutoriales asumen que ya tienes Nmap, Python, Docker y una terminal UNIX instalados y en el PATH.
+**Problema real:** Muchos estudiantes abandonan en la primera semana porque los tutoriales asumen que ya tienes Nmap, Python, Docker y una terminal UNIX instalados y en el PATH.
 
-> **Modelo mental:** Tu laboratorio es como un taller de electrónica con tapete antiestático: antes de tocar circuitos, montas la mesa, pruebas el multímetro y te aseguras de que ningún cable toque fuera del banco.
+**Modelo mental:** Tu laboratorio es como un taller de electrónica con tapete antiestático: antes de tocar circuitos, montas la mesa, pruebas el multímetro y te aseguras de que ningún cable toque fuera del banco.
 
 #### Cómo funciona
 
@@ -35,19 +33,9 @@ flowchart LR
 | **macOS (Apple Silicon / Intel)** | Homebrew (`brew`) | `brew install python nmap curl && brew install --cask docker` |
 | **Linux (Ubuntu / Debian)** | `apt` | `sudo apt update && sudo apt install -y python3 python3-venv curl nmap dnsutils docker.io docker-compose-v2` |
 
-> **En 60 segundos:** Sin herramientas verificadas no hay práctica real. Instala con el gestor oficial de tu SO, valida `--version` y trabaja siempre en `~/labs/ciberseguridad/aurora-cyber`.
-
-> **Sí vs No:**
-> - **Sí:** Usar `winget`, `brew` o `apt` y validar cada binario con `--version` antes de pasar al siguiente tema.
-> - **No:** Descargar instaladores de sitios no oficiales ni ejecutar comandos sin comprobar que tu terminal reconoce el binario en el `PATH`.
-
-> **Predice antes de ejecutar:** Si instalas Python o Nmap en Windows y al escribir `nmap --version` sale *"no se reconoce como comando"*, ¿qué falló exactamente?
->
-> **Respuesta:** Falló la variable de entorno **`PATH`** (o hace falta abrir una terminal nueva para recargarla). El programa está en disco, pero la terminal no sabe en qué carpeta buscarlo.
-
 > **Trampa común:** Olvidar reiniciar la terminal tras instalar con `winget` o `brew`, o no añadir tu usuario al grupo `docker` en Linux (`sudo usermod -aG docker $USER`).
 
-#### Glosario del tema
+#### Conceptos clave
 - **PATH:** Lista de carpetas donde la terminal busca programas cuando escribes un comando.
 - **Laboratorio aislado:** Entorno local (contenedores o VMs en red privada) donde practicar ataques y defensas sin afectar a terceros.
 
@@ -57,8 +45,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que creas ahora: `scripts/check_env.py` · Comando de verificación: `python3 scripts/check_env.py`.
 
 **Paso 1 — Instala las herramientas según tu sistema operativo:**
 
@@ -121,9 +107,9 @@ Ejecuta `python3 scripts/check_env.py` y anota la ruta exacta (`OK -> ...`) dond
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** Cuando ves `0x7f`, `chmod 600` o un volcado hexadecimal en un analizador de tráfico o forense, si no dominas bytes y permisos todo parece jeroglífico.
+**Problema real:** Cuando ves `0x7f`, `chmod 600` o un volcado hexadecimal en un analizador de tráfico o forense, si no dominas bytes y permisos todo parece jeroglífico.
 
-> **Modelo mental:** Un bit es un interruptor (0/1). Ocho interruptores forman un byte (0–255). El hexadecimal agrupa 4 bits en un solo símbolo (0–F) para que los humanos podamos leer memoria y paquetes sin ahogarnos en unos y ceros.
+**Modelo mental:** Un bit es un interruptor (0/1). Ocho interruptores forman un byte (0–255). El hexadecimal agrupa 4 bits en un solo símbolo (0–F) para que los humanos podamos leer memoria y paquetes sin ahogarnos en unos y ceros.
 
 #### Cómo funciona
 
@@ -145,19 +131,9 @@ flowchart LR
 | `5` | `101` | `r-x` | Scripts compartidos solo lectura/ejecución |
 | `4` | `100` | `r--` | Archivos de configuración de solo lectura |
 
-> **En 60 segundos:** 1 byte = 8 bits = 2 dígitos hex. Los permisos Linux suman `r=4`, `w=2`, `x=1` por trío (dueño, grupo, otros).
-
-> **Sí vs No:**
-> - **Sí:** Proteger claves privadas con `chmod 600` y secretos de configuración con `chmod 640`.
-> - **No:** Usar `chmod 777` para "arreglar rápido" un error de permiso: abres escritura y ejecución a cualquier usuario del sistema.
-
-> **Predice antes de ejecutar:** Si un archivo `/etc/app/secret.key` tiene permisos `644` (`-rw-r--r--`), ¿puede leerlo un usuario no privilegiado del servidor?
->
-> **Respuesta:** Sí: el tercer dígito es `4` (`r--`), lo que permite **lectura a todos los demás usuarios**. Debe cambiarse a `600` (`-rw-------`).
-
 > **Trampa común:** Confundir permisos de lectura de una carpeta (`r`, listar nombres) con ejecución (`x`, poder entrar con `cd` y acceder a los archivos).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Byte:** Unidad básica de 8 bits capaz de representar valores de 0 a 255 (`0x00` a `0xFF`).
 - **Proceso (PID):** Instancia de un programa en ejecución en memoria con su propio identificador y usuario efectivo.
 
@@ -167,8 +143,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que creas ahora: `src/bytes_y_permisos.py` · Comando de verificación: `python3 src/bytes_y_permisos.py`.
 
 **Paso 1 — Crea `src/bytes_y_permisos.py` dentro de `~/labs/ciberseguridad/aurora-cyber`:**
 ```bash
@@ -204,9 +178,9 @@ python3 src/bytes_y_permisos.py
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** La misma herramienta (`nmap`, `curl`, Python) sirve para auditar tus propios servidores o para cometer un delito penal si la apuntas contra un tercero sin permiso.
+**Problema real:** La misma herramienta (`nmap`, `curl`, Python) sirve para auditar tus propios servidores o para cometer un delito penal si la apuntas contra un tercero sin permiso.
 
-> **Modelo mental:** Un cerrajero profesional tiene ganzúas idénticas a las de un ladrón; la diferencia legal y ética absoluta es la **autorización escrita del dueño** y el **alcance pactado**.
+**Modelo mental:** Un cerrajero profesional tiene ganzúas idénticas a las de un ladrón; la diferencia legal y ética absoluta es la **autorización escrita del dueño** y el **alcance pactado**.
 
 #### Cómo funciona
 
@@ -219,19 +193,9 @@ flowchart TD
   Q -->|No| Stop["DETENERSE: posible delito informático (Ley 1273)"]
 ```
 
-> **En 60 segundos:** Sin permiso escrito explícito, no escanees ni pruebes sistemas de terceros. Toda práctica del curso vive en `127.0.0.1` o redes privadas de laboratorio.
+**Trampa común:** Creer que "no dañé nada, solo miré" exime de responsabilidad legal: el acceso no autorizado ya constituye infracción.
 
-> **Sí vs No:**
-> - **Sí:** Documentar alcance, fecha, objetivo autorizado y guardar cada prueba en tu bitácora.
-> - **No:** Probar comandos "por curiosidad" contra páginas de empresas, universidades o redes Wi-Fi ajenas.
-
-> **Predice antes de ejecutar:** Un amigo te dice por chat "mira si mi tienda web tiene fallos", pero el hosting pertenece a un tercero compartido. ¿Puedes lanzar un escaneo agresivo sin más?
->
-> **Respuesta:** No. Necesitas autorización formal del propietario del activo y revisar las políticas de pruebas del proveedor de hosting para no afectar a otros clientes.
-
-> **Trampa común:** Creer que "no dañé nada, solo miré" exime de responsabilidad legal: el acceso no autorizado ya constituye infracción.
-
-#### Glosario del tema
+#### Conceptos clave
 - **Alcance (Scope):** Lista exacta de IPs, dominios, fechas y técnicas expresamente permitidas en una auditoría.
 - **Divulgación responsable:** Protocolo ético para reportar un fallo descubierto al fabricante antes de hacerlo público.
 
@@ -241,8 +205,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que creas ahora: `docs/reglas-de-combate.md` · Comando de verificación: `cat docs/reglas-de-combate.md`.
 
 **Paso 1 — Crea tu documento de reglas de laboratorio `docs/reglas-de-combate.md`:**
 ```bash
@@ -268,4 +230,40 @@ Menciona los tres criterios mínimos que debe cumplir cualquier objetivo antes d
 - **El Libro Blanco del Hacker (2ª ed.)** — Pablo Gutiérrez Salazar, Cap. 1–2 (Ética, legislación y fundamentos técnicos).
 - **Ciberseguridad — Curso práctico** — Cap. 1 (Introducción a la seguridad informática y preparación del laboratorio).
 
-> **Hacia dónde vamos:** Con tu entorno listo y verificado en tu sistema operativo, en el [Módulo 1: Redes para ciberseguridad](/curso/ciberseguridad/1) descubrirás cómo viajan los paquetes, qué son IP, MAC, DNS, puertos y TCP/UDP.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Fundamentos del computador, Linux esencial y laboratorio aislado desde cero** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Fundamentos del computador, Linux esencial y laboratorio aislado desde cero** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Fundamentos del computador, Linux esencial y laboratorio aislado desde cero** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

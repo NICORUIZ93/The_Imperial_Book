@@ -1,7 +1,5 @@
 # Módulo 25: IA y servicios especializados: Bedrock, Textract y Transcribe
 
-> **De dónde venimos:** En el [Módulo 24: Neptune y OpenSearch](/curso/cloud/24) cerraste *Práctica verificable de Neptune y OpenSearch*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **IA y servicios especializados: Bedrock, Textract y Transcribe**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Bedrock Runtime y respuestas stub deterministas · Avanzado · 40 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Módulos 10 y 11 completos.*
 
-> **Problema real:** Un equipo intenta escribir pruebas automatizadas de integración en CI llamando directamente a Bedrock en AWS real para validar el formato del SMS de entrega. Las pruebas fallan de forma intermitente porque el modelo varía la redacción en cada llamada, además de generar costes por token en cada push y bloquearse si no hay credenciales de red.
+**Problema real:** Un equipo intenta escribir pruebas automatizadas de integración en CI llamando directamente a Bedrock en AWS real para validar el formato del SMS de entrega. Las pruebas fallan de forma intermitente porque el modelo varía la redacción en cada llamada, además de generar costes por token en cada push y bloquearse si no hay credenciales de red.
 
-> **Modelo mental:** En local, Bedrock Runtime funciona como un doble de acción con guion fijo: acepta el mismo formato de petición y devuelve la misma estructura de respuesta para que pruebes tu cableado sin variabilidad; en producción, el modelo real improvisa dentro de las instrucciones del prompt.
+**Modelo mental:** En local, Bedrock Runtime funciona como un doble de acción con guion fijo: acepta el mismo formato de petición y devuelve la misma estructura de respuesta para que pruebes tu cableado sin variabilidad; en producción, el modelo real improvisa dentro de las instrucciones del prompt.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Amazon Bedrock Runtime:** Plano de datos de Bedrock que expone la API `invoke-model` para enviar prompts a modelos fundacionales gestionados sin administrar infraestructura de GPUs.
 - **Respuesta stub determinista:** Salida predefinida y repetible devuelta por un entorno local para la misma entrada, ideal para validar contratos de serialización y manejo de errores.
 - **No determinismo (en LLMs):** Propiedad de los modelos generativos reales por la cual el mismo prompt puede producir variaciones de redacción entre invocaciones sucesivas.
@@ -35,8 +32,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 --body '{"prompt":"Hola","max_tokens":100}' --cli-binary-format raw-in-base64-out output.json
@@ -83,9 +78,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Módulo 13 completo.*
 
-> **Problema real:** Los operadores de RutaFlow reciben cientos de facturas escaneadas de transportistas externos y notas de voz de conductores reportando incidencias en ruta. Capturar manualmente cliente, monto y motivo de retraso genera errores de transcripción, retrasos de días en la facturación y datos imposibles de buscar en bases relacionales.
+**Problema real:** Los operadores de RutaFlow reciben cientos de facturas escaneadas de transportistas externos y notas de voz de conductores reportando incidencias en ruta. Capturar manualmente cliente, monto y motivo de retraso genera errores de transcripción, retrasos de días en la facturación y datos imposibles de buscar en bases relacionales.
 
-> **Modelo mental:** Textract y Transcribe son traductores especializados de entrada no estructurada a JSON procesable: Textract lee documentos visuales preservando su estructura (campos de formulario y celdas de tabla), mientras Transcribe convierte audio hablado en texto indexable mediante trabajos asíncronos respaldados por S3.
+**Modelo mental:** Textract y Transcribe son traductores especializados de entrada no estructurada a JSON procesable: Textract lee documentos visuales preservando su estructura (campos de formulario y celdas de tabla), mientras Transcribe convierte audio hablado en texto indexable mediante trabajos asíncronos respaldados por S3.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -98,8 +93,7 @@ flowchart LR
 2. **Transcribe para voz y audio:** Convierte grabaciones de llamadas o notas de voz en texto escrito con marcas de tiempo e identificación de hablantes, volviéndolo buscable y procesable por reglas o analítica.
 3. **Valor en flujos automatizados:** Ambos servicios gestionados transforman evidencias no estructuradas (facturas escaneadas o reportes de audio de campo) en JSON estructurado listo para validar o indexar sin entrenar modelos propios.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Amazon Textract:** Servicio gestionado de OCR inteligente que extrae no solo texto plano, sino relaciones estructurales como pares clave-valor (`FORMS`) y filas/columnas (`TABLES`) de imágenes y PDFs.
 - **Amazon Transcribe:** Servicio de reconocimiento automático del habla (ASR) que convierte archivos de audio almacenados en S3 en transcripciones de texto estructurado con marcas de tiempo.
 - **Feature types (en Textract):** Parámetros (`FORMS`, `TABLES`) que indican a `analyze-document` qué estructuras semánticas adicionales debe detectar además de las líneas de texto básicas.
@@ -110,8 +104,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws textract analyze-document --document '{"S3Object":{"Bucket":"mi-bucket","Name":"documento.jpg"}}' --feature-types TABLES FORMS
@@ -153,9 +145,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Temas 1-2 de este módulo.*
 
-> **Problema real:** Un equipo aprueba una nueva plantilla de prompt para los SMS de RutaFlow porque todas sus pruebas unitarias contra el stub local pasaron en verde. Al desplegar en producción con Bedrock real, el modelo devuelve respuestas de 400 caracteres que se cortan en el proveedor de SMS y mencionan campos internos porque nadie evaluó la calidad real del prompt.
+**Problema real:** Un equipo aprueba una nueva plantilla de prompt para los SMS de RutaFlow porque todas sus pruebas unitarias contra el stub local pasaron en verde. Al desplegar en producción con Bedrock real, el modelo devuelve respuestas de 400 caracteres que se cortan en el proveedor de SMS y mencionan campos internos porque nadie evaluó la calidad real del prompt.
 
-> **Modelo mental:** Probar un servicio de IA contra un stub local es como probar la instalación eléctrica de un horno con un voltímetro: confirmas que el enchufe, el cableado y los fusibles funcionan sin fallo, pero para saber si el pan sale bien horneado necesitas encender el horno real.
+**Modelo mental:** Probar un servicio de IA contra un stub local es como probar la instalación eléctrica de un horno con un voltímetro: confirmas que el enchufe, el cableado y los fusibles funcionan sin fallo, pero para saber si el pan sale bien horneado necesitas encender el horno real.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -171,8 +163,7 @@ flowchart LR
 #### REGLA PRÁCTICA
 Usa el stub local para todo lo que sea estructura de la llamada (request/response, manejo de errores) porque es rápido y repetible; reserva el servicio real de AWS para verificar la calidad del contenido generado, que el stub no puede reproducir.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Stub:** Sustituto de prueba que devuelve respuestas preprogramadas y deterministas para aislar el código bajo prueba de dependencias externas.
 - **Mock:** Doble de prueba que además de responder registra y verifica expectativas de interacción (por ejemplo, que se llamó exactamente una vez con ciertos parámetros).
 - **Prueba de contrato:** Verificación enfocada en la forma, tipos de campos, serialización y manejo de errores de una API, independiente de la calidad semántica de la respuesta generada.
@@ -184,8 +175,6 @@ Usa el stub local para todo lo que sea estructura de la llamada (request/respons
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```bash
 # Lo que SÍ confirma el stub de Floci (estructura del contrato):
 aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
@@ -193,7 +182,7 @@ aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
 cat stub.json
 ```
 
-> **Trampa común:** Escribir aserciones que validen el texto literal del stub local como si fuera calidad de negocio, o viceversa, intentar ejecutar evaluaciones de prompts contra AWS real en cada commit del pipeline CI. Lo primero da falsos positivos en producción; lo segundo vuelve el CI lento, costoso y no determinista.
+**Trampa común:** Escribir aserciones que validen el texto literal del stub local como si fuera calidad de negocio, o viceversa, intentar ejecutar evaluaciones de prompts contra AWS real en cada commit del pipeline CI. Lo primero da falsos positivos en producción; lo segundo vuelve el CI lento, costoso y no determinista.
 
 #### Ejercicio verificable 3
 
@@ -218,9 +207,9 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: `jq` 1.6 o superior. Crea `academia-labs/cloud/gobierno-ia`. En un proyecto real, la ficha viene del registro de modelos (SageMaker Model Registry, MLflow) y las métricas de la evaluación.*
 
-> **Problema real:** Un modelo de estimación de tiempos de entrega de RutaFlow muestra un error promedio excelente de 6.2 minutos y pasa a producción. Dos semanas después, las quejas en zonas rurales se disparan porque allí el error medio es de 14.8 minutos, y además auditoría detecta una cédula real de un cliente incrustada como ejemplo dentro del `prompt_sistema`.
+**Problema real:** Un modelo de estimación de tiempos de entrega de RutaFlow muestra un error promedio excelente de 6.2 minutos y pasa a producción. Dos semanas después, las quejas en zonas rurales se disparan porque allí el error medio es de 14.8 minutos, y además auditoría detecta una cédula real de un cliente incrustada como ejemplo dentro del `prompt_sistema`.
 
-> **Modelo mental:** Una puerta de gobierno de IA es un control de calidad automatizado en CI/CD: antes de promover una versión a producción, el pipeline exige tres sellos independientes —ficha completa, desempeño justo por subgrupo y ausencia de PII— y bloquea el despliegue si falla cualquiera de ellos.
+**Modelo mental:** Una puerta de gobierno de IA es un control de calidad automatizado en CI/CD: antes de promover una versión a producción, el pipeline exige tres sellos independientes —ficha completa, desempeño justo por subgrupo y ausencia de PII— y bloquea el despliegue si falla cualquiera de ellos.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -238,8 +227,7 @@ flowchart LR
 2. **Bloqueo ante cualquier incumplimiento:** Si cualquiera de las tres verificaciones falla, la tubería marca el lanzamiento como `BLOQUEADO`, impidiendo publicar modelos sesgados, indocumentados o con fugas de privacidad.
 3. **Aprobación auditable:** Solo cuando las tres compuertas responden que sí se emite `APROBADO` junto con un registro trazable de qué versión cumplió cada criterio y cuándo.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Ficha de modelo (Model Card):** Documento estructurado que registra propósito, datos de entrenamiento, responsable, métricas de evaluación y limitaciones de una versión específica de un modelo.
 - **Evaluación desagregada por grupo:** Medición de desempeño separada por segmentos (por ejemplo, urbano vs. rural) para impedir que un buen promedio global oculte fallos graves en un subgrupo.
 - **PII (Personally Identifiable Information):** Datos personales que permiten identificar a una persona (como nombres completos o números de documento de identidad) y que no deben filtrarse en prompts de sistema ni logs.
@@ -250,8 +238,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 La ficha del modelo que el equipo quiere publicar va en `ficha.json` (en la vida real viene del registro de modelos):
 
@@ -298,7 +284,7 @@ estimador-tiempo-entrega v3: BLOQUEADO
  - el prompt de sistema contiene datos personales
 ```
 
-> **Trampa común:** Validar únicamente la métrica promedio global (`error_medio_min <= 8.0`) o dejar que `puerta_modelo.sh` imprima `"BLOQUEADO"` devolviendo código de salida `0`. En un pipeline CI/CD real, si el script no termina con código de salida distinto de cero al bloquear, el despliegue continuará pese a la advertencia.
+**Trampa común:** Validar únicamente la métrica promedio global (`error_medio_min <= 8.0`) o dejar que `puerta_modelo.sh` imprima `"BLOQUEADO"` devolviendo código de salida `0`. En un pipeline CI/CD real, si el script no termina con código de salida distinto de cero al bloquear, el despliegue continuará pese a la advertencia.
 
 #### Ejercicio verificable 4
 
@@ -308,4 +294,40 @@ Con `ficha.json` y `puerta_modelo.sh`, ¿por qué el modelo `estimador-tiempo-en
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 26: CodeBuild y CodeDeploy](/curso/cloud/26) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **CI/CD nativo de AWS con CodeBuild y CodeDeploy**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **IA y servicios especializados: Bedrock, Textract y Transcribe** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **IA y servicios especializados: Bedrock, Textract y Transcribe** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **IA y servicios especializados: Bedrock, Textract y Transcribe** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

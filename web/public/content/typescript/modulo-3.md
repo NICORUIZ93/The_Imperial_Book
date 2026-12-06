@@ -1,7 +1,5 @@
 # Módulo 3: Genéricos desde cero: funciones, restricciones extends y keyof
 
-> **De dónde venimos:** En el [Módulo 2: Clases e interfaces](/curso/typescript/2) dejaste listo en `~/labs/typescript/aurora-ts`: *Repositorio en memoria implementando interfaz CatalogoRepo en src/07_clases.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Genéricos desde cero: funciones, restricciones extends y keyof**.
-
 ## Aprende construyendo
 
 ### Tema 1: Funciones y estructuras genéricas (<T>) con inferencia automática · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - dejar que typescript infiera `t` al invocar la función: Código igual de corto que JS, pero 100 % tipado
 - probar con tus `producto` reales: Verificado con `tsc --noEmit`
 
-> **Antes de empezar:** Un genérico `<T>` es una variable pero para **tipos**: en vez de escribir `primeroNumero` y `primeroTexto`, escribes `primero<T>(lista: readonly T[]): T | undefined`.
+**Problema real:** Usar `any[]` para una función utilitaria destruye el autocompletado del resultado devuelto.
 
-> **Problema real:** Usar `any[]` para una función utilitaria destruye el autocompletado del resultado devuelto.
-
-> **Modelo mental:** Cuando llamas `primero(["CAF-001", "TAZ-002"])`, TypeScript rellena `T = string` automáticamente y sabe que el retorno es `string | undefined`.
+**Modelo mental:** Cuando llamas `primero(["CAF-001", "TAZ-002"])`, TypeScript rellena `T = string` automáticamente y sabe que el retorno es `string | undefined`.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Dejar que TypeScript infiera `T` al invocar la función:** Código igual de corto que JS, pero 100 % tipado.
 3. **Probar con tus `Producto` reales:** Verificado con `tsc --noEmit`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Parámetro de tipo (`<T>`):** Marcador de tipo que se concreta al invocar la función o instanciar la interfaz.
 - **Inferencia genérica:** Capacidad de TypeScript de deducir `T` a partir de los argumentos pasados.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/10_genericos.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/10_genericos.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/10_genericos.ts`:
 
@@ -80,18 +74,15 @@ npx tsc --noEmit && node src/10_genericos.ts
 
 `agruparPor` infiere tanto `T` (el tipo del objeto) como `K` (`string`) automáticamente al pasar el arreglo y la función selector.
 
-> **Salida esperada:**
-> ```text
-> [ 'Bebidas', 'Tech' ]
-> ```
+**Salida esperada:**
+```text
+[ 'Bebidas', 'Tech' ]
+```
 
 > **Trampa común:** Añadir un genérico `<T>` que solo se usa una vez en un parámetro y no aparece en el retorno ni relaciona dos parámetros: es complejidad innecesaria.
 
-> **Si algo falla:**
-> - **Nota:** `K extends string | number` restringe las claves a tipos válidos de objeto en JavaScript.
-
-> **Dudas frecuentes:**
-> - *¿Puedo dar un tipo genérico por defecto?* Sí: `interface Respuesta<T = unknown> { ... }`.
+**Si algo falla:**
+- **Nota:** `K extends string | number` restringe las claves a tipos válidos de objeto en JavaScript.
 
 #### Ejercicio verificable 1
 En `agruparPor<T, K extends string | number>`, ¿qué papel cumple `extends string | number`?
@@ -111,11 +102,9 @@ Al terminar este tema sabrás:
 - extraer columnas de una lista de objetos con `pluck` tipado: 100 % seguro en compilación
 - probar sobre `producto`: Autocompletado perfecto
 
-> **Antes de empezar:** ¿Cómo escribes una función `obtenerCampo(objeto, nombreCampo)` donde TypeScript te autocompleta SOLO los nombres de campo reales de `objeto` y conoce el tipo exacto del valor devuelto?
+**Problema real:** Escribir `objeto[clave]` con `clave: string` devuelve `any` o falla en modo estricto.
 
-> **Problema real:** Escribir `objeto[clave]` con `clave: string` devuelve `any` o falla en modo estricto.
-
-> **Modelo mental:** `K extends keyof T` significa «`K` solo puede ser una clave real de `T`», y el tipo de retorno `T[K]` (Indexed Access Type) devuelve el tipo exacto de esa propiedad.
+**Modelo mental:** `K extends keyof T` significa «`K` solo puede ser una clave real de `T`», y el tipo de retorno `T[K]` (Indexed Access Type) devuelve el tipo exacto de esa propiedad.
 
 #### Cómo funciona
 
@@ -128,7 +117,7 @@ flowchart LR
 2. **Extraer columnas de una lista de objetos con `pluck` tipado:** 100 % seguro en compilación.
 3. **Probar sobre `Producto`:** Autocompletado perfecto.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`keyof T`:** Operador de tipos que produce la unión de todas las claves públicas de `T` (ej. `"sku" | "nombre" | "precioCentavos"`).
 - **Indexed Access Type (`T[K]`):** Obtiene el tipo exacto de la propiedad `K` dentro del tipo `T`.
 
@@ -138,8 +127,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/11_keyof.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/11_keyof.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/11_keyof.ts`:
 
@@ -166,18 +153,15 @@ npx tsc --noEmit && node src/11_keyof.ts
 
 Observa que `extraerColumna(lista, "precioCentavos")` devuelve `number[]`, mientras `extraerColumna(lista, "sku")` devuelve `string[]` automáticamente.
 
-> **Salida esperada:**
-> ```text
-> Precios tipados como number[]: [ 1490, 2990 ]
-> ```
+**Salida esperada:**
+```text
+Precios tipados como number[]: [ 1490, 2990 ]
+```
 
 > **Trampa común:** Escribir `clave: string` en vez de `K extends keyof T`: pierdes validación de nombres de campo y el tipo de retorno.
 
-> **Si algo falla:**
-> - **Nota:** Si intentas pasar `"precioMalEscrito"`, `npx tsc --noEmit` lo rechaza al instante.
-
-> **Dudas frecuentes:**
-> - *¿Cómo obtengo la unión de todos los valores de un objeto?* `type Valores = T[keyof T]`.
+**Si algo falla:**
+- **Nota:** Si intentas pasar `"precioMalEscrito"`, `npx tsc --noEmit` lo rechaza al instante.
 
 #### Ejercicio verificable 2
 Dado `interface Producto { sku: string; precioCentavos: number }`, ¿qué tipo produce `Producto["precioCentavos"]`?
@@ -197,11 +181,9 @@ Al terminar este tema sabrás:
 - devolver `v | undefined` en `get(k)`: Obliga a manejar fallos de caché (*cache miss*)
 - verificar compilación y ejecución real: Componente listo para tu librería
 
-> **Antes de empezar:** Apliquemos genéricos a un componente real de Tienda Aurora: una `CacheTipada<K, V>` con TTL.
+**Problema real:** Una caché hecha con `Map<string, any>` mezcla tipos distintos y provoca bugs difíciles de rastrear.
 
-> **Problema real:** Una caché hecha con `Map<string, any>` mezcla tipos distintos y provoca bugs difíciles de rastrear.
-
-> **Modelo mental:** `CacheTipada<string, Producto>` garantiza que solo entran y salen `Producto`, nunca un `Pedido` por equivocación.
+**Modelo mental:** `CacheTipada<string, Producto>` garantiza que solo entran y salen `Producto`, nunca un `Pedido` por equivocación.
 
 #### Cómo funciona
 
@@ -214,7 +196,7 @@ flowchart LR
 2. **Devolver `V | undefined` en `get(k)`:** Obliga a manejar fallos de caché (*cache miss*).
 3. **Verificar compilación y ejecución real:** Componente listo para tu librería.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Genéricos múltiples (`<K, V>`):** Clase parametrizada por dos tipos independientes (clave y valor).
 - **Cache miss:** Situación donde una clave no existe o expiró, representada explícitamente como `undefined`.
 
@@ -224,8 +206,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/12_cache_generica.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/12_cache_generica.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/12_cache_generica.ts`:
 
@@ -257,18 +237,15 @@ npx tsc --noEmit && node src/12_cache_generica.ts
 
 Inyectar `ahora = Date.now()` hace la expiración 100 % determinista para pruebas unitarias sin `setTimeout`.
 
-> **Salida esperada:**
-> ```text
-> Desde cache: Cafe Origen
-> ```
+**Salida esperada:**
+```text
+Desde cache: Cafe Origen
+```
 
-> **Trampa común:** Olvidar eliminar la entrada expirada del `Map` cuando caduca: la memoria crece innecesariamente.
+**Trampa común:** Olvidar eliminar la entrada expirada del `Map` cuando caduca: la memoria crece innecesariamente.
 
-> **Si algo falla:**
-> - **Nota:** En producción añade además un tamaño máximo (`maxSize`) para acotar RAM.
-
-> **Dudas frecuentes:**
-> - *¿Puedo restringir `V` para que nunca sea `undefined`?* Sí: `<K, V extends {}>` o `NonNullable<V>`.
+**Si algo falla:**
+- **Nota:** En producción añade además un tamaño máximo (`maxSize`) para acotar RAM.
 
 #### Ejercicio verificable 3
 ¿Por qué inyectar `ahora = Date.now()` como parámetro opcional en `set` y `get` mejora las pruebas de `CacheTipada`?
@@ -277,4 +254,40 @@ Inyectar `ahora = Date.now()` hace la expiración 100 % determinista para prueba
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Utilidades genéricas de indexación y extracción segura por clave en src/10_genericos.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 4: Utility y Mapped Types](/curso/typescript/4) continuaremos sobre estos mismos archivos para avanzar a **Utility Types y Mapped Types: transformar tipos sin repetir código**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Genéricos desde cero: funciones, restricciones extends y keyof** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Genéricos desde cero: funciones, restricciones extends y keyof** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Genéricos desde cero: funciones, restricciones extends y keyof** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

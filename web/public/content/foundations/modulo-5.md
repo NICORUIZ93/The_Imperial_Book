@@ -8,8 +8,6 @@ Al terminar este módulo podrás:
 
 **Qué necesitas saber antes:** casos de prueba, `assert` y excepciones (Módulo 1, Tema 1); métodos (Módulo 1, Tema 4); records y colecciones (Módulo 2). No hace falta saber SQL ni Gradle: el Tema 2 explica lo justo.
 
-> **De dónde venimos:** En el [Módulo 4: Algoritmos clásicos](/curso/foundations/4) cerraste *Práctica verificable de Algoritmos clásicos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Testing, depuración, Git y CI**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
-
 ## Aprende construyendo
 
 ### Tema 1: Depurar con evidencia, no con cambios aleatorios · Intermedio · 50 min
@@ -34,63 +32,9 @@ encuentras la causa real con evidencia y cómo te aseguras de que el error no vu
 Este tema usa lo que ya conoces: **caso de prueba**, **caso límite**, **excepción** y **assert** tienen su ficha en
 el Módulo 1, Tema 1. Aquí no se redefinen.
 
-#### Glosario del tema
-
-**defecto y síntoma**
-- **Definición técnica:** un defecto (*bug*) es la instrucción incorrecta en el código; el síntoma es el comportamiento observable que produce al ejecutarse.
-- **En palabras sencillas:** el síntoma es la fiebre; el defecto es la infección que la causa.
-- **Dónde se rompe la comparación:** un mismo defecto puede dar síntomas distintos según los datos, y algunos defectos no dan ningún síntoma hasta mucho después.
-- **Ejemplo:** síntoma: el reporte muestra `obtenido: [RF-102]`; defecto: la línea 6 de `Envios.java` compara con `"entregado"`.
-- **Error típico:** «arreglar» el síntoma (filtrar la salida a mano) y dejar el defecto vivo en el código.
-
-**reproducción**
-- **Definición técnica:** conjunto mínimo de pasos y datos que provoca el síntoma de forma repetible.
-- **En palabras sencillas:** la receta para hacer que el error aparezca siempre, a voluntad.
-- **Dónde se rompe la comparación:** algunos errores dependen del tiempo o del orden de ejecución y no salen en cada intento; ahí la receta incluye esas condiciones.
-- **Ejemplo:** `java Reproducir.java` con dos envíos muestra `esperado: [RF-101]` y `obtenido: [RF-102]`.
-- **Error típico:** intentar depurar con la base de datos completa de producción en vez de reducir el caso a dos o tres datos.
-
-**hipótesis**
-- **Definición técnica:** explicación concreta y comprobable de la causa del síntoma, escrita antes de cambiar el código.
-- **En palabras sencillas:** tu sospecha en una línea, lo bastante precisa para poder demostrar que es falsa.
-- **Dónde se rompe la comparación:** a diferencia de una corazonada, una hipótesis dice qué experimento la confirma o la descarta.
-- **Ejemplo:** «el filtro compara con el estado equivocado; si imprimo los estados, veré `[pendiente]` y aun así no saldrá».
-- **Error típico:** escribir una hipótesis vaga («algo falla en el filtro») que ningún experimento puede descartar.
-
-**traza de pila**
-- **Definición técnica:** informe que Java imprime cuando una excepción termina el programa (*stack trace*); empieza con el tipo y el mensaje de la excepción y sigue con una línea `at` por cada llamada activa, de la más interna a la más externa.
-- **En palabras sencillas:** el rastro de migas que dice por qué métodos pasó el programa hasta caerse.
-- **Dónde se rompe la comparación:** se lee de arriba hacia abajo: la causa inmediata está en la **primera** línea `at`; las siguientes dicen quién la llamó.
-- **Ejemplo:** la traza de `Bodega.java` empieza con `IllegalArgumentException: Stock insuficiente`, lanzada en la línea 11.
-- **Error típico:** saltar hasta la última línea `at` (el `main`) y buscar el error ahí, cuando la falla nació arriba.
-
-**depurador**
-- **Definición técnica:** programa que ejecuta otro paso a paso y permite pausarlo, inspeccionar variables y avanzar; el JDK trae `jdb`, que trabaja sobre clases compiladas con `javac -g`.
-- **En palabras sencillas:** un control remoto con pausa y lupa para mirar el programa por dentro mientras corre.
-- **Dónde se rompe la comparación:** el depurador no adivina la causa; solo te deja mirar. Sin hipótesis, solo das pasos sin rumbo.
-- **Ejemplo:** `jdb -sourcepath . -classpath clases Bodega` abre el depurador y espera órdenes en el prompt `>`.
-- **Error típico:** confundir `next` (ejecuta la línea sin entrar en métodos) con `step` (entra en el método llamado).
-
-**punto de interrupción**
-- **Definición técnica:** marca que hace que el depurador pause la ejecución al llegar a una línea o método; en `jdb` se crea con `stop in Clase.metodo` o `stop at Clase:línea`, y en un IDE con un clic junto al número de línea.
-- **En palabras sencillas:** un «alto» pintado en el camino: el programa corre normal hasta ahí y se detiene.
-- **Dónde se rompe la comparación:** si la marca está en un método que se llama varias veces, el programa se detiene en **cada** llamada.
-- **Ejemplo:** `stop in Bodega.retirar` responde `Deferring breakpoint Bodega.retirar.`: queda pendiente hasta que la clase se cargue.
-- **Error típico:** arrancar en producción un servidor con el depurador habilitado (`-agentlib:jdwp`): cualquiera que llegue a ese puerto puede pausarlo y leer sus datos.
-
-**registro**
-- **Definición técnica:** mensajes con nivel (`FINE`, `INFO`, `WARNING`, `SEVERE`) que un programa escribe mientras corre; el JDK trae `java.util.logging`, y en proyectos grandes se usa SLF4J con Logback, con niveles `DEBUG`, `INFO`, `WARN` y `ERROR`.
-- **En palabras sencillas:** la bitácora del programa: deja anotado qué hizo y con qué datos, aunque nadie esté mirando.
-- **Dónde se rompe la comparación:** una bitácora se lee completa; un registro se filtra por nivel, y por defecto `java.util.logging` oculta los niveles por debajo de `INFO`.
-- **Ejemplo:** `logger.warning("stock bajo en A-1")` escribe una línea con nivel `WARNING` y el mensaje.
-- **Error típico:** usar `IO.println` para depurar y olvidarlo en el código; un registro se apaga cambiando el nivel, sin borrar líneas.
-
-**prueba de regresión**
-- **Definición técnica:** caso de prueba que reproduce un defecto ya encontrado; falla mientras el defecto existe y pasa cuando se corrige, y se conserva para siempre.
-- **En palabras sencillas:** una alarma instalada justo donde ya entró el ladrón, por si vuelve.
-- **Dónde se rompe la comparación:** no protege contra defectos nuevos, solo contra el regreso de uno conocido.
-- **Ejemplo:** `PruebaRegresion.java` falla con `AssertionError: se esperaba [RF-101] y llegó [RF-102]` antes de la corrección.
-- **Error típico:** escribir la prueba **después** de corregir; entonces nunca la viste fallar y no sabes si detecta el defecto.
+#### Conceptos clave
+- **defecto y síntoma:** un defecto (*bug*) es la instrucción incorrecta en el código; el síntoma es el comportamiento observable que produce al ejecutarse.
+- **reproducción:** conjunto mínimo de pasos y datos que provoca el síntoma de forma repetible.
 
 #### CÓMO FUNCIONA
 Depurar es un experimento, no una búsqueda a ciegas. Partes de un **síntoma**, lo **reproduces** con pocos datos y
@@ -212,11 +156,11 @@ regresión cubierta: solo se listan pendientes
 - `PruebaRegresion.java`, líneas 7–9: si la lista no es la esperada, lanza `AssertionError` con un mensaje que dice qué se esperaba y qué llegó. No depende de `java -ea`: el `if` se ejecuta siempre.
 - La prueba se vio fallar antes de corregir y pasar después: eso demuestra que detecta este defecto.
 
-> **Error común.** Cambiar varias cosas a la vez «a ver si funciona». Si después del tercer cambio el síntoma
-> desaparece, no sabes cuál lo arregló ni si otro rompió algo. Cambia una cosa, ejecuta la reproducción y anota el resultado.
+**Error común.** Cambiar varias cosas a la vez «a ver si funciona». Si después del tercer cambio el síntoma
+desaparece, no sabes cuál lo arregló ni si otro rompió algo. Cambia una cosa, ejecuta la reproducción y anota el resultado.
 
-> **Buena práctica.** Escribe la hipótesis en una línea antes de tocar el código, por ejemplo en el ticket. Si el
-> experimento la descarta, escribe la siguiente; el registro de hipótesis descartadas también ahorra tiempo al equipo.
+**Buena práctica.** Escribe la hipótesis en una línea antes de tocar el código, por ejemplo en el ticket. Si el
+experimento la descarta, escribe la siguiente; el registro de hipótesis descartadas también ahorra tiempo al equipo.
 
 #### Problema resuelto 1.2
 La bodega de RutaFlow despacha pedidos y descuenta cajas del stock. Un pedido de 8 cajas detiene el programa. Ubica
@@ -321,13 +265,13 @@ se dejaron en el orden en que se leen. Al salir con `exit`, el programa termina 
 - `locals` muestra `stock = 5` y `cantidad = 8`: se piden 8 cajas con 5 en stock. `up` sube a `despachar` (el prompt pasa a `main[2]`) y `print pedido` muestra de dónde salió el 8.
 - Conclusión: el código hace lo correcto; el defecto está en el pedido. La corrección es validar antes de despachar, no tocar `retirar`.
 
-> **Error común.** Llamar al registro sin los valores cuando el mensaje los nombra. Con
-> `logger.log(Level.INFO, "inicio_turno sku={0} cantidad={1}")` el programa sigue, pero el registro dice literalmente
-> `INFO inicio_turno sku={0} cantidad={1}`: los datos se perdieron sin ningún aviso. Cada llamada debe traer todos los
-> valores que el mensaje nombra.
+**Error común.** Llamar al registro sin los valores cuando el mensaje los nombra. Con
+`logger.log(Level.INFO, "inicio_turno sku={0} cantidad={1}")` el programa sigue, pero el registro dice literalmente
+`INFO inicio_turno sku={0} cantidad={1}`: los datos se perdieron sin ningún aviso. Cada llamada debe traer todos los
+valores que el mensaje nombra.
 
-> **Prevenir errores.** Antes de abrir el depurador, decide qué variable quieres ver y en qué línea. Un punto de
-> interrupción con pregunta («¿cuánto vale `cantidad` aquí?») se resuelve en un minuto; sin pregunta, en una tarde.
+**Prevenir errores.** Antes de abrir el depurador, decide qué variable quieres ver y en qué línea. Un punto de
+interrupción con pregunta («¿cuánto vale `cantidad` aquí?») se resuelve en un minuto; sin pregunta, en una tarde.
 
 #### Checkpoint 1.1
 En la traza de `Bodega.java`, ¿qué línea lanzó la excepción y qué línea de tu código empezó la cadena de llamadas?
@@ -339,8 +283,6 @@ cadena empezó en la línea 25, la segunda llamada a `despachar`. La traza las l
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/depuracion` y entra con `cd ~/labs/depuracion`. Escribe `Envio.java`, `Envios.java` con el defecto y `Reproducir.java`.
@@ -424,63 +366,9 @@ regresión** (Tema 1 de este módulo) y tres órdenes de SQL que se leen solas: 
 `SELECT COUNT(*)`. La base es H2, una base de datos escrita en Java que vive en memoria o en un archivo, y el código
 habla con ella por JDBC, la interfaz estándar de Java para bases de datos. Ambos se estudian a fondo en el curso de Java.
 
-#### Glosario del tema
-
-**prueba unitaria**
-- **Definición técnica:** prueba automática de una unidad pequeña de código, normalmente una función, aislada de bases de datos, red y archivos.
-- **En palabras sencillas:** revisar una pieza sola en el banco de trabajo, antes de montarla en la máquina.
-- **Dónde se rompe la comparación:** una pieza que funciona sola puede fallar al conectarse con otras; la unitaria no ve esas uniones.
-- **Ejemplo:** `retirarDescuentaStock` comprueba que `Inventario.retirar(5, 2)` devuelve `3` y Gradle la marca `PASSED`.
-- **Error típico:** llamar «unitaria» a una prueba que abre la base de datos real; se vuelve lenta y falla por motivos ajenos a la función.
-
-**prueba de integración**
-- **Definición técnica:** prueba que ejecuta varias piezas juntas a través de una frontera real, como el código más una base H2 verdadera.
-- **En palabras sencillas:** montar dos piezas y comprobar que encajan de verdad, no en el plano.
-- **Dónde se rompe la comparación:** se usa una base pequeña y desechable, no la de producción; encaja con la real solo si el esquema es el mismo.
-- **Ejemplo:** `cuentaPendientesEnH2` ejecuta el `SELECT` real y espera `2`.
-- **Error típico:** compartir la misma base entre pruebas: una deja datos y la siguiente falla o pasa según el orden.
-
-**prueba de extremo a extremo**
-- **Definición técnica:** prueba que ejecuta el programa completo como lo usaría una persona, desde la entrada (comando, archivo) hasta la salida visible; se abrevia E2E.
-- **En palabras sencillas:** probar el carro manejándolo, no revisando el motor por separado.
-- **Dónde se rompe la comparación:** cuando falla, no dice qué pieza se rompió; solo que el recorrido completo no llegó.
-- **Ejemplo:** `reporteMuestraPendientes` arranca otro proceso `java ... Reporte <base>` y espera la salida `pendientes: 1`.
-- **Error típico:** probarlo todo con E2E: la suite se vuelve lenta y cada falla obliga a depurar desde cero.
-
-**pirámide de pruebas**
-- **Definición técnica:** guía de proporciones: muchas pruebas unitarias rápidas en la base, menos de integración en el medio y pocas E2E críticas arriba.
-- **En palabras sencillas:** muchas revisiones baratas, algunas medianas y pocas caras.
-- **Dónde se rompe la comparación:** no es una regla con números fijos; un programa que casi solo consulta SQL necesita más integración.
-- **Ejemplo:** la suite de este tema tiene 5 unitarias, 2 de integración y 1 E2E.
-- **Error típico:** invertir la pirámide: pocas unitarias y muchas E2E lentas y frágiles.
-
-**JUnit y Gradle**
-- **Definición técnica:** JUnit es la biblioteca de pruebas estándar de Java: cada método marcado con `@Test` es una prueba, y `assertEquals`, `assertThrows` y compañía comparan resultados. Gradle es la herramienta de construcción que compila el código, descarga JUnit y ejecuta las pruebas con `gradle test`.
-- **En palabras sencillas:** JUnit es el revisor que sabe comparar; Gradle es quien lo trae, compila todo y lo pone a trabajar con una sola orden.
-- **Dónde se rompe la comparación:** JUnit solo ejecuta lo marcado: un método sin `@Test` no corre y nadie avisa.
-- **Ejemplo:** `gradle test` termina con `BUILD SUCCESSFUL` y una línea `PASSED` por cada prueba.
-- **Error típico:** olvidar `@Test` encima de un método: la prueba no se ejecuta y la suite sigue en verde.
-
-**preparación de cada prueba**
-- **Definición técnica:** métodos marcados con `@BeforeEach` y `@AfterEach` que JUnit ejecuta antes y después de **cada** prueba de la clase, para preparar un recurso y limpiarlo; JUnit también puede entregar recursos como parámetro, por ejemplo una carpeta temporal con `@TempDir`.
-- **En palabras sencillas:** la persona que arma la mesa antes de cada prueba y la recoge al terminar.
-- **Dónde se rompe la comparación:** no se llaman a mano; JUnit los ejecuta solo, otra vez para cada prueba.
-- **Ejemplo:** `crearBase` abre una base H2 en memoria con tres envíos; `@TempDir Path carpeta` da una carpeta temporal nueva.
-- **Error típico:** pedir como parámetro algo que JUnit no sabe crear: `void cuentaPendientes(Connection conexion)` falla con `ParameterResolutionException: No ParameterResolver registered for parameter`.
-
-**doble de prueba**
-- **Definición técnica:** objeto que reemplaza una dependencia real (base, red, reloj) durante una prueba e imita solo la parte que el código usa; un *fake* es un doble con respuestas fijas.
-- **En palabras sencillas:** el doble de riesgo del cine: se parece al actor en la escena, pero no es él.
-- **Dónde se rompe la comparación:** el doble no ejecuta el SQL; si la consulta está rota, el doble sigue respondiendo como si nada.
-- **Ejemplo:** `ConteoFalso` devuelve siempre `2` y `reporteConDoble` pasa.
-- **Error típico:** probar con dobles lo que solo una frontera real puede comprobar, como una consulta SQL.
-
-**cobertura**
-- **Definición técnica:** porcentaje de líneas del código que se ejecutaron durante las pruebas; en Java se mide con JaCoCo, que Gradle trae como complemento (`jacoco`).
-- **En palabras sencillas:** un mapa de qué partes del código visitaron las pruebas.
-- **Dónde se rompe la comparación:** visitar una línea no es comprobarla: una prueba sin `assert` sube la cobertura y no detecta nada.
-- **Ejemplo:** con solo las pruebas unitarias, `ConteoJdbc` queda con `9` líneas sin visitar y `0` visitadas.
-- **Error típico:** perseguir el 100 % con pruebas sin comprobaciones, en vez de probar los casos que importan.
+#### Conceptos clave
+- **prueba unitaria:** prueba automática de una unidad pequeña de código, normalmente una función, aislada de bases de datos, red y archivos.
+- **prueba de integración:** prueba que ejecuta varias piezas juntas a través de una frontera real, como el código más una base H2 verdadera.
 
 #### CÓMO FUNCIONA
 Un proyecto Gradle separa el código en `src/main/java` y las pruebas en `src/test/java`. `gradle test` compila los
@@ -701,15 +589,15 @@ BUILD FAILED in 3s
 - En la falla, `expected: <7> but was: <3>` muestra el valor esperado y el real sin que escribas un mensaje. Las otras tres siguieron ejecutándose.
 - `UP-TO-DATE`: Gradle no recompila lo que no cambió.
 
-> **Error común.** Olvidar `@Test` encima de un método de prueba. No hay ningún error: JUnit no lo ejecuta, Gradle no
-> lo nombra y la suite sigue en verde con una prueba menos. Revisa que el conteo `N tests completed` o la lista de
-> `PASSED` incluya la prueba nueva.
+**Error común.** Olvidar `@Test` encima de un método de prueba. No hay ningún error: JUnit no lo ejecuta, Gradle no
+lo nombra y la suite sigue en verde con una prueba menos. Revisa que el conteo `N tests completed` o la lista de
+`PASSED` incluya la prueba nueva.
 
-> **Error común.** Poner las pruebas en `src/main/java`. Allí JUnit no está disponible: la compilación falla con
-> `error: package org.junit.jupiter.api does not exist`. Las pruebas van en `src/test/java`.
+**Error común.** Poner las pruebas en `src/main/java`. Allí JUnit no está disponible: la compilación falla con
+`error: package org.junit.jupiter.api does not exist`. Las pruebas van en `src/test/java`.
 
-> **Buena práctica.** Nombra cada prueba como una frase: `retirarRechazaSiNoAlcanza`. Cuando falle en CI,
-> el nombre ya cuenta qué regla se rompió, antes de leer el código.
+**Buena práctica.** Nombra cada prueba como una frase: `retirarRechazaSiNoAlcanza`. Cuando falle en CI,
+el nombre ya cuenta qué regla se rompió, antes de leer el código.
 
 #### Problema resuelto 2.2
 El reporte de pendientes consulta la base. Escribe una prueba con un doble, una de integración con una base
@@ -996,12 +884,12 @@ Las líneas `…` resumen la misma salida de antes. Léelo por clase:
 
 La cobertura mide visitas, no comprobaciones: úsala para encontrar zonas sin probar, no como nota.
 
-> **Error común.** Confiar en una prueba sin comprobaciones. Si cambias `return stock - cantidad` por
-> `return stock + cantidad` y la única prueba llama `Inventario.retirar(5, 2)` sin ningún `assertEquals`, Gradle
-> responde `retirarSinComprobar() PASSED` y JaCoCo marca 3 líneas visitadas de `Inventario`. El defecto pasa en verde.
+**Error común.** Confiar en una prueba sin comprobaciones. Si cambias `return stock - cantidad` por
+`return stock + cantidad` y la única prueba llama `Inventario.retirar(5, 2)` sin ningún `assertEquals`, Gradle
+responde `retirarSinComprobar() PASSED` y JaCoCo marca 3 líneas visitadas de `Inventario`. El defecto pasa en verde.
 
-> **Prevenir errores.** Por cada doble de prueba, pregúntate qué frontera real está ocultando. Si es SQL, red o
-> archivos, agrega al menos una prueba de integración que cruce esa frontera de verdad.
+**Prevenir errores.** Por cada doble de prueba, pregúntate qué frontera real está ocultando. Si es SQL, red o
+archivos, agrega al menos una prueba de integración que cruce esa frontera de verdad.
 
 #### Checkpoint 2.1
 Con la consulta rota (`'pendientes'`), ¿por qué `tablaVaciaDaCero` sigue pasando?
@@ -1013,8 +901,6 @@ dos; solo una prueba con filas pendientes, como `cuentaPendientesEnH2`, detecta 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara el entorno
 Instala Gradle: en macOS, `brew install gradle`; en Linux, con SDKMAN (`sdk install gradle`); en Windows, con
@@ -1101,63 +987,9 @@ a3ae0bf cambios
 Nadie sabe por qué subió ni por qué bajó. Además, dos personas editan `Estados.java` a la vez y una pisa el trabajo de
 la otra. ¿Cómo guardas cada cambio con su motivo y cómo unes el trabajo de dos personas sin perder ninguno?
 
-#### Glosario del tema
-
-**Git**
-- **Definición técnica:** sistema de control de versiones distribuido: registra instantáneas del proyecto y cada copia guarda el historial completo.
-- **En palabras sencillas:** una máquina del tiempo para tu carpeta, con una nota que explica cada viaje.
-- **Dónde se rompe la comparación:** Git no guarda solo: registra únicamente lo que tú decides preparar y confirmar.
-- **Ejemplo:** `git --version` responde `git version 2.43.0`.
-- **Error típico:** confundir Git (la herramienta, en tu equipo) con GitHub (un servicio web que aloja repositorios Git).
-
-**repositorio**
-- **Definición técnica:** carpeta de proyecto más una subcarpeta oculta `.git` donde Git guarda el historial, las ramas y la configuración.
-- **En palabras sencillas:** la carpeta del proyecto con su archivo de memoria escondido dentro.
-- **Dónde se rompe la comparación:** si borras `.git`, los archivos quedan pero el historial desaparece.
-- **Ejemplo:** `git init -b main` responde `Initialized empty Git repository in ~/labs/foundations/aurora-base`.
-- **Error típico:** ejecutar `git init` en la carpeta personal completa y versionar sin querer miles de archivos ajenos.
-
-**área de preparación**
-- **Definición técnica:** zona intermedia (*staging area* o índice) donde `git add` coloca los cambios que entrarán en el siguiente commit.
-- **En palabras sencillas:** la caja donde metes lo que vas a enviar, antes de cerrarla y ponerle la etiqueta.
-- **Dónde se rompe la comparación:** si editas el archivo después de `git add`, la caja conserva la versión vieja hasta que vuelvas a agregarlo.
-- **Ejemplo:** tras `git add Estados.java`, `git status --short` muestra `A  Estados.java` (agregado y preparado).
-- **Error típico:** ejecutar `git commit` sin `git add`: Git responde `no changes added to commit`.
-
-**commit**
-- **Definición técnica:** instantánea confirmada de los archivos preparados, con autor, fecha, mensaje y un identificador único (hash) calculado a partir de su contenido.
-- **En palabras sencillas:** una foto del proyecto pegada en el álbum, con fecha, firma y una nota de por qué la tomaste.
-- **Dónde se rompe la comparación:** una foto se puede retocar; cambiar un commit crea uno nuevo con otro hash.
-- **Ejemplo:** `git commit -m "Definir estados de un envío"` responde `[main (root-commit) 23dd78b] Definir estados de un envío`.
-- **Error típico:** mensajes como `fix` o `cambios`, que dicen que algo cambió pero no qué ni por qué.
-
-**rama**
-- **Definición técnica:** puntero con nombre a un commit, que avanza solo cuando confirmas en ella; permite desarrollar en paralelo sin tocar `main`.
-- **En palabras sencillas:** un borrador aparte, donde pruebas cambios sin tocar la versión buena.
-- **Dónde se rompe la comparación:** crear una rama no copia archivos; es solo una etiqueta, por eso es instantánea.
-- **Ejemplo:** `git switch -c feature/devuelto` responde `Switched to a new branch 'feature/devuelto'`.
-- **Error típico:** olvidar en qué rama estás y confirmar en `main`; revisa siempre la primera línea de `git status`.
-
-**merge**
-- **Definición técnica:** operación que integra en la rama actual los commits de otra; si ambas avanzaron, crea un commit de unión con dos padres.
-- **En palabras sencillas:** juntar el borrador con la versión buena, conservando lo que cada uno aportó.
-- **Dónde se rompe la comparación:** Git une líneas, no ideas: si los dos cambios son incompatibles en lógica pero tocan líneas distintas, el merge sale «limpio» y el programa queda mal.
-- **Ejemplo:** `git merge feature/devuelto` seguido de `git commit --no-edit` crea `[main 01fa288] Merge branch 'feature/devuelto'`.
-- **Error típico:** unir sin ejecutar las pruebas después; un merge sin conflictos no garantiza un programa correcto.
-
-**conflicto**
-- **Definición técnica:** situación en la que dos ramas cambiaron la misma zona de un archivo de forma distinta; Git detiene el merge y marca ambas versiones con `<<<<<<<`, `=======` y `>>>>>>>`.
-- **En palabras sencillas:** dos personas corrigieron la misma frase de dos formas, y Git te pide decidir.
-- **Dónde se rompe la comparación:** la solución casi nunca es elegir una de las dos; suele ser combinar la intención de ambas.
-- **Ejemplo:** `CONFLICT (content): Merge conflict in Estados.java`.
-- **Error típico:** borrar la versión del otro sin preguntar su motivo, o dejar las marcas dentro del archivo.
-
-**git revert**
-- **Definición técnica:** orden que crea un commit nuevo con los cambios inversos de uno anterior, sin borrar historial.
-- **En palabras sencillas:** en vez de arrancar la página del cuaderno, escribes debajo «anulo lo anterior».
-- **Dónde se rompe la comparación:** `git reset` sí mueve la rama hacia atrás y «borra» commits de su historial; en una rama compartida eso rompe las copias de los demás.
-- **Ejemplo:** `git revert --no-edit HEAD` responde `[main aeca9ef] Revert "Admitir el estado en_ruta"`.
-- **Error típico:** usar `git reset --hard` sobre commits que otros ya descargaron.
+#### Conceptos clave
+- **Git:** sistema de control de versiones distribuido: registra instantáneas del proyecto y cada copia guarda el historial completo.
+- **repositorio:** carpeta de proyecto más una subcarpeta oculta `.git` donde Git guarda el historial, las ramas y la configuración.
 
 #### CÓMO FUNCIONA
 Un cambio viaja por tres lugares. Lo editas en la **carpeta de trabajo**; con `git add` lo pasas al **área de
@@ -1278,12 +1110,12 @@ d27d58c Admitir el estado en_ruta
 - El segundo `-m` agrega el cuerpo del mensaje. `git log` lo muestra completo: dentro de un año seguirá diciendo por qué.
 - `git log --oneline -- Estados.java` muestra solo los commits que tocaron ese archivo, uno por línea.
 
-> **Error común.** Ejecutar `git commit -m "…"` sin `git add`. Git no crea nada y responde
-> `no changes added to commit (use "git add" and/or "git commit -a")`. Lee la línea `modified:`: ahí está lo que
-> falta preparar.
+**Error común.** Ejecutar `git commit -m "…"` sin `git add`. Git no crea nada y responde
+`no changes added to commit (use "git add" and/or "git commit -a")`. Lee la línea `modified:`: ahí está lo que
+falta preparar.
 
-> **Buena práctica.** Título del commit en imperativo, menor de unos 50 caracteres, que complete la frase «este
-> commit va a…»: «Admitir el estado en_ruta». El cuerpo responde «¿por qué?». Compáralo con `fix 2`.
+**Buena práctica.** Título del commit en imperativo, menor de unos 50 caracteres, que complete la frase «este
+commit va a…»: «Admitir el estado en_ruta». El cuerpo responde «¿por qué?». Compáralo con `fix 2`.
 
 #### Problema resuelto 3.2
 Tú agregas el estado `devuelto` en una rama. Mientras tanto, una compañera agrega `retenido` (por aduana)
@@ -1385,15 +1217,15 @@ index acb41ad..90296ac 100644
 - En el grafo, cada `*` es un commit; las dos líneas muestran el trabajo paralelo y cómo se unió.
 - `git diff HEAD~1 HEAD` compara el commit anterior de `main` (`HEAD~1`) con el actual: el merge agregó `devuelto`.
 
-> **Error común.** Confirmar el archivo con las marcas todavía dentro. Git lo acepta, pero Java no: al ejecutar
-> `java Estados.java` aparece `Estados.java:3: error: class, interface, annotation type, enum, record, method or field expected`
-> señalando `<<<<<<< HEAD`, y lo mismo en las líneas 5 y 7. Busca `<<<<<<<` antes de `git add`.
+**Error común.** Confirmar el archivo con las marcas todavía dentro. Git lo acepta, pero Java no: al ejecutar
+`java Estados.java` aparece `Estados.java:3: error: class, interface, annotation type, enum, record, method or field expected`
+señalando `<<<<<<< HEAD`, y lo mismo en las líneas 5 y 7. Busca `<<<<<<<` antes de `git add`.
 
-> **Buena práctica.** Una rama por cambio, con nombre que diga qué hace: `feature/devuelto`, `fix/cantidad-negativa`.
-> Ramas cortas, de horas o pocos días, tienen menos conflictos que ramas de semanas.
+**Buena práctica.** Una rama por cambio, con nombre que diga qué hace: `feature/devuelto`, `fix/cantidad-negativa`.
+Ramas cortas, de horas o pocos días, tienen menos conflictos que ramas de semanas.
 
-> **Prevenir errores.** Si no entiendes la intención del otro cambio, no resuelvas a ciegas: `git merge --abort`
-> devuelve todo a como estaba antes del merge, y puedes preguntar.
+**Prevenir errores.** Si no entiendes la intención del otro cambio, no resuelvas a ciegas: `git merge --abort`
+devuelve todo a como estaba antes del merge, y puedes preguntar.
 
 #### Checkpoint 3.1
 Después del merge, alguien descubre que el estado `en_ruta` causa errores en el panel. El commit `d27d58c` ya está en
@@ -1406,8 +1238,6 @@ tienen. `git reset` movería `main` hacia atrás y dejaría sus copias en desacu
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea el repositorio
 Crea `~/labs/historial-envios` y entra. Ejecuta `git init -b main`, `git config user.name "Estudiante"` y
@@ -1487,70 +1317,9 @@ antes de unirse a `main`?
 
 Este tema usa **JUnit y Gradle** y `@TempDir` (Tema 2), **commit**, **rama** y **merge** (Tema 3).
 
-#### Glosario del tema
-
-**análisis estático**
-- **Definición técnica:** revisión automática del código fuente sin ejecutarlo, que busca errores, construcciones sospechosas o violaciones de estilo.
-- **En palabras sencillas:** un corrector que lee tu código como un texto y subraya lo sospechoso, sin correrlo.
-- **Dónde se rompe la comparación:** no sabe qué datos llegarán en ejecución; un error que depende de los datos no lo ve.
-- **Ejemplo:** el compilador de Java responde `error: cannot find symbol` en un método que ninguna prueba llamó.
-- **Error típico:** creer que «sin avisos» significa «sin defectos»; el análisis estático complementa las pruebas, no las reemplaza.
-
-**compilador y linter**
-- **Definición técnica:** en Java, el compilador `javac` ya es un análisis estático: rechaza nombres inexistentes y tipos incompatibles en todo el código, se use o no; con `-Xlint:all` además avisa de construcciones sospechosas, y con `-Werror` convierte esos avisos en errores. Un linter (Checkstyle, PMD, Error Prone) agrega reglas propias con nombre.
-- **En palabras sencillas:** un revisor exigente que lee todo el texto antes de dejarlo correr.
-- **Dónde se rompe la comparación:** algunas reglas son de gusto y otras de error real; el equipo decide cuáles activa.
-- **Ejemplo:** `gradle build` se detiene con `Pendientes.java:11: error: cannot find symbol` y señala la variable con `^`.
-- **Error típico:** silenciar avisos con `@SuppressWarnings` sin leerlos, o quitar `-Werror` para que el build pase.
-
-**formateador**
-- **Definición técnica:** herramienta que reescribe el código con un estilo único (espacios, saltos de línea, orden de los `import`) sin cambiar lo que hace; en Java uno muy usado es google-java-format, que con `--aosp` usa sangría de 4 espacios como este curso.
-- **En palabras sencillas:** el corrector de estilo que deja todos los textos con la misma letra y márgenes.
-- **Dónde se rompe la comparación:** solo toca la forma; un programa mal formateado y otro bien formateado hacen exactamente lo mismo.
-- **Ejemplo:** google-java-format cambia `tarifa( int pesoKg ){` por `tarifa(int pesoKg) {` y borra los `import` que no se usan.
-- **Error típico:** discutir estilo en las revisiones; eso lo decide el formateador y la revisión se dedica a la lógica.
-
-**entorno limpio**
-- **Definición técnica:** entorno de ejecución creado desde cero, solo con el código del repositorio y las dependencias declaradas, sin archivos ni configuraciones locales.
-- **En palabras sencillas:** una cocina recién lavada: si la receta necesita algo, tiene que estar en la lista de ingredientes.
-- **Dónde se rompe la comparación:** «limpio» no significa idéntico a producción; versiones de sistema u horario pueden seguir siendo distintas.
-- **Ejemplo:** `git clone` a una carpeta nueva más `gradle build` reproduce lo que verá CI.
-- **Error típico:** «funciona en mi máquina»: la prueba depende de un archivo que solo existe en tu carpeta.
-
-**integración continua**
-- **Definición técnica:** práctica de unir los cambios a la rama principal con frecuencia y verificarlos automáticamente en un servidor, en entorno limpio, en cada envío; se abrevia CI.
-- **En palabras sencillas:** un control de calidad automático en la puerta: ningún cambio entra sin pasar por él.
-- **Dónde se rompe la comparación:** el control solo revisa lo que le pediste; si la suite no prueba algo, CI tampoco lo detecta.
-- **Ejemplo:** en cada pull request, CI revisa el formato con google-java-format y ejecuta `gradle build`, que compila y prueba.
-- **Error típico:** unir con CI en rojo «porque es urgente»; el siguiente cambio ya no sabe si lo rompió él.
-
-**pipeline**
-- **Definición técnica:** secuencia ordenada de etapas automáticas (instalar, analizar, probar, construir) que se detiene en la primera que falla.
-- **En palabras sencillas:** una línea de ensamblaje: si una estación rechaza la pieza, no pasa a la siguiente.
-- **Dónde se rompe la comparación:** algunas etapas pueden correr en paralelo; no siempre es una fila estricta.
-- **Ejemplo:** instalar → formato → compilar → probar; con un `cannot find symbol`, las pruebas ni siquiera corren.
-- **Error típico:** poner las etapas lentas primero; las rápidas (lint, formato) deben fallar antes.
-
-**GitHub Actions**
-- **Definición técnica:** servicio de CI de GitHub que ejecuta *workflows*, archivos YAML en `.github/workflows/`, ante eventos como `push` o `pull_request`; cada *job* corre en una máquina limpia y ejecuta *steps* en orden.
-- **En palabras sencillas:** el robot de GitHub que, cada vez que subes código, sigue la receta escrita en un archivo.
-- **Dónde se rompe la comparación:** la máquina se crea y se destruye en cada ejecución; no recuerda nada de la anterior.
-- **Ejemplo:** `.github/workflows/calidad.yml` con un job `test` que corre en `ubuntu-latest`.
-- **Error típico:** indentar mal el YAML; los espacios definen la estructura, y una sangría de más cambia el significado.
-
-**pull request**
-- **Definición técnica:** solicitud, en GitHub, para unir una rama con otra (por ejemplo `feature/devuelto` → `main`); agrupa el diff, la discusión, los resultados de CI y las aprobaciones.
-- **En palabras sencillas:** «revisen mi borrador antes de pasarlo a la versión buena».
-- **Dónde se rompe la comparación:** no es una orden de Git; es una función del servicio web. En GitLab se llama *merge request*.
-- **Ejemplo:** subes la rama con `git push -u origin feature/devuelto` y en GitHub eliges «Compare & pull request».
-- **Error típico:** pull requests de miles de líneas: nadie los revisa de verdad. Mejor cambios pequeños y frecuentes.
-
-**revisión de código**
-- **Definición técnica:** lectura del cambio por otra persona antes de unirlo, para buscar defectos, riesgos y falta de pruebas, y para compartir conocimiento.
-- **En palabras sencillas:** que otra persona lea tu trabajo antes de entregarlo, como un compañero que revisa un informe.
-- **Dónde se rompe la comparación:** no es un examen al autor; se revisa el cambio, con comentarios concretos y amables.
-- **Ejemplo:** «¿Qué pasa si la ruta llega vacía? No veo prueba para ese caso».
-- **Error típico:** aprobar sin leer porque CI está en verde; CI no sabe si la regla de negocio es la correcta.
+#### Conceptos clave
+- **análisis estático:** revisión automática del código fuente sin ejecutarlo, que busca errores, construcciones sospechosas o violaciones de estilo.
+- **compilador y linter:** en Java, el compilador `javac` ya es un análisis estático: rechaza nombres inexistentes y tipos incompatibles en todo el código, se use o no; con `-Xlint:all` además avisa de construcciones sospechosas, y con `-Werror` convierte esos avisos en errores. Un linter (Checkstyle, PMD, Error Prone) agrega reglas propias con nombre.
 
 #### CÓMO FUNCIONA
 Cada push o pull request dispara el pipeline en una máquina limpia. Primero se instalan las dependencias declaradas;
@@ -1662,16 +1431,16 @@ Repite el `--dry-run`: no imprime nada y termina con código 0.
 - `$(find src -name "*.java")` pasa al formateador la lista de todos los archivos Java bajo `src`.
 - En un lenguaje sin compilación, este mismo nombre mal escrito habría fallado en ejecución, frente a un cliente.
 
-> **Error común.** Confiar en el formateador para todo. `--replace` borra el `import` sobrante, pero no toca la
-> variable mal escrita: el build sigue fallando con `cannot find symbol`. El formateador cambia la forma; el
-> compilador y las pruebas revisan el significado.
+**Error común.** Confiar en el formateador para todo. `--replace` borra el `import` sobrante, pero no toca la
+variable mal escrita: el build sigue fallando con `cannot find symbol`. El formateador cambia la forma; el
+compilador y las pruebas revisan el significado.
 
-> **Error común.** Pasarle a google-java-format un archivo compacto, como `GenerarRuta.java` del problema siguiente. La
-> versión 1.33.0 todavía no los entiende y responde `error: expected token: 'void'; generated class instead`. Por eso
-> el formato se revisa solo en `src`.
+**Error común.** Pasarle a google-java-format un archivo compacto, como `GenerarRuta.java` del problema siguiente. La
+versión 1.33.0 todavía no los entiende y responde `error: expected token: 'void'; generated class instead`. Por eso
+el formato se revisa solo en `src`.
 
-> **Buena práctica.** Ejecuta el formateador con `--replace` y `gradle build` antes de cada commit. Así CI solo confirma
-> lo que ya sabías, y la revisión no se gasta en espacios ni imports.
+**Buena práctica.** Ejecuta el formateador con `--replace` y `gradle build` antes de cada commit. Así CI solo confirma
+lo que ya sabías, y la revisión no se gasta en espacios ni imports.
 
 #### Problema resuelto 4.2
 Una prueba de RutaFlow lee `datos/ruta.csv`, un archivo que generaste a mano y que `.gitignore` excluye. Pasa en tu
@@ -1903,15 +1672,15 @@ en verde o en rojo.
 - Línea 9: `runs-on: ubuntu-latest` pide una máquina Linux nueva. Líneas 11–18: descargan el código, instalan el JDK 25 y Gradle 9.9.2.
 - Líneas 19–21: descargan google-java-format, revisan el formato de los archivos Java seguidos por Git en `src` y ejecutan `gradle build`. Si un paso falla, los siguientes no se ejecutan.
 
-> **Error común.** Olvidar en el workflow la versión de Java. Sin el paso `setup-java`, la máquina usa el JDK que
-> traiga instalado, y la *toolchain* de `build.gradle.kts` falla si no encuentra Java 25. Declara siempre la versión
-> que el proyecto pide.
+**Error común.** Olvidar en el workflow la versión de Java. Sin el paso `setup-java`, la máquina usa el JDK que
+traiga instalado, y la *toolchain* de `build.gradle.kts` falla si no encuentra Java 25. Declara siempre la versión
+que el proyecto pide.
 
-> **Prevenir errores.** Antes de abrir un pull request, ejecuta el pipeline en un clon limpio, como en este problema.
-> Si pasa ahí, pasará en CI salvo diferencias de versión.
+**Prevenir errores.** Antes de abrir un pull request, ejecuta el pipeline en un clon limpio, como en este problema.
+Si pasa ahí, pasará en CI salvo diferencias de versión.
 
-> **Ingeniería de software.** Protege `main` en la configuración del repositorio: exige CI en verde y al menos una
-> aprobación antes de unir. Así la regla no depende de la memoria de nadie.
+**Ingeniería de software.** Protege `main` en la configuración del repositorio: exige CI en verde y al menos una
+aprobación antes de unir. Así la regla no depende de la memoria de nadie.
 
 #### Checkpoint 4.1
 ¿Por qué la prueba original pasaba en tu carpeta y fallaba en el clon, si el código era idéntico?
@@ -1923,8 +1692,6 @@ El clon solo tiene lo confirmado. La prueba probaba tu carpeta, no el código.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara el proyecto
 Crea `~/labs/calidad-envios` como el proyecto del Tema 2, sin H2 ni JaCoCo, y agrega el bloque de `-Xlint:all -Werror`
@@ -2015,4 +1782,40 @@ adicionales.
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 6: Código limpio](/curso/foundations/6) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Código limpio**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Testing, depuración, Git y CI** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Testing, depuración, Git y CI** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Testing, depuración, Git y CI** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

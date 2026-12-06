@@ -1,7 +1,5 @@
 # Módulo 5: Gestión de estado escalable con ChangeNotifier y Riverpod
 
-> **De dónde venimos:** En el [Módulo 4: Navegación con go_router](/curso/flutter/4) dejaste listo en `~/labs/flutter/aurora-app`: *Router go_router de aurora_app con rutas /catalogo, /producto/:sku y barra inferior persistente*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Gestión de estado escalable con ChangeNotifier y Riverpod**.
-
 ## Aprende construyendo
 
 ### Tema 1: Por qué Riverpod: ProviderScope, ref.watch vs ref.read · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - aplicar la regla de oro: `ref.watch` dentro de `build()` (se suscribe) y `ref.read` dentro de botones/callbacks (acción puntual)
 - reemplazar `BuildContext` acoplados por providers seguros en compilación
 
-> **Antes de empezar:** Cuando Catálogo, Carrito y el badge del menú superior necesitan compartir los mismos ítems, elevar estado hasta `MaterialApp` obliga a pasar parámetros por 10 capas. **Riverpod** resuelve esto con tipado estático.
+**Problema real:** Un principiante llama a `ref.watch(...)` dentro de `onPressed` de un botón (causando reconstrucciones erráticas) o usa `ref.read(...)` dentro de `build()` (y la UI nunca se actualiza al cambiar el carrito).
 
-> **Problema real:** Un principiante llama a `ref.watch(...)` dentro de `onPressed` de un botón (causando reconstrucciones erráticas) o usa `ref.read(...)` dentro de `build()` (y la UI nunca se actualiza al cambiar el carrito).
-
-> **Modelo mental:** `ref.watch(carritoProvider)` es suscribirte a un canal de noticias (cada vez que cambia el carrito, `build` redibuja); `ref.read(carritoProvider.notifier)` es apretar un botón puntual (`agregar(sku)`).
+**Modelo mental:** `ref.watch(carritoProvider)` es suscribirte a un canal de noticias (cada vez que cambia el carrito, `build` redibuja); `ref.read(carritoProvider.notifier)` es apretar un botón puntual (`agregar(sku)`).
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Usar `ConsumerWidget` en lugar de `StatelessWidget`:** Recibe `(BuildContext context, WidgetRef ref)` en `build`.
 3. **Mantener el estado 100 % inmutable:** En `Notifier<Map<String, int>>`, siempre asignas una nueva copia `state = {...state, sku: n}` en vez de mutar `state[sku] = n`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ProviderScope`:** Widget raíz de Riverpod que almacena el estado de todos los providers y permite sobrescribirlos limpiamente en tests.
 - **`ref.watch` vs `ref.read`:** `watch` escucha cambios reactivamente en `build`; `read` lee o invoca una acción una sola vez en eventos como `onPressed`.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/state/carrito_notifier.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add flutter_riverpod && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -95,19 +89,16 @@ cd aurora_app && flutter pub add flutter_riverpod && flutter analyze
 
 `totalArticulosProvider` es un **estado derivado**: se recalcula automáticamente cada vez que cambia `carritoProvider`, y cualquier widget que escuche solo el conteo no necesita duplicar lógica.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Mutar `state[sku] = 2;` directamente en un `Notifier`: como la referencia del mapa no cambió, Riverpod NO notifica a los widgets y la pantalla no se actualiza.
 
-> **Si algo falla:**
-> - **`No ProviderScope found`:** Envuelve `AuroraApp` en `runApp(const ProviderScope(child: AuroraApp()))` en `lib/main.dart`.
-
-> **Dudas frecuentes:**
-> - *¿Riverpod sustituye por completo a `StatefulWidget`?* No: campos de formulario (`TextEditingController`) y animaciones locales siguen siendo mejores en `StatefulWidget`.
+**Si algo falla:**
+- **`No ProviderScope found`:** Envuelve `AuroraApp` en `runApp(const ProviderScope(child: AuroraApp()))` en `lib/main.dart`.
 
 #### Ejercicio verificable 1
 ¿Por qué en `CarritoNotifier` asignamos `state = {...state, sku: actual + 1}` en lugar de hacer `state[sku] = actual + 1`?
@@ -127,11 +118,9 @@ Al terminar este tema sabrás:
 - renderizar los 3 estados obligatorios (`data`, `loading`, `error`) de forma exhaustiva con `.when(...)`
 - refrescar datos bajo demanda con `ref.invalidate(catalogoProvider)` (pull-to-refresh)
 
-> **Antes de empezar:** Manejar carga, error y reintento con `StatefulWidget` + 3 variables booleanas genera estados rotos; `AsyncValue<T>` de Riverpod lo resuelve de forma uniforme.
+**Problema real:** Una pantalla olvida manejar el caso de error de red y se queda mostrando un círculo de carga infinito cuando el usuario pierde señal.
 
-> **Problema real:** Una pantalla olvida manejar el caso de error de red y se queda mostrando un círculo de carga infinito cuando el usuario pierde señal.
-
-> **Modelo mental:** `AsyncValue<T>` es una bandeja con 3 compartimentos obligatorios: `loading` (spinner), `error` (mensaje + botón Reintentar) y `data` (tu lista lista para dibujar).
+**Modelo mental:** `AsyncValue<T>` es una bandeja con 3 compartimentos obligatorios: `loading` (spinner), `error` (mensaje + botón Reintentar) y `data` (tu lista lista para dibujar).
 
 #### Cómo funciona
 
@@ -147,7 +136,7 @@ flowchart LR
 2. **Renderizar con `.when(data: ..., loading: ..., error: ...)`:** Nunca dejes al usuario atrapado sin botón de reintento.
 3. **Reintentar con `ref.invalidate(provider)`:** Vuelve a disparar `build()` limpiamente sin reiniciar la app.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`AsyncValue<T>`:** Tipo sellado de Riverpod que representa los tres estados posibles de una operación asíncrona: carga, datos o error.
 - **`ref.invalidate`:** Método de Riverpod que descarta el estado en caché de un provider y vuelve a ejecutarlo (ideal para pull-to-refresh).
 
@@ -157,8 +146,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/state/catalogo_async_provider.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -192,19 +179,16 @@ cd aurora_app && flutter analyze
 
 En el Módulo 6 reemplazarás este retardo simulado por una llamada real con `Dio` sin cambiar ni una línea de la UI que consume `catalogoAsyncProvider`.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Olvidar ofrecer un botón de reintento (`onPressed: () => ref.invalidate(catalogoAsyncProvider)`) dentro de la rama `error:` de `.when(...)`.
 
-> **Si algo falla:**
-> - **El spinner parpadea al refrescar:** Usa `skipLoadingOnRefresh: true` o lee `valueOrNull` para mantener los datos previos visibles mientras recarga en segundo plano.
-
-> **Dudas frecuentes:**
-> - *¿Cómo libero automáticamente un provider de una pantalla cuando el usuario sale de ella?* Usa `AutoDisposeAsyncNotifier` (o `.autoDispose`), que limpia la caché al quedarse sin oyentes.
+**Si algo falla:**
+- **El spinner parpadea al refrescar:** Usa `skipLoadingOnRefresh: true` o lee `valueOrNull` para mantener los datos previos visibles mientras recarga en segundo plano.
 
 #### Ejercicio verificable 2
 ¿Qué tres ramas te obliga a manejar `asyncValue.when(...)` en Riverpod?
@@ -224,11 +208,9 @@ Al terminar este tema sabrás:
 - comprobar en pruebas unitarias un `Notifier` puro con `ProviderContainer` sin levantar Flutter UI
 - separar providers pequeños y enfocados en vez de un único «AppState gigante»
 
-> **Antes de empezar:** Si 50 tarjetas de producto hacen `ref.watch(carritoProvider)`, agregar 1 unidad de `CAF-001` reconstruiría las 50 tarjetas aunque 49 no cambiaron.
+**Problema real:** Una lista de 100 productos se vuelve lenta al pulsar `+` porque cada clic reconstruye toda la pantalla entera.
 
-> **Problema real:** Una lista de 100 productos se vuelve lenta al pulsar `+` porque cada clic reconstruye toda la pantalla entera.
-
-> **Modelo mental:** `ref.watch(carritoProvider.select((m) => m[sku] ?? 0))` suscribe cada tarjeta únicamente a SU propio renglón del carrito: si cambia `CAF-001`, las otras 49 tarjetas ni se enteran.
+**Modelo mental:** `ref.watch(carritoProvider.select((m) => m[sku] ?? 0))` suscribe cada tarjeta únicamente a SU propio renglón del carrito: si cambia `CAF-001`, las otras 49 tarjetas ni se enteran.
 
 #### Cómo funciona
 
@@ -242,7 +224,7 @@ flowchart LR
 2. **Probar lógica con `ProviderContainer`:** Permite testear `CarritoNotifier` en 2 ms con `dart test` sin `WidgetTester`.
 3. **Recordar `container.dispose()` en pruebas:** Limpia cualquier provider entre tests con `addTearDown(container.dispose)`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`provider.select(...)`:** Selector de Riverpod que solo dispara reconstrucciones cuando el subvalor extraído cambia respecto al anterior.
 - **`ProviderContainer`:** Contenedor independiente de Riverpod para probar lógica de providers en Dart puro sin UI.
 
@@ -252,8 +234,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/boton_agregar_sku.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -291,19 +271,16 @@ cd aurora_app && flutter analyze
 
 Nota la combinación perfecta: `ref.watch(...select(...))` en `build` y `ref.read(carritoProvider.notifier).agregar(sku)` dentro de `onPressed`.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
-> **Trampa común:** Crear un nuevo objeto/lista dentro de `.select((s) => s.where(...).toList())`: como una nueva `List` nunca es `==` a la anterior en Dart, reconstruiría siempre.
+**Trampa común:** Crear un nuevo objeto/lista dentro de `.select((s) => s.where(...).toList())`: como una nueva `List` nunca es `==` a la anterior en Dart, reconstruiría siempre.
 
-> **Si algo falla:**
-> - **El botón no actualiza su contador:** Verifica que usaste `ref.watch` para `qty` (y no `ref.read`).
-
-> **Dudas frecuentes:**
-> - *¿Riverpod o BLoC?* Ambos son excelentes y dominan el mercado Flutter; los principios (estado inmutable, flujos unidireccionales, inyección testeable) son los mismos.
+**Si algo falla:**
+- **El botón no actualiza su contador:** Verifica que usaste `ref.watch` para `qty` (y no `ref.read`).
 
 #### Ejercicio verificable 3
 ¿Qué método de Riverpod permite que un widget escuche únicamente la cantidad de un SKU específico dentro de `carritoProvider` sin redibujarse cuando cambian otros SKUs?
@@ -312,4 +289,40 @@ Nota la combinación perfecta: `ref.watch(...select(...))` en `build` y `ref.rea
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *CarritoNotifier inmutable en Riverpod compartido entre Catálogo y Carrito con rebuilds mínimos* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 6: Networking y Dio](/curso/flutter/6) continuaremos sobre estos mismos archivos para avanzar a **Networking y APIs REST con Dio, JSON seguro y errores tipados**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Gestión de estado escalable con ChangeNotifier y Riverpod** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Gestión de estado escalable con ChangeNotifier y Riverpod** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Gestión de estado escalable con ChangeNotifier y Riverpod** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

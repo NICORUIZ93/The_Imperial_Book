@@ -1,146 +1,135 @@
 # Módulo 6: Inductores, transitorios RL y circuitos RLC de segundo orden
 
-> **De dónde venimos:** Dominas transitorios RC. Ahora agregas inductores (bobinas), resuelves un problema real de conmutación RL y das el salto a los sistemas oscilatorios RLC.
+Dominarás inductores, resolverás el problema real de conmutación RL (Enginerdmath #1995) y clasificarás los regímenes de un circuito RLC.
 
-## Objetivos de aprendizaje
-- Aplicar \(v_L = L\frac{di_L}{dt}\), continuidad de \(i_L(t)\) y constante \(\tau = L/R_{th}\).
-- Resolver paso a paso el circuito RL transitorio con conmutador en \(t=0\) (Enginerdmath #1995).
-- Clasificar circuitos RLC serie en sobreamortiguado, crítico y subamortiguado.
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Inductores, transitorio RL real y clasificación RLC · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Al desconectar una bobina o relé, la corriente quiere seguir fluyendo y genera un pico de voltaje destructivo (\(v = L\frac{di}{dt}\)) si no se protege con un diodo.
-
-> **Modelo mental:** El inductor es un volante de inercia pesado: en DC estable es un cable ideal (**cortocircuito**, \(v_L = 0\)), y se opone a cambios bruscos de **corriente** (\(i_L(0^+) = i_L(0^-)\)).
-
-#### Cómo funciona
-
-Para cualquier circuito RL de primer orden: 1) halla \(i_L(0^-)\) con la bobina en cortocircuito, 2) halla \(i_L(\infty)\) para \(t > 0\), 3) halla \(\tau = L / R_{th}\). En un circuito **RLC serie**, la ecuación característica es \(s^2 + \frac{R}{L}s + \frac{1}{LC} = 0\), con \(\alpha = \frac{R}{2L}\) y \(\omega_0 = \frac{1}{\sqrt{LC}}\): si \(\alpha < \omega_0\), oscila (subamortiguado).
+Un inductor almacena energía magnética (\(E = \frac{1}{2}LI^2\)) y cumple \(v_L = L\frac{di_L}{dt}\). Su corriente \(i_L(t)\) es continua (\(i_L(0^+) = i_L(0^-)\)), y en DC estable se comporta como **cortocircuito** (\(v_L = 0\)). La constante de tiempo de un RL es \(\tau = L / R_{\text{th}}\). En un **RLC serie**, la respuesta depende de comparar el coeficiente de amortiguamiento \(\alpha = \frac{R}{2L}\) con la frecuencia natural \(\omega_0 = \frac{1}{\sqrt{LC}}\).
 
 \[
-i_L(t) = i_L(\infty) + \left[i_L(0) - i_L(\infty)\right]e^{-t/(L/R_{th})}, \qquad \alpha = \frac{R}{2L}, \quad \omega_0 = \frac{1}{\sqrt{LC}}
+i_L(t) = i_L(\infty) + \left[i_L(0) - i_L(\infty)\right]e^{-t/(L/R_{\text{th}})}, \qquad \alpha = \frac{R}{2L}, \quad \omega_0 = \frac{1}{\sqrt{LC}}
 \]
 
-```mermaid
-flowchart LR
-  RLC["RLC serie: α = R/(2L), ω0 = 1/√(LC)"] --> C1{"Comparar α vs ω0"}
-  C1 -->|"α > ω0"| Over["Sobreamortiguado (2 polos reales)"]
-  C1 -->|"α = ω0"| Crit["Críticamente amortiguado"]
-  C1 -->|"α < ω0"| Under["Subamortiguado (polos complejos, oscila)"]
-```
+![Esquema de circuito transitorio RL y RLC serie](/content/figures/circuitos/m06-transitorio-rl-rlc.svg)
 
+> **Nota clave:** En un RLC serie: \(\alpha > \omega_0\) sobreamortiguado; \(\alpha = \omega_0\) críticamente amortiguado; \(\alpha < \omega_0\) subamortiguado (oscila).
 
-> **En 60 segundos:** Inductor en DC estable = cortocircuito; \(i_L\) es continua; \(\tau = L/R_{th}\). En RLC serie, \(\alpha < \omega_0\) produce oscilación.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Calcular \(v_o(t)\) en un transitorio RL siempre después de encontrar primero la variable continua \(i_L(t)\).
-> - **No:** Suponer que el voltaje sobre el inductor es continuo al abrir o cerrar un interruptor.
+#### Ejemplo 1: Problema real (Enginerdmath #1995) — Hallar \(v_o(t)\) para \(t \ge 0\)
 
-> **Predice antes de ejecutar:** En un circuito RL con \(i_L(0^-) = 2\text{ A}\), \(L = 0.5\text{ H}\), y para \(t \ge 0\) la bobina se descarga sobre \(R_{th} = 10\,\Omega\) (con salida \(v_o\) sobre una resistencia de \(4\,\Omega\) en serie), ¿cuánto vale \(v_o(t)\)?
->
-> **Respuesta:** \(\tau = 0.5/10 = 0.05\text{ s}\), \(i_L(t) = 2e^{-20t}\text{ A}\), por lo tanto \(v_o(t) = 4 \cdot i_L(t) = 8e^{-20t}\text{ V}\) para \(t \ge 0\).
+El interruptor del circuito de la imagen se **cierra** en \(t = 0\). Determina \(v_o(t)\) sobre el inductor de \(45\,\text{mH}\) para \(t > 0\).
 
-> **Trampa común:** Escribir \(\tau = R \cdot L\) por costumbre del RC: en el RL es **cociente** \(\tau = L / R_{th}\).
+![Problema real (Enginerdmath #1995) — Hallar \(v_o(t)\) para \(t \ge 0\)](/content/figures/parciales/rl-transitorio-1995.png)
 
-#### Glosario del tema
-- **Inductancia (H):** Propiedad de una bobina de oponerse a cambios de corriente almacenando energía magnética \(\frac{1}{2}LI^2\).
-- **Amortiguamiento crítico:** Frontera \(\alpha = \omega_0\) que regresa al equilibrio lo más rápido posible sin oscilar.
+**Desarrollo paso a paso:**
 
-</details>
+\[
+\begin{aligned}
+\text{1) Inductancia equivalente: } L_{\text{eq}} &= 45\,\text{mH} + 15\,\text{mH} = 60\,\text{mH} \\
+\text{2) Para } t < 0 \text{ (abierto, DC estable): } i_L(0^-) &= \frac{80\,\text{V}}{2\,\text{k}\Omega} = 40\,\text{mA} \;(\text{hacia abajo}) \\
+\text{3) Para } t > 0 \text{ (cerrado): } R_{\text{th}} &= 2\,\text{k}\Omega \parallel 3\,\text{k}\Omega = \frac{6}{5}\,\text{k}\Omega = 1.2\,\text{k}\Omega \\
+\tau &= \frac{L_{\text{eq}}}{R_{\text{th}}} = \frac{60\times 10^{-3}}{1.2\times 10^3} = 50\,\mu\text{s} \implies \frac{1}{\tau} = 20\,000\,\text{s}^{-1} \\
+\text{4) Corriente final } (t \to \infty,\; L \text{ en corto } \Rightarrow V_{\text{nodo}} = 0\,\text{V}): \\
+i_L(\infty) &= \frac{80\,\text{V}}{2\,\text{k}\Omega} + 10\,\text{mA} = 40 + 10 = 50\,\text{mA} \\
+\text{5) Corriente transitoria: } i_L(t) &= 50 + (40 - 50)e^{-20\,000 t} = 50 - 10e^{-20\,000 t}\,\text{mA} \\
+\text{6) Voltaje en } 45\,\text{mH}: v_o(t) &= L_1 \frac{di_L}{dt} = (45\times 10^{-3})(10\times 10^{-3})(20\,000)e^{-20\,000 t} = \mathbf{9\,e^{-20\,000 t}\,\text{V}}
+\end{aligned}
+\]
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Comprobación rápida en \(t = 0^+\): la fuente de \(10\,\text{mA}\) produce un salto total sobre ambos inductores de \((10\,\text{mA})(1.2\,\text{k}\Omega) = 12\,\text{V}\), y por divisor inductivo sobre \(45\,\text{mH}\) cae \(\frac{45}{60}(12\,\text{V}) = 9\,\text{V}\).
 
-#### Implementación paso a paso
+#### Ejemplo 2: Clasificación de un circuito RLC serie
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/07_rl_rlc.py` · Comando de verificación: `python3 src/07_rl_rlc.py`.
+Un RLC serie tiene \(L = 10\,\text{mH}\) y \(C = 10\,\mu\text{F}\). Clasifícalo para \(R = 20\,\Omega\) y halla el valor crítico \(R_{\text{crit}}\).
 
-**Paso 1 — Crea y ejecuta `src/07_rl_rlc.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/07_rl_rlc.py
-import math
-# Clasificador RLC serie
-def clasificar_rlc(R, L, C):
-    alpha = R / (2 * L)
-    w0 = 1 / math.sqrt(L * C)
-    tipo = "SOBREAMORTIGUADO" if alpha > w0 else ("CRÍTICO" if abs(alpha-w0)<1e-6 else "SUBAMORTIGUADO")
-    print(f"R={R}Ω, L={L*1e3}mH, C={C*1e6}µF -> α={alpha:.1f}, ω0={w0:.1f} -> {tipo}")
+**Desarrollo paso a paso:**
 
-clasificar_rlc(20, 10e-3, 10e-6)
-clasificar_rlc(100, 10e-3, 10e-6)
-EOF
-python3 src/07_rl_rlc.py
-```
+\[
+\begin{aligned}
+\omega_0 &= \frac{1}{\sqrt{(10\times 10^{-3})(10\times 10^{-6})}} = 3162.3\,\text{rad/s} \\
+\alpha &= \frac{20}{2(10\times 10^{-3})} = 1000\,\text{Np/s} < \omega_0 \implies \text{Subamortiguado (oscila)} \\
+R_{\text{crit}} &= 2\sqrt{\frac{L}{C}} = 2\sqrt{\frac{10^{-2}}{10^{-5}}} = 2\sqrt{1000} \approx 63.25\,\Omega
+\end{aligned}
+\]
 
-#### Ejercicio verificable 1
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-Ejecuta `src/07_rl_rlc.py` y verifica qué valor de \(R\) hace críticamente amortiguado a \(L=10\text{ mH}, C=10\,\mu\text{F}\).
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-**Respuesta esperada:** \(R_{crit} = 2\sqrt{L/C} = 2\sqrt{1000} \approx 63.25\,\Omega\).
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | \(L=200\text{ mH}, R=100\,\Omega \implies \tau\) | \(2\text{ ms}\) |
-| **2** | Comportamiento de L en DC estable | Cortocircuito (\(v_L = 0\)) |
-| **3** | Inductores \(4\text{ mH}\) y \(6\text{ mH}\) en serie | \(10\text{ mH}\) |
-| **4** | Energía en \(L=2\text{ H}\) con \(I=3\text{ A}\) | \(\frac{1}{2}(2)(9) = 9\text{ J}\) |
-| **5** | RLC con \(R=10\,\Omega, L=1\text{ H}, C=0.04\text{ F}\) | \(\alpha=5, \omega_0=5 \implies\) crítico |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Calcula \(\tau\) para un inductor de \(L = 200\,\text{mH}\) y \(R_{\text{th}} = 100\,\Omega\).
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 6] %s | Script: src/07_rl_rlc.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Qué paralelo directo tiene la ecuación característica de un RLC serie con Control 1?
-
-**Respuesta esperada:** Tiene exactamente la forma estándar de segundo orden \(s^2 + 2\zeta\omega_n s + \omega_n^2 = 0\) con \(\zeta = \alpha/\omega_0\).
+\[
+\begin{aligned}
+\tau &= \frac{0.2}{100} = 2\times 10^{-3}\,\text{s} = 2\,\text{ms}
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Fundamentos de Circuitos Eléctricos (5ª ed.)** — Alexander & Sadiku, Cap. 7–8 (Circuitos RL y RLC de 2.º orden).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora das el paso a la corriente alterna y el electromagnetismo en el [Módulo 7: AC, valor eficaz RMS y Biot-Savart](/curso/circuitos-electronica/7).
+Un inductor de \(2\,\text{H}\) transporta \(3\,\text{A}\). ¿Cuánta energía magnética almacena?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+E &= \frac{1}{2} L I^2 = \frac{1}{2}(2)(3^2) = 9\,\text{J}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Un RL con \(i_L(0) = 2\,\text{A}\), \(L = 0.5\,\text{H}\) se descarga en \(t = 0\) sobre \(R = 10\,\Omega\). Halla \(i_L(t)\) y \(v_L(t)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\tau &= \frac{0.5}{10} = 0.05\,\text{s} \implies i_L(t) = 2e^{-20t}\,\text{A} \\ v_L(t) &= L\frac{di_L}{dt} = (0.5)(-40e^{-20t}) = -20e^{-20t}\,\text{V}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Clasifica el RLC serie con \(R = 10\,\Omega\), \(L = 1\,\text{H}\) y \(C = 0.04\,\text{F}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\alpha &= \frac{10}{2(1)} = 5, \qquad \omega_0 = \frac{1}{\sqrt{0.04}} = 5 \implies \alpha = \omega_0 \;(\text{críticamente amortiguado})
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+En el problema real Enginerdmath #1995 de arriba, calcula el voltaje sobre el segundo inductor de \(15\,\text{mH}\) para \(t > 0\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+v_{15}(t) &= (15\times 10^{-3})\frac{di_L}{dt} = \frac{15}{45} v_o(t) = 3e^{-20\,000 t}\,\text{V}
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Alexander & Sadiku, Caps. 7–8 (Circuitos de primer y segundo orden).

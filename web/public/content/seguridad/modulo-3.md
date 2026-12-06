@@ -1,7 +1,5 @@
 # Módulo 3: Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)
 
-> **De dónde venimos:** En el [Módulo 2: Contraseñas y Sesiones](/curso/seguridad/2) dejaste listo en `~/labs/seguridad/aurora-sec`: *Módulo verificable src/06_passwords.mjs usando crypto.scrypt con sal aleatoria y tiempo constante*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)**.
-
 ## Aprende construyendo
 
 ### Tema 1: JWT bien hecho: expiración corta, refresh token rotation y trampas fatales · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - mantener access tokens cortos (5–15 min) y rotar refresh tokens en cada uso: Si roban un Refresh Token y se reutiliza, revocas toda la familia de tokens
 - nunca incluir pii ni secretos en el payload del jwt: Cualquiera puede decodificar el Base64
 
-> **Antes de empezar:** Un JWT no está cifrado (su payload es Base64 legible por cualquiera); solo está **firmado** para garantizar integridad.
+**Problema real:** Un equipo guarda la dirección o permisos confidenciales dentro del payload JWT, usa expiración de 30 días y acepta `alg: "none"`.
 
-> **Problema real:** Un equipo guarda la dirección o permisos confidenciales dentro del payload JWT, usa expiración de 30 días y acepta `alg: "none"`.
-
-> **Modelo mental:** Usa **Access Tokens** cortos (5–15 min), **Refresh Tokens** rotados con detección de reutilización, valida SIEMPRE `alg` permitido + `exp` + `iss` + `aud`, y nunca pongas secretos dentro del payload.
+**Modelo mental:** Usa **Access Tokens** cortos (5–15 min), **Refresh Tokens** rotados con detección de reutilización, valida SIEMPRE `alg` permitido + `exp` + `iss` + `aud`, y nunca pongas secretos dentro del payload.
 
 #### Cómo funciona
 
@@ -32,9 +28,8 @@ flowchart LR
 2. **Mantener Access Tokens cortos (5–15 min) y rotar Refresh Tokens en cada uso:** Si roban un Refresh Token y se reutiliza, revocas toda la familia de tokens.
 3. **Nunca incluir PII ni secretos en el payload del JWT:** Cualquiera puede decodificar el Base64.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Refresh Token Rotation:** Emisión de un refresh token nuevo e invalidación del anterior en cada renovación, permitiendo detectar robos si el viejo se vuelve a usar.
-
 
 [Laboratorio visual interactivo: Genera un par PKCE real y bloquea al atacante](/visuals/temas/seguridad/oauth2-pkce-hmac.html)
 
@@ -44,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/jwt-seguro.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/login-seguro.md` · Comando para probarlo: `test -f docs/jwt-seguro.md && echo "Guia JWT seguro lista"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/jwt-seguro.md`:
 
@@ -64,18 +57,15 @@ test -f docs/jwt-seguro.md && echo "Guia JWT seguro lista"
 
 Evitas los 4 errores que causan el 95 % de fallos con JWT.
 
-> **Salida esperada:**
-> ```text
-> Guia JWT seguro lista
-> ```
+**Salida esperada:**
+```text
+Guia JWT seguro lista
+```
 
 > **Trampa común:** Permitir revocar un usuario despedido pero tener Access Tokens válidos durante 7 días sin lista de revocación ni tokens cortos.
 
-> **Si algo falla:**
-> - **Nota:** Si tu app es un monolito web tradicional sin múltiples consumidores, las cookies de sesión respaldadas en Redis suelen ser más simples y revocables al instante que JWT.
-
-> **Dudas frecuentes:**
-> - *¿Qué es JWKS?* Un endpoint público (`/.well-known/jwks.json`) que publica las claves públicas actuales para validar JWTs rotando llaves sin cortes.
+**Si algo falla:**
+- **Nota:** Si tu app es un monolito web tradicional sin múltiples consumidores, las cookies de sesión respaldadas en Redis suelen ser más simples y revocables al instante que JWT.
 
 #### Ejercicio verificable 1
 ¿Por qué nunca debes guardar información confidencial (como número de tarjeta o contraseña) dentro del payload de un JWT estándar?
@@ -95,11 +85,9 @@ Al terminar este tema sabrás:
 - verificar el parámetro `state` (anti-csrf) y `nonce` (oidc): Protege la redirección del callback
 - validar estrictamente `redirect_uri` exacto en el servidor de identidad: Evita robo de códigos por Open Redirect
 
-> **Antes de empezar:** OAuth 2.0 es para **autorización** delegada («esta app puede leer tu calendario»); **OpenID Connect (OIDC)** añade encima la capa de **autenticación** («quién es el usuario» mediante el `id_token`).
+**Problema real:** Una app móvil o SPA usa el antiguo *Implicit Flow* (`response_type=token`) dejando el access token expuesto en la URL del historial del navegador.
 
-> **Problema real:** Una app móvil o SPA usa el antiguo *Implicit Flow* (`response_type=token`) dejando el access token expuesto en la URL del historial del navegador.
-
-> **Modelo mental:** **Authorization Code + PKCE** genera un secreto temporal (`code_verifier`) y envía su hash (`code_challenge`) al iniciar login: incluso si alguien intercepta el código en la redirección, no puede canjearlo sin el `code_verifier` original.
+**Modelo mental:** **Authorization Code + PKCE** genera un secreto temporal (`code_verifier`) y envía su hash (`code_challenge`) al iniciar login: incluso si alguien intercepta el código en la redirección, no puede canjearlo sin el `code_verifier` original.
 
 #### Cómo funciona
 
@@ -113,7 +101,7 @@ flowchart LR
 2. **Verificar el parámetro `state` (anti-CSRF) y `nonce` (OIDC):** Protege la redirección del callback.
 3. **Validar estrictamente `redirect_uri` exacto en el servidor de identidad:** Evita robo de códigos por Open Redirect.
 
-#### Glosario del tema
+#### Conceptos clave
 - **PKCE (Proof Key for Code Exchange):** Extensión obligatoria de OAuth 2.0/2.1 que protege el intercambio del código de autorización contra intercepción mediante `code_verifier` y `code_challenge`.
 - **OIDC:** Capa de identidad sobre OAuth 2.0 que provee un `id_token` JWT estandarizado para autenticar usuarios.
 
@@ -123,8 +111,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/08_pkce.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs` · Comando para probarlo: `node src/08_pkce.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/08_pkce.mjs`:
 
@@ -148,18 +134,15 @@ node src/08_pkce.mjs
 
 Implementaste en 4 líneas la criptografía exacta de PKCE (`S256`) exigida por OAuth 2.1.
 
-> **Salida esperada:**
-> ```text
-> { verifier: '...', challenge: '...', method: 'S256' }
-> ```
+**Salida esperada:**
+```text
+{ verifier: '...', challenge: '...', method: 'S256' }
+```
 
 > **Trampa común:** Incrustar un `client_secret` dentro de una app Flutter/React/Angular: los clientes públicos no pueden guardar secretos; para eso existe PKCE (o el patrón BFF).
 
-> **Si algo falla:**
-> - **OAuth 2.1:** Recomienda PKCE para TODOS los clientes, incluso servidores confidenciales.
-
-> **Dudas frecuentes:**
-> - *¿Qué es BFF en SPAs?* Un pequeño backend que custodia los tokens OAuth2 en sesión `HttpOnly` para que el navegador nunca vea tokens en JS.
+**Si algo falla:**
+- **OAuth 2.1:** Recomienda PKCE para TODOS los clientes, incluso servidores confidenciales.
 
 #### Ejercicio verificable 2
 ¿Qué problema resuelve el par `code_verifier` / `code_challenge` de PKCE en OAuth 2.0/2.1?
@@ -179,11 +162,9 @@ Al terminar este tema sabrás:
 - también comprobar permisos a nivel de función (*bfla*) en endpoints `/admin/*`: Ninguna ruta administrativa queda abierta solo porque está oculta en el menú
 - probar la política en `src/09_bola_rbac.mjs`: Verificación ejecutable directa
 
-> **Antes de empezar:** Autenticación responde «¿quién eres?»; Autorización responde «¿tienes permiso sobre ESTE recurso exacto?».
+**Problema real:** Un usuario autenticado cambia `/api/facturas/104` a `/api/facturas/105` y descarga la factura de otro cliente (**BOLA / IDOR**).
 
-> **Problema real:** Un usuario autenticado cambia `/api/facturas/104` a `/api/facturas/105` y descarga la factura de otro cliente (**BOLA / IDOR**).
-
-> **Modelo mental:** Verifica autorización en **cada operación** del servidor combinando rol (**RBAC**) y propiedad/atributos (**ABAC**: `recurso.duenoId === usuario.sub`) —idealmente directo en la cláusula `WHERE` SQL.
+**Modelo mental:** Verifica autorización en **cada operación** del servidor combinando rol (**RBAC**) y propiedad/atributos (**ABAC**: `recurso.duenoId === usuario.sub`) —idealmente directo en la cláusula `WHERE` SQL.
 
 #### Cómo funciona
 
@@ -198,7 +179,7 @@ flowchart LR
 2. **También comprobar permisos a nivel de función (*BFLA*) en endpoints `/admin/*`:** Ninguna ruta administrativa queda abierta solo porque está oculta en el menú.
 3. **Probar la política en `src/09_bola_rbac.mjs`:** Verificación ejecutable directa.
 
-#### Glosario del tema
+#### Conceptos clave
 - **BOLA / IDOR:** Vulnerabilidad crítica que permite a un usuario acceder o modificar objetos de otro usuario manipulando el identificador en la petición.
 - **BFLA:** Broken Function Level Authorization: permitir a usuarios normales invocar endpoints administrativos o privilegiados.
 
@@ -208,8 +189,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/09_bola_rbac.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/02_fail_closed.mjs` · Comando para probarlo: `node src/09_bola_rbac.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/09_bola_rbac.mjs`:
 
@@ -230,19 +209,16 @@ node src/09_bola_rbac.mjs
 
 Política centralizada, clara y fácil de cubrir con pruebas unitarias de seguridad.
 
-> **Salida esperada:**
-> ```text
-> Ajeno: false
-> Propio: true
-> ```
+**Salida esperada:**
+```text
+Ajeno: false
+Propio: true
+```
 
-> **Trampa común:** Confiar en ocultar el botón «Eliminar» en React/Flutter sin comprobar el rol en el servidor.
+**Trampa común:** Confiar en ocultar el botón «Eliminar» en React/Flutter sin comprobar el rol en el servidor.
 
-> **Si algo falla:**
-> - **Nota:** Escribe siempre una prueba negativa en CI por cada endpoint protegido verificando que un usuario ajeno recibe `403` (o `404`).
-
-> **Dudas frecuentes:**
-> - *¿Cuándo usar ABAC?* Cuando el permiso depende de atributos dinámicos (ej. horario, país, estado del pedido o pertenencia a una organización multi-tenant).
+**Si algo falla:**
+- **Nota:** Escribe siempre una prueba negativa en CI por cada endpoint protegido verificando que un usuario ajeno recibe `403` (o `404`).
 
 #### Ejercicio verificable 3
 ¿Qué diferencia hay entre BOLA (IDOR) y BFLA según el OWASP API Top 10?
@@ -251,4 +227,40 @@ Política centralizada, clara y fácil de cubrir con pruebas unitarias de seguri
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Validador estricto de acceso BOLA/RBAC y guía OAuth2+PKCE en aurora-sec* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 4: Inyecciones y SSRF](/curso/seguridad/4) continuaremos sobre estos mismos archivos para avanzar a **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

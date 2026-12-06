@@ -16,8 +16,6 @@ pantalla, guardar y restaurar.
 **Esquema del módulo:** Tema 1 (`NavigationStack` con camino tipado) → Tema 2 (hojas, alertas y diálogos) → Tema 3
 (`TabView`) → Tema 4 (enlaces profundos y restauración) → Proyecto 40.
 
-> **De dónde venimos:** En el [Módulo 2: Estado](/curso/ios/2) cerraste *Práctica verificable de Estado*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-3`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Navegación**.
-
 ## Aprende construyendo
 
 ### Tema 1: NavigationStack con un camino tipado · Intermedio · 50 min
@@ -43,42 +41,11 @@ detalle sin que la persona toque la fila.
 Este tema usa **`@Observable` y `@Bindable`** (Módulo 2, Tema 3), **el entorno** (Módulo 2, Tema 4) y **`enum` con
 valores asociados** (Módulo 0, Tema 3).
 
-#### Glosario del tema
-
-**`NavigationStack`**
-- **Definición técnica:** contenedor que muestra una vista raíz y, encima, una pila de vistas; con `init(path:root:)` la pila es un `Binding` a una colección de valores `Hashable`.
-- **En palabras sencillas:** una pila de hojas de papel; ves la de arriba y el botón «Atrás» quita una.
+#### Conceptos clave
+- **`NavigationStack`:** contenedor que muestra una vista raíz y, encima, una pila de vistas; con `init(path:root:)` la pila es un `Binding` a una colección de valores `Hashable`.
 - **Dónde se rompe la comparación:** la pila no guarda vistas, guarda **valores**; la vista de cada valor se construye cuando hace falta.
-- **Ejemplo:** `NavigationStack(path: $editable.rutaEnvios) { ListaParadas() … }`.
-- **Error típico:** poner un `NavigationStack` dentro de otro (por ejemplo, en el detalle): aparecen dos barras.
-
-**camino (`path`)**
-- **Definición técnica:** la colección que describe qué hay apilado sobre la raíz; SwiftUI la lee para mostrar y la escribe cuando la persona retrocede.
-- **En palabras sencillas:** la lista de paradas del recorrido actual.
+- **camino (`path`):** la colección que describe qué hay apilado sobre la raíz; SwiftUI la lee para mostrar y la escribe cuando la persona retrocede.
 - **Dónde se rompe la comparación:** es un estado como cualquier otro: si lo cambias, la pantalla cambia, con animación incluida.
-- **Ejemplo:** `[.envio(guia: "EN-4472"), .firma(guia: "EN-4472")]` muestra la firma con el detalle debajo.
-- **Error típico:** guardar en el camino objetos vivos (un modelo con conexión) en vez de identificadores.
-
-**`NavigationLink(value:)`**
-- **Definición técnica:** un control que, al tocarse, agrega su valor al camino de la pila más cercana; no sabe qué vista se mostrará.
-- **En palabras sencillas:** un botón que dice «ve a la guía EN-4472», no «muestra esta pantalla».
-- **Dónde se rompe la comparación:** si ninguna `navigationDestination` atiende ese tipo de valor, el enlace no lleva a ninguna parte.
-- **Ejemplo:** `NavigationLink(value: Destino.firma(guia: guia)) { Label("Registrar firma", …) }`.
-- **Error típico:** pasar un valor que no es `Hashable` (no compila) o uno de un tipo sin destino (no navega).
-
-**`navigationDestination(for:)`**
-- **Definición técnica:** modificador que registra, para un tipo de valor, la función que construye la vista; se pone dentro del `NavigationStack`, fuera de contenedores perezosos.
-- **En palabras sencillas:** el mostrador que dice qué pantalla corresponde a cada tipo de boleto.
-- **Dónde se rompe la comparación:** si lo pones dentro de una fila de `List`, puede que la pila no lo vea cuando lo necesita.
-- **Ejemplo:** `.navigationDestination(for: Destino.self) { destino in VistaDestino(destino: destino) }`.
-- **Error típico:** declarar un destino distinto en cada pantalla para el mismo tipo.
-
-**`NavigationPath`**
-- **Definición técnica:** colección de SwiftUI que acepta valores `Hashable` de tipos **distintos** (con borrado de tipo) y se puede codificar si todos son `Codable`.
-- **En palabras sencillas:** una pila donde caben boletos de cualquier clase.
-- **Dónde se rompe la comparación:** pierdes el tipo: no puedes preguntar «¿la segunda pantalla es una firma?» sin decodificar. Un arreglo de un `enum` propio lo dice directo.
-- **Ejemplo:** el ejemplo de error de este tema la usa para empujar una `Parada`.
-- **Error típico:** usarla por defecto cuando todas las pantallas caben en un solo `enum`.
 
 #### CÓMO FUNCIONA
 
@@ -750,20 +717,20 @@ Lo que dijo cada uno:
   para un valor. Con el destino dentro de la `List` pasó lo mismo: al ignorar el destino, la pantalla empujada es el
   mismo triángulo. Una persona usuaria vería una pantalla en blanco con un botón para volver.
 
-> **Error común.** Empujar un valor de un tipo que ninguna `navigationDestination` atiende. Compila sin problema, el
-> camino crece y, en iOS 27.2, SwiftUI no avisa nada en la consola: solo aparece una pantalla vacía con un triángulo
-> amarillo. Un solo `enum`
-> con todos los destinos y un solo `navigationDestination` para él lo evitan.
+**Error común.** Empujar un valor de un tipo que ninguna `navigationDestination` atiende. Compila sin problema, el
+camino crece y, en iOS 27.2, SwiftUI no avisa nada en la consola: solo aparece una pantalla vacía con un triángulo
+amarillo. Un solo `enum`
+con todos los destinos y un solo `navigationDestination` para él lo evitan.
 
-> **Error común.** Poner `navigationDestination` dentro de las filas de una `List` o de un `LazyVStack`. La pila puede
-> necesitar el destino de una fila que aún no se creó. Ponlo en la raíz del `NavigationStack`, como en `PilaRuta`.
+**Error común.** Poner `navigationDestination` dentro de las filas de una `List` o de un `LazyVStack`. La pila puede
+necesitar el destino de una fila que aún no se creó. Ponlo en la raíz del `NavigationStack`, como en `PilaRuta`.
 
-> **Buena práctica.** Guarda en el camino solo identificadores (la guía, el nombre del barrio) y busca los datos al
-> construir la vista. Así el camino se puede guardar en JSON (Tema 4) y no muestra datos viejos si el modelo cambió.
+**Buena práctica.** Guarda en el camino solo identificadores (la guía, el nombre del barrio) y busca los datos al
+construir la vista. Así el camino se puede guardar en JSON (Tema 4) y no muestra datos viejos si el modelo cambió.
 
-> **Prevenir errores.** Prueba la navegación como dato: en el núcleo, que cada acción deje el arreglo esperado; en el
-> simulador, que el arreglo produzca la pantalla esperada. Es lo que hacen `NucleoTests` y
-> `laPilaMandaYElBotonAtrasLaActualiza`.
+**Prevenir errores.** Prueba la navegación como dato: en el núcleo, que cada acción deje el arreglo esperado; en el
+simulador, que el arreglo produzca la pantalla esperada. Es lo que hacen `NucleoTests` y
+`laPilaMandaYElBotonAtrasLaActualiza`.
 
 #### Checkpoint 1.1
 ¿Qué muestra la app si `rutaEnvios` es `[.barrio(nombre: "Chicó"), .envio(guia: "EN-4471")]`?
@@ -776,8 +743,6 @@ negocio (EN-4471 es de Chapinero): validar eso es trabajo tuyo.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -855,42 +820,11 @@ formulario dentro de la hoja no tenía barra ni botón para cancelar.
 Este tema usa **el navegador y la pila** (Tema 1), **enlaces** (Módulo 2, Tema 2) y **el entorno** (Módulo 2, Tema
 4: `dismiss` es un valor del entorno).
 
-#### Glosario del tema
-
-**`.sheet(item:)`**
-- **Definición técnica:** presenta una hoja mientras el enlace a un opcional `Identifiable` no sea `nil`; el contenido recibe el valor desempaquetado, y al cerrarse la hoja SwiftUI escribe `nil`.
-- **En palabras sencillas:** «muestra la hoja de **esto**»; sin «esto», no hay hoja.
+#### Conceptos clave
+- **`.sheet(item:)`:** presenta una hoja mientras el enlace a un opcional `Identifiable` no sea `nil`; el contenido recibe el valor desempaquetado, y al cerrarse la hoja SwiftUI escribe `nil`.
 - **Dónde se rompe la comparación:** si cambias el valor por otro con distinto `id` mientras está abierta, SwiftUI cierra la hoja y abre la nueva.
-- **Ejemplo:** `.sheet(item: $editable.hoja) { hoja in VistaHoja(hoja: hoja) }`.
-- **Error típico:** usar `sheet(isPresented:)` y leer la guía de otra variable que puede no estar lista.
-
-**`presentationDetents`**
-- **Definición técnica:** alturas en las que puede quedar una hoja (`.medium`, `.large`, una fracción o una altura fija); la persona cambia entre ellas arrastrando.
-- **En palabras sencillas:** media hoja o hoja completa.
+- **`presentationDetents`:** alturas en las que puede quedar una hoja (`.medium`, `.large`, una fracción o una altura fija); la persona cambia entre ellas arrastrando.
 - **Dónde se rompe la comparación:** se aplica al **contenido** de la hoja, no a la vista que la presenta.
-- **Ejemplo:** `VistaHoja(hoja: hoja).presentationDetents([.medium, .large])`.
-- **Error típico:** ponerlo fuera del closure de `.sheet` y que no tenga efecto.
-
-**`dismiss`**
-- **Definición técnica:** acción del entorno (`@Environment(\.dismiss)`) que cierra la presentación actual (hoja, pantalla completa) o retrocede en la pila si la vista fue empujada.
-- **En palabras sencillas:** el botón «cerrar» que trae cada presentación.
-- **Dónde se rompe la comparación:** cierra la presentación de la vista que lo lee; leído en la vista que presenta, cerraría otra cosa.
-- **Ejemplo:** `Button("Cancelar") { cerrar() }` en `HojaNovedad`.
-- **Error típico:** pasar a la hoja un `Binding<Bool>` solo para que se cierre.
-
-**`.alert(isPresented:presenting:)`**
-- **Definición técnica:** alerta del sistema con título, mensaje y botones; con `presenting:` los closures reciben el dato que se confirma. Un botón con `role: .cancel` se ubica como cancelar; uno `.destructive` se pinta en rojo.
-- **En palabras sencillas:** una pregunta que bloquea hasta que se responde.
-- **Dónde se rompe la comparación:** pide un `Binding<Bool>`; si tu estado es un opcional, hace falta una propiedad que lo traduzca.
-- **Ejemplo:** `isPresented: $editable.hayConfirmacion, presenting: nav.confirmacion`.
-- **Error típico:** pasar un `Bool` (no compila) o un `Binding(get:set:)` que no borra el dato al cerrar.
-
-**`confirmationDialog`**
-- **Definición técnica:** lista de acciones del sistema para confirmar o elegir entre varias acciones (en iOS 27.2, en el iPhone, sale como un globo junto al botón que la abrió); con `titleVisibility: .visible` muestra el título.
-- **En palabras sencillas:** un menú de «¿qué quieres hacer?».
-- **Dónde se rompe la comparación:** no es para avisos sin elección: para eso, una alerta.
-- **Ejemplo:** «¿Cerrar la ruta?» en Ajustes, con «Cerrar y enviar resumen».
-- **Error típico:** usar una alerta con cuatro botones en vez de un diálogo.
 
 #### CÓMO FUNCIONA
 
@@ -1152,21 +1086,21 @@ errores/t2-alerta-sin-enlace.swift:9:59: error: cannot convert value of type 'Bo
 - El compilador: `cannot convert value of type 'Bool' to expected argument type 'Binding<Bool>'`. La alerta necesita
   poder escribir `false` al cerrarse, y un `Bool` suelto no se puede escribir: hace falta `$confirmar`.
 
-> **Error común.** Abrir una hoja con un `Bool` y leer el dato de otra variable (`sheet(isPresented:)` más una
-> `guiaSeleccionada`). Las dos cambian por separado y la hoja puede mostrarse con el dato anterior o vacío. Con
-> `sheet(item:)`, el dato **es** la condición.
+**Error común.** Abrir una hoja con un `Bool` y leer el dato de otra variable (`sheet(isPresented:)` más una
+`guiaSeleccionada`). Las dos cambian por separado y la hoja puede mostrarse con el dato anterior o vacío. Con
+`sheet(item:)`, el dato **es** la condición.
 
-> **Error común.** Construir la alerta con `Binding(get: { x != nil }, set: { _ in })`, que no borra nada al
-> cerrarse. El dato queda puesto aunque la alerta ya no se vea, y el resto de la app cree que hay una confirmación
-> pendiente. La propiedad `hayConfirmacion` del navegador borra al recibir `false`, y una prueba del núcleo lo
-> comprueba.
+**Error común.** Construir la alerta con `Binding(get: { x != nil }, set: { _ in })`, que no borra nada al
+cerrarse. El dato queda puesto aunque la alerta ya no se vea, y el resto de la app cree que hay una confirmación
+pendiente. La propiedad `hayConfirmacion` del navegador borra al recibir `false`, y una prueba del núcleo lo
+comprueba.
 
-> **Buena práctica.** Pon las acciones destructivas detrás de una confirmación con `role: .destructive`, y deja que el
-> sistema ubique «Cancelar» (`role: .cancel`): así la app se comporta como el resto de iOS.
+**Buena práctica.** Pon las acciones destructivas detrás de una confirmación con `role: .destructive`, y deja que el
+sistema ubique «Cancelar» (`role: .cancel`): así la app se comporta como el resto de iOS.
 
-> **Prevenir errores.** Si la hoja necesita barra, dale su propio `NavigationStack` y cierra con `dismiss`. No le pases
-> enlaces ni funciones del que la presenta solo para cerrarla: la hoja debe funcionar igual se abra desde donde se
-> abra.
+**Prevenir errores.** Si la hoja necesita barra, dale su propio `NavigationStack` y cierra con `dismiss`. No le pases
+enlaces ni funciones del que la presenta solo para cerrarla: la hoja debe funcionar igual se abra desde donde se
+abra.
 
 #### Checkpoint 2.1
 Con la hoja de novedad de EN-4472 abierta, un enlace profundo pide abrir EN-4471. ¿Qué hace `nav.abrir(url)` con la
@@ -1179,8 +1113,6 @@ Respuesta: la cierra (`hoja = nil`) antes de cambiar la pila. Es una decisión d
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El formulario
 Crea `Presentaciones.swift` y prueba la hoja en la app con `-escena hoja`. Arrástrala a pantalla completa.
@@ -1251,42 +1183,11 @@ cuando una novedad llega por notificación, no hay forma de llevarla al historia
 
 Este tema usa **el navegador y la pila** (Tema 1) y **el entorno** (Módulo 2, Tema 4).
 
-#### Glosario del tema
-
-**`TabView`**
-- **Definición técnica:** contenedor que muestra una de varias vistas hijas y una barra de pestañas para cambiar entre ellas; conserva el estado de cada pestaña mientras no se ve.
-- **En palabras sencillas:** las pestañas de un archivador.
+#### Conceptos clave
+- **`TabView`:** contenedor que muestra una de varias vistas hijas y una barra de pestañas para cambiar entre ellas; conserva el estado de cada pestaña mientras no se ve.
 - **Dónde se rompe la comparación:** cada pestaña mantiene su pila y su desplazamiento; cambiar de pestaña no es navegar hacia atrás.
-- **Ejemplo:** `TabView(selection: $editable.pestana) { Tab(…) … }` en `Raiz`.
-- **Error típico:** poner un `NavigationStack` **alrededor** del `TabView`: todas las pestañas comparten una barra y una pila.
-
-**`Tab`**
-- **Definición técnica:** desde iOS 18, cada pestaña se declara con `Tab(_:systemImage:value:content:)`; `value` es el valor que identifica la pestaña en la selección.
-- **En palabras sencillas:** la etiqueta de cada separador del archivador.
+- **`Tab`:** desde iOS 18, cada pestaña se declara con `Tab(_:systemImage:value:content:)`; `value` es el valor que identifica la pestaña en la selección.
 - **Dónde se rompe la comparación:** antes se usaba `.tabItem { Label(…) }` y `.tag(…)` sobre cada vista; los dos estilos no se mezclan en el mismo `TabView`.
-- **Ejemplo:** `Tab("Historial", systemImage: "clock.arrow.circlepath", value: Pestana.historial) { PilaHistorial() }`.
-- **Error típico:** un `value` de otro tipo que el de la selección: la pestaña no se puede elegir desde el código.
-
-**selección de pestaña**
-- **Definición técnica:** el enlace que recibe `TabView(selection:)`; SwiftUI lo escribe cuando la persona toca una pestaña y lo lee para saber cuál mostrar.
-- **En palabras sencillas:** qué separador está abierto, guardado como dato.
-- **Dónde se rompe la comparación:** como cualquier estado, cambiarlo desde el código cambia la pantalla.
-- **Ejemplo:** `nav.pestana = .historial` en la escena `historial` y en los enlaces del Tema 4.
-- **Error típico:** usar un `Int` como selección y que el orden de las pestañas cambie su significado.
-
-**pila por pestaña**
-- **Definición técnica:** cada pestaña tiene su propio `NavigationStack` con su propio camino (`rutaEnvios`, `rutaHistorial`).
-- **En palabras sencillas:** cada separador tiene su propio montón de hojas.
-- **Dónde se rompe la comparación:** volver al inicio en una pestaña no toca las otras.
-- **Ejemplo:** `PilaRuta` y `PilaHistorial`, cada una con su `navigationDestination`.
-- **Error típico:** compartir un solo arreglo entre dos pilas: empujar en una aparece en la otra.
-
-**`badge`**
-- **Definición técnica:** modificador que muestra un número o un texto corto sobre la pestaña.
-- **En palabras sencillas:** el globito rojo con el número.
-- **Dónde se rompe la comparación:** con 0 no se muestra; para «hay algo nuevo» sin número, usa un texto.
-- **Ejemplo:** `.badge(nav.paradas.filter { !$0.fallida }.count)` en la pestaña Ruta.
-- **Error típico:** calcular el número en otro lugar y olvidar actualizarlo; aquí se lee del modelo y se actualiza solo.
 
 #### CÓMO FUNCIONA
 
@@ -1519,18 +1420,18 @@ struct AjustesVista: View {
 - Las dos pilas son independientes: la ruta puede estar en una firma mientras el historial está en su raíz. Lo
   comprueba la estructura del `Navegador` (dos arreglos) y lo puedes ver en el Paso 3.
 
-> **Error común.** Envolver el `TabView` en un `NavigationStack`. Todas las pestañas quedan bajo una sola barra y
-> una sola pila, y al empujar una pantalla desaparece la barra de pestañas. Cada pestaña lleva su propio
-> `NavigationStack` dentro.
+**Error común.** Envolver el `TabView` en un `NavigationStack`. Todas las pestañas quedan bajo una sola barra y
+una sola pila, y al empujar una pantalla desaparece la barra de pestañas. Cada pestaña lleva su propio
+`NavigationStack` dentro.
 
-> **Error común.** Identificar las pestañas con números (`.tag(0)`, `.tag(1)`). Al reordenar o agregar una pestaña,
-> los números cambian de significado y los enlaces abren la pestaña equivocada. Usa un `enum`.
+**Error común.** Identificar las pestañas con números (`.tag(0)`, `.tag(1)`). Al reordenar o agregar una pestaña,
+los números cambian de significado y los enlaces abren la pestaña equivocada. Usa un `enum`.
 
-> **Buena práctica.** Cada pestaña es una sección de nivel superior que tiene sentido por sí sola. Las acciones (crear,
-> filtrar) van en la barra o en una hoja, no en una pestaña.
+**Buena práctica.** Cada pestaña es una sección de nivel superior que tiene sentido por sí sola. Las acciones (crear,
+filtrar) van en la barra o en una hoja, no en una pestaña.
 
-> **Prevenir errores.** Prueba la navegación entre pestañas como dato en el núcleo (`abrirUnEnlaceCierraLaHoja…`
-> cambia de `ajustes` a `ruta`) y revisa en el simulador que cada pestaña conserva su pila al volver a ella.
+**Prevenir errores.** Prueba la navegación entre pestañas como dato en el núcleo (`abrirUnEnlaceCierraLaHoja…`
+cambia de `ajustes` a `ruta`) y revisa en el simulador que cada pestaña conserva su pila al volver a ella.
 
 #### Checkpoint 3.1
 Estás en la firma de EN-4472 (pestaña Ruta), cambias a Historial y vuelves a Ruta. ¿Qué ves?
@@ -1541,8 +1442,6 @@ Respuesta: la firma de EN-4472: la pila de Ruta (`rutaEnvios`) no cambió al cam
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Las pestañas
 Crea `Raiz.swift` y abre la app sin escena: tres pestañas, insignia 3.
@@ -1612,42 +1511,11 @@ que estaba.
 
 Este tema usa **el navegador** (Temas 1 a 3), **`Codable`** (Módulo 0, Tema 3) y **`Result` y errores** (Módulo 0).
 
-#### Glosario del tema
-
-**esquema de URL**
-- **Definición técnica:** prefijo propio (`envios://`) que la app declara en `CFBundleURLTypes` de su `Info.plist`; el sistema abre la app cuando alguien abre una URL con ese esquema.
-- **En palabras sencillas:** el apellido de los enlaces que son para tu app.
+#### Conceptos clave
+- **esquema de URL:** prefijo propio (`envios://`) que la app declara en `CFBundleURLTypes` de su `Info.plist`; el sistema abre la app cuando alguien abre una URL con ese esquema.
 - **Dónde se rompe la comparación:** cualquier app puede declarar el mismo esquema; para enlaces que solo tu app puede reclamar existen los enlaces universales (`https://` con un dominio tuyo).
-- **Ejemplo:** `CFBundleURLSchemes = [envios]` en `app/Info.plist`.
-- **Error típico:** confiar en que un enlace con tu esquema lo creó tu sistema.
-
-**enlace profundo**
-- **Definición técnica:** URL que describe un lugar dentro de la app (pestaña, pila y, si hace falta, una presentación), no solo «abre la app».
-- **En palabras sencillas:** la dirección exacta de una pantalla.
+- **enlace profundo:** URL que describe un lugar dentro de la app (pestaña, pila y, si hace falta, una presentación), no solo «abre la app».
 - **Dónde se rompe la comparación:** la URL dice a dónde ir; si ese lugar ya no existe (la guía se canceló), la app debe decirlo.
-- **Ejemplo:** `envios://envio/EN-4473/firma` → pestaña Ruta, pila `[envio, firma]`.
-- **Error típico:** armar la pantalla directamente desde la URL sin pasar por el mismo navegador que usan los toques.
-
-**`onOpenURL`**
-- **Definición técnica:** modificador que recibe las URL que el sistema entrega a la app, tanto si estaba abierta como si se abrió por el enlace.
-- **En palabras sencillas:** el buzón de enlaces de la app.
-- **Dónde se rompe la comparación:** solo llega lo que el sistema entrega: sin el esquema declarado, el enlace no abre la app.
-- **Ejemplo:** `.onOpenURL { url in nav.abrir(url) }` en `NavegacionApp`.
-- **Error típico:** ponerlo en una vista que no existe cuando llega el enlace (dentro de una pestaña no visible).
-
-**validación de entrada**
-- **Definición técnica:** comprobar esquema, destino, formato de cada parte y que no sobren partes, y devolver un rechazo con motivo en vez de adivinar.
-- **En palabras sencillas:** revisar la dirección antes de salir a buscarla.
-- **Dónde se rompe la comparación:** validar el formato no es autorizar: que la guía tenga forma de guía no significa que la persona pueda verla.
-- **Ejemplo:** `EN-\d{4}` exacto con `wholeMatch`; `envios://envio/4472` se rechaza.
-- **Error típico:** aceptar cualquier texto y fallar más adelante con un error confuso.
-
-**restauración**
-- **Definición técnica:** guardar el estado de navegación al salir (aquí, el arreglo de destinos en JSON) y aplicarlo al volver; con SwiftUI se suele guardar en `@SceneStorage` o en un archivo.
-- **En palabras sencillas:** dejar un marcador en el libro.
-- **Dónde se rompe la comparación:** lo restaurado puede ser viejo: la guía ya se entregó o se canceló; hay que validarlo igual que un enlace.
-- **Ejemplo:** `[{"envio":{"guia":"EN-4472"}},{"firma":{"guia":"EN-4472"}}]`.
-- **Error típico:** guardar objetos enteros en vez de identificadores y restaurar datos desactualizados.
 
 #### CÓMO FUNCIONA
 
@@ -2061,20 +1929,20 @@ Y el resultado de cada enlace, entregado con `-enlace` al mismo `nav.abrir(_:)` 
 - Con `pedidos://` el sistema ni pregunta: `LSApplicationWorkspaceErrorDomain error 115`, código de salida 115.
   Ninguna app declara ese esquema y el enlace no lleva a ninguna parte.
 
-> **Error común.** Construir pantallas directamente con lo que trae la URL (`DetalleParada(guia: url.lastPathComponent)`).
-> Cualquier texto se vuelve una guía y la navegación por enlaces queda distinta de la de los toques. Pasa la URL por
-> un intérprete que valide y por el mismo navegador.
+**Error común.** Construir pantallas directamente con lo que trae la URL (`DetalleParada(guia: url.lastPathComponent)`).
+Cualquier texto se vuelve una guía y la navegación por enlaces queda distinta de la de los toques. Pasa la URL por
+un intérprete que valide y por el mismo navegador.
 
-> **Error común.** Olvidar declarar el esquema: la app compila y funciona, pero el enlace no la abre (es lo que pasa
-> con `pedidos://` arriba). Y con carpetas sincronizadas, deja el `Info.plist` parcial fuera de `App/`: todo lo que
-> está en esa carpeta entra a la app como código o recurso, y un `Info.plist` no debe copiarse como recurso.
+**Error común.** Olvidar declarar el esquema: la app compila y funciona, pero el enlace no la abre (es lo que pasa
+con `pedidos://` arriba). Y con carpetas sincronizadas, deja el `Info.plist` parcial fuera de `App/`: todo lo que
+está en esa carpeta entra a la app como código o recurso, y un `Info.plist` no debe copiarse como recurso.
 
-> **Buena práctica.** Trata los enlaces como entrada no confiable: valida el formato, rechaza lo que sobre, explica el
-> rechazo a la persona y, al cargar los datos, comprueba que la persona puede ver esa guía. La validación de formato
-> no es autorización.
+**Buena práctica.** Trata los enlaces como entrada no confiable: valida el formato, rechaza lo que sobre, explica el
+rechazo a la persona y, al cargar los datos, comprueba que la persona puede ver esa guía. La validación de formato
+no es autorización.
 
-> **Prevenir errores.** Mantén una tabla de URL de prueba (válidas y malas) en las pruebas del núcleo, como
-> `rechazos`. Cada vez que agregues un destino, agrega su enlace y su rechazo.
+**Prevenir errores.** Mantén una tabla de URL de prueba (válidas y malas) en las pruebas del núcleo, como
+`rechazos`. Cada vez que agregues un destino, agrega su enlace y su rechazo.
 
 #### Checkpoint 4.1
 ¿Qué hace la app con `envios://envio/EN-4472/firma/extra`?
@@ -2086,8 +1954,6 @@ Respuesta: la rechaza con «El enlace tiene partes de más: firma/extra.»: desp
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El intérprete
 Crea `EnlaceProfundo.swift`, `Enlaces/main.swift` y las pruebas; ejecuta `.build/debug/Enlaces` y `swift test`.
@@ -2291,4 +2157,40 @@ destinos, hojas y alertas), la tabla de enlaces aceptados y rechazados, y qué s
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 4: Concurrencia](/curso/ios/4) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Concurrencia moderna: async/await**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Navegación** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Navegación** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Navegación** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

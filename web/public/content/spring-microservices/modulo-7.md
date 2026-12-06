@@ -1,7 +1,5 @@
 # Módulo 7: Seguridad en microservicios: JWT, JWKS, BOLA y mTLS
 
-> **De dónde venimos:** En el [Módulo 6: Resiliencia](/curso/spring-microservices/6) dejaste listo en `~/labs/spring-microservices/aurora-spring-ms`: *Llamada pedidos -> catalogo protegida con Circuit Breaker, Bulkhead, Timeout Budget y fallback controlado*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-microservices/aurora-spring-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Seguridad en microservicios: JWT, JWKS, BOLA y mTLS**.
-
 ## Aprende construyendo
 
 ### Tema 1: Zero-Trust: cada microservicio valida su propio JWT con JWKS · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - configurar cada microservicio como `OAuth2 Resource Server` validando JWT contra `jwk-set-uri`
 - mantener `deny-by-default` dejando únicamente `/actuator/health/**` accesible para probes internas
 
-> **Antes de empezar:** Si un atacante compromete un contenedor secundario en la misma red interna y `pedidos-service` no valida JWT, puede emitir pedidos o leer cualquier dato sin restricciones.
+**Problema real:** El equipo valida JWT únicamente en `gateway-service` y deja `pedidos-service` completamente abierto en red interna; un fallo SSRF expone toda la API interna.
 
-> **Problema real:** El equipo valida JWT únicamente en `gateway-service` y deja `pedidos-service` completamente abierto en red interna; un fallo SSRF expone toda la API interna.
-
-> **Modelo mental:** **Zero-Trust** significa que incluso dentro del edificio cada oficina (`catalogo`, `pedidos`, `pagos`) revisa tu credencial JWT localmente usando la clave pública cacheada (JWKS), sin hacer llamadas extra al servidor de identidad.
+**Modelo mental:** **Zero-Trust** significa que incluso dentro del edificio cada oficina (`catalogo`, `pedidos`, `pagos`) revisa tu credencial JWT localmente usando la clave pública cacheada (JWKS), sin hacer llamadas extra al servidor de identidad.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Comprobar scopes mínimos por ruta:** `POST /api/v1/pedidos` exige `hasAuthority("SCOPE_pedidos:write")`.
 3. **Separar puerto de Actuator si es posible:** `management.server.port: 9082` aísla `/actuator/**` del tráfico de usuarios.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Zero-Trust:** Modelo de seguridad («nunca confíes, verifica siempre») donde ninguna petición interna se considera confiable solo por venir de la red privada.
 - **Token Relay:** Propagación segura del `Authorization: Bearer <jwt>` recibido hacia el microservicio vecino para conservar el contexto del usuario.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PedidosSecurityConfig.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -93,18 +87,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 `pedidos-service` exige el scope exacto `pedidos:write` al crear pedidos y rechaza toda ruta no autorizada explícitamente.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** Aceptar cabeceras sin firma como `X-User-Id: admin` confiando en que solo el Gateway puede enviarlas: si alguien alcanza el servicio directamente, falsifica cualquier identidad.
 
-> **Si algo falla:**
-> - **`403 Forbidden` teniendo un JWT válido:** Inspecciona el claim `scope` del JWT y recuerda que Spring añade el prefijo `SCOPE_` por defecto.
-
-> **Dudas frecuentes:**
-> - *¿Qué token usa un job nocturno sin usuario humano?* OAuth2 **Client Credentials Grant**, emitiendo un JWT de máquina-a-máquina con scopes acotados.
+**Si algo falla:**
+- **`403 Forbidden` teniendo un JWT válido:** Inspecciona el claim `scope` del JWT y recuerda que Spring añade el prefijo `SCOPE_` por defecto.
 
 #### Ejercicio verificable 1
 ¿Por qué es peligroso autenticar microservicios internos confiando únicamente en una cabecera plana `X-User-Id` enviada por el Gateway?
@@ -124,11 +115,9 @@ Al terminar este tema sabrás:
 - propagar el token hacia servicios vecinos mediante un `ClientHttpRequestInterceptor` en `RestClient`
 - evitar fugas de datos entre clientes (*multi-tenant* / BOLA) con pruebas automatizadas
 
-> **Antes de empezar:** Cada pedido creado en `pedidos-service` debe registrar `clienteId = jwt.getSubject()` tomado del token verificado, nunca del JSON enviado por el usuario.
+**Problema real:** Un usuario envía `GET /api/v1/pedidos/{otroUuid}` y el servicio devuelve el pedido porque solo validó que el JWT era válido sin comprobar que `pedido.clienteId.equals(jwt.getSubject())`.
 
-> **Problema real:** Un usuario envía `GET /api/v1/pedidos/{otroUuid}` y el servicio devuelve el pedido porque solo validó que el JWT era válido sin comprobar que `pedido.clienteId.equals(jwt.getSubject())`.
-
-> **Modelo mental:** El `sub` del JWT es tu cédula sellada: `pedidos-service` estampa esa cédula al crear el pedido y exige que coincida en toda consulta posterior.
+**Modelo mental:** El `sub` del JWT es tu cédula sellada: `pedidos-service` estampa esa cédula al crear el pedido y exige que coincida en toda consulta posterior.
 
 #### Cómo funciona
 
@@ -142,7 +131,7 @@ flowchart LR
 2. **Filtrar por `cliente_id` en el repositorio:** `findByIdAndClienteId(id, jwt.getSubject())` cierra BOLA en una línea.
 3. **Propagar cabecera `Authorization` solo a hosts internos de confianza:** Jamás reenvíes el JWT del usuario hacia APIs de terceros externas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Token Leakage:** Fuga crítica que ocurre al reenviar el `Authorization: Bearer` de un usuario hacia un servicio externo de terceros.
 - **`ClientHttpRequestInterceptor`:** Interceptor de `RestClient` que añade cabeceras comunes (como `Authorization` o `X-Request-Id`) a las peticiones salientes.
 
@@ -152,8 +141,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/TokenRelayInterceptor.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -194,18 +181,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 Este interceptor adjunta el mismo JWT verificado solo en el `RestClient` dirigido a `catalogo-service` interno.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** Registrar `TokenRelayInterceptor` en un `RestClient` global que también llama a APIs externas de terceros: les regalarías el token de acceso de tus usuarios.
 
-> **Si algo falla:**
-> - **El token no llega en llamadas `@Async`:** Recuerda propagar `SecurityContext` usando `DelegatingSecurityContextExecutor` o pasar el token explícitamente.
-
-> **Dudas frecuentes:**
-> - *¿Qué alternativa existe si el servicio destino necesita menos permisos?* OAuth2 Token Exchange (RFC 8693) para intercambiar por un token con alcance más restringido.
+**Si algo falla:**
+- **El token no llega en llamadas `@Async`:** Recuerda propagar `SecurityContext` usando `DelegatingSecurityContextExecutor` o pasar el token explícitamente.
 
 #### Ejercicio verificable 2
 ¿Por qué un `TokenRelayInterceptor` solo debe adjuntarse a `RestClient` que apunten a microservicios internos propios y jamás a APIs externas de terceros?
@@ -225,11 +209,9 @@ Al terminar este tema sabrás:
 - configurar `SslBundles` de Spring Boot 3.1+ para rotación limpia de certificados sin reiniciar
 - entender cómo un Service Mesh (Istio/Linkerd) automatiza mTLS en Kubernetes
 
-> **Antes de empezar:** Un JWT identifica al *usuario humano*; **mTLS** identifica criptográficamente al *servicio* que llama (`pedidos-service` demostrando a `pagos-service` que realmente es `pedidos-service`) y cifra todo el tráfico interno.
+**Problema real:** Un pod comprometido dentro del clúster intercepta tráfico HTTP plano entre `pedidos-service` y `pagos-service` leyendo datos sensibles.
 
-> **Problema real:** Un pod comprometido dentro del clúster intercepta tráfico HTTP plano entre `pedidos-service` y `pagos-service` leyendo datos sensibles.
-
-> **Modelo mental:** TLS es pedirle el carnet solo al banco; **mTLS** es un saludo mutuo donde tanto `pedidos-service` como `pagos-service` muestran certificados firmados por la autoridad interna del clúster antes de intercambiar un solo byte.
+**Modelo mental:** TLS es pedirle el carnet solo al banco; **mTLS** es un saludo mutuo donde tanto `pedidos-service` como `pagos-service` muestran certificados firmados por la autoridad interna del clúster antes de intercambiar un solo byte.
 
 #### Cómo funciona
 
@@ -242,7 +224,7 @@ flowchart LR
 2. **Activar `server.ssl.client-auth: need` en el servidor mTLS:** Exige certificado válido del cliente.
 3. **Delegar rotación a cert-manager o Service Mesh en Kubernetes:** Evita caídas por certificados vencidos a mano.
 
-#### Glosario del tema
+#### Conceptos clave
 - **mTLS (Mutual TLS):** Protocolo TLS donde tanto cliente como servidor presentan y verifican certificados digitales X.509 mutuamente.
 - **`SslBundles`:** Abstracción de Spring Boot 3.1+ que centraliza keystores/PEMs con soporte de recarga en caliente sin reiniciar.
 
@@ -252,8 +234,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pagos-service/src/main/resources/application-mtls.yml` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat pagos-service/src/main/resources/application-mtls.yml`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -290,18 +270,15 @@ cat pagos-service/src/main/resources/application-mtls.yml
 
 Con `reload-on-update: true`, cuando `cert-manager` rota los archivos PEM en disco, Spring Boot recarga los certificados sin reiniciar `pagos-service`.
 
-> **Salida esperada:**
-> ```text
-> Configuración mTLS con SslBundles y recarga en caliente
-> ```
+**Salida esperada:**
+```text
+Configuración mTLS con SslBundles y recarga en caliente
+```
 
-> **Trampa común:** Desactivar la verificación de certificados en clientes Java (`TrustAllCerts`) «para probar rápido» y olvidarlo en producción.
+**Trampa común:** Desactivar la verificación de certificados en clientes Java (`TrustAllCerts`) «para probar rápido» y olvidarlo en producción.
 
-> **Si algo falla:**
-> - **`SSLHandshakeException: PKIX path building failed`:** El `truststore` del cliente no contiene el certificado raíz CA (`aurora-ca.crt`) que firmó al servidor.
-
-> **Dudas frecuentes:**
-> - *¿mTLS reemplaza a JWT?* No: son complementarios — mTLS autentica *servicio-a-servicio* en la capa de transporte y JWT transporta la identidad y permisos del *usuario final*.
+**Si algo falla:**
+- **`SSLHandshakeException: PKIX path building failed`:** El `truststore` del cliente no contiene el certificado raíz CA (`aurora-ca.crt`) que firmó al servidor.
 
 #### Ejercicio verificable 3
 ¿Qué ventaja aporta `reload-on-update: true` en los `SslBundles` de Spring Boot 3.1+?
@@ -310,4 +287,40 @@ Con `reload-on-update: true`, cuando `cert-manager` rota los archivos PEM en dis
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Resource Server JWT configurado en pedidos-service propagando Bearer token y validando propiedad del pedido* dentro de `~/labs/spring-microservices/aurora-spring-ms`. En el [Módulo 8: Observabilidad](/curso/spring-microservices/8) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Observabilidad distribuida: métricas, trazas y logs**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Seguridad en microservicios: JWT, JWKS, BOLA y mTLS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Seguridad en microservicios: JWT, JWKS, BOLA y mTLS** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Seguridad en microservicios: JWT, JWKS, BOLA y mTLS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

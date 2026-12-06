@@ -1,7 +1,5 @@
 # Módulo 2: El misterio de NULL, funciones de texto/fecha y lógica con CASE
 
-> **De dónde venimos:** En el [Módulo 1: Filtros y ordenamiento](/curso/sql/1) dejaste listo en `~/labs/sql/tienda-aurora`: *Consultas de catálogo filtrado, buscado y paginado sobre aurora.db*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **El misterio de NULL, funciones de texto/fecha y lógica con CASE**.
-
 ## Aprende construyendo
 
 ### Tema 1: Entender NULL: por qué = NULL nunca funciona y cómo usar IS NULL y COALESCE · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - filtrar ausencias con `is null` / `is not null`: Nunca uses `= NULL` ni `<> NULL`
 - proteger cálculos con `coalesce(descuento_pct, 0)`: En SQL, `1490 - NULL` da `NULL` si no lo proteges
 
-> **Antes de empezar:** A veces un dato simplemente no existe todavía (por ejemplo, un producto sin fecha de oferta o un cliente sin teléfono). En SQL esa ausencia se llama `NULL`.
-
-> **Problema real:** Alguien busca `WHERE descuento_pct = NULL` y SQL devuelve cero filas aunque haya cientos de filas vacías.
-
-> **En palabras sencillas:** Piensa en `NULL` como una **caja cerrada** de la que nadie sabe el contenido: preguntar «¿es igual a 10?» o «¿es igual a otra caja cerrada?» siempre responde «no lo sé» (`UNKNOWN`), nunca `TRUE`. Por eso se pregunta con `IS NULL` y se da plan B con `COALESCE(dato, 0)`.
+**Problema real:** Alguien busca `WHERE descuento_pct = NULL` y SQL devuelve cero filas aunque haya cientos de filas vacías.
 
 #### Cómo funciona
 
@@ -32,7 +26,7 @@ flowchart LR
 2. **Filtrar ausencias con `IS NULL` / `IS NOT NULL`:** Nunca uses `= NULL` ni `<> NULL`.
 3. **Proteger cálculos con `COALESCE(descuento_pct, 0)`:** En SQL, `1490 - NULL` da `NULL` si no lo proteges.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`NULL`:** Ausencia de valor conocido; no equivale a `0` ni a texto vacío `""`.
 - **`COALESCE(a, b)`:** Devuelve el primer valor que no sea `NULL` de la lista.
 
@@ -42,8 +36,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `07_null_y_coalesce.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 07_null_y_coalesce.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `07_null_y_coalesce.sql`:
 
@@ -66,18 +58,15 @@ sqlite3 -header -column aurora.db < 07_null_y_coalesce.sql
 
 Si quitas `COALESCE`, el `precio_final` de los productos sin oferta se volvería `NULL`. Con `COALESCE`, todos calculan exacto.
 
-> **Salida esperada:**
-> ```text
-> CAF-001 con 10% -> 1341; resto con 0% -> precio completo exacto
-> ```
+**Salida esperada:**
+```text
+CAF-001 con 10% -> 1341; resto con 0% -> precio completo exacto
+```
 
 > **Trampa común:** Sumar o restar columnas nullable sin `COALESCE`: cualquier operación aritmética con `NULL` contamina todo el resultado a `NULL`.
 
-> **Si algo falla:**
-> - **Si corres este archivo dos veces:** `ALTER TABLE ADD COLUMN` avisa que la columna ya existe; en la práctica real las migraciones se corren una sola vez.
-
-> **Dudas frecuentes:**
-> - *¿`COUNT(*)` y `COUNT(descuento_pct)` dan lo mismo?* No: `COUNT(*)` cuenta todas las filas (`5`); `COUNT(descuento_pct)` ignora los `NULL` (`1`).
+**Si algo falla:**
+- **Si corres este archivo dos veces:** `ALTER TABLE ADD COLUMN` avisa que la columna ya existe; en la práctica real las migraciones se corren una sola vez.
 
 #### Ejercicio verificable 1
 ¿Qué operador SQL debes usar en lugar de `= NULL` para encontrar filas donde una columna está vacía?
@@ -97,11 +86,7 @@ Al terminar este tema sabrás:
 - incluir siempre `else`: Sin `ELSE`, las filas no cubiertas devuelven `NULL`
 - cerrar siempre con `end as alias`: Da nombre limpio a la columna calculada
 
-> **Antes de empezar:** Muchas veces quieres etiquetar tus productos directamente en el reporte: «Agotado», «Stock bajo» o «Disponible».
-
-> **Problema real:** Traer miles de filas crudas a la aplicación solo para clasificarlas en etiquetas simples desperdicia red y memoria.
-
-> **En palabras sencillas:** `CASE WHEN ... THEN ... ELSE ... END` es el `if / else if / else` nativo dentro de SQL.
+**Problema real:** Traer miles de filas crudas a la aplicación solo para clasificarlas en etiquetas simples desperdicia red y memoria.
 
 #### Cómo funciona
 
@@ -117,7 +102,7 @@ flowchart LR
 2. **Incluir siempre `ELSE`:** Sin `ELSE`, las filas no cubiertas devuelven `NULL`.
 3. **Cerrar siempre con `END AS alias`:** Da nombre limpio a la columna calculada.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`CASE WHEN`:** Expresión condicional estándar de SQL para transformar valores según reglas.
 
 </details>
@@ -126,8 +111,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `08_case_when.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 08_case_when.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `08_case_when.sql`:
 
@@ -150,18 +133,15 @@ sqlite3 -header -column aurora.db < 08_case_when.sql
 
 Cada producto recibe su etiqueta exacta de inventario directamente desde el motor SQL.
 
-> **Salida esperada:**
-> ```text
-> Monitor y Teclado marcados como Reponer pronto; Taza, Raton y Cafe como Disponible
-> ```
+**Salida esperada:**
+```text
+Monitor y Teclado marcados como Reponer pronto; Taza, Raton y Cafe como Disponible
+```
 
 > **Trampa común:** Olvidar `ELSE` en un `CASE`: cualquier fila fuera de los casos devuelve `NULL` silenciosamente.
 
-> **Si algo falla:**
-> - **Error `near "AS": syntax error`:** Revisa que escribiste `END` antes de `AS estado_inventario`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar `CASE` dentro de `SUM(...)`?* ¡Sí! Es un truco master para contar condicionalmente: `SUM(CASE WHEN stock < 10 THEN 1 ELSE 0 END)`.
+**Si algo falla:**
+- **Error `near "AS": syntax error`:** Revisa que escribiste `END` antes de `AS estado_inventario`.
 
 #### Ejercicio verificable 2
 ¿Qué devuelve una expresión `CASE WHEN` si ninguna condición se cumple y no escribiste una cláusula `ELSE`?
@@ -181,11 +161,7 @@ Al terminar este tema sabrás:
 - redondear solo al presentar con `round(..., 2)`: Mantén centavos enteros en almacenamiento
 - usar fechas iso-8601 (`yyyy-mm-dd`): Se ordenan alfabéticamente igual que cronológicamente
 
-> **Antes de empezar:** Limpiar espacios, normalizar mayúsculas, calcular precios redondeados y formatear fechas son tareas diarias en cualquier reporte SQL.
-
-> **Problema real:** Reportes con textos mal escritos (`" cafe "`, `"CAFE"`) dividen las estadísticas en grupos duplicados.
-
-> **En palabras sencillas:** Las funciones escalares (`UPPER`, `TRIM`, `LENGTH`, `ROUND`, `DATE`) transforman el valor de cada fila al vuelo sin modificar los datos originales en disco.
+**Problema real:** Reportes con textos mal escritos (`" cafe "`, `"CAFE"`) dividen las estadísticas en grupos duplicados.
 
 #### Cómo funciona
 
@@ -198,7 +174,7 @@ flowchart LR
 2. **Redondear solo al presentar con `ROUND(..., 2)`:** Mantén centavos enteros en almacenamiento.
 3. **Usar fechas ISO-8601 (`YYYY-MM-DD`):** Se ordenan alfabéticamente igual que cronológicamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Función escalar:** Función SQL que recibe valores de una fila y produce un único valor transformado por fila.
 
 </details>
@@ -207,8 +183,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `09_funciones_escalares.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 09_funciones_escalares.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `09_funciones_escalares.sql`:
 
@@ -228,18 +202,15 @@ sqlite3 -header -column aurora.db < 09_funciones_escalares.sql
 
 Fíjate en `100.0` (con punto decimal): en SQLite dividir `1490 / 100` daría división entera `14`, mientras `1490 / 100.0` produce `14.9`.
 
-> **Salida esperada:**
-> ```text
-> Tabla con SKU normalizado, largo del nombre, precio con 2 decimales y fecha actual
-> ```
+**Salida esperada:**
+```text
+Tabla con SKU normalizado, largo del nombre, precio con 2 decimales y fecha actual
+```
 
-> **Trampa común:** Aplicar funciones sobre una columna indexada en el `WHERE` (ej. `WHERE LOWER(sku) = "caf-001"`): impide usar el índice normal.
+**Trampa común:** Aplicar funciones sobre una columna indexada en el `WHERE` (ej. `WHERE LOWER(sku) = "caf-001"`): impide usar el índice normal.
 
-> **Si algo falla:**
-> - **Diferencia con PostgreSQL:** En PostgreSQL la fecha actual es `CURRENT_DATE` y el operador de concatenación `||` es igual al de SQLite.
-
-> **Dudas frecuentes:**
-> - *¿Cómo concateno dos columnas en SQL estándar?* Con `sku || " - " || nombre`.
+**Si algo falla:**
+- **Diferencia con PostgreSQL:** En PostgreSQL la fecha actual es `CURRENT_DATE` y el operador de concatenación `||` es igual al de SQLite.
 
 #### Ejercicio verificable 3
 En SQLite, ¿por qué dividimos `precio_centavos / 100.0` en lugar de `precio_centavos / 100`?
@@ -248,4 +219,40 @@ En SQLite, ¿por qué dividimos `precio_centavos / 100.0` en lugar de `precio_ce
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Columna opcional de descuento en aurora.db y consultas seguras con COALESCE y CASE* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 3: Agregaciones y GROUP BY](/curso/sql/3) continuaremos sobre estos mismos archivos para avanzar a **Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **El misterio de NULL, funciones de texto/fecha y lógica con CASE** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **El misterio de NULL, funciones de texto/fecha y lógica con CASE** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **El misterio de NULL, funciones de texto/fecha y lógica con CASE** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

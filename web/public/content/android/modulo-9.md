@@ -4,8 +4,6 @@ Este módulo convierte el conocimiento inicial de Compose en una interfaz manten
 Trabajarás sobre RutaFlow y separarás estado, presentación, interacción y efectos. Cada
 tema deja una prueba observable; una captura bonita no sustituye comportamiento correcto.
 
-> **De dónde venimos:** En el [Módulo 8: Android como plataforma](/curso/android/8) cerraste *Práctica verificable de Android como plataforma*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Compose profesional — layouts, formularios, listas y efectos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
-
 ## Aprende construyendo
 
 ### Tema 1: Constraints, Modifier y componentes con slots · Avanzado · 45 min
@@ -19,9 +17,9 @@ Al finalizar este tema podrás:
 - Ordenar cadenas de `Modifier` de forma deliberada entendiendo cómo cada modificador envuelve al siguiente.
 - Diseñar componentes reutilizables en `com.academia.ui.componentes` usando la API de *slots* (`@Composable RowScope.() -> Unit`).
 
-> **Problema real:** Un botón o tarjeta en Compose recibe un `Modifier.padding(16.dp).clickable { ... }` en lugar de `Modifier.clickable { ... }.padding(16.dp)`, dejando una zona muerta de 16 dp alrededor que no responde al tacto; además, el componente recibe 14 parámetros booleanos para mostrar u ocultar íconos y botones, volviéndose rígido e imposible de mantener.
+**Problema real:** Un botón o tarjeta en Compose recibe un `Modifier.padding(16.dp).clickable { ... }` en lugar de `Modifier.clickable { ... }.padding(16.dp)`, dejando una zona muerta de 16 dp alrededor que no responde al tacto; además, el componente recibe 14 parámetros booleanos para mostrar u ocultar íconos y botones, volviéndose rígido e imposible de mantener.
 
-> **Modelo mental:** En Compose el layout ocurre en una sola pasada: los *constraints* (ancho/alto mínimo y máximo) bajan del padre al hijo, los tamaños elegidos suben del hijo al padre y el padre decide la posición `(x, y)` final. La cadena de `Modifier` se aplica de afuera hacia adentro como capas concéntricas, y los *slots* delegan el contenido variable al llamador sin inflar la firma del componente.
+**Modelo mental:** En Compose el layout ocurre en una sola pasada: los *constraints* (ancho/alto mínimo y máximo) bajan del padre al hijo, los tamaños elegidos suben del hijo al padre y el padre decide la posición `(x, y)` final. La cadena de `Modifier` se aplica de afuera hacia adentro como capas concéntricas, y los *slots* delegan el contenido variable al llamador sin inflar la firma del componente.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -36,34 +34,12 @@ flowchart LR
 2. **Medición única y subida de tamaño:** Cada hijo se mide una sola vez respetando esos límites y devuelve su ancho y alto finales; por eso el orden de `Modifier` altera el resultado (por ejemplo, `clickable` antes o después de `padding` cambia el área táctil).
 3. **Colocación y pase de dibujo:** Con las dimensiones ya conocidas, el padre ubica cada hijo en coordenadas `(x, y)` y Compose ejecuta las fases de dibujo, árbol semántico e interacción sin requerir múltiples pasadas de layout.
 
-#### Glosario del tema
-
-- **`Constraints`**
-  - **Definición técnica:** Estructura inmutable con límites `minWidth`, `maxWidth`, `minHeight` y `maxHeight` en píxeles que un padre transmite a cada hijo durante la fase de medición.
-  - **En palabras sencillas:** La caja con medidas mínimas y máximas que el padre le da al hijo para que quepa dentro.
-  - **Ejemplo:** `Card(modifier.fillMaxWidth())` fuerza `minWidth = maxWidth` para que la tarjeta ocupe todo el ancho disponible.
-  - **Error típico:** Aplicar `Modifier.size(200.dp)` después de `Modifier.size(100.dp)` esperando que el segundo sobrescriba al primero (el primero ya fijó constraints exactos de 100 dp; para anularlo se requeriría `requiredSize`).
-
-- **API de *slots* (ranuras componibles)**
-  - **Definición técnica:** Patrón de diseño en Compose donde un componente acepta lambdas `@Composable` (opcionalmente con un receptor como `RowScope.() -> Unit`) en lugar de datos rígidos para renderizar secciones personalizables.
-  - **En palabras sencillas:** Dejar huecos en tu tarjeta para que cada pantalla inserte el chip, texto o botón que necesite.
-  - **Ejemplo:** `EntregaCard` expone los slots `estado: @Composable RowScope.() -> Unit` y `acciones: @Composable RowScope.() -> Unit`.
-  - **Error típico:** Crear componentes con múltiples flags (`mostrarBotonSecundario: Boolean`, `iconoEstado: ImageVector?`) que crecen sin control con cada variación visual.
-
-- **Orden de `Modifier`**
-  - **Definición técnica:** Secuencia en la que los modificadores envuelven el nodo de layout, afectando el tamaño medido, el área clicable, el fondo y el relleno.
-  - **En palabras sencillas:** El orden en que encadenas `padding`, `background` y `clickable` cambia qué parte se pinta y qué parte responde al toque.
-  - **Ejemplo:** `Modifier.clickable { ... }.padding(16.dp)` incluye el padding dentro del área táctil; al revés lo deja fuera.
-  - **Error típico:** No aceptar `modifier: Modifier = Modifier` como primer parámetro opcional del composable o aplicarlo a un hijo interno en vez del contenedor raíz.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 @Composable
@@ -116,9 +92,9 @@ Al finalizar este tema podrás:
 - Controlar el estado de scroll con `rememberLazyListState` y derivar condiciones de UI sin recomposiciones excesivas mediante `derivedStateOf`.
 - Medir la fluidez del scroll en compilaciones `release` con R8 habilitado en lugar de sacar conclusiones de un build `debug`.
 
-> **Problema real:** Una lista de 500 entregas en RutaFlow sufre tirones al hacer scroll y, cuando se inserta una entrega urgente al inicio, los checkboxes expandidos o animaciones de ítems saltan al elemento equivocado porque `LazyColumn` usa el índice de posición como clave y evalúa `estado.firstVisibleItemIndex > 5` directamente en cada píxel de desplazamiento.
+**Problema real:** Una lista de 500 entregas en RutaFlow sufre tirones al hacer scroll y, cuando se inserta una entrega urgente al inicio, los checkboxes expandidos o animaciones de ítems saltan al elemento equivocado porque `LazyColumn` usa el índice de posición como clave y evalúa `estado.firstVisibleItemIndex > 5` directamente en cada píxel de desplazamiento.
 
-> **Modelo mental:** `LazyColumn` solo compone los ítems visibles en el viewport más un pequeño margen. La `key` es el documento de identidad de cada fila para preservar estado y animaciones al reordenar, `contentType` agrupa plantillas estructurales reutilizables y `derivedStateOf` actúa como filtro que solo dispara recomposición cuando cambia el resultado booleano (`mostrarSubir`), no en cada píxel de scroll.
+**Modelo mental:** `LazyColumn` solo compone los ítems visibles en el viewport más un pequeño margen. La `key` es el documento de identidad de cada fila para preservar estado y animaciones al reordenar, `contentType` agrupa plantillas estructurales reutilizables y `derivedStateOf` actúa como filtro que solo dispara recomposición cuando cambia el resultado booleano (`mostrarSubir`), no en cada píxel de scroll.
 
 #### LA ANALOGÍA
 `LazyColumn` y `LazyVerticalGrid` reciben un DSL. `key` debe ser única y estable; el
@@ -141,34 +117,12 @@ flowchart TD
 #### CÓMO FUNCIONA
 `ListaEntregas` observa `estado.firstVisibleItemIndex` dentro de `derivedStateOf` para que el botón "Volver arriba" solo recomponga cuando el índice cruza el umbral 5. Cada fila usa `key = { it.id }` y `contentType = { "entrega" }` junto con `Modifier.animateItem()`, permitiendo que al reordenar o eliminar una entrega Compose anime el desplazamiento real de esa entidad sin confundir su estado interno.
 
-#### Glosario del tema
-
-- **Clave estable (`key`)**
-  - **Definición técnica:** Identificador único e inmutable (normalmente el `id` de dominio) asignado a cada ítem en `items(list, key = { it.id })` para asociar su estado y animaciones a la entidad y no a su posición.
-  - **En palabras sencillas:** La matrícula fija de cada fila para que Compose la reconozca aunque cambie de lugar en la lista.
-  - **Ejemplo:** `items(entregas, key = { it.id }, contentType = { "entrega" })`.
-  - **Error típico:** Omitir `key` o devolver un valor duplicado (lo que lanza `IllegalArgumentException: Key "..." was already used`).
-
-- **`derivedStateOf`**
-  - **Definición técnica:** Función de Compose que calcula un `State<T>` a partir de otros estados que cambian con alta frecuencia, notificando a los lectores únicamente cuando el valor derivado cambia.
-  - **En palabras sencillas:** Un filtro que evita redibujar la pantalla en cada píxel de scroll cuando solo te importa si ya pasaste del ítem 5.
-  - **Ejemplo:** `val mostrarSubir by remember { derivedStateOf { estado.firstVisibleItemIndex > 5 } }`.
-  - **Error típico:** Usar `derivedStateOf` sobre parámetros que cambian al mismo ritmo que la UI (ahí basta un cálculo normal) o leer `estado.firstVisibleItemIndex` fuera de `derivedStateOf` en la raíz del composable.
-
-- **`contentType`**
-  - **Definición técnica:** Etiqueta opcional en `LazyListScope.items` que clasifica ítems con la misma estructura de nodos para que Compose recicle sus composiciones entre sí al hacer scroll.
-  - **En palabras sencillas:** Avisarle a Compose qué filas tienen el mismo molde para que reutilice sus piezas sin reconstruirlas desde cero.
-  - **Ejemplo:** `contentType = { "entrega" }` frente a `contentType = { "cabecera" }` en listas heterogéneas.
-  - **Error típico:** Mezclar cabeceras, anuncios y tarjetas de entrega sin `contentType`, forzando a Compose a descartar y recrear nodos continuamente.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 @Composable
@@ -221,9 +175,9 @@ Al finalizar este tema podrás:
 - Configurar acciones del teclado virtual (`ImeAction.Next`, `ImeAction.Done`) y manejo de foco sin perder el borrador ante errores de red o rotaciones.
 - Exponer errores de validación accesibles tanto visualmente (`isError`, `supportingText`) como para lectores de pantalla mediante `Modifier.semantics { error(...) }`.
 
-> **Problema real:** Un repartidor edita una dirección larga en un formulario, pulsa "Guardar" y la red falla por timeout. Si la pantalla limpia los campos, no informa el error a TalkBack o muestra mensajes rojos antes de que el usuario siquiera empiece a escribir, el formulario genera frustración y fallos de accesibilidad.
+**Problema real:** Un repartidor edita una dirección larga en un formulario, pulsa "Guardar" y la red falla por timeout. Si la pantalla limpia los campos, no informa el error a TalkBack o muestra mensajes rojos antes de que el usuario siquiera empiece a escribir, el formulario genera frustración y fallos de accesibilidad.
 
-> **Modelo mental:** Un formulario profesional es una máquina de estados inmutable controlada por el ViewModel (o `SavedStateHandle` para sobrevivir a *process death*): el campo de texto (`OutlinedTextField`) es un widget tonto que refleja el estado actual, configura el teclado IME y reenvía eventos (`onCambio`, `onSiguiente`), mientras las reglas de validación viven en el modelo puro.
+**Modelo mental:** Un formulario profesional es una máquina de estados inmutable controlada por el ViewModel (o `SavedStateHandle` para sobrevivir a *process death*): el campo de texto (`OutlinedTextField`) es un widget tonto que refleja el estado actual, configura el teclado IME y reenvía eventos (`onCambio`, `onSiguiente`), mientras las reglas de validación viven en el modelo puro.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -240,34 +194,12 @@ stateDiagram-v2
 2. **Transición atómica a `Enviando`:** Al pasar las validaciones, el estado cambia a `Enviando` (bloqueando envíos duplicados y mostrando progreso) mientras se ejecuta la petición de guardado.
 3. **Recuperación sin pérdida de datos:** Si el servidor acepta, pasa a `Guardado`; si hay timeout o rechazo, transiciona a `Error` anunciando el problema a TalkBack y regresa a `Editando` conservando intacto el texto que el usuario ya redactó.
 
-#### Glosario del tema
-
-- **Estado "tocado" (*touched* / validación diferida)**
-  - **Definición técnica:** Bandera booleana en el estado del formulario que indica si el usuario ya interactuó con un campo o intentó enviar el formulario, evitando mostrar errores prematuros en el render inicial.
-  - **En palabras sencillas:** Esperar a que el usuario escriba o intente guardar antes de marcar el campo en rojo.
-  - **Ejemplo:** `val error get() = if (tocado && direccion.length < 8) "Escribe una dirección completa" else null`.
-  - **Error típico:** Validar únicamente en el `onValueChange` sin considerar el intento de envío, dejando pasar campos vacíos que nunca recibieron foco.
-
-- **`ImeAction` y `KeyboardActions`**
-  - **Definición técnica:** Configuración del teclado en pantalla (Input Method Editor) que define el botón de acción (`Next`, `Done`, `Search`) y el callback asociado para mover el foco (`FocusManager`) o disparar el envío.
-  - **En palabras sencillas:** Hacer que el botón de la esquina inferior del teclado pase al siguiente campo o envíe el formulario en vez de insertar un salto de línea.
-  - **Ejemplo:** `KeyboardOptions(imeAction = ImeAction.Next)` emparejado con `KeyboardActions(onNext = { onSiguiente() })`.
-  - **Error típico:** Configurar `imeAction = ImeAction.Next` en un `OutlinedTextField` multilínea sin `singleLine = true` o sin `keyboardActions`, haciendo que el botón no avance el foco.
-
-- **Semántica de error (`Modifier.semantics { error(...) }`)**
-  - **Definición técnica:** Propiedad del árbol semántico de Compose que anuncia a servicios de accesibilidad (como TalkBack) y a tests de UI que un campo contiene un error de validación.
-  - **En palabras sencillas:** Decirle explícitamente al lector de pantalla qué está mal en el campo, no solo pintarlo de rojo.
-  - **Ejemplo:** `Modifier.fillMaxWidth().semantics { form.error?.let { error(it) } }`.
-  - **Error típico:** Comunicar errores únicamente cambiando el color del borde sin `supportingText` ni `semantics { error(...) }`, haciéndolo invisible para usuarios con baja visión o daltonismo.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 data class Formulario(val direccion: String = "", val tocado: Boolean = false) {
@@ -293,7 +225,7 @@ test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del pr
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-> **Trampa común:** Guardar el texto del formulario únicamente en un `remember { mutableStateOf("") }` local del composable hace que el borrador desaparezca al rotar la pantalla o cuando el sistema mata el proceso en segundo plano. Sube el estado al ViewModel respaldado por `SavedStateHandle` (o usa `rememberSaveable` para estado puramente transitorio de UI).
+**Trampa común:** Guardar el texto del formulario únicamente en un `remember { mutableStateOf("") }` local del composable hace que el borrador desaparezca al rotar la pantalla o cuando el sistema mata el proceso en segundo plano. Sube el estado al ViewModel respaldado por `SavedStateHandle` (o usa `rememberSaveable` para estado puramente transitorio de UI).
 
 #### Ejercicio verificable 3
 Observa `data class Formulario(val direccion: String = "", val tocado: Boolean = false)`. ¿Qué valor devuelve `form.error` en tres momentos: (1) al abrir la pantalla (`direccion = ""`, `tocado = false`), (2) tras escribir `"Calle 5"` (`tocado = true`) y (3) tras completar `"Calle 5 #10-20"` (`tocado = true`)? ¿Por qué además es necesario `semantics { form.error?.let { error(it) } }` si ya pasamos `isError = form.error != null`?
@@ -320,9 +252,9 @@ Al finalizar este tema podrás:
 - Vincular APIs imperativas (callbacks, listeners de ubicación o sensores) al ciclo de vida de la composición sin fugas de memoria.
 - Validar el registro y liberación de efectos usando un *fake* determinista en `ui/mapa/SeguimientoEffect.kt` antes de conectar ubicación real.
 
-> **Problema real:** Un desarrollador registra un listener de ubicación directamente dentro del cuerpo de un `@Composable` o inicia una corrutina sin clave estable. En cada recomposición se registra un listener duplicado que nunca se libera al salir de la pantalla, drenando la batería y provocando `OutOfMemoryError` o callbacks sobre pantallas ya cerradas.
+**Problema real:** Un desarrollador registra un listener de ubicación directamente dentro del cuerpo de un `@Composable` o inicia una corrutina sin clave estable. En cada recomposición se registra un listener duplicado que nunca se libera al salir de la pantalla, drenando la batería y provocando `OutOfMemoryError` o callbacks sobre pantallas ya cerradas.
 
-> **Modelo mental:** La composición debe ser una función pura y libre de efectos secundarios porque Compose puede ejecutarla múltiples veces, en paralelo o descartarla. Los *Effect APIs* son las compuertas controladas que ejecutan trabajo imperativo únicamente cuando una composición se confirma (*commit*) y garantizan limpieza automática al cambiar la clave o abandonar el árbol.
+**Modelo mental:** La composición debe ser una función pura y libre de efectos secundarios porque Compose puede ejecutarla múltiples veces, en paralelo o descartarla. Los *Effect APIs* son las compuertas controladas que ejecutan trabajo imperativo únicamente cuando una composición se confirma (*commit*) y garantizan limpieza automática al cambiar la clave o abandonar el árbol.
 
 #### LA ANALOGÍA
 `LaunchedEffect(key)` inicia una coroutine ligada a la presencia del nodo y reinicia al
@@ -346,26 +278,6 @@ flowchart LR
 #### CÓMO FUNCIONA
 Cuando el composable entra en composición con una clave específica (por ejemplo, `rutaId`), `DisposableEffect(rutaId)` registra el listener en la fuente de seguimiento y devuelve un bloque `onDispose` que lo desregistra automáticamente si `rutaId` cambia o si el usuario abandona la pantalla. Combinado con `rememberUpdatedState(onUbicacion)`, el listener activo siempre invoca la lambda más reciente sin necesidad de reiniciar la suscripción.
 
-#### Glosario del tema
-
-- **`DisposableEffect`**
-  - **Definición técnica:** Efecto secundario de Compose orientado a recursos que requieren limpieza explícita; ejecuta su bloque al entrar en composición o cambiar sus claves y exige un bloque `onDispose` para liberar el recurso.
-  - **En palabras sencillas:** El contrato de entrada y salida obligatoria para cualquier listener o servicio que debes apagar al irte.
-  - **Ejemplo:** Registrar un `LocationCallback` en `DisposableEffect(rutaId)` y llamar a `removeLocationUpdates` dentro de `onDispose`.
-  - **Error típico:** Registrar listeners dentro de `LaunchedEffect` sin `try/finally` o en el cuerpo directo del composable, provocando fugas de suscriptores.
-
-- **`rememberUpdatedState`**
-  - **Definición técnica:** Utilidad que mantiene una referencia `State<T>` actualizada al último valor de una lambda o parámetro para que un efecto de larga duración la lea sin reiniciar el efecto cuando cambia.
-  - **En palabras sencillas:** Un buzón siempre al día que un efecto largo consulta sin tener que apagar y volver a encender todo el proceso.
-  - **Ejemplo:** `val onUbicacionActual by rememberUpdatedState(onUbicacion)` usado dentro de un `DisposableEffect(rutaId)`.
-  - **Error típico:** Pasar `onUbicacion` como clave de `DisposableEffect(rutaId, onUbicacion)`, reiniciando el GPS en cada recomposición del padre.
-
-- **`LaunchedEffect` vs `produceState`**
-  - **Definición técnica:** `LaunchedEffect` lanza una corrutina ligada a la composición para ejecutar acciones suspendidas; `produceState` envuelve una corrutina que convierte valores de una fuente asíncrona externa en un `State<T>` observable por Compose.
-  - **En palabras sencillas:** `LaunchedEffect` ejecuta una tarea en segundo plano; `produceState` traduce una fuente externa directamente a un estado listo para dibujar.
-  - **Ejemplo:** `LaunchedEffect(error) { snackbarHostState.showSnackbar(error) }` frente a `produceState<Ubicacion?>(null, rutaId) { ... }`.
-  - **Error típico:** Usar `LaunchedEffect(Unit)` para lanzar eventos de botón (para acciones de usuario usa `rememberCoroutineScope` o el `viewModelScope`).
-
 </details>
 
 <details>
@@ -377,8 +289,6 @@ Al finalizar podrás elegir `LaunchedEffect`, `DisposableEffect`, `SideEffect`,
 fake antes de conectar ubicación real. **Prerrequisitos:** coroutines, lifecycle y UDF.
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Crea el archivo `app/src/main/kotlin/com/academia/ui/mapa/SeguimientoEffect.kt` conectando una fuente imperativa mediante `DisposableEffect` y `rememberUpdatedState`, y verifícalo con un fake en memoria:
 
@@ -414,7 +324,7 @@ test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del pr
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-> **Trampa común:** Usar `DisposableEffect(Unit)` cuando el efecto depende de un `rutaId` dinámico hace que al cambiar de ruta el efecto nunca se reinicie y siga escuchando la ruta anterior. Incluye siempre en las claves del efecto todas las identidades que determinan qué recurso debe estar activo (`rutaId`, `fuente`).
+**Trampa común:** Usar `DisposableEffect(Unit)` cuando el efecto depende de un `rutaId` dinámico hace que al cambiar de ruta el efecto nunca se reinicie y siga escuchando la ruta anterior. Incluye siempre en las claves del efecto todas las identidades que determinan qué recurso debe estar activo (`rutaId`, `fuente`).
 
 #### Ejercicio verificable 4
 En `SeguimientoEffect`, el padre recompone 20 veces pasando una nueva instancia de la lambda `onUbicacion` mientras `rutaId` permanece en `"RUTA-7"`, y finalmente el usuario cambia a `"RUTA-8"`. ¿Cuántas veces se invoca `fuente.iniciar(...)` y `fuente.detener(...)` durante todo ese flujo?
@@ -441,9 +351,9 @@ Al finalizar este tema podrás:
 - Dibujar indicadores personalizados en `Canvas` convirtiendo unidades `Dp` a píxeles dentro de `DrawScope` sin mezclar estado mutable dentro del dibujo.
 - Exponer semántica equivalente (`progressBarRangeInfo` y `setProgress`) para que TalkBack, teclado y pruebas instrumentadas operen el control personalizado.
 
-> **Problema real:** Un equipo construye un control deslizante personalizado de progreso de ruta con `Canvas` y `detectTapGestures`. Visualmente luce impecable, pero TalkBack lo ignora por completo porque el `Canvas` no expone información semántica ni acciones accesibles, reprobando la auditoría de accesibilidad y bloqueando los tests de UI.
+**Problema real:** Un equipo construye un control deslizante personalizado de progreso de ruta con `Canvas` y `detectTapGestures`. Visualmente luce impecable, pero TalkBack lo ignora por completo porque el `Canvas` no expone información semántica ni acciones accesibles, reprobando la auditoría de accesibilidad y bloqueando los tests de UI.
 
-> **Modelo mental:** `Canvas` solo dibuja píxeles en pantalla y `pointerInput` solo captura coordenadas táctiles crudas: ninguno de los dos sabe qué significa el componente. La capa `Modifier.semantics` es el contrato paralelo que describe el valor actual (`progressBarRangeInfo`) y la acción equivalente (`setProgress`) para lectores de pantalla, navegación por teclado y pruebas automatizadas.
+**Modelo mental:** `Canvas` solo dibuja píxeles en pantalla y `pointerInput` solo captura coordenadas táctiles crudas: ninguno de los dos sabe qué significa el componente. La capa `Modifier.semantics` es el contrato paralelo que describe el valor actual (`progressBarRangeInfo`) y la acción equivalente (`setProgress`) para lectores de pantalla, navegación por teclado y pruebas automatizadas.
 
 #### LA ANALOGÍA
 Gestos de alto nivel agregan foco, ripple, teclado y semántica. Detectores como
@@ -466,34 +376,12 @@ flowchart LR
 #### CÓMO FUNCIONA
 `ProgresoRuta` normaliza el parámetro `progreso` al rango `0f..1f` con `coerceIn`, declara un área táctil mínima de `48.dp` de alto, expone el estado y la mutación accesible mediante `progressBarRangeInfo` y `setProgress`, y traduce tanto el toque en `pointerInput` como la acción semántica al mismo callback `onCambio(Float)`.
 
-#### Glosario del tema
-
-- **`DrawScope` y `Dp.toPx()`**
-  - **Definición técnica:** Ámbito de dibujo de `Canvas` que opera en coordenadas de píxeles físicos y expone funciones de conversión (`toPx()`) basadas en la `Density` actual del dispositivo.
-  - **En palabras sencillas:** El lienzo donde pintas líneas y círculos traduciendo medidas independientes de densidad (`dp`) a píxeles reales de la pantalla.
-  - **Ejemplo:** `drawLine(Color.Gray, Offset(0f, center.y), Offset(size.width, center.y), 8.dp.toPx())`.
-  - **Error típico:** Escribir números mágicos en píxeles (`24f`) en lugar de `8.dp.toPx()`, haciendo que el trazo se vea diminuto en pantallas `xxxhdpi` y enorme en `mdpi`.
-
-- **`Modifier.pointerInput`**
-  - **Definición técnica:** Modificador de bajo nivel que ejecuta una corrutina de entrada de puntero para detectar toques, arrastres o gestos multitáctiles (`detectTapGestures`, `detectDragGestures`).
-  - **En palabras sencillas:** El sensor táctil directo para cuando un simple `clickable` no basta y necesitas las coordenadas `(x, y)` del dedo.
-  - **Ejemplo:** `detectTapGestures { onCambio((it.x / size.width).coerceIn(0f, 1f)) }`.
-  - **Error típico:** Capturar dentro de `pointerInput(Unit)` una variable mutable o callback que cambia en recomposiciones sin pasarla como clave ni usar `rememberUpdatedState`.
-
-- **`progressBarRangeInfo` y `setProgress`**
-  - **Definición técnica:** Propiedades y acciones semánticas de Compose que comunican el valor actual y rango de una barra de progreso/control deslizante y permiten modificarlo mediante servicios de accesibilidad.
-  - **En palabras sencillas:** El puente que le dice a TalkBack "progreso al 50 %" y permite subirlo o bajarlo sin tocar una coordenada exacta.
-  - **Ejemplo:** `semantics { progressBarRangeInfo = ProgressBarRangeInfo(valor, 0f..1f); setProgress { onCambio(it.coerceIn(0f, 1f)); true } }`.
-  - **Error típico:** Dibujar un control interactivo en `Canvas` sin altura mínima de `48.dp` ni acciones semánticas, dejándolo inaccesible para usuarios de TalkBack y tests.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 @Composable
@@ -521,7 +409,7 @@ test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del pr
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-> **Trampa común:** En `ProgresoRuta`, `pointerInput(Unit)` captura la referencia inicial de `onCambio` y nunca se reinicia si el llamador pasa una nueva lambda en una recomposición posterior. En producción, envuelve el callback con `val onCambioActual by rememberUpdatedState(onCambio)` o pásalo como clave a `pointerInput(onCambio)` para evitar invocar cierres obsoletos.
+**Trampa común:** En `ProgresoRuta`, `pointerInput(Unit)` captura la referencia inicial de `onCambio` y nunca se reinicia si el llamador pasa una nueva lambda en una recomposición posterior. En producción, envuelve el callback con `val onCambioActual by rememberUpdatedState(onCambio)` o pásalo como clave a `pointerInput(onCambio)` para evitar invocar cierres obsoletos.
 
 #### Ejercicio verificable 5
 En `ProgresoRuta`, si un usuario invoca `ProgresoRuta(progreso = 1.4f, onCambio = ...)` sobre un `Canvas` de `size.width = 400f` y luego toca en `x = 100f`, ¿en qué coordenada `x` se dibuja inicialmente el círculo azul y qué valor recibe `onCambio` tras el toque? ¿Cómo puede un usuario con TalkBack cambiar el progreso sin tocar una coordenada `x` específica?
@@ -537,4 +425,40 @@ Gracias a `val valor = progreso.coerceIn(0f, 1f)`, el valor `1.4f` se acota a `1
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 10: Testing](/curso/android/10) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing en Android**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Compose profesional — layouts, formularios, listas y efectos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Compose profesional — layouts, formularios, listas y efectos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Compose profesional — layouts, formularios, listas y efectos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

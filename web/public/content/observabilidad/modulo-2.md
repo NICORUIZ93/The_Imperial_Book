@@ -1,7 +1,5 @@
 # Módulo 2: Prometheus y PromQL paso a paso desde cero
 
-> **De dónde venimos:** En el [Módulo 1: Métricas RED y USE](/curso/observabilidad/1) dejaste listo en `~/labs/observabilidad/aurora-obs`: *Exportador local de métricas RED en formato Prometheus en src/metricas.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/observabilidad/aurora-obs`** de **Plataforma Tienda Aurora Obs (aurora-obs)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Prometheus y PromQL paso a paso desde cero**.
-
 ## Aprende construyendo
 
 ### Tema 1: Arquitectura pull de Prometheus y configuración prometheus.yml · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - conocer la métrica automática `up` (`1` vivo, `0` caído): Detección inmediata de instancias caídas
 - en kubernetes usar descubrimiento automático (`servicemonitor` / `kubernetes_sd_configs`): Cero listas estáticas de IPs
 
-> **Antes de empezar:** A diferencia de sistemas donde cada servidor empuja métricas, Prometheus las **raspa (*scrape*)** periódicamente por HTTP desde `/metrics`.
+**Problema real:** Un servicio no aparece en Prometheus porque nadie configuró su target o su puerto de métricas.
 
-> **Problema real:** Un servicio no aparece en Prometheus porque nadie configuró su target o su puerto de métricas.
-
-> **Modelo mental:** Prometheus consulta `/metrics` cada 15 segundos (`scrape_interval: 15s`); si un objetivo no responde, automáticamente marca `up == 0` para que sepas al instante que cayó.
+**Modelo mental:** Prometheus consulta `/metrics` cada 15 segundos (`scrape_interval: 15s`); si un objetivo no responde, automáticamente marca `up == 0` para que sepas al instante que cayó.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Conocer la métrica automática `up` (`1` vivo, `0` caído):** Detección inmediata de instancias caídas.
 3. **En Kubernetes usar descubrimiento automático (`ServiceMonitor` / `kubernetes_sd_configs`):** Cero listas estáticas de IPs.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Scraping (modelo pull):** Recolección periódica de métricas vía HTTP iniciada por Prometheus hacia cada objetivo configurado.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/prometheus.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/` · Comando para probarlo: `test -f prom/prometheus.yml && echo "prometheus.yml listo"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/prometheus.yml`:
 
@@ -66,18 +60,15 @@ test -f prom/prometheus.yml && echo "prometheus.yml listo"
 
 Esta configuración carga además automáticamente tus reglas de alerta `alertas-slo.yaml`.
 
-> **Salida esperada:**
-> ```text
-> prometheus.yml listo
-> ```
+**Salida esperada:**
+```text
+prometheus.yml listo
+```
 
 > **Trampa común:** Fijar `scrape_interval: 1s` sin necesidad: multiplica por 15 el almacenamiento y la carga de red.
 
-> **Si algo falla:**
-> - **Validar config:** `promtool check config prom/prometheus.yml`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo envío métricas de un CronJob efímero que dura 3 segundos?* Usando Prometheus Pushgateway (solo para jobs por lotes cortos).
+**Si algo falla:**
+- **Validar config:** `promtool check config prom/prometheus.yml`.
 
 #### Ejercicio verificable 1
 ¿Qué métrica automática genera Prometheus en cada scrape para indicar si un servicio respondió (`1`) o estuvo inalcanzable (`0`)?
@@ -97,11 +88,9 @@ Al terminar este tema sabrás:
 - proteger denominadores con `clamp_min(..., 1e-9)` o evitar divisiones vacías: Gráficos limpios sin huecos
 - elegir ventana de rango >= 4 × `scrape_interval` (`[1m]` o `[5m]`): Garantiza al menos 4 muestras por cálculo
 
-> **Antes de empezar:** Escribir PromQL sin errores se reduce a recordar 3 reglas claras sobre vectores instantáneos, vectores de rango (`[5m]`) y el orden de `rate` antes de `sum`.
+**Problema real:** Dividir errores entre tráfico total devuelve `NaN` cuando no hay tráfico o falla al invertir `rate(sum(...))`.
 
-> **Problema real:** Dividir errores entre tráfico total devuelve `NaN` cuando no hay tráfico o falla al invertir `rate(sum(...))`.
-
-> **Modelo mental:** Aplica SIEMPRE `rate(counter[5m])` primero sobre cada serie individual y DESPUÉS agrupa con `sum by (ruta) (...)`.
+**Modelo mental:** Aplica SIEMPRE `rate(counter[5m])` primero sobre cada serie individual y DESPUÉS agrupa con `sum by (ruta) (...)`.
 
 #### Cómo funciona
 
@@ -114,7 +103,7 @@ flowchart LR
 2. **Proteger denominadores con `clamp_min(..., 1e-9)` o evitar divisiones vacías:** Gráficos limpios sin huecos.
 3. **Elegir ventana de rango >= 4 × `scrape_interval` (`[1m]` o `[5m]`):** Garantiza al menos 4 muestras por cálculo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Vector de rango (`[5m]`):** Subconjunto de muestras históricas de una serie en los últimos 5 minutos, requerido por `rate()` e `increase()`.
 
 </details>
@@ -123,8 +112,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/red.promql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/prometheus.yml` · Comando para probarlo: `test -f prom/red.promql && echo "Consultas PromQL RED listas"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/red.promql`:
 
@@ -145,18 +132,15 @@ test -f prom/red.promql && echo "Consultas PromQL RED listas"
 
 Estas 3 expresiones funcionan igual en Prometheus, Grafana, Thanos, Mimir y VictoriaMetrics.
 
-> **Salida esperada:**
-> ```text
-> Consultas PromQL RED listas
-> ```
+**Salida esperada:**
+```text
+Consultas PromQL RED listas
+```
 
 > **Trampa común:** Usar `rate(sum(metrica)[5m])` en vez de `sum(rate(metrica[5m]))`: cuando un Pod reinicia su contador a 0, `sum` primero corrompe el cálculo de `rate`.
 
-> **Si algo falla:**
-> - **Calcular volumen total en 24h:** `sum(increase(aurora_pedidos_total[24h]))`.
-
-> **Dudas frecuentes:**
-> - *¿Qué son Recording Rules?* Reglas de Prometheus que precalculan consultas PromQL pesadas cada 15s para que los dashboards carguen instantáneamente.
+**Si algo falla:**
+- **Calcular volumen total en 24h:** `sum(increase(aurora_pedidos_total[24h]))`.
 
 #### Ejercicio verificable 2
 ¿Por qué en PromQL debes escribir `sum(rate(metrica[5m]))` y NUNCA `rate(sum(metrica)[5m])`?
@@ -176,11 +160,9 @@ Al terminar este tema sabrás:
 - precalcular ratios de error y p95 consultados por múltiples alertas y dashboards: Baja drásticamente la CPU de Prometheus
 - documentar estrategia de retención: Equilibrio entre visibilidad histórica y coste
 
-> **Antes de empezar:** Prometheus local guarda normalmente 15–30 días en disco local. Para retener 1 año y consultar varios clústeres juntos se usan backends escalables.
+**Problema real:** Un dashboard que consulta 90 días de histogramas tarda 40 segundos y tumba Prometheus.
 
-> **Problema real:** Un dashboard que consulta 90 días de histogramas tarda 40 segundos y tumba Prometheus.
-
-> **Modelo mental:** Las **Recording Rules** precalculan tu `job:aurora_error_ratio:rate5m` cada 15 s (rápido), y soluciones como **Grafana Mimir**, **Thanos** o **VictoriaMetrics** guardan métricas a largo plazo en S3/GCS.
+**Modelo mental:** Las **Recording Rules** precalculan tu `job:aurora_error_ratio:rate5m` cada 15 s (rápido), y soluciones como **Grafana Mimir**, **Thanos** o **VictoriaMetrics** guardan métricas a largo plazo en S3/GCS.
 
 #### Cómo funciona
 
@@ -193,7 +175,7 @@ flowchart LR
 2. **Precalcular ratios de error y p95 consultados por múltiples alertas y dashboards:** Baja drásticamente la CPU de Prometheus.
 3. **Documentar estrategia de retención:** Equilibrio entre visibilidad histórica y coste.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Recording Rule:** Expresión PromQL evaluada periódicamente por Prometheus cuyo resultado se guarda como una serie temporal precalculada nueva.
 
 </details>
@@ -202,8 +184,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/recording-rules.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/red.promql` · Comando para probarlo: `test -f prom/recording-rules.yaml && echo "Recording rule lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/recording-rules.yaml`:
 
@@ -223,18 +203,15 @@ test -f prom/recording-rules.yaml && echo "Recording rule lista"
 
 Los dashboards ahora leen `job:aurora_http_requests:rate5m` en milisegundos sin recalcular todo.
 
-> **Salida esperada:**
-> ```text
-> Recording rule lista
-> ```
+**Salida esperada:**
+```text
+Recording rule lista
+```
 
-> **Trampa común:** Crear 100 recording rules que nadie consulta, duplicando el uso de memoria TSDB.
+**Trampa común:** Crear 100 recording rules que nadie consulta, duplicando el uso de memoria TSDB.
 
-> **Si algo falla:**
-> - **Nota:** Usa recording rules solo cuando una expresión pesada se consulta frecuentemente en varios paneles o alertas.
-
-> **Dudas frecuentes:**
-> - *¿Prometheus soporta Histogramas Nativos?* Sí: los Native Histograms reducen mucho la cardinalidad de cubetas manuales `le` y aumentan precisión.
+**Si algo falla:**
+- **Nota:** Usa recording rules solo cuando una expresión pesada se consulta frecuentemente en varios paneles o alertas.
 
 #### Ejercicio verificable 3
 ¿Qué problema de rendimiento resuelven las *Recording Rules* en Prometheus?
@@ -243,4 +220,40 @@ Los dashboards ahora leen `job:aurora_http_requests:rate5m` en milisegundos sin 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Configuración prom/prometheus.yml y librería de consultas prom/red.promql* dentro de `~/labs/observabilidad/aurora-obs`. En el [Módulo 3: Grafana y Loki](/curso/observabilidad/3) continuaremos sobre estos mismos archivos para avanzar a **Dashboards efectivos en Grafana y correlación con Logs (Loki)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Prometheus y PromQL paso a paso desde cero** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Prometheus y PromQL paso a paso desde cero** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Prometheus y PromQL paso a paso desde cero** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

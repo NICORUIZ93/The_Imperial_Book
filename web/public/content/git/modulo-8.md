@@ -1,7 +1,5 @@
 # Módulo 8: Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect
 
-> **De dónde venimos:** En el [Módulo 7: PRs y Code Review](/curso/git/7) dejaste listo en `~/labs/git/aurora-repo`: *Plantilla de PR y archivo CODEOWNERS configurados en aurora-repo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect**.
-
 ## Aprende construyendo
 
 ### Tema 1: Guardar trabajo a medias limpiamente con git stash push -m · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - incluir archivos nuevos con `-u` (`--include-untracked`): Sin `-u`, los archivos nuevos quedan sueltos afuera
 - restaurar con `pop` (aplica y borra) o `apply` (aplica y conserva copia): Elige según quieras mantener respaldo
 
-> **Antes de empezar:** Estás a mitad de una tarea y entra una emergencia en producción que te exige cambiar a `main` ya mismo.
+**Problema real:** Haces `git stash` sin mensaje 5 veces en la semana y luego no sabes qué había en `stash@{3}`.
 
-> **Problema real:** Haces `git stash` sin mensaje 5 veces en la semana y luego no sabes qué había en `stash@{3}`.
-
-> **Modelo mental:** `git stash push -u -m "wip: calculo cupon"` mete tus ediciones (y archivos nuevos con `-u`) en un cajón etiquetado y deja tu escritorio limpio para atender la emergencia.
+**Modelo mental:** `git stash push -u -m "wip: calculo cupon"` mete tus ediciones (y archivos nuevos con `-u`) en un cajón etiquetado y deja tu escritorio limpio para atender la emergencia.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Incluir archivos nuevos con `-u` (`--include-untracked`):** Sin `-u`, los archivos nuevos quedan sueltos afuera.
 3. **Restaurar con `pop` (aplica y borra) o `apply` (aplica y conserva copia):** Elige según quieras mantener respaldo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git stash`:** Almacén temporal tipo pila para guardar cambios no commiteados sin ensuciar el historial.
 - **`pop` vs `apply`:** `pop` recupera y elimina el stash; `apply` lo recupera manteniendo la copia en el stash.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `19_practica_stash.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `envios.txt` · Comando para probarlo: `bash 19_practica_stash.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `19_practica_stash.sh`:
 
@@ -65,18 +59,15 @@ bash 19_practica_stash.sh
 
 Guardaste un cambio temporal etiquetado, lo listaste, lo recuperaste y dejaste el archivo limpio.
 
-> **Salida esperada:**
-> ```text
-> stash@{0}: On main: wip: borrador tarifa express
-> ```
+**Salida esperada:**
+```text
+stash@{0}: On main: wip: borrador tarifa express
+```
 
 > **Trampa común:** Usar `git stash` como almacén a largo plazo durante semanas: si necesitas guardar trabajo varios días, mejor crea una rama WIP real.
 
-> **Si algo falla:**
-> - **Conflicto al hacer `git stash pop`:** El stash NO se borra cuando hay conflicto; resuelve, haz `git add` y borra manualmente con `git stash drop`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo crear una rama directo desde un stash?* Sí: `git stash branch nueva-rama stash@{0}`.
+**Si algo falla:**
+- **Conflicto al hacer `git stash pop`:** El stash NO se borra cuando hay conflicto; resuelve, haz `git add` y borra manualmente con `git stash drop`.
 
 #### Ejercicio verificable 1
 ¿Qué diferencia hay entre `git stash pop` y `git stash apply`?
@@ -96,11 +87,9 @@ Al terminar este tema sabrás:
 - añadir `-x` en `cherry-pick -x <sha>`: Deja anotado en el mensaje de qué commit original proviene
 - no abusar de `cherry-pick` para trabajo diario: Para integración habitual usa `merge` o `rebase`
 
-> **Antes de empezar:** Arreglaste un bug crítico en `main` y necesitas llevar ÚNICAMENTE ese commit a la rama `release/1.0` sin arrastrar las 15 nuevas features de `main`.
+**Problema real:** Alguien hace `git merge main` sobre `release/1.0` metiendo código incompleto a producción.
 
-> **Problema real:** Alguien hace `git merge main` sobre `release/1.0` metiendo código incompleto a producción.
-
-> **Modelo mental:** `git cherry-pick <sha>` copia quirúrgicamente las diferencias de un solo commit y lo aplica como un commit nuevo en tu rama actual.
+**Modelo mental:** `git cherry-pick <sha>` copia quirúrgicamente las diferencias de un solo commit y lo aplica como un commit nuevo en tu rama actual.
 
 #### Cómo funciona
 
@@ -113,7 +102,7 @@ flowchart LR
 2. **Añadir `-x` en `cherry-pick -x <sha>`:** Deja anotado en el mensaje de qué commit original proviene.
 3. **No abusar de `cherry-pick` para trabajo diario:** Para integración habitual usa `merge` o `rebase`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git cherry-pick <sha>`:** Aplica sobre la rama actual únicamente los cambios introducidos por un commit específico de otra rama.
 - **Bandera `-x`:** Agrega «(cherry picked from commit <sha>)» al mensaje para mantener trazabilidad en auditorías.
 
@@ -123,8 +112,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `20_practica_cherry_pick.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 20_practica_cherry_pick.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `20_practica_cherry_pick.sh`:
 
@@ -150,18 +137,15 @@ bash 20_practica_cherry_pick.sh
 
 El fix `impuestos.txt` viajó quirúrgicamente a `release/1.0` conservando la referencia `-x` al commit original.
 
-> **Salida esperada:**
-> ```text
-> fix: definir tasa IVA 19% (cherry-picked en release/1.0)
-> ```
+**Salida esperada:**
+```text
+fix: definir tasa IVA 19% (cherry-picked en release/1.0)
+```
 
 > **Trampa común:** Hacer `cherry-pick` de un commit que depende de archivos creados 3 commits antes sin traer esa dependencia.
 
-> **Si algo falla:**
-> - **Conflicto en cherry-pick:** Resuelve el archivo, ejecuta `git add` y luego `git cherry-pick --continue` (o `--abort`).
-
-> **Dudas frecuentes:**
-> - *¿Puedo hacer cherry-pick de varios commits a la vez?* Sí: `git cherry-pick sha1 sha2`.
+**Si algo falla:**
+- **Conflicto en cherry-pick:** Resuelve el archivo, ejecuta `git add` y luego `git cherry-pick --continue` (o `--abort`).
 
 #### Ejercicio verificable 2
 ¿Para qué sirve la bandera `-x` cuando ejecutas `git cherry-pick -x <sha>` hacia una rama de release?
@@ -181,11 +165,9 @@ Al terminar este tema sabrás:
 - automatizar con `git bisect run <script_test>`: Si el script devuelve `0` es bueno; si devuelve `1` es malo
 - salir siempre con `git bisect reset`: Devuelve `HEAD` a tu rama normal al terminar
 
-> **Antes de empezar:** Un test que pasaba hace 200 commits hoy falla. Revisar 200 commits uno por uno tomaría horas; con búsqueda binaria (`git bisect`), Git encuentra el culpable exacto en solo 8 pasos (`log2(200)`).
+**Problema real:** Un equipo pierde una tarde entera leyendo código reciente sin saber cuándo exactamente entró una regresión.
 
-> **Problema real:** Un equipo pierde una tarde entera leyendo código reciente sin saber cuándo exactamente entró una regresión.
-
-> **Modelo mental:** `git bisect` parte el historial por la mitad una y otra vez preguntando «¿aquí pasa o falla?» — y con `git bisect run <comando>` ¡lo hace 100 % automático sin tocar el teclado!
+**Modelo mental:** `git bisect` parte el historial por la mitad una y otra vez preguntando «¿aquí pasa o falla?» — y con `git bisect run <comando>` ¡lo hace 100 % automático sin tocar el teclado!
 
 #### Cómo funciona
 
@@ -198,7 +180,7 @@ flowchart LR
 2. **Automatizar con `git bisect run <script_test>`:** Si el script devuelve `0` es bueno; si devuelve `1` es malo.
 3. **Salir siempre con `git bisect reset`:** Devuelve `HEAD` a tu rama normal al terminar.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git bisect`:** Herramienta de búsqueda binaria sobre el historial de commits para localizar exactamente qué commit introdujo un fallo.
 - **`git bisect run`:** Ejecuta un test automatizado en cada paso de bisect para hallar el commit culpable sin intervención humana.
 
@@ -208,8 +190,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `21_guia_bisect.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `impuestos.txt` · Comando para probarlo: `bash 21_guia_bisect.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `21_guia_bisect.sh`:
 
@@ -230,19 +210,16 @@ bash 21_guia_bisect.sh
 
 Git ejecutó búsqueda binaria automática y señaló en milisegundos el commit exacto donde se introdujo `impuestos.txt`, y luego restauró `HEAD` con `bisect reset`.
 
-> **Salida esperada:**
-> ```text
-> <sha> is the first bad commit
-> fix: definir tasa IVA 19%
-> ```
+**Salida esperada:**
+```text
+<sha> is the first bad commit
+fix: definir tasa IVA 19%
+```
 
-> **Trampa común:** Olvidar correr `git bisect reset` al terminar: te quedas atrapado en *detached HEAD* en el commit culpable.
+**Trampa común:** Olvidar correr `git bisect reset` al terminar: te quedas atrapado en *detached HEAD* en el commit culpable.
 
-> **Si algo falla:**
-> - **Un commit intermedio no compila:** Devuelve código de salida `125` en tu script de test para que `bisect` lo salte automáticamente (`git bisect skip`).
-
-> **Dudas frecuentes:**
-> - *¿Cuántos pasos necesita `bisect` en 1 024 commits?* Exactamente 10 pasos (`2^10 = 1024`).
+**Si algo falla:**
+- **Un commit intermedio no compila:** Devuelve código de salida `125` en tu script de test para que `bisect` lo salte automáticamente (`git bisect skip`).
 
 #### Ejercicio verificable 3
 ¿Cuántos pasos aproximados necesita `git bisect` para localizar un bug escondido en un historial de 1 000 commits?
@@ -251,4 +228,40 @@ Git ejecutó búsqueda binaria automática y señaló en milisegundos el commit 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Práctica real de stash con nombre, cherry-pick y bisect automatizado en aurora-repo* dentro de `~/labs/git/aurora-repo`. En el [Módulo 9: Tags y SemVer](/curso/git/9) continuaremos sobre estos mismos archivos para avanzar a **Etiquetas (tags), Versionado Semántico (SemVer) y Releases reproducibles**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

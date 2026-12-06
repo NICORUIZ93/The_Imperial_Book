@@ -1,7 +1,5 @@
 # Módulo 34: Proyecto final — Sistema de Gestión de Tareas
 
-> **De dónde venimos:** En el [Módulo 33: Cloud Master](/curso/cloud/33) cerraste *Práctica verificable de Cloud Master*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Proyecto final: Sistema de Gestión de Tareas**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Arquitectura de la aplicación — frontend, backend y base de datos · Avanzado · 45 min
@@ -12,9 +10,9 @@
 #### Objetivos
 Al finalizar este tema podrás: crear los tres recursos base de infraestructura del proyecto integrador (tabla DynamoDB, bucket S3 y cola SQS) y justificar por qué los archivos binarios no pertenecen dentro de un ítem de DynamoDB. Prerrequisitos: Módulos 2-7 completos.
 
-> **Problema real:** Guardar facturas PDF o fotografías en Base64 dentro de DynamoDB agota rápidamente el límite estricto de 400 KB por ítem, dispara los costos de lectura/escritura (RCU/WCU) y hace lentas las consultas de listados. Separar metadatos estructurados en DynamoDB y binarios en S3 mantiene la base ágil y barata.
+**Problema real:** Guardar facturas PDF o fotografías en Base64 dentro de DynamoDB agota rápidamente el límite estricto de 400 KB por ítem, dispara los costos de lectura/escritura (RCU/WCU) y hace lentas las consultas de listados. Separar metadatos estructurados en DynamoDB y binarios en S3 mantiene la base ágil y barata.
 
-> **Modelo mental:** Cada servicio en la arquitectura cumple un rol especializado según la naturaleza del dato y el tiempo de respuesta: API Gateway + Lambda resuelven HTTP síncrono, DynamoDB indexa estado y claves de consulta rápida, S3 guarda objetos pesados duraderos y SQS desacopla tareas lentas fuera del hilo de respuesta al usuario.
+**Modelo mental:** Cada servicio en la arquitectura cumple un rol especializado según la naturaleza del dato y el tiempo de respuesta: API Gateway + Lambda resuelven HTTP síncrono, DynamoDB indexa estado y claves de consulta rápida, S3 guarda objetos pesados duraderos y SQS desacopla tareas lentas fuera del hilo de respuesta al usuario.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -30,7 +28,7 @@ flowchart LR
 2. **Persistencia especializada por tipo de dato:** Lambda guarda los datos estructurados de cada tarea en DynamoDB y almacena los archivos adjuntos binarios en S3, evitando inflar los items NoSQL con archivos pesados.
 3. **Desacoplamiento asíncrono con SQS:** Para trabajos lentos sobre los adjuntos, Lambda encola un mensaje en SQS y responde al cliente sin esperar, dejando el procesamiento pesado en segundo plano.
 
-#### Glosario del tema
+#### Conceptos clave
 - **GSI (Global Secondary Index):** Índice secundario en DynamoDB (como `estado-fecha`) con su propia clave de partición y ordenación para consultar atributos distintos a la clave primaria sin hacer `Scan`.
 - **Integración proxy (API Gateway):** Modo en que API Gateway reenvía la petición HTTP completa a Lambda y devuelve exactamente el código de estado, headers y cuerpo que la función retorna.
 - **Referencia de objeto (`adjunto_key`):** Cadena guardada en base de datos que apunta a la ruta del archivo en S3 en lugar de almacenar el contenido binario directamente.
@@ -41,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear la tabla `Tareas` olvidando definir en `--attribute-definitions` los atributos usados en el GSI (`estado` y `fecha_creacion`), o declarar atributos extra que no forman parte de ninguna clave o índice: DynamoDB rechaza la creación con `ValidationException` si sobran o faltan definiciones de clave.
 
@@ -70,9 +66,9 @@ Verifica que los tres recursos base existen y están listos ejecutando `aws dyna
 #### Objetivos
 Al finalizar este tema podrás: ejecutar el ciclo CRUD completo sobre la tabla `Tareas` en DynamoDB, validando transiciones de estado y consultas indexadas sin recurrir a escaneos completos. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Muchas APIs construidas sobre DynamoDB usan `Scan` para listar tareas por estado (`pendiente`, `en_progreso`); en producción con cientos de miles de filas, `Scan` lee toda la tabla, consume cuota masiva y degrada la latencia. Usar `Query` sobre el GSI `estado-fecha` mantiene la lectura constante y predecible.
+**Problema real:** Muchas APIs construidas sobre DynamoDB usan `Scan` para listar tareas por estado (`pendiente`, `en_progreso`); en producción con cientos de miles de filas, `Scan` lee toda la tabla, consume cuota masiva y degrada la latencia. Usar `Query` sobre el GSI `estado-fecha` mantiene la lectura constante y predecible.
 
-> **Modelo mental:** En DynamoDB no diseñas consultas SQL libres sino patrones de acceso precalculados: `GetItem` va directo a la partición por clave primaria `id`, mientras `Query` sobre el GSI `estado-fecha` agrupa todos los ítems de un estado ordenados cronológicamente por `fecha_creacion`.
+**Modelo mental:** En DynamoDB no diseñas consultas SQL libres sino patrones de acceso precalculados: `GetItem` va directo a la partición por clave primaria `id`, mientras `Query` sobre el GSI `estado-fecha` agrupa todos los ítems de un estado ordenados cronológicamente por `fecha_creacion`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -98,7 +94,7 @@ flowchart LR
 2. **Listado filtrado eficiente:** `GET /tareas?estado=pendiente` no recorre toda la tabla con `Scan`, sino que ejecuta una `query` sobre el índice secundario global `estado-fecha`, leyendo únicamente las tareas pendientes ordenadas por fecha.
 3. **Causa y efecto en diseño serverless:** Alinear cada verbo HTTP con su operación exacta de DynamoDB garantiza respuestas rápidas y consumo mínimo de capacidad incluso al crecer la tabla.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Operación `Query` vs `Scan`:** `Query` lee únicamente los ítems que coinciden con una clave de partición específica; `Scan` recorre cada ítem de toda la tabla.
 - **UpdateExpression:** Cláusula declarativa (`SET estado = :e`) que modifica atributos concretos de un ítem sin sobrescribir ni reenviar el documento completo.
 - **ExpressionAttributeValues:** Mapa de marcadores (`:e`) que separa valores dinámicos de la expresión de actualización para evitar conflictos con palabras reservadas de DynamoDB.
@@ -109,8 +105,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar `put-item` para actualizar solo el `estado` de una tarea o usar palabras reservadas como `status` o `date` sin alias en `--expression-attribute-names`: `put-item` reemplaza el ítem completo borrando campos previos como `titulo` o `adjunto_key`, y las palabras reservadas sin `#alias` lanzan `ValidationException`.
 
@@ -137,9 +131,9 @@ Consulta las tareas en estado `en_progreso` usando `aws dynamodb query --table-n
 #### Objetivos
 Al finalizar este tema podrás: adjuntar un archivo real en S3 vinculado a la tarea `t-001` y encolar su procesamiento en segundo plano mediante SQS, manteniendo la respuesta HTTP síncrona rápida y desacoplada. Prerrequisitos: Temas 1-2 de este módulo.
 
-> **Problema real:** Si el endpoint `POST /tareas` espera a generar miniaturas, extraer texto OCR de un PDF o escanear virus antes de responder al cliente, las peticiones superan el timeout de 29 segundos de API Gateway y el usuario reintenta creando registros duplicados.
+**Problema real:** Si el endpoint `POST /tareas` espera a generar miniaturas, extraer texto OCR de un PDF o escanear virus antes de responder al cliente, las peticiones superan el timeout de 29 segundos de API Gateway y el usuario reintenta creando registros duplicados.
 
-> **Modelo mental:** El flujo se divide en dos tiempos: un *camino crítico síncrono* que persiste el registro, guarda el binario en S3, deja un ticket liviano en SQS y responde `201 Created` en milisegundos; y un *camino asíncrono* donde un worker toma el ticket de SQS, procesa el archivo pesado y actualiza el estado en DynamoDB.
+**Modelo mental:** El flujo se divide en dos tiempos: un *camino crítico síncrono* que persiste el registro, guarda el binario en S3, deja un ticket liviano en SQS y responde `201 Created` en milisegundos; y un *camino asíncrono* donde un worker toma el ticket de SQS, procesa el archivo pesado y actualiza el estado en DynamoDB.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -157,7 +151,7 @@ flowchart TD
 2. **Activación asíncrona desacoplada:** El mensaje en SQS dispara independientemente a la Lambda `procesar-adjunto` sin bloquear la conexión HTTP del usuario.
 3. **Actualización diferida de estado:** La segunda Lambda procesa el archivo (por ejemplo genera miniatura o extrae metadatos) y actualiza el item en DynamoDB; si falla, SQS reintenta automáticamente sin obligar al cliente a reenviar la subida.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Desacoplamiento asíncrono:** Patrón donde el productor publica un trabajo en una cola y responde al usuario de inmediato sin esperar a que el consumidor termine el procesamiento.
 - **Event Source Mapping:** Integración mediante la cual AWS Lambda sondea continuamente una cola SQS e invoca la función worker cuando llegan lotes de mensajes.
 - **Idempotencia en workers:** Propiedad por la cual procesar el mismo mensaje SQS más de una vez (por entrega at-least-once) produce el mismo resultado final sin duplicar efectos.
@@ -169,9 +163,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Guardar en el mensaje SQS el archivo completo codificado en Base64 en vez de su referencia (`tarea_id` y clave S3), o enviar el mensaje a SQS antes de confirmar que el objeto S3 y el ítem DynamoDB existen: los mensajes SQS tienen un límite de 256 KB y el worker fallaría con `NoSuchKey` si lee antes de que termine la subida.
+**Trampa común:** Guardar en el mensaje SQS el archivo completo codificado en Base64 en vez de su referencia (`tarea_id` y clave S3), o enviar el mensaje a SQS antes de confirmar que el objeto S3 y el ítem DynamoDB existen: los mensajes SQS tienen un límite de 256 KB y el worker fallaría con `NoSuchKey` si lee antes de que termine la subida.
 
 ```bash
 aws s3 cp entrega-001.jpg s3://adjuntos-tareas/t-001/factura.jpg
@@ -196,9 +188,9 @@ Verifica el estado completo del flujo asíncrono antes de que el worker lo consu
 #### Objetivos
 Al finalizar este tema podrás: definir las dos políticas IAM de mínimo privilegio exactas para el proyecto —una para la Lambda CRUD y otra para el worker de adjuntos— y demostrar con el simulador que sus responsabilidades no se cruzan. Prerrequisitos: Módulo 7, Temas 1-3 de este módulo.
 
-> **Problema real:** Reutilizar un mismo rol IAM "para todas las Lambdas del proyecto" rompe la segregación de funciones: si la API pública sufre una vulnerabilidad, el atacante no solo crea tareas sino que también lee archivos adjuntos confidenciales de S3 o drena mensajes de la cola interna de procesamiento.
+**Problema real:** Reutilizar un mismo rol IAM "para todas las Lambdas del proyecto" rompe la segregación de funciones: si la API pública sufre una vulnerabilidad, el atacante no solo crea tareas sino que también lee archivos adjuntos confidenciales de S3 o drena mensajes de la cola interna de procesamiento.
 
-> **Modelo mental:** Cada función Lambda representa un microservicio con superficie de ataque distinta: el rol CRUD escribe/lee tareas, sube objetos nuevos (`s3:PutObject`) y envía tickets (`sqs:SendMessage`), mientras el rol worker solo descarga el adjunto (`s3:GetObject`), lee/borra de la cola y actualiza el resultado en DynamoDB.
+**Modelo mental:** Cada función Lambda representa un microservicio con superficie de ataque distinta: el rol CRUD escribe/lee tareas, sube objetos nuevos (`s3:PutObject`) y envía tickets (`sqs:SendMessage`), mientras el rol worker solo descarga el adjunto (`s3:GetObject`), lee/borra de la cola y actualiza el resultado en DynamoDB.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -219,7 +211,7 @@ flowchart TD
 2. **Permisos separados para `lambda-procesar-adjunto`:** Este segundo rol únicamente puede leer adjuntos (`s3:GetObject`), actualizar el resultado en DynamoDB (`dynamodb:UpdateItem`) y consumir/borrar mensajes de la cola (`sqs:ReceiveMessage/DeleteMessage`).
 3. **Reducción del radio de impacto:** Separar roles por función garantiza que, si una vulnerabilidad compromete la API pública, el atacante no obtiene capacidades exclusivas del worker interno (ni viceversa).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Segregación de roles por función:** Práctica de crear un rol IAM dedicado por cada Lambda en lugar de compartir un rol general entre todo el backend.
 - **ARN de índice en DynamoDB:** Recurso adicional (`arn:aws:dynamodb:...:table/Tareas/index/*`) necesario cuando una política autoriza `dynamodb:Query` sobre un GSI.
 - **Simulación cruzada:** Prueba con `simulate-custom-policy` donde se verifica explícitamente que las acciones exclusivas de un rol dan `implicitDeny` en el otro.
@@ -231,9 +223,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Autorizar `dynamodb:Query` únicamente sobre `arn:aws:dynamodb:...:table/Tareas` sin añadir `.../table/Tareas/index/*`: en AWS real, consultar el GSI `estado-fecha` falla con `AccessDeniedException` aunque `Query` esté permitido sobre la tabla base.
+**Trampa común:** Autorizar `dynamodb:Query` únicamente sobre `arn:aws:dynamodb:...:table/Tareas` sin añadir `.../table/Tareas/index/*`: en AWS real, consultar el GSI `estado-fecha` falla con `AccessDeniedException` aunque `Query` esté permitido sobre la tabla base.
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -269,9 +259,9 @@ Crea también `policy-worker.json` con los permisos exactos del rol `lambda-proc
 #### Objetivos
 Al finalizar este tema podrás: documentar los contratos de la API y automatizar un script de despliegue idempotente con comprobaciones previas y limpieza controlada. Prerrequisitos: Node.js y Docker; verifica `node --version`.
 
-> **Problema real:** Un proyecto que "solo corre en la máquina del autor" porque los recursos se crearon con comandos sueltos sin orden ni documentación falla en evaluaciones técnicas, onboarding de nuevos compañeros y pipelines de CI/CD. Automatizar el orden de creación y fallar rápido ante variables faltantes garantiza reproducibilidad.
+**Problema real:** Un proyecto que "solo corre en la máquina del autor" porque los recursos se crearon con comandos sueltos sin orden ni documentación falla en evaluaciones técnicas, onboarding de nuevos compañeros y pipelines de CI/CD. Automatizar el orden de creación y fallar rápido ante variables faltantes garantiza reproducibilidad.
 
-> **Modelo mental:** Un despliegue reproducible tiene tres fases explícitas: **pre-flight** (validar variables de entorno como `AWS_ENDPOINT_URL` y modo estricto `set -euo pipefail`), **aprovisionamiento ordenado** (crear dependencias y esperar estado `ACTIVE` con `wait`) y **verificación + contrato** (comprobar salud final y documentar cómo consumir y limpiar recursos).
+**Modelo mental:** Un despliegue reproducible tiene tres fases explícitas: **pre-flight** (validar variables de entorno como `AWS_ENDPOINT_URL` y modo estricto `set -euo pipefail`), **aprovisionamiento ordenado** (crear dependencias y esperar estado `ACTIVE` con `wait`) y **verificación + contrato** (comprobar salud final y documentar cómo consumir y limpiar recursos).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -285,7 +275,7 @@ flowchart TD
 2. **Guía de despliegue reproducible:** La segunda mitad fija el orden exacto de creación de recursos (tabla, bucket, cola, roles, funciones y API Gateway), los comandos concretos y una prueba de verificación final.
 3. **Causa y efecto operativo:** Seguir el orden correcto evita fallos por dependencias inexistentes (como enlazar una Lambda a una cola que aún no existe) y permite reconstruir todo el entorno desde cero en minutos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Modo estricto Bash (`set -euo pipefail`):** Conjunto de opciones que detiene el script ante cualquier error de comando (`-e`), variable indefinida (`-u`) o fallo en tuberías (`-o pipefail`).
 - **Expansión con guardia (`:?`):** Sintaxis `${VAR:?mensaje}` que aborta inmediatamente el script con un mensaje claro si una variable crítica como `AWS_ENDPOINT_URL` no está definida.
 - **Comando `wait` del CLI:** Subcomando bloqueante (`aws dynamodb wait table-exists`) que sondea el recurso hasta que alcanza estado operativo antes de continuar con el siguiente paso.
@@ -297,9 +287,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Ejecutar comandos dependientes justo después de `create-table` sin usar `aws dynamodb wait table-exists`, o ejecutar el script sin `eval "$(floci env)"`: en el primer caso, insertar ítems falla porque la tabla sigue en estado `CREATING`; en el segundo, los comandos intentan apuntar a AWS real sin credenciales.
+**Trampa común:** Ejecutar comandos dependientes justo después de `create-table` sin usar `aws dynamodb wait table-exists`, o ejecutar el script sin `eval "$(floci env)"`: en el primer caso, insertar ítems falla porque la tabla sigue en estado `CREATING`; en el segundo, los comandos intentan apuntar a AWS real sin credenciales.
 
 ```bash
 mkdir -p ejemplo-documentado/scripts && cd ejemplo-documentado
@@ -354,4 +342,40 @@ Ejecuta `scripts/desplegar.sh` primero en una subshell limpia sin `AWS_ENDPOINT_
    - **API Gateway:** endpoints `POST /pedidos` y `GET /pedidos/{id}` devolviendo `201`, `400` y `404`.
    - **IAM:** rol mínimo con `s3:PutObject`, `dynamodb:PutItem/GetItem` y `sqs:ReceiveMessage` únicamente sobre los ARN del proyecto (`No *` en producción).
 
-> **Hacia dónde vamos:** En el [Módulo 35: Proyecto multi-nube](/curso/cloud/35) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador: API multi-nube con AWS, Azure y GCP**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final — Sistema de Gestión de Tareas** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final — Sistema de Gestión de Tareas** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto final — Sistema de Gestión de Tareas** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

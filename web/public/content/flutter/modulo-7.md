@@ -1,7 +1,5 @@
 # Módulo 7: Persistencia local y arquitectura offline-first con SQLite
 
-> **De dónde venimos:** En el [Módulo 6: Networking y Dio](/curso/flutter/6) dejaste listo en `~/labs/flutter/aurora-app`: *CatalogoRepository con Dio configurado (timeouts + CancelToken) y parseo seguro ProductoDto.fromJson*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Persistencia local y arquitectura offline-first con SQLite**.
-
 ## Aprende construyendo
 
 ### Tema 1: Elegir almacenamiento correcto: shared_preferences vs SecureStorage vs SQLite · Básico · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - usar `flutter_secure_storage` (Keychain iOS / Keystore Android) para tokens JWT y secretos
 - elegir SQLite (`sqflite` o `drift`) para catálogos, búsquedas y colas offline estructuradas
 
-> **Antes de empezar:** Cada tipo de dato en móvil tiene un almacén adecuado: meter un token en `shared_preferences` es un fallo de seguridad, y meter 2,000 productos en un JSON plano vuelve lenta la app.
+**Problema real:** Una app guarda el `refresh_token` en `shared_preferences` sin cifrar y guarda 1,500 productos en una sola cadena JSON que tarda medio segundo en parsear en cada arranque.
 
-> **Problema real:** Una app guarda el `refresh_token` en `shared_preferences` sin cifrar y guarda 1,500 productos en una sola cadena JSON que tarda medio segundo en parsear en cada arranque.
-
-> **Modelo mental:** Tres cajones distintos: **ajustes livianos** (tema, orden) -> `shared_preferences`; **secretos/tokens** -> `flutter_secure_storage` (caja fuerte del SO); **datos relacionales y búsquedas** -> `SQLite`.
+**Modelo mental:** Tres cajones distintos: **ajustes livianos** (tema, orden) -> `shared_preferences`; **secretos/tokens** -> `flutter_secure_storage` (caja fuerte del SO); **datos relacionales y búsquedas** -> `SQLite`.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Guardar tokens solo en Keychain/Keystore:** `flutter_secure_storage` cifra usando el hardware seguro del dispositivo.
 3. **Preparar SQLite para el dominio:** En el Tema 2 crearás las tablas locales de `aurora_app` con versionado `onUpgrade`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`shared_preferences`:** Almacenamiento clave-valor no cifrado (NSUserDefaults en iOS / SharedPreferences en Android) apto solo para preferencias no sensibles.
 - **Keychain / Keystore:** Bóveda criptográfica nativa de iOS y Android para almacenar credenciales y tokens de forma segura.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/preferencias_repo.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add shared_preferences && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -77,19 +71,16 @@ cd aurora_app && flutter pub add shared_preferences && flutter analyze
 
 Encapsular `_kTemaOscuro` dentro de `PreferenciasRepo` hace imposible equivocarse escribiendo el nombre de la clave desde dos pantallas distintas.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Guardar contraseñas o tokens JWT en `shared_preferences`: en dispositivos con respaldo o acceso root son legibles en texto plano.
 
-> **Si algo falla:**
-> - **Error en pruebas unitarias con `SharedPreferences`:** Llama a `SharedPreferences.setMockInitialValues({})` al inicio de tu test.
-
-> **Dudas frecuentes:**
-> - *¿Debo usar `SharedPreferencesAsync` en versiones recientes?* Sí, `shared_preferences` 2.3+ ofrece `SharedPreferencesAsync` seguro frente a múltiples aislados (*isolates*).
+**Si algo falla:**
+- **Error en pruebas unitarias con `SharedPreferences`:** Llama a `SharedPreferences.setMockInitialValues({})` al inicio de tu test.
 
 #### Ejercicio verificable 1
 ¿Dónde debes almacenar un `refresh_token` de autenticación en Flutter y por qué NO en `shared_preferences`?
@@ -109,11 +100,9 @@ Al terminar este tema sabrás:
 - usar `database.transaction(...)` + `batch` al sincronizar cientos de productos desde la API
 - parametrizar siempre consultas con `?` (`whereArgs`) para prevenir SQL Injection local
 
-> **Antes de empezar:** SQLite viene integrado en Android e iOS sin instalar servidores. Con `sqflite` puedes leer, filtrar y ordenar el catálogo en milisegundos incluso en modo avión.
+**Problema real:** Al publicar la versión 2 de la app añades la columna `categoria`, pero olvidaste implementar `onUpgrade`: los usuarios que actualizan desde v1 sufren un crash inmediato al abrir la app.
 
-> **Problema real:** Al publicar la versión 2 de la app añades la columna `categoria`, pero olvidaste implementar `onUpgrade`: los usuarios que actualizan desde v1 sufren un crash inmediato al abrir la app.
-
-> **Modelo mental:** `onCreate` corre solo para usuarios nuevos; `onUpgrade(db, oldVersion, newVersion)` corre paso a paso (`if (oldVersion < 2) ALTER TABLE ...`) para usuarios existentes que actualizan desde la tienda.
+**Modelo mental:** `onCreate` corre solo para usuarios nuevos; `onUpgrade(db, oldVersion, newVersion)` corre paso a paso (`if (oldVersion < 2) ALTER TABLE ...`) para usuarios existentes que actualizan desde la tienda.
 
 #### Cómo funciona
 
@@ -127,7 +116,7 @@ flowchart LR
 2. **Escribir `onUpgrade` incremental:** `if (oldVersion < 2) { await db.execute("ALTER TABLE ..."); }` permite saltar de v1 a v3 sin perder datos.
 3. **Usar `Batch` dentro de `transaction`:** Insertar 500 productos en un `batch` tarda ~15 ms frente a varios segundos con 500 commits sueltos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`onUpgrade`:** Callback de `sqflite` que migra el esquema SQLite de usuarios existentes cuando incrementa el número `version`.
 - **`ConflictAlgorithm.replace`:** Política de inserción SQLite (`INSERT OR REPLACE`) ideal para actualizar caché local por clave primaria `sku`.
 
@@ -137,8 +126,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/aurora_local_db.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter pub add sqflite path && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -193,19 +180,16 @@ cd aurora_app && flutter pub add sqflite path && flutter analyze
 
 Un usuario nuevo recibe directamente las tablas de versión 2 en `onCreate`, mientras un usuario que venía de versión 1 ejecuta `ALTER TABLE` en `onUpgrade` sin perder ningún dato.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Concatenar texto de búsqueda del usuario directo en `rawQuery("... WHERE nombre LIKE '%$q%'")`: usa siempre `where: "nombre LIKE ?", whereArgs: ["%$q%"]`.
 
-> **Si algo falla:**
-> - **`sqflite` en Flutter Web o tests de escritorio:** `sqflite` es nativo móvil (Android/iOS/macOS); en tests en JVM/desktop usa `sqflite_common_ffi` o una interfaz de repositorio mockeable.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo pasar de `sqflite` a `drift`?* Cuando tienes muchas tablas, `JOIN`s complejos y quieres consultas SQL verificadas en compilación con `Stream`s reactivos (`watch()`).
+**Si algo falla:**
+- **`sqflite` en Flutter Web o tests de escritorio:** `sqflite` es nativo móvil (Android/iOS/macOS); en tests en JVM/desktop usa `sqflite_common_ffi` o una interfaz de repositorio mockeable.
 
 #### Ejercicio verificable 2
 ¿Por qué es indispensable implementar `onUpgrade(db, oldVersion, newVersion)` cuando agregas una columna en la versión 2 de tu app?
@@ -225,11 +209,9 @@ Al terminar este tema sabrás:
 - encolar acciones del usuario en `cola_pendientes` con un UUID (`Idempotency-Key`) cuando no hay red
 - drenar la cola de forma ordenada e idempotente cuando vuelve la conectividad
 
-> **Antes de empezar:** Una app que muestra pantalla blanca cada vez que pierde señal durante 5 segundos frustra a los repartidores y compradores; **offline-first** convierte el teléfono en una app instantánea.
+**Problema real:** Un repartidor confirma una entrega en un sótano sin señal y pierde el registro porque la app intentó un `POST` directo que falló y descartó el formulario.
 
-> **Problema real:** Un repartidor confirma una entrega en un sótano sin señal y pierde el registro porque la app intentó un `POST` directo que falló y descartó el formulario.
-
-> **Modelo mental:** La tabla `cola_pendientes` es el patrón Outbox vivido dentro del teléfono: guardas el pedido con su UUID local en SQLite (éxito inmediato para el usuario), y un sincronizador lo envía con `Idempotency-Key: <uuid>` apenas detecta red, borrándolo de la cola solo al recibir `200`/`201`.
+**Modelo mental:** La tabla `cola_pendientes` es el patrón Outbox vivido dentro del teléfono: guardas el pedido con su UUID local en SQLite (éxito inmediato para el usuario), y un sincronizador lo envía con `Idempotency-Key: <uuid>` apenas detecta red, borrándolo de la cola solo al recibir `200`/`201`.
 
 #### Cómo funciona
 
@@ -244,7 +226,7 @@ flowchart LR
 2. **Borrar de la cola solo tras confirmación HTTP `2xx`:** Si falla por red (`SinConexion`), incrementa `intentos` y reintenta luego.
 3. **Detener reintentos ante `4xx` permanente:** Un `400`/`409` requiere resolución o notificación al usuario, no reintentar eternamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Offline-First:** Arquitectura móvil donde la lectura y escritura ocurren primero contra almacenamiento local (SQLite) y se sincronizan en segundo plano con el servidor.
 - **Cola de sincronización:** Tabla local durable que guarda mutaciones pendientes de envío hasta recibir confirmación del backend.
 
@@ -254,8 +236,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/data/sincronizador_offline.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -305,19 +285,16 @@ cd aurora_app && flutter analyze
 
 Inyectar las tres funciones (`leerPendientes`, `enviarAlServidor`, `eliminarDeCola`) hace a `SincronizadorOffline` 100 % testeable sin tocar red ni SQLite real.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
-> **Trampa común:** Eliminar el elemento de la cola ANTES de recibir el `200`/`201` del servidor: si la red se corta en medio, pierdes la operación del usuario para siempre.
+**Trampa común:** Eliminar el elemento de la cola ANTES de recibir el `200`/`201` del servidor: si la red se corta en medio, pierdes la operación del usuario para siempre.
 
-> **Si algo falla:**
-> - **Una acción se duplicó al sincronizar:** Asegúrate de enviar `item.id` en la cabecera `Idempotency-Key` y validarlo en `aurora-api`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo sé cuándo volvió internet?* Escuchando cambios con `connectivity_plus` más un intento real controlado al volver la app a primer plano (`AppLifecycleState.resumed`).
+**Si algo falla:**
+- **Una acción se duplicó al sincronizar:** Asegúrate de enviar `item.id` en la cabecera `Idempotency-Key` y validarlo en `aurora-api`.
 
 #### Ejercicio verificable 3
 ¿En qué orden exacto debe operar un sincronizador offline: borrar primero de la cola local o esperar primero la respuesta `2xx` del servidor?
@@ -326,4 +303,40 @@ Inyectar las tres funciones (`leerPendientes`, `enviarAlServidor`, `eliminarDeCo
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Almacén SQLite versionado de productos + cola de pedidos pendientes sincronizable al volver la red* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 8: Temas Material 3 y accesibilidad](/curso/flutter/8) continuaremos sobre estos mismos archivos para avanzar a **Diseño Material 3, temas claro/oscuro y accesibilidad real**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Persistencia local y arquitectura offline-first con SQLite** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Persistencia local y arquitectura offline-first con SQLite** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Persistencia local y arquitectura offline-first con SQLite** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

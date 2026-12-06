@@ -1,7 +1,5 @@
 # Módulo 4: Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública
 
-> **De dónde venimos:** En el [Módulo 3: Merge y conflictos](/curso/git/3) dejaste listo en `~/labs/git/aurora-repo`: *Fusión de feature/ofertas en main y resolución práctica de un conflicto real en catalogo.txt*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública**.
-
 ## Aprende construyendo
 
 ### Tema 1: Rebase vs Merge: cuándo preferir historia lineal · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - ejecutar `git rebase main` estando en `feature/envios`: Reproduce el commit limpio encima de `main`
 - integrar en `main` con fast-forward limpio: Historial 100 % lineal
 
-> **Antes de empezar:** Al actualizar tu rama `feature/envios` con lo último de `main`, puedes hacer `merge main` (crea un nudo) o `rebase main` (reproduce tus commits limpios al final de `main`).
+**Problema real:** Un grafo con 40 cruces de «Merge branch main into feature» vuelve ilegible el historial.
 
-> **Problema real:** Un grafo con 40 cruces de «Merge branch main into feature» vuelve ilegible el historial.
-
-> **Modelo mental:** **Rebase** despega tus commits locales de la rama privada y los vuelve a pegar ordenadamente encima del último commit de `main`, como si acabaras de empezar hoy.
+**Modelo mental:** **Rebase** despega tus commits locales de la rama privada y los vuelve a pegar ordenadamente encima del último commit de `main`, como si acabaras de empezar hoy.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Ejecutar `git rebase main` estando en `feature/envios`:** Reproduce el commit limpio encima de `main`.
 3. **Integrar en `main` con Fast-Forward limpio:** Historial 100 % lineal.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git rebase`:** Reaplica los commits de tu rama actual encima de otra base generando nuevos hashes lineales.
 - **Regla de oro del rebase:** Nunca hagas rebase sobre commits que ya existen en una rama compartida por otras personas (como `main`).
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `10_rebase_lineal.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `ofertas.txt` · Comando para probarlo: `bash 10_rebase_lineal.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `10_rebase_lineal.sh`:
 
@@ -70,18 +64,15 @@ bash 10_rebase_lineal.sh
 
 El commit de `envios.txt` quedó pegado limpiamente encima del último commit de `main` sin merge commit innecesario.
 
-> **Salida esperada:**
-> ```text
-> Historial lineal con envios.txt encima del combo taza
-> ```
+**Salida esperada:**
+```text
+Historial lineal con envios.txt encima del combo taza
+```
 
 > **Trampa común:** Hacer `git rebase` sobre `main` después de haber hecho `git push` y luego forzar con `git push --force`: destruyes el trabajo de tus compañeros.
 
-> **Si algo falla:**
-> - **Conflicto durante un rebase:** Edita el archivo, haz `git add <archivo>` y continúa con `git rebase --continue` (o cancela con `git rebase --abort`).
-
-> **Dudas frecuentes:**
-> - *¿Si ya hice push de MI rama privada `feature/mi-tarea`, cómo subo tras rebase?* Usa SIEMPRE `git push --force-with-lease` (nunca `--force` a ciegas).
+**Si algo falla:**
+- **Conflicto durante un rebase:** Edita el archivo, haz `git add <archivo>` y continúa con `git rebase --continue` (o cancela con `git rebase --abort`).
 
 #### Ejercicio verificable 1
 ¿Por qué debes usar `git push --force-with-lease` en vez de `git push --force` tras rebasar tu propia rama de PR?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - usar `git commit --fixup <sha>` + `git rebase -i --autosquash`: Flujo ultrarrápido de desarrolladores senior
 - ejecutar siempre tus tests después de reordenar commits: Garantiza que cada commit compila sano
 
-> **Antes de empezar:** Mientras desarrollas es normal hacer 5 commits rápidos («wip», «typo», «arreglar test»). Antes de abrir tu Pull Request, los ordenas en 1 o 2 commits impecables.
+**Problema real:** Un revisor recibe un PR con 18 commits desordenados («wip 1», «wip 2», «ups») imposibles de revisar paso a paso.
 
-> **Problema real:** Un revisor recibe un PR con 18 commits desordenados («wip 1», «wip 2», «ups») imposibles de revisar paso a paso.
-
-> **Modelo mental:** `git rebase -i HEAD~3` te abre la lista de tus últimos 3 commits para renombrar (`reword`), unir (`squash`/`fixup`), reordenar o eliminar (`drop`) antes de compartirlos.
+**Modelo mental:** `git rebase -i HEAD~3` te abre la lista de tus últimos 3 commits para renombrar (`reword`), unir (`squash`/`fixup`), reordenar o eliminar (`drop`) antes de compartirlos.
 
 #### Cómo funciona
 
@@ -118,7 +107,7 @@ flowchart LR
 2. **Usar `git commit --fixup <sha>` + `git rebase -i --autosquash`:** Flujo ultrarrápido de desarrolladores senior.
 3. **Ejecutar siempre tus tests después de reordenar commits:** Garantiza que cada commit compila sano.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`fixup` vs `squash`:** Ambos fusionan con el commit anterior; `fixup` descarta el mensaje temporal y `squash` te deja combinar mensajes.
 - **`--autosquash`:** Reordena automáticamente commits creados con `--fixup` junto a su commit objetivo durante el rebase interactivo.
 
@@ -128,8 +117,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `11_guia_rebase_i.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `10_rebase_lineal.sh` · Comando para probarlo: `git add 11_guia_rebase_i.md && git commit -m "docs: guia de comandos de rebase interactivo"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `11_guia_rebase_i.md`:
 
@@ -150,18 +137,15 @@ git add 11_guia_rebase_i.md && git commit -m "docs: guia de comandos de rebase i
 
 Tener esta referencia en tu repo te da control total antes de cada Pull Request.
 
-> **Salida esperada:**
-> ```text
-> [main ...] docs: guia de comandos de rebase interactivo
-> ```
+**Salida esperada:**
+```text
+[main ...] docs: guia de comandos de rebase interactivo
+```
 
 > **Trampa común:** Rebasar interactivamente commits antiguos que ya están en `main`: hazlo solo sobre tus commits locales de la rama de trabajo.
 
-> **Si algo falla:**
-> - **Te equivocaste en medio de un rebase interactivo:** Ejecuta `git rebase --abort`, o incluso si ya terminó, recupéralo con `git reflog` (Módulo 5).
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar `--exec "npm test"` con rebase?* Sí: `git rebase -i --exec "npm test" main` corre las pruebas en cada commit automáticamente.
+**Si algo falla:**
+- **Te equivocaste en medio de un rebase interactivo:** Ejecuta `git rebase --abort`, o incluso si ya terminó, recupéralo con `git reflog` (Módulo 5).
 
 #### Ejercicio verificable 2
 En `git rebase -i`, ¿qué diferencia hay entre `squash` y `fixup`?
@@ -181,11 +165,9 @@ Al terminar este tema sabrás:
 - preferir `git fetch` + inspección antes de integrar cambios grandes: Control total sin sorpresas
 - comprobar tu configuración local: Verificación inmediata
 
-> **Antes de empezar:** Cuando dos compañeros trabajan en la misma rama y ejecutas `git pull` normal, Git crea commits vacíos «Merge branch main of origin».
+**Problema real:** El historial de `main` se llena de docenas de commits de merge innecesarios por cada `git pull`.
 
-> **Problema real:** El historial de `main` se llena de docenas de commits de merge innecesarios por cada `git pull`.
-
-> **Modelo mental:** Configurar `git config pull.rebase true` hace que `git pull` traiga los cambios remotos y coloque tus commits locales ordenadamente encima sin crear nudos.
+**Modelo mental:** Configurar `git config pull.rebase true` hace que `git pull` traiga los cambios remotos y coloque tus commits locales ordenadamente encima sin crear nudos.
 
 #### Cómo funciona
 
@@ -198,7 +180,7 @@ flowchart LR
 2. **Preferir `git fetch` + inspección antes de integrar cambios grandes:** Control total sin sorpresas.
 3. **Comprobar tu configuración local:** Verificación inmediata.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git pull --rebase`:** Descarga cambios remotos y reaplica tus commits locales encima en lugar de crear un merge commit.
 - **`git fetch`:** Descarga novedades del remoto sin tocar todavía tu carpeta de trabajo ni tu rama local.
 
@@ -208,8 +190,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `12_pull_rebase.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 12_pull_rebase.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `12_pull_rebase.sh`:
 
@@ -228,18 +208,15 @@ bash 12_pull_rebase.sh
 
 Tu repositorio ya queda configurado para evitar merges innecesarios al sincronizar.
 
-> **Salida esperada:**
-> ```text
-> true
-> ```
+**Salida esperada:**
+```text
+true
+```
 
-> **Trampa común:** Correr `git pull` con cambios sin guardar en el mismo archivo: guarda primero o usa `--autostash`.
+**Trampa común:** Correr `git pull` con cambios sin guardar en el mismo archivo: guarda primero o usa `--autostash`.
 
-> **Si algo falla:**
-> - **Truco adicional:** `git config rebase.autoStash true` guarda y restaura automáticamente tus cambios sin commitear durante un rebase.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo es mejor `git merge` que `git rebase`?* Para integrar una rama de feature larga hacia `main` si el equipo quiere conservar exactamente la agrupación histórica del PR.
+**Si algo falla:**
+- **Truco adicional:** `git config rebase.autoStash true` guarda y restaura automáticamente tus cambios sin commitear durante un rebase.
 
 #### Ejercicio verificable 3
 ¿Qué ventaja tiene activar `pull.rebase = true` al traer cambios del repositorio remoto?
@@ -248,4 +225,40 @@ Tu repositorio ya queda configurado para evitar merges innecesarios al sincroniz
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Historial lineal practicado sobre una rama de feature con rebase* dentro de `~/labs/git/aurora-repo`. En el [Módulo 5: Deshacer y reflog](/curso/git/5) continuaremos sobre estos mismos archivos para avanzar a **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

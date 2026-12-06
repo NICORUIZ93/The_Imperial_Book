@@ -1,8 +1,6 @@
 # Módulo 28: Simulacro de examen final
 
-> Este simulacro integra la segunda mitad de Control I en condiciones reales de examen (90 minutos en dos bloques de 45 min): respuesta en frecuencia, Nyquist, compensación en frecuencia, espacio de estados con observador y método algebraico, con autocorrección reproducible en Python.
-
-> **De dónde venimos:** En el [Módulo 27: Método algebraico](/curso/control-1/27) cerraste *Práctica verificable de Método algebraico*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Simulacro de examen final**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
+Este simulacro integra la segunda mitad de Control I en condiciones reales de examen (90 minutos en dos bloques de 45 min): respuesta en frecuencia, Nyquist, compensación en frecuencia, espacio de estados con observador y método algebraico, con autocorrección reproducible en Python.
 
 ## Aprende construyendo
 
@@ -19,18 +17,13 @@ Al terminar este bloque podrás:
 
 **Conceptos clave:** `margen de fase`, `criterio de Nyquist`, `Z = N + P`, `adelanto en frecuencia`
 
-> **Problema real:** Un estudiante calcula bien Bode por separado y Nyquist por separado, pero en un examen integrador pierde tiempo buscando tablas o confunde \(N\) horario vs antihorario cuando \(P > 0\).
+**Problema real:** Un estudiante calcula bien Bode por separado y Nyquist por separado, pero en un examen integrador pierde tiempo buscando tablas o confunde \(N\) horario vs antihorario cuando \(P > 0\).
 
-> **Modelo mental:** En el Bloque A todo gira en torno a qué tan cerca pasa la curva \(L(j\omega)\) del punto crítico \((-1, 0)\): los márgenes miden la distancia de seguridad (en dB y grados), Nyquist cuenta los rodeos reales a \((-1, 0)\), y el compensador de adelanto gira la curva en la zona de cruce para ganar grados de seguridad.
+**Modelo mental:** En el Bloque A todo gira en torno a qué tan cerca pasa la curva \(L(j\omega)\) del punto crítico \((-1, 0)\): los márgenes miden la distancia de seguridad (en dB y grados), Nyquist cuenta los rodeos reales a \((-1, 0)\), y el compensador de adelanto gira la curva en la zona de cruce para ganar grados de seguridad.
 
-#### Glosario del tema
-
-**Z = N + P (criterio de Nyquist)**
-- **Definición técnica:** Relación entre polos inestables en lazo cerrado (\(Z\)), rodeos netos horarios de \(L(j\omega)\) alrededor de \(-1 + j0\) (\(N\)) y polos inestables en lazo abierto (\(P\)).
-- **En palabras sencillas:** Si tu planta abierta tiene \(P\) polos inestables, necesitas exactamente \(N = -P\) rodeos antihorarios alrededor de `-1` para que el lazo cerrado no tenga ningún polo inestable (`Z = 0`).
+#### Conceptos clave
+- **Z = N + P (criterio de Nyquist):** Relación entre polos inestables en lazo cerrado (\(Z\)), rodeos netos horarios de \(L(j\omega)\) alrededor de \(-1 + j0\) (\(N\)) y polos inestables en lazo abierto (\(P\)).
 - **Dónde se rompe la comparación:** Convenciones de signo distintas definen \(N\) como antihorario o horario; fija siempre una sola convención (aquí \(N\) positivo = horario, \(Z = N + P\)) y verifica con un ejemplo conocido.
-- **Ejemplo:** Con \(P = 1\) y \(N = -1\) (un rodeo antihorario), \(Z = -1 + 1 = 0\) → lazo cerrado estable.
-- **Error típico:** Concluir inestabilidad automáticamente cuando \(P > 0\), olvidando que un lazo cerrado puede estabilizar una planta inestable si rodea \(-1\) en sentido antihorario.
 
 #### CÓMO FUNCIONA
 
@@ -50,8 +43,6 @@ Respuesta: \(P = 1\) (el polo en \(s = +1\)).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Contrasta tus cálculos a mano del Bloque A
 Ejecuta las comprobaciones del script del Tema 3 (`P1`, `P2`, `P3`) únicamente después de escribir tus respuestas en papel.
@@ -83,9 +74,9 @@ Al terminar este bloque podrás:
 
 **Conceptos clave:** `controlabilidad`, `observabilidad`, `Ackermann`, `ecuación diofántica`
 
-> **Problema real:** Diseñas un regulador con ubicación de polos perfecta, pero el par \((A, C)\) pierde observabilidad para un valor concreto de un sensor \(c\), provocando que el observador diverja sin que nadie lo note en la salida.
+**Problema real:** Diseñas un regulador con ubicación de polos perfecta, pero el par \((A, C)\) pierde observabilidad para un valor concreto de un sensor \(c\), provocando que el observador diverja sin que nadie lo note en la salida.
 
-> **Modelo mental:** El principio de separación te permite diseñar el piloto (`K`, dónde poner los polos del sistema) y el radar (`L`, qué tan rápido converge el observador) de forma independiente, siempre que \(\det(\mathcal{C}) \neq 0\) y \(\det(\mathcal{O}) \neq 0\).
+**Modelo mental:** El principio de separación te permite diseñar el piloto (`K`, dónde poner los polos del sistema) y el radar (`L`, qué tan rápido converge el observador) de forma independiente, siempre que \(\det(\mathcal{C}) \neq 0\) y \(\det(\mathcal{O}) \neq 0\).
 
 #### CÓMO FUNCIONA
 
@@ -105,8 +96,6 @@ Respuesta: \(\det(\mathcal{O}) \neq 0\) (rango completo igual a \(n\)).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Contrasta el Bloque B en Python
 Compara tus valores analíticos de `c`, `K`, `L`, `N` y ganancia DC frente a la salida de `P4`, `P5` y `P6` en el script de verificación del Tema 3.
@@ -143,7 +132,7 @@ Al terminar este tema podrás:
 1. Ejecuta `corrige_final.py` **solo después** de terminar ambos bloques de 45 minutos.
 2. Si fallaste un punto de Nyquist o márgenes, repasa el Módulo 20 o 23; si fallaste ubicación de polos o Ackermann, repasa el Módulo 25 o 26.
 
-> **Trampa común:** No leas la salida de Python antes de intentar el simulacro en papel: simular el examen sin mirar la respuesta es lo que entrena la velocidad bajo presión real.
+**Trampa común:** No leas la salida de Python antes de intentar el simulacro en papel: simular el examen sin mirar la respuesta es lo que entrena la velocidad bajo presión real.
 
 #### Checkpoint 3.1
 En el punto 6 del simulacro, ¿qué ventaja medible tiene el diseño de dos parámetros frente al de un parámetro?
@@ -154,8 +143,6 @@ Respuesta: Logra ganancia DC exacta `T(0) = 1.0` (error estacionario nulo al esc
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -239,4 +226,40 @@ El determinante de observabilidad se anula cuando `(c - 3)*(c - 2) = 0`, es deci
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 29: Electrónica e IoT](/curso/control-1/29) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Electrónica, sensores y control para software e IoT**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Simulacro de examen final** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Simulacro de examen final** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Simulacro de examen final** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

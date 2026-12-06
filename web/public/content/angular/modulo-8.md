@@ -2,8 +2,6 @@
 
 Cada tema verifica su garantía con código real: un error de DI genuino de Angular al faltar un provider, un script Node con `fs` real que audita cohesión de carpetas, y el esquema oficial `ng generate @angular/core:standalone` junto con un error real de plantilla al migrar de forma incompleta.
 
-> **De dónde venimos:** En el [Módulo 7: HttpClient](/curso/angular/7) cerraste *Práctica verificable de HttpClient*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Standalone components y arquitectura sin NgModules**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: Bootstrap sin NgModules · Avanzado · 25 min
@@ -17,29 +15,14 @@ Al finalizar este tema podrás:
 - centralizar proveedores globales mediante funciones `provide*()` dentro de `ApplicationConfig`;
 - diagnosticar por qué la ausencia de un provider explícito (como `provideRouter` o `provideHttpClient`) dispara el error `NG0201` en tiempo de ejecución.
 
-> **Problema real:** Un equipo migra a una app sin `AppModule` pero olvida registrar `provideHttpClient()` en `app.config.ts`. En compilación TypeScript no aparece ningún aviso, pero al navegar hacia la primera pantalla con datos la consola explota en runtime con `NG0201: No provider found for _HttpClient`.
+**Problema real:** Un equipo migra a una app sin `AppModule` pero olvida registrar `provideHttpClient()` en `app.config.ts`. En compilación TypeScript no aparece ningún aviso, pero al navegar hacia la primera pantalla con datos la consola explota en runtime con `NG0201: No provider found for _HttpClient`.
 
-> **Modelo mental:** Sin `NgModule`s que importen dependencias de forma implícita y en cascada, el inyector raíz arranca completamente vacío salvo por los proveedores declarados en `ApplicationConfig.providers`. Cada capacidad de framework (`provideRouter`, `provideHttpClient`, `provideAnimationsAsync`) se enchufa explícitamente en `app.config.ts`, mientras cada componente declara sus propios bloques de plantilla en `@Component({ imports: [...] })`.
+**Modelo mental:** Sin `NgModule`s que importen dependencias de forma implícita y en cascada, el inyector raíz arranca completamente vacío salvo por los proveedores declarados en `ApplicationConfig.providers`. Cada capacidad de framework (`provideRouter`, `provideHttpClient`, `provideAnimationsAsync`) se enchufa explícitamente en `app.config.ts`, mientras cada componente declara sus propios bloques de plantilla en `@Component({ imports: [...] })`.
 
-#### Glosario del tema
-
-**bootstrapApplication**
-- **Definición técnica:** Función de `@angular/platform-browser` que inicializa una aplicación Angular directamente desde un componente standalone raíz y un objeto opcional `ApplicationConfig`.
-- **En palabras sencillas:** El punto de entrada moderno en `main.ts` que reemplaza a `platformBrowserDynamic().bootstrapModule(AppModule)`.
-- **Ejemplo:** `bootstrapApplication(App, appConfig).catch((err) => console.error(err));`.
-- **Error típico:** Pasar un componente que todavía pertenece a `declarations` de un `NgModule`, lo que impide usarlo como raíz standalone.
-
-**ApplicationConfig**
-- **Definición técnica:** Interfaz que define el arreglo raíz `providers` (de tipo `(Provider | EnvironmentProviders)[]`) pasado al arranque de la aplicación en `main.ts`.
-- **En palabras sencillas:** El archivo plano (`app.config.ts`) donde registras una sola vez los servicios y capacidades globales de toda la app.
-- **Ejemplo:** `export const appConfig: ApplicationConfig = { providers: [provideRouter(routes), provideHttpClient()] };`.
-- **Error típico:** Importar un `EnvironmentProviders` como `provideRouter(routes)` dentro del array `imports` de un `@Component`, en lugar de incluirlo en `providers` de `appConfig`.
-
-**NG0201**
-- **Definición técnica:** Código de error en tiempo de ejecución del sistema de inyección de dependencias de Angular que indica que no existe ningún proveedor registrado para un token solicitado con `inject()`.
-- **En palabras sencillas:** Angular buscó el servicio o capacidad que pediste desde el componente hacia el inyector raíz y no lo encontró registrado en ningún nivel.
-- **Ejemplo:** Inyectar `HttpClient` en un servicio sin haber incluido `provideHttpClient()` en `appConfig.providers` ni en el `TestBed`.
-- **Error típico:** Asumir que importar `RouterLink` en un componente registra automáticamente el servicio `Router`; el componente solo declara directivas de template, pero el servicio raíz sigue exigiendo `provideRouter(...)`.
+#### Conceptos clave
+- **bootstrapApplication:** Función de `@angular/platform-browser` que inicializa una aplicación Angular directamente desde un componente standalone raíz y un objeto opcional `ApplicationConfig`.
+- **ApplicationConfig:** Interfaz que define el arreglo raíz `providers` (de tipo `(Provider | EnvironmentProviders)[]`) pasado al arranque de la aplicación en `main.ts`.
+- **NG0201:** Código de error en tiempo de ejecución del sistema de inyección de dependencias de Angular que indica que no existe ningún proveedor registrado para un token solicitado con `inject()`.
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con un error real de inyección de dependencias de Angular (NG0201), que bootstrapApplication y ApplicationConfig reemplazan completamente al AppModule: sin ningún módulo central que "arrastre" providers implícitamente, cada provider debe declararse explícitamente o la aplicación falla al iniciar.**
@@ -91,8 +74,6 @@ Al finalizar podrás confirmar, con un error real de inyección de dependencias 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 1. Crea un proyecto standalone (`ng new demo-bootstrap --standalone --skip-git --defaults`) y abre `src/main.ts` y `src/app/app.config.ts` para comprobar que no existe ningún archivo `app.module.ts`.
 2. Inyecta `HttpClient` dentro del componente raíz `App` (`private http = inject(HttpClient)`) dejando `providers: []` vacío en `app.config.ts`, ejecuta la aplicación o un test con `TestBed.createComponent(App)` y observa el error real `NG0201` indicando que falta el proveedor de `HttpClient`.
 3. Añade `provideHttpClient()` en `appConfig.providers` (o en `TestBed.configureTestingModule({ providers: [provideHttpClient()] })`) y verifica que el error desaparece sin necesidad de `NgModule`.
@@ -124,23 +105,13 @@ Al finalizar este tema podrás:
 - mantener cohesionados en una misma carpeta el componente, el servicio y el archivo `*.routes.ts` que cambian juntos;
 - auditar automáticamente esa cohesión estructural mediante un script Node con `node:fs` y pruebas en Vitest.
 
-> **Problema real:** Un proyecto organiza `src/app/components/`, `src/app/services/` y `src/app/routes/`. Para añadir un filtro al módulo de entregas, el desarrollador debe abrir cuatro carpetas desconectadas, y al borrar una funcionalidad obsoleta quedan servicios huérfanos en la carpeta compartida porque nadie sabe si otra pantalla los usa.
+**Problema real:** Un proyecto organiza `src/app/components/`, `src/app/services/` y `src/app/routes/`. Para añadir un filtro al módulo de entregas, el desarrollador debe abrir cuatro carpetas desconectadas, y al borrar una funcionalidad obsoleta quedan servicios huérfanos en la carpeta compartida porque nadie sabe si otra pantalla los usa.
 
-> **Modelo mental:** La arquitectura por *feature* aplica el principio de localidad del cambio: «todo lo que cambia junto debe vivir junto». Cada carpeta bajo `src/app/` representa una capacidad de negocio autocontenida (`entregas/`, `usuarios/`) con sus propios componentes, estado local y archivo `.routes.ts` cargado de forma perezosa desde las rutas principales, dejando en `shared/` únicamente utilidades verdaderamente transversales.
+**Modelo mental:** La arquitectura por *feature* aplica el principio de localidad del cambio: «todo lo que cambia junto debe vivir junto». Cada carpeta bajo `src/app/` representa una capacidad de negocio autocontenida (`entregas/`, `usuarios/`) con sus propios componentes, estado local y archivo `.routes.ts` cargado de forma perezosa desde las rutas principales, dejando en `shared/` únicamente utilidades verdaderamente transversales.
 
-#### Glosario del tema
-
-**Arquitectura por feature (Feature-first)**
-- **Definición técnica:** Organización del código fuente agrupando artefactos heterogéneos (componentes, servicios, modelos y rutas) dentro de un directorio por dominio funcional en vez de por tipo técnico de archivo.
-- **En palabras sencillas:** Guardar juntas todas las piezas de "entregas" en `src/app/entregas/`, en lugar de repartirlas entre carpetas globales de servicios y componentes.
-- **Ejemplo:** `src/app/entregas/` conteniendo `entregas-lista.component.ts`, `entregas.service.ts` y `entregas.routes.ts`.
-- **Error típico:** Crear servicios internos de una feature con `providedIn: 'root'` e importarlos directamente desde otra feature sin frontera clara, generando acoplamiento cruzado difícil de deshacer.
-
-**Cohesión estructural**
-- **Definición técnica:** Grado en que los archivos necesarios para implementar y enrutar una unidad funcional residen dentro del mismo límite de directorio y evolucionan juntos.
-- **En palabras sencillas:** Que al abrir una carpeta de feature encuentres todo lo necesario para entenderla y modificarla sin saltar por todo el repositorio.
-- **Ejemplo:** El script `auditarCohesion(rutaFeature)` comprueba en disco que existan `.service.ts`, `.component.ts` y `.routes.ts`.
-- **Error típico:** Poner todas las rutas de todas las features dentro de un único `app.routes.ts` gigante, obligando a editar un archivo central ante cada nueva subpágina.
+#### Conceptos clave
+- **Arquitectura por feature (Feature-first):** Organización del código fuente agrupando artefactos heterogéneos (componentes, servicios, modelos y rutas) dentro de un directorio por dominio funcional en vez de por tipo técnico de archivo.
+- **Cohesión estructural:** Grado en que los archivos necesarios para implementar y enrutar una unidad funcional residen dentro del mismo límite de directorio y evolucionan juntos.
 
 #### CÓMO FUNCIONA
 
@@ -152,8 +123,6 @@ En una carpeta de *feature* standalone, `entregas.routes.ts` exporta un arreglo 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── src/app/tareas/ ─────────────┐   ← todo lo relacionado con "tareas" vive junto
@@ -246,23 +215,13 @@ Al finalizar este tema podrás:
 - entender los tres pasos del esquema oficial: convertir componentes, migrar a `bootstrapApplication`/`provideRouter` y eliminar módulos vacíos;
 - diagnosticar el error de compilación de plantilla `NG8001` cuando un componente convertido a standalone omite declarar otro componente hijo en su arreglo `imports`.
 
-> **Problema real:** Un proyecto grande con veinte `NgModule`s intenta reescribir toda su arquitectura a mano en una sola rama. Durante semanas no compila, y al convertir un componente a `standalone: true` deja de reconocer `<app-badge>` en su HTML porque antes lo heredaba del módulo padre sin que nadie lo notara.
+**Problema real:** Un proyecto grande con veinte `NgModule`s intenta reescribir toda su arquitectura a mano en una sola rama. Durante semanas no compila, y al convertir un componente a `standalone: true` deja de reconocer `<app-badge>` en su HTML porque antes lo heredaba del módulo padre sin que nadie lo notara.
 
-> **Modelo mental:** La migración a standalone es una transición controlada en tres fases donde módulos y componentes standalone conviven sin romper la aplicación. Al sacar un componente de un `NgModule`, pierde la visibilidad automática de sus vecinos en `declarations` y pasa a ser autosuficiente: todo selector que aparezca en su `template` debe figurar en su propio `@Component({ imports: [...] })`, o el compilador te avisará de inmediato con `NG8001`.
+**Modelo mental:** La migración a standalone es una transición controlada en tres fases donde módulos y componentes standalone conviven sin romper la aplicación. Al sacar un componente de un `NgModule`, pierde la visibilidad automática de sus vecinos en `declarations` y pasa a ser autosuficiente: todo selector que aparezca en su `template` debe figurar en su propio `@Component({ imports: [...] })`, o el compilador te avisará de inmediato con `NG8001`.
 
-#### Glosario del tema
-
-**ng generate @angular/core:standalone**
-- **Definición técnica:** Esquema (*schematic*) oficial del CLI de Angular que automatiza en pasos secuenciales la conversión de componentes/directivas/pipes a standalone, la limpieza de `NgModule`s innecesarios y el cambio a `bootstrapApplication`.
-- **En palabras sencillas:** El asistente automático de Angular CLI que transforma tu proyecto de módulos a standalone por fases seguras.
-- **Ejemplo:** `npx ng generate @angular/core:standalone`.
-- **Error típico:** Intentar borrar todos los `NgModule`s manualmente en una sola pasada antes de ejecutar la primera fase de conversión de componentes.
-
-**NG8001**
-- **Definición técnica:** Error del compilador de plantillas de Angular (`'selector' is not a known element`) emitido cuando una etiqueta HTML personalizada en un template no coincide con ningún componente ni directiva en el ámbito de compilación del componente.
-- **En palabras sencillas:** Angular encontró una etiqueta como `<app-badge>` en tu HTML pero no la importaste en `imports` del componente standalone.
-- **Ejemplo:** `TarjetaComponent` tiene `standalone: true`, `imports: []` y `template: '<app-badge></app-badge>'` sin incluir `BadgeComponent` en `imports`.
-- **Error típico:** Silenciar el error usando `CUSTOM_ELEMENTS_SCHEMA` cuando el elemento sí es un componente Angular que simplemente faltó añadir a `imports`.
+#### Conceptos clave
+- **ng generate @angular/core:standalone:** Esquema (*schematic*) oficial del CLI de Angular que automatiza en pasos secuenciales la conversión de componentes/directivas/pipes a standalone, la limpieza de `NgModule`s innecesarios y el cambio a `bootstrapApplication`.
+- **NG8001:** Error del compilador de plantillas de Angular (`'selector' is not a known element`) emitido cuando una etiqueta HTML personalizada en un template no coincide con ningún componente ni directiva en el ámbito de compilación del componente.
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás aplicar el esquema oficial ng generate @angular/core:standalone y confirmar, con un error real de plantilla del compilador de Angular (NG8001, "is not a known element"), por qué una migración incompleta —donde un componente se convierte a standalone pero olvida declarar una dependencia en su propio imports— produce un fallo real y diagnosticable, no un comportamiento silencioso.**
@@ -296,8 +255,6 @@ Un componente standalone puede importarse dentro de un `NgModule` existente (`im
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npx ng generate module legacy --routing=false
@@ -347,7 +304,7 @@ describe('Migracion NgModule -> standalone', () => {
 });
 ```
 
-> **Trampa común:** Ejecutar solo el primer paso de `ng generate @angular/core:standalone` y olvidar correr el esquema para eliminar los `NgModule`s vacíos y pasar a `bootstrapApplication`, dejando una arquitectura híbrida indefinida con archivos muertos.
+**Trampa común:** Ejecutar solo el primer paso de `ng generate @angular/core:standalone` y olvidar correr el esquema para eliminar los `NgModule`s vacíos y pasar a `bootstrapApplication`, dejando una arquitectura híbrida indefinida con archivos muertos.
 
 #### Ejercicio verificable 3
 Intermedio. En `src/app/legacy/tarjeta.component.ts`, `TarjetaComponent` usa `<app-badge></app-badge>` en su template con `imports: []`. ¿Qué código de error del compilador de Angular se produce al compilar o correr el test antes de añadir `BadgeComponent` a `imports`?
@@ -374,23 +331,13 @@ Al finalizar este tema podrás:
 - controlar la frontera pública de una librería mediante su punto de entrada `public-api.ts`;
 - compilar una librería (`ng build rutas-ui`) y consumirla desde una aplicación mediante su nombre de paquete mapeado en `tsconfig`.
 
-> **Problema real:** Dos aplicaciones de la empresa (`panel` interno y `portal` de clientes) copian y pegan el mismo componente de tarjeta de envío. Meses después cambia la regla de formato de guías (`ENV-42`), se actualiza solo en `panel`, y el `portal` queda mostrando códigos inconsistentes en producción.
+**Problema real:** Dos aplicaciones de la empresa (`panel` interno y `portal` de clientes) copian y pegan el mismo componente de tarjeta de envío. Meses después cambia la regla de formato de guías (`ENV-42`), se actualiza solo en `panel`, y el `portal` queda mostrando códigos inconsistentes en producción.
 
-> **Modelo mental:** Un monorepo de Angular CLI actúa como un taller con estantes internos: debajo de `projects/` conviven librerías reutilizables (`rutas-ui`) y aplicaciones consumidoras (`panel`, `portal`). El archivo `public-api.ts` es el mostrador oficial de cada librería: las aplicaciones solo pueden importar lo que esté exportado allí (`import { TarjetaEnvio } from 'rutas-ui'`), nunca hurgando en rutas relativas hacia archivos privados dentro de `lib/`.
+**Modelo mental:** Un monorepo de Angular CLI actúa como un taller con estantes internos: debajo de `projects/` conviven librerías reutilizables (`rutas-ui`) y aplicaciones consumidoras (`panel`, `portal`). El archivo `public-api.ts` es el mostrador oficial de cada librería: las aplicaciones solo pueden importar lo que esté exportado allí (`import { TarjetaEnvio } from 'rutas-ui'`), nunca hurgando en rutas relativas hacia archivos privados dentro de `lib/`.
 
-#### Glosario del tema
-
-**public-api.ts (Barrel de librería)**
-- **Definición técnica:** Punto de entrada público declarado en `ng-package.json` que reexporta exclusivamente los símbolos que forman la API pública compilada de una librería Angular.
-- **En palabras sencillas:** La vitrina oficial de la librería: lo que no se exporta ahí es privado e inaccesible para las aplicaciones consumidoras.
-- **Ejemplo:** `export * from './lib/tarjeta-envio';`.
-- **Error típico:** Importar desde la aplicación mediante rutas relativas (`../../rutas-ui/src/lib/tarjeta-envio`) saltándose el alias del paquete (`rutas-ui`), lo que acopla la app a la estructura interna y rompe la compilación de librería.
-
-**Workspace multi-proyecto (`--no-create-application`)**
-- **Definición técnica:** Configuración de `angular.json` generada sin aplicación raíz inicial para alojar múltiples librerías y aplicaciones bajo `projects/` compartiendo `package.json` y versión de Angular.
-- **En palabras sencillas:** Un único repositorio coordinado donde una sola versión de dependencias alimenta a varias apps y librerías internas.
-- **Ejemplo:** `ng new rutaflow-ws --no-create-application` seguido de `ng generate library rutas-ui` y `ng generate application panel`.
-- **Error típico:** Editar código en la librería y esperar que `ng serve panel` refleje los cambios cuando el `tsconfig` apunta a `dist/rutas-ui` sin haber recompilado (`ng build rutas-ui --watch`).
+#### Conceptos clave
+- **public-api.ts (Barrel de librería):** Punto de entrada público declarado en `ng-package.json` que reexporta exclusivamente los símbolos que forman la API pública compilada de una librería Angular.
+- **Workspace multi-proyecto (`--no-create-application`):** Configuración de `angular.json` generada sin aplicación raíz inicial para alojar múltiples librerías y aplicaciones bajo `projects/` compartiendo `package.json` y versión de Angular.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -412,8 +359,6 @@ Cuando ejecutas `ng generate library rutas-ui --prefix rf`, Angular CLI crea la 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 import { Component, computed, input } from '@angular/core';
@@ -462,7 +407,7 @@ ng build rutas-ui termina con «Built rutas-ui» y crea dist/rutas-ui.
 ng serve panel muestra «ENV-42 · EN_RUTA» en http://localhost:4200.
 ```
 
-> **Trampa común:** Modificar `TarjetaEnvio` en `projects/rutas-ui` y ver que `panel` sigue renderizando la versión vieja o falla al construir porque olvidaste correr `ng build rutas-ui` (o mantener `ng build rutas-ui --watch` en otra terminal) para actualizar `dist/rutas-ui`.
+**Trampa común:** Modificar `TarjetaEnvio` en `projects/rutas-ui` y ver que `panel` sigue renderizando la versión vieja o falla al construir porque olvidaste correr `ng build rutas-ui` (o mantener `ng build rutas-ui --watch` en otra terminal) para actualizar `dist/rutas-ui`.
 
 #### Ejercicio verificable 4
 Básico. En un workspace Angular con la librería `rutas-ui`, ¿en qué archivo de la librería debes reexportar `TarjetaEnvio` para que las aplicaciones `panel` y `portal` puedan importarlo desde `'rutas-ui'`?
@@ -489,23 +434,13 @@ Al finalizar este tema podrás:
 - configurar dependencias compartidas (`shareAll` con `singleton: true`) para no descargar dos copias de Angular y RxJS en el navegador;
 - evaluar cuándo un monorepo con librerías compartidas resuelve mejor el problema y cuándo el despliegue independiente justifica un microfrontend.
 
-> **Problema real:** Un equipo pequeño de cuatro personas divide su aplicación en cinco microfrontends por moda arquitectónica. Pronto descubre que un cambio en un botón compartido exige desplegar y versionar cinco repositorios, coordinar pruebas de integración entre puertos y lidiar con desajustes de versión de Angular en tiempo de ejecución.
+**Problema real:** Un equipo pequeño de cuatro personas divide su aplicación en cinco microfrontends por moda arquitectónica. Pronto descubre que un cambio en un botón compartido exige desplegar y versionar cinco repositorios, coordinar pruebas de integración entre puertos y lidiar con desajustes de versión de Angular en tiempo de ejecución.
 
-> **Modelo mental:** A diferencia de una librería de monorepo (que se une al compilar antes del despliegue), Native Federation une aplicaciones distintas **en tiempo de ejecución** dentro del navegador: el *host* consulta `federation.manifest.json`, descarga `remoteEntry.json` del servidor remoto y carga perezosamente su componente mediante `loadRemoteModule`. El precio de esa independencia de despliegue es mayor complejidad operativa, por lo que solo compensa cuando distintos equipos necesitan desplegar a ritmos independientes.
+**Modelo mental:** A diferencia de una librería de monorepo (que se une al compilar antes del despliegue), Native Federation une aplicaciones distintas **en tiempo de ejecución** dentro del navegador: el *host* consulta `federation.manifest.json`, descarga `remoteEntry.json` del servidor remoto y carga perezosamente su componente mediante `loadRemoteModule`. El precio de esa independencia de despliegue es mayor complejidad operativa, por lo que solo compensa cuando distintos equipos necesitan desplegar a ritmos independientes.
 
-#### Glosario del tema
-
-**Native Federation (`loadRemoteModule`)**
-- **Definición técnica:** Implementación agnóstica del bundler basada en ES Modules e Import Maps que permite cargar en runtime módulos expuestos por otra aplicación Angular desplegada por separado.
-- **En palabras sencillas:** Cargar una pantalla de otra app desplegada en otro servidor como si fuera una ruta `loadComponent` normal.
-- **Ejemplo:** `loadComponent: () => loadRemoteModule('facturacion', './Pagina').then((m) => m.FacturasPagina)`.
-- **Error típico:** Usar microfrontends en un solo equipo que despliega todo junto, añadiendo latencia de red en runtime y complejidad de versiones sin beneficio organizacional.
-
-**Dependencias compartidas (`singleton: true`)**
-- **Definición técnica:** Configuración en `withNativeFederation` (`shared: shareAll({ singleton: true, ... })`) que garantiza una única instancia compartida en memoria del navegador para paquetes críticos como `@angular/core` y `rxjs`.
-- **En palabras sencillas:** Evitar que el navegador descargue y ejecute dos versiones distintas de Angular a la vez dentro de la misma pestaña.
-- **Ejemplo:** `...shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' })`.
-- **Error típico:** Desactivar `strictVersion` con versiones incompatibles entre host y remoto, causando errores sutiles de inyección de dependencias o `Signal`s desconectados entre ambos bundles.
+#### Conceptos clave
+- **Native Federation (`loadRemoteModule`):** Implementación agnóstica del bundler basada en ES Modules e Import Maps que permite cargar en runtime módulos expuestos por otra aplicación Angular desplegada por separado.
+- **Dependencias compartidas (`singleton: true`):** Configuración en `withNativeFederation` (`shared: shareAll({ singleton: true, ... })`) que garantiza una única instancia compartida en memoria del navegador para paquetes críticos como `@angular/core` y `rxjs`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -523,8 +458,6 @@ El proyecto remoto (`facturacion` en `:4201`) declara en su configuración `expo
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 const { withNativeFederation, shareAll } = require('@angular-architects/native-federation/config');
@@ -567,7 +500,7 @@ Al abrir http://localhost:4200/facturas, la pestaña Network muestra la descarga
 Si cambias el texto de la página en el remoto y recargas, el panel muestra el cambio sin recompilar el panel.
 ```
 
-> **Trampa común:** Olvidar registrar la URL del remoto en `panel/public/federation.manifest.json` o intentar cargar un archivo interno del remoto no declarado bajo `exposes`, lo que provoca un fallo en tiempo de ejecución al navegar a `/facturas`.
+**Trampa común:** Olvidar registrar la URL del remoto en `panel/public/federation.manifest.json` o intentar cargar un archivo interno del remoto no declarado bajo `exposes`, lo que provoca un fallo en tiempo de ejecución al navegar a `/facturas`.
 
 #### Ejercicio verificable 5
 Intermedio. En la configuración del host `panel`, ¿qué función de `@angular-architects/native-federation` colocas dentro de `loadComponent` en `routes` para descargar en tiempo de ejecución `./Pagina` desde el remoto `'facturacion'`?
@@ -583,4 +516,40 @@ Intermedio. En la configuración del host `panel`, ¿qué función de `@angular-
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 9: Estado](/curso/angular/9) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Gestión de estado**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Standalone components y arquitectura sin NgModules** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Standalone components y arquitectura sin NgModules** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Standalone components y arquitectura sin NgModules** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

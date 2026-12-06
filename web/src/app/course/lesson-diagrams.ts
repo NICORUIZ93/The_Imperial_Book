@@ -263,3 +263,90 @@ export function prepareLazyVideos(container: HTMLElement): void {
     }
   });
 }
+
+function buildLivePreviewDoc(snippet: string, theme: 'light' | 'sepia' | 'dark'): string {
+  const palette = theme === 'dark'
+    ? { bg: '#0f172a', fg: '#f1f5f9', card: '#1e293b', border: '#334155', accent: '#38bdf8' }
+    : theme === 'sepia'
+      ? { bg: '#fcf7ec', fg: '#271b0e', card: '#efe5cf', border: '#d4c4a2', accent: '#b45309' }
+      : { bg: '#ffffff', fg: '#0f172a', card: '#f8fafc', border: '#cbd5e1', accent: '#2563eb' };
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--bg:${palette.bg};--fg:${palette.fg};--card:${palette.card};--border:${palette.border};--accent:${palette.accent};}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--fg);font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+button,input,select{font:inherit}
+</style></head><body>${snippet}</body></html>`;
+}
+
+/**
+ * Convierte bloques ```preview en un visor dividido Código + Resultado HTML/CSS/JS en vivo
+ * dentro de un iframe sandboxed, sincronizado con el tema activo (light / sepia / dark).
+ */
+export function prepareLivePreviews(container: HTMLElement, theme: 'light' | 'sepia' | 'dark' = 'dark'): void {
+  container.querySelectorAll<HTMLElement>('.live-preview-widget').forEach(widget => {
+    const frame = widget.querySelector<HTMLIFrameElement>('iframe.live-preview-frame');
+    const code = widget.querySelector<HTMLElement>('.live-preview-code code')?.textContent ?? '';
+    if (frame && frame.dataset['theme'] !== theme) {
+      frame.dataset['theme'] = theme;
+      frame.srcdoc = buildLivePreviewDoc(code, theme);
+    }
+  });
+
+  container.querySelectorAll<HTMLElement>('.live-preview-block').forEach(block => {
+    const rawCode = block.querySelector('code')?.textContent?.trim() ?? '';
+    if (!rawCode) return;
+
+    const widget = document.createElement('figure');
+    widget.className = 'live-preview-widget';
+    widget.setAttribute('aria-label', 'Ejemplo visual interactivo');
+
+    const header = document.createElement('figcaption');
+    header.className = 'live-preview-bar';
+    header.innerHTML = `<span class="live-preview-title"><strong>Vista previa en vivo</strong><small>Código y resultado real</small></span>`;
+
+    const controls = document.createElement('div');
+    controls.className = 'live-preview-modes';
+    const modes: Array<{ id: string; label: string }> = [
+      { id: 'split', label: 'Dividido' },
+      { id: 'result', label: 'Solo resultado' },
+      { id: 'code', label: 'Solo código' },
+    ];
+    modes.forEach((m, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = m.label;
+      if (idx === 0) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        controls.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        widget.dataset['mode'] = m.id;
+      });
+      controls.append(btn);
+    });
+    header.append(controls);
+
+    const body = document.createElement('div');
+    body.className = 'live-preview-grid';
+
+    const codePane = document.createElement('pre');
+    codePane.className = 'live-preview-code';
+    const codeEl = document.createElement('code');
+    codeEl.textContent = rawCode;
+    codePane.append(codeEl);
+
+    const resultPane = document.createElement('div');
+    resultPane.className = 'live-preview-stage';
+    const frame = document.createElement('iframe');
+    frame.className = 'live-preview-frame';
+    frame.title = 'Resultado visual en vivo';
+    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.dataset['theme'] = theme;
+    frame.srcdoc = buildLivePreviewDoc(rawCode, theme);
+    resultPane.append(frame);
+
+    body.append(codePane, resultPane);
+    widget.dataset['mode'] = 'split';
+    widget.append(header, body);
+    block.replaceWith(widget);
+  });
+}

@@ -1,7 +1,5 @@
 # Módulo 8: Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona
 
-> **De dónde venimos:** En el [Módulo 7: RBAC y Seguridad K8s](/curso/kubernetes/7) dejaste listo en `~/labs/kubernetes/aurora-k8s`: *ServiceAccount + Role/RoleBinding mínimos y securityContext endurecido en aurora-k8s*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kubernetes/aurora-k8s`** de **Plataforma Tienda Aurora K8s (aurora-k8s)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona**.
-
 ## Aprende construyendo
 
 ### Tema 1: HorizontalPodAutoscaler (HPA): escalar automáticamente con carga real · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - definir `minreplicas: 2` (alta disponibilidad) y `maxreplicas: 10` (techo de coste): Cero facturas sorpresivas
 - configurar `behavior.scaledown.stabilizationwindowseconds: 300`: Evita apagar Pods demasiado rápido ante picos intermitentes
 
-> **Antes de empezar:** En una campaña de ofertas el tráfico se multiplica por 5. Con un `HPA`, Kubernetes mide CPU (o métricas personalizadas de Prometheus) y escala automáticamente de 2 a 10 réplicas —y vuelve a bajar a 2 cuando pasa el pico.
+**Problema real:** Dejar 10 réplicas fijas todo el mes desperdicia el 70 % de tu factura cloud; dejar 2 fijas tumba la tienda en ofertas.
 
-> **Problema real:** Dejar 10 réplicas fijas todo el mes desperdicia el 70 % de tu factura cloud; dejar 2 fijas tumba la tienda en ofertas.
-
-> **Modelo mental:** El `HPA` es un termostato automático: si la CPU promedio supera el 70 % del `requests.cpu`, añade Pods; si baja, reduce suavemente tras una ventana de estabilización para evitar oscilaciones (*flapping*).
+**Modelo mental:** El `HPA` es un termostato automático: si la CPU promedio supera el 70 % del `requests.cpu`, añade Pods; si baja, reduce suavemente tras una ventana de estabilización para evitar oscilaciones (*flapping*).
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Definir `minReplicas: 2` (alta disponibilidad) y `maxReplicas: 10` (techo de coste):** Cero facturas sorpresivas.
 3. **Configurar `behavior.scaleDown.stabilizationWindowSeconds: 300`:** Evita apagar Pods demasiado rápido ante picos intermitentes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`HPA`:** Controlador que ajusta automáticamente el número de réplicas de un Deployment según CPU, memoria o métricas personalizadas.
 - **Flapping:** Oscilación rápida de subir y bajar réplicas continuamente; se evita con ventanas de estabilización.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/12-hpa.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/05-deployment-probes.yaml` · Comando para probarlo: `test -f manifests/12-hpa.yaml && echo "HPA aurora-api listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/12-hpa.yaml`:
 
@@ -77,18 +71,15 @@ test -f manifests/12-hpa.yaml && echo "HPA aurora-api listo"
 
 Usa `autoscaling/v2`, la API estable que soporta múltiples métricas y políticas de `behavior`.
 
-> **Salida esperada:**
-> ```text
-> HPA aurora-api listo
-> ```
+**Salida esperada:**
+```text
+HPA aurora-api listo
+```
 
 > **Trampa común:** Habilitar HPA sobre un Deployment que NO define `resources.requests.cpu`: el HPA jamás podrá calcular el porcentaje de utilización.
 
-> **Si algo falla:**
-> - **Para escalar por mensajes en cola (Kafka/RabbitMQ/SQS) incluso desde 0:** Usa **KEDA** (*Kubernetes Event-driven Autoscaling*).
-
-> **Dudas frecuentes:**
-> - *¿Qué es VPA?* *VerticalPodAutoscaler* ajusta CPU/RAM por Pod (útil en modo `Off` para obtener recomendaciones reales de right-sizing).
+**Si algo falla:**
+- **Para escalar por mensajes en cola (Kafka/RabbitMQ/SQS) incluso desde 0:** Usa **KEDA** (*Kubernetes Event-driven Autoscaling*).
 
 #### Ejercicio verificable 1
 ¿Por qué un `HorizontalPodAutoscaler` basado en porcentaje de CPU deja de funcionar y muestra `<unknown>` si el Deployment no declaró `resources.requests.cpu`?
@@ -108,11 +99,9 @@ Al terminar este tema sabrás:
 - nunca pongas `minavailable: 1` en un deployment con `replicas: 1`: Bloquearía para siempre las actualizaciones de nodos del clúster
 - verificar coincidencia de `selector.matchlabels`: Mismo `app: aurora-api`
 
-> **Antes de empezar:** Cuando la nube actualiza el kernel de un nodo (`kubectl drain`), desaloja sus Pods. Sin un `PDB`, podría apagar tus 2 únicas réplicas a la vez causando un corte total.
+**Problema real:** Una actualización rutinaria de nodos en EKS/GKE apaga ambos Pods de `aurora-api` simultáneamente.
 
-> **Problema real:** Una actualización rutinaria de nodos en EKS/GKE apaga ambos Pods de `aurora-api` simultáneamente.
-
-> **Modelo mental:** Un `PodDisruptionBudget` (`minAvailable: 1`) es un pacto con el clúster: «puedes drenar nodos para mantenimiento, pero JAMÁS me dejes con menos de 1 Pod sano atendiendo clientes».
+**Modelo mental:** Un `PodDisruptionBudget` (`minAvailable: 1`) es un pacto con el clúster: «puedes drenar nodos para mantenimiento, pero JAMÁS me dejes con menos de 1 Pod sano atendiendo clientes».
 
 #### Cómo funciona
 
@@ -126,7 +115,7 @@ flowchart LR
 2. **Nunca pongas `minAvailable: 1` en un Deployment con `replicas: 1`:** Bloquearía para siempre las actualizaciones de nodos del clúster.
 3. **Verificar coincidencia de `selector.matchLabels`:** Mismo `app: aurora-api`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`PodDisruptionBudget` (PDB):** Política que limita cuántos Pods de una aplicación pueden estar caídos simultáneamente durante disrupciones voluntarias (drenado/upgrades).
 
 </details>
@@ -135,8 +124,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/13-pdb.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/05-deployment-probes.yaml` · Comando para probarlo: `test -f manifests/13-pdb.yaml && echo "PDB aurora-api listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/13-pdb.yaml`:
 
@@ -161,18 +148,15 @@ test -f manifests/13-pdb.yaml && echo "PDB aurora-api listo"
 
 Con 10 líneas de YAML proteges a `aurora-api` frente a upgrades de Kubernetes y drenados de nodos.
 
-> **Salida esperada:**
-> ```text
-> PDB aurora-api listo
-> ```
+**Salida esperada:**
+```text
+PDB aurora-api listo
+```
 
 > **Trampa común:** Configurar `maxUnavailable: 0` o `minAvailable: 100%`: bloquea permanentemente el mantenimiento de nodos y el Cluster Autoscaler.
 
-> **Si algo falla:**
-> - **Regla:** Un PDB solo tiene sentido cuando `minReplicas >= 2`.
-
-> **Dudas frecuentes:**
-> - *¿Un PDB protege si se quema físicamente un servidor?* No (eso es disrupción involuntaria); para eso sirve repartir Pods entre zonas con `topologySpreadConstraints`.
+**Si algo falla:**
+- **Regla:** Un PDB solo tiene sentido cuando `minReplicas >= 2`.
 
 #### Ejercicio verificable 2
 ¿Qué problema provoca configurar un `PodDisruptionBudget` con `minAvailable: 1` sobre un Deployment que solo tiene `replicas: 1`?
@@ -192,11 +176,9 @@ Al terminar este tema sabrás:
 - elegir `whenunsatisfiable: scheduleanyway` (suave) frente a `donotschedule` (estricto): `ScheduleAnyway` evita dejar Pods `Pending` si una zona está temporalmente llena
 - combinar con `pdb` y `hpa`: Trío completo de alta disponibilidad
 
-> **Antes de empezar:** Si tus 2 réplicas caen por casualidad en el mismo servidor físico o la misma zona (`us-east-1a`), cuando falla esa zona cae toda tu tienda.
+**Problema real:** Tienes 3 réplicas pagadas pero todas estaban en el mismo nodo y un reinicio de hardware las tumbó juntas.
 
-> **Problema real:** Tienes 3 réplicas pagadas pero todas estaban en el mismo nodo y un reinicio de hardware las tumbó juntas.
-
-> **Modelo mental:** `topologySpreadConstraints` le pide al scheduler no poner todos los huevos en la misma canasta: reparte tus Pods entre distintas zonas (`topology.kubernetes.io/zone`) y nodos (`kubernetes.io/hostname`).
+**Modelo mental:** `topologySpreadConstraints` le pide al scheduler no poner todos los huevos en la misma canasta: reparte tus Pods entre distintas zonas (`topology.kubernetes.io/zone`) y nodos (`kubernetes.io/hostname`).
 
 #### Cómo funciona
 
@@ -211,7 +193,7 @@ flowchart LR
 2. **Elegir `whenUnsatisfiable: ScheduleAnyway` (suave) frente a `DoNotSchedule` (estricto):** `ScheduleAnyway` evita dejar Pods `Pending` si una zona está temporalmente llena.
 3. **Combinar con `PDB` y `HPA`:** Trío completo de alta disponibilidad.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`topologySpreadConstraints`:** Regla de planificación que distribuye Pods uniformemente entre nodos o zonas de disponibilidad.
 - **`maxSkew`:** Desequilibrio máximo permitido en el número de Pods entre dos dominios de topología (ej. zonas).
 
@@ -221,8 +203,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/alta-disponibilidad-zonas.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/13-pdb.yaml` · Comando para probarlo: `test -f docs/alta-disponibilidad-zonas.yaml && echo "Regla multi-zona lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/alta-disponibilidad-zonas.yaml`:
 
@@ -245,18 +225,15 @@ test -f docs/alta-disponibilidad-zonas.yaml && echo "Regla multi-zona lista"
 
 Si una zona completa de AWS/GCP falla, las otras dos zonas siguen atendiendo clientes sin interrupción.
 
-> **Salida esperada:**
-> ```text
-> Regla multi-zona lista
-> ```
+**Salida esperada:**
+```text
+Regla multi-zona lista
+```
 
-> **Trampa común:** Usar `DoNotSchedule` estricto en un clúster de 1 sola zona de desarrollo: bloquea el escalado dejando Pods en `Pending`.
+**Trampa común:** Usar `DoNotSchedule` estricto en un clúster de 1 sola zona de desarrollo: bloquea el escalado dejando Pods en `Pending`.
 
-> **Si algo falla:**
-> - **Nota:** `topologySpreadConstraints` es más flexible y moderno que el antiguo `podAntiAffinity`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo dedico nodos GPU solo para IA?* Usando `taints` en los nodos GPU y `tolerations` + `nodeAffinity` en los Pods de IA.
+**Si algo falla:**
+- **Nota:** `topologySpreadConstraints` es más flexible y moderno que el antiguo `podAntiAffinity`.
 
 #### Ejercicio verificable 3
 ¿Qué logra añadir `topologySpreadConstraints` con `topologyKey: topology.kubernetes.io/zone` en un Deployment?
@@ -265,4 +242,40 @@ Si una zona completa de AWS/GCP falla, las otras dos zonas siguen atendiendo cli
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *HPA manifests/12-hpa.yaml y PDB manifests/13-pdb.yaml protegiendo aurora-api* dentro de `~/labs/kubernetes/aurora-k8s`. En el [Módulo 9: Helm y Kustomize](/curso/kubernetes/9) continuaremos sobre estos mismos archivos para avanzar a **Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -22,8 +22,6 @@ tiempo límite) → Tema 3 (actores, carreras de datos y reentrancia) → Tema 4
 concurrencia estricta de Swift 6, con la app en el simulador) → Tema 5 (`AsyncSequence` y `AsyncStream`) → Proyecto
 41.
 
-> **De dónde venimos:** En el [Módulo 3: Navegación](/curso/ios/3) cerraste *Práctica verificable de Navegación*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-4`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Concurrencia moderna: async/await**.
-
 ## Aprende construyendo
 
 ### Tema 1: `async`/`await` y `Task`: esperar sin bloquear · Intermedio · 40 min
@@ -48,42 +46,11 @@ espera.
 
 Este tema usa **los errores con `throws`** (Módulo 0, Tema 1) y **los `struct` como datos** (Módulo 0, Tema 2).
 
-#### Glosario del tema
-
-**función `async`**
-- **Definición técnica:** función que puede suspenderse (ceder el hilo mientras espera) y reanudarse después; solo se puede llamar desde otro contexto asíncrono y con `await`.
-- **En palabras sencillas:** una tarea que dice «avísame cuando llegue el paquete» en lugar de quedarse parada en la puerta.
+#### Conceptos clave
+- **función `async`:** función que puede suspenderse (ceder el hilo mientras espera) y reanudarse después; solo se puede llamar desde otro contexto asíncrono y con `await`.
 - **Dónde se rompe la comparación:** al reanudarse puede seguir en otro hilo; lo que no cambia es la función ni sus variables locales.
-- **Ejemplo:** `func detalle(_ guia: String) async throws -> Detalle`.
-- **Error típico:** marcar `async` una función que no espera nada, y obligar a todos los que la llaman a usar `await`.
-
-**`await` y punto de suspensión**
-- **Definición técnica:** `await` marca cada lugar donde la función puede suspenderse; mientras está suspendida, el hilo queda libre para otro trabajo.
-- **En palabras sencillas:** una señal de «aquí puedo hacer una pausa».
+- **`await` y punto de suspensión:** `await` marca cada lugar donde la función puede suspenderse; mientras está suspendida, el hilo queda libre para otro trabajo.
 - **Dónde se rompe la comparación:** no garantiza que haya pausa: si el resultado ya está listo, sigue de largo.
-- **Ejemplo:** `try await servicio.detalle(guia)`.
-- **Error típico:** creer que entre dos `await` el resto del programa está detenido; en un actor, otras llamadas pueden entrar ahí (Tema 3).
-
-**`async let`**
-- **Definición técnica:** declara una tarea hija que empieza de inmediato y en paralelo; el valor se espera con `await` al usarlo, y si no se espera, se cancela al salir del alcance.
-- **En palabras sencillas:** encargar tres paquetes a la vez y recogerlos todos al final.
-- **Dónde se rompe la comparación:** el número de tareas lo fija el código (una por `async let`); para una cantidad variable hace falta un grupo (Tema 2).
-- **Ejemplo:** `async let primero = servicio.detalle("EN-4471")`.
-- **Error típico:** escribir `async let` y esperarlo en la línea siguiente, antes de declarar los demás: vuelve a ser en serie.
-
-**`Task`**
-- **Definición técnica:** unidad de trabajo asíncrono que empieza al crearse; `Task { … }` hereda la prioridad y el aislamiento del lugar donde se crea, y su resultado se obtiene con `await tarea.value` (o `tarea.result`).
-- **En palabras sencillas:** un encargo que se deja andando mientras tú sigues con lo tuyo.
-- **Dónde se rompe la comparación:** no es una tarea hija: si nadie la cancela, sigue aunque quien la creó ya no exista.
-- **Ejemplo:** `let tarea = Task { try await servicio.detalle("EN-4475") }`.
-- **Error típico:** usar `Task { }` dentro de una función que ya es `async`, en lugar de llamar con `await`.
-
-**`ContinuousClock`**
-- **Definición técnica:** reloj monotónico de la biblioteca estándar (no cambia si se ajusta la hora del sistema); `reloj.now - inicio` da un `Duration`.
-- **En palabras sencillas:** un cronómetro.
-- **Dónde se rompe la comparación:** mide tiempo real, incluidos los retrasos de una máquina ocupada; por eso las pruebas usan márgenes.
-- **Ejemplo:** `segundos(reloj.now - inicio)` imprime `0.9 s`.
-- **Error típico:** comparar tiempos exactos en una prueba (`== .milliseconds(300)`).
 
 #### CÓMO FUNCIONA
 
@@ -395,17 +362,17 @@ ejemplos_que_fallan/t1_sin_await.swift:13:29: error: 'async' call in a function 
   `'async' call in a function that does not support concurrency`, con la sugerencia de volverla `async`. En una
   acción de botón no se puede: ahí va una `Task`.
 
-> **Error común.** Esperar cada `async let` en la línea siguiente. `async let a = …; let x = await a; async let b = …`
-> vuelve a ser en serie: hay que declarar todos y esperarlos juntos.
+**Error común.** Esperar cada `async let` en la línea siguiente. `async let a = …; let x = await a; async let b = …`
+vuelve a ser en serie: hay que declarar todos y esperarlos juntos.
 
-> **Error común.** Envolver en `Task { }` cada llamada dentro de una función que ya es `async`. La tarea nueva no es
-> hija: no hereda la cancelación de quien la crea y su error se pierde si nadie lee `.value`.
+**Error común.** Envolver en `Task { }` cada llamada dentro de una función que ya es `async`. La tarea nueva no es
+hija: no hereda la cancelación de quien la crea y su error se pierde si nadie lee `.value`.
 
-> **Buena práctica.** Usa `async let` cuando sabes cuántas consultas hay y son independientes; un grupo de tareas
-> (Tema 2) cuando la cantidad depende de los datos.
+**Buena práctica.** Usa `async let` cuando sabes cuántas consultas hay y son independientes; un grupo de tareas
+(Tema 2) cuando la cantidad depende de los datos.
 
-> **Prevenir errores.** En las pruebas de tiempo, compara con márgenes (`>= 600 ms`, `< 450 ms`), como
-> `asyncLetSuperponeLasEsperas`. Una máquina ocupada (o el CI) tarda más, y una prueba exacta falla sin motivo.
+**Prevenir errores.** En las pruebas de tiempo, compara con márgenes (`>= 600 ms`, `< 450 ms`), como
+`asyncLetSuperponeLasEsperas`. Una máquina ocupada (o el CI) tarda más, y una prueba exacta falla sin motivo.
 
 #### Checkpoint 1.1
 Si `tresDetallesEnParalelo` pidiera `EN-9999` (que no existe) como segunda guía, ¿cuánto tardaría en fallar, y qué
@@ -418,8 +385,6 @@ arreglo, y las `async let` que no se esperaron se cancelan solas al salir de la 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -612,42 +577,11 @@ como si algo hubiera fallado. Y si el servidor se queda colgado, la pantalla esp
 
 Este tema usa **`async let` y `Task`** (Tema 1) y **los `switch` sobre errores** (Módulo 0, Tema 3).
 
-#### Glosario del tema
-
-**concurrencia estructurada**
-- **Definición técnica:** modelo en el que las tareas hijas (de `async let` o de un grupo) viven dentro del alcance que las creó: ese alcance no termina hasta que todas terminan, y si falla o se cancela, las hijas se cancelan.
-- **En palabras sencillas:** quien reparte el trabajo no se va a casa hasta que todos los ayudantes vuelven.
+#### Conceptos clave
+- **concurrencia estructurada:** modelo en el que las tareas hijas (de `async let` o de un grupo) viven dentro del alcance que las creó: ese alcance no termina hasta que todas terminan, y si falla o se cancela, las hijas se cancelan.
 - **Dónde se rompe la comparación:** `Task { }` y `Task.detached { }` no son estructuradas: viven por su cuenta.
-- **Ejemplo:** `detallesDeRuta` no devuelve hasta tener los cinco detalles o un error.
-- **Error típico:** crear `Task { }` dentro de un ciclo «para que sea paralelo» y perder el control de cuándo terminan.
-
-**grupo de tareas**
-- **Definición técnica:** `withTaskGroup` / `withThrowingTaskGroup` crean un alcance donde se agregan tareas hijas con `addTask`; los resultados se leen con `for try await` en el orden en que **terminan**.
-- **En palabras sencillas:** una bandeja donde cada ayudante deja su paquete cuando lo tiene.
+- **grupo de tareas:** `withTaskGroup` / `withThrowingTaskGroup` crean un alcance donde se agregan tareas hijas con `addTask`; los resultados se leen con `for try await` en el orden en que **terminan**.
 - **Dónde se rompe la comparación:** el orden de llegada no es el de salida: hay que reordenar si importa.
-- **Ejemplo:** cada tarea devuelve `(posicion, detalle)` para reconstruir el orden de la ruta.
-- **Error típico:** agregar los resultados a un arreglo en el orden de llegada y mostrar la ruta desordenada.
-
-**cancelación cooperativa**
-- **Definición técnica:** `tarea.cancel()` solo marca la tarea (y sus hijas) como cancelada; el código decide cuándo detenerse revisando `Task.isCancelled` o llamando a `try Task.checkCancellation()`; las funciones del sistema como `Task.sleep` lo revisan solas.
-- **En palabras sencillas:** avisar «ya no hace falta»; quien trabaja decide cuándo soltar la herramienta.
-- **Dónde se rompe la comparación:** si el código nunca mira el aviso, termina todo el trabajo aunque nadie lo quiera.
-- **Ejemplo:** `contarCombinaciones` con `revisando: false` termina todo 1.7 s después de cancelado.
-- **Error típico:** ciclos largos de CPU que nunca revisan la cancelación.
-
-**`CancellationError`**
-- **Definición técnica:** error que lanzan `Task.checkCancellation()`, `Task.sleep` y otras funciones al detectar la cancelación; no indica una falla sino que alguien dejó de necesitar el resultado.
-- **En palabras sencillas:** «ya no lo quieren», no «se rompió».
-- **Dónde se rompe la comparación:** una función puede convertirlo en otro error por accidente (por ejemplo, un `catch` general que lo reempaqueta).
-- **Ejemplo:** `mensaje(para: CancellationError())` devuelve `nil`: no se muestra nada.
-- **Error típico:** mostrar una alerta de error cuando el repartidor sale de la pantalla.
-
-**tiempo límite**
-- **Definición técnica:** carrera entre la operación y una tarea que duerme el límite y lanza `tiempoAgotado`; la primera en terminar gana y el grupo cancela a la otra.
-- **En palabras sencillas:** «si en medio segundo no contestan, cuelga».
-- **Dónde se rompe la comparación:** solo funciona si la operación responde a la cancelación; si no, el grupo espera a que termine igual.
-- **Ejemplo:** `conLimite(.milliseconds(500)) { try await lento.detalle("EN-4471") }`.
-- **Error típico:** un límite con `Task.sleep` en serie después de la operación, que no corta nada.
 
 #### CÓMO FUNCIONA
 
@@ -930,17 +864,17 @@ revisando=true: CancellationError() 0.0 s después de cancelar
   lanzó `CancellationError()` casi de inmediato (`0.0 s`). Estos tiempos son de esta máquina; la diferencia se repite
   en cualquier otra.
 
-> **Error común.** Mostrar `CancellationError` como un fallo. El repartidor sale de la pantalla y ve «Error:
-> CancellationError()»; trátala aparte, como `mensaje(para:)`.
+**Error común.** Mostrar `CancellationError` como un fallo. El repartidor sale de la pantalla y ve «Error:
+CancellationError()»; trátala aparte, como `mensaje(para:)`.
 
-> **Error común.** Un `catch` general que convierte cualquier error en `ErrorServicio.sinConexion`. La cancelación se
-> disfraza de «sin conexión», la app reintenta y el trabajo cancelado vuelve a empezar.
+**Error común.** Un `catch` general que convierte cualquier error en `ErrorServicio.sinConexion`. La cancelación se
+disfraza de «sin conexión», la app reintenta y el trabajo cancelado vuelve a empezar.
 
-> **Buena práctica.** En ciclos largos de CPU, llama a `try Task.checkCancellation()` cada cierto número de vueltas.
-> Revisar en cada vuelta cuesta; cada mil es suficiente y casi gratis.
+**Buena práctica.** En ciclos largos de CPU, llama a `try Task.checkCancellation()` cada cierto número de vueltas.
+Revisar en cada vuelta cuesta; cada mil es suficiente y casi gratis.
 
-> **Prevenir errores.** Pon un tiempo límite a toda operación que dependa de otro (red, disco externo, Bluetooth).
-> Sin límite, un servidor que no responde deja una pantalla en «Cargando…» para siempre.
+**Prevenir errores.** Pon un tiempo límite a toda operación que dependa de otro (red, disco externo, Bluetooth).
+Sin límite, un servidor que no responde deja una pantalla en «Cargando…» para siempre.
 
 #### Checkpoint 2.1
 En `conLimite`, ¿por qué se llama a `grupo.cancelAll()` si el grupo cancela las tareas al salir de todos modos?
@@ -953,8 +887,6 @@ inmediato y la función devuelve ya.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el grupo
 Crea `Estructurada.swift` con `detallesDeRuta`.
@@ -1030,42 +962,11 @@ capacidad».
 
 Este tema usa **los grupos de tareas** (Tema 2) y **las clases y su identidad** (Módulo 0, Tema 2).
 
-#### Glosario del tema
-
-**carrera de datos**
-- **Definición técnica:** dos accesos a la misma memoria desde hilos distintos, sin sincronización, y al menos uno escribe; el resultado es indefinido.
-- **En palabras sencillas:** dos personas escriben a la vez en la misma casilla de la planilla y una borra lo de la otra.
+#### Conceptos clave
+- **carrera de datos:** dos accesos a la misma memoria desde hilos distintos, sin sincronización, y al menos uno escribe; el resultado es indefinido.
 - **Dónde se rompe la comparación:** a veces no se nota: el resultado puede salir bien muchas veces seguidas.
-- **Ejemplo:** `inseguro.valor += 1` desde 8 tareas: lee, suma y escribe, y otra tarea se mete en medio.
-- **Error típico:** concluir que no hay carrera porque «la prueba pasó».
-
-**ThreadSanitizer**
-- **Definición técnica:** herramienta del compilador (`swift build --sanitize=thread`, o el esquema de Xcode) que instrumenta los accesos a memoria y reporta las carreras que ocurren durante la ejecución, con el archivo y la línea.
-- **En palabras sencillas:** un inspector que mira cada escritura mientras el programa corre.
+- **ThreadSanitizer:** herramienta del compilador (`swift build --sanitize=thread`, o el esquema de Xcode) que instrumenta los accesos a memoria y reporta las carreras que ocurren durante la ejecución, con el archivo y la línea.
 - **Dónde se rompe la comparación:** solo ve las carreras que ocurren en esa ejecución, y hace el programa varias veces más lento.
-- **Ejemplo:** `SUMMARY: ThreadSanitizer: data race …/Bodega.swift:24:36`.
-- **Error típico:** no ejecutarlo nunca, o ejecutarlo con pruebas que no usan concurrencia.
-
-**actor**
-- **Definición técnica:** tipo referencia cuyo estado mutable solo se toca desde adentro, una tarea a la vez; desde afuera, sus métodos y propiedades se usan con `await`.
-- **En palabras sencillas:** una ventanilla con una sola persona atendiendo: los demás hacen fila.
-- **Dónde se rompe la comparación:** mientras quien atiende espera algo (`await`), atiende al siguiente de la fila.
-- **Ejemplo:** `public actor ContadorSeguro`, `public actor Moto`.
-- **Error típico:** convertir en actor todo lo que tiene estado, incluso lo que solo se usa desde un hilo.
-
-**aislamiento**
-- **Definición técnica:** regla del compilador sobre desde dónde se puede tocar cada declaración: dentro del actor, sin `await`; afuera, con `await`; las constantes `Sendable` marcadas `nonisolated` se leen sin `await`.
-- **En palabras sencillas:** quién puede entrar a la ventanilla sin hacer fila.
-- **Dónde se rompe la comparación:** dentro del mismo módulo, una constante `let` del actor se lee sin `await`; desde otro módulo no, salvo que sea `nonisolated`.
-- **Ejemplo:** `nonisolated public let capacidad: Int`.
-- **Error típico:** leer desde otro módulo una constante del actor y recibir `actor-isolated property … cannot be accessed from outside of the actor`.
-
-**reentrancia**
-- **Definición técnica:** cuando un método de un actor se suspende en un `await`, el actor puede ejecutar otras llamadas antes de que el método continúe; el estado puede haber cambiado al volver.
-- **En palabras sencillas:** quien atiende deja tu trámite a medias para atender al siguiente, y cuando vuelve, el cupo que te iba a dar ya no existe.
-- **Dónde se rompe la comparación:** no es un error del actor: evita bloqueos mutuos. El error es suponer que nada cambió.
-- **Ejemplo:** `asignarConError` comprueba la capacidad, espera al servicio y agrega sin volver a comprobar.
-- **Error típico:** «comprobar, esperar, actuar» con un `await` en medio.
 
 #### CÓMO FUNCIONA
 
@@ -1402,17 +1303,17 @@ $ swift build 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -m1 -A5 'error: actor-isol
 19 |         }
 ```
 
-> **Error común.** Usar `@unchecked Sendable` para callar al compilador en una clase con estado mutable sin
-> protección. El error de compilación desaparece y la carrera de datos vuelve, como en este tema.
+**Error común.** Usar `@unchecked Sendable` para callar al compilador en una clase con estado mutable sin
+protección. El error de compilación desaparece y la carrera de datos vuelve, como en este tema.
 
-> **Error común.** Comprobar una condición, hacer `await` y actuar como si la condición siguiera siendo cierta. En un
-> actor, cada `await` es una puerta abierta: vuelve a comprobar después, o reserva antes.
+**Error común.** Comprobar una condición, hacer `await` y actuar como si la condición siguiera siendo cierta. En un
+actor, cada `await` es una puerta abierta: vuelve a comprobar después, o reserva antes.
 
-> **Buena práctica.** Ejecuta las pruebas con ThreadSanitizer en el CI al menos una vez al día (en Xcode: *Edit
-> Scheme ▸ Test ▸ Diagnostics ▸ Thread Sanitizer*; en SwiftPM: `swift test --sanitize=thread`).
+**Buena práctica.** Ejecuta las pruebas con ThreadSanitizer en el CI al menos una vez al día (en Xcode: *Edit
+Scheme ▸ Test ▸ Diagnostics ▸ Thread Sanitizer*; en SwiftPM: `swift test --sanitize=thread`).
 
-> **Prevenir errores.** En los métodos de un actor, mantén juntas, sin `await` de por medio, la comprobación y el
-> cambio de estado que depende de ella. Si el `await` es inevitable, deja escrito qué puede haber cambiado al volver.
+**Prevenir errores.** En los métodos de un actor, mantén juntas, sin `await` de por medio, la comprobación y el
+cambio de estado que depende de ella. Si el `await` es inevitable, deja escrito qué puede haber cambiado al volver.
 
 #### Checkpoint 3.1
 Si `Moto` fuera una clase protegida con un candado (`Mutex`) en lugar de un actor, ¿se podría escribir
@@ -1426,8 +1327,6 @@ comprobación y la reserva quedan juntas por fuerza; el actor permite el `await`
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe los contadores
 Crea `Bodega.swift` con `ContadorInseguro`, `ContadorSeguro` y `contarEnParalelo`, y ejecuta
@@ -1503,42 +1402,11 @@ pasa un borrador de guías a la bodega y lo sigue modificando después.
 Este tema usa **los actores y el aislamiento** (Tema 3), **las tareas** (Tema 1) y, para la app, **`@State` y
 `@Observable`** (Módulo 2).
 
-#### Glosario del tema
-
-**`Sendable`**
-- **Definición técnica:** protocolo marcador para los tipos cuyos valores se pueden compartir entre dominios de aislamiento sin carreras: tipos valor con propiedades `Sendable`, actores, clases `final` con solo `let` `Sendable`, y las funciones `@Sendable`.
-- **En palabras sencillas:** el sello de «se puede entregar a otro sin riesgo».
+#### Conceptos clave
+- **`Sendable`:** protocolo marcador para los tipos cuyos valores se pueden compartir entre dominios de aislamiento sin carreras: tipos valor con propiedades `Sendable`, actores, clases `final` con solo `let` `Sendable`, y las funciones `@Sendable`.
 - **Dónde se rompe la comparación:** un `struct` no público con propiedades `Sendable` lo es sin escribirlo; uno público hay que declararlo.
-- **Ejemplo:** `public struct Detalle: Equatable, Sendable`; `public final class Bitacora: Sendable` con un `Mutex` adentro.
-- **Error típico:** marcar `@unchecked Sendable` una clase con `var` sin protección (Tema 3).
-
-**región de aislamiento y `sending`**
-- **Definición técnica:** desde Swift 6, el compilador sigue a qué región pertenece cada valor no `Sendable`; se puede **entregar** (`sending`) a otro dominio si quien lo entrega no lo vuelve a usar después.
-- **En palabras sencillas:** puedes regalar algo que no es compartible, pero entonces ya no es tuyo.
+- **región de aislamiento y `sending`:** desde Swift 6, el compilador sigue a qué región pertenece cada valor no `Sendable`; se puede **entregar** (`sending`) a otro dominio si quien lo entrega no lo vuelve a usar después.
 - **Dónde se rompe la comparación:** el compilador lo comprueba al generar el código (como el verificador de propiedad del Módulo 0), así que `-typecheck` no lo ve.
-- **Ejemplo:** `await bodega.recibir(borrador)` compila si después no se toca `borrador`.
-- **Error típico:** seguir usando el objeto después de entregarlo: `sending 'borrador' risks causing data races`.
-
-**`@MainActor`**
-- **Definición técnica:** actor global que representa el hilo principal, donde UIKit y SwiftUI dibujan; las declaraciones marcadas `@MainActor` (y las vistas de SwiftUI) solo se usan desde él, o con `await` desde afuera.
-- **En palabras sencillas:** la ventanilla de la interfaz: solo ahí se cambia lo que se ve.
-- **Dónde se rompe la comparación:** es un actor serial como los del Tema 3: si un trabajo lo ocupa mucho tiempo, todo lo demás espera, y eso es la interfaz congelada.
-- **Ejemplo:** `@Observable @MainActor final class ModeloCalculo`.
-- **Error típico:** modificar el modelo desde `Task.detached` o `DispatchQueue.global()`: `main actor-isolated property … can not be mutated from a nonisolated context`.
-
-**`@concurrent`**
-- **Definición técnica:** atributo (Swift 6.2 en adelante) para una función `async` que debe correr siempre en el grupo de hilos concurrente, fuera del actor de quien la llama.
-- **En palabras sencillas:** «este trabajo hazlo en la bodega, no en la ventanilla».
-- **Dónde se rompe la comparación:** lo que recibe y devuelve cruza de dominio: debe ser `Sendable` (aquí, `[Parada]` y `RutaOptima`).
-- **Ejemplo:** `@concurrent public func rutaMasCortaEnSegundoPlano(_:) async -> RutaOptima`.
-- **Error típico:** marcarlo en funciones cortas que no lo necesitan, y pagar el salto de hilo en cada llamada.
-
-**`NonisolatedNonsendingByDefault`**
-- **Definición técnica:** función futura del lenguaje (activable con `enableUpcomingFeature`; parte de la «concurrencia accesible» que Xcode ofrece como ajuste) que hace que una función `async` sin aislamiento corra en el actor de **quien la llama**, en lugar de saltar al grupo concurrente.
-- **En palabras sencillas:** sin ella, una función `async` normal se va a la bodega; con ella, se queda en la ventanilla de quien la pidió, salvo que diga `@concurrent`.
-- **Dónde se rompe la comparación:** cambia el comportamiento sin cambiar el código: el mismo archivo congela o no la interfaz según el ajuste.
-- **Ejemplo:** sin `@concurrent` y con la función activada, la medición da 0 latidos (comprobado abajo, en el Ejercicio 2).
-- **Error típico:** confiar en que «es `async`, así que no bloquea» sin saber qué modo tiene el proyecto.
 
 #### CÓMO FUNCIONA
 
@@ -2265,27 +2133,27 @@ advertencias: cambiar `texto` desde el closure de `Task.detached` y, sobre todo,
 Sendable closure` como **warning**. Dispatch se importa con concesiones para el código anterior a la concurrencia
 estricta, y su versión compilaría: la carrera de datos quedaría en la app con solo un aviso amarillo.
 
-> **Error común.** Calcular en el actor principal «porque es rápido». En el simulador y en un teléfono nuevo quizá lo
-> sea; con más paradas o en un teléfono viejo, la interfaz se congela. Mídelo con latidos, como aquí, o con
-> Instruments (Módulo 10).
+**Error común.** Calcular en el actor principal «porque es rápido». En el simulador y en un teléfono nuevo quizá lo
+sea; con más paradas o en un teléfono viejo, la interfaz se congela. Mídelo con latidos, como aquí, o con
+Instruments (Módulo 10).
 
-> **Error común.** Responder a los errores de aislamiento con `Task.detached` o `DispatchQueue.global()`. Sacan el
-> trabajo del actor principal, pero también el código que actualiza la interfaz. Con `Task.detached` el compilador
-> da un error; con `DispatchQueue`, solo advertencias, y compila. El cálculo va fuera (`@concurrent`) y la
-> actualización vuelve al actor principal con `await`. Trata esas advertencias como errores.
+**Error común.** Responder a los errores de aislamiento con `Task.detached` o `DispatchQueue.global()`. Sacan el
+trabajo del actor principal, pero también el código que actualiza la interfaz. Con `Task.detached` el compilador
+da un error; con `DispatchQueue`, solo advertencias, y compila. El cálculo va fuera (`@concurrent`) y la
+actualización vuelve al actor principal con `await`. Trata esas advertencias como errores.
 
-> **Error común.** Medir el actor principal con pruebas que corren en paralelo. Swift Testing ejecuta en paralelo las
-> funciones `@Test`; si dos usan el actor principal, una le roba los latidos a la otra (3 latidos en 1.9 s en la primera
-> ronda). Ponlas en una suite `.serialized`.
+**Error común.** Medir el actor principal con pruebas que corren en paralelo. Swift Testing ejecuta en paralelo las
+funciones `@Test`; si dos usan el actor principal, una le roba los latidos a la otra (3 latidos en 1.9 s en la primera
+ronda). Ponlas en una suite `.serialized`.
 
-> **Error común.** Olvidar `platforms` en un paquete que se compila en la Mac. En Linux compila y en macOS falla con
-> `'Duration' is only available in macOS 13.0 or newer`.
+**Error común.** Olvidar `platforms` en un paquete que se compila en la Mac. En Linux compila y en macOS falla con
+`'Duration' is only available in macOS 13.0 or newer`.
 
-> **Buena práctica.** Pon los modelos de pantalla en `@MainActor` y el trabajo pesado en funciones puras y
-> síncronas, llamadas a través de una función `@concurrent`. Así la regla se lee en el código, sin comentarios.
+**Buena práctica.** Pon los modelos de pantalla en `@MainActor` y el trabajo pesado en funciones puras y
+síncronas, llamadas a través de una función `@concurrent`. Así la regla se lee en el código, sin comentarios.
 
-> **Prevenir errores.** Ten una prueba como `calcularEnElActorPrincipalLoCongela` y su pareja para cada cálculo
-> pesado de la app. Si alguien quita `@concurrent` o cambia el modo del proyecto, la prueba de latidos lo detecta.
+**Prevenir errores.** Ten una prueba como `calcularEnElActorPrincipalLoCongela` y su pareja para cada cálculo
+pesado de la app. Si alguien quita `@concurrent` o cambia el modo del proyecto, la prueba de latidos lo detecta.
 
 #### Checkpoint 4.1
 `medirCalculo(enSegundoPlano: false)` es `async`. ¿Por qué congela el actor principal si «es asíncrona»?
@@ -2298,8 +2166,6 @@ el `await` de una función que corre en otro lado (`@concurrent`).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el cálculo y el latido
 Crea `Calculo.swift` y `Demo4Congela.swift`, y ejecuta `swift run -q Demos congela`.
@@ -2468,42 +2334,11 @@ muestra la moto donde estaba hace un minuto.
 
 Este tema usa **las tareas y la cancelación** (Temas 1 y 2), **`conLimite`** (Tema 2) y **`Sendable`** (Tema 4).
 
-#### Glosario del tema
-
-**`AsyncSequence`**
-- **Definición técnica:** protocolo de las secuencias cuyos elementos llegan de forma asíncrona; se recorren con `for await` (o `for try await` si pueden fallar) y admiten operadores como `map`, `filter` y `prefix`.
-- **En palabras sencillas:** una cinta transportadora: los paquetes llegan cuando llegan, y tú los tomas uno por uno.
+#### Conceptos clave
+- **`AsyncSequence`:** protocolo de las secuencias cuyos elementos llegan de forma asíncrona; se recorren con `for await` (o `for try await` si pueden fallar) y admiten operadores como `map`, `filter` y `prefix`.
 - **Dónde se rompe la comparación:** la cinta puede no terminar nunca; el `for await` espera mientras no termine.
-- **Ejemplo:** `for await posicion in posicionesDeLaMoto(…)`; el grupo de tareas del Tema 2 también es una.
-- **Error típico:** escribir un `for await` sobre una fuente infinita y poner código después, que nunca se ejecuta.
-
-**`AsyncStream` y su continuación**
-- **Definición técnica:** implementación de `AsyncSequence` que se alimenta desde afuera: `AsyncStream.makeStream(of:)` devuelve el flujo y una continuación con `yield(_:)` para entregar valores y `finish()` para terminar.
-- **En palabras sencillas:** el flujo es la cinta; la continuación es la mano que pone los paquetes.
+- **`AsyncStream` y su continuación:** implementación de `AsyncSequence` que se alimenta desde afuera: `AsyncStream.makeStream(of:)` devuelve el flujo y una continuación con `yield(_:)` para entregar valores y `finish()` para terminar.
 - **Dónde se rompe la comparación:** la mano puede usarse desde cualquier hilo (la continuación es `Sendable`); la cinta tiene un solo lector.
-- **Ejemplo:** el `Task` productor llama a `continuacion.yield(Posicion(…))`.
-- **Error típico:** dos `for await` sobre el mismo `AsyncStream` esperando recibir cada uno todos los valores: se los reparten.
-
-**`finish()`**
-- **Definición técnica:** termina el flujo; el `for await` lee lo que quede en el búfer y sale; después, `yield` no hace nada.
-- **En palabras sencillas:** apagar la cinta.
-- **Dónde se rompe la comparación:** si nunca se llama y nadie cancela, el lector espera para siempre, sin error.
-- **Ejemplo:** con `total: 5`, la fuente llama a `finish()` después de la quinta posición.
-- **Error típico:** olvidarlo en la rama de error del productor.
-
-**`onTermination`**
-- **Definición técnica:** closure `@Sendable` que se ejecuta una vez cuando el flujo termina: con `.finished` si se llamó a `finish()`, o con `.cancelled` si el lector dejó de escuchar (su tarea se canceló o el flujo se liberó).
-- **En palabras sencillas:** el aviso de «ya nadie mira la cinta».
-- **Dónde se rompe la comparación:** se ejecuta en el hilo que sea: no puede tocar la interfaz directamente.
-- **Ejemplo:** anota `fuente detenida: cancelled` (ahí se apagaría el GPS real); el productor se entera porque `yield` le devuelve `.terminated`.
-- **Error típico:** no tenerlo, y dejar el GPS encendido cuando la pantalla se cierra.
-
-**política de búfer**
-- **Definición técnica:** qué hace el flujo cuando llegan valores más rápido de lo que se leen: `.unbounded` los guarda todos, `.bufferingNewest(n)` guarda los `n` más nuevos y descarta los viejos, `.bufferingOldest(n)` guarda los `n` más viejos y descarta los nuevos.
-- **En palabras sencillas:** qué hacer cuando la cinta se llena.
-- **Dónde se rompe la comparación:** `.unbounded` no pierde nada, pero el lector se va quedando atrás: lo que lee es cada vez más viejo.
-- **Ejemplo:** con un lector lento, `.bufferingNewest(1)` leyó 6 de 30 posiciones, siempre la más reciente.
-- **Error típico:** usar `.unbounded` para posiciones de GPS y mostrar la moto donde estaba hace rato.
 
 #### CÓMO FUNCIONA
 
@@ -2842,20 +2677,20 @@ En la app real llegaron las 10 posiciones (una cada 250 ms, dentro de los 5 s de
 `finished`. En macOS, la demostración `posiciones` dio lo mismo que en Linux, salvo el lector lento con
 `.bufferingNewest(1)`: leyó 7 de 30 (`1,6,11,17,22,27,30`) en lugar de 6; depende de los tiempos de cada máquina.
 
-> **Error común.** Un productor que no llama a `finish()` en todos sus caminos de salida. El lector no falla: se
-> queda esperando, y la pantalla muestra «escuchando…» para siempre.
+**Error común.** Un productor que no llama a `finish()` en todos sus caminos de salida. El lector no falla: se
+queda esperando, y la pantalla muestra «escuchando…» para siempre.
 
-> **Error común.** Leer lo que escribe `onTermination` en cuanto termina el `for await`. Corre en otro hilo y puede
-> llegar después: en el simulador, la bitácora estaba vacía. Espera la señal, o no dependas de ella para la interfaz.
+**Error común.** Leer lo que escribe `onTermination` en cuanto termina el `for await`. Corre en otro hilo y puede
+llegar después: en el simulador, la bitácora estaba vacía. Espera la señal, o no dependas de ella para la interfaz.
 
-> **Error común.** No escribir `onTermination`, o no mirar lo que devuelve `yield`. El lector se va, pero el recurso
-> (el GPS, un temporizador, una conexión) sigue encendido y el productor sigue trabajando para nadie.
+**Error común.** No escribir `onTermination`, o no mirar lo que devuelve `yield`. El lector se va, pero el recurso
+(el GPS, un temporizador, una conexión) sigue encendido y el productor sigue trabajando para nadie.
 
-> **Buena práctica.** Para datos donde solo importa el último valor (posición, nivel de batería, estado de red), usa
-> `.bufferingNewest(1)`. Para eventos que no se pueden perder (escaneos de guías), `.unbounded` y un lector rápido.
+**Buena práctica.** Para datos donde solo importa el último valor (posición, nivel de batería, estado de red), usa
+`.bufferingNewest(1)`. Para eventos que no se pueden perder (escaneos de guías), `.unbounded` y un lector rápido.
 
-> **Prevenir errores.** Prueba cada fuente con dos pruebas, como `dejarDeEscucharDetieneLaFuente` y
-> `unaFuenteConTotalTermina`: una comprueba que se detiene sin lector y otra que termina con `finished`.
+**Prevenir errores.** Prueba cada fuente con dos pruebas, como `dejarDeEscucharDetieneLaFuente` y
+`unaFuenteConTotalTermina`: una comprueba que se detiene sin lector y otra que termina con `finished`.
 
 #### Checkpoint 5.1
 ¿Por qué `posicionesDeLaMoto` asigna `onTermination` antes de devolver el flujo, y qué pasaría si se asignara después
@@ -2869,8 +2704,6 @@ asignó el closure, que no imprimió nada. La limpieza del productor se perderí
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe la fuente
 Crea `Posiciones.swift` con `Posicion`, `Bitacora` y `posicionesDeLaMoto`.
@@ -2968,4 +2801,40 @@ simulador; los pantallazos; y `concurrencia.md` con una tabla: cada tipo, su ais
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 5: Networking](/curso/ios/5) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Networking con URLSession**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

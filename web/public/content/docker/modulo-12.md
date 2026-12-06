@@ -1,7 +1,5 @@
 # Módulo 12: Mantenimiento, limpieza de disco y monitoreo operativo de contenedores
 
-> **De dónde venimos:** En el [Módulo 11: Proxy inverso y TLS](/curso/docker/11) dejaste listo en `~/labs/docker/aurora-ops`: *Configuración nginx/default.conf y stack compose.proxy.yaml enrutando hacia aurora-api sin exponerla directamente*. Seguimos trabajando dentro de **la misma carpeta `~/labs/docker/aurora-ops`** de **Tienda Aurora Ops (aurora-ops)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Mantenimiento, limpieza de disco y monitoreo operativo de contenedores**.
-
 ## Aprende construyendo
 
 ### Tema 1: Auditoría de disco (docker system df) y limpieza segura sin accidentes · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - limpiar con filtro de tiempo (`--filter "until=168h"`): Conserva la caché reciente de los últimos 7 días
 - nunca ejecutar `prune --volumes` en servidores con datos: Protege tus bases de datos
 
-> **Antes de empezar:** Con el tiempo las compilaciones dejan capas huérfanas (`dangling`), imágenes viejas y cachés de BuildKit que consumen decenas de gigabytes.
+**Problema real:** Un operador corre `docker system prune -a --volumes` para liberar espacio y borra un volumen de base de datos detenido temporalmente.
 
-> **Problema real:** Un operador corre `docker system prune -a --volumes` para liberar espacio y borra un volumen de base de datos detenido temporalmente.
-
-> **Modelo mental:** Limpia siempre por piezas selectivas: `docker builder prune` (caché de compilación) y `docker image prune` (capas sin etiqueta), y **jamás** añadas `--volumes` a ciegas.
+**Modelo mental:** Limpia siempre por piezas selectivas: `docker builder prune` (caché de compilación) y `docker image prune` (capas sin etiqueta), y **jamás** añadas `--volumes` a ciegas.
 
 #### Cómo funciona
 
@@ -33,17 +29,12 @@ flowchart LR
 2. **Limpiar con filtro de tiempo (`--filter "until=168h"`):** Conserva la caché reciente de los últimos 7 días.
 3. **Nunca ejecutar `prune --volumes` en servidores con datos:** Protege tus bases de datos.
 
-#### Glosario del tema
-- **Imagen *dangling*:** Capa intermedia sin etiqueta (`<none>:<none>`) que dejó de ser referenciada al reconstruir un tag.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `23_salud_docker.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 23_salud_docker.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `23_salud_docker.sh`:
 
@@ -61,18 +52,15 @@ bash 23_salud_docker.sh
 
 En 1 segundo ves exactamente cuánto espacio ocupan imágenes, contenedores, volúmenes locales y caché de build.
 
-> **Salida esperada:**
-> ```text
-> TYPE / TOTAL / ACTIVE / SIZE / RECLAIMABLE
-> ```
+**Salida esperada:**
+```text
+TYPE / TOTAL / ACTIVE / SIZE / RECLAIMABLE
+```
 
 > **Trampa común:** Programar un cron con `docker system prune -af --volumes` en un host de producción.
 
-> **Si algo falla:**
-> - **Build cache gigante en portátil:** `docker builder prune --keep-storage=2GB` libera todo dejando solo 2 GB de caché reciente.
-
-> **Dudas frecuentes:**
-> - *¿Cómo veo eventos del daemon en tiempo real?* Con `docker events` (muestra arranques, muertes, OOM y healthchecks).
+**Si algo falla:**
+- **Build cache gigante en portátil:** `docker builder prune --keep-storage=2GB` libera todo dejando solo 2 GB de caché reciente.
 
 #### Ejercicio verificable 1
 ¿Por qué es peligroso añadir la bandera `--volumes` al comando `docker system prune`?
@@ -92,11 +80,9 @@ Al terminar este tema sabrás:
 - alertar cuando memoria > 85 % del límite: Te avisa ANTES del `OOMKilled`
 - centralizar logs fuera del servidor (loki / cloudwatch / datadog): Los logs sobreviven aunque muera la máquina entera
 
-> **Antes de empezar:** En un servidor con 20 contenedores necesitas ver tendencias históricas de CPU, memoria y reinicios en Grafana, no solo fotos momentáneas.
+**Problema real:** Un contenedor se reinicia 4 veces cada madrugada y nadie lo nota porque a las 9 AM aparece `Up 2 hours`.
 
-> **Problema real:** Un contenedor se reinicia 4 veces cada madrugada y nadie lo nota porque a las 9 AM aparece `Up 2 hours`.
-
-> **Modelo mental:** **cAdvisor** lee directamente los cgroups de Linux y expone métricas de todos los contenedores en formato Prometheus para crear alertas de reinicios y memoria cercana al límite.
+**Modelo mental:** **cAdvisor** lee directamente los cgroups de Linux y expone métricas de todos los contenedores en formato Prometheus para crear alertas de reinicios y memoria cercana al límite.
 
 #### Cómo funciona
 
@@ -109,7 +95,7 @@ flowchart LR
 2. **Alertar cuando memoria > 85 % del límite:** Te avisa ANTES del `OOMKilled`.
 3. **Centralizar logs fuera del servidor (Loki / CloudWatch / Datadog):** Los logs sobreviven aunque muera la máquina entera.
 
-#### Glosario del tema
+#### Conceptos clave
 - **cAdvisor:** Agente open-source de Google que recolecta métricas de CPU, memoria, red y disco de todos los contenedores para Prometheus.
 
 </details>
@@ -118,8 +104,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `24_monitoreo_contenedores.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `23_salud_docker.sh` · Comando para probarlo: `test -f 24_monitoreo_contenedores.md && echo "Guia monitoreo lista"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `24_monitoreo_contenedores.md`:
 
@@ -139,18 +123,15 @@ test -f 24_monitoreo_contenedores.md && echo "Guia monitoreo lista"
 
 Estas 4 señales cubren más del 95 % de incidentes reales de contenedores en producción.
 
-> **Salida esperada:**
-> ```text
-> Guia monitoreo lista
-> ```
+**Salida esperada:**
+```text
+Guia monitoreo lista
+```
 
 > **Trampa común:** Mirar solo `% CPU` sin vigilar *CPU throttling* (`container_cpu_cfs_throttled_seconds_total`): un contenedor puede sufrir latencia grave por un límite de CPU demasiado bajo.
 
-> **Si algo falla:**
-> - **¿Cómo inspeccionar reinicios de un contenedor?** `docker inspect <nombre> --format "{{.RestartCount}}"`.
-
-> **Dudas frecuentes:**
-> - *¿Prometheus + cAdvisor funciona igual en Kubernetes?* Sí: `kubelet` ya trae cAdvisor integrado en cada nodo.
+**Si algo falla:**
+- **¿Cómo inspeccionar reinicios de un contenedor?** `docker inspect <nombre> --format "{{.RestartCount}}"`.
 
 #### Ejercicio verificable 2
 ¿Qué indica un alto *CPU throttling* en las métricas de un contenedor?
@@ -170,11 +151,9 @@ Al terminar este tema sabrás:
 - evaluar coste operativo vs requisito de disponibilidad: Criterio de ingeniería real
 - preparar el salto natural al curso de kubernetes: Los conceptos de probes, cgroups, redes y secretos se mapean 1:1
 
-> **Antes de empezar:** Un maestro de Docker sabe cuándo Docker Compose en 1 o 2 servidores es suficiente y cuándo la complejidad de Kubernetes realmente paga su costo.
+**Problema real:** Una startup con 2 desarrolladores pierde 3 meses administrando Kubernetes para una app que corría feliz en Compose con 50 usuarios.
 
-> **Problema real:** Una startup con 2 desarrolladores pierde 3 meses administrando Kubernetes para una app que corría feliz en Compose con 50 usuarios.
-
-> **Modelo mental:** Compose brilla en desarrollo local y despliegues simples en un solo nodo; Kubernetes brilla cuando necesitas múltiples nodos, auto-reparación ante caída de servidores completos, autoescalado HPA y despliegues sin corte a gran escala.
+**Modelo mental:** Compose brilla en desarrollo local y despliegues simples en un solo nodo; Kubernetes brilla cuando necesitas múltiples nodos, auto-reparación ante caída de servidores completos, autoescalado HPA y despliegues sin corte a gran escala.
 
 #### Cómo funciona
 
@@ -188,7 +167,7 @@ flowchart LR
 2. **Evaluar coste operativo vs requisito de disponibilidad:** Criterio de ingeniería real.
 3. **Preparar el salto natural al curso de Kubernetes:** Los conceptos de probes, cgroups, redes y secretos se mapean 1:1.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Orquestador:** Sistema que programa, escala y repara contenedores automáticamente a través de múltiples máquinas (como Kubernetes).
 
 </details>
@@ -197,8 +176,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `25_decision_orquestacion.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `24_monitoreo_contenedores.md` · Comando para probarlo: `test -f 25_decision_orquestacion.md && echo "Matriz de decision lista"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `25_decision_orquestacion.md`:
 
@@ -216,18 +193,15 @@ test -f 25_decision_orquestacion.md && echo "Matriz de decision lista"
 
 Cada técnica aprendida aquí (multi-stage, non-root, `read_only`, healthchecks, límites CPU/RAM y secretos) se transfiere directamente a Kubernetes.
 
-> **Salida esperada:**
-> ```text
-> Matriz de decision lista
-> ```
+**Salida esperada:**
+```text
+Matriz de decision lista
+```
 
-> **Trampa común:** Elegir Kubernetes solo por moda cuando nadie en el equipo tiene experiencia operándolo y un servicio gestionado o Compose resolvía el problema.
+**Trampa común:** Elegir Kubernetes solo por moda cuando nadie en el equipo tiene experiencia operándolo y un servicio gestionado o Compose resolvía el problema.
 
-> **Si algo falla:**
-> - **Opción intermedia en la nube:** Plataformas como Cloud Run, AWS App Runner o Fly.io ejecutan tu misma imagen Docker con HTTPS y autoescalado sin gestionar clústeres.
-
-> **Dudas frecuentes:**
-> - *¿Cuál es el siguiente paso recomendado?* El curso completo de [Kubernetes](/curso/kubernetes/0) para orquestar tus imágenes multi-nodo.
+**Si algo falla:**
+- **Opción intermedia en la nube:** Plataformas como Cloud Run, AWS App Runner o Fly.io ejecutan tu misma imagen Docker con HTTPS y autoescalado sin gestionar clústeres.
 
 #### Ejercicio verificable 3
 ¿Qué ventaja tiene que Docker siga el estándar abierto OCI respecto al futuro despliegue en Kubernetes o Cloud Run?
@@ -236,4 +210,40 @@ Cada técnica aprendida aquí (multi-stage, non-root, `read_only`, healthchecks,
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Script operativo 23_salud_docker.sh auditando disco, contenedores y volúmenes sin borrar datos activos* dentro de `~/labs/docker/aurora-ops`. En el [Módulo 13: Proyecto final Docker](/curso/docker/13) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Mantenimiento, limpieza de disco y monitoreo operativo de contenedores** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Mantenimiento, limpieza de disco y monitoreo operativo de contenedores** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Mantenimiento, limpieza de disco y monitoreo operativo de contenedores** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 1: Estado y render](/curso/react/1) cerraste *Práctica verificable de Estado y render*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Hooks esenciales**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: useEffect — dependencias y limpieza · Intermedio · 45 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Cancelar solicitudes en vuelo con `AbortController` dentro de la función de limpieza para evitar actualizaciones tras cambiar `zona` o desmontar el panel.
 - Distinguir una cancelación esperada (`AbortError`) de un fallo real de red en el bloque `.catch()`.
 
-> **Problema real:** El operador cambia la zona de «Norte» a «Sur» o desmonta `PanelEnvios` mientras la petición anterior aún viaja por la red. Sin `controller.abort()` en la limpieza, la respuesta tardía termina resolviéndose, llama a `setEnvios` con datos obsoletos de «Norte» y sobrescribe la lista de «Sur» o genera trabajo sobre un componente ya desmontado.
+**Problema real:** El operador cambia la zona de «Norte» a «Sur» o desmonta `PanelEnvios` mientras la petición anterior aún viaja por la red. Sin `controller.abort()` en la limpieza, la respuesta tardía termina resolviéndose, llama a `setEnvios` con datos obsoletos de «Norte» y sobrescribe la lista de «Sur» o genera trabajo sobre un componente ya desmontado.
 
-> **Modelo mental:** `useEffect` no es un «ciclo de vida» clásico, sino un mecanismo de sincronización con sistemas externos a React. Cada vez que una dependencia cambia, React ejecuta primero la función de limpieza del efecto anterior para deshacer la sincronización previa y luego corre el nuevo efecto con los valores actuales.
+**Modelo mental:** `useEffect` no es un «ciclo de vida» clásico, sino un mecanismo de sincronización con sistemas externos a React. Cada vez que una dependencia cambia, React ejecuta primero la función de limpieza del efecto anterior para deshacer la sincronización previa y luego corre el nuevo efecto con los valores actuales.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Array de dependencias:** Lista de valores reactivos (props, estado) que indica a React cuándo debe volver a ejecutar la limpieza y el cuerpo del efecto.
 - **Función de limpieza (cleanup):** Función devuelta por `useEffect` que React invoca antes de re-ejecutar el efecto y al desmontar el componente para liberar suscripciones o cancelar peticiones.
 - **AbortController:** API estándar del navegador que permite pasar una `signal` a `fetch` y abortar una solicitud HTTP en curso.
@@ -50,14 +47,37 @@ graph TD
 2. **Limpieza antes de volver a sincronizar:** Cada vez que cambia una dependencia del array (como `zona`), React ejecuta **primero** la función de limpieza del efecto anterior (`controller.abort()` o `removeEventListener`) para cancelar el trabajo obsoleto y **después** corre el nuevo efecto con la nueva `zona`.
 3. **Desconexión al desmontar:** Cuando el componente desaparece del árbol, React invoca una última vez la función de limpieza, evitando fugas de memoria y llamadas a `setState` con respuestas tardías.
 
+#### Vista previa visual: Estado derivado en render (sin `useEffect` innecesario)
+
+Filtrar una lista es una operación pura sobre el estado existente; no requiere un segundo `useState` ni un `useEffect`:
+
+```preview
+<style>
+  input { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); margin-bottom: 8px; }
+  .pill { display: inline-block; margin: 3px; padding: 4px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: 12px; }
+</style>
+<input id="q" placeholder="Buscar hook o concepto (ej. useState, ref, memo)..." />
+<div style="font-size:12px;margin-bottom:6px">Coincidencias derivadas en el mismo render: <strong id="cnt"></strong></div>
+<div id="items"></div>
+<script>
+  const hooks = ['useState', 'useEffect', 'useRef', 'useMemo', 'useCallback', 'useReducer', 'useContext'];
+  const q = document.getElementById('q'), cnt = document.getElementById('cnt'), items = document.getElementById('items');
+  function render() {
+    const visibles = hooks.filter(h => h.toLowerCase().includes(q.value.trim().toLowerCase()));
+    cnt.textContent = visibles.length + ' de ' + hooks.length;
+    items.innerHTML = visibles.map(h => `<span class="pill">${h}</span>`).join('');
+  }
+  q.oninput = render;
+  render();
+</script>
+```
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 useEffect(() => {
@@ -147,12 +167,11 @@ Al finalizar este tema podrás:
 - Mover acciones provocadas por interacción del usuario (`notificar(guia)`) desde `useEffect` hacia el manejador de eventos (`ConfirmarEnEvento`).
 - Reiniciar el estado interno de un componente (`NotaEntrega`) al cambiar de entidad usando `key={guia}` en lugar de un `useEffect` que limpia el estado.
 
-> **Problema real:** `ConfirmarConEfecto` dispara `notificar(guia)` dentro de un `useEffect` cuando `confirmada` es `true`. Si el componente se monta con `confirmadaInicial={true}` (por ejemplo, al recargar una guía ya entregada), el efecto envía una notificación duplicada al servidor sin que nadie haya hecho clic en el botón.
+**Problema real:** `ConfirmarConEfecto` dispara `notificar(guia)` dentro de un `useEffect` cuando `confirmada` es `true`. Si el componente se monta con `confirmadaInicial={true}` (por ejemplo, al recargar una guía ya entregada), el efecto envía una notificación duplicada al servidor sin que nadie haya hecho clic en el botón.
 
-> **Modelo mental:** Solo necesitas `useEffect` para sincronizar con un sistema externo porque el componente apareció en pantalla. Si un valor se calcula desde props/estado, calcúlalo en el render; si una acción ocurre porque el usuario hizo clic, ejecútala en el manejador del evento; si quieres estado limpio para otra entidad, cambia su `key`.
+**Modelo mental:** Solo necesitas `useEffect` para sincronizar con un sistema externo porque el componente apareció en pantalla. Si un valor se calcula desde props/estado, calcúlalo en el render; si una acción ocurre porque el usuario hizo clic, ejecútala en el manejador del evento; si quieres estado limpio para otra entidad, cambia su `key`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Doble commit innecesario:** Ciclo extra en el que React renderiza primero con estado viejo, ejecuta un `useEffect` que llama a `setState`, y vuelve a renderizar y hacer commit con el dato derivado.
 - **Lógica de eventos:** Código que responde a una interacción puntual del usuario y debe vivir en `onClick`/`onSubmit` en vez de reaccionar a cambios de estado.
 - **Reinicio por `key`:** Patrón que fuerza a React a desmontar la instancia anterior de un componente y montar una nueva con estado inicial limpio al cambiar su `key`.
@@ -163,8 +182,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useEffect, useState } from 'react';
@@ -349,12 +366,11 @@ Al finalizar este tema podrás:
 - Elegir correctamente entre `useState` (cuando el cambio debe reflejarse en la UI) y `useRef` (para contadores internos, IDs de temporizadores o referencias a nodos DOM).
 - Instrumentar `PanelEnvios` con `renderCount` para observar cuántas veces se renderiza al escribir en el filtro.
 
-> **Problema real:** Un desarrollador intenta contar renders guardando `const [renders, setRenders] = useState(0)` y llamando a `setRenders(r => r + 1)` en un efecto sin dependencias. Cada incremento dispara un nuevo render que vuelve a ejecutar el efecto, provocando un bucle infinito que congela la pestaña del navegador.
+**Problema real:** Un desarrollador intenta contar renders guardando `const [renders, setRenders] = useState(0)` y llamando a `setRenders(r => r + 1)` en un efecto sin dependencias. Cada incremento dispara un nuevo render que vuelve a ejecutar el efecto, provocando un bucle infinito que congela la pestaña del navegador.
 
-> **Modelo mental:** `useRef(valorInicial)` devuelve un objeto plano `{ current: valorInicial }` cuya identidad permanece idéntica durante toda la vida del componente. Mutar `.current` es una operación normal de JavaScript fuera del radar de React: el valor persiste, pero React no programa ningún re-render.
+**Modelo mental:** `useRef(valorInicial)` devuelve un objeto plano `{ current: valorInicial }` cuya identidad permanece idéntica durante toda la vida del componente. Mutar `.current` es una operación normal de JavaScript fuera del radar de React: el valor persiste, pero React no programa ningún re-render.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Ref (`useRef`):** Contenedor mutable `{ current }` persistente entre renders cuyas modificaciones no notifican a React ni desencadenan actualizaciones visuales.
 - **Referencia DOM:** Uso de `ref={miRef}` en un elemento JSX para acceder directamente a su nodo HTML subyacente (foco, scroll, medidas).
 - **Bucle infinito de render:** Ciclo en el que un render o efecto sin condiciones de parada dispara otro `setState` indefinidamente.
@@ -388,8 +404,6 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```jsx
 const renderCount = useRef(0);
 renderCount.current++; // no causa re-render, a diferencia de useState
@@ -421,7 +435,7 @@ export default function App() {
 npm run dev
 ```
 
-> **Trampa común:** Mostrar `renderCount.current` directamente en el JSX esperando que la pantalla se actualice cuando `.current` cambia en un evento o temporizador: como mutar una ref no provoca re-render, la UI mostrará un valor desactualizado hasta que otro estado fuerce un render.
+**Trampa común:** Mostrar `renderCount.current` directamente en el JSX esperando que la pantalla se actualice cuando `.current` cambia en un evento o temporizador: como mutar una ref no provoca re-render, la UI mostrará un valor desactualizado hasta que otro estado fuerce un render.
 
 #### Ejercicio verificable 3
 
@@ -444,12 +458,11 @@ Al finalizar este tema podrás:
 - Diferenciar el propósito de `useMemo` (memorizar el resultado de un cálculo) frente a `useCallback` (memorizar la referencia de una función).
 - Evaluar cuándo memoizar aporta un beneficio real (cálculo pesado o prop estable para un hijo envuelto en `React.memo`) y cuándo solo añade complejidad.
 
-> **Problema real:** Un equipo envuelve cada callback y cada `.filter()` de una lista de 50 elementos en `useCallback` y `useMemo` sin usar `React.memo` en los hijos. El código se vuelve más difícil de leer, consume memoria extra almacenando dependencias y closures en cada render, y el hijo sigue re-renderizándose igual porque el padre se renderiza.
+**Problema real:** Un equipo envuelve cada callback y cada `.filter()` de una lista de 50 elementos en `useCallback` y `useMemo` sin usar `React.memo` en los hijos. El código se vuelve más difícil de leer, consume memoria extra almacenando dependencias y closures en cada render, y el hijo sigue re-renderizándose igual porque el padre se renderiza.
 
-> **Modelo mental:** Memoizar no es gratis: React debe reservar memoria para guardar el valor previo y comparar cada dependencia con `Object.is` en cada render. Solo compensa cuando el cálculo es mediblemente lento o cuando preservar la identidad referencial evita trabajo costoso en un hijo con `React.memo` o en dependencias de un `useEffect`.
+**Modelo mental:** Memoizar no es gratis: React debe reservar memoria para guardar el valor previo y comparar cada dependencia con `Object.is` en cada render. Solo compensa cuando el cálculo es mediblemente lento o cuando preservar la identidad referencial evita trabajo costoso en un hijo con `React.memo` o en dependencias de un `useEffect`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **useMemo:** Hook que guarda el resultado devuelto por una función entre renders y solo la vuelve a ejecutar si cambia alguna de sus dependencias.
 - **useCallback:** Hook equivalente a `useMemo(() => fn, deps)` que preserva la misma referencia de función entre renders mientras no cambien sus dependencias.
 - **Identidad referencial:** Igualdad por referencia en memoria (`===`) entre objetos o funciones; sin memoización, cada render crea nuevas instancias.
@@ -485,8 +498,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const resultado = useMemo(() => calculoCostoso(datos), [datos]); // memoiza un VALOR
@@ -527,7 +538,7 @@ export default function App() {
 npm run dev
 ```
 
-> **Trampa común:** Pasar `useMemo` dentro de `ListaOrdenada` para evitar que se re-renderice al pulsar «Cambiar tema»: `useMemo` solo omite recalcular `ordenados`, pero `ListaOrdenada` se sigue ejecutando si no está envuelto en `React.memo` (y si `envios` fuera un array nuevo en cada render del padre, ni siquiera `React.memo` lo evitaría).
+**Trampa común:** Pasar `useMemo` dentro de `ListaOrdenada` para evitar que se re-renderice al pulsar «Cambiar tema»: `useMemo` solo omite recalcular `ordenados`, pero `ListaOrdenada` se sigue ejecutando si no está envuelto en `React.memo` (y si `envios` fuera un array nuevo en cada render del padre, ni siquiera `React.memo` lo evitaría).
 
 #### Ejercicio verificable 4
 
@@ -550,12 +561,11 @@ Al finalizar este tema podrás:
 - Modelar transiciones explícitas de estado (`cargando`, `exito`, `error`) en `PanelEnvios` mediante una función `reducer` pura con `useReducer`.
 - Comprender el papel de `useImperativeHandle` para exponer solo métodos controlados desde un componente hijo a través de una `ref`.
 
-> **Problema real:** En `PanelEnvios`, tres `useState` separados (`cargando`, `envios`, `error`) se actualizan en distintos manejadores y uno olvida poner `setError(null)` al reintentar. La pantalla acaba mostrando a la vez «Cargando…», un mensaje de error rojo y una lista de envíos antigua: una combinación de estado imposible.
+**Problema real:** En `PanelEnvios`, tres `useState` separados (`cargando`, `envios`, `error`) se actualizan en distintos manejadores y uno olvida poner `setError(null)` al reintentar. La pantalla acaba mostrando a la vez «Cargando…», un mensaje de error rojo y una lista de envíos antigua: una combinación de estado imposible.
 
-> **Modelo mental:** Internamente React guarda los hooks de cada componente en una lista enlazada indexada por orden de ejecución; por eso un `if` antes de un hook desalinea todos los siguientes. `useReducer` centraliza las transiciones en una función pura `(estado, accion) => nuevoEstado` que garantiza que cada transición produce una combinación válida.
+**Modelo mental:** Internamente React guarda los hooks de cada componente en una lista enlazada indexada por orden de ejecución; por eso un `if` antes de un hook desalinea todos los siguientes. `useReducer` centraliza las transiciones en una función pura `(estado, accion) => nuevoEstado` que garantiza que cada transición produce una combinación válida.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Reglas de los hooks:** Restricción obligatoria de invocar hooks únicamente en el nivel superior de componentes React o custom hooks, nunca dentro de condicionales, bucles o funciones anidadas.
 - **Reducer:** Función pura `(estadoActual, accion) => nuevoEstado` que describe todas las transiciones válidas de un estado complejo sin mutar el estado previo.
 - **useImperativeHandle:** Hook que personaliza el valor expuesto en una `ref` al componente padre para limitar el acceso imperativo a una API mínima.
@@ -591,8 +601,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useReducer } from 'react';
@@ -632,7 +640,7 @@ export default function App() {
 npm run dev
 ```
 
-> **Trampa común:** Mutar el objeto `estado` dentro del `reducer` (por ejemplo `estado.envios.push(...)` y `return estado`): React compara el estado nuevo y el anterior con `Object.is`, ve la misma referencia y descarta el re-render.
+**Trampa común:** Mutar el objeto `estado` dentro del `reducer` (por ejemplo `estado.envios.push(...)` y `return estado`): React compara el estado nuevo y el anterior con `Object.is`, ve la misma referencia y descarta el re-render.
 
 #### Ejercicio verificable 5
 
@@ -655,12 +663,11 @@ Al finalizar este tema podrás:
 - Mostrar una UI de recuperación localizada cuando un subárbol (`Mapa`) lanza una excepción sin desmontar el resto de la aplicación.
 - Diferenciar qué errores atrapa un Error Boundary (fase de render y ciclo de vida) de los que requieren `try/catch` explícito (eventos y código asíncrono).
 
-> **Problema real:** En el panel de RutaFlow, un envío llega sin coordenadas (`coordenadas: null`) y `<Mapa />` lanza `TypeError: Cannot read properties of null (reading 'lat')` durante el render. Sin un Error Boundary rodeando el mapa, React desmonta todo el árbol de `App` y deja al operador frente a una pantalla completamente en blanco, ocultando también la lista de envíos que funcionaba bien.
+**Problema real:** En el panel de RutaFlow, un envío llega sin coordenadas (`coordenadas: null`) y `<Mapa />` lanza `TypeError: Cannot read properties of null (reading 'lat')` durante el render. Sin un Error Boundary rodeando el mapa, React desmonta todo el árbol de `App` y deja al operador frente a una pantalla completamente en blanco, ocultando también la lista de envíos que funcionaba bien.
 
-> **Modelo mental:** Cuando un componente lanza una excepción durante el render, React sube por el árbol buscando el ancestro `ErrorBoundary` más cercano, como un `try/catch` declarativo para el árbol de componentes. Al encontrarlo, sustituye únicamente ese subárbol por la UI de respaldo y conserva intacto todo lo demás.
+**Modelo mental:** Cuando un componente lanza una excepción durante el render, React sube por el árbol buscando el ancestro `ErrorBoundary` más cercano, como un `try/catch` declarativo para el árbol de componentes. Al encontrarlo, sustituye únicamente ese subárbol por la UI de respaldo y conserva intacto todo lo demás.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Error Boundary:** Componente de clase que define `static getDerivedStateFromError` y/o `componentDidCatch` para capturar excepciones de render en sus descendientes.
 - **UI de recuperación (fallback):** Interfaz alternativa segura que el boundary renderiza en lugar del subárbol roto para mantener operable el resto de la página.
 - **Aislamiento de fallos:** Estrategia de colocar boundaries granulares alrededor de widgets independientes (mapa, notificaciones) para que el fallo de uno no derribe a los demás.
@@ -702,8 +709,6 @@ Como **siguiente** paso, lleva lo aprendido al próximo tema y conéctalo con el
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { Component } from "react";
@@ -749,7 +754,7 @@ export default function App() {
 npm run dev
 ```
 
-> **Trampa común:** Esperar que un `ErrorBoundary` capture una excepción lanzada dentro de un manejador `onClick` o de una promesa rechazada en un `fetch`: esos errores ocurren fuera del render de React y deben manejarse con `try/catch` o `.catch()`.
+**Trampa común:** Esperar que un `ErrorBoundary` capture una excepción lanzada dentro de un manejador `onClick` o de una promesa rechazada en un `fetch`: esos errores ocurren fuera del render de React y deben manejarse con `try/catch` o `.catch()`.
 
 #### Ejercicio verificable 6
 
@@ -772,12 +777,11 @@ Al finalizar este tema podrás:
 - Integrar `AbortController` y `signal` con el cleanup de `useEffect` para descartar el trabajo del render anterior cuando cambia `zona`.
 - Ignorar `AbortError` en el manejo de errores para no mostrar falsos fallos al usuario cuando una petición se cancela intencionalmente.
 
-> **Problema real:** El usuario abre la pantalla en zona «Norte» (que tarda 900 ms) y enseguida cambia el selector a «Sur» (que tarda 100 ms). Sin cancelación, «Sur» llega primero y se pinta, pero 800 ms después llega la respuesta retrasada de «Norte» y sobrescribe la pantalla con «Envíos de norte» mientras el `<select>` sigue marcando «Sur».
+**Problema real:** El usuario abre la pantalla en zona «Norte» (que tarda 900 ms) y enseguida cambia el selector a «Sur» (que tarda 100 ms). Sin cancelación, «Sur» llega primero y se pinta, pero 800 ms después llega la respuesta retrasada de «Norte» y sobrescribe la pantalla con «Envíos de norte» mientras el `<select>` sigue marcando «Sur».
 
-> **Modelo mental:** Cada cambio de `zona` inicia una operación asíncrona independiente cuyas respuestas pueden llegar en orden distinto al que salieron. Al cancelar el `AbortController` en la función de limpieza del efecto anterior, garantizas que solo la última solicitud activa pueda llegar a llamar a `setEstado`.
+**Modelo mental:** Cada cambio de `zona` inicia una operación asíncrona independiente cuyas respuestas pueden llegar en orden distinto al que salieron. Al cancelar el `AbortController` en la función de limpieza del efecto anterior, garantizas que solo la última solicitud activa pueda llegar a llamar a `setEstado`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Condición de carrera (race condition):** Bug asíncrono en el que el resultado final depende del orden impredecible en que terminan dos operaciones concurrentes.
 - **AbortSignal:** Objeto `controller.signal` que notifica mediante el evento `'abort'` a promesas o `fetch` que su resultado ya no es necesario.
 - **AbortError:** Excepción `DOMException` con `name === 'AbortError'` que distingue una cancelación deliberada de un fallo real de red.
@@ -788,8 +792,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm create vite@8 carrera-react -- --template react
@@ -832,7 +834,7 @@ export default function App() {
 npm run dev
 ```
 
-> **Trampa común:** Tratar cualquier rechazo en `.catch()` como un error visible (`setEstado('No se pudo cargar')`) sin comprobar `error.name !== 'AbortError'`, lo que provoca un destello de mensaje de error cada vez que el usuario cambia de zona rápido.
+**Trampa común:** Tratar cualquier rechazo en `.catch()` como un error visible (`setEstado('No se pudo cargar')`) sin comprobar `error.name !== 'AbortError'`, lo que provoca un destello de mensaje de error cada vez que el usuario cambia de zona rápido.
 
 #### Ejercicio verificable 7
 
@@ -855,12 +857,11 @@ Al finalizar este tema podrás:
 - Separar lógica no reactiva dentro de un efecto mediante `useEffectEvent` para leer el `tema` más reciente en `Seguimiento` sin reconectar la suscripción.
 - Distinguir cuándo bloquear el pintado con `useLayoutEffect` está justificado y cuándo debe preferirse `useEffect`.
 
-> **Problema real:** Un `Tooltip` mide su ancho con `useEffect` y reposiciona `left` cuando se sale del borde derecho; como `useEffect` corre después del pintado, el usuario ve un parpadeo de un frame fuera de pantalla antes del salto. En paralelo, `Seguimiento` añade `tema` al array de dependencias de su `useEffect` y cada vez que el usuario cambia a modo oscuro se cierra y reabre la conexión en tiempo real del envío.
+**Problema real:** Un `Tooltip` mide su ancho con `useEffect` y reposiciona `left` cuando se sale del borde derecho; como `useEffect` corre después del pintado, el usuario ve un parpadeo de un frame fuera de pantalla antes del salto. En paralelo, `Seguimiento` añade `tema` al array de dependencias de su `useEffect` y cada vez que el usuario cambia a modo oscuro se cierra y reabre la conexión en tiempo real del envío.
 
-> **Modelo mental:** El orden del commit en el navegador es: actualizar DOM → `useLayoutEffect` (síncrono, antes de pintar) → pintado del navegador → `useEffect` (asíncrono, después de pintar). Y `useEffectEvent` encapsula un callback que siempre ve las props y estado actuales sin convertirse en dependencia reactiva del efecto que lo llama.
+**Modelo mental:** El orden del commit en el navegador es: actualizar DOM → `useLayoutEffect` (síncrono, antes de pintar) → pintado del navegador → `useEffect` (asíncrono, después de pintar). Y `useEffectEvent` encapsula un callback que siempre ve las props y estado actuales sin convertirse en dependencia reactiva del efecto que lo llama.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **useLayoutEffect:** Variante síncrona de `useEffect` que se ejecuta después de las mutaciones del DOM pero antes de que el navegador pinte los píxeles en pantalla.
 - **useEffectEvent:** Hook (estable en React 19.2+) que extrae lógica tipo evento desde un efecto para leer valores reactivos frescos sin reiniciar el efecto cuando esos valores cambian.
 - **Parpadeo visual (layout flicker):** Salto perceptible de posición o tamaño cuando un componente se pinta primero en una coordenada inicial y se corrige después del pintado.
@@ -906,8 +907,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -962,7 +961,7 @@ La consola muestra «conecta a ENV-42» una sola vez; al cambiar el tema no apar
 Al cambiar de envío aparece «desconecta de ENV-42» y luego «conecta a ENV-43».
 ```
 
-> **Trampa común:** Usar `useEffectEvent` para esconder dependencias que sí deberían reiniciar la sincronización (como ocultar `codigo` en `Seguimiento`), o invocar la función devuelta por `useEffectEvent` fuera de un efecto o pasársela por props a un componente hijo.
+**Trampa común:** Usar `useEffectEvent` para esconder dependencias que sí deberían reiniciar la sincronización (como ocultar `codigo` en `Seguimiento`), o invocar la función devuelta por `useEffectEvent` fuera de un efecto o pasársela por props a un componente hijo.
 
 #### Ejercicio verificable 8
 
@@ -972,4 +971,40 @@ En `Seguimiento`, si cambias la prop `tema` de `'claro'` a `'oscuro'` mientras `
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 3: Formularios](/curso/react/3) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Formularios y eventos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Hooks esenciales** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Hooks esenciales** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Hooks esenciales** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

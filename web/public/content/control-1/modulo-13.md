@@ -9,8 +9,6 @@ Un sistema real suele tener más polos de los que importan. Este módulo enseña
 - Explicar el efecto de un cero sobre el sobrepico y el tiempo de subida.
 - Reconocer un cero de fase no mínima por su respuesta inversa.
 
-> **De dónde venimos:** En el [Módulo 12: Segundo orden](/curso/control-1/12) cerraste *Práctica verificable de Segundo orden*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Polos dominantes, polos adicionales y ceros**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: Polos dominantes · Integración · 45 min
@@ -35,56 +33,11 @@ La respuesta intuitiva es mirar la parte real: los polos más cercanos al eje im
 
 Por eso la aproximación no se acepta por costumbre. Se construye, se simula y se mide el error. Si el sobrepico y el tiempo de establecimiento coinciden dentro de la tolerancia, la aproximación es defendible; si no, hay que conservar más modos.
 
-#### Glosario del tema
-
-**polo dominante**
-- **Definición técnica:** polo cuya parte real es la menos negativa y cuya contribución relativa a la respuesta es mayor.
-- **En palabras sencillas:** el modo que tarda más en desaparecer y por eso manda en el transitorio.
+#### Conceptos clave
+- **polo dominante:** polo cuya parte real es la menos negativa y cuya contribución relativa a la respuesta es mayor.
 - **Dónde se rompe la comparación:** no siempre es el más cercano al origen; un residuo pequeño puede hacerlo irrelevante.
-- **Ejemplo:** en \((s+1)(s+10)(s+20)\), el polo \(-1\) domina.
-- **Error típico:** elegir el polo dominante solo por la distancia y no comprobar el residuo.
-
-**polo adicional**
-- **Definición técnica:** polo que no forma parte del modelo reducido y se considera suficientemente rápido para despreciarlo.
-- **En palabras sencillas:** un modo que se apaga antes de que el sistema termine de responder.
+- **polo adicional:** polo que no forma parte del modelo reducido y se considera suficientemente rápido para despreciarlo.
 - **Dónde se rompe la comparación:** «suficientemente rápido» depende de la tolerancia y de la presencia de ceros.
-- **Ejemplo:** en el mismo sistema, \(-10\) y \(-20\) son adicionales frente a \(-1\).
-- **Error típico:** descartar un polo que está a solo dos veces la distancia del dominante.
-
-**constante de tiempo**
-- **Definición técnica:** inverso del valor absoluto de la parte real de un polo real, \(\tau=-1/\lambda\).
-- **En palabras sencillas:** cuánto tarda ese modo en recorrer el 63 % de su cambio.
-- **Dónde se rompe la comparación:** para polos complejos no hay una única constante; hay una envolvente \(e^{\sigma t}\).
-- **Ejemplo:** el polo \(-1\) tiene \(\tau=1\) s; el \(-20\), \(\tau=0{,}05\) s.
-- **Error típico:** comparar constantes de tiempo sin considerar la amplitud del modo.
-
-**residuo**
-- **Definición técnica:** coeficiente que multiplica a cada término exponencial en la descomposición en fracciones parciales.
-- **En palabras sencillas:** cuánto pesa cada modo en la respuesta total.
-- **Dónde se rompe la comparación:** un residuo grande puede hacer visible un modo rápido; uno pequeño puede ocultar un modo lento.
-- **Ejemplo:** en \(G=(s+100)/((s+1)(s+100))\), el cero cancela el polo y el residuo del modo rápido se anula.
-- **Error típico:** ignorar el residuo y suponer que la posición del polo lo explica todo.
-
-**aproximación de orden reducido**
-- **Definición técnica:** modelo con menos polos que conserva el comportamiento dominante en una banda de interés.
-- **En palabras sencillas:** una versión simplificada que se comporta casi igual para lo que necesitas.
-- **Dónde se rompe la comparación:** solo vale para el rango de frecuencias y amplitudes donde se validó.
-- **Ejemplo:** aproximar \(10/((s+1)(s+10)(s+20))\) por \(0{,}05/(s+1)\).
-- **Error típico:** usarla para predecir la respuesta inicial, donde los modos rápidos sí importan.
-
-**tiempo de establecimiento**
-- **Definición técnica:** instante a partir del cual la salida permanece dentro de una banda alrededor del valor final, típicamente el \(2\) %.
-- **En palabras sencillas:** cuándo se puede decir que el sistema llegó.
-- **Dónde se rompe la comparación:** depende de la banda elegida; al \(5\) % el tiempo es menor.
-- **Ejemplo:** para el polo \(-1\), \(t_s\approx4\) s con banda del \(2\) %.
-- **Error típico:** comparar tiempos calculados con bandas distintas.
-
-**modo lento**
-- **Definición técnica:** término exponencial asociado al polo dominante, que decrece con la mayor constante de tiempo.
-- **En palabras sencillas:** la parte de la respuesta que se queda más tiempo.
-- **Dónde se rompe la comparación:** no es necesariamente el de mayor amplitud inicial.
-- **Ejemplo:** \(e^{-t}\) en un sistema con polos \(-1\) y \(-20\).
-- **Error típico:** confundir el modo más lento con el más importante en todo instante.
 
 #### CÓMO FUNCIONA
 
@@ -193,11 +146,11 @@ reducido: yf=0.0500 Mp=0.00% ts=3.912s
 - El sobrepico es cero en ambos: no hay oscilación.
 - El tiempo de establecimiento difiere en \(0{,}156\) s, un \(3{,}8\) %: la aproximación es razonable para esta especificación.
 
-> **Error común.** Comparar solo la posición de los polos y no la ganancia. Al reducir el orden hay que reajustar el numerador para conservar \(G(0)\), o la respuesta tendrá otro valor final.
+**Error común.** Comparar solo la posición de los polos y no la ganancia. Al reducir el orden hay que reajustar el numerador para conservar \(G(0)\), o la respuesta tendrá otro valor final.
 
-> **Error común.** Descartar un polo a tres veces la distancia del dominante y esperar que el sobrepico no cambie. La regla de cinco es un umbral, no una garantía.
+**Error común.** Descartar un polo a tres veces la distancia del dominante y esperar que el sobrepico no cambie. La regla de cinco es un umbral, no una garantía.
 
-> **Buena práctica.** Simula siempre el modelo completo y el reducido con la misma entrada y calcula el error relativo en las métricas que exige la especificación. Si el error supera la tolerancia, conserva otro polo.
+**Buena práctica.** Simula siempre el modelo completo y el reducido con la misma entrada y calcula el error relativo en las métricas que exige la especificación. Si el error supera la tolerancia, conserva otro polo.
 
 #### Checkpoint 13.1
 ¿Por qué el polo \(-20\) casi no afecta la respuesta después del primer segundo?
@@ -208,8 +161,6 @@ Respuesta: porque su constante de tiempo es \(0{,}05\) s. Después de \(1\) s, s
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Elegir el modelo reducido
 Para \(G(s)=10/((s+1)(s+10)(s+20))\), conserva el polo \(-1\) y calcula la ganancia de continua: \(K=10/(10\cdot20)=0{,}05\). El modelo reducido es \(0{,}05/(s+1)\).
@@ -297,56 +248,11 @@ El efecto no es simétrico. Un cero lejano casi no se nota; uno cercano al orige
 
 También hay ceros que no se comportan como un adelanto puro: los que están en el semiplano derecho producen una respuesta inversa. Este tema trata los de fase mínima; el siguiente se ocupa de los otros.
 
-#### Glosario del tema
-
-**cero**
-- **Definición técnica:** raíz del numerador de \(G(s)\), valor de \(s\) que anula la salida para esa componente.
-- **En palabras sencillas:** una frecuencia o modo que el sistema bloquea o atenúa de forma especial.
+#### Conceptos clave
+- **cero:** raíz del numerador de \(G(s)\), valor de \(s\) que anula la salida para esa componente.
 - **Dónde se rompe la comparación:** un cero no siempre anula la respuesta completa; depende de la entrada y del resto del sistema.
-- **Ejemplo:** \(G(s)=(s+2)/(s+1)\) tiene un cero en \(-2\).
-- **Error típico:** suponer que un cero inestable vuelve inestable al sistema; la estabilidad la deciden los polos.
-
-**efecto derivativo**
-- **Definición técnica:** aporte proporcional a la derivada de la señal que introduce un cero en el numerador.
-- **En palabras sencillas:** el sistema reacciona al cambio, no solo al valor.
+- **efecto derivativo:** aporte proporcional a la derivada de la señal que introduce un cero en el numerador.
 - **Dónde se rompe la comparación:** no es una derivada ideal; el cero va acompañado de la dinámica del denominador.
-- **Ejemplo:** \((s+z)/z\) acerca la respuesta a la de un PD.
-- **Error típico:** olvidar que el cero también amplifica el ruido de alta frecuencia.
-
-**sobrepico**
-- **Definición técnica:** exceso máximo de la respuesta sobre el valor final, expresado como porcentaje.
-- **En palabras sencillas:** cuánto se pasa la salida antes de asentarse.
-- **Dónde se rompe la comparación:** no es un defecto en todos los casos; a veces se busca para acelerar.
-- **Ejemplo:** un segundo orden con \(\zeta=0{,}5\) tiene \(M_p\approx16\) %.
-- **Error típico:** medirlo contra la referencia en vez de contra el valor final real.
-
-**frecuencia natural**
-- **Definición técnica:** \(\omega_n\), magnitud de los polos complejos de un segundo orden.
-- **En palabras sencillas:** la rapidez con la que el sistema quiere oscilar.
-- **Dónde se rompe la comparación:** no es la frecuencia de oscilación observada, que es \(\omega_n\sqrt{1-\zeta^2}\).
-- **Ejemplo:** polos \(-1\pm2j\) tienen \(\omega_n=\sqrt5\approx2{,}24\) rad/s.
-- **Error típico:** confundir \(\omega_n\) con la frecuencia del pico en frecuencia.
-
-**amortiguamiento**
-- **Definición técnica:** \(\zeta\), cociente entre la parte real y \(\omega_n\) con signo negativo.
-- **En palabras sencillas:** cuánto frena la oscilación.
-- **Dónde se rompe la comparación:** \(\zeta=1\) no significa «sin oscilación» en sistemas con ceros; el cero puede producir sobrepico igual.
-- **Ejemplo:** \(\zeta=0{,}5\) produce un sobrepico del \(16\) % sin ceros.
-- **Error típico:** atribuir todo el sobrepico al amortiguamiento e ignorar el numerador.
-
-**cero de fase mínima**
-- **Definición técnica:** cero con parte real negativa, que aporta adelanto de fase sin respuesta inversa.
-- **En palabras sencillas:** un cero que ayuda a responder más rápido sin empezar al revés.
-- **Dónde se rompe la comparación:** «mínima» se refiere a la fase, no a la magnitud; la ganancia puede ser la misma que la de un cero inestable.
-- **Ejemplo:** \((s+2)\) es de fase mínima.
-- **Error típico:** llamar de fase mínima a cualquier cero que mejore la respuesta.
-
-**respuesta al escalón**
-- **Definición técnica:** salida del sistema cuando la entrada es un escalón unitario y las condiciones iniciales son nulas.
-- **En palabras sencillas:** la curva que se obtiene al encender la entrada de golpe.
-- **Dónde se rompe la comparación:** no describe la respuesta a otras entradas, aunque sirve para comparar sistemas.
-- **Ejemplo:** la curva que sube, se pasa y se asienta.
-- **Error típico:** evaluar el sobrepico en una simulación demasiado corta.
 
 #### CÓMO FUNCIONA
 
@@ -455,11 +361,11 @@ cero -1: Mp=69.86%  tr=0.239s
 - Un cero en \(-1\) duplica con creces el tiempo de subida inverso y cuadruplica el sobrepico.
 - El tiempo de subida se mide entre el \(10\) % y el \(90\) % del valor final, no entre cero y el pico.
 
-> **Error común.** Normalizar mal el numerador y comparar sistemas con ganancias distintas. Todos deben tener el mismo \(G(0)\) para que el sobrepico sea comparable.
+**Error común.** Normalizar mal el numerador y comparar sistemas con ganancias distintas. Todos deben tener el mismo \(G(0)\) para que el sobrepico sea comparable.
 
-> **Error común.** Medir el sobrepico contra la referencia en lugar del valor final. Si el sistema tiene error estacionario, las dos medidas difieren.
+**Error común.** Medir el sobrepico contra la referencia en lugar del valor final. Si el sistema tiene error estacionario, las dos medidas difieren.
 
-> **Buena práctica.** Acompaña siempre el sobrepico con el tiempo de subida. Un cero puede mejorar uno y empeorar el otro; la decisión depende de la especificación completa.
+**Buena práctica.** Acompaña siempre el sobrepico con el tiempo de subida. Un cero puede mejorar uno y empeorar el otro; la decisión depende de la especificación completa.
 
 #### Checkpoint 13.2
 ¿Por qué un cero cercano aumenta el sobrepico si no cambia los polos?
@@ -470,8 +376,6 @@ Respuesta: porque cambia los residuos de los modos. El cero acerca la respuesta 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Leer el numerador
 Escribe el sistema en la forma \(\omega_n^2(s/z+1)/(s^2+2\zeta\omega_n s+\omega_n^2)\). Identifica \(z\) y compáralo con \(\zeta\omega_n\). Si \(z>5\zeta\omega_n\), el cero es lejano; si \(z<\zeta\omega_n\), su efecto es dominante.
@@ -554,56 +458,11 @@ El responsable es un cero en el semiplano derecho. A diferencia de un cero de fa
 
 El cero inestable no se puede cancelar con un controlador estable. Cancelarlo exigiría un polo inestable en el controlador, que haría divergir el lazo. Por eso los sistemas de fase no mínima imponen un límite de ancho de banda: cuanto más rápido quieras controlar, más grande será el subimpulso.
 
-#### Glosario del tema
-
-**cero de fase no mínima**
-- **Definición técnica:** cero con parte real positiva, que aporta atraso de fase adicional.
-- **En palabras sencillas:** un cero que obliga al sistema a empezar en la dirección contraria.
+#### Conceptos clave
+- **cero de fase no mínima:** cero con parte real positiva, que aporta atraso de fase adicional.
 - **Dónde se rompe la comparación:** no es un polo inestable; el sistema puede ser estable aunque el cero esté a la derecha.
-- **Ejemplo:** \(G(s)=(1-s)/(s+2)\) tiene un cero en \(+1\).
-- **Error típico:** confundir el cero inestable con un polo inestable y declarar inestable el sistema.
-
-**respuesta inversa**
-- **Definición técnica:** comportamiento inicial de la salida opuesto al cambio de la entrada.
-- **En palabras sencillas:** ir primero para el otro lado antes de corregir.
+- **respuesta inversa:** comportamiento inicial de la salida opuesto al cambio de la entrada.
 - **Dónde se rompe la comparación:** no es una oscilación; es una tendencia inicial que luego se invierte.
-- **Ejemplo:** un tanque con recirculación que primero baja el nivel al abrir una válvula.
-- **Error típico:** interpretar el subimpulso como inestabilidad.
-
-**subimpulso**
-- **Definición técnica:** valor mínimo negativo de la respuesta al escalón antes de que la salida cruce cero.
-- **En palabras sencillas:** cuánto se va al lado contrario antes de empezar a subir.
-- **Dónde se rompe la comparación:** su magnitud depende de la velocidad del cero y del amortiguamiento.
-- **Ejemplo:** con \(\beta=1\), el subimpulso puede llegar a \(-0{,}75\) del valor final.
-- **Error típico:** medirlo en una simulación que empieza después del instante inicial.
-
-**fase**
-- **Definición técnica:** ángulo de la respuesta en frecuencia, \(\arg G(j\omega)\).
-- **En palabras sencillas:** el retraso o adelanto con que el sistema responde a cada frecuencia.
-- **Dónde se rompe la comparación:** no es un retardo temporal constante; depende de la frecuencia.
-- **Ejemplo:** un cero de fase no mínima agrega atraso en lugar de adelanto.
-- **Error típico:** mirar solo la magnitud del diagrama de Bode.
-
-**ancho de banda**
-- **Definición técnica:** rango de frecuencias en el que la ganancia del lazo cerrado se mantiene por encima de un umbral, típicamente \(-3\) dB.
-- **En palabras sencillas:** la rapidez máxima que el lazo puede seguir sin atenuar.
-- **Dónde se rompe la comparación:** no es la velocidad de la respuesta transitoria; es una medida en frecuencia.
-- **Ejemplo:** un lazo con cero inestable ve limitado su ancho de banda útil.
-- **Error típico:** exigir un ancho de banda mayor del que el cero permite.
-
-**inversa inestable**
-- **Definición técnica:** sistema inverso \(1/G(s)\) que tiene un polo inestable porque \(G\) tiene un cero en el semiplano derecho.
-- **En palabras sencillas:** no existe un controlador estable que deshaga exactamente lo que hace el sistema.
-- **Dónde se rompe la comparación:** se puede aproximar la inversa en una banda limitada, no de forma exacta.
-- **Ejemplo:** \(G=(1-s)/(s+2)\) tiene inversa \((s+2)/(1-s)\), con polo en \(+1\).
-- **Error típico:** diseñar un controlador que cancele el cero y esperar estabilidad.
-
-**retardo de transporte**
-- **Definición técnica:** retardo puro \(e^{-sT}\) que aparece en tuberías, cintas y redes.
-- **En palabras sencillas:** el tiempo que tarda algo en llegar de un punto a otro.
-- **Dónde se rompe la comparación:** un retardo no es un cero; su respuesta inversa es un efecto distinto.
-- **Ejemplo:** una cinta transportadora que tarda \(10\) s en llevar material al sensor.
-- **Error típico:** aproximar un retardo grande con un cero de fase no mínima sin revisar el rango.
 
 #### CÓMO FUNCIONA
 
@@ -713,11 +572,11 @@ beta=2.0: ymin=-1.7939 t_min=0.495s yf=1.000 Mp=45.55%
 - El instante del mínimo se retrasa: el sistema tarda más en revertir.
 - El sobrepico posterior también crece, aunque el denominador no cambió.
 
-> **Error común.** Declarar inestable el sistema porque la respuesta empieza al revés. La estabilidad depende de los polos; el cero solo cambia la forma.
+**Error común.** Declarar inestable el sistema porque la respuesta empieza al revés. La estabilidad depende de los polos; el cero solo cambia la forma.
 
-> **Error común.** Intentar cancelar el cero con un controlador \(C(s)=(s-z)/(...)\). Esa cancelación requiere un polo inestable y el lazo diverge.
+**Error común.** Intentar cancelar el cero con un controlador \(C(s)=(s-z)/(...)\). Esa cancelación requiere un polo inestable y el lazo diverge.
 
-> **Buena práctica.** Diseña con un ancho de banda menor que \(z/2\) y verifica el subimpulso en la simulación. Si el actuador satura en el tramo inverso, el modelo lineal deja de valer.
+**Buena práctica.** Diseña con un ancho de banda menor que \(z/2\) y verifica el subimpulso en la simulación. Si el actuador satura en el tramo inverso, el modelo lineal deja de valer.
 
 #### Checkpoint 13.3
 ¿Por qué un cero en el semiplano derecho no se puede cancelar con un controlador estable?
@@ -728,8 +587,6 @@ Respuesta: porque cancelar un cero en \(s=+z\) exige un polo en \(s=+z\) en el c
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Detectar el cero inestable
 Escribe el numerador y busca raíces con parte real positiva. Si el coeficiente de \(s\) tiene signo opuesto al término constante, el cero es positivo. Normaliza la ganancia para que \(G(0)=1\) antes de comparar respuestas.
@@ -789,4 +646,40 @@ Reconocerlos temprano evita prometer especificaciones imposibles. Si el proceso 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 14: Error estacionario](/curso/control-1/14) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Error en estado estacionario**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Polos dominantes, polos adicionales y ceros** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Polos dominantes, polos adicionales y ceros** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Polos dominantes, polos adicionales y ceros** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

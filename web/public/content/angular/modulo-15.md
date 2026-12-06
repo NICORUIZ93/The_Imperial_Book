@@ -4,8 +4,6 @@
 
 Este módulo explora un proyecto experimental del ecosistema (no oficial de Google ni del equipo de Angular) que renderiza componentes Angular directamente como vistas nativas de iOS/Android sobre el renderer Fabric de React Native, sin que React participe en el render. Cada tema usa el código y los requisitos reales del proyecto (alpha, versión `0.x`), sin inflar su madurez ni ocultar sus límites: el objetivo es que evalúes la tecnología con el mismo criterio técnico con el que evaluarías cualquier dependencia nueva para un proyecto real.
 
-> **De dónde venimos:** En el [Módulo 14: Pruebas, E2E y TransferState](/curso/angular/14) cerraste *Práctica verificable de Pruebas, E2E y TransferState*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Opcional: Angular Native, componentes Angular como vistas nativas reales**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué renderiza Angular Native y por qué no es un WebView · Avanzado · 45 min
@@ -21,12 +19,11 @@ Al finalizar este tema podrás:
 - Distinguir la arquitectura de Angular Native (renderer Fabric hacia vistas nativas reales) frente a Capacitor/Ionic (WebView) y NativeScript.
 - Evaluar honestamente las capacidades y límites de una dependencia experimental en versión `0.x`.
 
-> **Problema real:** Un equipo móvil adopta una solución híbrida basada en WebView esperando animaciones de 60 fps y gestos nativos, pero en dispositivos Android de gama media la interfaz sufre retardo de scroll y consumo alto de memoria; al explorar Angular Native, un desarrollador intenta usar etiquetas HTML (`<div>`, `<button>`) y el build falla porque no existe DOM ni WebView.
+**Problema real:** Un equipo móvil adopta una solución híbrida basada en WebView esperando animaciones de 60 fps y gestos nativos, pero en dispositivos Android de gama media la interfaz sufre retardo de scroll y consumo alto de memoria; al explorar Angular Native, un desarrollador intenta usar etiquetas HTML (`<div>`, `<button>`) y el build falla porque no existe DOM ni WebView.
 
-> **Modelo mental:** Angular Native reemplaza el `Renderer2` del navegador por un adaptador que traduce la creación y actualización de nodos de Angular directamente a llamadas del renderer nativo Fabric (UIKit en iOS, Android Views en Android). Conservas `@Component`, `signal()` y la sintaxis de plantillas Angular, pero tus primitivas son componentes nativos (`<view>`, `<text>`, `<pressable>`), no nodos HTML.
+**Modelo mental:** Angular Native reemplaza el `Renderer2` del navegador por un adaptador que traduce la creación y actualización de nodos de Angular directamente a llamadas del renderer nativo Fabric (UIKit en iOS, Android Views en Android). Conservas `@Component`, `signal()` y la sintaxis de plantillas Angular, pero tus primitivas son componentes nativos (`<view>`, `<text>`, `<pressable>`), no nodos HTML.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Fabric renderer:** Arquitectura de renderizado nativo de React Native que sincroniza árboles de vistas reales de iOS/Android en C++ sin pasar por un navegador embebido.
 - **Primitivas nativas (`@ng-native/components`):** Componentes Angular (`SafeAreaView`, `View`, `Text`, `Pressable`) que mapean 1 a 1 con controles nativos del sistema operativo.
 - **WebView:** Motor de navegador incrustado dentro de una app móvil (usado por Capacitor/Ionic) que renderiza HTML/CSS tradicional en lugar de vistas nativas.
@@ -55,8 +52,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npx create-expo-app@latest rutaflow-conductor --template @ng-native/template
@@ -127,12 +122,11 @@ Al finalizar este tema podrás:
 - Aplicar variantes de plataforma de Tailwind (`ios:py-3`, `android:py-2`) y clases condicionales (`[class.urgente]`) compiladas a objetos de estilo nativos.
 - Explicar por qué los estilos en Angular Native se resuelven en *build time* sin cascada CSS en tiempo de ejecución.
 
-> **Problema real:** Un desarrollador acostumbrado a la web define `color: white` en un `<view>` padre esperando que todos los `<text>` hijos hereden el color por cascada CSS; en el simulador iOS/Android el texto aparece negro porque los motores de layout nativos (Yoga) no tienen herencia CSS automática.
+**Problema real:** Un desarrollador acostumbrado a la web define `color: white` en un `<view>` padre esperando que todos los `<text>` hijos hereden el color por cascada CSS; en el simulador iOS/Android el texto aparece negro porque los motores de layout nativos (Yoga) no tienen herencia CSS automática.
 
-> **Modelo mental:** El compilador de Angular Native traduce tus clases Tailwind y bloques `styles` en diccionarios de propiedades nativas en tiempo de compilación, resolviendo prefijos como `ios:` y `android:` según el target del build. No existe motor de cascada CSS en runtime: cada `<text>` y `<view>` recibe únicamente los estilos aplicados directamente sobre ese nodo.
+**Modelo mental:** El compilador de Angular Native traduce tus clases Tailwind y bloques `styles` en diccionarios de propiedades nativas en tiempo de compilación, resolviendo prefijos como `ios:` y `android:` según el target del build. No existe motor de cascada CSS en runtime: cada `<text>` y `<view>` recibe únicamente los estilos aplicados directamente sobre ese nodo.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Variantes de plataforma (`ios:`, `android:`):** Modificadores del preset de Tailwind que aplican estilos distintos según el sistema operativo destino durante el build.
 - **Estilos nativos compilados:** Objetos de propiedades compatibles con el motor de layout nativo (Yoga/Flexbox nativo), sin herencia CSS ni selectores complejos en runtime.
 - **Binding de clase nativo (`[class.urgente]`):** Enlace reactivo de Angular que combina dinámicamente los diccionarios de estilo nativos cuando la expresión booleana cambia.
@@ -155,8 +149,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -228,14 +220,12 @@ Al finalizar este tema podrás:
 - Leer parámetros de ruta (`:guia`) con `inject(ActivatedRoute)` dentro de un componente de pantalla nativa.
 - Consumir APIs de hardware del dispositivo (como `expo-location`) encapsuladas como servicios inyectables estándar de Angular mediante `inject()`.
 
-> **Problema real:** Un equipo importa directamente módulos nativos de Expo dentro de diez pantallas distintas; al intentar escribir tests unitarios en CI sin simulador físico, los imports directos fallan porque intentan invocar código nativo del dispositivo en lugar de delegar en un servicio Angular fácilmente reemplazable con `useValue`.
+**Problema real:** Un equipo importa directamente módulos nativos de Expo dentro de diez pantallas distintas; al intentar escribir tests unitarios en CI sin simulador físico, los imports directos fallan porque intentan invocar código nativo del dispositivo en lugar de delegar en un servicio Angular fácilmente reemplazable con `useValue`.
 
-> **Modelo mental:** La capa de inyección de dependencias (`inject()`) y el modelo de rutas de `@angular/router` son agnósticos del renderer. Envolver un módulo de Expo como `LocationService` mantiene la arquitectura limpia de Angular: las pantallas piden capacidades por token y no por llamada directa al hardware, permitiendo mockear el GPS en tests unitarios con `TestBed`.
+**Modelo mental:** La capa de inyección de dependencias (`inject()`) y el modelo de rutas de `@angular/router` son agnósticos del renderer. Envolver un módulo de Expo como `LocationService` mantiene la arquitectura limpia de Angular: las pantallas piden capacidades por token y no por llamada directa al hardware, permitiendo mockear el GPS en tests unitarios con `TestBed`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Stack nativo:** Pila de navegación móvil donde cada ruta nueva se apila con transiciones y gestos de retroceso nativos del sistema operativo sobre la pantalla anterior.
-- **Envoltorio (*wrapper*) de servicio Expo:** Servicio `@Injectable` de Angular que encapsula un módulo de Expo (como `expo-location`) para exponer una API tipada y mockeable vía DI.
 - **`ActivatedRoute.snapshot`:** Fotografía estática de los parámetros de la ruta en el momento en que se activa la pantalla del stack.
 
 #### CÓMO FUNCIONA
@@ -256,8 +246,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 ng new ejemplo
@@ -322,7 +310,7 @@ private readonly ruta = ____(ActivatedRoute);
 protected readonly guia = this.ruta.snapshot.paramMap.get('guia');
 ```
 
-> **Trampa común:** Invocar `inject(LocationService)` dentro del método `async confirmarConUbicacion()` en vez de declararlo como campo de clase (`private readonly location = inject(LocationService)`): al ejecutarse desde el evento `(press)`, ya no existe contexto de inyección y Angular lanza `NG0203`.
+**Trampa común:** Invocar `inject(LocationService)` dentro del método `async confirmarConUbicacion()` en vez de declararlo como campo de clase (`private readonly location = inject(LocationService)`): al ejecutarse desde el evento `(press)`, ya no existe contexto de inyección y Angular lanza `NG0203`.
 
 #### Ejercicio verificable 3
 
@@ -345,12 +333,11 @@ Al finalizar este tema podrás:
 - Escribir una prueba de componente nativo sin simulador físico usando `render` y `screen` de `@ng-native/testing`.
 - Fundamentar una decisión de adopción (descartar, piloto interno o producción) basada en riesgos medibles y no en entusiasmo por la novedad.
 
-> **Problema real:** Un equipo compromete la app móvil de clientes finales sobre una librería `0.x` sin revisar su página de limitaciones ni comprobar si las pruebas corren en CI sin macOS/simulador; meses después, una actualización menor rompe el renderer y faltan módulos críticos de cámara y notificaciones push, bloqueando el lanzamiento.
+**Problema real:** Un equipo compromete la app móvil de clientes finales sobre una librería `0.x` sin revisar su página de limitaciones ni comprobar si las pruebas corren en CI sin macOS/simulador; meses después, una actualización menor rompe el renderer y faltan módulos críticos de cámara y notificaciones push, bloqueando el lanzamiento.
 
-> **Modelo mental:** Evaluar tecnología *alpha* es una decisión de gestión de riesgo, no de estética de código. Un proyecto `0.x` no garantiza estabilidad de API ni soporte oficial a largo plazo: antes de adoptarlo debes verificar tres puertas —cobertura real de hardware requerido, capacidad de testear en CI sin simulador (`@ng-native/testing`) y presupuesto del equipo para absorber cambios disruptivos— limitando su uso inicial a pilotos internos acotados.
+**Modelo mental:** Evaluar tecnología *alpha* es una decisión de gestión de riesgo, no de estética de código. Un proyecto `0.x` no garantiza estabilidad de API ni soporte oficial a largo plazo: antes de adoptarlo debes verificar tres puertas —cobertura real de hardware requerido, capacidad de testear en CI sin simulador (`@ng-native/testing`) y presupuesto del equipo para absorber cambios disruptivos— limitando su uso inicial a pilotos internos acotados.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Versionado `0.x` (alpha/experimental):** Convención SemVer donde cualquier versión menor puede introducir cambios incompatibles (*breaking changes*) sin periodo de deprecación.
 - **Testing sin simulador (`@ng-native/testing`):** Utilidades (`render`, `screen`, `fireEvent`) que permiten verificar lógica y plantillas de componentes nativos en Node/CI sin levantar emuladores de iOS o Android.
 - **Piloto interno acotado:** Despliegue controlado para usuarios internos o flujos no críticos diseñado para medir riesgos reales antes de exponer una tecnología experimental a clientes finales.
@@ -383,8 +370,6 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```bash
 ng new ejemplo
 cd ejemplo
@@ -413,7 +398,7 @@ import { ____ , screen } from '@ng-native/testing';
 await ____(DetalleEntrega, { routeParams: { guia: 'RF-4471' } });
 ```
 
-> **Trampa común:** Dar por validada una tecnología móvil *alpha* solo porque el «Hola mundo» arrancó en tu máquina local, sin comprobar en la página de limitaciones qué módulos de Expo faltan ni cuánto cuesta mantener pruebas automatizadas y builds de tienda en CI.
+**Trampa común:** Dar por validada una tecnología móvil *alpha* solo porque el «Hola mundo» arrancó en tu máquina local, sin comprobar en la página de limitaciones qué módulos de Expo faltan ni cuánto cuesta mantener pruebas automatizadas y builds de tienda en CI.
 
 #### Ejercicio verificable 4
 
@@ -423,4 +408,40 @@ En `detalle-entrega.test.ts`, ¿qué función completa ambos huecos `____` de `@
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 16: Proyecto final](/curso/angular/16) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador — aplicación standalone completa**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **este módulo** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **este módulo** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **este módulo** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

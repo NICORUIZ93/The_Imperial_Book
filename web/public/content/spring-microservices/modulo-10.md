@@ -1,7 +1,5 @@
 # Módulo 10: Consistencia distribuida: Transactional Outbox, CDC e idempotencia
 
-> **De dónde venimos:** En el [Módulo 9: API Gateway y BFF](/curso/spring-microservices/9) dejaste listo en `~/labs/spring-microservices/aurora-spring-ms`: *Servicio gateway-service (:8080) enrutando /api/v1/productos y /api/v1/pedidos con rate limiting en Redis*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-microservices/aurora-spring-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Consistencia distribuida: Transactional Outbox, CDC e idempotencia**.
-
 ## Aprende construyendo
 
 ### Tema 1: Transactional Outbox en pedidos-service: atomicidad local sin 2PC · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - persistir `Pedido` y `OutboxEvent` dentro de una única transacción `@Transactional` en `pedidos-service`
 - garantizar que ningún pedido confirmado se quede jamás sin evento emitido
 
-> **Antes de empezar:** En microservicios no existe un `@Transactional` mágico que cubra `pedidos-service` (PostgreSQL) y `pagos-service` (otro PostgreSQL) al mismo tiempo. La solución industrial es **consistencia eventual garantizada** empezando por Outbox.
+**Problema real:** Alguien intenta usar 2PC/XA entre dos bases y Kafka; un corte de red deja las tablas bloqueadas hasta intervención manual del DBA.
 
-> **Problema real:** Alguien intenta usar 2PC/XA entre dos bases y Kafka; un corte de red deja las tablas bloqueadas hasta intervención manual del DBA.
-
-> **Modelo mental:** En vez de intentar congelar dos bancos a la vez (2PC), `pedidos-service` anota el pedido y el aviso de cobro en el mismo libro contable atómico (`pedidos` + `outbox_events`), y un mensajero garantizado entrega el aviso a Kafka.
+**Modelo mental:** En vez de intentar congelar dos bancos a la vez (2PC), `pedidos-service` anota el pedido y el aviso de cobro en el mismo libro contable atómico (`pedidos` + `outbox_events`), y un mensajero garantizado entrega el aviso a Kafka.
 
 #### Cómo funciona
 
@@ -35,7 +31,7 @@ flowchart LR
 2. **Serializar payload estable en JSON:** Guarda el evento listo con `eventId`, `aggregateId` y `payload`.
 3. **Dejar la publicación fuera de la transacción HTTP:** La API responde rápido sin esperar latencia de Kafka.
 
-#### Glosario del tema
+#### Conceptos clave
 - **2PC (Two-Phase Commit):** Protocolo bloqueante de transacción distribuida que coordina múltiples gestores de recursos pero reduce disponibilidad y escalabilidad en microservicios.
 - **WAL (Write-Ahead Log):** Registro secuencial de cambios de PostgreSQL que Debezium lee en tiempo real para emitir eventos sin sobrecargar con polling.
 
@@ -45,8 +41,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/CrearPedidoOutboxService.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -92,18 +86,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 Ambos `INSERT` comparten la misma transacción SQL: si cualquiera falla, ninguno se confirma; si ambos confirman, el evento está garantizado en disco.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** Publicar directo a Kafka dentro de `@Transactional` sin Outbox: si el commit SQL falla después de `kafkaTemplate.send`, `pagos-service` cobra un pedido inexistente.
 
-> **Si algo falla:**
-> - **Debezium no detecta cambios en PostgreSQL:** Asegúrate de configurar `wal_level=logical` en PostgreSQL y crear un replication slot con `max_slot_wal_keep_size` acotado para no llenar el disco.
-
-> **Dudas frecuentes:**
-> - *¿Qué pasa si Debezium se reinicia y relee el mismo registro del WAL?* Emitirá el mismo `eventId` otra vez, y el consumidor idempotente en `pagos-service` (Tema 3) lo absorberá sin efecto.
+**Si algo falla:**
+- **Debezium no detecta cambios en PostgreSQL:** Asegúrate de configurar `wal_level=logical` en PostgreSQL y crear un replication slot con `max_slot_wal_keep_size` acotado para no llenar el disco.
 
 #### Ejercicio verificable 1
 ¿Por qué 2PC/XA suele evitarse entre microservicios independientes y qué patrón lo sustituye en producción?
@@ -123,11 +114,9 @@ Al terminar este tema sabrás:
 - entender cómo `aggregate_id` pasa a ser automáticamente la clave de partición en Kafka
 - proteger PostgreSQL con `max_slot_wal_keep_size` para evitar llenar el disco si Kafka cae horas
 
-> **Antes de empezar:** Debezium se conecta al canal de replicación lógica de PostgreSQL (WAL), lee cada fila insertada en `outbox_events` en milisegundos y la publica limpia en el tópico Kafka destino.
+**Problema real:** Un conector Debezium queda pausado durante el fin de semana sin `max_slot_wal_keep_size`; PostgreSQL acumula 200 GB de WAL y tira la base de datos por disco lleno.
 
-> **Problema real:** Un conector Debezium queda pausado durante el fin de semana sin `max_slot_wal_keep_size`; PostgreSQL acumula 200 GB de WAL y tira la base de datos por disco lleno.
-
-> **Modelo mental:** Debezium es un lector rápido pegado al diario interno (WAL) de PostgreSQL que copia solo los eventos de `outbox_events` hacia Kafka; `max_slot_wal_keep_size` es el fusible de seguridad que impide que ese diario llene el disco duro.
+**Modelo mental:** Debezium es un lector rápido pegado al diario interno (WAL) de PostgreSQL que copia solo los eventos de `outbox_events` hacia Kafka; `max_slot_wal_keep_size` es el fusible de seguridad que impide que ese diario llene el disco duro.
 
 #### Cómo funciona
 
@@ -141,7 +130,7 @@ flowchart LR
 2. **Configurar `transforms.outbox.type: io.debezium.transforms.outbox.EventRouter`:** Enruta cada fila usando `aggregate_id` como clave Kafka y `payload` como valor.
 3. **Monitorizar el retraso del slot (`pg_replication_slots`):** Alerta temprana si el conector deja de consumir el WAL.
 
-#### Glosario del tema
+#### Conceptos clave
 - **CDC (Change Data Capture):** Captura en tiempo real de cambios confirmados desde el log interno de la base de datos hacia un stream de eventos.
 - **`max_slot_wal_keep_size`:** Parámetro de PostgreSQL que limita cuántos bytes de WAL puede retener un slot de replicación inactivo antes de invalidarse para salvar el disco.
 
@@ -151,8 +140,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `infra/debezium-outbox-connector.json` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat infra/debezium-outbox-connector.json`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -189,18 +176,15 @@ cat infra/debezium-outbox-connector.json
 
 El `EventRouter` extrae el `payload` JSON limpio y usa `aggregate_id` (`pedidoId`) como clave Kafka, ocultando el esquema interno de tablas a `pagos-service`.
 
-> **Salida esperada:**
-> ```text
-> Conector Debezium configurado sobre public.outbox_events
-> ```
+**Salida esperada:**
+```text
+Conector Debezium configurado sobre public.outbox_events
+```
 
 > **Trampa común:** Exponer directamente la tabla `pedidos` completa por CDC hacia otros microservicios: acopla a todos los consumidores al esquema interno de tus columnas SQL.
 
-> **Si algo falla:**
-> - **El tópico recibe el sobre crudo de Debezium (`before`/`after`):** Te faltó activar `transforms: "outbox"` con `EventRouter`.
-
-> **Dudas frecuentes:**
-> - *¿Y si mi sistema tiene poco volumen y no quiero operar Kafka Connect + Debezium?* Usa un job ligero de polling sobre `outbox_events` con `FOR UPDATE SKIP LOCKED` cada 500 ms; el diseño de tabla es idéntico.
+**Si algo falla:**
+- **El tópico recibe el sobre crudo de Debezium (`before`/`after`):** Te faltó activar `transforms: "outbox"` con `EventRouter`.
 
 #### Ejercicio verificable 2
 ¿Qué parámetro de PostgreSQL evita que un conector Debezium detenido llene el disco duro acumulando archivos WAL indefinidamente?
@@ -220,11 +204,9 @@ Al terminar este tema sabrás:
 - implementar la tabla `inbox_eventos_procesados(event_id PRIMARY KEY)` en `pagos-service`
 - demostrar que procesar el mismo `eventId` dos veces produce exactamente 1 cobro
 
-> **Antes de empezar:** Aunque Kafka y Debezium eviten perder eventos, siempre pueden entregar un mismo evento dos veces (*at-least-once*). La idempotencia real SIEMPRE se garantiza en el consumidor.
+**Problema real:** Un equipo activa `isolation.level=read_committed` en Kafka creyendo tener `exactly-once` hacia su banco; un reintento tras un rebalanceo cobra dos veces la tarjeta.
 
-> **Problema real:** Un equipo activa `isolation.level=read_committed` en Kafka creyendo tener `exactly-once` hacia su banco; un reintento tras un rebalanceo cobra dos veces la tarjeta.
-
-> **Modelo mental:** La tabla `inbox_eventos_procesados` en `pagos-service` es el espejo exacto de `outbox_events`: en la misma transacción SQL donde registras el pago, insertas `event_id`; si ya existía (`ON CONFLICT DO NOTHING` -> 0 filas), sales limpio sin volver a cobrar.
+**Modelo mental:** La tabla `inbox_eventos_procesados` en `pagos-service` es el espejo exacto de `outbox_events`: en la misma transacción SQL donde registras el pago, insertas `event_id`; si ya existía (`ON CONFLICT DO NOTHING` -> 0 filas), sales limpio sin volver a cobrar.
 
 #### Cómo funciona
 
@@ -240,7 +222,7 @@ flowchart LR
 2. **Mantener el cobro en la misma transacción:** Si el cobro falla, la transacción hace rollback borrando `event_id` para permitir el reintento.
 3. **Pasar `eventId` como `Idempotency-Key` a la pasarela bancaria:** Protege también la llamada externa hacia Stripe/banco.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Patrón Inbox:** Tabla de deduplicación en el consumidor que registra `event_id` dentro de la misma transacción del efecto de negocio.
 - **At-least-once + Idempotencia:** Combinación práctica estándar que equivale funcionalmente a *effectively-once* de extremo a extremo.
 
@@ -250,8 +232,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pagos-service/src/main/java/com/aurora/pagos/PagoIdempotenteService.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -295,18 +275,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 Si el mismo `eventId` llega 10 veces por reintentos o replay de Kafka, `nuevo == 0` detiene las 9 repeticiones garantizando exactamente un registro en `pagos`.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
-> **Trampa común:** Hacer `SELECT count(*)` antes de `INSERT` sin índice `UNIQUE`/`PRIMARY KEY`: dos hilos simultáneos verían `0` al mismo tiempo y duplicarían el pago.
+**Trampa común:** Hacer `SELECT count(*)` antes de `INSERT` sin índice `UNIQUE`/`PRIMARY KEY`: dos hilos simultáneos verían `0` al mismo tiempo y duplicarían el pago.
 
-> **Si algo falla:**
-> - **`ON CONFLICT DO NOTHING` falla en H2:** Recuerda probar tus repositorios PostgreSQL con Testcontainers `postgres:16-alpine`.
-
-> **Dudas frecuentes:**
-> - *¿Qué pasa si la tabla `inbox_eventos` crece mucho?* Puedes purgar eventos mayores a tu retención máxima de Kafka (por ejemplo > 30 días) mediante particionamiento por fecha.
+**Si algo falla:**
+- **`ON CONFLICT DO NOTHING` falla en H2:** Recuerda probar tus repositorios PostgreSQL con Testcontainers `postgres:16-alpine`.
 
 #### Ejercicio verificable 3
 ¿Qué combinación práctica en microservicios logra el efecto de procesar cada evento exactamente una vez sin usar 2PC?
@@ -315,4 +292,40 @@ Si el mismo `eventId` llega 10 veces por reintentos o replay de Kafka, `nuevo ==
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Flujo completo Outbox en pedidos-service + conector Debezium + consumidor idempotente en pagos-service* dentro de `~/labs/spring-microservices/aurora-spring-ms`. En el [Módulo 11: Sagas y contratos](/curso/spring-microservices/11) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Sagas, compensaciones y evolución de contratos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Consistencia distribuida: Transactional Outbox, CDC e idempotencia** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Consistencia distribuida: Transactional Outbox, CDC e idempotencia** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Consistencia distribuida: Transactional Outbox, CDC e idempotencia** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

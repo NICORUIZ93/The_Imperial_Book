@@ -16,8 +16,6 @@ ruta como ejemplo, y a decidir cuándo conviene pasarlo a `async`/`await`.
 **Esquema del módulo:** Tema 1 (publicadores, suscriptores y cancelables) → Tema 2 (operadores para un buscador) →
 Tema 3 (Combine en SwiftUI y la memoria) → Tema 4 (Combine frente a `async`/`await`) → Proyecto 44.
 
-> **De dónde venimos:** En el [Módulo 6: SwiftData](/curso/ios/6) cerraste *Práctica verificable de SwiftData*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-7`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Combine y programación reactiva**.
-
 ## Aprende construyendo
 
 ### Tema 1: Publicadores, suscriptores y cancelables · Intermedio · 40 min
@@ -42,42 +40,11 @@ mal un código, la lista deja de actualizarse para siempre sin que nadie sepa po
 
 Este tema usa **los closures que escapan** (Módulo 0, Tema 4) y **los errores con `throws`** (Módulo 0, Tema 1).
 
-#### Glosario del tema
-
-**publicador**
-- **Definición técnica:** tipo que cumple el protocolo `Publisher`, con un tipo de valor (`Output`) y un tipo de error (`Failure`, que es `Never` si no puede fallar); emite cero o más valores y, quizá, una terminación (`.finished` o `.failure`).
-- **En palabras sencillas:** una emisora de radio: transmite, y quien quiera sintoniza.
+#### Conceptos clave
+- **publicador:** tipo que cumple el protocolo `Publisher`, con un tipo de valor (`Output`) y un tipo de error (`Failure`, que es `Never` si no puede fallar); emite cero o más valores y, quizá, una terminación (`.finished` o `.failure`).
 - **Dónde se rompe la comparación:** la mayoría de los publicadores no emiten nada hasta que alguien se suscribe, y cada suscripción puede empezar su propia transmisión.
-- **Ejemplo:** `Just(8)` emite un valor y termina; `["EN-4471", "EN-4472"].publisher` emite cada elemento y termina.
-- **Error típico:** crear un publicador y esperar que «haga algo» sin suscribirse.
-
-**suscriptor y `sink`**
-- **Definición técnica:** el suscriptor recibe los valores y la terminación; `sink(receiveCompletion:receiveValue:)` crea uno a partir de dos closures y devuelve un `AnyCancellable`.
-- **En palabras sencillas:** el radio que sintoniza la emisora.
+- **suscriptor y `sink`:** el suscriptor recibe los valores y la terminación; `sink(receiveCompletion:receiveValue:)` crea uno a partir de dos closures y devuelve un `AnyCancellable`.
 - **Dónde se rompe la comparación:** el radio se apaga solo si nadie lo sostiene: el `AnyCancellable` hay que guardarlo.
-- **Ejemplo:** `escaneos.sink { recibidos.append($0.guia) }`.
-- **Error típico:** usar `sink(receiveValue:)` con un publicador que puede fallar: solo existe cuando `Failure` es `Never`.
-
-**`PassthroughSubject` y `CurrentValueSubject`**
-- **Definición técnica:** *subjects*: publicadores a los que se les envían valores con `send(_:)`; `PassthroughSubject` no guarda nada (quien no estaba suscrito se lo pierde), y `CurrentValueSubject` guarda el último valor en `.value` y se lo entrega a cada suscriptor nuevo.
-- **En palabras sencillas:** un altavoz (lo que no oíste, se perdió) y una pizarra (siempre puedes leer lo último que se escribió).
-- **Dónde se rompe la comparación:** los dos son clases: compartirlos es compartir el mismo canal.
-- **Ejemplo:** `escaneos` es `PassthroughSubject<Escaneo, Never>`; `estadoRuta` es `CurrentValueSubject<String, Never>("sin iniciar")`.
-- **Error típico:** usar `PassthroughSubject` para un estado y que la pantalla que se abre después no sepa en qué estado está la ruta.
-
-**`AnyCancellable`**
-- **Definición técnica:** objeto que representa una suscripción; al llamar a `cancel()` o al liberarse (su `deinit`), cancela la suscripción. Se guardan en un `Set<AnyCancellable>` con `store(in:)`.
-- **En palabras sencillas:** el contrato de la suscripción: si se tira a la basura, se cancela.
-- **Dónde se rompe la comparación:** cancelar no avisa a nadie: los valores simplemente dejan de llegar.
-- **Ejemplo:** `_ = escaneos.sink { … }` descarta el contrato en el acto: no recibe nada.
-- **Error típico:** guardar el `AnyCancellable` en una variable local de una función, que se libera al terminar la función.
-
-**terminación con error**
-- **Definición técnica:** cuando un publicador emite `.failure`, la suscripción termina: después no llega ningún valor más, aunque el origen siga enviando. Operadores como `catch` y `replaceError` reemplazan el error por otro publicador o un valor.
-- **En palabras sencillas:** una emisora que se cae no vuelve sola.
-- **Dónde se rompe la comparación:** se puede «aislar» el error dentro de `flatMap` para que cada valor falle por su cuenta.
-- **Ejemplo:** `tryMap { try leerGuia($0) }` con `EN-44X1` termina la cadena.
-- **Error típico:** poner `catch` al final de la cadena del lector y descubrir que, tras el primer error, la cadena terminó igual (reemplazada por el `Just`).
 
 #### CÓMO FUNCIONA
 
@@ -351,17 +318,17 @@ lector con catch: EN-4472
   `EN-4472` ya no llega.
 - Con el error aislado dentro de `flatMap`, la cadena sigue: `EN-4471`, `ilegible`, `EN-4472`.
 
-> **Error común.** `_ = publicador.sink { … }` o un `AnyCancellable` en una variable local. La suscripción se cancela
-> al liberarse el cancelable, y el código parece correcto pero no recibe nada.
+**Error común.** `_ = publicador.sink { … }` o un `AnyCancellable` en una variable local. La suscripción se cancela
+al liberarse el cancelable, y el código parece correcto pero no recibe nada.
 
-> **Error común.** Tratar el error al final de una cadena que debe seguir viva (el lector de la bodega). La cadena ya
-> terminó cuando `catch` actúa: aísla el error por valor, dentro de `flatMap`.
+**Error común.** Tratar el error al final de una cadena que debe seguir viva (el lector de la bodega). La cadena ya
+terminó cuando `catch` actúa: aísla el error por valor, dentro de `flatMap`.
 
-> **Buena práctica.** Usa `CurrentValueSubject` para estados (quien llega tarde necesita el valor actual) y
-> `PassthroughSubject` para eventos (un escaneo que pasó, pasó).
+**Buena práctica.** Usa `CurrentValueSubject` para estados (quien llega tarde necesita el valor actual) y
+`PassthroughSubject` para eventos (un escaneo que pasó, pasó).
 
-> **Prevenir errores.** Guarda todos los cancelables de un objeto en una propiedad `Set<AnyCancellable>` con
-> `store(in:)`. Así viven lo mismo que el objeto, y se cancelan solos cuando el objeto se libera.
+**Prevenir errores.** Guarda todos los cancelables de un objeto en una propiedad `Set<AnyCancellable>` con
+`store(in:)`. Así viven lo mismo que el objeto, y se cancelan solos cuando el objeto se libera.
 
 #### Checkpoint 1.1
 `estadoRuta` es un `CurrentValueSubject` con «sin iniciar». ¿Cuántas líneas «estado de la ruta» imprime la
@@ -374,8 +341,6 @@ el momento de suscribirse; por eso la pantalla que se abre tarde sabe en qué es
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -625,42 +590,11 @@ aunque ya escribió «chapinero», porque la respuesta vieja llegó después.
 
 Este tema usa **los publicadores y `sink`** (Tema 1) y **la búsqueda del catálogo** (`buscar`, en `Catalogo.swift`).
 
-#### Glosario del tema
-
-**operador**
-- **Definición técnica:** método de `Publisher` que devuelve otro publicador transformando los valores, el tiempo o la terminación del anterior; se encadenan.
-- **En palabras sencillas:** una estación en la cinta transportadora.
+#### Conceptos clave
+- **operador:** método de `Publisher` que devuelve otro publicador transformando los valores, el tiempo o la terminación del anterior; se encadenan.
 - **Dónde se rompe la comparación:** cada suscripción arma su propia cadena de estaciones, salvo que se comparta con `share()`.
-- **Ejemplo:** `.debounce(…).removeDuplicates()`.
-- **Error típico:** cadenas de veinte operadores que nadie puede leer ni probar.
-
-**`debounce` y programador (scheduler)**
-- **Definición técnica:** `debounce(for:scheduler:)` emite un valor solo cuando pasó el tiempo indicado sin que llegara otro; el programador (`DispatchQueue.main`, `RunLoop.main`) decide en qué cola y con qué reloj se mide y se entrega.
-- **En palabras sencillas:** «avísame cuando deje de escribir».
+- **`debounce` y programador (scheduler):** `debounce(for:scheduler:)` emite un valor solo cuando pasó el tiempo indicado sin que llegara otro; el programador (`DispatchQueue.main`, `RunLoop.main`) decide en qué cola y con qué reloj se mide y se entrega.
 - **Dónde se rompe la comparación:** necesita que el tiempo corra: en una herramienta de línea de órdenes hay que hacer correr el `RunLoop`, porque no hay una app que lo haga.
-- **Ejemplo:** `.debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)`.
-- **Error típico:** confundirlo con `throttle`, que emite cada cierto tiempo mientras siguen llegando valores.
-
-**`removeDuplicates`**
-- **Definición técnica:** deja pasar un valor solo si es distinto del último que dejó pasar (requiere `Equatable`).
-- **En palabras sencillas:** «eso ya me lo dijiste».
-- **Dónde se rompe la comparación:** compara con el anterior, no con todos los anteriores.
-- **Ejemplo:** «EN-4471», borrar un dígito, «EN-4471» otra vez: la segunda consulta no sale.
-- **Error típico:** ponerlo **antes** de `debounce`: cada tecla es distinta de la anterior y no quita nada.
-
-**`combineLatest`**
-- **Definición técnica:** combina dos (o más) publicadores y emite una tupla con el último valor de cada uno cada vez que **cualquiera** emite, a partir de que todos emitieron al menos una vez.
-- **En palabras sencillas:** el tablero que se actualiza si cambia el texto o el filtro.
-- **Dónde se rompe la comparación:** si uno de los dos nunca emite, no sale nada; por eso los `CurrentValueSubject` (y `@Published`) encajan bien: emiten al suscribirse.
-- **Ejemplo:** `texto.combineLatest(filtro)`.
-- **Error típico:** usar `zip`, que empareja el primero con el primero, el segundo con el segundo…, y espera.
-
-**`switchToLatest`**
-- **Definición técnica:** sobre un publicador de publicadores, se suscribe solo al más reciente y **cancela** el anterior; `flatMap`, en cambio, mantiene todos y entrega lo que llegue.
-- **En palabras sencillas:** colgar la llamada anterior al marcar un número nuevo.
-- **Dónde se rompe la comparación:** cancelar en Combine no detiene el trabajo de quien no lo revisa: el publicador debe soportar la cancelación (aquí, `delay` lo hace).
-- **Ejemplo:** `.map { servidor($0, …) }.switchToLatest()`.
-- **Error típico:** usar `flatMap` para búsquedas y mostrar resultados de una consulta vieja.
 
 #### CÓMO FUNCIONA
 
@@ -880,20 +814,20 @@ $ (cd combine && swift run -q  DemosCombine cambiar)
 - `flatMap`: llegan las dos respuestas, «suba» a ≈400 ms y «chapinero» a ≈600 ms; la vieja se mostraría primero.
   `switchToLatest`: a ≈200 ms aparece `cancelada «suba»` (el servidor se enteró) y solo llega «chapinero» a ≈600 ms.
 
-> **Error común.** Probar el rebote con una fuente que termina. Combine descarta el valor pendiente al terminar, y la
-> prueba cuenta una consulta menos que la app real.
+**Error común.** Probar el rebote con una fuente que termina. Combine descarta el valor pendiente al terminar, y la
+prueba cuenta una consulta menos que la app real.
 
-> **Error común.** `removeDuplicates` antes de `debounce`. Cada tecla es distinta de la anterior y no se quita nada;
-> el orden correcto es esperar la pausa y después comparar con la consulta anterior.
+**Error común.** `removeDuplicates` antes de `debounce`. Cada tecla es distinta de la anterior y no se quita nada;
+el orden correcto es esperar la pausa y después comparar con la consulta anterior.
 
-> **Error común.** Buscar con `flatMap`. Si la red responde en desorden, la lista muestra los resultados de una
-> consulta que ya no es la escrita; `switchToLatest` cancela la vieja.
+**Error común.** Buscar con `flatMap`. Si la red responde en desorden, la lista muestra los resultados de una
+consulta que ya no es la escrita; `switchToLatest` cancela la vieja.
 
-> **Buena práctica.** Pon el programador explícito (`DispatchQueue.main`) en los operadores de tiempo de las cadenas
-> que actualizan la interfaz: los valores llegan a la cola principal, donde SwiftUI espera recibirlos.
+**Buena práctica.** Pon el programador explícito (`DispatchQueue.main`) en los operadores de tiempo de las cadenas
+que actualizan la interfaz: los valores llegan a la cola principal, donde SwiftUI espera recibirlos.
 
-> **Prevenir errores.** Prueba las cadenas con tiempo con el tecleo real, como hacen las pruebas de la app en el Tema
-> 3: un número de consultas esperado (2) es una prueba sencilla que detecta un operador fuera de lugar.
+**Prevenir errores.** Prueba las cadenas con tiempo con el tecleo real, como hacen las pruebas de la app en el Tema
+3: un número de consultas esperado (2) es una prueba sencilla que detecta un operador fuera de lugar.
 
 #### Checkpoint 2.1
 Si se cambia `debounce` de 300 a 100 ms con el mismo tecleo, ¿cuántas consultas salen después de `removeDuplicates`?
@@ -908,8 +842,6 @@ puede durar más de 100.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Simula el tecleo
 `tecleo` ya está en `Publicadores.swift` (Tema 1), junto con `consultasConRebote` y `servidor`.
@@ -985,42 +917,11 @@ pantallas cerradas siguen vivas, suscritas al lector de escaneos. Y al pasar la 
 Este tema usa **los operadores del buscador** (Tema 2), **los ciclos de retención y `[weak self]`** (Módulo 0, Tema
 4), **`@StateObject` y `@Observable`** (Módulo 2) y **las tareas con `for await`** (Módulo 4, Tema 5).
 
-#### Glosario del tema
-
-**`ObservableObject` y `@Published`**
-- **Definición técnica:** `ObservableObject` es el protocolo de Combine que SwiftUI observaba antes de `@Observable`; cada propiedad `@Published` avisa por `objectWillChange` antes de cambiar, y la vista (con `@StateObject` u `@ObservedObject`) se redibuja.
-- **En palabras sencillas:** el tablero que avisa «voy a cambiar» y la vista que se vuelve a dibujar.
+#### Conceptos clave
+- **`ObservableObject` y `@Published`:** `ObservableObject` es el protocolo de Combine que SwiftUI observaba antes de `@Observable`; cada propiedad `@Published` avisa por `objectWillChange` antes de cambiar, y la vista (con `@StateObject` u `@ObservedObject`) se redibuja.
 - **Dónde se rompe la comparación:** la vista se redibuja con cualquier propiedad `@Published`, aunque no la use; `@Observable` solo con las que lee.
-- **Ejemplo:** `@MainActor final class BuscadorCombine: ObservableObject` con `@Published var texto`.
-- **Error típico:** crear el objeto con `@ObservedObject` en la vista que lo posee: se recrea en cada redibujo.
-
-**`$propiedad`**
-- **Definición técnica:** en una propiedad `@Published`, `$texto` es su publicador (`Published<String>.Publisher`): emite el valor actual al suscribirse y cada valor nuevo (en el momento del `willSet`).
-- **En palabras sencillas:** el mismo dato visto como emisora.
+- **`$propiedad`:** en una propiedad `@Published`, `$texto` es su publicador (`Published<String>.Publisher`): emite el valor actual al suscribirse y cada valor nuevo (en el momento del `willSet`).
 - **Dónde se rompe la comparación:** en una vista, `$buscador.texto` es otra cosa: un *binding* para un campo de texto.
-- **Ejemplo:** `$texto.debounce(…)`.
-- **Error típico:** leer `self.texto` dentro de un `sink` de `$texto` esperando el valor nuevo: como emite en `willSet`, todavía tiene el viejo; usa el valor que recibe el closure.
-
-**`assign(to:)`**
-- **Definición técnica:** `assign(to: &$resultados)` conecta la cadena a otra propiedad `@Published`; no devuelve `AnyCancellable`: la suscripción vive lo que viva esa propiedad, y no retiene al objeto.
-- **En palabras sencillas:** enchufar la cadena directo al tablero.
-- **Dónde se rompe la comparación:** solo sirve para propiedades `@Published` del mismo objeto; para otras cosas hace falta `sink`.
-- **Ejemplo:** la última línea del `init` de `BuscadorCombine`.
-- **Error típico:** confundirla con `assign(to:on:)`.
-
-**`assign(to:on:)`**
-- **Definición técnica:** versión anterior que asigna en una propiedad de cualquier objeto mediante una *key path*; **retiene con fuerza** al objeto, y devuelve un `AnyCancellable`.
-- **En palabras sencillas:** un enchufe que no se suelta.
-- **Dónde se rompe la comparación:** si el objeto guarda ese cancelable (`on: self`), se forma un ciclo: ninguno se libera.
-- **Ejemplo:** `.assign(to: \.ultima, on: self).store(in: &cancelables)` en `PantallaConSink`.
-- **Error típico:** usarla con `on: self` dentro del propio objeto.
-
-**fuga por suscripción**
-- **Definición técnica:** un objeto sigue vivo porque una suscripción (o una tarea) lo retiene, aunque ya nadie más lo use; si el objeto además guarda esa suscripción, es un ciclo y no se libera nunca.
-- **En palabras sencillas:** la pantalla cerrada que sigue escuchando la radio.
-- **Dónde se rompe la comparación:** con tareas, la fuga dura mientras dure el `for await`: si la fuente termina, la pantalla se libera.
-- **Ejemplo:** `escaneos.sink { escaneo in self.ultima = escaneo.guia }`.
-- **Error típico:** `[weak self]` seguido de `guard let self` **antes** del `for await`: `self` vuelve a ser fuerte durante todo el ciclo.
 
 #### CÓMO FUNCIONA
 
@@ -1462,19 +1363,19 @@ self fuerte: última EN-4471
 - Con `guard let self` **dentro** de cada vuelta, la pantalla se libera al cerrarla (`false`): su `deinit` cancela la
   tarea y el `for await` termina.
 
-> **Error común.** `assign(to: \.propiedad, on: self)` guardado en los cancelables del propio objeto. Es un ciclo: el
-> objeto no se libera nunca. Usa `assign(to: &$propiedad)` o `sink` con `[weak self]`.
+**Error común.** `assign(to: \.propiedad, on: self)` guardado en los cancelables del propio objeto. Es un ciclo: el
+objeto no se libera nunca. Usa `assign(to: &$propiedad)` o `sink` con `[weak self]`.
 
-> **Error común.** `Task { [weak self] in guard let self else { return }; for await … }`. El `guard` al empezar retiene
-> a `self` durante todo el ciclo; ponlo dentro de cada vuelta.
+**Error común.** `Task { [weak self] in guard let self else { return }; for await … }`. El `guard` al empezar retiene
+a `self` durante todo el ciclo; ponlo dentro de cada vuelta.
 
-> **Buena práctica.** Para código nuevo de SwiftUI, usa `@Observable` (Módulo 2) en lugar de `ObservableObject`, y
-> `.task` para el trabajo asíncrono. `ObservableObject` sigue siendo necesario para mantener código existente y en
-> lugares que esperan un publicador.
+**Buena práctica.** Para código nuevo de SwiftUI, usa `@Observable` (Módulo 2) en lugar de `ObservableObject`, y
+`.task` para el trabajo asíncrono. `ObservableObject` sigue siendo necesario para mantener código existente y en
+lugares que esperan un publicador.
 
-> **Prevenir errores.** Para cada pantalla con suscripciones o tareas, escribe una prueba con una referencia `weak`
-> como `soloElSinkDebilLiberaLaPantalla` y `laPantallaSeLiberaSoloConWeakEnCadaVuelta`: las fugas no dan errores, solo
-> se ven si se miden.
+**Prevenir errores.** Para cada pantalla con suscripciones o tareas, escribe una prueba con una referencia `weak`
+como `soloElSinkDebilLiberaLaPantalla` y `laPantallaSeLiberaSoloConWeakEnCadaVuelta`: las fugas no dan errores, solo
+se ven si se miden.
 
 #### Checkpoint 3.1
 ¿Por qué `BuscadorCombine` no necesita `Set<AnyCancellable>` ni `[weak self]` en su cadena principal, pero sí
@@ -1489,8 +1390,6 @@ retendría a sí mismo.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el *view model*
 Crea `BuscadorCombine.swift` en la app y `VistasBuscador.swift` con `VistaBuscadorCombine`.
@@ -1643,42 +1542,11 @@ Nadie sabe si el código nuevo debe escribirse con publicadores o con tareas.
 Este tema usa **los operadores del buscador** (Tema 2), **`AsyncStream` y `for await`** (Módulo 4, Tema 5) y
 **`.task` y la cancelación** (Módulo 4, Temas 2 y 4).
 
-#### Glosario del tema
-
-**`AsyncSequence` como alternativa**
-- **Definición técnica:** las secuencias asíncronas cubren lo mismo que un publicador sin error (`Failure == Never`) o con error (`for try await`), con `map`, `filter`, `prefix` y `reduce` en la biblioteca estándar; los operadores de tiempo (`debounce`, `throttle`) y de combinación (`combineLatest`, `merge`) no están en ella.
-- **En palabras sencillas:** la misma cinta transportadora, sin la caja de herramientas de Combine.
+#### Conceptos clave
+- **`AsyncSequence` como alternativa:** las secuencias asíncronas cubren lo mismo que un publicador sin error (`Failure == Never`) o con error (`for try await`), con `map`, `filter`, `prefix` y `reduce` en la biblioteca estándar; los operadores de tiempo (`debounce`, `throttle`) y de combinación (`combineLatest`, `merge`) no están en ella.
 - **Dónde se rompe la comparación:** un `AsyncStream` tiene un solo lector; un publicador puede tener muchos suscriptores.
-- **Ejemplo:** `sinRepetidos(conRebote(teclear(tecleoDeEjemplo), espera: .milliseconds(300)))`.
-- **Error típico:** escribir a mano un operador con errores de cancelación que una biblioteca ya resolvió.
-
-**`.values`**
-- **Definición técnica:** propiedad de `Publisher` (iOS 15, macOS 12) que lo convierte en una `AsyncSequence` (`AsyncPublisher`, o `AsyncThrowingPublisher` si puede fallar) para leerlo con `for await`.
-- **En palabras sencillas:** el adaptador de enchufe de Combine a `async`.
+- **`.values`:** propiedad de `Publisher` (iOS 15, macOS 12) que lo convierte en una `AsyncSequence` (`AsyncPublisher`, o `AsyncThrowingPublisher` si puede fallar) para leerlo con `for await`.
 - **Dónde se rompe la comparación:** pide valores de a uno: lo que el publicador emita mientras el lector está ocupado puede perderse si el publicador no espera la demanda (un `PassthroughSubject`, por ejemplo).
-- **Ejemplo:** `for await guia in enviosDelDia.prefix(3).map(\.id).publisher.values`.
-- **Error típico:** leer `.values` de un `PassthroughSubject` y perder los envíos hechos antes de empezar el `for await`.
-
-**`Future`**
-- **Definición técnica:** publicador que produce un solo valor (o un error) a partir de un closure que recibe una «promesa» para cumplir; empieza en cuanto se crea, no al suscribirse.
-- **En palabras sencillas:** un vale que se cambia por un resultado.
-- **Dónde se rompe la comparación:** la promesa es un closure no `Sendable`: llamarla desde una `Task` cruza dominios de aislamiento, y Swift 6 lo revisa.
-- **Ejemplo:** `Future { promesa in Task { promesa(.success(await detalleAsync(guia))) } }`.
-- **Error típico:** creer que el `Future` espera a que alguien se suscriba.
-
-**`.task(id:)` como rebote**
-- **Definición técnica:** el modificador de SwiftUI ejecuta una tarea al aparecer la vista y la **cancela y reinicia** cada vez que cambia el `id`; con un `Task.sleep` al principio, solo las consultas que duran la pausa llegan a buscar.
-- **En palabras sencillas:** un `debounce` hecho con la cancelación de SwiftUI.
-- **Dónde se rompe la comparación:** la regla de «no repetir» (`removeDuplicates`) hay que escribirla a mano (`ultima`).
-- **Ejemplo:** `.task(id: buscador.consulta) { await buscador.buscarConRebote() }`.
-- **Error típico:** usar `try?` en el `Task.sleep` y seguir buscando aunque la tarea se canceló.
-
-**swift-async-algorithms**
-- **Definición técnica:** paquete de código abierto de Apple con operadores para `AsyncSequence` (`debounce`, `throttle`, `combineLatest`, `merge`, `zip`…), que se agrega como dependencia de SwiftPM.
-- **En palabras sencillas:** la caja de herramientas que falta en la biblioteca estándar.
-- **Dónde se rompe la comparación:** es una dependencia externa: este módulo no la descargó (el laboratorio no usa paquetes alojados en GitHub) y escribió a mano los dos operadores que necesitaba.
-- **Ejemplo:** con el paquete, `teclas.debounce(for: .milliseconds(300))`.
-- **Error típico:** copiar implementaciones de internet sin pruebas de cancelación.
 
 #### CÓMO FUNCIONA
 
@@ -2068,17 +1936,17 @@ teclas: 8, búsquedas: 2, resultados: ["EN-4471"]
 | Varias fuentes con tiempo (`debounce`, `combineLatest`, `throttle`) | Combine, o swift-async-algorithms | están hechos y probados |
 | Una API que devuelve un publicador | `.values` | se lee con `for await` |
 
-> **Error común.** `try? await Task.sleep(…)` en un rebote hecho a mano. La cancelación se traga y la búsqueda se hace
-> igual: cada tecla termina buscando. Sal con `do`/`catch`, como `conRebote` y `buscarConRebote`.
+**Error común.** `try? await Task.sleep(…)` en un rebote hecho a mano. La cancelación se traga y la búsqueda se hace
+igual: cada tecla termina buscando. Sal con `do`/`catch`, como `conRebote` y `buscarConRebote`.
 
-> **Error común.** Leer `.values` de un `PassthroughSubject` y enviarle valores antes de empezar el `for await`. El
-> *subject* no guarda nada: esos valores se pierden.
+**Error común.** Leer `.values` de un `PassthroughSubject` y enviarle valores antes de empezar el `for await`. El
+*subject* no guarda nada: esos valores se pierden.
 
-> **Buena práctica.** Pon la lógica que no depende del tiempo (`buscar`) en funciones puras, fuera de Combine y de las
-> tareas. Así la usan las tres versiones y se prueba en Linux.
+**Buena práctica.** Pon la lógica que no depende del tiempo (`buscar`) en funciones puras, fuera de Combine y de las
+tareas. Así la usan las tres versiones y se prueba en Linux.
 
-> **Prevenir errores.** Si escribes un operador asíncrono a mano, pruébalo con el tiempo real y con la cancelación,
-> como `elReboteAgrupaElTecleo` y `sinRepetidosQuitaLaConsultaRepetida`.
+**Prevenir errores.** Si escribes un operador asíncrono a mano, pruébalo con el tiempo real y con la cancelación,
+como `elReboteAgrupaElTecleo` y `sinRepetidosQuitaLaConsultaRepetida`.
 
 #### Checkpoint 4.1
 En `conRebote`, ¿por qué el valor se entrega dentro de la tarea `pendiente` y no en el ciclo `for try await`?
@@ -2091,8 +1959,6 @@ espera y entrega. Entregar en el ciclo sería no tener rebote.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe los operadores
 Crea `Rebote.swift` en `nucleo/` con `conRebote`, `sinRepetidos` y `teclear`.
@@ -2184,4 +2050,40 @@ tres pantallas de tu app.
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 8: MVVM](/curso/ios/8) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Arquitectura MVVM**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Combine y programación reactiva** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Combine y programación reactiva** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Combine y programación reactiva** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

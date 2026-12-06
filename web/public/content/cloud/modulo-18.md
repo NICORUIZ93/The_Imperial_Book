@@ -1,7 +1,5 @@
 # Módulo 18: Orquestación de flujos con Step Functions
 
-> **De dónde venimos:** En el [Módulo 17: CloudFormation / IaC](/curso/cloud/17) cerraste *Práctica verificable de CloudFormation / IaC*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Orquestación de flujos con Step Functions**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: State machine y Task states · Avanzado · 45 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: declarar como una state machine de Step Functions el mismo flujo que `confirmar-entrega` (Módulo 5) ya realiza en código: validar entrada, guardar el evento en DynamoDB mediante integración directa y publicar una notificación en SNS. Prerrequisitos: Módulos 5 y 11 completos.
 
-> **Problema real:** Cuando un proceso de negocio de varios pasos (guardar pago, actualizar inventario, enviar factura, notificar por SNS) vive pegado dentro de una sola función Lambda monolítica con `await` secuenciales, cualquier timeout intermedio deja datos a medio escribir, obliga a programar bucles `try/catch` complejos y oculta en qué paso exacto falló una orden. En AWS Step Functions (análogo a Azure Durable Functions o Google Cloud Workflows), extraes la coordinación del código hacia un grafo de estados visual y auditable.
+**Problema real:** Cuando un proceso de negocio de varios pasos (guardar pago, actualizar inventario, enviar factura, notificar por SNS) vive pegado dentro de una sola función Lambda monolítica con `await` secuenciales, cualquier timeout intermedio deja datos a medio escribir, obliga a programar bucles `try/catch` complejos y oculta en qué paso exacto falló una orden. En AWS Step Functions (análogo a Azure Durable Functions o Google Cloud Workflows), extraes la coordinación del código hacia un grafo de estados visual y auditable.
 
-> **Modelo mental:** Step Functions separa el "qué se hace en cada paso" (los servicios o Lambdas de trabajo) del "en qué orden y cómo se pasa el JSON de un paso al siguiente" (la máquina de estados en Amazon States Language, ASL). Cada estado recibe un documento JSON de entrada, ejecuta una tarea (`Type: "Task"`, incluso llamando directo a APIs como `dynamodb:putItem` o `sns:publish` sin escribir código Lambda intermedio) y pasa su salida al estado indicado en `Next` hasta alcanzar `End: true`.
+**Modelo mental:** Step Functions separa el "qué se hace en cada paso" (los servicios o Lambdas de trabajo) del "en qué orden y cómo se pasa el JSON de un paso al siguiente" (la máquina de estados en Amazon States Language, ASL). Cada estado recibe un documento JSON de entrada, ejecuta una tarea (`Type: "Task"`, incluso llamando directo a APIs como `dynamodb:putItem` o `sns:publish` sin escribir código Lambda intermedio) y pasa su salida al estado indicado en `Next` hasta alcanzar `End: true`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **State Machine (Máquina de estados):** Definición declarativa en ASL (Amazon States Language, formato JSON) que describe todos los estados, transiciones y puntos de inicio/fin de un flujo de trabajo.
 - **Task State:** Estado que representa una unidad concreta de trabajo, ya sea invocando una función Lambda o integrándose directamente con un servicio AWS (`arn:aws:states:::dynamodb:putItem`).
 - **SDK / Optimized Integrations:** Capacidad de Step Functions para llamar APIs de AWS (DynamoDB, SNS, SQS, ECS) directamente desde la definición JSON usando la sintaxis `.$` para mapear campos del payload sin escribir código Lambda puente.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: declarar como una state machine de Step Function
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar el sufijo `.$` en las claves de `Parameters` cuando el valor debe evaluarse dinámicamente desde el JSON de entrada (por ejemplo escribir `"S": "$.shipmentId"` en vez de `"S.$": "$.shipmentId"`): Step Functions guardará literalmente la cadena `"$.shipmentId"` en DynamoDB en lugar del ID real del envío. También es típico que el rol IAM pasado en `--role-arn` carezca de permisos `dynamodb:PutItem` o `sns:Publish`, provocando fallos en tiempo de ejecución aunque la máquina se cree sin errores.
 
@@ -90,11 +86,11 @@ Crea la state machine `ConfirmarEntregaFlow` con `maquina-confirmar.json`, inici
 #### Objetivos
 Al finalizar este tema podrás: agregarle a `ConfirmarEntregaFlow` (Tema 1) ramificación condicional mediante estados `Choice` y manejo explícito de errores mediante políticas `Retry` con backoff exponencial y bloques `Catch` que preserven el diagnóstico sin ocultar la causa. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Un pico de tráfico en entregas simultáneas satura temporalmente la capacidad de escritura de DynamoDB (`ProvisionedThroughputExceededException`). Si el flujo falla al primer intento, cientos de confirmaciones de entrega legítimas se pierden; pero si reintenta indefinidamente sin espera creciente (backoff), empeora la saturación (thundering herd), y si captura cualquier excepción en silencio, el equipo de soporte nunca distingue un PIN inválido de una caída de base de datos.
+**Problema real:** Un pico de tráfico en entregas simultáneas satura temporalmente la capacidad de escritura de DynamoDB (`ProvisionedThroughputExceededException`). Si el flujo falla al primer intento, cientos de confirmaciones de entrega legítimas se pierden; pero si reintenta indefinidamente sin espera creciente (backoff), empeora la saturación (thundering herd), y si captura cualquier excepción en silencio, el equipo de soporte nunca distingue un PIN inválido de una caída de base de datos.
 
-> **Modelo mental:** En Step Functions, el flujo normal y la resiliencia se modelan de forma explícita y declarativa: `Choice` actúa como un `if/else` sin cómputo que evalúa campos del JSON antes de ejecutar tareas costosas; `Retry` absorbe fallos transitorios reintentando el mismo estado con espera exponencial (`IntervalSeconds` × `BackoffRate`); y `Catch` captura errores terminales o agotamiento de reintentos preservando el detalle del fallo en `ResultPath` para derivar a un estado `Fail` o de compensación.
+**Modelo mental:** En Step Functions, el flujo normal y la resiliencia se modelan de forma explícita y declarativa: `Choice` actúa como un `if/else` sin cómputo que evalúa campos del JSON antes de ejecutar tareas costosas; `Retry` absorbe fallos transitorios reintentando el mismo estado con espera exponencial (`IntervalSeconds` × `BackoffRate`); y `Catch` captura errores terminales o agotamiento de reintentos preservando el detalle del fallo en `ResultPath` para derivar a un estado `Fail` o de compensación.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Choice State:** Estado de bifurcación declarativa que evalúa expresiones sobre el JSON de entrada (`Choices` y un `Default` obligatorio) sin invocar código Lambda ni consumir tiempo de cómputo adicional.
 - **Backoff exponencial (`Retry`):** Estrategia que multiplica el tiempo de espera entre reintentos (`IntervalSeconds * BackoffRate^(intento-1)`) para evitar saturar un servicio degradado.
 - **`ResultPath` en `Catch`:** Ruta JSON donde Step Functions inserta el objeto `{Error, Cause}` cuando salta al estado de recuperación, evitando sobrescribir el payload original (`shipmentId`) necesario para diagnosticar o compensar.
@@ -108,8 +104,6 @@ Al finalizar este tema podrás: agregarle a `ConfirmarEntregaFlow` (Tema 1) rami
 Al finalizar vas a agregarle a `ConfirmarEntregaFlow` (Tema 1) manejo explícito de errores: reintentar si DynamoDB está ocupado, y una rama de error que no oculte la causa. Prerrequisitos: Tema 1 de este módulo.
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Omitir `"ResultPath": "$.errorInfo"` dentro de un bloque `Catch`: por defecto (`ResultPath` = `$`), Step Functions reemplaza todo el payload de entrada con el error, borrando `$.shipmentId` y dejando al estado de compensación o fallo sin saber qué envío falló. Otra trampa frecuente es colocar `States.ALL` al principio de la lista `Retry` o `Catch` antes de errores específicos, impidiendo que reglas especializadas se evalúen alguna vez.
 
@@ -187,9 +181,9 @@ Actualiza `ConfirmarEntregaFlow` con `maquina-confirmar-resiliente.json`, ejecut
 #### Objetivos
 Al finalizar este tema podrás: decidir, con números reales de duración, volumen y garantías de ejecución, si `ConfirmarEntregaFlow` debe ejecutarse como Step Functions Standard o Express — y cuándo `EventBridge Pipes` basta para conectar dos servicios sin orquestación compleja. Prerrequisitos: Módulo 14, Temas 1-2 de este módulo.
 
-> **Problema real:** Un equipo elige Step Functions Standard para procesar 5 millones de eventos de telemetría diarios (3 pasos por evento = 15 millones de transiciones de estado al día): a \$0.025 por cada 1,000 transiciones en Standard, la factura se dispara a más de \$11,000 al mes por pura orquestación. En el caso opuesto, otro equipo elige Express para un flujo de cobro bancario de 10 minutos que exige ejecución exactamente una vez y trazabilidad de cada paso en consola, encontrando que Express tiene un límite de 5 minutos y semántica at-least-once.
+**Problema real:** Un equipo elige Step Functions Standard para procesar 5 millones de eventos de telemetría diarios (3 pasos por evento = 15 millones de transiciones de estado al día): a \$0.025 por cada 1,000 transiciones en Standard, la factura se dispara a más de \$11,000 al mes por pura orquestación. En el caso opuesto, otro equipo elige Express para un flujo de cobro bancario de 10 minutos que exige ejecución exactamente una vez y trazabilidad de cada paso en consola, encontrando que Express tiene un límite de 5 minutos y semántica at-least-once.
 
-> **Modelo mental:** La elección depende de cuatro variables concretas: (1) si no hay bifurcaciones ni múltiples pasos sino solo conectar un origen (SQS/Kinesis/DynamoDB Streams) con un destino filtrando o enriqueciendo en medio, usa `EventBridge Pipes` y ahorra toda máquina de estados; (2) si sí orquestas varios pasos, Standard cobra por transición de estado, dura hasta 1 año, guarda historial completo y garantiza ejecución exactamente una vez; (3) Express dura máximo 5 minutos, cobra por número de ejecuciones y duración/memoria, soporta miles de ejecuciones por segundo y ofrece semántica al menos una vez (asíncrono) o a lo sumo una vez (síncrono).
+**Modelo mental:** La elección depende de cuatro variables concretas: (1) si no hay bifurcaciones ni múltiples pasos sino solo conectar un origen (SQS/Kinesis/DynamoDB Streams) con un destino filtrando o enriqueciendo en medio, usa `EventBridge Pipes` y ahorra toda máquina de estados; (2) si sí orquestas varios pasos, Standard cobra por transición de estado, dura hasta 1 año, guarda historial completo y garantiza ejecución exactamente una vez; (3) Express dura máximo 5 minutos, cobra por número de ejecuciones y duración/memoria, soporta miles de ejecuciones por segundo y ofrece semántica al menos una vez (asíncrono) o a lo sumo una vez (síncrono).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -206,7 +200,7 @@ flowchart LR
 #### REGLA PRÁCTICA
 Si solo necesitas conectar dos servicios sin pasos intermedios, usa EventBridge Pipes y ahórrate Step Functions. Si sí necesitas orquestar varios pasos, elige Standard cuando el flujo sea largo y deba ejecutarse exactamente una vez con trazabilidad completa, y Express cuando sea de alto volumen, corta duración y tolere al menos una vez.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Standard Workflow:** Modalidad de Step Functions con duración máxima de 1 año, semántica *exactly-once*, auditoría paso a paso persistida por 90 días y facturación por transición de estado.
 - **Express Workflow:** Modalidad de alto rendimiento (hasta 5 minutos de duración máxima), facturada por cantidad y duración de ejecuciones, diseñada para volúmenes masivos de micro-orquestaciones idempotentes.
 - **EventBridge Pipes:** Conector punto a punto gestionado (Source -> Filter -> Enrichment -> Target) que evita escribir código Lambda puente o máquinas de estado cuando solo integras dos servicios.
@@ -221,9 +215,7 @@ Al finalizar vas a decidir, con números reales, si `ConfirmarEntregaFlow` deber
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Seleccionar Express Workflows para flujos que ejecutan mutaciones no idempotentes (como cobrar una tarjeta o emitir un reembolso sin clave de idempotencia): al tener garantía *at-least-once* en modo asíncrono, un reintento interno puede duplicar la operación. Igualmente erróneo es usar Step Functions para coordinar un único proceso largo monolítico como el planificador de rutas (que corre como un solo Job en ECS/Batch): ahí Step Functions no aporta ramificación y solo añade latencia o complejidad innecesaria.
+**Trampa común:** Seleccionar Express Workflows para flujos que ejecutan mutaciones no idempotentes (como cobrar una tarjeta o emitir un reembolso sin clave de idempotencia): al tener garantía *at-least-once* en modo asíncrono, un reintento interno puede duplicar la operación. Igualmente erróneo es usar Step Functions para coordinar un único proceso largo monolítico como el planificador de rutas (que corre como un solo Job en ECS/Batch): ahí Step Functions no aporta ramificación y solo añade latencia o complejidad innecesaria.
 
 Para contrastar los modos de ejecución desde la CLI, puedes crear una variante `EXPRESS` de la máquina de estados y verificar los metadatos de tipo en Floci/AWS CLI:
 
@@ -254,9 +246,9 @@ Evalúa estos dos escenarios de RutaFlow aplicando los límites reales (5 min m�
 #### Objetivos
 Al finalizar este tema podrás: diseñar e implementar procesamiento por lotes dividido en fragmentos independientes con reintentos acotados, manejo de fallos hacia una cola de revisión (DLQ) e idempotencia por archivo procesado, comprendiendo cómo este patrón se traslada a AWS Batch o Step Functions `Map`. Prerrequisitos: JDK 21 o superior (`java Lote.java` compila y ejecuta en un paso); crea la carpeta `academia-labs/cloud/lotes` (la demostración corre en tu máquina y sigue la misma arquitectura usada en AWS Batch o Step Functions).
 
-> **Problema real:** Un cierre nocturno procesa 10,000 guías de despacho en un único bucle monolítico sin checkpoints. Cuando el archivo 8,400 sufre un timeout de red, todo el proceso aborta; al relanzarlo desde cero, los primeros 8,399 registros se vuelven a facturar o duplicar en la base de datos, y un solo archivo corrupto bloquea indefinidamente toda la corrida nocturna.
+**Problema real:** Un cierre nocturno procesa 10,000 guías de despacho en un único bucle monolítico sin checkpoints. Cuando el archivo 8,400 sufre un timeout de red, todo el proceso aborta; al relanzarlo desde cero, los primeros 8,399 registros se vuelven a facturar o duplicar en la base de datos, y un solo archivo corrupto bloquea indefinidamente toda la corrida nocturna.
 
-> **Modelo mental:** Todo procesamiento por lotes resiliente en la nube (como los *Array Jobs* de AWS Batch o el estado *Distributed Map* de Step Functions) se apoya en tres pilares: (1) **particionamiento en lotes pequeños** para aislar fallos; (2) **idempotencia** (verificar si el marcador `.ok` o registro ya existe antes de actuar, permitiendo re-ejecutar sin duplicar efectos); y (3) **reintentos acotados con derivación a revisión**, de modo que un fallo persistente tras N intentos no detenga los lotes sanos restantes.
+**Modelo mental:** Todo procesamiento por lotes resiliente en la nube (como los *Array Jobs* de AWS Batch o el estado *Distributed Map* de Step Functions) se apoya en tres pilares: (1) **particionamiento en lotes pequeños** para aislar fallos; (2) **idempotencia** (verificar si el marcador `.ok` o registro ya existe antes de actuar, permitiendo re-ejecutar sin duplicar efectos); y (3) **reintentos acotados con derivación a revisión**, de modo que un fallo persistente tras N intentos no detenga los lotes sanos restantes.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -272,7 +264,7 @@ flowchart LR
 2. **Reintentos acotados y cola de revisión:** Si `lote 2` sufre un `timeout`, se reintenta hasta un máximo de 3 veces; si agota los intentos, pasa a una cola de revisión manual mientras los demás lotes completan normalmente.
 3. **Escritura idempotente de resultados:** Cada lote exitoso genera su marca `procesados/*.ok` de forma idempotente, garantizando que reintentar un lote parcialmente ejecutado nunca duplique efectos ni corrompa el resultado final.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Idempotencia:** Propiedad por la que ejecutar la misma operación múltiples veces produce exactamente el mismo estado final que ejecutarla una sola vez, indispensable ante reintentos automáticos.
 - **Array Job (AWS Batch):** Modelo de ejecución que lanza cientos o miles de copias paralelas de un mismo trabajo parametrizadas por índice de lote, permitiendo reintentar solo los fragmentos fallidos.
 - **Cola de revisión / Dead Letter Queue (DLQ):** Destino donde se aíslan los elementos o lotes que agotaron su máximo de reintentos para investigación manual sin bloquear el resto del pipeline.
@@ -284,9 +276,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Implementar la comprobación de idempotencia únicamente en memoria dentro del proceso (`Set<String> yaProcesados`) en lugar de persistir el estado en disco, S3 o DynamoDB: cuando un contenedor muere o Step Functions lanza un reintento en otro worker, la memoria se pierde y los elementos ya completados vuelven a procesarse de forma duplicada. Otro error clásico es fijar reintentos infinitos sin umbral de salida, convirtiendo un dato malformado ("poison pill") en un bucle eterno que consume cómputo y cuota.
+**Trampa común:** Implementar la comprobación de idempotencia únicamente en memoria dentro del proceso (`Set<String> yaProcesados`) en lugar de persistir el estado en disco, S3 o DynamoDB: cuando un contenedor muere o Step Functions lanza un reintento en otro worker, la memoria se pierde y los elementos ya completados vuelven a procesarse de forma duplicada. Otro error clásico es fijar reintentos infinitos sin umbral de salida, convirtiendo un dato malformado ("poison pill") en un bucle eterno que consume cómputo y cuota.
 
 ```java
 // Lote.java — procesa archivos en lotes independientes, con reintentos e idempotencia
@@ -360,4 +350,40 @@ Modifica temporalmente `FALLOS_SIMULADOS` en `Lote.java` para que `"guias-06.csv
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 19: Cognito / Auth](/curso/cloud/19) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Autenticación de usuarios con Cognito**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Orquestación de flujos con Step Functions** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Orquestación de flujos con Step Functions** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Orquestación de flujos con Step Functions** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

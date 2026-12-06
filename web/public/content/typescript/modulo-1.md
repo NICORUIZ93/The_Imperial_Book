@@ -1,7 +1,5 @@
 # Módulo 1: Uniones discriminadas, tipos literales y Narrowing seguro
 
-> **De dónde venimos:** En el [Módulo 0: Primeros pasos TypeScript](/curso/typescript/0) dejaste listo en `~/labs/typescript/aurora-ts`: *Proyecto vivo ~/labs/typescript/aurora-ts inicializado con tsconfig estricto y primer script tipado*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Uniones discriminadas, tipos literales y Narrowing seguro**.
-
 ## Aprende construyendo
 
 ### Tema 1: Tipos literales y Uniones discriminadas (Discriminated Unions) · Básico · 45 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - asegurar exhaustividad usando `const _: never = estado` en `default`: Si mañana agregas `"reembolsado"`, TypeScript te avisa dónde olvidaste manejarlo
 - comprobar con `npx tsc --noemit`: Seguridad matemática en compilación
 
-> **Antes de empezar:** En lugar de usar `estado: string` (donde cualquiera puede escribir `"pagdoo"` por error), restringes los valores exactos y asocias datos propios a cada estado.
-
-> **Problema real:** Un objeto `Pago` tiene `referencia?: string` y `motivoError?: string` y el código termina lleno de `if (pago.referencia)` inseguros.
-
-> **En palabras sencillas:** Una **unión discriminada** usa una propiedad etiqueta común (`tipo: "pendiente" | "aprobado" | "rechazado"`): en cada `case` de `switch`, TypeScript sabe exactamente qué campos existen.
+**Problema real:** Un objeto `Pago` tiene `referencia?: string` y `motivoError?: string` y el código termina lleno de `if (pago.referencia)` inseguros.
 
 #### Cómo funciona
 
@@ -34,9 +28,42 @@ flowchart TD
 2. **Asegurar exhaustividad usando `const _: never = estado` en `default`:** Si mañana agregas `"reembolsado"`, TypeScript te avisa dónde olvidaste manejarlo.
 3. **Comprobar con `npx tsc --noEmit`:** Seguridad matemática en compilación.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Unión discriminada:** Unión de objetos que comparten una propiedad literal común para permitir narrowing automático en `switch`/`if`.
 - **Tipo `never`:** Representa un valor que nunca puede ocurrir; usado en `default:` garantiza cobertura exhaustiva de todos los casos.
+
+#### Vista previa visual: Unión discriminada (`pendiente` | `pagado` | `rechazado`)
+
+Cada estado tiene exactamente sus propios campos válidos y su representación visual sin `if` frágiles:
+
+```preview
+<style>
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  button { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; font-size: 12px; }
+  .panel { padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+</style>
+<div class="tabs">
+  <button data-s="pendiente">pendiente</button>
+  <button data-s="pagado">pagado</button>
+  <button data-s="rechazado">rechazado</button>
+</div>
+<div class="panel" id="p"></div>
+<script>
+  const ESTADOS = {
+    pendiente: { color: '#d97706', label: 'PENDIENTE', texto: 'Esperando confirmación bancaria · expira en 15 min.' },
+    pagado:    { color: '#16a34a', label: 'PAGADO', texto: 'Recibo #TRX-9821 aprobado · listo para despacho.' },
+    rechazado: { color: '#dc2626', label: 'RECHAZADO', texto: 'Fondos insuficientes · intenta con otro medio.' }
+  };
+  const p = document.getElementById('p');
+  function pintar(tipo) {
+    const e = ESTADOS[tipo];
+    p.innerHTML = `<span class="badge" style="background:${e.color}">${e.label}</span><div>${e.texto}</div>`;
+  }
+  document.querySelector('.tabs').onclick = (ev) => { if (ev.target.dataset.s) pintar(ev.target.dataset.s); };
+  pintar('pagado');
+</script>
+```
 
 </details>
 
@@ -44,8 +71,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/04_uniones.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/04_uniones.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/04_uniones.ts`:
 
@@ -78,18 +103,15 @@ npx tsc --noEmit && node src/04_uniones.ts
 
 Dentro de `case "aprobado":`, `estado.referencia` es `string` garantizado y `estado.motivo` ni siquiera existe.
 
-> **Salida esperada:**
-> ```text
-> Aprobado ref=AUR-55
-> ```
+**Salida esperada:**
+```text
+Aprobado ref=AUR-55
+```
 
 > **Trampa común:** Usar `as EstadoPago` para forzar un objeto incompleto: los casts `as` mienten al compilador.
 
-> **Si algo falla:**
-> - **Nota:** Evita `enum` numéricos clásicos de TypeScript salvo interoperabilidad; las uniones de literales (`"pendiente" | "aprobado"`) producen cero código JS extra y son más seguras.
-
-> **Dudas frecuentes:**
-> - *¿Dónde se usa muchísimo este patrón?* En reducers de React, respuestas de API (`Ok | Err`) y eventos de dominio.
+**Si algo falla:**
+- **Nota:** Evita `enum` numéricos clásicos de TypeScript salvo interoperabilidad; las uniones de literales (`"pendiente" | "aprobado"`) producen cero código JS extra y son más seguras.
 
 #### Ejercicio verificable 1
 ¿Para qué sirve asignar `const _: never = estado` en la rama `default:` de un `switch` sobre una unión discriminada?
@@ -109,11 +131,7 @@ Al terminar este tema sabrás:
 - usar `typeof`, `instanceof`, `in` y `array.isarray` para estrechar tipos: Narrowing nativo sin casts
 - importar `producto` desde `./03_modelos.ts`: Continuidad directa sobre tus archivos previos
 
-> **Antes de empezar:** Cuando recibes un `unknown` (por ejemplo al parsear un JSON), debes demostrarle a TypeScript qué tipo real trae mediante comprobaciones en tiempo de ejecución (*Narrowing*).
-
-> **Problema real:** Hacer `JSON.parse(texto) as Producto` sin validar nada: si llega un campo faltante, el bug explota 5 archivos más abajo.
-
-> **En palabras sencillas:** Un **Type Predicate** (`function esProducto(x: unknown): x is Producto`) encapsula la comprobación real de campos y enseña a TypeScript que dentro del `if (esProducto(dato))` ya es un `Producto` legítimo.
+**Problema real:** Hacer `JSON.parse(texto) as Producto` sin validar nada: si llega un campo faltante, el bug explota 5 archivos más abajo.
 
 #### Cómo funciona
 
@@ -126,7 +144,7 @@ flowchart LR
 2. **Usar `typeof`, `instanceof`, `in` y `Array.isArray` para estrechar tipos:** Narrowing nativo sin casts.
 3. **Importar `Producto` desde `./03_modelos.ts`:** Continuidad directa sobre tus archivos previos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Narrowing:** Proceso por el cual TypeScript reduce un tipo amplio (`unknown` o `string | number`) a un tipo más específico dentro de un bloque `if`.
 - **Type Predicate (`x is T`):** Firma de retorno booleana que informa al compilador que si la función retorna `true`, `x` tiene tipo `T`.
 
@@ -136,8 +154,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/05_type_guards.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/05_type_guards.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/05_type_guards.ts`:
 
@@ -164,18 +180,15 @@ npx tsc --noEmit && node src/05_type_guards.ts
 
 Observa `import type { Producto }`: se borra por completo en JavaScript y deja explícito que solo importas el tipo.
 
-> **Salida esperada:**
-> ```text
-> Producto valido: TAZ-002 2990
-> ```
+**Salida esperada:**
+```text
+Producto valido: TAZ-002 2990
+```
 
 > **Trampa común:** Escribir un Type Guard que devuelve `true` sin comprobar todos los campos obligatorios: engaña a TypeScript.
 
-> **Si algo falla:**
-> - **En proyectos reales con muchos esquemas:** Usa `Zod` (Módulo 8) para generar validación runtime + tipo TypeScript desde una sola definición.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `as const`?* Congela un objeto o arreglo convirtiendo todos sus valores en tipos literales `readonly` exactos.
+**Si algo falla:**
+- **En proyectos reales con muchos esquemas:** Usa `Zod` (Módulo 8) para generar validación runtime + tipo TypeScript desde una sola definición.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja tiene usar `import type { Producto }` al importar interfaces o tipos?
@@ -195,11 +208,7 @@ Al terminar este tema sabrás:
 - usar tuplas etiquetadas `type rangoprecio = readonly [min: number, max: number]`: Posiciones claras y legibles
 - derivar tipos desde constantes con `keyof typeof`: Una sola fuente de verdad
 
-> **Antes de empezar:** Antes de TypeScript 4.9 tenías un dilema: si anotabas `: Record<string, string>` perdías el autocompletado de claves exactas; si no anotabas, no validabas la forma. **`satisfies`** te da ambos.
-
-> **Problema real:** Anotar `const rutas: Record<string, string> = { home: "/" }` te hace perder el autocompletado `rutas.home` y no avisa si escribes `rutas.hmoe`.
-
-> **En palabras sencillas:** `const monedas = { USD: "$", EUR: "€" } as const satisfies Record<string, string>` valida que todos los valores sean `string` Y conserva las claves literales exactas `"USD" | "EUR"`.
+**Problema real:** Anotar `const rutas: Record<string, string> = { home: "/" }` te hace perder el autocompletado `rutas.home` y no avisa si escribes `rutas.hmoe`.
 
 #### Cómo funciona
 
@@ -212,7 +221,7 @@ flowchart LR
 2. **Usar tuplas etiquetadas `type RangoPrecio = readonly [min: number, max: number]`:** Posiciones claras y legibles.
 3. **Derivar tipos desde constantes con `keyof typeof`:** Una sola fuente de verdad.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`satisfies`:** Operador de TypeScript 4.9+ que comprueba que una expresión cumple un tipo sin ensanchar ni perder su tipo inferido más específico.
 - **`as const`:** Aserción que convierte valores en literales inmutables (`readonly`).
 
@@ -222,8 +231,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/06_satisfies.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/06_satisfies.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/06_satisfies.ts`:
 
@@ -250,18 +257,15 @@ npx tsc --noEmit && node src/06_satisfies.ts
 
 Si añades `MXN: "$"` al objeto `SIMBOLOS_MONEDA`, el tipo `Moneda` se actualiza automáticamente a `"USD" | "EUR" | "MXN"`.
 
-> **Salida esperada:**
-> ```text
-> $14.90
-> ```
+**Salida esperada:**
+```text
+$14.90
+```
 
-> **Trampa común:** Duplicar a mano la lista de monedas en un `type Moneda = "USD" | "EUR"` aparte del objeto de símbolos.
+**Trampa común:** Duplicar a mano la lista de monedas en un `type Moneda = "USD" | "EUR"` aparte del objeto de símbolos.
 
-> **Si algo falla:**
-> - **Nota:** `keyof typeof OBJ` es el patrón oro para derivar uniones seguras desde cualquier tabla constante.
-
-> **Dudas frecuentes:**
-> - *¿`satisfies` existe en runtime?* No: igual que todos los tipos, desaparece en JavaScript.
+**Si algo falla:**
+- **Nota:** `keyof typeof OBJ` es el patrón oro para derivar uniones seguras desde cualquier tabla constante.
 
 #### Ejercicio verificable 3
 ¿Qué problema resuelve el operador `satisfies` frente a una anotación explícita `const mapa: Record<string, string> = ...`?
@@ -270,4 +274,40 @@ Si añades `MXN: "$"` al objeto `SIMBOLOS_MONEDA`, el tipo `Moneda` se actualiza
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Máquina de estados tipada de pagos y type guards en src/04_uniones.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 2: Clases e interfaces](/curso/typescript/2) continuaremos sobre estos mismos archivos para avanzar a **Clases, modificadores de acceso y contratos de arquitectura**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Uniones discriminadas, tipos literales y Narrowing seguro** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Uniones discriminadas, tipos literales y Narrowing seguro** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Uniones discriminadas, tipos literales y Narrowing seguro** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

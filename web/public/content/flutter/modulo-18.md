@@ -1,7 +1,5 @@
 # Módulo 18: Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas
 
-> **De dónde venimos:** En el [Módulo 17: Monetización responsable](/curso/flutter/17) dejaste listo en `~/labs/flutter/aurora-app`: *Contenedor de banner con altura reservada, conmutador sin anuncios para Aurora Club y flujo de consentimiento*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas**.
-
 ## Aprende construyendo
 
 ### Tema 1: Configuración por entornos con --dart-define-from-file sin secretos en el repositorio · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - separar `env/dev.json`, `env/staging.json` y `env/prod.json` con `--dart-define-from-file`
 - distinguir configuración pública del cliente frente a secretos que jamás deben vivir en la app móvil
 
-> **Antes de empezar:** Una app compilada (.apk/.ipa) puede ser descomprimida en segundos por cualquiera. Nunca incrustes llaves privadas de servidor ni contraseñas de base de datos en Flutter.
+**Problema real:** Un desarrollador cambia a mano la URL del backend a `staging` para probar y por accidente publica esa versión en Google Play apuntando a pruebas.
 
-> **Problema real:** Un desarrollador cambia a mano la URL del backend a `staging` para probar y por accidente publica esa versión en Google Play apuntando a pruebas.
-
-> **Modelo mental:** `--dart-define-from-file=env/prod.json` inyecta las constantes del entorno en compilación sin editar código fuente: el mismo repositorio compila `dev`, `staging` y `prod` de forma determinista.
+**Modelo mental:** `--dart-define-from-file=env/prod.json` inyecta las constantes del entorno en compilación sin editar código fuente: el mismo repositorio compila `dev`, `staging` y `prod` de forma determinista.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Versionar solo `env/dev.example.json` si contiene tokens sensibles:** Inyecta `env/prod.json` desde los secretos de CI.
 3. **Recordar que `const String.fromEnvironment(...)` exige ser `const`:** Si olvidas `const`, Dart devuelve cadena vacía.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`--dart-define-from-file`:** Bandera de `flutter run` y `flutter build` que lee un JSON de variables en tiempo de compilación.
 - **Flavor / Scheme:** Variante de compilación nativa (Android productFlavors / iOS Schemes) para instalar dev y prod a la vez con distinto `applicationId`.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/core/app_config.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter run --dart-define-from-file=env/dev.json`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -85,18 +79,15 @@ flutter run --dart-define-from-file=env/dev.json
 
 Si no se pasa archivo en local, los `defaultValue` permiten trabajar inmediatamente contra tu backend local sin configuraciones extra.
 
-> **Salida esperada:**
-> ```text
-> App iniciada con ENTORNO=dev y API_BASE_URL configurada
-> ```
+**Salida esperada:**
+```text
+App iniciada con ENTORNO=dev y API_BASE_URL configurada
+```
 
 > **Trampa común:** Olvidar `const` al declarar `String.fromEnvironment("API_BASE_URL")` o guardar una clave secreta de Stripe/AWS en el JSON pensando que `--dart-define` la encripta.
 
-> **Si algo falla:**
-> - **`apiBaseUrl` siempre sale vacía:** Verifica que la clave en el JSON coincida exactamente en mayúsculas y que la declaración usa `static const`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo protejo una API Key privada si mi app necesita consumir un servicio externo?* Nunca la pongas en Flutter: haz que la app llame a tu backend `aurora-api` y que el backend custodie la clave.
+**Si algo falla:**
+- **`apiBaseUrl` siempre sale vacía:** Verifica que la clave en el JSON coincida exactamente en mayúsculas y que la declaración usa `static const`.
 
 #### Ejercicio verificable 1
 ¿Por qué nunca debes guardar claves privadas de base de datos o pagos dentro de un JSON pasado a `--dart-define-from-file`?
@@ -116,11 +107,9 @@ Al terminar este tema sabrás:
 - ofuscar el código Dart en release con `--obfuscate --split-debug-info=build/symbols`
 - guardar los archivos de símbolos para desofuscar stack traces reales en Sentry o Crashlytics
 
-> **Antes de empezar:** En producción no tienes consola conectada al teléfono del cliente. Si un modelo concreto de Android falla al abrir el carrito, necesitas enterarte en segundos con el stack trace legible.
+**Problema real:** Un equipo activa `--obfuscate` pero borra la carpeta de símbolos tras publicar: cuando llegan reportes de crashes, el stack trace muestra solo direcciones hexadecimales imposibles de leer.
 
-> **Problema real:** Un equipo activa `--obfuscate` pero borra la carpeta de símbolos tras publicar: cuando llegan reportes de crashes, el stack trace muestra solo direcciones hexadecimales imposibles de leer.
-
-> **Modelo mental:** La ofuscación renombra tus clases para dificultar ingeniería inversa, y `--split-debug-info` guarda el mapa traductor fuera del binario: subes ese mapa a Sentry/Crashlytics en cada release para leer errores claros.
+**Modelo mental:** La ofuscación renombra tus clases para dificultar ingeniería inversa, y `--split-debug-info` guarda el mapa traductor fuera del binario: subes ese mapa a Sentry/Crashlytics en cada release para leer errores claros.
 
 #### Cómo funciona
 
@@ -136,7 +125,7 @@ flowchart LR
 2. **Adjuntar versión de app y entorno, nunca contraseñas ni tokens:** Filtra PII antes de enviar cualquier reporte.
 3. **Archivar `build/symbols/<version>` como artefacto en CI:** Imprescindible para traducir crashes de esa versión exacta.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`--obfuscate`:** Bandera de `flutter build` que reemplaza nombres de clases y métodos Dart en el binario release.
 - **`--split-debug-info`:** Directorio donde Flutter guarda los archivos de símbolos separados del binario publicado.
 
@@ -146,8 +135,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/core/observabilidad_errores.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -187,18 +174,15 @@ flutter analyze
 
 Al inyectar `ReportadorError`, en desarrollo imprimes en consola/DevTools y en producción envías `Sentry.captureException(error, stackTrace: stack)` sin acoplar todo el código.
 
-> **Salida esperada:**
-> ```text
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+No issues found!
+```
 
 > **Trampa común:** Activar `--obfuscate` sin conservar la carpeta de `--split-debug-info`: pierdes por completo la capacidad de depurar crashes de esa versión.
 
-> **Si algo falla:**
-> - **Stack traces ilegibles en consola de errores:** Usa `flutter symbolize -i crash.txt -d build/symbols/app.android-arm64.symbols` o sube los símbolos a Sentry en tu pipeline de CI.
-
-> **Dudas frecuentes:**
-> - *¿Debo usar `runZonedGuarded` en Flutter moderno?* Desde Flutter 3.3+, `PlatformDispatcher.instance.onError` reemplaza a `runZonedGuarded` para la mayoría de casos con menos sobrecarga.
+**Si algo falla:**
+- **Stack traces ilegibles en consola de errores:** Usa `flutter symbolize -i crash.txt -d build/symbols/app.android-arm64.symbols` o sube los símbolos a Sentry en tu pipeline de CI.
 
 #### Ejercicio verificable 2
 ¿Por qué es obligatorio conservar o subir a Sentry los archivos generados por `--split-debug-info` cuando compilas con `--obfuscate`?
@@ -218,11 +202,9 @@ Al terminar este tema sabrás:
 - entender el versionado `version: 1.2.0+14` (nombre visible + código entero creciente)
 - validar tamaño del binario con `--analyze-size` y preparar los requisitos de Google Play y App Store
 
-> **Antes de empezar:** Google Play ya no acepta `.apk` para apps nuevas: exige `.aab` (Android App Bundle) firmado, y Apple exige un archivo `.ipa` firmado con certificados y perfiles de aprovisionamiento válidos.
+**Problema real:** Un equipo sube el archivo `upload-keystore.jks` y `key.properties` a un repositorio Git, exponiendo la llave de firma de su app.
 
-> **Problema real:** Un equipo sube el archivo `upload-keystore.jks` y `key.properties` a un repositorio Git, exponiendo la llave de firma de su app.
-
-> **Modelo mental:** La firma criptográfica es el pasaporte oficial de tu aplicación: garantiza a Google Play y App Store que la actualización proviene del mismo autor legítimo; por eso la keystore jamás entra en Git.
+**Modelo mental:** La firma criptográfica es el pasaporte oficial de tu aplicación: garantiza a Google Play y App Store que la actualización proviene del mismo autor legítimo; por eso la keystore jamás entra en Git.
 
 #### Cómo funciona
 
@@ -238,8 +220,7 @@ flowchart LR
 2. **Guardar `key.properties` y `*.jks` en `.gitignore` y secretos de CI:** Usa Play App Signing para poder recuperar la clave de subida si se pierde.
 3. **Publicar primero en Pruebas Internas / TestFlight:** Prueba instalación limpia, actualización desde versión anterior y compras reales antes de abrir al 100 %.
 
-#### Glosario del tema
-- **AAB (*Android App Bundle*):** Formato de publicación de Google Play que genera APKs optimizados por arquitectura y densidad de pantalla.
+#### Conceptos clave
 - **`--analyze-size`:** Bandera de `flutter build` que genera un reporte JSON de qué dependencias y assets ocupan más megabytes.
 
 </details>
@@ -248,8 +229,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `scripts/release_android.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `bash -n scripts/release_android.sh`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -280,18 +259,15 @@ bash -n scripts/release_android.sh
 
 `set -euo pipefail` detiene el script al instante si `flutter analyze` o `flutter test` fallan, evitando empaquetar una versión rota.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis de script válida (sin errores)
-> ```
+**Salida esperada:**
+```text
+Sintaxis de script válida (sin errores)
+```
 
-> **Trampa común:** Subir un binario compilado en modo Debug o Profile, o olvidar incrementar el código de compilación (`+N`) en `pubspec.yaml`.
+**Trampa común:** Subir un binario compilado en modo Debug o Profile, o olvidar incrementar el código de compilación (`+N`) en `pubspec.yaml`.
 
-> **Si algo falla:**
-> - **`Execution failed for task :app:validateSigningRelease`:** Revisa que `android/key.properties` existe en la máquina de build (o CI) y apunta a la ruta correcta de tu keystore.
-
-> **Dudas frecuentes:**
-> - *¿Cómo reduzco el tamaño del binario si supera lo esperado?* Comprime imágenes a WebP, elimina fuentes no usadas y ejecuta `flutter build appbundle --analyze-size` para inspeccionarlo en DevTools.
+**Si algo falla:**
+- **`Execution failed for task :app:validateSigningRelease`:** Revisa que `android/key.properties` existe en la máquina de build (o CI) y apunta a la ruta correcta de tu keystore.
 
 #### Ejercicio verificable 3
 En `version: 1.4.2+18` dentro de `pubspec.yaml`, ¿qué significa el número `18` y por qué debe incrementarse en cada subida a las tiendas?
@@ -300,4 +276,40 @@ En `version: 1.4.2+18` dentro de `pubspec.yaml`, ¿qué significa el número `18
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Configuración de entornos JSON, reporte global de errores y comando de build release ofuscado listo para tiendas* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 19: Proyecto final](/curso/flutter/19) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

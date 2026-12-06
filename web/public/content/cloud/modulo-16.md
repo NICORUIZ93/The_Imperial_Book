@@ -1,7 +1,5 @@
 # Módulo 16: Contenedores: ECR, ECS y comparación con Cloud Run
 
-> **De dónde venimos:** En el [Módulo 15: ElastiCache](/curso/cloud/15) cerraste *Práctica verificable de ElastiCache*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Contenedores: ECR, ECS y comparación con Cloud Run**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: ECR y por qué no basta con Docker Hub · Avanzado · 45 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: publicar en un repositorio ECR privado la imagen del planificador de rutas de RutaFlow, un proceso propietario que no debería vivir en un registro público, y autenticar Docker contra el registro mediante credenciales temporales. Prerrequisitos: Módulo 0 (Docker).
 
-> **Problema real:** Un equipo de logística sube su imagen del optimizador de rutas a Docker Hub sin marcar el repositorio como privado o depende de los límites de descarga anónimos (rate limits) de Docker Hub durante un autoescalado en producción: los nodos nuevos fallan con `toomanyrequests` o el código propietario queda expuesto. En AWS (ECR), Azure (ACR) o GCP (Artifact Registry), el registro vive dentro de la misma cuenta y región que el cómputo, controlado por IAM y sin latencia de salida a internet.
+**Problema real:** Un equipo de logística sube su imagen del optimizador de rutas a Docker Hub sin marcar el repositorio como privado o depende de los límites de descarga anónimos (rate limits) de Docker Hub durante un autoescalado en producción: los nodos nuevos fallan con `toomanyrequests` o el código propietario queda expuesto. En AWS (ECR), Azure (ACR) o GCP (Artifact Registry), el registro vive dentro de la misma cuenta y región que el cómputo, controlado por IAM y sin latencia de salida a internet.
 
-> **Modelo mental:** Un repositorio de ECR no es una máquina donde corren contenedores, sino un almacén versionado de capas de imagen identificadas por etiqueta y digest SHA-256. `aws ecr get-login-password` obtiene un token efímero (válido 12 horas) para que el demonio local de Docker haga `push` sin guardar contraseñas estáticas, igual que en Floci sobre `localhost:4566`.
+**Modelo mental:** Un repositorio de ECR no es una máquina donde corren contenedores, sino un almacén versionado de capas de imagen identificadas por etiqueta y digest SHA-256. `aws ecr get-login-password` obtiene un token efímero (válido 12 horas) para que el demonio local de Docker haga `push` sin guardar contraseñas estáticas, igual que en Floci sobre `localhost:4566`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Registro privado (ECR / ACR / Artifact Registry):** Servicio gestionado de almacenamiento de imágenes OCI dentro de tu cuenta cloud, con acceso gobernado por políticas IAM en lugar de cuentas públicas externas.
 - **Token de autorización efímero:** Credencial temporal generada por `get-login-password` que autentica al cliente Docker contra el endpoint del registro sin exponer secretos permanentes.
 - **URI del repositorio:** Dirección completa (`<cuenta>.dkr.ecr.<region>.amazonaws.com/<nombre>` o `localhost:4566/<nombre>` en Floci) usada al etiquetar (`docker tag`) y subir (`docker push`) una imagen.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: publicar en un repositorio ECR privado la imagen
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar re-etiquetar la imagen con el prefijo del registro (`localhost:4566/rutaflow-planificador:latest` o `<account>.dkr.ecr...`) antes de ejecutar `docker push`, lo que provoca que Docker intente subirla a `docker.io/library/...` y falle con `requested access to the resource is denied`. También es frecuente intentar `docker push` sin haber ejecutado `aws ecr create-repository` previamente, porque ECR no crea repositorios automáticamente al hacer push.
 
@@ -69,9 +65,9 @@ Crea un repositorio privado llamado `rutaflow-validador` en Floci, construye o e
 #### Objetivos
 Al finalizar este tema podrás: correr `rutaflow-planificador` (Tema 1) como una tarea real de ECS, describiendo en una Task Definition cuánta memoria y CPU necesita, y desplegarla en un cluster de ECS. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Lanzar contenedores manualmente con `docker run` en instancias EC2 funciona para una sola máquina, pero cuando un proceso muere a las 3 a. m., consume toda la RAM de otro servicio o requiere repartirse entre varias zonas de disponibilidad, no hay quien lo reinicie ni reserve capacidad. En AWS ECS (o Cloud Run / Azure Container Apps), separas la receta del contenedor (Task Definition) de la capacidad de cómputo (Cluster en modo Fargate o EC2) para garantizar aislamiento de recursos y ciclo de vida gestionado.
+**Problema real:** Lanzar contenedores manualmente con `docker run` en instancias EC2 funciona para una sola máquina, pero cuando un proceso muere a las 3 a. m., consume toda la RAM de otro servicio o requiere repartirse entre varias zonas de disponibilidad, no hay quien lo reinicie ni reserve capacidad. En AWS ECS (o Cloud Run / Azure Container Apps), separas la receta del contenedor (Task Definition) de la capacidad de cómputo (Cluster en modo Fargate o EC2) para garantizar aislamiento de recursos y ciclo de vida gestionado.
 
-> **Modelo mental:** Una Task Definition es un plano inmutable (versionado como `:1`, `:2`) que declara qué imagen usar, sus límites de CPU/memoria y puertos; un Cluster de ECS es la agrupación lógica donde corren tareas instanciadas a partir de ese plano. Con Fargate no administras servidores Linux ni parches del SO: pagas por la vCPU y RAM reservadas para cada tarea; en modo EC2 tú aprovisionas las instancias donde el agente ECS coloca las tareas.
+**Modelo mental:** Una Task Definition es un plano inmutable (versionado como `:1`, `:2`) que declara qué imagen usar, sus límites de CPU/memoria y puertos; un Cluster de ECS es la agrupación lógica donde corren tareas instanciadas a partir de ese plano. Con Fargate no administras servidores Linux ni parches del SO: pagas por la vCPU y RAM reservadas para cada tarea; en modo EC2 tú aprovisionas las instancias donde el agente ECS coloca las tareas.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -85,7 +81,7 @@ flowchart TD
 2. **Modo Fargate (serverless para contenedores):** AWS aprovisiona y parchea la infraestructura subyacente por ti; solo pagas por la CPU y RAM consumidas por cada tarea activa.
 3. **Modo EC2 (control del host):** Las tareas corren sobre tus propias instancias EC2 registradas en el clúster, dando control sobre hardware especializado o costos con instancias reservadas a cambio de gestionar el sistema operativo y su escalado.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Task Definition:** Especificación JSON versionada e inmutable que define uno o más contenedores, su imagen, límites de CPU/memoria, variables de entorno, puertos y rol IAM de ejecución.
 - **ECS Cluster:** Espacio lógico de ejecución que agrupa tareas y servicios; puede respaldarse con capacidad serverless (AWS Fargate) o con un pool de instancias EC2 gestionadas por el usuario.
 - **Task vs Service:** Una Task es una ejecución puntual (ideal para jobs o pruebas); un Service mantiene continuamente un número deseado (`desiredCount`) de tareas sanas detrás de un balanceador.
@@ -96,8 +92,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Asignar combinaciones inválidas de CPU y memoria en Fargate (por ejemplo, `cpu: 256` con `memory: 300`, cuando Fargate exige pares válidos como 256 CPU con 512/1024/2048 MB) u omitir el `executionRoleArn` en AWS real, sin el cual el agente de Fargate no tiene permisos `ecr:GetAuthorizationToken` para descargar la imagen privada y la tarea queda atascada en `STOPPED` con `CannotPullContainerError`.
 
@@ -129,9 +123,9 @@ Registra una nueva revisión de `rutaflow-planificador-task` elevando la memoria
 #### Objetivos
 Al finalizar este tema podrás: justificar, con el límite real de Lambda del Módulo 5, por qué el planificador de rutas tiene que ser un contenedor (ECS o EKS) y `confirmar-entrega` tiene que ser una función serverless, y distinguir cuándo usar ECS frente a EKS o Cloud Run. Prerrequisitos: Módulo 5 completo, Temas 1-2 de este módulo.
 
-> **Problema real:** Un equipo intenta migrar su motor de optimización de rutas (que tarda 22 minutos en calcular matrices de distancia y carga 4 GB de grafos en memoria) a AWS Lambda aumentando el timeout al máximo: todas las ejecuciones mueren cortadas a los 15 minutos con pérdida de progreso y sobrecostos por reintentos. En el extremo opuesto, otro equipo levanta un cluster completo de EKS con nodos siempre encendidos para un webhook de confirmación de entrega que recibe 5 peticiones por minuto, pagando plano de control y máquinas ociosas las 24 horas.
+**Problema real:** Un equipo intenta migrar su motor de optimización de rutas (que tarda 22 minutos en calcular matrices de distancia y carga 4 GB de grafos en memoria) a AWS Lambda aumentando el timeout al máximo: todas las ejecuciones mueren cortadas a los 15 minutos con pérdida de progreso y sobrecostos por reintentos. En el extremo opuesto, otro equipo levanta un cluster completo de EKS con nodos siempre encendidos para un webhook de confirmación de entrega que recibe 5 peticiones por minuto, pagando plano de control y máquinas ociosas las 24 horas.
 
-> **Modelo mental:** Elegir cómputo en la nube consiste en alinear tres restricciones: duración máxima de ejecución, patrón de tráfico (esporádico vs continuo) y nivel de control operativo deseado. Lambda corta cualquier invocación síncrona o asíncrona a los 900 segundos (15 min) y escala a cero; ECS/Fargate y Cloud Run ejecutan contenedores sin límite rígido de 15 minutos (en Cloud Run los requests HTTP llegan hasta 60 min y los Jobs hasta 24 h); EKS te entrega Kubernetes estándar cuando requieres portabilidad multi-nube o ecosistema K8s, a cambio de operar nodos, upgrades y RBAC.
+**Modelo mental:** Elegir cómputo en la nube consiste en alinear tres restricciones: duración máxima de ejecución, patrón de tráfico (esporádico vs continuo) y nivel de control operativo deseado. Lambda corta cualquier invocación síncrona o asíncrona a los 900 segundos (15 min) y escala a cero; ECS/Fargate y Cloud Run ejecutan contenedores sin límite rígido de 15 minutos (en Cloud Run los requests HTTP llegan hasta 60 min y los Jobs hasta 24 h); EKS te entrega Kubernetes estándar cuando requieres portabilidad multi-nube o ecosistema K8s, a cambio de operar nodos, upgrades y RBAC.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -148,7 +142,7 @@ flowchart LR
 #### REGLA PRÁCTICA
 Si la carga es corta, orientada a eventos y puede escalar a cero, usa Lambda; si necesita correr continuamente o supera el límite de duración/recursos de Lambda, usa un contenedor en ECS (más simple) o EKS (si ya necesitas Kubernetes estándar y portabilidad multi-nube).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Timeout duro de Lambda (900 s):** Límite máximo absoluto de 15 minutos por invocación en AWS Lambda; cualquier cálculo continuo superior requiere contenedores o fragmentación.
 - **ECS (Elastic Container Service):** Orquestador de contenedores nativo de AWS, con baja fricción operativa e integración directa con IAM, ALB y Fargate.
 - **EKS (Elastic Kubernetes Service):** Plano de control gestionado de Kubernetes en AWS (análogo a GKE en GCP o AKS en Azure), ideal para portabilidad multi-nube y workloads estándar K8s, pero con mayor complejidad y costo base de control plane.
@@ -160,9 +154,7 @@ Si la carga es corta, orientada a eventos y puede escalar a cero, usa Lambda; si
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Configurar `--timeout 1800` al crear una función Lambda esperando que corra 30 minutos: la API rechaza el parámetro porque el máximo permitido en AWS Lambda es `900` segundos (15 minutos). Otra trampa frecuente en EKS es asumir que `aws eks create-cluster` crea automáticamente los nodos de cómputo: sin un Managed Node Group o perfil Fargate asociado, los pods quedan indefinidamente en estado `Pending`.
+**Trampa común:** Configurar `--timeout 1800` al crear una función Lambda esperando que corra 30 minutos: la API rechaza el parámetro porque el máximo permitido en AWS Lambda es `900` segundos (15 minutos). Otra trampa frecuente en EKS es asumir que `aws eks create-cluster` crea automáticamente los nodos de cómputo: sin un Managed Node Group o perfil Fargate asociado, los pods quedan indefinidamente en estado `Pending`.
 
 ```bash
 aws eks create-cluster --name dev-cluster --role-arn arn:aws:iam::000000000000:role/eks-role
@@ -191,9 +183,9 @@ Intenta crear la función `planificador-fallido` con `--timeout 1800` y observa 
 #### Objetivos
 Al finalizar este tema podrás: blindar la cadena de suministro de contenedores en ECR mediante etiquetas inmutables, escaneo automático de vulnerabilidades al hacer push (`scanOnPush`), cifrado KMS y firma/verificación criptográfica por digest (`@sha256:...`) con `cosign` o Notation. Prerrequisitos: AWS CLI, Docker y una herramienta de firma (`cosign` o Notation). Las firmas y la verificación se prueban en una cuenta real; el emulador local permite practicar la creación del repositorio y las etiquetas inmutables.
 
-> **Problema real:** Un pipeline despliega en ECS usando la etiqueta mutable `:latest` o `:1.4.0`. Si un atacante compromete credenciales de CI o un desarrollador sobreescribe `:1.4.0` con una imagen sin revisar que incluye una librería vulnerable o código malicioso, los despliegues siguientes descargan silenciosamente el binario alterado sin que el cluster note la diferencia. En entornos regulados, sin inmutabilidad ni verificación de firma por digest SHA-256, no puedes demostrar qué artefacto exacto está corriendo en producción.
+**Problema real:** Un pipeline despliega en ECS usando la etiqueta mutable `:latest` o `:1.4.0`. Si un atacante compromete credenciales de CI o un desarrollador sobreescribe `:1.4.0` con una imagen sin revisar que incluye una librería vulnerable o código malicioso, los despliegues siguientes descargan silenciosamente el binario alterado sin que el cluster note la diferencia. En entornos regulados, sin inmutabilidad ni verificación de firma por digest SHA-256, no puedes demostrar qué artefacto exacto está corriendo en producción.
 
-> **Modelo mental:** La seguridad de imágenes se construye como una cadena de custodia en tres candados: (1) `IMMUTABLE` impide reescribir una etiqueta ya publicada; (2) `scanOnPush` inspecciona las capas en busca de CVEs conocidos antes de promover la imagen; y (3) la firma asimétrica con KMS vincula criptográficamente el digest inmutable `@sha256:...` a tu identidad de CI, de modo que el entorno de despliegue verifica la firma antes de arrancar el contenedor.
+**Modelo mental:** La seguridad de imágenes se construye como una cadena de custodia en tres candados: (1) `IMMUTABLE` impide reescribir una etiqueta ya publicada; (2) `scanOnPush` inspecciona las capas en busca de CVEs conocidos antes de promover la imagen; y (3) la firma asimétrica con KMS vincula criptográficamente el digest inmutable `@sha256:...` a tu identidad de CI, de modo que el entorno de despliegue verifica la firma antes de arrancar el contenedor.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -209,7 +201,7 @@ flowchart LR
 2. **Firma criptográfica del artefacto:** Tras pasar el escaneo, el artefacto se firma con KMS o AWS Signer vinculando la aprobación al digest criptográfico exacto.
 3. **Verificación obligatoria al desplegar:** Antes de arrancar, la puerta de despliegue valida la firma: si es auténtica, ECS despliega fijando `@sha256:...`; si falta o fue manipulada, el despliegue se rechaza automáticamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Inmutabilidad de etiquetas (`IMMUTABLE`):** Política del repositorio ECR que bloquea cualquier `docker push` que intente reutilizar un tag existente, evitando sustituciones silenciosas.
 - **Image Digest (`@sha256:...`):** Identificador criptográfico único e inalterable del manifiesto de una imagen; referenciar por digest garantiza que siempre se ejecute exactamente el mismo contenido binario.
 - **Firma de artefactos (Cosign + KMS):** Mecanismo que genera una firma verificable asociada al digest de la imagen usando una llave privada custodiada en AWS KMS que nunca abandona el HSM.
@@ -221,9 +213,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Firmar una imagen usando la etiqueta mutable (`$IMAGEN:1.4.0`) en vez del digest (`$IMAGEN@$DIGEST`), o permitir que la Task Definition de ECS despliegue por `:tag` sin verificación previa: si el tag es mutable, la verificación pierde su garantía sobre el contenido exacto. Además, activar el escaneo mejorado (`ENHANCED` con Amazon Inspector) sin controlar políticas de retención genera costos mensuales continuos por cada imagen almacenada en ECR.
+**Trampa común:** Firmar una imagen usando la etiqueta mutable (`$IMAGEN:1.4.0`) en vez del digest (`$IMAGEN@$DIGEST`), o permitir que la Task Definition de ECS despliegue por `:tag` sin verificación previa: si el tag es mutable, la verificación pierde su garantía sobre el contenido exacto. Además, activar el escaneo mejorado (`ENHANCED` con Amazon Inspector) sin controlar políticas de retención genera costos mensuales continuos por cada imagen almacenada en ECR.
 
 ```hcl
 resource "aws_ecr_repository" "api" {
@@ -278,4 +268,40 @@ Crea un repositorio ECR en Floci con `--image-tag-mutability IMMUTABLE` y `--ima
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 17: CloudFormation / IaC](/curso/cloud/17) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Infraestructura como código con CloudFormation**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Contenedores: ECR, ECS y comparación con Cloud Run** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Contenedores: ECR, ECS y comparación con Cloud Run** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Contenedores: ECR, ECS y comparación con Cloud Run** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

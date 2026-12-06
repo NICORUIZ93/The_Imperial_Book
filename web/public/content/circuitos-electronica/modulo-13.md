@@ -1,143 +1,125 @@
 # Módulo 13: BJT en pequeña señal (AC) y transistores MOSFET
 
-> **De dónde venimos:** Dominas la polarización DC del BJT. Ahora superpones señales alternas para calcular ganancia de voltaje y dominas el MOSFET controlado por tensión.
+Calcularás la ganancia de voltaje AC de un amplificador emisor común y dimensionarás un MOSFET de potencia con protección flyback.
 
-## Objetivos de aprendizaje
-- Calcular la resistencia interna \(r_e' = \frac{25\text{ mV}}{I_E}\) y la ganancia \(A_v \approx -\frac{R_C \parallel R_L}{r_e'}\).
-- Diferenciar BJT (controlado por corriente) vs MOSFET (controlado por tensión \(V_{GS}\), corriente de compuerta nula).
-- Dimensionar un MOSFET canal N como interruptor de potencia con diodo flyback.
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Amplificador emisor común y MOSFET de conmutación · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Un pin de microcontrolador solo entrega 20 mA a 3.3 V/5 V y jamás puede mover un motor de 12 V / 3 A directamente; un MOSFET de nivel lógico lo resuelve con casi cero pérdidas.
-
-> **Modelo mental:** El BJT se controla inyectando corriente continua en la base; el **MOSFET** se controla aplicando voltaje en una placa aislada (Gate, como un capacitor), por lo que en estado estable consume casi **cero corriente** de control.
-
-#### Cómo funciona
-
-En pequeña señal AC de un BJT emisor común (con capacitor de desacoplo en emisor), los capacitores son cortos, \(V_{CC}\) es tierra AC y la ganancia es \(A_v = -\frac{R_C \parallel R_L}{r_e'}\). En un **MOSFET canal N**, cuando \(V_{GS} > V_{GS(th)}\) suficientemente alto, el canal conduce con resistencia mínima \(R_{DS(on)}\) (miliohmios), disipando \(P = I_D^2 R_{DS(on)}\).
+En pequeña señal AC del BJT emisor común (emisor desacoplado), la resistencia dinámica interna es \(r_e' \approx \frac{25\,\text{mV}}{I_E}\) y la ganancia de voltaje vale \(A_v = -\frac{R_C \parallel R_L}{r_e'}\). El **MOSFET** se controla por voltaje en compuerta (\(V_{GS} > V_{GS(\text{th})}\)) con corriente de entrada prácticamente nula (\(I_G \approx 0\)), comportándose al conmutar como una resistencia diminuta \(R_{DS(\text{on})}\).
 
 \[
-r_e' \approx \frac{25\text{ mV}}{I_E}, \qquad A_v \approx -\frac{R_C \parallel R_L}{r_e'}, \qquad P_{\text{MOSFET}} = I_D^2 R_{DS(\text{on})}
+r_e' \approx \frac{25\,\text{mV}}{I_E}, \qquad A_v = -\frac{R_C \parallel R_L}{r_e'}, \qquad P_{\text{MOSFET}} = I_D^2 R_{DS(\text{on})}
 \]
 
-```mermaid
-flowchart LR
-  MCU["Pin 5 V (0 mA DC)"] --> Gate["Gate MOSFET canal N"]
-  Gate -->|"Vgs > Vth"| On["Canal cerrado: Rds(on) ≈ 20 mΩ"]
-  On --> Motor["Motor 12 V / 3 A + Diodo Flyback"]
-```
+![MOSFET canal N conmutando un motor con diodo flyback](/content/figures/circuitos/m13-mosfet-flyback.svg)
 
+> **Nota clave:** Coloca siempre un diodo **flyback** en antiparalelo con cualquier motor o relé para absorber el pico inductivo \(L\frac{di}{dt}\) al apagar el MOSFET.
 
-> **En 60 segundos:** BJT amplifica con \(A_v = -(R_C \parallel R_L)/r_e'\). MOSFET conmuta cargas pesadas con \(I_G \approx 0\) y pérdidas mínimas \(I^2 R_{DS(on)}\).
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Colocar siempre un diodo *flyback* en antiparalelo sobre cualquier bobina, relé o motor conmutado por transistor.
-> - **No:** Dejar la compuerta (Gate) de un MOSFET flotando sin resistencia *pull-down* (ej. 10 kΩ a tierra).
+#### Ejemplo 1: Ganancia AC de un amplificador emisor común
 
-> **Predice antes de ejecutar:** Un MOSFET con \(R_{DS(on)} = 0.04\,\Omega\) conmuta un motor de \(5\text{ A}\). ¿Cuánta potencia disipa en calor?
->
-> **Respuesta:** \(P = 5^2 \times 0.04 = 1.0\text{ W}\) (frente a varios Watts que perdería un BJT saturado).
+Un BJT polarizado con \(I_E = 2.5\,\text{mA}\), \(R_C = 2.2\,\text{k}\Omega\) alimenta una carga \(R_L = 4.7\,\text{k}\Omega\). Halla \(r_e'\) y \(A_v\).
 
-> **Trampa común:** Usar un MOSFET estándar (\(V_{GS} = 10\text{ V}\) para saturar bien) conectado a un pin de 3.3 V sin verificar que sea *Logic-Level*.
+**Desarrollo paso a paso:**
 
-#### Glosario del tema
-- **Rds(on):** Resistencia drenaje-fuente del MOSFET completamente encendido; cuanto menor sea, menos se calienta.
-- **Diodo flyback:** Diodo en antiparalelo con una carga inductiva que ofrece un camino seguro a la corriente cuando el transistor apaga.
+\[
+\begin{aligned}
+r_e' &= \frac{25\,\text{mV}}{2.5\,\text{mA}} = 10\,\Omega \\
+R_{ac} &= R_C \parallel R_L = \frac{(2.2)(4.7)}{2.2 + 4.7} = 1.499\,\text{k}\Omega \\
+A_v &= -\frac{1499\,\Omega}{10\,\Omega} = -149.9 \;(\text{amplifica } 150\times \text{ e invierte fase } 180^\circ)
+\end{aligned}
+\]
 
-</details>
+#### Ejemplo 2: Disipación térmica en un MOSFET conmutador
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Un MOSFET con \(R_{DS(\text{on})} = 40\,\text{m}\Omega\) controla un motor de \(I_D = 5\,\text{A}\). Calcula la caída \(V_{DS}\) y la potencia disipada.
 
-#### Implementación paso a paso
+**Desarrollo paso a paso:**
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/14_mosfet_ac.py` · Comando de verificación: `python3 src/14_mosfet_ac.py`.
+\[
+\begin{aligned}
+V_{DS} &= I_D R_{DS(\text{on})} = (5\,\text{A})(0.04\,\Omega) = 0.20\,\text{V} \\
+P &= I_D^2 R_{DS(\text{on})} = (25)(0.04) = 1.0\,\text{W}
+\end{aligned}
+\]
 
-**Paso 1 — Crea y ejecuta `src/14_mosfet_ac.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/14_mosfet_ac.py
-IE = 2.5e-3
-re = 0.025 / IE
-Rc, RL = 2200.0, 4700.0
-r_ac = (Rc * RL) / (Rc + RL)
-Av = -r_ac / re
-print(f"BJT AC -> re'={re:.1f} Ω, Av={Av:.1f} (inversor)")
-I_motor, Rds_on = 5.0, 0.04
-print(f"MOSFET 5A (Rds_on=40mΩ) -> P_disipada = {I_motor**2 * Rds_on:.2f} W")
-EOF
-python3 src/14_mosfet_ac.py
-```
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio verificable 1
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-Calcula \(r_e'\) y \(A_v\) para \(I_E = 2.5\text{ mA}\), \(R_C = 2.2\text{ k}\Omega\), \(R_L = 4.7\text{ k}\Omega\).
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-**Respuesta esperada:** \(r_e' = 10\,\Omega\), \(R_C \parallel R_L = 1498.6\,\Omega\), \(A_v \approx -149.9\).
-
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | \(I_E = 1\text{ mA} \implies r_e'\) | \(25\,\Omega\) |
-| **2** | Signo negativo en \(A_v = -150\) | Invierte la fase \(180^\circ\) |
-| **3** | Corriente DC en Gate de MOSFET ideal | \(0\text{ A}\) |
-| **4** | Pérdida en MOSFET con \(I=4\text{ A}, R_{DS(on)}=50\text{ m}\Omega\) | \(0.8\text{ W}\) |
-| **5** | Función de resistencia pull-down en Gate | Garantiza apagado limpio si el pin queda desconectado |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Calcula \(r_e'\) para \(I_E = 1\,\text{mA}\) y para \(I_E = 5\,\text{mA}\).
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 13] %s | Script: src/14_mosfet_ac.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Por qué un MOSFET es el componente preferido en fuentes conmutadas y variadores PWM de motores?
-
-**Respuesta esperada:** Por su altísima velocidad de conmutación, control por tensión con consumo mínimo de compuerta y bajísima \(R_{DS(on)}\).
+\[
+\begin{aligned}
+I_E = 1\,\text{mA} \implies r_e' = 25\,\Omega; \qquad I_E = 5\,\text{mA} \implies r_e' = 5\,\Omega
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Principios de Electrónica (7ª ed.)** — Malvino & Bates, Cap. 10 y 13–14 (Amplificadores AC y MOSFET).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora dominas el bloque integrado más versátil de toda la instrumentación y control analógico: [Módulo 14: Amplificadores operacionales](/curso/circuitos-electronica/14).
+Un MOSFET de \(R_{DS(\text{on})} = 25\,\text{m}\Omega\) conduce \(4\,\text{A}\). Halla la potencia disipada.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+P &= 4^2(0.025) = 0.40\,\text{W}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+En el Ejemplo 1, si desconectas la carga (\(R_L \to \infty\)), ¿cuál es la ganancia sin carga \(A_{v0}\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+A_{v0} &= -\frac{2200}{10} = -220
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Si aplicas \(v_{\text{in}} = 5\,\text{mV}_{\text{pico}}\) al amplificador del Ejemplo 1 (\(A_v = -150\)), ¿qué voltaje AC sale?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+v_{\text{out}} &= (-150)(5\,\text{mV}) = -0.75\,\text{V}_{\text{pico}}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Si agregas una resistencia de emisor sin desacoplar \(R_{E1} = 90\,\Omega\) al Ejemplo 1, calcula la nueva ganancia estabilizada \(A_v \approx -\frac{R_C \parallel R_L}{r_e' + R_{E1}}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+A_v &= -\frac{1499}{10 + 90} = -14.99 \;(\text{ganancia exacta y estable frente a cambios de temperatura})
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Boylestad & Nashelsky, Caps. 5–7; Malvino & Bates, Caps. 10 y 13.

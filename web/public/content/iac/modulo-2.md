@@ -1,7 +1,5 @@
 # Módulo 2: El estado (state) por dentro, grafo de dependencias y data sources
 
-> **De dónde venimos:** En el [Módulo 1: Variables y Outputs](/curso/iac/1) dejaste listo en `~/labs/iac/aurora-infra`: *variables.tf con reglas de validación, locals y outputs.tf en aurora-infra*. Seguimos trabajando dentro de **la misma carpeta `~/labs/iac/aurora-infra`** de **Infraestructura Tienda Aurora (aurora-infra)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **El estado (state) por dentro, grafo de dependencias y data sources**.
-
 ## Aprende construyendo
 
 ### Tema 1: Cómo funciona terraform.tfstate y el grafo de dependencias (DAG) · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - reservar `depends_on` solo para dependencias ocultas (ej. un rol iam que debe propagarse antes de crear un recurso): Cero sobreuso
 - inspeccionar el estado con `terraform state list` (nunca edites el json a mano): Operación segura siempre vía CLI
 
-> **Antes de empezar:** ¿Cómo sabe Terraform que debe crear la red VPC ANTES que la base de datos y que ambos pueden borrarse en orden inverso?
-
-> **Problema real:** Alguien llena todos sus recursos de `depends_on` innecesarios haciendo el `apply` lento y secuencial.
-
-> **En palabras sencillas:** Cuando el recurso B referencia `recurso_a.id`, Terraform construye automáticamente un **grafo dirigido acíclico (DAG)**, creando lo independiente en paralelo y respetando el orden exacto de cada dependencia.
+**Problema real:** Alguien llena todos sus recursos de `depends_on` innecesarios haciendo el `apply` lento y secuencial.
 
 #### Cómo funciona
 
@@ -32,7 +26,7 @@ flowchart LR
 2. **Reservar `depends_on` solo para dependencias ocultas (ej. un rol IAM que debe propagarse antes de crear un recurso):** Cero sobreuso.
 3. **Inspeccionar el estado con `terraform state list` (nunca edites el JSON a mano):** Operación segura siempre vía CLI.
 
-#### Glosario del tema
+#### Conceptos clave
 - **DAG:** Grafo dirigido acíclico que determina qué recursos pueden crearse en paralelo y cuáles deben esperar a otros.
 - **`terraform state list`:** Lista todas las direcciones de recursos actualmente rastreados en el estado.
 
@@ -42,8 +36,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/estado-y-dag.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/estado-y-dag.md && echo "Guia estado y DAG lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/estado-y-dag.md`:
 
@@ -62,18 +54,15 @@ test -f docs/estado-y-dag.md && echo "Guia estado y DAG lista"
 
 Entender el estado + DAG desbloquea el 80 % del razonamiento avanzado en Terraform/OpenTofu.
 
-> **Salida esperada:**
-> ```text
-> Guia estado y DAG lista
-> ```
+**Salida esperada:**
+```text
+Guia estado y DAG lista
+```
 
 > **Trampa común:** Editar a mano el archivo `terraform.tfstate` JSON y corromper la estructura o el número `serial`.
 
-> **Si algo falla:**
-> - **Ver visualmente el grafo de tu proyecto:** `terraform graph` genera un diagrama DOT.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `terraform refresh`?* Actualiza el estado consultando la nube (en versiones modernas `plan` y `apply` ya hacen refresh automáticamente).
+**Si algo falla:**
+- **Ver visualmente el grafo de tu proyecto:** `terraform graph` genera un diagrama DOT.
 
 #### Ejercicio verificable 1
 ¿Por qué es mejor referenciar un atributo como `aws_vpc.main.id` en vez de añadir `depends_on = [aws_vpc.main]` manualmente?
@@ -93,11 +82,7 @@ Al terminar este tema sabrás:
 - probar un `data "local_file"` leyendo un archivo existente de tu proyecto: Ejecutable localmente sin nube
 - evitar demasiados `data` encadenados hacia recursos creados en el mismo stack: Dentro del mismo stack referencia directamente el `resource`
 
-> **Antes de empezar:** A veces la red corporativa o la imagen base de Ubuntu ya fue creada por otro equipo. No debes volver a crearla: la **consultas** en solo lectura con un bloque `data`.
-
-> **Problema real:** Dos proyectos crean dos VPCs o dos zonas DNS duplicadas porque no sabían leer recursos existentes.
-
-> **En palabras sencillas:** `resource` significa «yo soy dueño de crear, actualizar y destruir esto»; **`data`** significa «solo léeme los datos de algo que ya existe afuera».
+**Problema real:** Dos proyectos crean dos VPCs o dos zonas DNS duplicadas porque no sabían leer recursos existentes.
 
 #### Cómo funciona
 
@@ -110,7 +95,7 @@ flowchart LR
 2. **Probar un `data "local_file"` leyendo un archivo existente de tu proyecto:** Ejecutable localmente sin nube.
 3. **Evitar demasiados `data` encadenados hacia recursos creados en el mismo stack:** Dentro del mismo stack referencia directamente el `resource`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Data Source (`data`):** Bloque de solo lectura que consulta atributos de infraestructura o información ya existente fuera del stack actual.
 
 </details>
@@ -119,8 +104,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `data_sources.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f data_sources.tf && echo "Data source listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `data_sources.tf`:
 
@@ -142,18 +125,15 @@ test -f data_sources.tf && echo "Data source listo"
 
 El bloque `data` lee `.gitignore` sin jamás modificarlo ni borrarlo cuando ejecutes `destroy`.
 
-> **Salida esperada:**
-> ```text
-> Data source listo
-> ```
+**Salida esperada:**
+```text
+Data source listo
+```
 
 > **Trampa común:** Usar `data` para leer un recurso que el propio stack acaba de crear en el mismo `apply` sin dependencia explícita: fallará en el primer `plan`.
 
-> **Si algo falla:**
-> - **Regla:** Si el recurso vive en tu mismo stack, lee sus atributos directamente (`local_file.bienvenida.filename`).
-
-> **Dudas frecuentes:**
-> - *¿Cómo consulto la última AMI oficial de Ubuntu en AWS?* Con `data "aws_ami" "ubuntu" { most_recent = true ... }`.
+**Si algo falla:**
+- **Regla:** Si el recurso vive en tu mismo stack, lee sus atributos directamente (`local_file.bienvenida.filename`).
 
 #### Ejercicio verificable 2
 ¿Qué diferencia fundamental hay entre declarar un bloque `resource` y declarar un bloque `data` en Terraform/OpenTofu?
@@ -173,11 +153,7 @@ Al terminar este tema sabrás:
 - usar `create_before_destroy = true` en certificados tls y launch templates: Reemplazos sin interrupción
 - usar `ignore_changes` con moderación y documentando el motivo: Evita ocultar drift real
 
-> **Antes de empezar:** ¿Cómo impides que un error humano destruya la base de datos de producción o que reemplazar un balanceador corte el tráfico durante 2 minutos?
-
-> **Problema real:** Un cambio menor de parámetro dispara un `-/+ replace` y borra el certificado TLS activo antes de crear el nuevo.
-
-> **En palabras sencillas:** El bloque `lifecycle` pone cinturones de seguridad a recursos críticos: `prevent_destroy = true` bloquea cualquier borrado accidental, `create_before_destroy = true` levanta el reemplazo ANTES de apagar el viejo, e `ignore_changes` ignora campos gestionados fuera (como réplicas del HPA).
+**Problema real:** Un cambio menor de parámetro dispara un `-/+ replace` y borra el certificado TLS activo antes de crear el nuevo.
 
 #### Cómo funciona
 
@@ -192,7 +168,7 @@ flowchart LR
 2. **Usar `create_before_destroy = true` en certificados TLS y Launch Templates:** Reemplazos sin interrupción.
 3. **Usar `ignore_changes` con moderación y documentando el motivo:** Evita ocultar drift real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`prevent_destroy`:** Meta-argumento de `lifecycle` que hace fallar cualquier plan que intente destruir ese recurso.
 - **`create_before_destroy`:** Invierte el orden de reemplazo para crear el nuevo recurso antes de eliminar el antiguo.
 
@@ -202,8 +178,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/lifecycle-seguro.tf.example` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/lifecycle-seguro.tf.example && echo "Patrones lifecycle listos"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/lifecycle-seguro.tf.example`:
 
@@ -224,18 +198,15 @@ test -f docs/lifecycle-seguro.tf.example && echo "Patrones lifecycle listos"
 
 Combinar `prevent_destroy` con políticas de backup en la nube hace prácticamente imposible perder datos por un PR erróneo.
 
-> **Salida esperada:**
-> ```text
-> Patrones lifecycle listos
-> ```
+**Salida esperada:**
+```text
+Patrones lifecycle listos
+```
 
-> **Trampa común:** Creer que `prevent_destroy = true` protege si alguien borra todo el bloque `resource` entero del archivo `.tf`: si eliminas el bloque del código, también desaparece la regla (usa además `deletion_protection = true` en el propio recurso cloud como RDS).
+**Trampa común:** Creer que `prevent_destroy = true` protege si alguien borra todo el bloque `resource` entero del archivo `.tf`: si eliminas el bloque del código, también desaparece la regla (usa además `deletion_protection = true` en el propio recurso cloud como RDS).
 
-> **Si algo falla:**
-> - **Doble protección en BD:** `deletion_protection = true` en el proveedor cloud + `prevent_destroy = true` en HCL.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `replace_triggered_by`?* Fuerza recrear un recurso cuando cambia otro recurso o valor específico.
+**Si algo falla:**
+- **Doble protección en BD:** `deletion_protection = true` en el proveedor cloud + `prevent_destroy = true` en HCL.
 
 #### Ejercicio verificable 3
 ¿Por qué `lifecycle { prevent_destroy = true }` debe complementarse con `deletion_protection = true` del proveedor cloud en bases de datos de producción?
@@ -244,4 +215,40 @@ Combinar `prevent_destroy` con políticas de backup en la nube hace prácticamen
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Comprensión operativa del estado, dependencias implícitas y data sources en aurora-infra* dentro de `~/labs/iac/aurora-infra`. En el [Módulo 3: for_each y dinámicos](/curso/iac/3) continuaremos sobre estos mismos archivos para avanzar a **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **El estado (state) por dentro, grafo de dependencias y data sources** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **El estado (state) por dentro, grafo de dependencias y data sources** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **El estado (state) por dentro, grafo de dependencias y data sources** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

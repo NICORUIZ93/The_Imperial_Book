@@ -1,144 +1,125 @@
 # Módulo 8: Fasores e impedancia compleja Z(jω)
 
-> **De dónde venimos:** Dominas ondas AC y complejos. Ahora juntas ambos mundos: el análisis fasorial convierte circuitos RLC en simples divisores de impedancia.
+Convertirás ecuaciones diferenciales de circuitos AC en álgebra compleja directa usando fasores e impedancias.
 
-## Objetivos de aprendizaje
-- Transformar senoidales \(A\cos(\omega t + \phi)\) a fasores \(A\angle\phi\).
-- Calcular impedancias \(Z_R = R\), \(Z_L = j\omega L\) y \(Z_C = \frac{1}{j\omega C} = -\frac{j}{\omega C}\).
-- Aplicar Ley de Ohm fasorial \(\mathbf{V} = \mathbf{I}\cdot\mathbf{Z}\) y verificar en el simulador RLC.
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Fasores, impedancias R / jωL / 1/(jωC) y Ohm complejo · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver un circuito RLC excitado por una senoidal usando ecuaciones diferenciales lleva páginas; con fasores se resuelve en 4 líneas de álgebra compleja.
-
-> **Modelo mental:** El fasor congela la foto de una onda que gira a frecuencia \(\omega\) guardando solo su **amplitud** y su **ángulo**. Las reactancias \(X_L = \omega L\) y \(X_C = 1/(\omega C)\) son resistencias imaginarias que dependen de la frecuencia.
-
-#### Cómo funciona
-
-Regla nemotécnica clásica **"ELI the ICE man"**: en un inductor (L), el voltaje **E** adelanta a la corriente **I** (+90°); en un capacitor (C), la corriente **I** adelanta al voltaje **E** (−90° en la impedancia). Todas las reglas de serie, paralelo, nodos y mallas de DC funcionan idénticas reemplazando \(R\) por \(Z\).
+En régimen permanente senoidal a frecuencia \(\omega\), cada onda \(A\cos(\omega t + \phi)\) se representa por su **fasor** \(\mathbf{A} = A\angle\phi\). Las impedancias generalizan la Ley de Ohm: la resistencia no desfasa (\(Z_R = R\)), el inductor adelanta el voltaje \(90^\circ\) (\(Z_L = j\omega L\)) y el capacitor atrasa el voltaje \(90^\circ\) (\(Z_C = \frac{1}{j\omega C} = -\frac{j}{\omega C}\)).
 
 \[
 Z_R = R, \qquad Z_L = j\omega L, \qquad Z_C = \frac{1}{j\omega C} = -j\frac{1}{\omega C}, \qquad \mathbf{I} = \frac{\mathbf{V}}{\mathbf{Z}}
 \]
 
-```mermaid
-flowchart LR
-  Time["Tiempo: 10·cos(100t + 30°)"] --> Phas["Fasor: 10 ∠ 30°"]
-  Phas --> Ohm["I = V / (R + jωL - j/(ωC))"]
-  Ohm --> Back["Volver al tiempo: |I|·cos(100t + ∠I)"]
-```
+![Circuito RLC en fasores y triángulo de impedancia](/content/figures/circuitos/m08-fasores-impedancia.svg)
 
-[Simulador Interactivo: Impedancia y Resonancia RLC (Pestaña 4)](/visuals/temas/ingenieria/circuitos-dc-ac-lab.html)
+[Simulador interactivo: Impedancia y Resonancia RLC (Pestaña 4)](/visuals/temas/ingenieria/circuitos-dc-ac-lab.html)
 
-> **En 60 segundos:** \(Z_L = +j\omega L\) (sube con \(\omega\)); \(Z_C = -j/(\omega C)\) (baja con \(\omega\)). Toda la ley de Ohm y Kirchhoff aplica tal cual con complejos.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Comprobar que todas las fuentes del circuito tengan la **misma frecuencia \(\omega\)** antes de sumar fasores.
-> - **No:** Sumar en el mismo diagrama fasorial una fuente de 50 Hz con otra de 100 Hz (para frecuencias distintas se usa superposición en el tiempo).
+#### Ejemplo 1: Impedancia total y corriente fasorial en RLC serie
 
-> **Predice antes de ejecutar:** Para \(R=30\,\Omega\), \(X_L = 70\,\Omega\) y \(X_C = 30\,\Omega\) en serie, ¿cuánto vale la impedancia total \(Z\) en rectangular y polar?
->
-> **Respuesta:** \(Z = 30 + j(70 - 30) = 30 + j40\,\Omega = 50\angle 53.13^\circ\,\Omega\) (carga inductiva).
+Del esquema superior: \(\mathbf{V} = 120\angle 0^\circ\,\text{V}\), \(R = 30\,\Omega\), \(X_L = 70\,\Omega\), \(X_C = 30\,\Omega\). Calcula \(\mathbf{Z}\) e \(\mathbf{I}\).
 
-> **Trampa común:** Olvidar el signo negativo al subir \(j\) del denominador en \(Z_C = \frac{1}{j\omega C} = -\frac{j}{\omega C}\).
+**Desarrollo paso a paso:**
 
-#### Glosario del tema
-- **Fasor:** Número complejo que representa amplitud y fase de una onda senoidal a frecuencia fija \(\omega\).
-- **Reactancia (X):** Parte imaginaria de la impedancia debida a inductores (\(+\omega L\)) o capacitores (\(-1/(\omega C)\)).
+\[
+\begin{aligned}
+\mathbf{Z} &= 30 + j(70 - 30) = 30 + j40\,\Omega \\
+|\mathbf{Z}| &= \sqrt{30^2 + 40^2} = 50\,\Omega, \qquad \theta = \arctan\!\left(\frac{40}{30}\right) = 53.13^\circ \\
+\mathbf{I} &= \frac{120\angle 0^\circ}{50\angle 53.13^\circ} = 2.4\angle -53.13^\circ\,\text{A}
+\end{aligned}
+\]
 
-</details>
+#### Ejemplo 2: Impedancias a una frecuencia angular dada
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Calcula \(Z_L\) y \(Z_C\) a \(\omega = 1000\,\text{rad/s}\) para \(L = 20\,\text{mH}\) y \(C = 50\,\mu\text{F}\).
 
-#### Implementación paso a paso
+**Desarrollo paso a paso:**
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/09_fasores.py` · Comando de verificación: `python3 src/09_fasores.py`.
+\[
+\begin{aligned}
+Z_L &= j(1000)(20\times 10^{-3}) = +j20\,\Omega \\
+Z_C &= \frac{-j}{(1000)(50\times 10^{-6})} = -j20\,\Omega \implies Z_L + Z_C = 0\,\Omega \;(\text{resonancia})
+\end{aligned}
+\]
 
-**Paso 1 — Crea y ejecuta `src/09_fasores.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/09_fasores.py
-import cmath, math
-w = 2 * math.pi * 60
-R, L, C = 30.0, 0.1, 100e-6
-Z = R + 1j*w*L + 1/(1j*w*C)
-V = 120.0 + 0j
-I = V / Z
-print(f"Z = {Z.real:.2f} + j({Z.imag:.2f}) Ω -> |Z|={abs(Z):.2f} Ω ∠{math.degrees(cmath.phase(Z)):.1f}°")
-print(f"|I| = {abs(I):.2f} A ∠{math.degrees(cmath.phase(I)):.1f}°")
-EOF
-python3 src/09_fasores.py
-```
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio verificable 1
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-Calcula \(Z_L\) y \(Z_C\) a \(\omega = 1000\text{ rad/s}\) para \(L = 20\text{ mH}\) y \(C = 50\,\mu\text{F}\).
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-**Respuesta esperada:** \(Z_L = +j20\,\Omega\) y \(Z_C = -j20\,\Omega\) (¡están en resonancia exacta: su suma es 0!).
-
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | Fasor de \(12\cos(\omega t - 45^\circ)\) | \(12\angle -45^\circ\) |
-| **2** | \(Z_L\) con \(\omega = 500, L = 10\text{ mH}\) | \(j5\,\Omega\) |
-| **3** | \(Z_C\) con \(\omega = 500, C = 200\,\mu\text{F}\) | \(-j10\,\Omega\) |
-| **4** | Impedancia de \(4\,\Omega\) en serie con \(-j3\,\Omega\) | \(5\angle -36.87^\circ\,\Omega\) |
-| **5** | Admitancia \(Y = 1/Z\) de \(Z = 5\angle 30^\circ\,\Omega\) | \(0.2\angle -30^\circ\text{ S}\) |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Escribe el fasor de \(v(t) = 15\cos(377t - 40^\circ)\,\text{V}\).
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 8] %s | Script: src/09_fasores.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Por qué un capacitor se comporta casi como cortocircuito para señales de muy alta frecuencia?
-
-**Respuesta esperada:** Porque \(|Z_C| = \frac{1}{\omega C} \to 0\) cuando \(\omega \to \infty\).
+\[
+\begin{aligned}
+\mathbf{V} = 15\angle -40^\circ\,\text{V}
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Fundamentos de Circuitos Eléctricos (5ª ed.)** — Alexander & Sadiku, Cap. 9 (Senoides y fasores).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora aplicarás fasores a potencia real/reactiva y redes industriales en el [Módulo 9: Potencia AC y trifásica](/curso/circuitos-electronica/9).
+Calcula \(Z_L\) para \(L = 10\,\text{mH}\) a \(\omega = 500\,\text{rad/s}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+Z_L = j(500)(0.01) = j5\,\Omega
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Halla la impedancia en polar de \(R = 4\,\Omega\) en serie con \(Z_C = -j3\,\Omega\), y la corriente con \(\mathbf{V} = 20\angle 0^\circ\,\text{V}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\mathbf{Z} &= 4 - j3 = 5\angle -36.87^\circ\,\Omega \\ \mathbf{I} &= \frac{20\angle 0^\circ}{5\angle -36.87^\circ} = 4\angle +36.87^\circ\,\text{A}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Calcula el paralelo de \(R = 10\,\Omega\) con \(Z_C = -j10\,\Omega\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\mathbf{Z}_p &= \frac{(10)(-j10)}{10 - j10} = \frac{-j100(10+j10)}{200} = 5 - j5\,\Omega = 7.07\angle -45^\circ\,\Omega
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Una bobina real (\(R = 6\,\Omega, X_L = 8\,\Omega\)) se alimenta con \(100\angle 0^\circ\,\text{V}\). Halla \(\mathbf{I}\) y el voltaje sobre la reactancia \(\mathbf{V}_L\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\mathbf{Z} &= 6 + j8 = 10\angle 53.13^\circ\,\Omega \implies \mathbf{I} = 10\angle -53.13^\circ\,\text{A} \\ \mathbf{V}_L &= (10\angle -53.13^\circ)(8\angle 90^\circ) = 80\angle 36.87^\circ\,\text{V}
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Alexander & Sadiku, Cap. 9 (Senoides y fasores); Boylestad, Cap. 14–15.

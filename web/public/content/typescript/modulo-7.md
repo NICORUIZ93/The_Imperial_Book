@@ -1,7 +1,5 @@
 # Módulo 7: Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw
 
-> **De dónde venimos:** En el [Módulo 6: tsconfig y validación runtime](/curso/typescript/6) dejaste listo en `~/labs/typescript/aurora-ts`: *Configuración strict hardening y validador de frontera de entrada en src/19_validacion_frontera.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw**.
-
 ## Aprende construyendo
 
 ### Tema 1: Patrón Result<T, E> tipado para flujos sin excepciones ocultas · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - acompañar con una unión de errores de dominio (`"no_existe" | "sin_stock"`): El llamador conoce todos los casos posibles
 - probar el flujo completo asíncrono: Cero excepciones silenciosas
 
-> **Antes de empezar:** En TypeScript las funciones no declaran qué excepciones pueden lanzar (`throws` no existe). Devolver `Promise<Result<T, ErrorDominio>>` hace explícito cada posible error en la firma.
+**Problema real:** Un `try/catch` captura errores inesperados y de negocio mezclados sin saber qué fallos puede devolver un servicio.
 
-> **Problema real:** Un `try/catch` captura errores inesperados y de negocio mezclados sin saber qué fallos puede devolver un servicio.
-
-> **Modelo mental:** Con `Result<T, E>` (como en Rust/Kotlin), el éxito trae `{ ok: true, valor: T }` y el fallo trae `{ ok: false, error: E }` con un `E` estrictamente tipado.
+**Modelo mental:** Con `Result<T, E>` (como en Rust/Kotlin), el éxito trae `{ ok: true, valor: T }` y el fallo trae `{ ok: false, error: E }` con un `E` estrictamente tipado.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Acompañar con una unión de errores de dominio (`"NO_EXISTE" | "SIN_STOCK"`):** El llamador conoce todos los casos posibles.
 3. **Probar el flujo completo asíncrono:** Cero excepciones silenciosas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Result<T, E>`:** Unión discriminada que modela explícitamente éxito (`T`) o error tipado (`E`) en el tipo de retorno.
 - **Error tipado:** Unión de causas concretas de negocio verificable con `switch` exhaustivo.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/20_async_result.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/20_async_result.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/20_async_result.ts`:
 
@@ -83,19 +77,16 @@ npx tsc --noEmit && node src/20_async_result.ts
 
 Mira la claridad: sin `try/catch`, quien llama a `reservarStock` sabe por el propio tipo que los únicos fallos posibles son `"NO_EXISTE"` o `"SIN_STOCK"`.
 
-> **Salida esperada:**
-> ```text
-> { ok: true, valor: { sku: 'CAF-001', restante: 3 } }
-> { ok: false, error: 'SIN_STOCK' }
-> ```
+**Salida esperada:**
+```text
+{ ok: true, valor: { sku: 'CAF-001', restante: 3 } }
+{ ok: false, error: 'SIN_STOCK' }
+```
 
 > **Trampa común:** Ignorar la propiedad `if (!res.ok)` y tratar de leer `res.valor`: TypeScript lo prohíbe hasta que compruebes `res.ok`.
 
-> **Si algo falla:**
-> - **Librería popular:** Si quieres encadenadores `.map`/`.andThen` listos en un equipo grande, `neverthrow` implementa exactamente este patrón.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo sí usar `throw`?* Para bugs irrecuperables o en capas adaptadoras que traducen fallos a respuestas HTTP.
+**Si algo falla:**
+- **Librería popular:** Si quieres encadenadores `.map`/`.andThen` listos en un equipo grande, `neverthrow` implementa exactamente este patrón.
 
 #### Ejercicio verificable 1
 ¿Por qué `Promise<Result<Reserva, ErrorStock>>` documenta mejor los fallos esperados de un servicio que lanzar excepciones con `throw`?
@@ -115,11 +106,9 @@ Al terminar este tema sabrás:
 - usar `promise.allsettled` con narrowing `r.status === "fulfilled"`: Tolerante a fallos parciales
 - aceptar `signal?: abortsignal` en operaciones asíncronas largas: Cancelación estándar web y Node
 
-> **Antes de empezar:** TypeScript preserva las tuplas exactas en `Promise.all([p1, p2])`: si `p1` devuelve `Producto` y `p2` devuelve `number`, `const [prod, envio] = await Promise.all([p1, p2])` tiene tipos exactos `[Producto, number]`.
+**Problema real:** Hacer `await` en serie uno tras otro duplica el tiempo de respuesta cuando ambas consultas son independientes.
 
-> **Problema real:** Hacer `await` en serie uno tras otro duplica el tiempo de respuesta cuando ambas consultas son independientes.
-
-> **Modelo mental:** Usa `Promise.all` cuando todas son obligatorias, `Promise.allSettled` cuando algunas son opcionales (degradación parcial) y pasa siempre un `AbortSignal` para poder cancelar.
+**Modelo mental:** Usa `Promise.all` cuando todas son obligatorias, `Promise.allSettled` cuando algunas son opcionales (degradación parcial) y pasa siempre un `AbortSignal` para poder cancelar.
 
 #### Cómo funciona
 
@@ -132,7 +121,7 @@ flowchart LR
 2. **Usar `Promise.allSettled` con narrowing `r.status === "fulfilled"`:** Tolerante a fallos parciales.
 3. **Aceptar `signal?: AbortSignal` en operaciones asíncronas largas:** Cancelación estándar web y Node.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Inferencia de tupla en `Promise.all`:** Capacidad de TypeScript de conservar el tipo distinto de cada promesa del arreglo por posición.
 - **`AbortSignal`:** Señal estándar para cancelar `fetch`, timers o tareas asíncronas cooperativamente.
 
@@ -142,8 +131,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/21_concurrencia.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/21_concurrencia.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/21_concurrencia.ts`:
 
@@ -163,18 +150,15 @@ npx tsc --noEmit && node src/21_concurrencia.ts
 
 Tanto `precio` como `envio` se infieren como `number` exacto sin ninguna anotación extra.
 
-> **Salida esperada:**
-> ```text
-> Total paralelo: 1990
-> ```
+**Salida esperada:**
+```text
+Total paralelo: 1990
+```
 
 > **Trampa común:** Usar `async` dentro de `Array.prototype.forEach(async x => ...)`: `forEach` NO espera las promesas; usa `for (const x of lista)` (secuencial) o `Promise.all(lista.map(...))` (paralelo).
 
-> **Si algo falla:**
-> - **Límite de concurrencia:** Para 1 000 URLs no hagas `Promise.all` de golpe (satura sockets); procesa en lotes o con `p-limit`.
-
-> **Dudas frecuentes:**
-> - *¿`async` siempre devuelve `Promise`?* Sí: `async function f(): Promise<number>` envuelve automáticamente el retorno en una `Promise`.
+**Si algo falla:**
+- **Límite de concurrencia:** Para 1 000 URLs no hagas `Promise.all` de golpe (satura sockets); procesa en lotes o con `p-limit`.
 
 #### Ejercicio verificable 2
 ¿Por qué nunca debes pasar una función `async` a `lista.forEach(async item => ...)` esperando que el bucle espere cada promesa?
@@ -194,11 +178,9 @@ Al terminar este tema sabrás:
 - consumir limpiamente con `for await (const item of ...)`: Puedes detenerte con `break` en cualquier página sin descargar el resto
 - probar paginación perezosa en `src/22_async_iterable.ts`: Ejecución limpia y tipada
 
-> **Antes de empezar:** Cuando lees una API paginada de 50 000 productos, cargarlos todos en un arreglo colapsa la memoria. Un generador `async function*` entrega una página a la vez bajo demanda.
+**Problema real:** Un script acumula 100 páginas en un `Producto[]` gigante y Node cae con `JavaScript heap out of memory`.
 
-> **Problema real:** Un script acumula 100 páginas en un `Producto[]` gigante y Node cae con `JavaScript heap out of memory`.
-
-> **Modelo mental:** `async function*` + `for await (const lote of paginar())` procesa página por página manteniendo el consumo de RAM plano y tipado.
+**Modelo mental:** `async function*` + `for await (const lote of paginar())` procesa página por página manteniendo el consumo de RAM plano y tipado.
 
 #### Cómo funciona
 
@@ -211,7 +193,7 @@ flowchart LR
 2. **Consumir limpiamente con `for await (const item of ...)`:** Puedes detenerte con `break` en cualquier página sin descargar el resto.
 3. **Probar paginación perezosa en `src/22_async_iterable.ts`:** Ejecución limpia y tipada.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`AsyncGenerator<T>`:** Generador que produce valores asíncronos uno a uno usando `yield` y se consume con `for await...of`.
 - **Consumo bajo demanda:** Solicitar la siguiente página solo después de terminar de procesar la actual.
 
@@ -221,8 +203,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/22_async_iterable.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/22_async_iterable.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/22_async_iterable.ts`:
 
@@ -247,18 +227,15 @@ npx tsc --noEmit && node src/22_async_iterable.ts
 
 Puedes procesar millones de filas de una base de datos o API paginada con memoria constante `O(tamaño_lote)`.
 
-> **Salida esperada:**
-> ```text
-> Productos recorridos en streaming: 4
-> ```
+**Salida esperada:**
+```text
+Productos recorridos en streaming: 4
+```
 
-> **Trampa común:** Acumular todos los resultados de un `for await` dentro de un arreglo gigante anulando el beneficio del streaming.
+**Trampa común:** Acumular todos los resultados de un `for await` dentro de un arreglo gigante anulando el beneficio del streaming.
 
-> **Si algo falla:**
-> - **Nota:** Si sales del bucle `for await` con `break`, el bloque `finally` del generador corre automáticamente para cerrar recursos.
-
-> **Dudas frecuentes:**
-> - *¿Sirve para Server-Sent Events (SSE) o respuestas streaming de IA?* Sí: es exactamente el patrón de lectura de streams modernos.
+**Si algo falla:**
+- **Nota:** Si sales del bucle `for await` con `break`, el bloque `finally` del generador corre automáticamente para cerrar recursos.
 
 #### Ejercicio verificable 3
 ¿Qué ventaja de memoria ofrece `async function*` + `for await` al recorrer una API paginada de 100 000 productos?
@@ -267,4 +244,40 @@ Puedes procesar millones de filas de una base de datos o API paginada con memori
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Cliente asíncrono tipado y patrón Result<T, E> en src/20_async_result.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 8: Testing y contratos TS](/curso/typescript/8) continuaremos sobre estos mismos archivos para avanzar a **Testing tipado y contratos Full-Stack (API <-> Frontend)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

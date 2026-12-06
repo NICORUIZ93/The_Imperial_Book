@@ -2,8 +2,6 @@
 
 Un parcial nuevo con el estilo de los anteriores y el formulario completo para el examen.
 
-> **De dónde venimos:** En el [Módulo 21: Parciales resueltos](/curso/control-1/21) cerraste *Práctica verificable de Parciales resueltos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Simulacro y formulario**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: Simulacro con solución · Avanzado · 45 min
@@ -28,70 +26,11 @@ El riesgo es quedarse atascado en un punto largo y perder los fáciles. El simul
 
 Las soluciones no son el final del ejercicio. La corrección es la parte más útil: por cada punto fallado, se identifica el módulo que lo explica y se anota el tipo de error. Esa lista es el plan de repaso para el examen.
 
-#### Glosario del tema
-
-**simulacro**
-- **Definición técnica:** examen de práctica con formato, tiempo y dificultad comparables al real.
-- **En palabras sencillas:** un ensayo general antes de la función.
+#### Conceptos clave
+- **simulacro:** examen de práctica con formato, tiempo y dificultad comparables al real.
 - **Dónde se rompe la comparación:** no reproduce la presión real ni el criterio del profesor.
-- **Ejemplo:** siete puntos en 90 minutos.
-- **Error típico:** resolverlo mirando las soluciones, sin cronómetro.
-
-**reducción de bloques**
-- **Definición técnica:** combinación algebraica de bloques en serie, paralelo y realimentación hasta obtener una sola función de transferencia.
-- **En palabras sencillas:** simplificar el diagrama hasta una caja con entrada y salida.
+- **reducción de bloques:** combinación algebraica de bloques en serie, paralelo y realimentación hasta obtener una sola función de transferencia.
 - **Dónde se rompe la comparación:** la fórmula de realimentación supone lazos que no se tocan entre sí.
-- **Ejemplo:** serie \(G_1G_2\) y realimentación \(H\) da \(G_1G_2/(1+G_1G_2H)\).
-- **Error típico:** sumar ganancias en serie en vez de multiplicarlas.
-
-**circuito RC**
-- **Definición técnica:** divisor con impedancias en \(s\) que da \(G(s)=1/(RCs+1)\) para el pasa-bajos.
-- **En palabras sencillas:** un filtro que suaviza los cambios rápidos.
-- **Dónde se rompe la comparación:** con carga a la salida, la fórmula cambia.
-- **Ejemplo:** \(R=1\ \text{k}\Omega\) y \(C=1\ \mu\text{F}\) dan polo en \(-1000\) rad/s.
-- **Error típico:** olvidar convertir \(1\ \text{k}\Omega\) a \(1000\ \Omega\).
-
-**primer orden con retardo**
-- **Definición técnica:** \(Ke^{-Ts}/(\tau s+1)\), con respuesta al escalón \(AK(1-e^{-(t-T)/\tau})\) para \(t\ge T\).
-- **En palabras sencillas:** un sistema que responde lento y además tarda en enterarse.
-- **Dónde se rompe la comparación:** el retardo no cambia el valor final, solo lo desplaza.
-- **Ejemplo:** \(K=2\), \(\tau=2\), \(T=0{,}5\).
-- **Error típico:** evaluar la exponencial con \(t\) en vez de \(t-T\).
-
-**margen de fase**
-- **Definición técnica:** \(180^\circ\) más la fase del lazo en la frecuencia donde su magnitud vale uno.
-- **En palabras sencillas:** el colchón de fase antes de oscilar.
-- **Dónde se rompe la comparación:** con varios cruces de magnitud, el criterio simple no decide.
-- **Ejemplo:** \(51{,}83^\circ\) para \(5/(s(0{,}2s+1))\).
-- **Error típico:** evaluarlo en la frecuencia del polo.
-
-**error estacionario**
-- **Definición técnica:** diferencia entre referencia y salida cuando el transitorio terminó.
-- **En palabras sencillas:** lo que queda sin corregir.
-- **Dónde se rompe la comparación:** no existe si el lazo es inestable.
-- **Ejemplo:** \(3/13\approx0{,}231\) para \(G=20/((s+2)(s+3))\) ante escalón.
-- **Error típico:** aplicar la fórmula sin comprobar la estabilidad.
-
-**antitransformada**
-- **Definición técnica:** operación que devuelve \(y(t)\) desde \(Y(s)\), por fracciones parciales o tablas.
-- **En palabras sencillas:** volver de Laplace al tiempo.
-- **Dónde se rompe la comparación:** no es única sin la región de convergencia; en control se asume causal.
-- **Ejemplo:** \(10/((s+2)^2+25)\to2e^{-2t}\sin(5t)\).
-- **Error típico:** olvidar dividir por \(\omega\) al antitransformar un numerador constante.
-
-**lugar de raíces**
-- **Definición técnica:** conjunto de polos de lazo cerrado al variar \(K\ge0\).
-- **En palabras sencillas:** el camino que siguen los polos al subir la ganancia.
-- **Dónde se rompe la comparación:** no es la respuesta temporal; es una trayectoria en el plano \(s\).
-- **Ejemplo:** \(1/(s(s+6))\) con \(\zeta=0{,}5\) da \(K=36\).
-- **Error típico:** confundir el punto de \(\zeta\) pedido con el cruce del eje imaginario.
-
-**formulario**
-- **Definición técnica:** hoja con las fórmulas esenciales de Laplace, métricas, errores, lugar de raíces, Bode y sintonía.
-- **En palabras sencillas:** la chuleta de consulta rápida.
-- **Dónde se rompe la comparación:** no reemplaza entender cada fórmula; solo evita memorizar.
-- **Ejemplo:** \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\).
-- **Error típico:** usarlo sin saber cuándo aplica cada expresión.
 
 #### CÓMO FUNCIONA
 
@@ -216,11 +155,11 @@ polos lazo cerrado = [(-2.5-4.4441j), (-2.5+4.4441j)]
 - En el punto 7, \(K_p=G(0)=20/6=10/3\).
 - El error es \(1/(1+10/3)=3/13\), y los polos del lazo confirman estabilidad.
 
-> **Error común.** Usar \(K=\omega_n^2\) cuando la ecuación no está en la forma mónica \(s^2+as+K\). Si el coeficiente de \(s^2\) no es uno, hay que normalizar primero.
+**Error común.** Usar \(K=\omega_n^2\) cuando la ecuación no está en la forma mónica \(s^2+as+K\). Si el coeficiente de \(s^2\) no es uno, hay que normalizar primero.
 
-> **Error común.** Calcular el error sin verificar los polos. Si el lazo fuera inestable, \(3/13\) no describiría ninguna salida real.
+**Error común.** Calcular el error sin verificar los polos. Si el lazo fuera inestable, \(3/13\) no describiría ninguna salida real.
 
-> **Buena práctica.** Anota al lado de cada resultado la comprobación que usaste. En la revisión final, esa nota vale más que repetir la cuenta.
+**Buena práctica.** Anota al lado de cada resultado la comprobación que usaste. En la revisión final, esa nota vale más que repetir la cuenta.
 
 #### Checkpoint 22.1
 ¿Por qué conviene resolver primero los puntos de bloques, circuito y error?
@@ -231,8 +170,6 @@ Respuesta: porque son cortos y verificables en pocos minutos. Asegurar esos punt
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Resolver el simulacro con cronómetro
 Copia los siete enunciados en una hoja, sin soluciones, y pon 90 minutos. Marca cada punto al terminarlo y anota el tiempo. Al final, compara con las soluciones del tema y clasifica cada error.
@@ -324,56 +261,11 @@ El riesgo de un formulario es confiar en él sin entender. Una fórmula aplicada
 
 El formulario de este tema está verificado con código: las fórmulas se evalúan en casos conocidos y se comparan con los valores esperados. Esa verificación es la que distingue una chuleta útil de una lista de símbolos.
 
-#### Glosario del tema
-
-**par de Laplace**
-- **Definición técnica:** correspondencia entre \(f(t)\) y \(F(s)\) para funciones elementales.
-- **En palabras sencillas:** la traducción entre tiempo y \(s\).
+#### Conceptos clave
+- **par de Laplace:** correspondencia entre \(f(t)\) y \(F(s)\) para funciones elementales.
 - **Dónde se rompe la comparación:** vale para \(t\ge0\) y condiciones iniciales nulas.
-- **Ejemplo:** \(e^{-at}\leftrightarrow1/(s+a)\).
-- **Error típico:** olvidar el escalón unitario \(1/s\) al transformar una entrada.
-
-**métrica del segundo orden**
-- **Definición técnica:** \(M_p\), \(t_s\), \(t_p\) y \(t_r\) expresadas en función de \(\zeta\) y \(\omega_n\).
-- **En palabras sencillas:** los números que describen cómo responde un sistema oscilatorio.
+- **métrica del segundo orden:** \(M_p\), \(t_s\), \(t_p\) y \(t_r\) expresadas en función de \(\zeta\) y \(\omega_n\).
 - **Dónde se rompe la comparación:** suponen segundo orden sin ceros.
-- **Ejemplo:** \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\).
-- **Error típico:** aplicarlas a un sistema con ceros cercanos.
-
-**constante de error**
-- **Definición técnica:** \(K_p\), \(K_v\) y \(K_a\), límites de \(L(s)\), \(sL(s)\) y \(s^2L(s)\) en \(s=0\).
-- **En palabras sencillas:** la ganancia que determina el error ante cada entrada.
-- **Dónde se rompe la comparación:** solo valen en lazos estables y con realimentación unitaria.
-- **Ejemplo:** tipo 1 tiene \(K_p=\infty\) y \(K_v\) finita.
-- **Error típico:** usarlas con un sensor de ganancia distinta de uno.
-
-**regla del lugar**
-- **Definición técnica:** conjunto de reglas de ramas, eje real, asíntotas, quiebres y cruce.
-- **En palabras sencillas:** el método para dibujar el camino de los polos.
-- **Dónde se rompe la comparación:** el dibujo se valida siempre con la condición de fase.
-- **Ejemplo:** \(n-m\) asíntotas desde el centroide.
-- **Error típico:** contar solo polos en la regla del eje real.
-
-**márgenes**
-- **Definición técnica:** margen de fase en el cruce de ganancia y margen de ganancia en el cruce de fase.
-- **En palabras sencillas:** los colchones antes de la inestabilidad.
-- **Dónde se rompe la comparación:** con múltiples cruces se necesita Nyquist.
-- **Ejemplo:** \(\text{MF}=180^\circ+\angle L(j\omega_c)\).
-- **Error típico:** mezclar grados y radianes.
-
-**tabla de Ziegler-Nichols**
-- **Definición técnica:** parámetros de P, PI y PID en función de \(K_u\) y \(T_u\).
-- **En palabras sencillas:** la receta de sintonía a partir de la oscilación crítica.
-- **Dónde se rompe la comparación:** supone oscilación sostenida medida con precisión.
-- **Ejemplo:** PID con \(K_p=0{,}6K_u\), \(T_i=T_u/2\), \(T_d=T_u/8\).
-- **Error típico:** confundir \(T_i\) con \(K_i\).
-
-**condición de aplicación**
-- **Definición técnica:** supuesto que debe cumplirse para que una fórmula sea válida.
-- **En palabras sencillas:** el «solo si» que acompaña a cada expresión.
-- **Dónde se rompe la comparación:** no es un detalle opcional; ignorarla invalida el resultado.
-- **Ejemplo:** \(e_{ss}=1/(1+K_p)\) exige estabilidad del lazo.
-- **Error típico:** usarla en un lazo inestable porque el número sale finito.
 
 #### CÓMO FUNCIONA
 
@@ -520,11 +412,11 @@ ts = 4/(zeta wn); ts(1,2) = 2.0
 - \(t_s=2\) s para \(\zeta=1\), \(\omega_n=2\) confirma la aproximación \(4/(\zeta\omega_n)\).
 - `solve` devuelve dos raíces; se filtra la positiva menor que uno.
 
-> **Error común.** Usar \(M_p\) en tanto por uno dentro de la fórmula. La exponencial no depende de la escala; el porcentaje se aplica al resultado, no al argumento.
+**Error común.** Usar \(M_p\) en tanto por uno dentro de la fórmula. La exponencial no depende de la escala; el porcentaje se aplica al resultado, no al argumento.
 
-> **Error común.** Confundir \(\omega_n\) con \(\omega_d\) en \(t_p\). La fórmula usa \(\omega_d=\omega_n\sqrt{1-\zeta^2}\).
+**Error común.** Confundir \(\omega_n\) con \(\omega_d\) en \(t_p\). La fórmula usa \(\omega_d=\omega_n\sqrt{1-\zeta^2}\).
 
-> **Buena práctica.** Verifica cada fórmula con un caso conocido antes de usarla en el examen. Si el caso conocido falla, la fórmula está mal recordada.
+**Buena práctica.** Verifica cada fórmula con un caso conocido antes de usarla en el examen. Si el caso conocido falla, la fórmula está mal recordada.
 
 #### Checkpoint 22.2
 ¿Qué condición debe cumplir un lazo para que \(e_{ss}=1/(1+K_p)\) describa la salida real?
@@ -535,8 +427,6 @@ Respuesta: debe ser estable. Si algún polo del lazo cerrado tiene parte real no
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Armar la hoja de una página
 Organiza el formulario en seis bloques: Laplace, primer y segundo orden, errores, lugar de raíces, Bode y sintonía. En cada fórmula anota la condición de aplicación al margen.
@@ -593,4 +483,40 @@ La disciplina de anotar condiciones evita el error más caro: aplicar una fórmu
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 23: Nyquist](/curso/control-1/23) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Criterio de Nyquist**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Simulacro y formulario** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Simulacro y formulario** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Simulacro y formulario** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

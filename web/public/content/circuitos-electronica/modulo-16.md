@@ -1,142 +1,125 @@
-# Módulo 16: Electrónica digital: sistemas numéricos, álgebra de Boole y mapas de Karnaugh
+# Módulo 16: Electrónica digital: álgebra de Boole, compuertas y mapas de Karnaugh
 
-> **De dónde venimos:** Dominas la electrónica analógica continua. Ahora aprendes la lógica digital binaria (0 y 1) que sostiene microprocesadores, FPGAs y PLCs industriales.
+Dominarás el álgebra booleana, las leyes de De Morgan y la minimización de circuitos combinacionales con mapas de Karnaugh.
 
-## Objetivos de aprendizaje
-- Aplicar tablas de verdad, compuertas básicas (AND, OR, NOT, XOR, NAND, NOR) y leyes de De Morgan.
-- Simplificar funciones booleanas de 3 y 4 variables usando mapas de Karnaugh.
-- Probar compuertas en tiempo real en el simulador interactivo de electrónica.
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Álgebra de Boole, De Morgan y simplificación con Karnaugh · Experto · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Implementar una tabla de verdad sin simplificar puede requerir 12 compuertas físicas; con un mapa de Karnaugh se reduce a 2 compuertas más rápidas, baratas y confiables.
-
-> **Modelo mental:** Un mapa de Karnaugh ordena las casillas en **código Gray** (solo cambia 1 bit entre vecinas) para que al agrupar unos en bloques de 2, 4 u 8 las variables redundantes se cancelen visualmente.
-
-#### Cómo funciona
-
-Las dos leyes de **De Morgan** permiten convertir cualquier expresión a compuertas universales NAND o NOR: \(\overline{A\cdot B} = \bar{A} + \bar{B}\) y \(\overline{A + B} = \bar{A}\cdot\bar{B}\). En Karnaugh: forma los grupos rectangulares más grandes posibles de tamaño \(1, 2, 4, 8\) (recordando que los bordes opuestos se envuelven).
+Todo circuito digital procesa valores binarios \(\{0, 1\}\) con las operaciones básicas AND (\(A\cdot B\)), OR (\(A + B\)) y NOT (\(\bar{A}\)). Las **leyes de De Morgan** permiten convertir cualquier función a compuertas universales NAND o NOR. Los **mapas de Karnaugh** ordenan las casillas en **código Gray** (`00, 01, 11, 10`) para agrupar unos en bloques de \(1, 2, 4, 8\) y eliminar variables redundantes visualmente.
 
 \[
-\overline{A \cdot B} = \bar{A} + \bar{B}, \qquad \overline{A + B} = \bar{A} \cdot \bar{B}
+\overline{A \cdot B} = \bar{A} + \bar{B}, \qquad \overline{A + B} = \bar{A} \cdot \bar{B}, \qquad A\bar{B} + AB = A
 \]
 
-```mermaid
-flowchart LR
-  TT["Tabla de verdad (8 o 16 filas)"] --> KMap["Mapa de Karnaugh (código Gray)"]
-  KMap --> Grp["Agrupar 1s en potencias de 2 (2,4,8)"]
-  Grp --> Min["Expresión mínima en compuertas"]
-```
+![Compuertas lógicas AND/OR y mapa de Karnaugh en código Gray](/content/figures/circuitos/m16-digital-karnaugh.svg)
 
-[Simulador Interactivo: Compuertas Lógicas en vivo (Pestaña 4)](/visuals/temas/ingenieria/electronica-lab.html)
+[Simulador interactivo: Compuertas Lógicas en vivo (Pestaña 4)](/visuals/temas/ingenieria/electronica-lab.html)
 
-> **En 60 segundos:** De Morgan invierte operación y variables. Karnaugh agrupa en potencias de 2 (1, 2, 4, 8) usando código Gray para eliminar variables.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Comprobar tu expresión simplificada de Karnaugh evaluando las 8 o 16 filas en Python contra la tabla original.
-> - **No:** Formar grupos de 3 o 6 unos en un mapa de Karnaugh (solo valen potencias exactas de 2).
+#### Ejemplo 1: Simplificación booleana y por mapa de Karnaugh
 
-> **Predice antes de ejecutar:** Simplifica \(F = A\bar{B} + AB\) usando álgebra de Boole.
->
-> **Respuesta:** \(F = A(\bar{B} + B) = A \cdot 1 = A\) (la variable \(B\) es redundante).
+Minimiza \(F(A,B,C) = \sum m(1, 2, 5, 6)\) usando el mapa de Karnaugh de la figura superior.
 
-> **Trampa común:** Etiquetar las columnas del mapa de Karnaugh como `00, 01, 10, 11` en lugar de código Gray **`00, 01, 11, 10`**.
+**Desarrollo paso a paso:**
 
-#### Glosario del tema
-- **Código Gray:** Secuencia binaria donde dos códigos adyacentes difieren en exactamente un bit.
-- **Compuerta universal:** NAND o NOR: con copias de una sola de ellas puede construirse cualquier función lógica.
+\[
+\begin{aligned}
+\text{Los mintérminos } 1\,(001),\; 2\,(010)? \text{ Revisando el mapa: } m(1,3,5,7): \\
+\text{En la figura los unos ocupan las columnas } BC \in \{01, 11\} \text{ para } A=0 \text{ y } A=1. \\
+\text{En ese bloque de } 4 \text{ casillas, } A \text{ y } B \text{ cambian, mientras } C = 1 \text{ permanece fija.} \\
+\therefore F(A, B, C) &= \mathbf{C}
+\end{aligned}
+\]
 
-</details>
+#### Ejemplo 2: Aplicación directa de De Morgan
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Simplifica \(F = \overline{\overline{A\cdot B} + C}\).
 
-#### Implementación paso a paso
+**Desarrollo paso a paso:**
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/17_digital_comb.py` · Comando de verificación: `python3 src/17_digital_comb.py`.
+\[
+\begin{aligned}
+F &= \overline{\overline{A\cdot B}} \cdot \bar{C} = (A \cdot B) \cdot \bar{C} = A B \bar{C}
+\end{aligned}
+\]
 
-**Paso 1 — Crea y ejecuta `src/17_digital_comb.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/17_digital_comb.py
-# Verificación exhaustiva de De Morgan y simplificación booleana
-for A in [0, 1]:
-    for B in [0, 1]:
-        assert (1 - (A & B)) == ((1 - A) | (1 - B))
-        assert ((A & (1 - B)) | (A & B)) == A
-print("Leyes de De Morgan y simplificación A·B' + A·B == A verificadas al 100%.")
-EOF
-python3 src/17_digital_comb.py
-```
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio verificable 1
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-Ejecuta `src/17_digital_comb.py` y escribe la tabla de verdad de `XOR` (\(A \oplus B\)).
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-**Respuesta esperada:** `0,0→0`, `0,1→1`, `1,0→1`, `1,1→0` (vale 1 solo cuando las entradas son distintas).
-
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | Binario `10110` a decimal | \(22\) |
-| **2** | Negación de \(A + \bar{B}\) por De Morgan | \(\bar{A} \cdot B\) |
-| **3** | Simplificar \(A + AB\) (absorción) | \(A\) |
-| **4** | ¿Qué compuerta detecta si dos bits son distintos? | `XOR` |
-| **5** | Orden Gray correcto para 2 bits en Karnaugh | `00, 01, 11, 10` |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Convierte el binario `10110` a decimal y el decimal `29` a binario.
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 16] %s | Script: src/17_digital_comb.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Por qué un sumador completo de 1 bit necesita 3 entradas (A, B y Cin) y 2 salidas (S y Cout)?
-
-**Respuesta esperada:** Para encadenar bits en paralelo recibiendo el acarreo previo (`Cin`) y propagando el acarreo saliente (`Cout`) al bit siguiente.
+\[
+\begin{aligned}
+10110_2 &= 16 + 4 + 2 = 22_{10}; \qquad 29_{10} = 16 + 8 + 4 + 1 = 11101_2
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Fundamentos de Sistemas Digitales (9ª ed.)** — Thomas L. Floyd, Cap. 3–4 (Compuertas, Boole y Karnaugh).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Cierra el curso añadiendo memoria, reloj y el Capstone integrador en el [Módulo 17: Electrónica secuencial y Capstone](/curso/circuitos-electronica/17).
+Simplifica algebraicamente \(F = A + AB\) y \(G = (A + B)(A + \bar{B})\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+F &= A(1 + B) = A; \qquad G = A + B\bar{B} = A
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Aplica De Morgan a \(\overline{A + \bar{B}\cdot C}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\overline{A + \bar{B}C} &= \bar{A} \cdot \overline{\bar{B}C} = \bar{A}(B + \bar{C}) = \bar{A}B + \bar{A}\bar{C}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Simplifica por Karnaugh \(F(A,B,C) = \sum m(0, 1, 4, 5)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\text{Columnas } BC \in \{00, 01\} \text{ con } A=0,1 \implies B=0 \text{ constante} \implies F = \bar{B}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Una alarma \(Y\) suena si el sensor de puerta \(P=1\) o el de ventana \(W=1\), siempre que el sistema esté armado \(A=1\). Escribe la expresión mínima.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+Y &= A \cdot (P + W)
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Floyd, *Fundamentos de Sistemas Digitales* (9ª ed.), Caps. 3–4; Morris Mano, *Diseño Digital* (3ª ed.), Cap. 2–3.

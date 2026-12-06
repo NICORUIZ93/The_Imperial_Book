@@ -1,12 +1,8 @@
 # Módulo 7: Trabajo en segundo plano
 
-> **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`:
->
-> 
->
-> Pulsa **Sync Now**. Sin `work-runtime-ktx`, `import androidx.work.CoroutineWorker` no compila.
+**Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`:
 
-> **De dónde venimos:** En el [Módulo 6: Hilt](/curso/android/6) cerraste *Práctica verificable de Hilt*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Trabajo en segundo plano**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+Pulsa **Sync Now**. Sin `work-runtime-ktx`, `import androidx.work.CoroutineWorker` no compila.
 
 ## Aprende construyendo
 
@@ -21,29 +17,14 @@ Al finalizar este tema podrás:
 - encolar trabajo único persistente con `enqueueUniqueWork` y políticas de conflicto como `ExistingWorkPolicy.KEEP`;
 - probar la lógica de `doWork()` de forma aislada y rápida usando `TestListenableWorkerBuilder`.
 
-> **Problema real:** Si lanzas la sincronización de datos pendientes dentro de `viewModelScope.launch`, en cuanto el usuario cierra la app o Android mata el proceso para liberar RAM, la corrutina se cancela a mitad de camino y los cambios locales nunca llegan al servidor.
+**Problema real:** Si lanzas la sincronización de datos pendientes dentro de `viewModelScope.launch`, en cuanto el usuario cierra la app o Android mata el proceso para liberar RAM, la corrutina se cancela a mitad de camino y los cambios locales nunca llegan al servidor.
 
-> **Modelo mental:** WorkManager es una ventanilla de mensajería con registro en disco (base de datos interna respaldada por `JobScheduler`): aunque el proceso de tu app muera o el dispositivo se reinicie, el pedido queda anotado en el sistema y Android levantará tu `CoroutineWorker` en el momento seguro para completarlo.
+**Modelo mental:** WorkManager es una ventanilla de mensajería con registro en disco (base de datos interna respaldada por `JobScheduler`): aunque el proceso de tu app muera o el dispositivo se reinicie, el pedido queda anotado en el sistema y Android levantará tu `CoroutineWorker` en el momento seguro para completarlo.
 
-#### Glosario del tema
-
-**`CoroutineWorker`**
-- **Definición técnica:** Subclase de `ListenableWorker` que expone `suspend fun doWork(): Result` ejecutándose por defecto en `Dispatchers.Default` con soporte integrado para cancelación cooperativa.
-- **En palabras sencillas:** El trabajador en segundo plano preparado para corrutinas que hace una tarea suspendida y devuelve si tuvo éxito, falló o debe reintentarse.
-- **Ejemplo:** `class SincronizarWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params)`.
-- **Error típico:** Bloquear el hilo innecesariamente con `runBlocking` dentro de `doWork()` cuando el método ya es `suspend`.
-
-**`CancellationException`**
-- **Definición técnica:** Excepción de `kotlinx.coroutines` lanzada cuando WorkManager o el sistema cancelan un trabajo activo (por ejemplo, al perderse una constraint o vencerse la ventana de ejecución).
-- **En palabras sencillas:** La señal ordenada de «detente ya» que envía el sistema cuando ya no debes seguir trabajando.
-- **Ejemplo:** `catch (e: CancellationException) { throw e }` antes de `catch (e: Exception) { Result.retry() }`.
-- **Error típico:** Capturar `Exception` genérica incluyendo `CancellationException` y devolver `Result.retry()`, impidiendo que la corrutina se cancele limpiamente.
-
-**`enqueueUniqueWork`**
-- **Definición técnica:** Método de `WorkManager` que encola un `OneTimeWorkRequest` asociado a un nombre único y a una `ExistingWorkPolicy` (`KEEP`, `REPLACE`, `APPEND`) para evitar duplicados concurrentes.
-- **En palabras sencillas:** Asegurar que, si el usuario pulsa sincronizar cinco veces seguidas, no se apilen cinco trabajos idénticos sino que se respete el que ya está en cola.
-- **Ejemplo:** `WorkManager.getInstance(this).enqueueUniqueWork("sincronizar", ExistingWorkPolicy.KEEP, solicitud)`.
-- **Error típico:** Usar `enqueue()` repetidamente sin nombre único, disparando múltiples sincronizaciones simultáneas contra la API y la base de datos.
+#### Conceptos clave
+- **`CoroutineWorker`:** Subclase de `ListenableWorker` que expone `suspend fun doWork(): Result` ejecutándose por defecto en `Dispatchers.Default` con soporte integrado para cancelación cooperativa.
+- **`CancellationException`:** Excepción de `kotlinx.coroutines` lanzada cuando WorkManager o el sistema cancelan un trabajo activo (por ejemplo, al perderse una constraint o vencerse la ventana de ejecución).
+- **`enqueueUniqueWork`:** Método de `WorkManager` que encola un `OneTimeWorkRequest` asociado a un nombre único y a una `ExistingWorkPolicy` (`KEEP`, `REPLACE`, `APPEND`) para evitar duplicados concurrentes.
 
 #### CÓMO FUNCIONA
 
@@ -63,8 +44,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -187,23 +166,13 @@ Al finalizar este tema podrás:
 - configurar un `PeriodicWorkRequestBuilder` respetando el intervalo mínimo de 15 minutos;
 - explicar cómo el agrupamiento de trabajos y el ahorro de batería (Doze) afectan la puntualidad de la ejecución.
 
-> **Problema real:** Una app intenta sincronizar archivos grandes cada 2 minutos sin verificar la red ni la batería. El resultado es un drenaje rápido de batería, consumo inesperado de datos móviles del usuario y restricciones severas por parte de Android (App Standby Buckets / Doze mode).
+**Problema real:** Una app intenta sincronizar archivos grandes cada 2 minutos sin verificar la red ni la batería. El resultado es un drenaje rápido de batería, consumo inesperado de datos móviles del usuario y restricciones severas por parte de Android (App Standby Buckets / Doze mode).
 
-> **Modelo mental:** WorkManager no es un despertador exacto (`AlarmManager`), sino un gestor de mantenimiento oportunista: tú declaras los requisitos mínimos (`Constraints`) y el periodo mínimo (15 minutos o más), y el sistema agrupa tu tarea con las de otras apps en ventanas de mantenimiento para encender la radio y la CPU el menor número de veces posible.
+**Modelo mental:** WorkManager no es un despertador exacto (`AlarmManager`), sino un gestor de mantenimiento oportunista: tú declaras los requisitos mínimos (`Constraints`) y el periodo mínimo (15 minutos o más), y el sistema agrupa tu tarea con las de otras apps en ventanas de mantenimiento para encender la radio y la CPU el menor número de veces posible.
 
-#### Glosario del tema
-
-**`Constraints`**
-- **Definición técnica:** Conjunto inmutable de requisitos del sistema (`NetworkType`, batería no baja, carga, almacenamiento, reposo) que deben cumplirse simultáneamente antes de ejecutar un `WorkRequest`.
-- **En palabras sencillas:** La lista de condiciones previas que debe cumplir el teléfono para dar luz verde al worker.
-- **Ejemplo:** `Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()`.
-- **Error típico:** Usar `NetworkType.CONNECTED` pensando que restringe a Wi-Fi (para Wi-Fi/red sin medición se usa `NetworkType.UNMETERED`).
-
-**`PeriodicWorkRequestBuilder`**
-- **Definición técnica:** Constructor de WorkManager para tareas recurrentes cuyo intervalo mínimo permitido por la plataforma es de 15 minutos (`PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS`).
-- **En palabras sencillas:** El planificador para tareas repetitivas periódicas (como respaldos o sincronización en segundo plano) con ritmo aproximado, nunca al segundo exacto.
-- **Ejemplo:** `PeriodicWorkRequestBuilder<SincronizarWorker>(15, TimeUnit.MINUTES).setConstraints(constraints).build()`.
-- **Error típico:** Pasar `5, TimeUnit.MINUTES` esperando ejecuciones cada 5 minutos; WorkManager lo ajusta internamente a 15 minutos sin lanzar excepción.
+#### Conceptos clave
+- **`Constraints`:** Conjunto inmutable de requisitos del sistema (`NetworkType`, batería no baja, carga, almacenamiento, reposo) que deben cumplirse simultáneamente antes de ejecutar un `WorkRequest`.
+- **`PeriodicWorkRequestBuilder`:** Constructor de WorkManager para tareas recurrentes cuyo intervalo mínimo permitido por la plataforma es de 15 minutos (`PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS`).
 
 #### CÓMO FUNCIONA
 
@@ -236,8 +205,6 @@ Las constraints declaran condiciones del sistema que deben cumplirse antes de ej
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Constraints ─────────────────────────────┐
@@ -309,23 +276,13 @@ Al finalizar este tema podrás:
 - verificar desde `adb shell dumpsys jobscheduler` que el trabajo encolado persiste incluso tras matar el proceso de la app;
 - identificar los requisitos de plataforma (`NotificationChannel` y permiso `POST_NOTIFICATIONS`) para que la notificación sea visible.
 
-> **Problema real:** Una sincronización larga termina bien en segundo plano, pero el usuario nunca se entera de que sus facturas o mensajes ya están descargados. O peor: el desarrollador emite la notificación desde `doWork()` sin crear el `NotificationChannel` en Android 8+ o sin solicitar `POST_NOTIFICATIONS` en Android 13+, y la notificación desaparece sin error en consola.
+**Problema real:** Una sincronización larga termina bien en segundo plano, pero el usuario nunca se entera de que sus facturas o mensajes ya están descargados. O peor: el desarrollador emite la notificación desde `doWork()` sin crear el `NotificationChannel` en Android 8+ o sin solicitar `POST_NOTIFICATIONS` en Android 13+, y la notificación desaparece sin error en consola.
 
-> **Modelo mental:** Un `CoroutineWorker` no tiene ventana ni UI propia: su única vía directa para avisar al usuario fuera de la app es publicar un mensaje en el buzón del sistema operativo (`NotificationManagerCompat`), identificado por un canal registrado (`NotificationChannel`) y un ID numérico.
+**Modelo mental:** Un `CoroutineWorker` no tiene ventana ni UI propia: su única vía directa para avisar al usuario fuera de la app es publicar un mensaje en el buzón del sistema operativo (`NotificationManagerCompat`), identificado por un canal registrado (`NotificationChannel`) y un ID numérico.
 
-#### Glosario del tema
-
-**`NotificationCompat.Builder`**
-- **Definición técnica:** Constructor de AndroidX que permite definir título, texto, ícono pequeño (`setSmallIcon`) y prioridad de una notificación manteniendo compatibilidad entre versiones de API.
-- **En palabras sencillas:** El formulario para armar una tarjeta de aviso antes de enviarla al sistema de notificaciones.
-- **Ejemplo:** `NotificationCompat.Builder(contexto, "canal_sincronizacion").setContentTitle("Sincronización completada").build()`.
-- **Error típico:** Omitir `setSmallIcon(...)` en una notificación real de producción (en tiempo de ejecución Android exige un ícono válido o lanza `IllegalArgumentException` al mostrarla).
-
-**`NotificationManagerCompat`**
-- **Definición técnica:** Envoltorio compatible de AndroidX sobre `NotificationManager` del sistema para publicar (`notify`), actualizar o cancelar notificaciones desde cualquier `Context`.
-- **En palabras sencillas:** El cartero oficial que entrega la notificación construida en la barra de estado del dispositivo.
-- **Ejemplo:** `NotificationManagerCompat.from(contexto).notify(1, notificacion)`.
-- **Error típico:** Llamar a `notify()` sin comprobar permiso `POST_NOTIFICATIONS` en Android 13+ (API 33+) o sin haber creado previamente el `NotificationChannel` en API 26+.
+#### Conceptos clave
+- **`NotificationCompat.Builder`:** Constructor de AndroidX que permite definir título, texto, ícono pequeño (`setSmallIcon`) y prioridad de una notificación manteniendo compatibilidad entre versiones de API.
+- **`NotificationManagerCompat`:** Envoltorio compatible de AndroidX sobre `NotificationManager` del sistema para publicar (`notify`), actualizar o cancelar notificaciones desde cualquier `Context`.
 
 #### CÓMO FUNCIONA
 
@@ -356,8 +313,6 @@ Disparar una notificación local desde dentro de `doWork()` al completar la sinc
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── CoroutineWorker.doWork() completa exitosamente ──┐
@@ -411,7 +366,7 @@ class SincronizarWorkerConNotificacion(
 ./gradlew :app:compileDebugKotlin
 ```
 
-> **Trampa común:** Usar `"canal_sincronizacion"` en `NotificationCompat.Builder` sin haber creado ese `NotificationChannel` en Android 8+ (API 26+), olvidar `.setSmallIcon(...)` en runtime, o no pedir `POST_NOTIFICATIONS` en Android 13+ (API 33+) hace que la notificación nunca aparezca en pantalla aunque `doWork()` devuelva `Result.success()`.
+**Trampa común:** Usar `"canal_sincronizacion"` en `NotificationCompat.Builder` sin haber creado ese `NotificationChannel` en Android 8+ (API 26+), olvidar `.setSmallIcon(...)` en runtime, o no pedir `POST_NOTIFICATIONS` en Android 13+ (API 33+) hace que la notificación nunca aparezca en pantalla aunque `doWork()` devuelva `Result.success()`.
 
 #### Ejercicio verificable 3
 Avanzado. Tu `SincronizarWorkerConNotificacion` compila y devuelve `Result.success()`, pero al ejecutarse en un dispositivo con Android 14 no muestra ninguna notificación. Menciona dos causas habituales a nivel de configuración o plataforma Android.
@@ -427,4 +382,40 @@ En Android 8+ (API 26+), si el `NotificationChannel` con ID `"canal_sincronizaci
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 8: Android como plataforma](/curso/android/8) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Android como plataforma — Intents, broadcasts, servicios y content providers**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Trabajo en segundo plano** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Trabajo en segundo plano** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Trabajo en segundo plano** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

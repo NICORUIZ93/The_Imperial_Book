@@ -1,7 +1,5 @@
 # Módulo 6: Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)
 
-> **De dónde venimos:** En el [Módulo 5: JOINs a fondo](/curso/sql/5) dejaste listo en `~/labs/sql/tienda-aurora`: *Consultas multi-tabla de facturación, clientes sin compras y catálogo vendido sobre aurora.db*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)**.
-
 ## Aprende construyendo
 
 ### Tema 1: Subconsultas con EXISTS frente a IN (y la trampa de NOT IN con NULL) · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - encontrar productos sin ventas en `aurora.db`: Detecta el Monitor (`MON-005`) al instante
 - entender subconsultas escalares: Como comparar contra `(SELECT AVG(precio_centavos) FROM productos)`
 
-> **Antes de empezar:** ¿Quieres encontrar los clientes que han comprado Tecnología o productos que nunca se han vendido? Puedes usar subconsultas, pero `NOT IN` esconde una trampa mortal con `NULL`.
+**Problema real:** Una consulta `WHERE id NOT IN (SELECT producto_id FROM ...)` devuelve CERO filas si tan solo una fila de la subconsulta contiene `NULL`.
 
-> **Problema real:** Una consulta `WHERE id NOT IN (SELECT producto_id FROM ...)` devuelve CERO filas si tan solo una fila de la subconsulta contiene `NULL`.
-
-> **Modelo mental:** `EXISTS` pregunta «¿existe al menos una fila que cumpla esto?» y se detiene apenas encuentra la primera coincidencia, además de ser inmune a la trampa de `NULL`.
+**Modelo mental:** `EXISTS` pregunta «¿existe al menos una fila que cumpla esto?» y se detiene apenas encuentra la primera coincidencia, además de ser inmune a la trampa de `NULL`.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Encontrar productos sin ventas en `aurora.db`:** Detecta el Monitor (`MON-005`) al instante.
 3. **Entender subconsultas escalares:** Como comparar contra `(SELECT AVG(precio_centavos) FROM productos)`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`EXISTS` / `NOT EXISTS`:** Predicado booleano que verifica si una subconsulta correlacionada devuelve al menos una fila.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `19_not_exists.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 19_not_exists.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `19_not_exists.sql`:
 
@@ -64,19 +58,16 @@ sqlite3 -header -column aurora.db < 19_not_exists.sql
 
 Devuelve `MON-005` (Monitor 27 pulgadas), que todavía no figura en ningún `items_pedido`.
 
-> **Salida esperada:**
-> ```text
-> sku      nombre
-> MON-005  Monitor 27 pulgadas
-> ```
+**Salida esperada:**
+```text
+sku      nombre
+MON-005  Monitor 27 pulgadas
+```
 
 > **Trampa común:** Usar `NOT IN` sobre una columna nullable: `x NOT IN (1, NULL)` evalúa `x <> 1 AND x <> NULL`, lo cual nunca es `TRUE`.
 
-> **Si algo falla:**
-> - **¿Qué significa `SELECT 1` dentro de `EXISTS`?** Solo indica presencia de fila; el motor ni siquiera lee columnas innecesarias.
-
-> **Dudas frecuentes:**
-> - *¿`EXISTS` siempre gana a `IN`?* Para listas pequeñas constantes (`IN ("Bebidas", "Hogar")`), `IN` es perfecto; para subconsultas sobre tablas, `EXISTS`/`NOT EXISTS` es más seguro.
+**Si algo falla:**
+- **¿Qué significa `SELECT 1` dentro de `EXISTS`?** Solo indica presencia de fila; el motor ni siquiera lee columnas innecesarias.
 
 #### Ejercicio verificable 1
 ¿Por qué `NOT EXISTS` es más seguro que `NOT IN` cuando la subconsulta puede devolver valores `NULL`?
@@ -96,11 +87,9 @@ Al terminar este tema sabrás:
 - evitar repetir la misma expresión agregada varias veces: Calcula una sola vez y reutiliza
 - ejecutar el ranking de gasto por cliente en `aurora.db`: Muestra cuánto ha gastado cada cliente en total
 
-> **Antes de empezar:** Anidar 3 subconsultas una dentro de otra produce código imposible de leer y depurar. Una **CTE** (`WITH nombre AS (...)`) convierte esa consulta en pasos nombrados de arriba hacia abajo.
+**Problema real:** Un analista hereda una consulta de 90 líneas con 4 niveles de paréntesis anidados y tarda 2 horas en cambiar un filtro.
 
-> **Problema real:** Un analista hereda una consulta de 90 líneas con 4 niveles de paréntesis anidados y tarda 2 horas en cambiar un filtro.
-
-> **Modelo mental:** Una CTE es como crear variables intermedias con nombre claro: paso 1 calcula `totales_por_pedido`, paso 2 suma `gasto_por_cliente` y al final haces un `SELECT` limpio.
+**Modelo mental:** Una CTE es como crear variables intermedias con nombre claro: paso 1 calcula `totales_por_pedido`, paso 2 suma `gasto_por_cliente` y al final haces un `SELECT` limpio.
 
 #### Cómo funciona
 
@@ -113,7 +102,7 @@ flowchart LR
 2. **Evitar repetir la misma expresión agregada varias veces:** Calcula una sola vez y reutiliza.
 3. **Ejecutar el ranking de gasto por cliente en `aurora.db`:** Muestra cuánto ha gastado cada cliente en total.
 
-#### Glosario del tema
+#### Conceptos clave
 - **CTE (Common Table Expression):** Consulta temporal con nombre definida mediante `WITH` que vive durante la ejecución de una sentencia SQL.
 
 </details>
@@ -122,8 +111,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `20_cte_gasto_clientes.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 20_cte_gasto_clientes.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `20_cte_gasto_clientes.sql`:
 
@@ -155,18 +142,15 @@ sqlite3 -header -column aurora.db < 20_cte_gasto_clientes.sql
 
 Además de ser clarísima, pre-agregar `totales_pedido` en la primera CTE evita cualquier riesgo de fan-out.
 
-> **Salida esperada:**
-> ```text
-> Ana Lopez: 149.60 | Luis Perez: 83.90 | Sofia Ruiz: 0.0
-> ```
+**Salida esperada:**
+```text
+Ana Lopez: 149.60 | Luis Perez: 83.90 | Sofia Ruiz: 0.0
+```
 
 > **Trampa común:** Olvidar que una CTE solo existe dentro de esa consulta puntual (si necesitas reutilizarla en 10 reportes, crea una `VIEW`).
 
-> **Si algo falla:**
-> - **En PostgreSQL 12+:** El optimizador puede hacer *inline* de CTEs automáticamente o materializarlas con `AS MATERIALIZED`.
-
-> **Dudas frecuentes:**
-> - *¿Las CTEs funcionan con `UPDATE` o `DELETE`?* Sí, en PostgreSQL y SQLite moderno puedes anteponer `WITH ...` a `UPDATE`/`DELETE`.
+**Si algo falla:**
+- **En PostgreSQL 12+:** El optimizador puede hacer *inline* de CTEs automáticamente o materializarlas con `AS MATERIALIZED`.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja de legibilidad y corrección aporta pre-agregar en una CTE `totales_pedido` antes de unir con `clientes`?
@@ -186,11 +170,9 @@ Al terminar este tema sabrás:
 - usar `union all` (más rápido que `union`): Evita deduplicación innecesaria en series
 - generar una serie de 5 días para reportes continuos: Luego haces `LEFT JOIN` contra tus ventas diarias para mostrar `0` en días sin ventas
 
-> **Antes de empezar:** ¿Cómo consultas un árbol de categorías (`Tecnologia -> Perifericos -> Teclados`) de profundidad desconocida o generas todos los días de un mes sin huecos? Con `WITH RECURSIVE`.
+**Problema real:** Un reporte diario omite los días sin ventas en la gráfica porque solo existen filas en los días con pedidos.
 
-> **Problema real:** Un reporte diario omite los días sin ventas en la gráfica porque solo existen filas en los días con pedidos.
-
-> **Modelo mental:** Una CTE recursiva tiene 2 piezas unidas por `UNION ALL`: el **caso base** (dónde empiezas) y el **paso recursivo** (cómo avanzas un nivel más) con una condición de parada clara.
+**Modelo mental:** Una CTE recursiva tiene 2 piezas unidas por `UNION ALL`: el **caso base** (dónde empiezas) y el **paso recursivo** (cómo avanzas un nivel más) con una condición de parada clara.
 
 #### Cómo funciona
 
@@ -203,7 +185,7 @@ flowchart LR
 2. **Usar `UNION ALL` (más rápido que `UNION`):** Evita deduplicación innecesaria en series.
 3. **Generar una serie de 5 días para reportes continuos:** Luego haces `LEFT JOIN` contra tus ventas diarias para mostrar `0` en días sin ventas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`WITH RECURSIVE`:** CTE capaz de referenciarse a sí misma para recorrer árboles, grafos o generar secuencias.
 
 </details>
@@ -212,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `21_cte_recursiva_dias.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 21_cte_recursiva_dias.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `21_cte_recursiva_dias.sql`:
 
@@ -240,18 +220,15 @@ sqlite3 -header -column aurora.db < 21_cte_recursiva_dias.sql
 
 Muestra los 5 días consecutivos (`2026-02-14` a `2026-02-18`), con `1` pedido el día 14 y `0` en los días sin ventas.
 
-> **Salida esperada:**
-> ```text
-> 5 filas del 2026-02-14 (1) al 2026-02-18 (0)
-> ```
+**Salida esperada:**
+```text
+5 filas del 2026-02-14 (1) al 2026-02-18 (0)
+```
 
-> **Trampa común:** Olvidar la condición de parada `WHERE dia < ...` o tener ciclos en un grafo padre-hijo sin limitar profundidad.
+**Trampa común:** Olvidar la condición de parada `WHERE dia < ...` o tener ciclos en un grafo padre-hijo sin limitar profundidad.
 
-> **Si algo falla:**
-> - **En PostgreSQL:** Para series de fechas puedes usar la función nativa `generate_series("2026-02-14"::date, "2026-02-18"::date, "1 day")`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito ciclos infinitos en un árbol?* Llevando un contador `nivel` y poniendo `WHERE nivel < 20`.
+**Si algo falla:**
+- **En PostgreSQL:** Para series de fechas puedes usar la función nativa `generate_series("2026-02-14"::date, "2026-02-18"::date, "1 day")`.
 
 #### Ejercicio verificable 3
 ¿Qué dos partes obligatorias componen una CTE recursiva (`WITH RECURSIVE`)?
@@ -260,4 +237,40 @@ Muestra los 5 días consecutivos (`2026-02-14` a `2026-02-18`), con `1` pedido e
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Reportes modulares con CTEs encadenadas y una CTE recursiva de categorías en aurora.db* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 7: Funciones de ventana](/curso/sql/7) continuaremos sobre estos mismos archivos para avanzar a **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 17: Infraestructura como código con CloudFormation
 
-> **De dónde venimos:** En el [Módulo 16: ECR / ECS](/curso/cloud/16) cerraste *Práctica verificable de ECR / ECS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Infraestructura como código con CloudFormation**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Stack, Template y por qué no crear recursos manualmente con la CLI · Avanzado · 45 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: declarar infraestructura AWS desde cero mediante una plantilla YAML de CloudFormation parametrizada y desplegarla de forma repetible como un stack unificado. Prerrequisitos: Floci corriendo y `eval "$(floci env)"` cargado (Laboratorio 1.2); verifica `aws --version`.
 
-> **Problema real:** Crear un bucket S3, una cola SQS y permisos IAM con comandos sueltos de la CLI funciona el primer día en `dev`, pero cuando hay que replicar el entorno en `staging` y `prod` aparecen diferencias invisibles: nombres distintos, políticas olvidadas y recursos huérfanos que nadie se atreve a borrar porque no queda rastro de qué aplicación los creó. Sin Infraestructura como Código (IaC), cada entorno se vuelve un copo de nieve irreproducible y un `rollback` manual puede destruir datos en producción.
+**Problema real:** Crear un bucket S3, una cola SQS y permisos IAM con comandos sueltos de la CLI funciona el primer día en `dev`, pero cuando hay que replicar el entorno en `staging` y `prod` aparecen diferencias invisibles: nombres distintos, políticas olvidadas y recursos huérfanos que nadie se atreve a borrar porque no queda rastro de qué aplicación los creó. Sin Infraestructura como Código (IaC), cada entorno se vuelve un copo de nieve irreproducible y un `rollback` manual puede destruir datos en producción.
 
-> **Modelo mental:** Un Template es el plano declarativo (qué estado final quieres, no qué pasos imperativos seguir), y un Stack es la instancia viva de ese plano en la nube. CloudFormation resuelve el grafo de dependencias entre recursos (`!Ref`, `!Sub`), los crea o actualiza en orden y, si un paso falla en medio del despliegue, puede revertir automáticamente todo el stack al último estado sano (rollback atómico).
+**Modelo mental:** Un Template es el plano declarativo (qué estado final quieres, no qué pasos imperativos seguir), y un Stack es la instancia viva de ese plano en la nube. CloudFormation resuelve el grafo de dependencias entre recursos (`!Ref`, `!Sub`), los crea o actualiza en orden y, si un paso falla en medio del despliegue, puede revertir automáticamente todo el stack al último estado sano (rollback atómico).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Template (Plantilla):** Archivo YAML o JSON declarativo que describe recursos, parámetros de entrada y salidas (`Outputs`) sin especificar llamadas imperativas paso a paso.
 - **Stack:** Unidad lógica de gestión en CloudFormation que agrupa todos los recursos creados a partir de una plantilla para crearlos, actualizarlos o eliminarlos en bloque.
 - **Rollback automático:** Mecanismo de seguridad por el cual CloudFormation revierte todos los cambios parciales cuando un recurso del stack falla al crearse o actualizarse.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: declarar infraestructura AWS desde cero mediante
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Fijar nombres físicos estáticos sin parametrizar (`BucketName: rutaflow-evidencias`) en recursos globales como S3: al desplegar el mismo template en otra región, cuenta o entorno (`prod`), el despliegue falla con `BucketAlreadyExists` o impide que CloudFormation realice reemplazos sin colisión de nombres. Asimismo, usar `aws cloudformation delete-stack` sobre un stack con un bucket no vacío fallará hasta vaciar los objetos o configurar `DeletionPolicy: Retain`.
 
@@ -96,11 +92,11 @@ Despliega `plantilla.yaml` como un nuevo stack llamado `rutaflow-evidencias-prod
 #### Objetivos
 Al finalizar este tema podrás: revisar un plan de cambios de infraestructura antes de aplicarlo mediante Change Sets de CloudFormation para anticipar si una actualización modifica o reemplaza recursos con pérdida de datos. Prerrequisitos: el stack `rutaflow-evidencias` del Tema 1; verifica `aws --version`.
 
-> **Problema real:** Un ingeniero modifica una propiedad crítica en una plantilla —como el nombre de una tabla DynamoDB, el motor de una base de datos RDS o el `BucketName` de S3— y ejecuta `aws cloudformation deploy` directo sobre producción. CloudFormation interpreta que esa propiedad no admite actualización in-place y ejecuta un `Replacement: True`, borrando el recurso original (junto con sus datos) y creando uno nuevo vacío sin que nadie hubiera revisado el impacto previamente.
+**Problema real:** Un ingeniero modifica una propiedad crítica en una plantilla —como el nombre de una tabla DynamoDB, el motor de una base de datos RDS o el `BucketName` de S3— y ejecuta `aws cloudformation deploy` directo sobre producción. CloudFormation interpreta que esa propiedad no admite actualización in-place y ejecuta un `Replacement: True`, borrando el recurso original (junto con sus datos) y creando uno nuevo vacío sin que nadie hubiera revisado el impacto previamente.
 
-> **Modelo mental:** Un Change Set es un ensayo en seco transaccional ("dry-run" con vista previa exacta) equivalente al `terraform plan`. Separa la fase de cálculo (`create-change-set` + `describe-change-set`, que compara la plantilla propuesta contra el estado actual del stack) de la fase de aplicación (`execute-change-set`), permitiendo inspeccionar cada `Action` (`Add`, `Modify`, `Remove`) y el campo clave `Replacement` (`True` o `False`) antes de tocar un solo recurso real.
+**Modelo mental:** Un Change Set es un ensayo en seco transaccional ("dry-run" con vista previa exacta) equivalente al `terraform plan`. Separa la fase de cálculo (`create-change-set` + `describe-change-set`, que compara la plantilla propuesta contra el estado actual del stack) de la fase de aplicación (`execute-change-set`), permitiendo inspeccionar cada `Action` (`Add`, `Modify`, `Remove`) y el campo clave `Replacement` (`True` o `False`) antes de tocar un solo recurso real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Change Set:** Vista previa generada por CloudFormation que detalla exactamente qué recursos serán añadidos, modificados o eliminados antes de ejecutar la actualización del stack.
 - **Actualización in-place vs Replacement:** Una modificación in-place (`Replacement: False`) altera el recurso existente sin destruirlo (ej. activar versionado en S3); un reemplazo (`Replacement: True`) crea uno nuevo y destruye el anterior.
 - **Estado `CREATE_COMPLETE` del Change Set:** Señal de que el cálculo del plan finalizó y está listo para ser inspeccionado y ejecutado (no significa aún que los recursos hayan cambiado).
@@ -111,8 +107,6 @@ Al finalizar este tema podrás: revisar un plan de cambios de infraestructura an
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `aws cloudformation deploy` directamente en entornos críticos sin pasar por `--no-execute-changeset` o `create-change-set`: aunque el comando muestra un resumen si se pide, automatizar sin revisar el campo `Replacement` puede causar recreaciones destructivas en bases de datos o buckets. Además, olvidar esperar a que el Change Set alcance `CREATE_COMPLETE` antes de invocar `execute-change-set` falla porque el plan aún está en estado `CREATE_IN_PROGRESS`.
 
@@ -158,9 +152,9 @@ Agrega una etiqueta (`Tags`) o cambia el parámetro `Entorno` en un Change Set d
 #### Objetivos
 Al finalizar este tema podrás: detectar desviaciones manuales respecto a la plantilla declarada (drift detection) y comparar cuándo elegir CloudFormation frente a herramientas multi-nube como Terraform/OpenTofu o frameworks imperativos como AWS CDK. Prerrequisitos: el stack `rutaflow-evidencias` del Tema 2; verifica `aws --version`.
 
-> **Problema real:** Durante una incidencia urgente, alguien entra a la consola de AWS (o ejecuta un comando CLI ad-hoc) y suspende el versionado de un bucket S3 o abre el puerto 22 en un Security Group sin actualizar la plantilla IaC. Meses después, otro despliegue de CloudFormation o Terraform sobreescribe ese cambio o falla con errores inesperados porque el estado real de la nube divergió del código fuente ("configuration drift").
+**Problema real:** Durante una incidencia urgente, alguien entra a la consola de AWS (o ejecuta un comando CLI ad-hoc) y suspende el versionado de un bucket S3 o abre el puerto 22 en un Security Group sin actualizar la plantilla IaC. Meses después, otro despliegue de CloudFormation o Terraform sobreescribe ese cambio o falla con errores inesperados porque el estado real de la nube divergió del código fuente ("configuration drift").
 
-> **Modelo mental:** La detección de drift contrasta dos fuentes de verdad: lo que dice tu plantilla guardada en Git frente a las propiedades reales devueltas por las APIs de AWS en ese instante (`IN_SYNC` vs `MODIFIED` vs `DELETED`). Al mismo tiempo, las herramientas de IaC se distinguen por su alcance y nivel de abstracción: CloudFormation es nativo de AWS (sin archivo de estado externo que custodiar), Terraform/OpenTofu es multi-nube con archivo `tfstate` y CDK permite escribir lógica real (bucles, abstracciones en TypeScript/Python) que sintetiza plantillas CloudFormation por debajo.
+**Modelo mental:** La detección de drift contrasta dos fuentes de verdad: lo que dice tu plantilla guardada en Git frente a las propiedades reales devueltas por las APIs de AWS en ese instante (`IN_SYNC` vs `MODIFIED` vs `DELETED`). Al mismo tiempo, las herramientas de IaC se distinguen por su alcance y nivel de abstracción: CloudFormation es nativo de AWS (sin archivo de estado externo que custodiar), Terraform/OpenTofu es multi-nube con archivo `tfstate` y CDK permite escribir lógica real (bucles, abstracciones en TypeScript/Python) que sintetiza plantillas CloudFormation por debajo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -173,7 +167,7 @@ flowchart LR
 2. **Ecosistema multi-herramienta de IaC:** CloudFormation ofrece integración nativa profunda pero limitada a AWS; Terraform/OpenTofu usa lenguaje declarativo HCL portable entre múltiples nubes; y CDK permite generar infraestructura usando lenguajes reales (TypeScript, Python, Go) con abstracciones reutilizables.
 3. **Principio común:** Sin importar la herramienta elegida, el código versionado en Git debe mantenerse como única fuente de verdad del entorno.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Configuration Drift:** Divergencia entre la configuración real de un recurso en la nube (alterada por consola, CLI o scripts externos) y su definición declarada en la plantilla IaC.
 - **State file (`tfstate`):** Archivo de estado utilizado por Terraform/OpenTofu para mapear el código HCL con los IDs reales en la nube; CloudFormation gestiona ese estado internamente en el servicio.
 - **AWS CDK (Cloud Development Kit):** Framework que permite definir infraestructura usando lenguajes de programación generales (TypeScript, Python, Java) y compila hacia plantillas CloudFormation.
@@ -185,9 +179,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Creer que `detect-stack-drift` corrige automáticamente la desviación detectada: este comando únicamente reporta el estado (`MODIFIED`, `DELETED`, `IN_SYNC`). Para reconciliar el drift, debes actualizar la plantilla para aceptar el cambio o revertir el recurso mediante un Change Set/reemplazo (y tener presente que si un parámetro no cambia en la plantilla respecto a la última versión desplegada, CloudFormation puede reportar "No updates are to be performed" si intentas re-aplicarla tal cual).
+**Trampa común:** Creer que `detect-stack-drift` corrige automáticamente la desviación detectada: este comando únicamente reporta el estado (`MODIFIED`, `DELETED`, `IN_SYNC`). Para reconciliar el drift, debes actualizar la plantilla para aceptar el cambio o revertir el recurso mediante un Change Set/reemplazo (y tener presente que si un parámetro no cambia en la plantilla respecto a la última versión desplegada, CloudFormation puede reportar "No updates are to be performed" si intentas re-aplicarla tal cual).
 
 ```bash
 aws s3api put-bucket-versioning --bucket rutaflow-evidencias-dev --versioning-configuration Status=Suspended
@@ -203,4 +195,40 @@ Después de suspender el versionado con `put-bucket-versioning` y detectar el dr
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 18: Step Functions](/curso/cloud/18) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Orquestación de flujos con Step Functions**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Infraestructura como código con CloudFormation** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Infraestructura como código con CloudFormation** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Infraestructura como código con CloudFormation** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

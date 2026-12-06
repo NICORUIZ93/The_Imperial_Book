@@ -1,7 +1,5 @@
 # Módulo 6: Comunicación entre servicios: Fetch con timeout, gRPC y eventos
 
-> **De dónde venimos:** En el [Módulo 5: Caché distribuida y locks con Redis](/curso/node-microservices/5) configuraste Cache-Aside y locks distribuidos seguros con Redis en `~/labs/node-microservices/aurora-node-ms`. Ahora conectamos `node-pedidos` con `node-catalogo` de forma segura.
-
 ## Aprende construyendo
 
 ### Tema 1: Cliente HTTP resiliente con fetch nativo y AbortSignal.timeout · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - propagar `x-request-id` en las cabeceras: Conecta los logs de ambos servicios
 - tratar `404` distinto de `5xx` o timeout: `404` significa producto inexistente; `5xx`/timeout es fallo de infraestructura
 
-> **Antes de empezar:** En Node 22 `fetch` es nativo, pero por defecto no tiene límite corto de espera: si `node-catalogo` se queda colgado, `node-pedidos` se quedará esperando minutos.
+**Problema real:** Una llamada HTTP sin timeout deja miles de peticiones abiertas hasta agotar la memoria del servicio.
 
-> **Problema real:** Una llamada HTTP sin timeout deja miles de peticiones abiertas hasta agotar la memoria del servicio.
-
-> **Modelo mental:** `AbortSignal.timeout(1500)` es un cronómetro de cocina: si el servicio vecino no responde en 1,5 segundos, cuelgas la llamada para proteger tu propio servidor.
+**Modelo mental:** `AbortSignal.timeout(1500)` es un cronómetro de cocina: si el servicio vecino no responde en 1,5 segundos, cuelgas la llamada para proteger tu propio servidor.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Propagar `x-request-id` en las cabeceras:** Conecta los logs de ambos servicios.
 3. **Tratar `404` distinto de `5xx` o timeout:** `404` significa producto inexistente; `5xx`/timeout es fallo de infraestructura.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`AbortSignal.timeout`:** API estándar de Node.js que cancela automáticamente un `fetch` si excede los milisegundos indicados.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-pedidos/cliente-catalogo.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/cliente-catalogo.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-pedidos/cliente-catalogo.mjs`:
 
@@ -66,18 +60,15 @@ node --check node-pedidos/cliente-catalogo.mjs
 
 En 9 líneas tienes timeout estricto, propagación de correlación y distinción limpia entre `404` y fallo de red.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en cliente-catalogo.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en cliente-catalogo.mjs
+```
 
 > **Trampa común:** Usar `JSON.parse` manual o no comprobar `res.ok`: en `fetch`, un `500` NO lanza excepción automática.
 
-> **Si algo falla:**
-> - **Error `TimeoutError` al probar:** Es exactamente el comportamiento esperado cuando el servicio destino excede 1 500 ms.
-
-> **Dudas frecuentes:**
-> - *¿Por qué `encodeURIComponent(sku)`?* Impide que caracteres especiales como `/` o `..` alteren la ruta URL (SSRF / path traversal).
+**Si algo falla:**
+- **Error `TimeoutError` al probar:** Es exactamente el comportamiento esperado cuando el servicio destino excede 1 500 ms.
 
 #### Ejercicio verificable 1
 ¿Qué ocurre en `fetch` de Node.js cuando el servidor remoto devuelve HTTP `500`?
@@ -97,11 +88,9 @@ Al terminar este tema sabrás:
 - aplicar `deadline` (timeout) en cada rpc: Igual que en HTTP, nunca llames sin límite de tiempo
 - reservar grpc para tráfico interno servicio-a-servicio: Para navegadores y apps públicas, REST/JSON sigue siendo más simple
 
-> **Antes de empezar:** HTTP/JSON es genial para navegadores y APIs públicas; pero entre microservicios internos con miles de llamadas por segundo, gRPC con Protobuf reduce tamaño y latencia.
+**Problema real:** Dos servicios internos se envían megabytes de JSON repetitivo por segundo consumiendo demasiada CPU en serialización.
 
-> **Problema real:** Dos servicios internos se envían megabytes de JSON repetitivo por segundo consumiendo demasiada CPU en serialización.
-
-> **Modelo mental:** REST/JSON es escribir una carta legible por cualquiera; gRPC/Protobuf es hablar en código binario compacto con un diccionario acordado de antemano (`.proto`).
+**Modelo mental:** REST/JSON es escribir una carta legible por cualquiera; gRPC/Protobuf es hablar en código binario compacto con un diccionario acordado de antemano (`.proto`).
 
 #### Cómo funciona
 
@@ -114,7 +103,7 @@ flowchart LR
 2. **Aplicar `deadline` (timeout) en cada RPC:** Igual que en HTTP, nunca llames sin límite de tiempo.
 3. **Reservar gRPC para tráfico interno servicio-a-servicio:** Para navegadores y apps públicas, REST/JSON sigue siendo más simple.
 
-#### Glosario del tema
+#### Conceptos clave
 - **gRPC:** Protocolo RPC binario de alto rendimiento sobre HTTP/2 basado en Protocol Buffers.
 
 </details>
@@ -123,8 +112,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-pedidos/proto/catalogo.proto` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `test -f node-pedidos/proto/catalogo.proto && echo "Contrato gRPC listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -153,18 +140,15 @@ test -f node-pedidos/proto/catalogo.proto && echo "Contrato gRPC listo"
 
 El mismo archivo `.proto` sirve para comunicar un servicio Node con un servicio Spring Boot de forma tipada.
 
-> **Salida esperada:**
-> ```text
-> Contrato gRPC listo
-> ```
+**Salida esperada:**
+```text
+Contrato gRPC listo
+```
 
 > **Trampa común:** Reutilizar el número de campo (`= 2`) para otro dato distinto al evolucionar un `.proto`: corrompe mensajes antiguos.
 
-> **Si algo falla:**
-> - **Balanceo de carga con gRPC en Kubernetes:** Como HTTP/2 reutiliza una sola conexión TCP, requiere balanceo L7 (Envoy/Linkerd) o gRPC client-side load balancing.
-
-> **Dudas frecuentes:**
-> - *¿Puedo empezar solo con REST?* Sí: adopta gRPC solo cuando la latencia o volumen interno lo justifique.
+**Si algo falla:**
+- **Balanceo de carga con gRPC en Kubernetes:** Como HTTP/2 reutiliza una sola conexión TCP, requiere balanceo L7 (Envoy/Linkerd) o gRPC client-side load balancing.
 
 #### Ejercicio verificable 2
 ¿Por qué nunca debes reutilizar un número de campo (`= 1`, `= 2`) para un dato distinto al modificar un archivo `.proto`?
@@ -184,11 +168,9 @@ Al terminar este tema sabrás:
 - nombrar eventos en pasado (`pedidocreado`): Representan hechos ocurridos, no órdenes acopladas
 - usar `pedidoid` como clave de partición en kafka: Garantiza orden de eventos del mismo pedido
 
-> **Antes de empezar:** Cuando se crea un pedido, enviar un correo o sumar puntos de fidelidad no debe hacer esperar al cliente en el checkout.
+**Problema real:** Se cae el servidor de correos y `POST /api/v1/pedidos` empieza a dar error `500` bloqueando todas las ventas.
 
-> **Problema real:** Se cae el servidor de correos y `POST /api/v1/pedidos` empieza a dar error `500` bloqueando todas las ventas.
-
-> **Modelo mental:** Un evento (`PedidoCreado`) es anunciar por altavoz «¡salió el pedido #42!»: quien necesite reaccionar (facturación, correos, analítica) lo escucha a su ritmo sin frenar la caja.
+**Modelo mental:** Un evento (`PedidoCreado`) es anunciar por altavoz «¡salió el pedido #42!»: quien necesite reaccionar (facturación, correos, analítica) lo escucha a su ritmo sin frenar la caja.
 
 #### Cómo funciona
 
@@ -203,7 +185,7 @@ flowchart LR
 2. **Nombrar eventos en pasado (`PedidoCreado`):** Representan hechos ocurridos, no órdenes acopladas.
 3. **Usar `pedidoId` como clave de partición en Kafka:** Garantiza orden de eventos del mismo pedido.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Evento de dominio:** Mensaje inmutable que anuncia un hecho de negocio ya ocurrido (ej. `PedidoCreado`).
 
 </details>
@@ -212,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-pedidos/eventos-pedido.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/eventos-pedido.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-pedidos/eventos-pedido.mjs`:
 
@@ -239,18 +219,15 @@ node --check node-pedidos/eventos-pedido.mjs
 
 Cada evento nace con un `eventId` único que los consumidores usarán luego para no procesar dos veces el mismo mensaje.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en eventos-pedido.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en eventos-pedido.mjs
+```
 
-> **Trampa común:** Meter objetos gigantes de 50 campos dentro de un evento en lugar de un sobre compacto y bien versionado.
+**Trampa común:** Meter objetos gigantes de 50 campos dentro de un evento en lugar de un sobre compacto y bien versionado.
 
-> **Si algo falla:**
-> - **¿Kafka o RabbitMQ?** RabbitMQ destaca en colas de trabajo y enrutamiento flexible; Kafka destaca en logs de eventos de alto volumen con replay.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito perder el evento si falla el broker?* Lo veremos en el Módulo 20 con el patrón Transactional Outbox.
+**Si algo falla:**
+- **¿Kafka o RabbitMQ?** RabbitMQ destaca en colas de trabajo y enrutamiento flexible; Kafka destaca en logs de eventos de alto volumen con replay.
 
 #### Ejercicio verificable 3
 ¿Para qué sirve incluir un `eventId` (UUID único) en la cabecera de todo evento de negocio?
@@ -259,4 +236,40 @@ Cada evento nace con un `eventId` único que los consumidores usarán luego para
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Cliente HTTP seguro con timeout hacia node-catalogo y publicador de eventos de pedido* dentro de `~/labs/node-microservices/aurora-node-ms`. En el [Módulo 7: Resiliencia Node](/curso/node-microservices/7) continuaremos sobre estos mismos archivos para avanzar a **Ruta Node · Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Comunicación entre servicios: Fetch con timeout, gRPC y eventos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Comunicación entre servicios: Fetch con timeout, gRPC y eventos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Comunicación entre servicios: Fetch con timeout, gRPC y eventos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

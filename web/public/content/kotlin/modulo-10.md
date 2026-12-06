@@ -1,7 +1,5 @@
 # Módulo 10: DSLs tipados, interoperabilidad Java y proyecto final master Kotlin
 
-> **De dónde venimos:** En el [Módulo 9: Flow y StateFlow](/curso/kotlin/9) dejaste listo en `~/labs/kotlin/aurora-kt`: *Flujo reactivo del carrito con StateFlow y operadores de búsqueda en aurora-kt*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin**.
-
 ## Aprende construyendo
 
 ### Tema 1: Construir tu propio DSL tipado con lambdas con receptor (PedidoDsl) · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - añadir `@dslmarker` en dsls anidados: Impide acceder por accidente a métodos de un bloque padre desde un bloque hijo
 - compilar y ejecutar tu dsl sobre `carrito.kt`: Verificación directa en `aurora-kt`
 
-> **Antes de empezar:** Así es como funcionan Gradle Kotlin DSL, Jetpack Compose y Ktor: una función que recibe `PedidoBuilder.() -> Unit` permite escribir código declarativo que parece un lenguaje propio.
+**Problema real:** Constructores largos con 8 parámetros difíciles de leer al armar configuraciones o pedidos complejos.
 
-> **Problema real:** Constructores largos con 8 parámetros difíciles de leer al armar configuraciones o pedidos complejos.
-
-> **Modelo mental:** Una **lambda con receptor** (`PedidoBuilder.() -> Unit`) te deja escribir `pedido { item("CAF-001", 1490L, 2) }` con autocompletado y seguridad de tipos completa.
+**Modelo mental:** Una **lambda con receptor** (`PedidoBuilder.() -> Unit`) te deja escribir `pedido { item("CAF-001", 1490L, 2) }` con autocompletado y seguridad de tipos completa.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Añadir `@DslMarker` en DSLs anidados:** Impide acceder por accidente a métodos de un bloque padre desde un bloque hijo.
 3. **Compilar y ejecutar tu DSL sobre `Carrito.kt`:** Verificación directa en `aurora-kt`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Lambda con receptor (`T.() -> R`):** Tipo de función que se ejecuta con una instancia de `T` como `this` implícito, base de todos los DSLs de Kotlin.
 - **`@DslMarker`:** Anotación que restringe el alcance implícito de `this` en DSLs con múltiples niveles anidados.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/PedidoDsl.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/Carrito.kt` · Comando para probarlo: `kotlinc src/main/kotlin/aurora/Carrito.kt src/main/kotlin/aurora/PedidoDsl.kt -d /tmp/dsl_check.jar && echo "PedidoDsl compilado OK"`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/main/kotlin/aurora/PedidoDsl.kt`:
 
@@ -70,18 +64,15 @@ kotlinc src/main/kotlin/aurora/Carrito.kt src/main/kotlin/aurora/PedidoDsl.kt -d
 
 El resultado combina toda la elegancia de un DSL declarativo con la seguridad del `Carrito` inmutable que creaste en el Módulo 8.
 
-> **Salida esperada:**
-> ```text
-> PedidoDsl compilado OK
-> ```
+**Salida esperada:**
+```text
+PedidoDsl compilado OK
+```
 
 > **Trampa común:** Devolver un objeto mutable desde el DSL: siempre construye y retorna una estructura inmutable al salir del bloque.
 
-> **Si algo falla:**
-> - **Nota:** Así exactamente está diseñado `build.gradle.kts` (`dependencies { implementation(...) }`).
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar Kotlin Multiplatform (KMP) con este dominio?* Sí: `Carrito`, `EstadoPago` y `PedidoDsl` son 100 % Kotlin puro reutilizable en Android, iOS, Web y Backend.
+**Si algo falla:**
+- **Nota:** Así exactamente está diseñado `build.gradle.kts` (`dependencies { implementation(...) }`).
 
 #### Ejercicio verificable 1
 ¿Qué característica de sintaxis de Kotlin hace posible construir DSLs como `pedido { item(...) }` o `dependencies { implementation(...) }`?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - usar `@jvmstatic` en métodos de `companion object` si se invocan desde java: Evita escribir `Clase.Companion.metodo()`
 - declarar siempre tipo explícito nullable (`string?`) al leer retornos java sin anotaciones `@nonnull`: Blinda tu dominio Kotlin
 
-> **Antes de empezar:** En muchísimas empresas Kotlin convive dentro de bases de código Spring Boot o Android con clases Java existentes.
+**Problema real:** Un método Java devuelve `String` sin `@Nullable` (`String!` tipo plataforma en Kotlin) y provoca un `NullPointerException` inesperado en Kotlin.
 
-> **Problema real:** Un método Java devuelve `String` sin `@Nullable` (`String!` tipo plataforma en Kotlin) y provoca un `NullPointerException` inesperado en Kotlin.
-
-> **Modelo mental:** Un tipo plataforma `String!` significa «Java no dijo si puede ser `null`»: al recibirlo en Kotlin declara explícitamente el tipo `val nombre: String? = javaApi.getNombre()` y protégelo en la frontera.
+**Modelo mental:** Un tipo plataforma `String!` significa «Java no dijo si puede ser `null`»: al recibirlo en Kotlin declara explícitamente el tipo `val nombre: String? = javaApi.getNombre()` y protégelo en la frontera.
 
 #### Cómo funciona
 
@@ -118,7 +107,7 @@ flowchart LR
 2. **Usar `@JvmStatic` en métodos de `companion object` si se invocan desde Java:** Evita escribir `Clase.Companion.metodo()`.
 3. **Declarar siempre tipo explícito nullable (`String?`) al leer retornos Java sin anotaciones `@NonNull`:** Blinda tu dominio Kotlin.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Tipo plataforma (`T!`):** Tipo venido de Java sin información de nulidad que Kotlin permite tratar como `T` o `T?` bajo tu responsabilidad.
 - **`@JvmOverloads`:** Genera sobrecargas en bytecode Java para funciones Kotlin con parámetros por defecto.
 
@@ -128,8 +117,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `docs/guia-interop-java.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/PedidoDsl.kt` · Comando para probarlo: `test -f docs/guia-interop-java.md && echo "Guia interop Java lista"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -154,18 +141,15 @@ test -f docs/guia-interop-java.md && echo "Guia interop Java lista"
 
 Dominar la frontera Kotlin-Java te permite introducir Kotlin gradualmente en cualquier backend Spring Boot o app Android existente.
 
-> **Salida esperada:**
-> ```text
-> Guia interop Java lista
-> ```
+**Salida esperada:**
+```text
+Guia interop Java lista
+```
 
 > **Trampa común:** Confiar a ciegas en un tipo plataforma `String!` proveniente de una librería Java antigua sin comprobar `null`.
 
-> **Si algo falla:**
-> - **Nota:** El proyecto estándar moderno de anotaciones de nulidad para JVM es **JSpecify** (`@NullMarked`, `@Nullable`), soportado nativamente por Kotlin 2.1+ y Spring Framework.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar Spring Boot con Kotlin?* Sí: Spring Boot tiene soporte oficial de primera clase para Kotlin, `data class` y corrutinas.
+**Si algo falla:**
+- **Nota:** El proyecto estándar moderno de anotaciones de nulidad para JVM es **JSpecify** (`@NullMarked`, `@Nullable`), soportado nativamente por Kotlin 2.1+ y Spring Framework.
 
 #### Ejercicio verificable 2
 ¿Qué significa que Kotlin muestre un tipo proveniente de Java como `String!` (con signo de exclamación)?
@@ -185,11 +169,9 @@ Al terminar este tema sabrás:
 - compilar todos los archivos de dominio juntos con `kotlinc` y ejecutar: Prueba end-to-end real en tu terminal
 - documentar en `readme.md` cómo ejecutar y continuar hacia android o spring boot con kotlin: Cierre de portafolio
 
-> **Antes de empezar:** Cerramos el curso uniendo nuestro `PedidoDsl`, `Carrito` inmutable y formato `.aDolares()` en un punto de entrada final compilado y ejecutado de extremo a extremo.
+**Problema real:** Completar 11 módulos de ejemplos aislados sin integrarlos en un entregable ejecutable limpio.
 
-> **Problema real:** Completar 11 módulos de ejemplos aislados sin integrarlos en un entregable ejecutable limpio.
-
-> **Modelo mental:** `src/main/kotlin/aurora/Main.kt` demuestra en ejecución real todo lo que construiste paso a paso en `~/labs/kotlin/aurora-kt`.
+**Modelo mental:** `src/main/kotlin/aurora/Main.kt` demuestra en ejecución real todo lo que construiste paso a paso en `~/labs/kotlin/aurora-kt`.
 
 #### Cómo funciona
 
@@ -202,7 +184,7 @@ flowchart LR
 2. **Compilar todos los archivos de dominio juntos con `kotlinc` y ejecutar:** Prueba end-to-end real en tu terminal.
 3. **Documentar en `README.md` cómo ejecutar y continuar hacia Android o Spring Boot con Kotlin:** Cierre de portafolio.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Integración final:** Compilación y ejecución unificada de los módulos de dominio construidos durante todo el curso.
 - **Kotlin idiomático:** Código conciso, seguro contra nulos, inmutable y expresivo sin sobrecarga innecesaria.
 
@@ -212,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/Main.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/Carrito.kt`, `src/main/kotlin/aurora/PedidoDsl.kt` · Comando para probarlo: `kotlinc src/main/kotlin/aurora/Carrito.kt src/main/kotlin/aurora/PedidoDsl.kt src/main/kotlin/aurora/Main.kt -include-runtime -d aurora-kt.jar && java -jar aurora-kt.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/main/kotlin/aurora/Main.kt`:
 
@@ -240,18 +220,15 @@ kotlinc src/main/kotlin/aurora/Carrito.kt src/main/kotlin/aurora/PedidoDsl.kt sr
 
 Compilaste y ejecutaste juntos tu `Carrito`, tu `PedidoDsl` y tu `Main` reales con cálculo exacto en centavos.
 
-> **Salida esperada:**
-> ```text
-> Tienda Aurora Kotlin — Total con 10% descuento: $53.73
-> ```
+**Salida esperada:**
+```text
+Tienda Aurora Kotlin — Total con 10% descuento: $53.73
+```
 
-> **Trampa común:** Dejar archivos `.jar` compilados dentro del repositorio Git (añade `*.jar` y `build/` a `.gitignore`).
+**Trampa común:** Dejar archivos `.jar` compilados dentro del repositorio Git (añade `*.jar` y `build/` a `.gitignore`).
 
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Android](/curso/android/0), [Kotlin Multiplatform](/curso/kotlin-multiplatform/0) o [Spring Boot](/curso/spring-boot/0).
-
-> **Dudas frecuentes:**
-> - *¿Ya tengo nivel para leer cualquier proyecto Kotlin profesional?* Sí: dominas null safety, tipos sellados, colecciones/Sequence, extensiones, genéricos, corrutinas, Flow y DSLs.
+**Si algo falla:**
+- **Siguientes cursos recomendados:** [Android](/curso/android/0), [Kotlin Multiplatform](/curso/kotlin-multiplatform/0) o [Spring Boot](/curso/spring-boot/0).
 
 #### Ejercicio verificable 3
 En el proyecto final de `aurora-kt`, ¿qué 3 pilares de Kotlin se combinan dentro de `Main.kt`?
@@ -260,4 +237,40 @@ En el proyecto final de `aurora-kt`, ¿qué 3 pilares de Kotlin se combinan dent
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Kotlin (aurora-kt)** dentro de `~/labs/kotlin/aurora-kt` con *Motor Tienda Aurora completo con DSL de pedido, corrutinas, Flow y pruebas en ~/labs/kotlin/aurora-kt* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

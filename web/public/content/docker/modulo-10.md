@@ -1,7 +1,5 @@
 # Módulo 10: Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores
 
-> **De dónde venimos:** En el [Módulo 9: BuildKit y multi-arch](/curso/docker/9) dejaste listo en `~/labs/docker/aurora-ops`: *Dockerfile con BuildKit cache/secret mounts y configuración Buildx multi-arquitectura*. Seguimos trabajando dentro de **la misma carpeta `~/labs/docker/aurora-ops`** de **Tienda Aurora Ops (aurora-ops)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores**.
-
 ## Aprende construyendo
 
 ### Tema 1: Etiquetado inmutable (git SHA + SemVer) y flujo de promoción sin recompilar · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - promover el mismo digest a staging y producción: Cero sorpresas por recompilaciones
 - automatizar autenticación sin contraseñas largas (`github_token` / oidc): Mayor seguridad en CI
 
-> **Antes de empezar:** Una regla de oro de DevOps: **construye una sola vez, despliega la misma imagen en dev, staging y producción**.
+**Problema real:** El equipo recompila la imagen para producción y entra una dependencia menor actualizada esa mañana que rompe el sitio.
 
-> **Problema real:** El equipo recompila la imagen para producción y entra una dependencia menor actualizada esa mañana que rompe el sitio.
-
-> **Modelo mental:** Etiquetar por commit (`ghcr.io/aurora/api:sha-90cf765`) + versión (`:2.1.0`) hace que sepas exactamente qué línea de código corre en cada servidor.
+**Modelo mental:** Etiquetar por commit (`ghcr.io/aurora/api:sha-90cf765`) + versión (`:2.1.0`) hace que sepas exactamente qué línea de código corre en cada servidor.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Promover el mismo digest a staging y producción:** Cero sorpresas por recompilaciones.
 3. **Automatizar autenticación sin contraseñas largas (`GITHUB_TOKEN` / OIDC):** Mayor seguridad en CI.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Build once, run anywhere:** Principio de construir una única imagen inmutable y promover ese mismo artefacto entre entornos.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `20_tag_inmutable.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `bash 20_tag_inmutable.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `20_tag_inmutable.sh`:
 
@@ -62,18 +56,15 @@ bash 20_tag_inmutable.sh
 
 Nota cómo `docker tag` no duplica megabytes en disco: apunta el nuevo tag al mismo `Image ID` inmutable.
 
-> **Salida esperada:**
-> ```text
-> aurora/api:sha-2026... (<id>)
-> ```
+**Salida esperada:**
+```text
+aurora/api:sha-2026... (<id>)
+```
 
 > **Trampa común:** Sobrescribir el tag `:1.0` con código distinto después de haberlo desplegado: rompe auditorías y rollbacks.
 
-> **Si algo falla:**
-> - **¿Puedo añadir etiquetas OCI de metadatos (`org.opencontainers.image.revision`)?** Sí, con `LABEL` o `docker/metadata-action`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo hago rollback si la versión nueva falla?* Despliegas de nuevo el tag SHA anterior que ya está intacto en el registro.
+**Si algo falla:**
+- **¿Puedo añadir etiquetas OCI de metadatos (`org.opencontainers.image.revision`)?** Sí, con `LABEL` o `docker/metadata-action`.
 
 #### Ejercicio verificable 1
 ¿Por qué el principio «build once, promote everywhere» prohíbe recompilar la imagen Docker al pasar de staging a producción?
@@ -93,11 +84,9 @@ Al terminar este tema sabrás:
 - verificar respuesta real de `/health`: Asegura que el código arranca y responde JSON válido
 - limpiar siempre en un `trap` de bash: Incluso si falla la prueba, no deja contenedores colgados
 
-> **Antes de empezar:** Que `docker build` termine sin error no prueba que tu contenedor arranque sano ni responda `/health`.
+**Problema real:** Una imagen compila en verde pero al arrancar falla porque faltaba copiar un archivo `.json` en la etapa `runtime`.
 
-> **Problema real:** Una imagen compila en verde pero al arrancar falla porque faltaba copiar un archivo `.json` en la etapa `runtime`.
-
-> **Modelo mental:** Un **smoke test de imagen** arranca tu contenedor recién construido en CI, espera 1 segundo, consulta `/health` y falla el pipeline si no devuelve `200 OK`.
+**Modelo mental:** Un **smoke test de imagen** arranca tu contenedor recién construido en CI, espera 1 segundo, consulta `/health` y falla el pipeline si no devuelve `200 OK`.
 
 #### Cómo funciona
 
@@ -110,7 +99,7 @@ flowchart LR
 2. **Verificar respuesta real de `/health`:** Asegura que el código arranca y responde JSON válido.
 3. **Limpiar siempre en un `trap` de Bash:** Incluso si falla la prueba, no deja contenedores colgados.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Smoke test de imagen:** Verificación rápida post-build que arranca la imagen real y confirma su salud antes de publicarla.
 
 </details>
@@ -119,8 +108,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `21_smoke_test_imagen.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `bash 21_smoke_test_imagen.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `21_smoke_test_imagen.sh`:
 
@@ -141,18 +128,15 @@ bash 21_smoke_test_imagen.sh
 
 El `trap ... EXIT` garantiza que el contenedor de prueba se borre siempre al terminar, haya pasado o fallado el test.
 
-> **Salida esperada:**
-> ```text
-> {"ok":true,"app":"aurora-ops"}
-> ```
+**Salida esperada:**
+```text
+{"ok":true,"app":"aurora-ops"}
+```
 
 > **Trampa común:** No usar `trap` para limpiar el contenedor temporal si la prueba falla, dejando puertos ocupados en el runner.
 
-> **Si algo falla:**
-> - **Si tu app tarda más en iniciar (ej. Spring Boot):** Usa un pequeño bucle `for i in 1..15` esperando `/health` antes de fallar.
-
-> **Dudas frecuentes:**
-> - *¿Esto complementa las pruebas unitarias?* Sí: pruebas unitarias validan lógica; smoke test valida el empaquetado Docker completo.
+**Si algo falla:**
+- **Si tu app tarda más en iniciar (ej. Spring Boot):** Usa un pequeño bucle `for i in 1..15` esperando `/health` antes de fallar.
 
 #### Ejercicio verificable 2
 ¿Qué garantiza `trap "docker rm -f $CID" EXIT` dentro de un script de smoke test en CI?
@@ -172,11 +156,9 @@ Al terminar este tema sabrás:
 - publicar a ghcr solo en `main` o tags `v*`: No ensucia el registro con ramas de prueba
 - usar permisos mínimos (`packages: write`): Principio de mínimo privilegio en CI
 
-> **Antes de empezar:** Unimos build, smoke test y preparación de publicación en un workflow reproducible listo para tu repositorio.
+**Problema real:** Publicar imágenes manualmente desde un portátil genera inconsistencias de arquitectura y cero trazabilidad.
 
-> **Problema real:** Publicar imágenes manualmente desde un portátil genera inconsistencias de arquitectura y cero trazabilidad.
-
-> **Modelo mental:** Un workflow CI de Docker convierte cada PR en una verificación automática y cada tag `v*` en una publicación auditable a GHCR.
+**Modelo mental:** Un workflow CI de Docker convierte cada PR en una verificación automática y cada tag `v*` en una publicación auditable a GHCR.
 
 #### Cómo funciona
 
@@ -189,7 +171,7 @@ flowchart LR
 2. **Publicar a GHCR solo en `main` o tags `v*`:** No ensucia el registro con ramas de prueba.
 3. **Usar permisos mínimos (`packages: write`):** Principio de mínimo privilegio en CI.
 
-#### Glosario del tema
+#### Conceptos clave
 - **GHCR:** GitHub Container Registry (`ghcr.io`), registro de contenedores integrado nativamente con GitHub Actions.
 
 </details>
@@ -198,8 +180,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `.github/workflows/docker-ci.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `21_smoke_test_imagen.sh` · Comando para probarlo: `test -f .github/workflows/docker-ci.yml && echo "Workflow Docker CI listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -230,18 +210,15 @@ test -f .github/workflows/docker-ci.yml && echo "Workflow Docker CI listo"
 
 El pipeline reutiliza exactamente tu `Dockerfile.buildkit` y tu `21_smoke_test_imagen.sh` sin duplicar lógica.
 
-> **Salida esperada:**
-> ```text
-> Workflow Docker CI listo
-> ```
+**Salida esperada:**
+```text
+Workflow Docker CI listo
+```
 
-> **Trampa común:** Dar `permissions: write-all` al workflow cuando solo necesita leer código y publicar paquetes en `main`.
+**Trampa común:** Dar `permissions: write-all` al workflow cuando solo necesita leer código y publicar paquetes en `main`.
 
-> **Si algo falla:**
-> - **Fallo de permisos al subir a GHCR:** Añade `packages: write` en el bloque `permissions:` del job de publicación.
-
-> **Dudas frecuentes:**
-> - *¿Puedo añadir Trivy justo antes del push?* Sí: usa `aquasecurity/trivy-action` bloqueando `CRITICAL`.
+**Si algo falla:**
+- **Fallo de permisos al subir a GHCR:** Añade `packages: write` en el bloque `permissions:` del job de publicación.
 
 #### Ejercicio verificable 3
 ¿Por qué el smoke test debe ejecutarse ANTES del paso `push` al registro en el pipeline de CI?
@@ -250,4 +227,40 @@ El pipeline reutiliza exactamente tu `Dockerfile.buildkit` y tu `21_smoke_test_i
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pipeline CI completo .github/workflows/docker-ci.yml verificando imagen y smoke test* dentro de `~/labs/docker/aurora-ops`. En el [Módulo 11: Proxy inverso y TLS](/curso/docker/11) continuaremos sobre estos mismos archivos para avanzar a **Proxy inverso, TLS local y alta disponibilidad con Nginx en contenedores**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

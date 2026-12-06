@@ -1,7 +1,5 @@
 # Módulo 7: Testing e integración continua
 
-> **De dónde venimos:** En el [Módulo 6: Auth](/curso/node/6) cerraste *Práctica verificable de Auth*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Testing e integración continua**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
-
 ## Aprende construyendo
 
 ### Tema 1: node:test — test runner nativo sin dependencias · Intermedio · 40 min
@@ -15,9 +13,9 @@ Al finalizar este tema podrás:
 - Verificar el patrón de descubrimiento automático de archivos de prueba para detectar suites silenciosamente vacías (`tests 0`).
 - Escribir pruebas aisladas para módulos ESM en Node.js usando el runner oficial integrado.
 
-> **Problema real:** Un microservicio ligero o librería interna en Node.js instala cientos de megabytes de dependencias de desarrollo solo para ejecutar pruebas unitarias simples, o peor aún, su pipeline pasa en verde con `0` pruebas ejecutadas porque un archivo fue renombrado fuera del patrón de descubrimiento.
+**Problema real:** Un microservicio ligero o librería interna en Node.js instala cientos de megabytes de dependencias de desarrollo solo para ejecutar pruebas unitarias simples, o peor aún, su pipeline pasa en verde con `0` pruebas ejecutadas porque un archivo fue renombrado fuera del patrón de descubrimiento.
 
-> **Modelo mental:** `node:test` incorpora el motor de pruebas y `node:assert/strict` las aserciones directamente en el runtime de Node.js; el runner busca archivos con convenciones como `*.test.js` o dentro de `test/`, los ejecuta en subprocesos aislados y reporta el conteo exacto de casos ejecutados y fallidos.
+**Modelo mental:** `node:test` incorpora el motor de pruebas y `node:assert/strict` las aserciones directamente en el runtime de Node.js; el runner busca archivos con convenciones como `*.test.js` o dentro de `test/`, los ejecuta en subprocesos aislados y reporta el conteo exacto de casos ejecutados y fallidos.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -33,28 +31,12 @@ flowchart LR
 2. **Verificación estricta:** Dentro de cada caso, `node:assert/strict` compara valores y tipos de forma exacta (`===` y comparación profunda), fallando la prueba ante cualquier discrepancia silenciosa.
 3. **Lectura crítica del resumen:** Al terminar, revisas el total de `tests` y `failures`: si `tests` es `0`, el runner no ejecutó nada (falso verde por ruta o patrón incorrecto) y debes corregir el descubrimiento antes de confiar en el resultado.
 
-#### Glosario del tema
-
-- **Test runner nativo (`node:test`)**
-  - **Definición técnica:** Módulo estándar de Node.js que expone `test`, `describe`, hooks de ciclo de vida y ejecución concurrente mediante el flag `node --test`.
-  - **En palabras sencillas:** El ejecutor de pruebas que ya viene instalado dentro del propio Node.js sin usar `npm install`.
-  - **Ejemplo:** `import { test } from "node:test"; test("suma", () => { ... });`
-  - **Error típico:** Nombrar un archivo `sumarPrueba.js` fuera de `test/` y creer que `node --test` lo ejecutó cuando en realidad reportó `# tests 0`.
-
-- **Aserción estricta (`node:assert/strict`)**
-  - **Definición técnica:** Variante del módulo `node:assert` donde las comparaciones (`equal`, `deepEqual`) usan semántica estricta (`Object.is`) en lugar de coerción débil (`==`).
-  - **En palabras sencillas:** Comprobaciones exactas que fallan si un valor es `"5"` en lugar del número `5`.
-  - **Ejemplo:** `assert.strictEqual(sumar(2, 3), 5)` falla si la función devuelve `"5"`.
-  - **Error típico:** Importar `node:assert` sin `/strict` y usar `assert.equal(5, "5")`, dejando pasar errores de tipo en producción.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-node-test
@@ -126,9 +108,9 @@ Al finalizar este tema podrás:
 - Diseñar pruebas que especifiquen comportamiento observable antes de escribir la implementación.
 - Refactorizar funciones de dominio con la red de seguridad de `node:test --test-reporter=spec`.
 
-> **Problema real:** Al implementar lógica de tarifas o reglas de facturación directamente sin pruebas previas, los casos borde (como kilos fraccionados o ciudades distintas) se descubren en producción y cada cambio posterior rompe cálculos que ya funcionaban.
+**Problema real:** Al implementar lógica de tarifas o reglas de facturación directamente sin pruebas previas, los casos borde (como kilos fraccionados o ciudades distintas) se descubren en producción y cada cambio posterior rompe cálculos que ya funcionaban.
 
-> **Modelo mental:** En TDD la prueba es la especificación ejecutable: primero confirmas que falla por la razón correcta (Rojo), luego escribes el código mínimo para satisfacer el contrato (Verde) y finalmente limpias duplicación o nombres sin alterar el comportamiento (Refactor).
+**Modelo mental:** En TDD la prueba es la especificación ejecutable: primero confirmas que falla por la razón correcta (Rojo), luego escribes el código mínimo para satisfacer el contrato (Verde) y finalmente limpias duplicación o nombres sin alterar el comportamiento (Refactor).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -142,34 +124,12 @@ flowchart LR
 2. **Verde (código mínimo):** Implementas solo el código necesario para que esa prueba pase sin sobre-diseñar ni añadir ramas que nadie está probando.
 3. **Refactor protegido:** Con toda la suite en verde como red de seguridad, limpias duplicación y mejoras nombres; si algo se rompe, las pruebas avisan al instante antes de iniciar el siguiente ciclo.
 
-#### Glosario del tema
-
-- **Fase Rojo (Red)**
-  - **Definición técnica:** Primera etapa del ciclo TDD donde se escribe una prueba automatizada para un requisito aún no implementado y se verifica que falla exactamente por la ausencia de ese comportamiento.
-  - **En palabras sencillas:** Comprobar primero que la prueba realmente detecta el fallo antes de programar la solución.
-  - **Ejemplo:** Ejecutar `npm test` cuando `tarifa()` lanza `Error("Comportamiento aún no implementado")`.
-  - **Error típico:** Escribir una prueba que pasa desde el primer segundo por un bug en la aserción, creando un falso positivo permanente.
-
-- **Código mínimo (Fase Verde)**
-  - **Definición técnica:** Implementación más simple posible que hace pasar todas las pruebas actuales sin anticipar requisitos futuros no especificados.
-  - **En palabras sencillas:** Resolver solo lo que la prueba pide ahora, sin sobre-ingeniería prematura.
-  - **Ejemplo:** Calcular `base + Math.ceil(kilos) * 1200` en lugar de diseñar una jerarquía de clases para descuentos inexistentes.
-  - **Error típico:** Refactorizar y añadir diez casos extra en la fase Verde antes de tener una prueba que los respalde.
-
-- **Refactor con red de seguridad**
-  - **Definición técnica:** Reestructuración interna del código (extraer constantes, mejorar nombres, eliminar duplicación) preservando intacto el comportamiento verificado por la suite en verde.
-  - **En palabras sencillas:** Limpiar y ordenar el código sabiendo que `npm test` avisará al instante si rompes algo.
-  - **Ejemplo:** Extraer `TARIFA_BASE_POR_CIUDAD` y `COSTO_POR_KILO` mientras las pruebas de `tarifa()` siguen pasando.
-  - **Error típico:** Cambiar la firma pública y las pruebas al mismo tiempo durante el refactor, perdiendo la garantía de equivalencia.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-tdd-tarifas
@@ -238,9 +198,9 @@ Al finalizar este tema podrás:
 - Distinguir por qué un 100 % de cobertura de líneas puede ocultar ramas críticas (`if`/`throw`) sin probar.
 - Identificar caminos no ejercitados y completar la suite hasta cubrir los flujos de error y casos alternativos.
 
-> **Problema real:** Un equipo exige 90 % de cobertura de líneas en CI y celebra alcanzar el 100 % en una función de tarifas, pero en producción un peso negativo o un envío urgente falla porque las ramas `if (kilos <= 0)` y `if (urgente)` nunca se evaluaron como verdaderas.
+**Problema real:** Un equipo exige 90 % de cobertura de líneas en CI y celebra alcanzar el 100 % en una función de tarifas, pero en producción un peso negativo o un envío urgente falla porque las ramas `if (kilos <= 0)` y `if (urgente)` nunca se evaluaron como verdaderas.
 
-> **Modelo mental:** La cobertura de líneas cuenta si el intérprete pasó por una línea; la cobertura de ramas cuenta si cada decisión booleana (`true` y `false`) fue ejecutada. Un `if` de una sola línea tiene 100 % de cobertura de líneas en cuanto se evalúa una vez, pero solo 50 % de ramas hasta que pruebas ambos desenlaces.
+**Modelo mental:** La cobertura de líneas cuenta si el intérprete pasó por una línea; la cobertura de ramas cuenta si cada decisión booleana (`true` y `false`) fue ejecutada. Un `if` de una sola línea tiene 100 % de cobertura de líneas en cuanto se evalúa una vez, pero solo 50 % de ramas hasta que pruebas ambos desenlaces.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -256,34 +216,12 @@ flowchart TB
 2. **Por qué la cobertura de líneas engaña:** Si solo pruebas un caso normal (`kilos > 0` y `urgente = false`), las ramas de error y recargo quedan sin visitar aunque el archivo reporte un porcentaje alto de líneas ejecutadas.
 3. **Causa y efecto de los umbrales por rama:** Exigir cobertura de ramas en `node:test` obliga a escribir pruebas para las entradas límite (`kilos <= 0` y `urgente = true`), evitando que bugs ocultos en caminos poco frecuentes lleguen a producción.
 
-#### Glosario del tema
-
-- **Cobertura de líneas (Line coverage)**
-  - **Definición técnica:** Porcentaje de líneas ejecutables del código fuente que fueron alcanzadas al menos una vez durante la corrida de pruebas.
-  - **En palabras sencillas:** Qué fracción del archivo se leyó al correr los tests.
-  - **Ejemplo:** `tarifa.mjs | 100.00` aunque `urgente = true` nunca se haya probado.
-  - **Error típico:** Usar únicamente la cobertura de líneas como indicador de calidad, ignorando condiciones en una sola línea.
-
-- **Cobertura de ramas (Branch coverage)**
-  - **Definición técnica:** Porcentaje de desenlaces posibles en estructuras de control (`if`, ternarios, `??`, `&&`, `||`, valores por defecto) que fueron evaluados durante las pruebas.
-  - **En palabras sencillas:** Cuántos caminos distintos ("sí" y "no") recorrieron tus pruebas dentro de cada decisión.
-  - **Ejemplo:** `branch % = 50.00` cuando solo se prueba `tarifa(2)` y faltan `kilos <= 0` y `urgente = true`.
-  - **Error típico:** Suponer que "no hay líneas sin cubrir" significa que todos los errores y excepciones están probados.
-
-- **Umbral de cobertura (Coverage threshold)**
-  - **Definición técnica:** Límite mínimo porcentual configurado en el runner o en CI por debajo del cual la ejecución de pruebas falla automáticamente.
-  - **En palabras sencillas:** El piso mínimo de cobertura que el pipeline exige para aceptar un cambio.
-  - **Ejemplo:** Ejecutar Node con `--test-coverage-branches=80` para impedir PRs que dejen ramas nuevas sin pruebas.
-  - **Error típico:** Fijar 100 % global ciego que empuja a escribir tests sin aserciones solo para inflar números.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 export function tarifa(kilos, urgente = false) {
@@ -316,7 +254,7 @@ node --test --experimental-test-coverage --test-reporter=spec tarifa.test.mjs
 ℹ tarifa.mjs      | 100.00 |    50.00 |  100.00 |
 ```
 
-> **Trampa común:** Mirar la columna `uncovered lines` vacía y `line % = 100.00` y concluir que `tarifa.mjs` está completamente probada. En el ejemplo anterior, tanto `if (kilos <= 0)` como `if (urgente)` están escritos en una sola línea, por lo que las líneas se marcan como ejecutadas aunque las ramas verdaderas jamás se dispararon.
+**Trampa común:** Mirar la columna `uncovered lines` vacía y `line % = 100.00` y concluir que `tarifa.mjs` está completamente probada. En el ejemplo anterior, tanto `if (kilos <= 0)` como `if (urgente)` están escritos en una sola línea, por lo que las líneas se marcan como ejecutadas aunque las ramas verdaderas jamás se dispararon.
 
 #### Ejercicio verificable 3
 ¿Qué dos pruebas adicionales debes añadir a `tarifa.test.mjs` para llevar `branch %` al `100.00 %` en `tarifa.mjs`, y qué aserción de `node:assert/strict` usarías para validar el `RangeError`?
@@ -345,9 +283,9 @@ Al finalizar este tema podrás:
 - Verificar contratos HTTP completos (códigos de estado, cabeceras, parsing JSON y validación de entrada) con Vitest y Supertest.
 - Escribir pruebas de integración rápidas que ejerciten middlewares y rutas reales de extremo a extremo.
 
-> **Problema real:** Probar controladores llamando funciones de Express con objetos `req` y `res` falsos oculta bugs reales de middlewares (`express.json()`), rutas mal escritas, códigos HTTP equivocados y serialización de respuestas.
+**Problema real:** Probar controladores llamando funciones de Express con objetos `req` y `res` falsos oculta bugs reales de middlewares (`express.json()`), rutas mal escritas, códigos HTTP equivocados y serialización de respuestas.
 
-> **Modelo mental:** Supertest levanta tu instancia `app` en un puerto efímero local, envía una petición HTTP real y cierra el socket al terminar cada caso; así verificas el stack HTTP verdadero sin gestionar puertos fijos ni procesos externos.
+**Modelo mental:** Supertest levanta tu instancia `app` en un puerto efímero local, envía una petición HTTP real y cierra el socket al terminar cada caso; así verificas el stack HTTP verdadero sin gestionar puertos fijos ni procesos externos.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -362,28 +300,12 @@ flowchart LR
 2. **Recorrido real de la pila HTTP:** La petición atraviesa los mismos middlewares (JSON, validación, auth) y rutas reales de Express que en producción, en vez de invocar controladores sueltos con objetos `req`/`res` inventados.
 3. **Aserciones sobre el contrato:** Supertest captura código de estado, cabeceras y cuerpo JSON reales, permitiendo que `expect` valide exactamente lo que verá un cliente HTTP.
 
-#### Glosario del tema
-
-- **Prueba de integración HTTP**
-  - **Definición técnica:** Prueba automatizada que ejercita el ciclo completo de petición y respuesta a través del enrutador, middlewares y controladores de la aplicación.
-  - **En palabras sencillas:** Probar la API mandándole peticiones HTTP reales en lugar de llamar funciones sueltas.
-  - **Ejemplo:** `await request(app).post("/tareas").send({ titulo: "  " })` validando que responde `400`.
-  - **Error típico:** Exportar un archivo que llama directamente a `app.listen(3000)`, provocando errores `EADDRINUSE` cuando corren varios archivos de prueba en paralelo.
-
-- **Supertest**
-  - **Definición técnica:** Librería de testing sobre SuperAgent que envuelve una aplicación Node/Express para enviar solicitudes HTTP y encadenar aserciones sobre la respuesta.
-  - **En palabras sencillas:** Un cliente HTTP pensado para pruebas que habla directo con tu `app` sin necesidad de levantar el servidor manualmente.
-  - **Ejemplo:** `const response = await request(app).get("/health");`
-  - **Error típico:** Olvidar `await` delante de `request(app)...`, haciendo que la prueba termine antes de recibir la respuesta.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-vitest-http
@@ -455,7 +377,7 @@ describe("contrato HTTP", () => {
 npm test
 ```
 
-> **Trampa común:** Olvidar separar `src/app.js` de `src/server.js` y ejecutar `app.listen(3000)` dentro del módulo que importan las pruebas. Eso deja el event loop abierto tras finalizar Vitest o provoca colisiones de puerto en CI.
+**Trampa común:** Olvidar separar `src/app.js` de `src/server.js` y ejecutar `app.listen(3000)` dentro del módulo que importan las pruebas. Eso deja el event loop abierto tras finalizar Vitest o provoca colisiones de puerto en CI.
 
 #### Ejercicio verificable 4
 Añade un tercer caso en `describe("contrato HTTP", ...)` que envíe `POST /tareas` con `{ titulo: "  Revisar PR  " }`. ¿Qué código de estado y qué JSON exacto debe validar la prueba?
@@ -489,9 +411,9 @@ Al finalizar este tema podrás:
 - Verificar consultas SQL, restricciones `NOT NULL`/`UNIQUE` y transacciones contra el mismo motor que corre en producción.
 - Garantizar la limpieza segura del cliente y del contenedor en `afterAll` incluso cuando ocurren errores.
 
-> **Problema real:** Sustituir PostgreSQL por mocks en memoria o SQLite en los tests deja pasar errores reales de sintaxis SQL, violaciones de `UNIQUE`, tipos de columna o comportamientos de transacciones que solo explotan al desplegar.
+**Problema real:** Sustituir PostgreSQL por mocks en memoria o SQLite en los tests deja pasar errores reales de sintaxis SQL, violaciones de `UNIQUE`, tipos de columna o comportamientos de transacciones que solo explotan al desplegar.
 
-> **Modelo mental:** Testcontainers automatiza el ciclo de vida de Docker desde tus tests: crea un contenedor con versión fijada (`postgres:16-alpine`) en un puerto libre aleatorio, entrega su `connectionString` al cliente `pg` y destruye el contenedor al terminar para que cada ejecución sea reproducible desde cero.
+**Modelo mental:** Testcontainers automatiza el ciclo de vida de Docker desde tus tests: crea un contenedor con versión fijada (`postgres:16-alpine`) en un puerto libre aleatorio, entrega su `connectionString` al cliente `pg` y destruye el contenedor al terminar para que cada ejecución sea reproducible desde cero.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -507,28 +429,12 @@ flowchart LR
 2. **Pruebas de reglas del motor:** Sobre un esquema limpio recién aplicado, el código ejecuta consultas, restricciones `UNIQUE`/`CHECK` y transacciones reales para confirmar que el SQL y el aislamiento responden como se espera.
 3. **Limpieza determinista:** Al finalizar (incluso si una aserción falla), el bloque `finally` cierra el pool de conexiones y destruye el contenedor efímero para no dejar datos residuales ni puertos ocupados.
 
-#### Glosario del tema
-
-- **Contenedor efímero**
-  - **Definición técnica:** Instancia Docker creada bajo demanda para una ejecución de pruebas y destruida automáticamente al finalizar, sin estado compartido entre corridas.
-  - **En palabras sencillas:** Una base de datos real de usar y tirar que nace limpia para tus tests y desaparece al terminar.
-  - **Ejemplo:** `await new PostgreSqlContainer("postgres:16-alpine").start()`.
-  - **Error típico:** Usar la etiqueta `:latest` en lugar de fijar la versión del motor, haciendo que la suite cambie de comportamiento sin modificar código.
-
-- **Timeout de hook (`beforeAll(..., 120_000)`)**
-  - **Definición técnica:** Tiempo máximo configurado para un hook asíncrono del test runner antes de abortar la prueba por demora.
-  - **En palabras sencillas:** Darle margen suficiente al arranque inicial de Docker para descargar o levantar PostgreSQL.
-  - **Ejemplo:** Pasar `120_000` ms como segundo argumento de `beforeAll`.
-  - **Error típico:** Dejar el timeout por defecto de 5 segundos y ver fallar la suite en CI mientras se descarga la imagen de PostgreSQL.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-testcontainers
@@ -604,7 +510,7 @@ describe("PostgreSQL efímero", () => {
 npm test
 ```
 
-> **Trampa común:** Cerrar `client.end()` y `container.stop()` sin un bloque `try/finally` en `afterAll`. Si `client.end()` falla o el cliente nunca se conectó, `container.stop()` no llega a ejecutarse y quedan contenedores huérfanos consumiendo memoria en la máquina o el runner.
+**Trampa común:** Cerrar `client.end()` y `container.stop()` sin un bloque `try/finally` en `afterAll`. Si `client.end()` falla o el cliente nunca se conectó, `container.stop()` no llega a ejecutarse y quedan contenedores huérfanos consumiendo memoria en la máquina o el runner.
 
 #### Ejercicio verificable 5
 ¿Qué error devuelve PostgreSQL si intentas insertar una segunda fila con `titulo = "Entregar"` en la tabla `tareas` del ejemplo, y por qué un mock en memoria no habría detectado este bug si olvidaras el índice `UNIQUE` en la migración?
@@ -631,9 +537,9 @@ Al finalizar este tema podrás:
 - Simular respuestas exitosas, errores de contrato y timeouts sin depender de red real en los tests.
 - Automatizar la ejecución reproducible de la suite en GitHub Actions usando `npm ci`.
 
-> **Problema real:** Si tu suite llama a APIs externas reales (mapas, pagos, correo), los tests se vuelven lentos, intermitentes ante caídas de red, consumen cuota de terceros y no permiten reproducir fácilmente un timeout o una respuesta corrupta.
+**Problema real:** Si tu suite llama a APIs externas reales (mapas, pagos, correo), los tests se vuelven lentos, intermitentes ante caídas de red, consumen cuota de terceros y no permiten reproducir fácilmente un timeout o una respuesta corrupta.
 
-> **Modelo mental:** Mockea únicamente en las fronteras que no controlas (servicios HTTP externos) recibiendo el cliente por parámetro; así pruebas tus propias reglas ante éxito y fallo de forma determinista y dejas que CI verifique cada commit con `npm ci` + `npm test`.
+**Modelo mental:** Mockea únicamente en las fronteras que no controlas (servicios HTTP externos) recibiendo el cliente por parámetro; así pruebas tus propias reglas ante éxito y fallo de forma determinista y dejas que CI verifique cada commit con `npm ci` + `npm test`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -649,28 +555,12 @@ flowchart LR
 2. **Simulación de escenarios adversos:** El *fake* devuelve respuestas controladas (éxito, timeout o error HTTP 500), permitiéndote verificar que tus reintentos, timeouts y mapeos de error funcionan ante fallos difíciles de reproducir en vivo.
 3. **Verificación y ejecución en CI:** Las aserciones inspeccionan los argumentos enviados y el número exacto de llamadas, y en CI `npm ci` instala versiones bloqueadas para correr toda la suite de forma determinista en cada push.
 
-#### Glosario del tema
-
-- **Doble de prueba / Mock (`vi.fn()`)**
-  - **Definición técnica:** Función instrumentada que sustituye una dependencia externa, controla su valor de retorno o rechazo y registra con qué argumentos y cuántas veces fue invocada.
-  - **En palabras sencillas:** Un sustituto controlado de un servicio externo que responde exactamente lo que tu test necesita probar.
-  - **Ejemplo:** `vi.fn().mockRejectedValue(new Error("timeout"))` para simular una caída de red.
-  - **Error típico:** Mockear tu propia lógica interna en lugar del cliente externo, terminando por probar que el mock devuelve lo que el propio test configuró.
-
-- **Instalación determinista (`npm ci`)**
-  - **Definición técnica:** Comando de npm que instala exactamente las versiones fijadas en `package-lock.json`, borrando `node_modules` previos y fallando si el lockfile no coincide con `package.json`.
-  - **En palabras sencillas:** Instalar en CI exactamente las mismas dependencias que funcionaron en local, sin sorpresas.
-  - **Ejemplo:** `- run: npm ci` seguido de `- run: npm test` en `.github/workflows/ci.yml`.
-  - **Error típico:** Usar `npm install` en CI, lo que puede descargar versiones menores distintas y ocultar desincronizaciones del `package-lock.json`.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-mocks-ci
@@ -749,7 +639,7 @@ jobs:
       - run: npm test
 ```
 
-> **Trampa común:** Reutilizar el mismo `vi.fn()` entre pruebas sin limpiarlo (`mockClear()` en `beforeEach`). El conteo de `toHaveBeenCalledTimes(1)` se acumula entre casos y hace que las pruebas dependan del orden de ejecución.
+**Trampa común:** Reutilizar el mismo `vi.fn()` entre pruebas sin limpiarlo (`mockClear()` en `beforeEach`). El conteo de `toHaveBeenCalledTimes(1)` se acumula entre casos y hace que las pruebas dependan del orden de ejecución.
 
 #### Ejercicio verificable 6
 En `calcularRuta`, escribe el caso de prueba cuando el proveedor responde `{ ok: false, distanceKm: 0 }`. ¿Qué error exacto debe rechazar la promesa?
@@ -787,9 +677,9 @@ Al finalizar este tema podrás:
 - Depurar código y pruebas paso a paso con `debugger` y el inspector de Node (`node --inspect-brk`).
 - Inspeccionar variables en tiempo de ejecución sin llenar el código de `console.log` temporales.
 
-> **Problema real:** Cuando una prueba falla por un estado intermedio inesperado, llenar diez archivos con `console.log` ensucia el diff, altera tiempos asíncronos y alarga el diagnóstico frente a detener la ejecución en un punto exacto con el depurador.
+**Problema real:** Cuando una prueba falla por un estado intermedio inesperado, llenar diez archivos con `console.log` ensucia el diff, altera tiempos asíncronos y alarga el diagnóstico frente a detener la ejecución en un punto exacto con el depurador.
 
-> **Modelo mental:** Elegir el runner adecuado reduce fricción (`node:test` para cero dependencias, Vitest para ESM/TypeScript rápidos y mocks ergonómicos), mientras que el protocolo V8 Inspector (`--inspect-brk` + `debugger`) te permite pausar el proceso en el frame exacto e inspeccionar la pila y los cierres léxicos en vivo.
+**Modelo mental:** Elegir el runner adecuado reduce fricción (`node:test` para cero dependencias, Vitest para ESM/TypeScript rápidos y mocks ergonómicos), mientras que el protocolo V8 Inspector (`--inspect-brk` + `debugger`) te permite pausar el proceso en el frame exacto e inspeccionar la pila y los cierres léxicos en vivo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -804,28 +694,12 @@ flowchart LR
 2. **Canal de depuración de V8:** Node abre el protocolo V8 Inspector en `ws://127.0.0.1:9229`, exponiendo la pila de llamadas, los cierres (*closures*) y el estado de memoria en tiempo real.
 3. **Inspección paso a paso:** VS Code o Chrome DevTools se conectan a ese WebSocket y te dejan evaluar expresiones, poner puntos de ruptura condicionales y avanzar línea por línea hasta aislar la causa raíz sin llenar el código de `console.log`.
 
-#### Glosario del tema
-
-- **V8 Inspector (`--inspect` / `--inspect-brk`)**
-  - **Definición técnica:** Interfaz de depuración integrada en Node.js que expone el protocolo Chrome DevTools por WebSocket (puerto 9229 por defecto) para pausar, evaluar expresiones y recorrer el call stack.
-  - **En palabras sencillas:** El modo depuración nativo de Node para pausar el programa y ver qué vale cada variable en ese instante.
-  - **Ejemplo:** `node --inspect-brk src/depurar.js` pausa el script en la primera línea antes de ejecutar nada.
-  - **Error típico:** Exponer `--inspect=0.0.0.0:9229` en un servidor accesible por red, permitiendo ejecución remota de código a cualquiera que alcance el puerto.
-
-- **Sentencia `debugger`**
-  - **Definición técnica:** Palabra clave estándar de ECMAScript que actúa como punto de interrupción programático cuando hay un depurador adjunto, y no tiene efecto si el proceso corre normalmente.
-  - **En palabras sencillas:** Un freno escrito en el código que solo detiene la ejecución si abriste el depurador.
-  - **Ejemplo:** Colocar `debugger;` justo después de `const resultado = sumar(a, b);` para inspeccionar `{ a, b, resultado }`.
-  - **Error típico:** Dejar sentencias `debugger;` olvidadas en el código subido a producción o en ramas principales sin pasar un linter.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-debug-testing
@@ -874,7 +748,7 @@ debugger;
 console.log({ a, b, resultado });
 ```
 
-> **Trampa común:** Ejecutar `node --inspect src/depurar.js` en un script corto que termina en milisegundos; el proceso finaliza antes de que puedas conectar Chrome DevTools o VS Code. Para scripts breves o pruebas puntuales usa `--inspect-brk`, que pausa en la primera instrucción esperando al depurador.
+**Trampa común:** Ejecutar `node --inspect src/depurar.js` en un script corto que termina en milisegundos; el proceso finaliza antes de que puedas conectar Chrome DevTools o VS Code. Para scripts breves o pruebas puntuales usa `--inspect-brk`, que pausa en la primera instrucción esperando al depurador.
 
 #### Ejercicio verificable 7
 ¿Qué diferencia hay entre ejecutar `node --inspect src/depurar.js` y `node --inspect-brk src/depurar.js`, y en qué dirección IP debes enlazar el inspector para no exponerlo a la red local?
@@ -1267,4 +1141,40 @@ node --test --experimental-test-coverage
 
 Asegúrate de que las líneas cubiertas superan el umbral definido en tu workflow antes de abrir el pull request.
 
-> **Hacia dónde vamos:** En el [Módulo 8: Async avanzado](/curso/node/8) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Patrones asíncronos avanzados**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Testing e integración continua** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Testing e integración continua** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Testing e integración continua** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

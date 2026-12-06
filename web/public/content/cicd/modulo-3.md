@@ -1,7 +1,5 @@
 # Módulo 3: Artefactos reproducibles, versionado SemVer y empaquetado de contenedores
 
-> **De dónde venimos:** En el [Módulo 2: Puertas de calidad](/curso/cicd/2) dejaste listo en `~/labs/cicd/aurora-ci`: *Script scripts/puerta_calidad.sh verificando formato, sintaxis y pruebas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/cicd/aurora-ci`** de **Pipeline Tienda Aurora (aurora-ci)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Artefactos reproducibles, versionado SemVer y empaquetado de contenedores**.
-
 ## Aprende construyendo
 
 ### Tema 1: Empaquetar artefactos deterministas con huella SHA-256 · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - usar siempre `npm ci` / lockfiles bloqueados: Mismo árbol de dependencias siempre
 - limpiar `dist/` en `.gitignore`: Los artefactos compilados viven en Releases/Registry, nunca en Git
 
-> **Antes de empezar:** Cada commit en `main` debe producir un paquete inmutable verificable por checksum para nunca recompilar al pasar de staging a producción.
+**Problema real:** Recompilar en producción descarga una versión menor distinta de una librería y rompe el despliegue.
 
-> **Problema real:** Recompilar en producción descarga una versión menor distinta de una librería y rompe el despliegue.
-
-> **Modelo mental:** Generar un paquete `.tar.gz` (o imagen Docker) + archivo `.sha256` te da una huella matemática exacta de qué se probó y qué se desplegó.
+**Modelo mental:** Generar un paquete `.tar.gz` (o imagen Docker) + archivo `.sha256` te da una huella matemática exacta de qué se probó y qué se desplegó.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Usar siempre `npm ci` / lockfiles bloqueados:** Mismo árbol de dependencias siempre.
 3. **Limpiar `dist/` en `.gitignore`:** Los artefactos compilados viven en Releases/Registry, nunca en Git.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Artefacto inmutable:** Paquete o imagen construida una sola vez por commit y promovida sin cambios a través de entornos.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/empaquetar.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh` · Comando para probarlo: `bash scripts/empaquetar.sh`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `scripts/empaquetar.sh`:
 
@@ -63,18 +57,15 @@ bash scripts/empaquetar.sh
 
 Acabas de empaquetar tu app real y calcular su huella criptográfica SHA-256 lista para publicar.
 
-> **Salida esperada:**
-> ```text
-> <hash-sha256>  dist/aurora-ci.tar.gz
-> ```
+**Salida esperada:**
+```text
+<hash-sha256>  dist/aurora-ci.tar.gz
+```
 
 > **Trampa común:** Subir carpetas `dist/` o binarios compilados a Git en lugar de publicarlos como artefactos de CI/Releases.
 
-> **Si algo falla:**
-> - **En GitHub Actions:** Usa `actions/upload-artifact@v4` entre jobs y `gh release create` para versiones finales.
-
-> **Dudas frecuentes:**
-> - *¿Cómo verifico el paquete antes de desplegar?* Con `sha256sum -c dist/aurora-ci.tar.gz.sha256`.
+**Si algo falla:**
+- **En GitHub Actions:** Usa `actions/upload-artifact@v4` entre jobs y `gh release create` para versiones finales.
 
 #### Ejercicio verificable 1
 ¿Qué garantiza el principio «build once, promote everywhere» en un pipeline de CI/CD?
@@ -94,11 +85,9 @@ Al terminar este tema sabrás:
 - activar `cache-from: type=gha` y `cache-to: type=gha,mode=max`: Compilaciones en segundos
 - exportar el `digest` (`sha256:...`) como output del job para el deploy: Máxima inmutabilidad
 
-> **Antes de empezar:** En proyectos modernos el artefacto estándar es una imagen OCI publicada en GHCR (`ghcr.io`), ECR o Artifact Registry.
+**Problema real:** Etiquetar imágenes solo con `:latest` impide saber qué commit corre en producción y rompe rollbacks.
 
-> **Problema real:** Etiquetar imágenes solo con `:latest` impide saber qué commit corre en producción y rompe rollbacks.
-
-> **Modelo mental:** Etiqueta SIEMPRE por commit (`:sha-abc1234`) y opcionalmente por tag SemVer (`:1.2.0`), y usa `GITHUB_TOKEN` con `packages: write` solo en el job de publicación.
+**Modelo mental:** Etiqueta SIEMPRE por commit (`:sha-abc1234`) y opcionalmente por tag SemVer (`:1.2.0`), y usa `GITHUB_TOKEN` con `packages: write` solo en el job de publicación.
 
 #### Cómo funciona
 
@@ -111,7 +100,7 @@ flowchart LR
 2. **Activar `cache-from: type=gha` y `cache-to: type=gha,mode=max`:** Compilaciones en segundos.
 3. **Exportar el `digest` (`sha256:...`) como output del job para el deploy:** Máxima inmutabilidad.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`packages: write`:** Permiso granular de GitHub Actions que autoriza al `GITHUB_TOKEN` efímero a subir imágenes a `ghcr.io`.
 
 </details>
@@ -120,8 +109,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/ghcr-publicacion.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `scripts/empaquetar.sh` · Comando para probarlo: `test -f docs/ghcr-publicacion.md && echo "Guia GHCR lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/ghcr-publicacion.md`:
 
@@ -139,18 +126,15 @@ test -f docs/ghcr-publicacion.md && echo "Guia GHCR lista"
 
 Así jamás publicas imágenes de ramas experimentales ni usas contraseñas manuales de Docker Hub.
 
-> **Salida esperada:**
-> ```text
-> Guia GHCR lista
-> ```
+**Salida esperada:**
+```text
+Guia GHCR lista
+```
 
 > **Trampa común:** Hacer `push: true` sobre eventos `pull_request` (sobrescribe tags o falla en forks).
 
-> **Si algo falla:**
-> - **Nota:** Usa `docker/metadata-action@v5` para generar tags SemVer, SHA y etiquetas OCI automáticamente.
-
-> **Dudas frecuentes:**
-> - *¿Cómo firmo la imagen publicada?* Con `sigstore/cosign-installer` + `cosign sign` usando OIDC (sin llaves privadas).
+**Si algo falla:**
+- **Nota:** Usa `docker/metadata-action@v5` para generar tags SemVer, SHA y etiquetas OCI automáticamente.
 
 #### Ejercicio verificable 2
 ¿Por qué el paso `docker/build-push-action` debe tener `push: false` en Pull Requests y `push: true` solo en `main` o tags?
@@ -170,11 +154,9 @@ Al terminar este tema sabrás:
 - revisar el pr de release antes de publicar: Control humano sobre el momento exacto del lanzamiento
 - disparar el workflow de publicación final al crearse el tag `v*`: Cadena 100 % trazable
 
-> **Antes de empezar:** Escribir changelogs y calcular a mano si toca `1.3.0` o `1.2.4` consume tiempo y produce olvidos.
+**Problema real:** Un equipo publica releases sin notas de cambio y nadie sabe qué entró en producción esta semana.
 
-> **Problema real:** Un equipo publica releases sin notas de cambio y nadie sabe qué entró en producción esta semana.
-
-> **Modelo mental:** Herramientas como **Release Please** o **Semantic Release** leen tus commits (`fix:`, `feat:`, `feat!:`), abren un PR de release con `CHANGELOG.md` actualizado y al aprobar crean el tag SemVer y GitHub Release automáticamente.
+**Modelo mental:** Herramientas como **Release Please** o **Semantic Release** leen tus commits (`fix:`, `feat:`, `feat!:`), abren un PR de release con `CHANGELOG.md` actualizado y al aprobar crean el tag SemVer y GitHub Release automáticamente.
 
 #### Cómo funciona
 
@@ -187,7 +169,7 @@ flowchart LR
 2. **Revisar el PR de release antes de publicar:** Control humano sobre el momento exacto del lanzamiento.
 3. **Disparar el workflow de publicación final al crearse el tag `v*`:** Cadena 100 % trazable.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Release Please:** Acción open-source de Google que automatiza versiones SemVer, `CHANGELOG.md` y GitHub Releases mediante PRs desde Conventional Commits.
 
 </details>
@@ -196,8 +178,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/releases-automaticos.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/ghcr-publicacion.md` · Comando para probarlo: `test -f docs/releases-automaticos.md && echo "Guia releases lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/releases-automaticos.md`:
 
@@ -216,18 +196,15 @@ test -f docs/releases-automaticos.md && echo "Guia releases lista"
 
 Unir Squash Merge + Conventional Commits + Release Please convierte los releases en algo sin esfuerzo.
 
-> **Salida esperada:**
-> ```text
-> Guia releases lista
-> ```
+**Salida esperada:**
+```text
+Guia releases lista
+```
 
-> **Trampa común:** Dar permisos al bot para empujar directo a `main` saltándose reglas de protección en lugar de abrir un Release PR.
+**Trampa común:** Dar permisos al bot para empujar directo a `main` saltándose reglas de protección en lugar de abrir un Release PR.
 
-> **Si algo falla:**
-> - **Nota:** Si el workflow que crea el tag usa `GITHUB_TOKEN`, por seguridad GitHub no dispara otro workflow `on: push: tags` (usa un paso en el mismo workflow o GitHub App token).
-
-> **Dudas frecuentes:**
-> - *¿Debo publicar una release en cada commit en APIs SaaS?* En APIs SaaS suele bastar tag `sha-...` continuo; SemVer brilla en librerías, SDKs y apps móviles.
+**Si algo falla:**
+- **Nota:** Si el workflow que crea el tag usa `GITHUB_TOKEN`, por seguridad GitHub no dispara otro workflow `on: push: tags` (usa un paso en el mismo workflow o GitHub App token).
 
 #### Ejercicio verificable 3
 ¿Cómo sabe Release Please si la próxima versión debe subir MAJOR, MINOR o PATCH?
@@ -236,4 +213,40 @@ Unir Squash Merge + Conventional Commits + Release Please convierte los releases
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Script de empaquetado con checksum SHA-256 y workflow de publicación* dentro de `~/labs/cicd/aurora-ci`. En el [Módulo 4: DevSecOps en CI](/curso/cicd/4) continuaremos sobre estos mismos archivos para avanzar a **DevSecOps en el pipeline: secretos, SCA, SAST y seguridad de la cadena de suministro**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Artefactos reproducibles, versionado SemVer y empaquetado de contenedores** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Artefactos reproducibles, versionado SemVer y empaquetado de contenedores** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Artefactos reproducibles, versionado SemVer y empaquetado de contenedores** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

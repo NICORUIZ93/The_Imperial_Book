@@ -1,7 +1,5 @@
 # Módulo 3: Estado local e interacción: StatefulWidget, setState y formularios
 
-> **De dónde venimos:** En el [Módulo 2: Widgets y layout responsive](/curso/flutter/2) dejaste listo en `~/labs/flutter/aurora-app`: *Pantalla de catálogo responsive en aurora_app sin overflows con tarjetas adaptativas en móvil y tablet*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Estado local e interacción: StatefulWidget, setState y formularios**.
-
 ## Aprende construyendo
 
 ### Tema 1: StatelessWidget vs StatefulWidget y ciclo de vida (initState / dispose) · Básico · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - entender el ciclo de vida mínimo: `initState()`, `build()` y `dispose()`
 - comprender que `setState(() { ... })` avisa a Flutter que vuelva a ejecutar `build()` solo en ese subárbol
 
-> **Antes de empezar:** En `StatelessWidget` nada cambia por sí solo. Cuando el usuario pulsa `+` para sumar unidades al carrito, necesitas estado mutable gestionado en un objeto `State<T>` asociado.
+**Problema real:** Un principiante modifica `contador++` fuera de `setState(...)` y se pregunta por qué el número en pantalla jamás cambia aunque `print(contador)` sí aumente.
 
-> **Problema real:** Un principiante modifica `contador++` fuera de `setState(...)` y se pregunta por qué el número en pantalla jamás cambia aunque `print(contador)` sí aumente.
-
-> **Modelo mental:** `setState(() => _cantidad++)` es tocar el timbre de Flutter: «cambié `_cantidad`, por favor vuelve a llamar `build()` para actualizar solo esta pieza de la interfaz».
+**Modelo mental:** `setState(() => _cantidad++)` es tocar el timbre de Flutter: «cambié `_cantidad`, por favor vuelve a llamar `build()` para actualizar solo esta pieza de la interfaz».
 
 #### Cómo funciona
 
@@ -34,10 +30,9 @@ flowchart LR
 2. **Liberar recursos en `dispose()`:** Todo `TextEditingController`, `FocusNode` o `ScrollController` creado en `State` DEBE cerrarse en `dispose()`.
 3. **Nunca hacer operaciones `async` dentro de `setState(() {})`:** Primero `await`, comprueba `if (!mounted) return;`, y luego llama `setState`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`setState`:** Método de `State` que marca el widget como sucio para que Flutter ejecute `build()` en el siguiente cuadro.
 - **`mounted`:** Bandera booleana de `State` que indica si el widget sigue en el árbol; compruébala tras un `await` antes de usar `setState` o `context`.
-
 
 [Laboratorio visual interactivo: Prueba MainAxisAlignment y composición Flutter](/visuals/temas/flutter/widgets-estado-layout.html)
 
@@ -47,8 +42,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/selector_cantidad.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -101,19 +94,16 @@ cd aurora_app && flutter analyze
 
 Deshabilitar el botón `-` cuando `_cantidad == 1` (`onPressed: null`) comunica el límite visualmente al usuario sin mostrar errores innecesarios.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Llamar a `setState` tras un `await` sin comprobar `if (!mounted) return;`: si el usuario navegó atrás mientras esperaba, Flutter lanza excepción.
 
-> **Si algo falla:**
-> - **`setState() called after dispose()`:** Agrega `if (!mounted) return;` inmediatamente después de cualquier `await` dentro de un `State`.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `widget.alCambiar(_cantidad)`?* Permite que el widget hijo notifique al padre (*lifting state up*) sin acoplarse a cómo el padre guarda el carrito.
+**Si algo falla:**
+- **`setState() called after dispose()`:** Agrega `if (!mounted) return;` inmediatamente después de cualquier `await` dentro de un `State`.
 
 #### Ejercicio verificable 1
 ¿Qué propiedad de `State` debes comprobar tras un `await` antes de llamar a `setState(...)` para evitar errores si el usuario salió de la pantalla?
@@ -133,11 +123,9 @@ Al terminar este tema sabrás:
 - liberar siempre cada `TextEditingController` dentro de `dispose()`
 - configurar teclado apropiado (`TextInputType.number`) y texto de error claro por campo
 
-> **Antes de empezar:** Validar cada campo manualmente con booleanos dispersos genera formularios inconsistentes. Flutter integra `Form` + `TextFormField` con mensajes de error nativos bajo cada input.
+**Problema real:** Un formulario permite enviar un precio vacío o texto `"abc"`, rompe `int.parse` al pulsar Guardar y nunca libera sus `TextEditingController` filtrando memoria.
 
-> **Problema real:** Un formulario permite enviar un precio vacío o texto `"abc"`, rompe `int.parse` al pulsar Guardar y nunca libera sus `TextEditingController` filtrando memoria.
-
-> **Modelo mental:** `GlobalKey<FormState>` es el botón maestro del inspector: al pulsar «Guardar», llamas `_formKey.currentState!.validate()`, que dispara cada función `validator` y pinta en rojo solo los campos que fallaron.
+**Modelo mental:** `GlobalKey<FormState>` es el botón maestro del inspector: al pulsar «Guardar», llamas `_formKey.currentState!.validate()`, que dispara cada función `validator` y pinta en rojo solo los campos que fallaron.
 
 #### Cómo funciona
 
@@ -152,7 +140,7 @@ flowchart LR
 2. **Escribir validadores puros:** Devuelven `null` si el campo es válido, o el mensaje de error `String` si falla.
 3. **Configurar `keyboardType` y `textInputAction`:** Mejora drásticamente la experiencia real en Android e iOS.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`GlobalKey<FormState>`:** Clave que da acceso al `FormState` para invocar `.validate()` y `.reset()` sobre todos los `TextFormField` hijos.
 - **`TextEditingController`:** Controlador que lee y modifica el texto de un campo de entrada y requiere llamarse `.dispose()` al destruir el `State`.
 
@@ -162,8 +150,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/pages/nuevo_producto_page.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -246,19 +232,16 @@ cd aurora_app && flutter analyze
 
 Usamos `int.tryParse` (nunca `int.parse` que lanza excepción) dentro del `validator` y cerramos ambos controladores en `dispose()`.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Instanciar `TextEditingController()` dentro del método `build()`: borra todo lo que escribe el usuario cada vez que la pantalla se reconstruye.
 
-> **Si algo falla:**
-> - **El teclado tapa los botones en pantallas pequeñas:** Envuelve el `Form` dentro de un `SingleChildScrollView` para que el usuario pueda deslizar con el teclado abierto.
-
-> **Dudas frecuentes:**
-> - *¿Cómo valido automáticamente mientras escribe?* Añade `autovalidateMode: AutovalidateMode.onUserInteraction` al `Form`.
+**Si algo falla:**
+- **El teclado tapa los botones en pantallas pequeñas:** Envuelve el `Form` dentro de un `SingleChildScrollView` para que el usuario pueda deslizar con el teclado abierto.
 
 #### Ejercicio verificable 2
 ¿Qué valor debe devolver la función `validator` de un `TextFormField` cuando la entrada es válida?
@@ -278,11 +261,9 @@ Al terminar este tema sabrás:
 - evitar *prop drilling* excesivo reconociendo cuándo toca introducir Riverpod (Módulo 5)
 - distinguir estado efímero de UI (tab actual, texto de búsqueda) de estado de aplicación (sesión, carrito)
 
-> **Antes de empezar:** No todo estado necesita una librería externa: un interruptor de contraseña visible vive en `StatefulWidget`; el carrito compartido por 5 pantallas sí merece gestión de estado escalable.
+**Problema real:** Un equipo mete hasta el `bool mostrarContrasena` en estado global o, en el extremo opuesto, pasa el carrito como parámetro por 8 widgets anidados (*prop drilling*).
 
-> **Problema real:** Un equipo mete hasta el `bool mostrarContrasena` en estado global o, en el extremo opuesto, pasa el carrito como parámetro por 8 widgets anidados (*prop drilling*).
-
-> **Modelo mental:** Pregunta una sola cosa: «¿otra pantalla distinta necesita leer o cambiar este dato?» Si NO -> `StatefulWidget` local. Si SÍ -> gestión de estado compartida (Módulo 5: Riverpod).
+**Modelo mental:** Pregunta una sola cosa: «¿otra pantalla distinta necesita leer o cambiar este dato?» Si NO -> `StatefulWidget` local. Si SÍ -> gestión de estado compartida (Módulo 5: Riverpod).
 
 #### Cómo funciona
 
@@ -296,7 +277,7 @@ flowchart LR
 2. **Mantener widgets pequeños y enfocados:** Separar `TarjetaProducto` de `SelectorCantidad` facilita reutilización y pruebas.
 3. **Preparar el salto a navegación y Riverpod:** En los Módulos 4 y 5 conectarás múltiples pantallas y un carrito global reactivo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Lifting state up:** Mover un estado compartido al widget ancestro común más cercano y pasar callbacks hacia los hijos.
 - **Estado efímero vs estado de app:** Efímero: local a una pantalla/animación (`StatefulWidget`); de app: compartido entre pantallas o persistido (Riverpod).
 
@@ -306,8 +287,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/resumen_carrito_local.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -354,19 +333,16 @@ cd aurora_app && flutter analyze
 
 `SelectorCantidad` no sabe nada de precios; solo avisa `alCambiar(n)` y `ResumenCarritoLocal` recalcula `total` de forma reactiva y predecible.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
-> **Trampa común:** Duplicar un valor derivado (`_total`) como variable mutable en el `State` en vez de calcularlo desde `_unidades * precio`: tarde o temprano quedan desincronizados.
+**Trampa común:** Duplicar un valor derivado (`_total`) como variable mutable en el `State` en vez de calcularlo desde `_unidades * precio`: tarde o temprano quedan desincronizados.
 
-> **Si algo falla:**
-> - **`widget.precioUnitarioCentavos` no se encuentra:** Dentro de `State<T>`, las propiedades del widget se leen a través de `widget.<propiedad>`.
-
-> **Dudas frecuentes:**
-> - *¿Por qué no calcular `_total` en `initState`?* Porque si el usuario cambia `_unidades`, un cálculo directo dentro de `build` garantiza que el total siempre es consistente.
+**Si algo falla:**
+- **`widget.precioUnitarioCentavos` no se encuentra:** Dentro de `State<T>`, las propiedades del widget se leen a través de `widget.<propiedad>`.
 
 #### Ejercicio verificable 3
 ¿Por qué es mejor calcular `total = _unidades * precio` en `build` en lugar de guardar una segunda variable mutable `_total`?
@@ -375,4 +351,40 @@ cd aurora_app && flutter analyze
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pantalla interactiva de carrito local y formulario validado de alta de producto en aurora_app* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 4: Navegación con go_router](/curso/flutter/4) continuaremos sobre estos mismos archivos para avanzar a **Navegación moderna con Navigator y go_router**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Estado local e interacción: StatefulWidget, setState y formularios** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Estado local e interacción: StatefulWidget, setState y formularios** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Estado local e interacción: StatefulWidget, setState y formularios** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

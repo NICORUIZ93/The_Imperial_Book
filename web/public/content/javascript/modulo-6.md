@@ -1,7 +1,5 @@
 # Módulo 6: Asincronía I — Event Loop y Promesas
 
-> **De dónde venimos:** En el [Módulo 5: DOM y eventos](/curso/javascript/5) cerraste *Práctica verificable de DOM y eventos*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Asincronía I — Event Loop y Promesas**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: El Event Loop · Intermedio · 35 min
@@ -17,9 +15,9 @@ Al finalizar este tema podrás:
 - Explicar cómo el *Event Loop* coordina la pila de llamadas (*Call Stack*) con las colas asíncronas.
 - Identificar bucles o cálculos pesados que bloquean el hilo principal e impiden repintar la interfaz.
 
-> **Problema real:** Un botón actualiza un estado y luego ejecuta una promesa encadenada mientras un `setTimeout(..., 0)` limpia el indicador; como las microtareas vacían su cola antes del siguiente *macrotask* y antes del repintado del navegador, el spinner desaparece antes de mostrarse o el orden de logs contradice lo esperado.
+**Problema real:** Un botón actualiza un estado y luego ejecuta una promesa encadenada mientras un `setTimeout(..., 0)` limpia el indicador; como las microtareas vacían su cola antes del siguiente *macrotask* y antes del repintado del navegador, el spinner desaparece antes de mostrarse o el orden de logs contradice lo esperado.
 
-> **Modelo mental:** El *Event Loop* sigue un ciclo estricto: 1) vacía por completo el *Call Stack* síncrono; 2) vacía **todas** las microtareas pendientes (`Promise.then`, `queueMicrotask`), incluso las encoladas por otras microtareas; 3) opcionalmente permite renderizar al navegador; 4) toma **una** macrotarea (`setTimeout`, eventos de I/O) y repite el ciclo.
+**Modelo mental:** El *Event Loop* sigue un ciclo estricto: 1) vacía por completo el *Call Stack* síncrono; 2) vacía **todas** las microtareas pendientes (`Promise.then`, `queueMicrotask`), incluso las encoladas por otras microtareas; 3) opcionalmente permite renderizar al navegador; 4) toma **una** macrotarea (`setTimeout`, eventos de I/O) y repite el ciclo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -31,11 +29,41 @@ flowchart LR
 2. **Drenaje completo de *Microtasks*:** En cuanto el *Call Stack* queda vacío, el *Event Loop* ejecuta **todas** las microtareas pendientes (`Promise.then`, `queueMicrotask` — imprimiendo `3`), incluso antes de ceder el paso a un repintado o a un timer.
 3. **Una *Macrotask* por vuelta:** Solo cuando la cola de microtareas está vacía, toma una *macrotask* (`setTimeout` — imprimiendo `2`) y repite el ciclo.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Event Loop:** Bucle coordinador del runtime que despacha tareas pendientes hacia el *Call Stack* cuando este queda vacío.
 - **Microtask Queue:** Cola de alta prioridad (callbacks de `Promise`, `queueMicrotask`) que se vacía por completo tras cada turno síncrono antes de pasar a la siguiente tarea.
 - **Macrotask (Task):** Unidad de trabajo independiente (como `setTimeout`, `setInterval` o un evento del usuario) atendida una por vuelta del *Event Loop*.
+
+#### Vista previa visual: Orden real del Event Loop (Síncrono → Microtask → Macrotask)
+
+Pulsa **Ejecutar secuencia** para comprobar en vivo el orden exacto `A → D → C → B`:
+
+```preview
+<style>
+  button { background: var(--accent); color: #fff; border: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-bottom: 10px; }
+  ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-family: monospace; font-size: 13px; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--card); border: 1px solid var(--border); margin-left: 6px; }
+</style>
+<button id="run">▶ Ejecutar secuencia Event Loop</button>
+<ol id="log"></ol>
+<script>
+  const log = document.getElementById('log');
+  const push = (txt, fase) => {
+    const li = document.createElement('li');
+    li.innerHTML = txt + '<span class="tag">' + fase + '</span>';
+    log.appendChild(li);
+  };
+  function correr() {
+    log.innerHTML = '';
+    push('A · Inicio síncrono', 'Call Stack');
+    setTimeout(() => push('B · setTimeout(..., 0)', 'Macrotask Queue'), 0);
+    Promise.resolve().then(() => push('C · Promise.then()', 'Microtask Queue'));
+    push('D · Fin síncrono', 'Call Stack');
+  }
+  document.getElementById('run').onclick = correr;
+  correr();
+</script>
+```
 
 </details>
 
@@ -43,8 +71,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```anatomy
 event-loop-dispatcher
@@ -91,9 +117,9 @@ Al finalizar este tema podrás:
 - Encadenar `.then()`, `.catch()` y `.finally()` propagando valores o errores de forma controlada.
 - Normalizar funciones que pueden lanzar síncronamente o devolver una promesa mediante `Promise.try`.
 
-> **Problema real:** Una función de validación lanza `throw new Error(...)` de forma síncrona antes de retornar una `Promise`; el llamador confía en `validar().catch(mostrarError)` y la aplicación falla con una excepción no capturada porque el `throw` ocurrió fuera de la cadena de promesas.
+**Problema real:** Una función de validación lanza `throw new Error(...)` de forma síncrona antes de retornar una `Promise`; el llamador confía en `validar().catch(mostrarError)` y la aplicación falla con una excepción no capturada porque el `throw` ocurrió fuera de la cadena de promesas.
 
-> **Modelo mental:** Una `Promise` es una máquina de estados inmutable de un solo disparo: nace en `pending` y pasa exactamente una vez a `fulfilled` (con valor) o `rejected` (con motivo). Su ejecutor corre síncronamente al instanciarla, pero cualquier reacción registrada con `.then`/`.catch`/`.finally` siempre se agenda como *microtask* asíncrona.
+**Modelo mental:** Una `Promise` es una máquina de estados inmutable de un solo disparo: nace en `pending` y pasa exactamente una vez a `fulfilled` (con valor) o `rejected` (con motivo). Su ejecutor corre síncronamente al instanciarla, pero cualquier reacción registrada con `.then`/`.catch`/`.finally` siempre se agenda como *microtask* asíncrona.
 
 #### LA ANALOGÍA
 **Conceptos clave:** estados de una promesa (pending/fulfilled/rejected), `new Promise`, `.then`/`.catch`.
@@ -139,8 +165,7 @@ stateDiagram-v2
 2. **Transición única e irreversible (`settled`):** Invocar `resolve(valor)` la pasa definitivamente a `fulfilled`, mientras `reject(error)` (o un `throw` dentro del ejecutor o de `Promise.try`) la pasa a `rejected`; cualquier llamada posterior a `resolve`/`reject` se ignora.
 3. **Reacción siempre asíncrona:** Cada `.then()` o `.catch()` devuelve una nueva promesa encadenable y programa sus callbacks en la cola de microtareas, incluso si la promesa ya estaba asentada.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Settled (asentada):** Estado definitivo de una promesa cuando deja de estar `pending` (ya sea `fulfilled` o `rejected`) y su resultado no puede volver a cambiar.
 - **Encadenamiento (`.then`):** Mecanismo por el cual cada `.then()` devuelve una nueva promesa resuelta con el valor retornado (o desenvuelta si retorna otra promesa).
 - **`Promise.try`:** Utilidad ES2025 que ejecuta una función y envuelve tanto su retorno síncrono/asíncrono como cualquier `throw` síncrono en una sola promesa.
@@ -151,8 +176,6 @@ stateDiagram-v2
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 function buscarGuiaSincronaOAsincrona(codigo) {
@@ -212,9 +235,9 @@ Al finalizar este tema podrás:
 - Construir patrones de *timeout* con `Promise.race` y reportes parciales con `Promise.allSettled`.
 - Evitar rechazos tempranos no deseados cuando varias operaciones independientes corren en paralelo.
 
-> **Problema real:** Un dashboard carga 4 paneles en paralelo con `Promise.all`; un fallo menor en el servicio de notificaciones rechaza toda la vista y oculta los otros 3 paneles que sí respondieron correctamente, cuando debía usar `Promise.allSettled`.
+**Problema real:** Un dashboard carga 4 paneles en paralelo con `Promise.all`; un fallo menor en el servicio de notificaciones rechaza toda la vista y oculta los otros 3 paneles que sí respondieron correctamente, cuando debía usar `Promise.allSettled`.
 
-> **Modelo mental:** Todos los combinadores reciben un iterable de promesas que ya están corriendo en paralelo (la concurrencia ocurre al iniciarlas, no dentro del combinador) y difieren únicamente en su condición de cierre: `all` falla rápido al primer rechazo; `allSettled` espera a todas devolviendo `{ status, value | reason }`; `race` adopta el primer estado (éxito o error); `any` espera al primer éxito y solo rechaza con `AggregateError` si todas fallan.
+**Modelo mental:** Todos los combinadores reciben un iterable de promesas que ya están corriendo en paralelo (la concurrencia ocurre al iniciarlas, no dentro del combinador) y difieren únicamente en su condición de cierre: `all` falla rápido al primer rechazo; `allSettled` espera a todas devolviendo `{ status, value | reason }`; `race` adopta el primer estado (éxito o error); `any` espera al primer éxito y solo rechaza con `AggregateError` si todas fallan.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -230,8 +253,7 @@ flowchart TD
 2. **Primera en terminar (`Promise.race`):** Resuelve o rechaza con la primera promesa que se asiente, útil para imponer *timeouts* compitiendo una petición contra un temporizador.
 3. **Primera exitosa (`Promise.any`):** Ignora rechazos individuales hasta obtener el primer éxito (ideal para espejos o cachés redundantes) y solo falla con `AggregateError` si todas rechazan.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Fail-fast (`Promise.all`):** Estrategia que rechaza la promesa combinada en el instante en que cualquiera de las promesas de entrada es rechazada.
 - **`Promise.allSettled`:** Combinador que espera a que todas las promesas terminen y entrega un array de resultados individuales (`fulfilled` o `rejected`).
 - **`AggregateError`:** Error compuesto que agrupa los múltiples motivos de rechazo cuando todas las promesas pasadas a `Promise.any` fallan.
@@ -242,8 +264,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-combinadores
@@ -270,7 +290,7 @@ try {
 node src/combinadores.js
 ```
 
-> **Trampa común:** Pensar que `Promise.race` cancela las promesas perdedoras tras ganar el timeout: las demás peticiones siguen ejecutándose en segundo plano salvo que las abortes explícitamente con `AbortController`.
+**Trampa común:** Pensar que `Promise.race` cancela las promesas perdedoras tras ganar el timeout: las demás peticiones siguen ejecutándose en segundo plano salvo que las abortes explícitamente con `AbortController`.
 
 #### Ejercicio verificable 3
 
@@ -293,9 +313,9 @@ Al finalizar este tema podrás:
 - Inspeccionar un AST real en Node.js usando herramientas como `acorn`.
 - Explicar qué provoca una deoptimización (*bailout*) al mezclar formas de objetos inconsistentes.
 
-> **Problema real:** Una función crítica de cálculo recibe objetos con propiedades en distinto orden o tipos cambiantes (`peso` a veces `number` y a veces `string`); el JIT de V8 invalida sus suposiciones de *Hidden Class* (*inline cache megamorphic*), provocando deoptimizaciones repetidas y picos de latencia en el render o servidor.
+**Problema real:** Una función crítica de cálculo recibe objetos con propiedades en distinto orden o tipos cambiantes (`peso` a veces `number` y a veces `string`); el JIT de V8 invalida sus suposiciones de *Hidden Class* (*inline cache megamorphic*), provocando deoptimizaciones repetidas y picos de latencia en el render o servidor.
 
-> **Modelo mental:** V8 no ejecuta código fuente ni texto directamente: el *Parser* lo transforma en un AST (*Abstract Syntax Tree*); luego el intérprete **Ignition** genera *bytecode* para arrancar rápido y recolecta perfilado de tipos; cuando una función se vuelve "caliente" (*hot*), el compilador JIT **TurboFan** (y Maglev) la compila a código máquina asumiendo tipos estables, volviendo al *bytecode* (*deopt*) si esas suposiciones se rompen.
+**Modelo mental:** V8 no ejecuta código fuente ni texto directamente: el *Parser* lo transforma en un AST (*Abstract Syntax Tree*); luego el intérprete **Ignition** genera *bytecode* para arrancar rápido y recolecta perfilado de tipos; cuando una función se vuelve "caliente" (*hot*), el compilador JIT **TurboFan** (y Maglev) la compila a código máquina asumiendo tipos estables, volviendo al *bytecode* (*deopt*) si esas suposiciones se rompen.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -310,8 +330,7 @@ flowchart LR
 2. **Optimización en caliente con `TurboFan`:** Si una función se ejecuta muchas veces (*hot*), V8 la promueve al compilador JIT `TurboFan`, que genera código máquina muy rápido asumiendo que las formas de objetos (*Hidden Classes*) y tipos se mantendrán estables.
 3. **Deoptimización ante cambios de forma:** Si de pronto esa función recibe tipos o estructuras de objeto distintas a las perfiladas, TurboFan descarta el código optimizado y vuelve al *bytecode* de `Ignition`, perdiendo el beneficio de velocidad.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **AST (Abstract Syntax Tree):** Representación en árbol de la estructura sintáctica del código generada por el parser antes de producir *bytecode*.
 - **Ignition:** Intérprete de V8 que compila el AST a *bytecode* compacto y recopila retroalimentación de tipos durante la ejecución.
 - **Deoptimización:** Retroceso de TurboFan hacia *bytecode* de Ignition cuando una función compilada recibe tipos distintos a los asumidos.
@@ -322,8 +341,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-ast
@@ -352,7 +369,7 @@ console.log(ast.type, ast.body[0].type);
 node src/ast.mjs
 ```
 
-> **Trampa común:** Escribir micro-optimizaciones manuales prematuras o asumir que una función de prueba ejecutada 10 veces ya fue compilada por TurboFan: sin suficiente ejecución repetida (*hot path*), solo corre en Ignition y tus mediciones no reflejan el comportamiento optimizado.
+**Trampa común:** Escribir micro-optimizaciones manuales prematuras o asumir que una función de prueba ejecutada 10 veces ya fue compilada por TurboFan: sin suficiente ejecución repetida (*hot path*), solo corre en Ignition y tus mediciones no reflejan el comportamiento optimizado.
 
 #### Ejercicio verificable 4
 
@@ -375,9 +392,9 @@ Al finalizar este tema podrás:
 - Identificar referencias retenidas inadvertidamente (closures, cachés sin límite, listeners sin limpiar) que provocan fugas de memoria.
 - Comprender el algoritmo *Mark-and-Sweep* del *Garbage Collector* sin asumir el instante exacto de recolección.
 
-> **Problema real:** Una caché en memoria implementada como `const cache = new Map()` acumula resultados por cada búsqueda del usuario sin límite ni política de desalojo (LRU); tras horas de uso en una SPA o servidor Node, el *Heap* alcanza su límite y el proceso muere con `FATAL ERROR: JavaScript heap out of memory`.
+**Problema real:** Una caché en memoria implementada como `const cache = new Map()` acumula resultados por cada búsqueda del usuario sin límite ni política de desalojo (LRU); tras horas de uso en una SPA o servidor Node, el *Heap* alcanza su límite y el proceso muere con `FATAL ERROR: JavaScript heap out of memory`.
 
-> **Modelo mental:** El *Garbage Collector* de V8 parte desde las raíces (*GC roots*: objeto global, marcos activos en el *Call Stack* y referencias de entorno) y recorre el grafo de punteros en el *Heap* (*Mark*). Todo objeto alcanzable desde alguna raíz sobrevive; todo objeto inalcanzable queda marcado para ser reclamado (*Sweep*), sin importar si tiene referencias circulares internas entre sí.
+**Modelo mental:** El *Garbage Collector* de V8 parte desde las raíces (*GC roots*: objeto global, marcos activos en el *Call Stack* y referencias de entorno) y recorre el grafo de punteros en el *Heap* (*Mark*). Todo objeto alcanzable desde alguna raíz sobrevive; todo objeto inalcanzable queda marcado para ser reclamado (*Sweep*), sin importar si tiene referencias circulares internas entre sí.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -391,8 +408,7 @@ flowchart TD
 2. **Fase *Mark* (alcanzabilidad en el Heap):** Recorre el grafo de punteros desde esas raíces marcando cada objeto alcanzable dentro del *Heap*.
 3. **Fase *Sweep* (liberación):** Todo objeto no marcado se considera inaccesible y su memoria se recupera; si una caché global `Map` sin límite mantiene punteros a objetos viejos, siguen marcados como alcanzables y provocan un *memory leak*.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Heap:** Región de memoria dinámica donde el motor asigna objetos, arrays y entornos de *closure* de tamaño variable.
 - **Alcanzabilidad (reachability):** Criterio del GC según el cual un objeto permanece vivo si existe al menos una cadena de referencias desde una raíz activa hasta él.
 - **Memory leak (fuga de memoria):** Retención accidental de objetos ya inútiles mediante referencias activas (globales, mapas sin cota o listeners) que impide al GC liberarlos.
@@ -403,8 +419,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-memoria-js
@@ -434,7 +448,7 @@ try {
 node src/memoria.js
 ```
 
-> **Trampa común:** Creer que dos objetos con referencia circular (`a.ref = b; b.ref = a`) provocan fuga de memoria en JS moderno: el algoritmo *Mark-and-Sweep* moderno no se basa en conteo simple de referencias, así que si ni `a` ni `b` son alcanzables desde una raíz, ambos son recolectados.
+**Trampa común:** Creer que dos objetos con referencia circular (`a.ref = b; b.ref = a`) provocan fuga de memoria en JS moderno: el algoritmo *Mark-and-Sweep* moderno no se basa en conteo simple de referencias, así que si ni `a` ni `b` son alcanzables desde una raíz, ambos son recolectados.
 
 #### Ejercicio verificable 5
 
@@ -444,4 +458,40 @@ Al ejecutar `node src/memoria.js`, ¿qué imprimen las dos líneas de `console.l
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 7: Async/await](/curso/javascript/7) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Asincronía II — async/await y fetch**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Asincronía I — Event Loop y Promesas** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Asincronía I — Event Loop y Promesas** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Asincronía I — Event Loop y Promesas** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

@@ -12,8 +12,6 @@ Al terminar este módulo podrás:
 (Módulo 1, Temas 6 y 7); excepciones y records (Módulo 1, Tema 1); `List`, `Map` y arreglos (Módulo 2, Tema 1);
 prueba de regresión, prueba unitaria, JUnit, Gradle, linter y formateador (Módulo 4 y Módulo 5, Temas 1, 2 y 4).
 
-> **De dónde venimos:** En el [Módulo 5: Calidad y colaboración](/curso/foundations/5) cerraste *Práctica verificable de Calidad y colaboración*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Código limpio**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
-
 ## Aprende construyendo
 
 ### Tema 1: Nombres que revelan intención y funciones pequeñas · Avanzado · 60 min
@@ -38,63 +36,9 @@ legible **sin cambiar** un solo peso de lo que factura, y cómo lo demuestras?
 Este tema usa **método** y **descomposición** (Módulo 1, Tema 4), **prueba de regresión**, **prueba unitaria**,
 **JUnit** y **Gradle** (Módulo 4; Módulo 5, Temas 1 y 2) y **linter** (Módulo 5, Tema 4). Aquí no se redefinen.
 
-#### Glosario del tema
-
-**refactorización**
-- **Definición técnica:** cambio en la estructura interna del código que no altera su comportamiento observable; se hace en pasos pequeños, cada uno verificado con pruebas.
-- **En palabras sencillas:** ordenar la bodega sin perder ni agregar una sola caja.
-- **Dónde se rompe la comparación:** en la bodega ves si falta una caja; en el código solo lo sabes si una prueba lo comprueba.
-- **Ejemplo:** cambiar `calc(l, f)` por `totalFacturable(envios)` y comprobar que ambos devuelven `20000` para la misma ruta.
-- **Error típico:** «refactorizar» y de paso corregir una regla de negocio; si el resultado cambia, ya no es refactorización.
-
-**prueba de caracterización**
-- **Definición técnica:** prueba que registra lo que el código hace hoy, sin juzgar si es correcto, para detectar cualquier cambio de comportamiento durante una refactorización.
-- **En palabras sencillas:** una foto del antes; después comparas el «después» contra la foto.
-- **Dónde se rompe la comparación:** la foto también guarda los defectos actuales; si el viejo calcula mal, la prueba exige seguir calculando mal.
-- **Ejemplo:** `assertEquals(calc(ruta, false), totalFacturable(...))` compara la versión nueva con la heredada en cinco rutas.
-- **Error típico:** escribirla con una sola ruta «feliz»; entonces no detecta cambios en rutas vacías o sin entregados.
-
-**nombre con intención**
-- **Definición técnica:** identificador que comunica qué representa un valor o qué hace un método, incluida la unidad cuando aplica, sin obligar a leer el cuerpo.
-- **En palabras sencillas:** un nombre que responde «¿qué es esto?» sin que tengas que adivinar.
-- **Dónde se rompe la comparación:** un nombre largo no es mejor por ser largo; `pesoKg` dice más que `valorNumericoDelPeso`.
-- **Ejemplo:** un record `Envio(ciudad, pesoKg, estado)` en lugar de un `Object[] x` con `x[0]`, `x[1]` y `x[2]`.
-- **Error típico:** usar `l`, `O` o `I` como nombres; se confunden con `1` y `0`. Checkstyle los marca si le pides nombres de al menos dos letras.
-
-**número mágico**
-- **Definición técnica:** literal numérico o de texto escrito directamente en la lógica, sin nombre que explique su origen ni su significado.
-- **En palabras sencillas:** un número que aparece «porque sí» y que solo entiende quien lo escribió.
-- **Dónde se rompe la comparación:** no todo literal es mágico: `0` como inicio de un acumulador se entiende solo.
-- **Ejemplo:** el `1200` de `x[1] * 1200`: ¿pesos por kilo, por caja o por kilómetro?
-- **Error típico:** cambiar la tarifa en un lugar y olvidar otro `1200` copiado en otro archivo.
-
-**constante**
-- **Definición técnica:** campo `static final` asignado una sola vez a un valor fijo; en Java se escribe en MAYÚSCULAS_CON_GUIONES por convención y el compilador impide reasignarlo.
-- **En palabras sencillas:** el número mágico con su etiqueta puesta, en un único lugar.
-- **Dónde se rompe la comparación:** `final` protege la referencia, no el contenido: un `static final Map` mutable se puede modificar por dentro. Por eso aquí se usan `Map.of`, que es inmutable.
-- **Ejemplo:** `static final double TARIFA_POR_KG = 1200;` en la línea 6 de `Facturacion.java`.
-- **Error típico:** confundir renombrar con cambiar el dato: `ESTADO_ENTREGADO = "entregado"` es más legible, pero los datos dicen `"E"`.
-
-**método pequeño**
-- **Definición técnica:** método con una sola responsabilidad, que cabe en la vista sin desplazarse y cuyo nombre describe todo lo que hace.
-- **En palabras sencillas:** una herramienta que hace una sola cosa y la hace bien, como un destornillador.
-- **Dónde se rompe la comparación:** el tamaño es un síntoma, no la regla; diez líneas con dos responsabilidades siguen siendo demasiadas.
-- **Ejemplo:** `formatearPesos(valor)` solo formatea; no calcula ni valida.
-- **Error típico:** partir por cantidad de líneas y crear `parte1()` y `parte2()`, nombres que no dicen nada.
-
-**nivel de abstracción**
-- **Definición técnica:** grado de detalle de una instrucción; un método bien escrito mezcla pasos del mismo nivel y delega los detalles a métodos de nivel inferior.
-- **En palabras sencillas:** un índice dice «capítulo 3: tarifas», no copia la fórmula; la fórmula va dentro del capítulo.
-- **Dónde se rompe la comparación:** en el código los niveles no tienen número; los reconoces cuando una línea dice «qué» y la siguiente dice «cómo».
-- **Ejemplo:** `reporte` solo dice «una línea por envío»; `formatearPesos` sabe de comas y puntos.
-- **Error típico:** un método que valida guías y, en la línea siguiente, reemplaza comas por puntos.
-
-**argumento bandera**
-- **Definición técnica:** parámetro `boolean` que hace que un método ejecute dos comportamientos distintos según su valor.
-- **En palabras sencillas:** un interruptor escondido: el mismo método hace una cosa u otra según un `true` o `false`.
-- **Dónde se rompe la comparación:** el interruptor se ve en la pared; en la llamada `calc(ruta, true)` no se ve qué enciende el `true`.
-- **Ejemplo:** `calc(ruta, true)` se reemplaza por `totalClienteFrecuente(envios)`.
-- **Error típico:** agregar una segunda bandera (`calc(ruta, true, false)`); ya son cuatro comportamientos en un método.
+#### Conceptos clave
+- **refactorización:** cambio en la estructura interna del código que no altera su comportamiento observable; se hace en pasos pequeños, cada uno verificado con pruebas.
+- **prueba de caracterización:** prueba que registra lo que el código hace hoy, sin juzgar si es correcto, para detectar cualquier cambio de comportamiento durante una refactorización.
 
 #### CÓMO FUNCIONA
 Refactorizar código heredado sigue siempre el mismo ciclo. Primero pones la red: una **prueba de caracterización** que
@@ -294,8 +238,8 @@ BUILD SUCCESSFUL in 2s
 - `FacturacionTest.java`, líneas 9–14: rutas elegidas para cubrir cada regla, incluida la lista vacía y los decimales.
 - Líneas 23 y 30: el tercer argumento de `assertEquals` es el mensaje: la ruta. Si falla, JUnit dice con qué datos.
 
-> **Error común.** Renombrar el **dato** creyendo que renombras el **nombre**. Si al limpiar escribes
-> `ESTADO_ENTREGADO = "entregado"`, el código se lee mejor, pero los datos siguen diciendo `"E"`. La red lo atrapa:
+**Error común.** Renombrar el **dato** creyendo que renombras el **nombre**. Si al limpiar escribes
+`ESTADO_ENTREGADO = "entregado"`, el código se lee mejor, pero los datos siguen diciendo `"E"`. La red lo atrapa:
 
 ```text
 $ gradle test --tests FacturacionTest
@@ -329,11 +273,11 @@ BUILD FAILED in 3s
 3 actionable tasks: 3 executed
 ```
 
-> Lee la línea `AssertionFailedError`: primero la ruta (el mensaje), luego `expected: <20000> but was: <0>`: la
-> versión nueva ya no factura nada. Deshaces el cambio y la suite vuelve a verde.
+Lee la línea `AssertionFailedError`: primero la ruta (el mensaje), luego `expected: <20000> but was: <0>`: la
+versión nueva ya no factura nada. Deshaces el cambio y la suite vuelve a verde.
 
-> **Buena práctica.** Haz un commit (Módulo 5, Tema 3) por cada paso de refactorización en verde. Si un paso rompe
-> algo que las pruebas no ven, `git revert` deshace solo ese paso.
+**Buena práctica.** Haz un commit (Módulo 5, Tema 3) por cada paso de refactorización en verde. Si un paso rompe
+algo que las pruebas no ven, `git revert` deshace solo ese paso.
 
 #### Problema resuelto 1.2
 `LiquidacionAntes.java` arma el reporte diario: valida la guía, calcula el valor, suma el recargo urgente y formatea
@@ -521,9 +465,9 @@ Checkstyle ends with 1 errors.
 - `Cyclomatic Complexity is 5 (max allowed is 3)`: el método viejo tiene 5 caminos (el método, el `for`, el `if`, el
   `||` y el `if` urgente); ningún método nuevo supera el límite, por eso Checkstyle no los menciona.
 
-> **Error común.** Creer que Checkstyle revisa los nombres porque «pasó Checkstyle». Con `complejidad.xml`, sobre el
-> archivo heredado solo habla de complejidad: los nombres `l`, `f`, `t` y `x` pasan sin comentario. Hay que pedir
-> esa regla en otro archivo:
+**Error común.** Creer que Checkstyle revisa los nombres porque «pasó Checkstyle». Con `complejidad.xml`, sobre el
+archivo heredado solo habla de complejidad: los nombres `l`, `f`, `t` y `x` pasan sin comentario. Hay que pedir
+esa regla en otro archivo:
 
 ```xml
 <?xml version="1.0"?>
@@ -558,11 +502,11 @@ Audit done.
 Checkstyle ends with 4 errors.
 ```
 
-> La regla solo detecta nombres de una letra. Ninguna herramienta sabe que `t` debía llamarse `total`: un `tt` también
-> pasaría. Eso lo decides tú.
+La regla solo detecta nombres de una letra. Ninguna herramienta sabe que `t` debía llamarse `total`: un `tt` también
+pasaría. Eso lo decides tú.
 
-> **Prevenir errores.** Antes de extraer un método, escribe su nombre en una línea. Si necesitas «y» para
-> describirlo (`validarYFormatear`), son dos métodos.
+**Prevenir errores.** Antes de extraer un método, escribe su nombre en una línea. Si necesitas «y» para
+describirlo (`validarYFormatear`), son dos métodos.
 
 #### Checkpoint 1.1
 En `Facturacion.java`, ¿por qué `totalClienteFrecuente` llama a `totalFacturable` en vez de repetir el bucle?
@@ -574,8 +518,6 @@ regla de facturación en un solo lugar: si cambia una tarifa, ambos métodos la 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/codigo-limpio` con `src/main/java`, `src/test/java` y `config`, y copia ahí `settings.gradle.kts` y
@@ -663,63 +605,9 @@ pueda ignorar y que el código se explique sin depender de comentarios?
 Este tema usa **excepción** (Módulo 1, Tema 1), **herencia** y **subclase** (Módulo 1, Tema 7), **`Map`**
 (Módulo 2, Tema 1) y **refactorización** y **prueba de caracterización** (Tema 1 de este módulo).
 
-#### Glosario del tema
-
-**código de error**
-- **Definición técnica:** valor de retorno especial (como `-1`, `null` o `""`) que un método usa para indicar un fallo, mezclado con los valores de éxito.
-- **En palabras sencillas:** un papelito con un número que alguien debe recordar revisar y saber traducir.
-- **Dónde se rompe la comparación:** el papelito se nota; el `"-2"` es un dato más, y el programa sigue como si fuera un estado.
-- **Ejemplo:** `estadoConCodigo("BO-9")` devuelve `"-2"`, que el llamador debe comparar a mano.
-- **Error típico:** olvidar revisarlo: `estadoConCodigo("BO-9").toUpperCase()` no falla; devuelve `"-2"` y el cliente ve un número sin sentido.
-
-**excepción personalizada**
-- **Definición técnica:** clase propia que hereda de una excepción de Java (`IllegalArgumentException`, `NoSuchElementException`…) y nombra un fallo del dominio. Se lanza con `throw` y se captura por su nombre con `catch`.
-- **En palabras sencillas:** una alarma con su nombre escrito: «guía inválida» suena distinto de «envío no encontrado».
-- **Dónde se rompe la comparación:** heredar de `IllegalArgumentException` hace que un `catch (IllegalArgumentException e)` genérico también la atrape; elige el padre con cuidado.
-- **Ejemplo:** `class GuiaInvalida extends IllegalArgumentException` en `GuiaInvalida.java`.
-- **Error típico:** heredar de `Exception` sin pensarlo: es una excepción **comprobada** y obliga a todos los métodos de la cadena a declararla con `throws`. Para errores de datos, hereda de `RuntimeException` o de una de sus hijas.
-
-**camino feliz**
-- **Definición técnica:** secuencia de instrucciones que se ejecuta cuando todos los datos son válidos; el código limpio la deja legible de arriba abajo y aparta los errores.
-- **En palabras sencillas:** la ruta del día en que todo sale bien, sin desvíos.
-- **Dónde se rompe la comparación:** no es el caso más común, solo el más simple; los errores también son parte del requisito.
-- **Ejemplo:** en `mensajeCliente` nuevo, la línea 22 es el camino feliz; los `catch` de abajo son los desvíos.
-- **Error típico:** probar solo el camino feliz y descubrir en producción qué hace el programa con una guía vacía.
-
-**encadenamiento de excepciones**
-- **Definición técnica:** relación entre una excepción nueva y la que la causó; se declara pasando la original como **causa** al constructor (`new GuiaInvalida(mensaje, error)`), y Java la muestra en la traza con `Caused by:`.
-- **En palabras sencillas:** decir en el reporte que el segundo choque fue consecuencia del primero, y conservar la foto del primero.
-- **Dónde se rompe la comparación:** Java no adivina tu intención; si no pasas la causa, la excepción original desaparece sin dejar rastro.
-- **Ejemplo:** `throw new GuiaInvalida("...", error);` en la línea 6 de `NumeroGuia.java`.
-- **Error típico:** envolver una excepción sin pasar la causa: la traza dice qué pasó en tu código, pero ya no dice por qué.
-
-**comentario que explica el porqué**
-- **Definición técnica:** comentario que registra una razón, una restricción externa o una decisión que el código no puede expresar por sí mismo.
-- **En palabras sencillas:** la nota que responde «¿por qué está así?», no «¿qué hace?».
-- **Dónde se rompe la comparación:** también envejece; si cambia la regla del operador postal, el comentario debe cambiar con ella.
-- **Ejemplo:** `# El operador postal asigna guías de 9 caracteres: "BO-" más seis dígitos.`
-- **Error típico:** explicar con un comentario lo que un buen nombre ya diría, en vez de cambiar el nombre.
-
-**comentario redundante**
-- **Definición técnica:** comentario que repite lo que la instrucción siguiente ya dice; no agrega información y puede quedar desactualizado.
-- **En palabras sencillas:** un letrero de «puerta» pegado en una puerta.
-- **Dónde se rompe la comparación:** el letrero no miente nunca; el comentario sí, cuando alguien cambia el código y no el comentario.
-- **Ejemplo:** `// busca la guía` encima de `if (!ENVIOS.containsKey(guia))`.
-- **Error típico:** usar comentarios para explicar códigos mágicos (`// -2 = guía inválida`) en vez de eliminar el código mágico.
-
-**código comentado**
-- **Definición técnica:** instrucciones desactivadas con `//` que se dejan en el archivo; el historial de Git ya las conserva.
-- **En palabras sencillas:** muebles viejos tapados con una sábana en medio de la sala.
-- **Dónde se rompe la comparación:** nadie se atreve a quitar la sábana porque no sabe si alguien la necesita.
-- **Ejemplo:** `// System.out.println("consultando " + guia);` en la línea 16 de `ErroresAntes.java`.
-- **Error típico:** comentar en vez de borrar «por si acaso»; para eso existe `git log` (Módulo 5, Tema 3).
-
-**Javadoc**
-- **Definición técnica:** comentario que empieza con `/**`, escrito justo antes de una clase, un método o un campo; la herramienta `javadoc` lo convierte en documentación y los editores lo muestran al pasar el cursor.
-- **En palabras sencillas:** la etiqueta de instrucciones pegada a la herramienta, que viaja con ella.
-- **Dónde se rompe la comparación:** a diferencia de un comentario con `//`, tiene un formato que las herramientas leen y publican.
-- **Ejemplo:** `/** La guía no tiene el formato del operador postal. */` en la línea 2 de `GuiaInvalida.java`.
-- **Error típico:** escribir un Javadoc que repite el nombre (`/** Guía inválida. */`); debe decir cuándo ocurre.
+#### Conceptos clave
+- **código de error:** valor de retorno especial (como `-1`, `null` o `""`) que un método usa para indicar un fallo, mezclado con los valores de éxito.
+- **excepción personalizada:** clase propia que hereda de una excepción de Java (`IllegalArgumentException`, `NoSuchElementException`…) y nombra un fallo del dominio. Se lanza con `throw` y se captura por su nombre con `catch`.
 
 #### CÓMO FUNCIONA
 Con códigos de error, cada llamador debe recordar comparar el resultado con `"-1"` y `"-2"` antes de usarlo. Si lo
@@ -948,7 +836,7 @@ BUILD SUCCESSFUL in 1s
 - Líneas 24–35: las dos últimas pruebas fijan la equivalencia: donde el viejo devolvía `"-2"`, el nuevo lanza `GuiaInvalida`.
   `assertThrows` devuelve la excepción para revisar su mensaje.
 
-> **Error común.** Usar el resultado de un método con códigos de error sin revisarlo. Este llamador olvidó el `if`:
+**Error común.** Usar el resultado de un método con códigos de error sin revisarlo. Este llamador olvidó el `if`:
 
 ```java
 // OlvidoCodigo.java — un llamador que olvidó revisar el código de error
@@ -962,12 +850,12 @@ $ java src/main/java/OlvidoCodigo.java
 Estado: -2
 ```
 
-> No hay ningún error: el `"-2"` viajó como si fuera un estado y llegó a la pantalla del cliente. Con
-> `Errores.estado("BO-9")`, el programa se habría detenido con `GuiaInvalida: La guía 'BO-9' debe tener 9 caracteres`.
+No hay ningún error: el `"-2"` viajó como si fuera un estado y llegó a la pantalla del cliente. Con
+`Errores.estado("BO-9")`, el programa se habría detenido con `GuiaInvalida: La guía 'BO-9' debe tener 9 caracteres`.
 
-> **Buena práctica.** Pide a Checkstyle que busque código comentado antes de entregar. No trae una regla con ese
-> nombre, pero `RegexpSinglelineJava` busca un patrón: un comentario `//` que termina en punto y coma casi siempre es
-> una instrucción desactivada.
+**Buena práctica.** Pide a Checkstyle que busque código comentado antes de entregar. No trae una regla con ese
+nombre, pero `RegexpSinglelineJava` busca un patrón: un comentario `//` que termina en punto y coma casi siempre es
+una instrucción desactivada.
 
 ```xml
 <?xml version="1.0"?>
@@ -1067,12 +955,12 @@ Caused by: java.lang.NumberFormatException: For input string: "00A001"
 - Ninguna herramienta de este curso detecta la causa olvidada: la red es la revisión de código. Busca cada `throw new`
   dentro de un `catch` y pregunta si lleva la causa.
 
-> **Error común.** Capturar con `catch (Exception e)` para «no romper nada». Atrapa también `GuiaInvalida`,
-> `EnvioNoEncontrado` y errores de programación como `NullPointerException`, y el portal responde como si todo estuviera bien.
-> Captura solo las excepciones que sabes manejar, por su nombre.
+**Error común.** Capturar con `catch (Exception e)` para «no romper nada». Atrapa también `GuiaInvalida`,
+`EnvioNoEncontrado` y errores de programación como `NullPointerException`, y el portal responde como si todo estuviera bien.
+Captura solo las excepciones que sabes manejar, por su nombre.
 
-> **Prevenir errores.** Antes de escribir un comentario, intenta expresar lo mismo con un nombre o una constante. Si
-> no se puede, porque es una razón externa, escribe el comentario.
+**Prevenir errores.** Antes de escribir un comentario, intenta expresar lo mismo con un nombre o una constante. Si
+no se puede, porque es una razón externa, escribe el comentario.
 
 #### Checkpoint 2.1
 ¿Por qué `GuiaInvalida` hereda de `IllegalArgumentException` y `EnvioNoEncontrado` de `NoSuchElementException`?
@@ -1086,8 +974,6 @@ declararlas con `throws`.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el código heredado y su red
 En `~/labs/codigo-limpio`, escribe `ErroresAntes.java` y `OlvidoCodigo.java`, y ejecuta el segundo para ver el
@@ -1169,63 +1055,9 @@ hay que cambiar los tres. ¿Cómo haces que solo un lugar conozca esa cadena?
 Este tema usa **clase**, **objeto**, **atributo**, **método** y **constructor** (Módulo 1, Tema 6), **composición**
 (Módulo 1, Tema 7), **record** (Módulo 1, Tema 1) y **`Set`** y **`null`** (Módulo 2, Tema 1). Aquí no se redefinen.
 
-#### Glosario del tema
-
-**objeto frente a estructura de datos**
-- **Definición técnica:** en diseño, una estructura de datos expone sus datos y no tiene comportamiento propio; un objeto esconde sus datos y expone operaciones sobre ellos.
-- **En palabras sencillas:** un formulario lleno que cualquiera lee, frente a una ventanilla que responde preguntas sin dejarte ver el archivo.
-- **Dónde se rompe la comparación:** Java permite mezclar ambos en una clase; la separación es una decisión de diseño, no una regla del lenguaje.
-- **Ejemplo:** `Direccion` (ciudad y barrio, sin lógica) es estructura de datos; `Pedido` con `ciudadDestino()` es objeto.
-- **Error típico:** el híbrido: una clase con todos sus datos públicos **y** con lógica; tiene las desventajas de ambos.
-
-**record como estructura de datos**
-- **Definición técnica:** un record (Módulo 1, Tema 1) declara sus componentes y Java genera el constructor, un método de acceso por componente (`ciudad()`), `equals`, `hashCode` y `toString`; es la forma natural de escribir una estructura de datos.
-- **En palabras sencillas:** un molde que arma solo la clase de datos: tú dices qué campos tiene y Java escribe el resto.
-- **Dónde se rompe la comparación:** el tipo sí se revisa (no acepta un número donde va un `String`), pero `null` entra en cualquier componente de tipo objeto.
-- **Ejemplo:** `new Direccion("Bogotá", "Chapinero")` se imprime como `Direccion[ciudad=Bogotá, barrio=Chapinero]`.
-- **Error típico:** omitir un componente: `new Direccion("Bogotá")` no compila: `constructor Direccion in record Direccion cannot be applied to given types`.
-
-**encapsulamiento**
-- **Definición técnica:** principio de diseño que oculta el estado interno de un objeto y solo permite usarlo mediante sus métodos públicos.
-- **En palabras sencillas:** el cajero automático no te deja tocar los billetes; le pides una operación y él decide.
-- **Dónde se rompe la comparación:** en Java el ocultamiento lo impone el compilador para `private`; aun así, un método que devuelve un objeto interno mutable vuelve a abrir la puerta.
-- **Ejemplo:** `Pedido` guarda `private final Cliente cliente` y ofrece `ciudadDestino()`; quien lo usa no sabe que existe `Cliente`.
-- **Error típico:** agregar un `get` y un `set` por cada campo; eso expone todo con más pasos.
-
-**campo privado**
-- **Definición técnica:** campo declarado `private`: solo el código de su propia clase puede leerlo o cambiarlo; el compilador rechaza cualquier acceso desde fuera.
-- **En palabras sencillas:** un cajón con candado: la llave la tiene solo la clase.
-- **Dónde se rompe la comparación:** el candado protege el campo, no el objeto al que apunta: si un método público devuelve ese objeto, quien lo recibe puede usarlo.
-- **Ejemplo:** `private final String guia;` en la línea 5 de `Pedido.java`.
-- **Error típico:** escribir `pedido.guia` desde otra clase: `error: guia has private access in Pedido`.
-
-**método de acceso**
-- **Definición técnica:** método público sin parámetros que devuelve un dato del objeto (`guia()`); si no hay método que lo cambie y el campo es `final`, el dato es de solo lectura.
-- **En palabras sencillas:** una ventanilla de consulta: muestra el dato, pero no deja cambiarlo.
-- **Dónde se rompe la comparación:** parece un campo, pero es un método: puede calcular el valor en vez de guardarlo.
-- **Ejemplo:** `pedido.guia()` devuelve `"G-1"`, leído del campo privado `guia`.
-- **Error típico:** agregar un método de acceso para cada colaborador interno («`cliente()`, por si acaso»): vuelve la cadena de navegación.
-
-**ley de Demeter**
-- **Definición técnica:** guía de diseño: un método solo llama métodos de su propio objeto, de sus parámetros, de los objetos que crea y de sus atributos directos.
-- **En palabras sencillas:** habla con tus vecinos, no con los vecinos de tus vecinos.
-- **Dónde se rompe la comparación:** no es una ley física; con estructuras de datos, recorrer sus campos es normal y no la viola.
-- **Ejemplo:** `pedido.ciudadDestino()` en lugar de `pedido.cliente().direccion().ciudad()`.
-- **Error típico:** «cumplirla» guardando cada paso en una variable (`Cliente c = pedido.cliente();`, `Direccion d = c.direccion();`); la dependencia sigue ahí.
-
-**cadena de navegación**
-- **Definición técnica:** expresión que recorre varios objetos encadenando accesos (`a.b().c().d()`), lo que acopla al llamador con la estructura interna de cada eslabón.
-- **En palabras sencillas:** dar indicaciones del tipo «entra, gira dos veces, abre el tercer cajón»; si alguien mueve un mueble, te pierdes.
-- **Dónde se rompe la comparación:** las cadenas sobre valores simples (`texto.strip().toLowerCase()`) no acoplan a nadie: cada paso devuelve un `String`.
-- **Ejemplo:** `pedido.cliente().direccion().ciudad()`, repetida en `ciudadParaEtiqueta` y `puedeDespacharse`.
-- **Error típico:** olvidar que un eslabón puede ser `null`: `NullPointerException: Cannot invoke "Direccion.ciudad()" because the return value of "Cliente.direccion()" is null`.
-
-**pedir en lugar de preguntar**
-- **Definición técnica:** estilo de diseño en el que el llamador pide al objeto que haga o decida algo, en vez de pedirle sus datos y decidir afuera.
-- **En palabras sencillas:** en lugar de pedir la llave y abrir tú la puerta, le pides al portero que la abra.
-- **Dónde se rompe la comparación:** a veces el llamador sí necesita el dato, por ejemplo para imprimirlo; ahí basta un método que lo entregue.
-- **Ejemplo:** `pedido.puedeDespacharseA(cobertura)` en lugar de revisar desde afuera la dirección del cliente.
-- **Error típico:** repetir la misma decisión en cada llamador; cuando la regla cambia, uno queda viejo.
+#### Conceptos clave
+- **objeto frente a estructura de datos:** en diseño, una estructura de datos expone sus datos y no tiene comportamiento propio; un objeto esconde sus datos y expone operaciones sobre ellos.
+- **record como estructura de datos:** un record (Módulo 1, Tema 1) declara sus componentes y Java genera el constructor, un método de acceso por componente (`ciudad()`), `equals`, `hashCode` y `toString`; es la forma natural de escribir una estructura de datos.
 
 #### CÓMO FUNCIONA
 Antes, cada llamador conocía la forma completa: `Pedido` tiene `cliente`, que tiene `direccion`, que puede ser
@@ -1419,7 +1251,7 @@ BUILD SUCCESSFUL in 1s
 - `DemeterTest.java`, líneas 19–21 y 28–30: cada prueba arma el mismo pedido con las dos versiones y compara.
 - `Despacho.java`, líneas 8–11: el llamador pide decisiones y datos a `Pedido`; no conoce `Cliente` ni `Direccion` por dentro.
 
-> **Error común.** Recorrer la cadena sin revisar cada eslabón. Con el cliente sin dirección:
+**Error común.** Recorrer la cadena sin revisar cada eslabón. Con el cliente sin dirección:
 
 ```java
 // Cadena.java — un llamador que recorre la cadena sin revisar null
@@ -1435,12 +1267,12 @@ Exception in thread "main" java.lang.NullPointerException: Cannot invoke "Direcc
 	at Cadena.main(Cadena.java:4)
 ```
 
-> Lee el mensaje: Java dice qué se intentó (`Direccion.ciudad()`) y qué era `null` (lo que devolvió
-> `Cliente.direccion()`). El defecto no está en la línea 4: está en que cada llamador debe recordar una regla que
-> pertenece a `Pedido`.
+Lee el mensaje: Java dice qué se intentó (`Direccion.ciudad()`) y qué era `null` (lo que devolvió
+`Cliente.direccion()`). El defecto no está en la línea 4: está en que cada llamador debe recordar una regla que
+pertenece a `Pedido`.
 
-> **Buena práctica.** Usa records para lo que solo guarda datos y clases con campos privados para lo que decide.
-> Mezclar ambas cosas en una clase deja a todos leyendo y decidiendo por su cuenta.
+**Buena práctica.** Usa records para lo que solo guarda datos y clases con campos privados para lo que decide.
+Mezclar ambas cosas en una clase deja a todos leyendo y decidiendo por su cuenta.
 
 #### Problema resuelto 3.2
 Un compañero imprime la guía leyendo el campo `pedido.guia` y luego intenta llegar al cliente con `pedido.cliente()`.
@@ -1480,12 +1312,12 @@ error: compilation failed
 - Mientras `FugaPrivada.java` no compile, `gradle test` tampoco: está en `src/main/java` y Gradle compila todos los
   archivos de esa carpeta. Corrígelo antes de seguir.
 
-> **Error común.** «Arreglar» el error agregando a `Pedido` un método `Cliente cliente() { return cliente; }`.
-> Desaparece el error y vuelve la cadena: los llamadores otra vez recorren `pedido.cliente().direccion()`. Si el llamador
-> necesita algo del cliente, agrega a `Pedido` un método que lo entregue.
+**Error común.** «Arreglar» el error agregando a `Pedido` un método `Cliente cliente() { return cliente; }`.
+Desaparece el error y vuelve la cadena: los llamadores otra vez recorren `pedido.cliente().direccion()`. Si el llamador
+necesita algo del cliente, agrega a `Pedido` un método que lo entregue.
 
-> **Ingeniería de software.** Cuando cambie la estructura de `Cliente`, por ejemplo con dos direcciones, solo cambia
-> el cuerpo de `ciudadDestino`. `Despacho.java` y las etiquetas no se enteran. Eso es lo que compra la ley de Demeter.
+**Ingeniería de software.** Cuando cambie la estructura de `Cliente`, por ejemplo con dos direcciones, solo cambia
+el cuerpo de `ciudadDestino`. `Despacho.java` y las etiquetas no se enteran. Eso es lo que compra la ley de Demeter.
 
 #### Checkpoint 3.1
 La línea 25 de `Pedido.java` dice `cliente.direccion().ciudad()`. ¿Viola la ley de Demeter?
@@ -1497,8 +1329,6 @@ su uso normal. Lo importante es que la cadena vive en un solo lugar, dentro de `
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El código heredado
 En `~/labs/codigo-limpio`, escribe `Direccion.java`, `Cliente.java`, `DemeterAntes.java` y `Cadena.java`. Ejecuta
@@ -1576,70 +1406,9 @@ sola y otra imprime un número que nadie mira. ¿Cómo debe ser una prueba para 
 Este tema usa **prueba unitaria**, **JUnit** y **Gradle** (Módulo 4; Módulo 5, Tema 2), **excepción** (Módulo 1, Tema 1) y
 **refactorización** y **prueba de caracterización** (Tema 1 de este módulo).
 
-#### Glosario del tema
-
-**F.I.R.S.T.**
-- **Definición técnica:** sigla en inglés de cinco propiedades de una buena prueba unitaria: *Fast* (rápida), *Independent* (independiente), *Repeatable* (repetible), *Self-validating* (autoevaluada) y *Timely* (oportuna).
-- **En palabras sencillas:** una lista de chequeo de cinco puntos para saber si una prueba merece confianza.
-- **Dónde se rompe la comparación:** no es una métrica; una prueba puede cumplir los cinco puntos y probar la regla equivocada.
-- **Ejemplo:** `SucioTest` falla en cuatro de los cinco puntos; `TarifasTest` los cumple.
-- **Error típico:** memorizar la sigla sin revisar la suite; cada punto se comprueba con un comando concreto.
-
-**prueba rápida**
-- **Definición técnica:** prueba que se ejecuta en milisegundos porque no espera, no usa red ni disco y no depende de servicios externos.
-- **En palabras sencillas:** una prueba que no te da tiempo de ir por un café.
-- **Dónde se rompe la comparación:** un segundo parece poco; con mil pruebas son 16 minutos, y nadie ejecuta una suite así antes de cada commit.
-- **Ejemplo:** el informe de Gradle muestra `time="1.019"` para `test1()` por un `Thread.sleep(1000)`.
-- **Error típico:** poner esperas «para que cargue»; si algo debe esperarse, la prueba usa un doble de prueba (Módulo 5, Tema 2).
-
-**prueba independiente**
-- **Definición técnica:** prueba que prepara todo lo que necesita y no depende de que otra se haya ejecutado antes ni deja estado compartido.
-- **En palabras sencillas:** cada examen se califica solo, sin mirar la hoja del compañero.
-- **Dónde se rompe la comparación:** si el autor fijó el orden con `@Order`, la dependencia queda oculta hasta que alguien ejecuta una sola prueba.
-- **Ejemplo:** `SucioTest.test2` pasa en grupo y falla sola con `expected: <1> but was: <0>`.
-- **Error típico:** guardar datos en un campo `static` (`registrados`) que otra prueba lee.
-
-**prueba repetible**
-- **Definición técnica:** prueba que da el mismo resultado en cualquier máquina, día u hora, porque controla las entradas que cambian: fecha, azar, red.
-- **En palabras sencillas:** el mismo experimento con los mismos ingredientes da el mismo resultado.
-- **Dónde se rompe la comparación:** la fecha no parece un ingrediente; con `LocalDate.now()`, la prueba de hoy y la de mañana usan datos distintos.
-- **Ejemplo:** `diasDeRetraso(LocalDate.of(2026, 11, 20), LocalDate.of(2026, 11, 24))` siempre devuelve `4`.
-- **Error típico:** llamar a `LocalDate.now()` dentro de la prueba; una regla de Checkstyle lo puede señalar.
-
-**prueba autoevaluada**
-- **Definición técnica:** prueba que decide por sí misma si pasó o falló mediante una comprobación (`assertEquals`, `assertThrows`…), sin que una persona lea la salida.
-- **En palabras sencillas:** un semáforo, no un informe para leer.
-- **Dónde se rompe la comparación:** un `System.out.println` dentro de una prueba parece verificar algo, pero JUnit la marca en verde imprima lo que imprima; Gradle ni siquiera muestra esa salida.
-- **Ejemplo:** `assertEquals(4, retraso)` en lugar de `System.out.println(diasDeRetraso(...))`.
-- **Error típico:** un `try` con un `catch` vacío; pasa si se lanza la excepción **y** si no se lanza.
-
-**prueba oportuna**
-- **Definición técnica:** prueba escrita junto con el código que verifica, o antes de cambiarlo, y no semanas después.
-- **En palabras sencillas:** el cinturón se abrocha antes de arrancar, no después del choque.
-- **Dónde se rompe la comparación:** en código heredado llegas tarde por definición; ahí lo oportuno es escribirla antes de refactorizar.
-- **Ejemplo:** las pruebas de caracterización del Tema 1 se escribieron antes del primer cambio.
-- **Error típico:** «primero termino y después pruebo»; al final, el código quedó difícil de probar.
-
-**un concepto por prueba**
-- **Definición técnica:** cada método de prueba verifica una sola regla de comportamiento, y su nombre describe esa regla.
-- **En palabras sencillas:** una pregunta por casilla; si falla, sabes cuál fue sin leer el código.
-- **Dónde se rompe la comparación:** no exige una sola comprobación; varias están bien si comprueban la misma regla.
-- **Ejemplo:** `rechazaKilosNoPositivos` solo prueba la validación de kilos.
-- **Error típico:** `test1` con tres reglas; si falla la primera, las otras dos no llegan a ejecutarse.
-
-**preparar-actuar-comprobar**
-- **Definición técnica:** forma de escribir una prueba en tres bloques separados por una línea en blanco: preparar los datos, ejecutar la acción y comprobar el resultado.
-- **En palabras sencillas:** pon los ingredientes, cocina, prueba el plato.
-- **Dónde se rompe la comparación:** en pruebas de una línea los tres bloques caben juntos; la forma importa cuando la preparación crece.
-- **Ejemplo:** líneas 28–33 de `TarifasTest.java`: dos fechas, una llamada y un `assertEquals`.
-- **Error típico:** mezclar varias acciones y comprobaciones intercaladas; ya no se sabe qué acción causó qué resultado.
-
-**prueba parametrizada**
-- **Definición técnica:** prueba de JUnit marcada con `@ParameterizedTest` que se ejecuta una vez por cada fila de datos; `@CsvSource` da las filas como texto y JUnit convierte cada valor al tipo del parámetro.
-- **En palabras sencillas:** la misma pregunta de examen con varios números distintos.
-- **Dónde se rompe la comparación:** todas las filas prueban **la misma** regla; si una fila necesita otra comprobación, es otra prueba.
-- **Ejemplo:** `cuentaLosDiasDeRetraso` corre cuatro veces, una por fila, y cada ejecución aparece con su nombre.
-- **Error típico:** mezclar en una parametrizada casos de reglas distintas (tarifa y retraso); cuando falla, el nombre ya no dice qué regla se rompió.
+#### Conceptos clave
+- **F.I.R.S.T.:** sigla en inglés de cinco propiedades de una buena prueba unitaria: *Fast* (rápida), *Independent* (independiente), *Repeatable* (repetible), *Self-validating* (autoevaluada) y *Timely* (oportuna).
+- **prueba rápida:** prueba que se ejecuta en milisegundos porque no espera, no usa red ni disco y no depende de servicios externos.
 
 #### CÓMO FUNCIONA
 El código de producción **no cambia** en este tema: `Tarifas.java` es el mismo antes y después. Lo que se refactoriza es la
@@ -1923,8 +1692,8 @@ BUILD SUCCESSFUL in 1s
 - Ejecutada sola, `entregaTardiaCuentaLosDiasDeRetraso` pasa: no depende de nadie.
 - La línea `3 actionable tasks: 1 executed, 2 up-to-date` dice que Gradle no recompiló nada: solo volvió a ejecutar pruebas.
 
-> **Error común.** Creer que el verde de `SucioTest` protege algo. Borra las líneas 11 a 13 de `Tarifas.java` (la
-> validación de kilos) y ejecuta las dos suites:
+**Error común.** Creer que el verde de `SucioTest` protege algo. Borra las líneas 11 a 13 de `Tarifas.java` (la
+validación de kilos) y ejecuta las dos suites:
 
 ```text
 $ gradle test --tests SucioTest --tests TarifasTest
@@ -1969,12 +1738,12 @@ BUILD FAILED in 2s
 3 actionable tasks: 3 executed
 ```
 
-> La suite sucia sigue en verde: su `catch` vacío acepta que no se lance nada. La limpia responde
-> `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` y nombra la regla rota.
-> Restaura las tres líneas antes de seguir.
+La suite sucia sigue en verde: su `catch` vacío acepta que no se lance nada. La limpia responde
+`Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` y nombra la regla rota.
+Restaura las tres líneas antes de seguir.
 
-> **Prevenir errores.** Después de escribir una prueba, rompe a propósito la regla que protege y mírala fallar.
-> Si sigue en verde, la prueba no prueba esa regla.
+**Prevenir errores.** Después de escribir una prueba, rompe a propósito la regla que protege y mírala fallar.
+Si sigue en verde, la prueba no prueba esa regla.
 
 #### Problema resuelto 4.2
 La regla del retraso tiene más casos interesantes: entregar el mismo día del límite o cruzar de un mes a otro. En vez
@@ -2037,8 +1806,8 @@ BUILD SUCCESSFUL in 1s
 - Salida: cada ejecución tiene su propio nombre con los datos. Si una fila falla, sabes cuál sin leer el código.
 - `@ParameterizedTest` viene en `junit-jupiter`, la misma dependencia que ya tiene el proyecto.
 
-> **Buena práctica.** Usa una prueba parametrizada cuando cambian los datos y no la regla. Si dos filas necesitan
-> comprobaciones distintas, son dos pruebas.
+**Buena práctica.** Usa una prueba parametrizada cuando cambian los datos y no la regla. Si dos filas necesitan
+comprobaciones distintas, son dos pruebas.
 
 #### Checkpoint 4.1
 `test2` de `SucioTest` pasa cuando ejecutas toda la clase. ¿Por qué eso no la hace confiable?
@@ -2050,8 +1819,6 @@ y da `expected: <1> but was: <0>`. No es independiente: su resultado depende del
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El código y la suite heredada
 En `~/labs/codigo-limpio`, escribe `Tarifas.java` y `SucioTest.java`. Ejecuta `gradle test --tests SucioTest` y
@@ -2178,4 +1945,40 @@ Además, al borrar a propósito cualquier validación del código nuevo, al meno
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 7: Patrones de diseño](/curso/foundations/7) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Catálogo de patrones de diseño**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Código limpio** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Código limpio** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Código limpio** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

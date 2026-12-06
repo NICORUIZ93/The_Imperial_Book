@@ -2,8 +2,6 @@
 
 Una aplicación no está terminada cuando muestra datos. En producción recibe entradas hostiles, permanece abierta durante horas, corre en dispositivos diferentes y debe explicar qué falló sin filtrar información privada. En este módulo endurecerás la SPA del módulo 12 mediante evidencia reproducible.
 
-> **De dónde venimos:** En el [Módulo 10: Rendimiento](/curso/javascript/10) cerraste *Práctica verificable de Rendimiento*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **JavaScript en producción — seguridad, memoria y compatibilidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: Datos no confiables y seguridad en el navegador · Avanzado · 45 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Renderizar texto no confiable mediante `textContent` y restringir enlaces dinámicos a una *allowlist* de protocolos (`https:`) usando `new URL()`.
 - Explicar el papel complementario de CSP, CORS y CSRF y proteger el seguimiento público con una prueba de regresión XSS.
 
-> **Problema real:** Un enlace de ayuda proveniente de una API o parámetro de URL contiene `javascript:alert(document.cookie)` y se asigna directamente a `enlace.href`; aunque el texto se pintó con `textContent`, hacer clic en el enlace ejecuta XSS en el origen de la aplicación.
+**Problema real:** Un enlace de ayuda proveniente de una API o parámetro de URL contiene `javascript:alert(document.cookie)` y se asigna directamente a `enlace.href`; aunque el texto se pintó con `textContent`, hacer clic en el enlace ejecuta XSS en el origen de la aplicación.
 
-> **Modelo mental:** Todo dato que cruza una frontera hacia el DOM puede terminar en un *sink* ejecutable (`innerHTML`, `href`, `src`): el navegador nunca interpreta texto asignado a `textContent`, mientras que `new URL(valor, base)` normaliza la dirección permitiendo aplicar una *allowlist* estricta (`url.protocol === "https:"`) mucho más segura que buscar subcadenas prohibidas.
+**Modelo mental:** Todo dato que cruza una frontera hacia el DOM puede terminar en un *sink* ejecutable (`innerHTML`, `href`, `src`): el navegador nunca interpreta texto asignado a `textContent`, mientras que `new URL(valor, base)` normaliza la dirección permitiendo aplicar una *allowlist* estricta (`url.protocol === "https:"`) mucho más segura que buscar subcadenas prohibidas.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **XSS (Cross-Site Scripting):** Vulnerabilidad que permite inyectar y ejecutar JavaScript arbitrario en el contexto de seguridad de la aplicación víctima.
 - **Allowlist de protocolo:** Validación que acepta únicamente esquemas explícitamente permitidos (como `https:`) y rechaza todo lo demás (`javascript:`, `data:`, `vbscript:`).
 - **CSP (Content Security Policy):** Cabecera HTTP de defensa en profundidad que restringe desde qué orígenes puede cargarse o ejecutarse código en la página.
@@ -49,8 +46,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 const title = document.createElement('h2');
@@ -119,15 +114,13 @@ Al finalizar este tema podrás:
 - Diseñar parejas simétricas de montaje y desmontaje (`mountSearch` → `unmount`) usando `AbortController` para retirar listeners y `unsubscribe()` para liberar suscripciones.
 - Confirmar la ausencia de fugas comparando snapshots del heap en DevTools tras ciclos repetidos de montar y desmontar.
 
-> **Problema real:** Una SPA abierta durante toda una jornada laboral consume cientos de megabytes extra tras unas pocas horas porque cada visita a la vista de búsqueda registra un `window.addEventListener("keydown", ...)` que captura `root` en su closure y nunca se elimina al cambiar de ruta.
+**Problema real:** Una SPA abierta durante toda una jornada laboral consume cientos de megabytes extra tras unas pocas horas porque cada visita a la vista de búsqueda registra un `window.addEventListener("keydown", ...)` que captura `root` en su closure y nunca se elimina al cambiar de ruta.
 
-> **Modelo mental:** El recolector de basura (GC) de V8 marca todo objeto alcanzable desde raíces globales (`window`, pila activa, temporizadores, listeners registrados): mientras `window` conserve una referencia a `onKeydown` y ese closure capture `root`, ni la vista ni su subárbol DOM pueden liberarse aunque ya se hayan quitado del documento; llamar a `controller.abort()` y `unsubscribe()` corta esos bordes del grafo de retención.
+**Modelo mental:** El recolector de basura (GC) de V8 marca todo objeto alcanzable desde raíces globales (`window`, pila activa, temporizadores, listeners registrados): mientras `window` conserve una referencia a `onKeydown` y ese closure capture `root`, ni la vista ni su subárbol DOM pueden liberarse aunque ya se hayan quitado del documento; llamar a `controller.abort()` y `unsubscribe()` corta esos bordes del grafo de retención.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Reachability (alcanzabilidad):** Criterio del GC según el cual un objeto permanece en memoria mientras exista al menos un camino de referencias desde una raíz global hasta él.
 - **Detached DOM node:** Nodo eliminado del árbol visible del documento que sigue retenido en memoria por una referencia JavaScript (como un closure o listener).
-- **Retenedor (*retainer*):** Objeto o registro (por ejemplo `window` o un `Set` de suscriptores) que impide que el GC libere otro objeto.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -146,8 +139,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-lifecycle
@@ -203,12 +194,11 @@ Al finalizar este tema podrás:
 - Filtrar eventos de telemetría con una *allowlist* estricta (`camposPermitidos`) para correlacionar incidentes con `traceId` sin filtrar PII, tokens ni cuerpos HTTP.
 - Evitar bucles infinitos de reporte usando una guardia de reentrada (`reportando`) y absorción silenciosa de errores dentro del propio reporter.
 
-> **Problema real:** Un fallo en el endpoint de telemetría dispara un error no capturado que vuelve a invocar al reporter de errores en bucle infinito saturando la red del cliente, mientras los logs enviados incluyen el objeto `headers` completo con el token `Authorization` y la dirección del destinatario.
+**Problema real:** Un fallo en el endpoint de telemetría dispara un error no capturado que vuelve a invocar al reporter de errores en bucle infinito saturando la red del cliente, mientras los logs enviados incluyen el objeto `headers` completo con el token `Authorization` y la dirección del destinatario.
 
-> **Modelo mental:** La observabilidad en producción sigue dos reglas de aislamiento: primero, construir el payload por *allowlist* explícita (`camposPermitidos`) para que ningún campo sensible nuevo se filtre por accidente; segundo, tratar el canal de telemetría como *best-effort* (`keepalive: true`, guardia `reportando` y `catch` que devuelve `undefined`) para que un fallo al reportar jamás rompa la recuperación de la UI.
+**Modelo mental:** La observabilidad en producción sigue dos reglas de aislamiento: primero, construir el payload por *allowlist* explícita (`camposPermitidos`) para que ningún campo sensible nuevo se filtre por accidente; segundo, tratar el canal de telemetría como *best-effort* (`keepalive: true`, guardia `reportando` y `catch` que devuelve `undefined`) para que un fallo al reportar jamás rompa la recuperación de la UI.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Fallo operacional:** Error esperado en tiempo de ejecución (caída de red, HTTP 503, disco lleno) que la aplicación debe manejar y mostrar con recuperación clara.
 - **Allowlist de telemetría:** Lista cerrada de campos no sensibles permitidos en el evento enviado, descartando cualquier otra propiedad por defecto.
 - **`keepalive: true`:** Opción de `fetch` que permite completar una petición corta de telemetría incluso si el usuario cierra o abandona la pestaña en ese instante.
@@ -231,8 +221,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-errores-privacidad
@@ -272,7 +260,7 @@ export async function reportarError(datos, enviar = fetch) {
 npm test -- src/observabilidad/reportar-error.test.js
 ```
 
-> **Trampa común:** Usar una *denylist* (intentar borrar `password` o `token` de un objeto grande antes de enviarlo) en lugar de una *allowlist*: en cuanto el dominio añade un campo nuevo como `direccionEntrega` o `telefono`, la *denylist* lo filtra automáticamente a los logs de terceros.
+**Trampa común:** Usar una *denylist* (intentar borrar `password` o `token` de un objeto grande antes de enviarlo) en lugar de una *allowlist*: en cuanto el dominio añade un campo nuevo como `direccionEntrega` o `telefono`, la *denylist* lo filtra automáticamente a los logs de terceros.
 
 #### Ejercicio verificable 3
 
@@ -295,12 +283,11 @@ Al finalizar este tema podrás:
 - Formatear monedas e instantes UTC según `locale` y `timeZone` explícitos con `Intl.NumberFormat` e `Intl.DateTimeFormat` sin alterar el dato original.
 - Explicar por qué moneda, zona horaria, segmentación Unicode y `prefers-reduced-motion` forman parte de los requisitos de datos y compatibilidad.
 
-> **Problema real:** Una aplicación concatena `"$" + entrega.costo` y llama a `new Date(iso).toLocaleString()` sin `timeZone`: un usuario en Estados Unidos ve pesos colombianos con signo `$` pareciendo dólares, y un operador que viaja de zona horaria ve horas de entrega desplazadas respecto a la ciudad de destino.
+**Problema real:** Una aplicación concatena `"$" + entrega.costo` y llama a `new Date(iso).toLocaleString()` sin `timeZone`: un usuario en Estados Unidos ve pesos colombianos con signo `$` pareciendo dólares, y un operador que viaja de zona horaria ve horas de entrega desplazadas respecto a la ciudad de destino.
 
-> **Modelo mental:** Los datos del dominio almacenan valores canónicos independientes de la presentación (instante UTC ISO-8601, monto numérico + código ISO de moneda); la capa de presentación usa la API `Intl` (respaldada por tablas ICU del motor) para proyectar esos mismos datos según `{ locale, timeZone }`, mientras que la detección de capacidades (`in globalThis`) verifica la existencia real de la API en vez de adivinar por *user-agent*.
+**Modelo mental:** Los datos del dominio almacenan valores canónicos independientes de la presentación (instante UTC ISO-8601, monto numérico + código ISO de moneda); la capa de presentación usa la API `Intl` (respaldada por tablas ICU del motor) para proyectar esos mismos datos según `{ locale, timeZone }`, mientras que la detección de capacidades (`in globalThis`) verifica la existencia real de la API en vez de adivinar por *user-agent*.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Feature detection:** Comprobación directa en tiempo de ejecución de si una API existe (`"IntersectionObserver" in globalThis`) antes de utilizarla.
 - **API `Intl`:** Conjunto estándar de internacionalización en JavaScript (`NumberFormat`, `DateTimeFormat`, `Collator`, `Segmenter`) basado en reglas lingüísticas y regionales.
 - **Instante UTC frente a fecha civil:** Un instante identifica un punto único en la línea temporal global; una fecha civil expresa día y hora local de calendario que requiere una zona horaria IANA para interpretarse sin ambigüedad.
@@ -343,8 +330,6 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```bash
 mkdir ejemplo-locale-time
 cd ejemplo-locale-time
@@ -383,7 +368,7 @@ export function observarConFallback(elemento, alVisible) {
 npm test -- src/i18n/formatear-seguimiento.test.js
 ```
 
-> **Trampa común:** Omitir `timeZone` en `Intl.DateTimeFormat` asumiendo que todos los usuarios y servidores de CI comparten la misma zona horaria: el test pasa en la máquina local pero falla en CI (que suele correr en UTC) o muestra fechas del día anterior a usuarios en otras regiones.
+**Trampa común:** Omitir `timeZone` en `Intl.DateTimeFormat` asumiendo que todos los usuarios y servidores de CI comparten la misma zona horaria: el test pasa en la máquina local pero falla en CI (que suele correr en UTC) o muestra fechas del día anterior a usuarios en otras regiones.
 
 #### Ejercicio verificable 4
 
@@ -406,4 +391,40 @@ npm run build
 
 3. **Ampliación recomendada:** agrega una política CSP sin `'unsafe-inline'` y mide la ausencia de fugas de listeners tras 20 cambios de ruta consecutivos.
 
-> **Hacia dónde vamos:** En el [Módulo 12: JavaScript Master](/curso/javascript/12) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **JavaScript Master: TypeScript, WASM y cómputo emergente**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **JavaScript en producción — seguridad, memoria y compatibilidad** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **JavaScript en producción — seguridad, memoria y compatibilidad** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **JavaScript en producción — seguridad, memoria y compatibilidad** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

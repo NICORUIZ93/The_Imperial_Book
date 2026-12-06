@@ -1,14 +1,10 @@
 # Módulo 0: Arquitectura de un proyecto KMP
 
-> **En palabras sencillas (desde cero absoluto):** Imagina que tienes una tienda con app en Android y app en iOS: sin multiplataforma escribirías dos veces las mismas reglas de negocio, modelos y llamadas de red. **Kotlin Multiplatform (KMP)** te deja escribir esa lógica común **una sola vez** en una sala compartida (`commonMain`) y conectar solo las piezas específicas de cada teléfono (`androidMain` e `iosMain`).
-
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Android Studio** (con plugin Kotlin Multiplatform) y JDK 17+. Para compilar el target iOS necesitarás además macOS con Xcode.
 - Genera la plantilla base gratuita en [kmp.jetbrains.com](https://kmp.jetbrains.com) (nombre `aurora-kmp`, paquete `com.academia.kmp`, targets Android + iOS con librería compartida `shared`) y descomprímela en `~/labs/kotlin-multiplatform/aurora-kmp`.
 - En la Capa 2 del Tema 1 verificaremos juntos `./gradlew :shared:compileKotlinMetadata` dentro de esa carpeta viva.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** dentro de una única carpeta viva: `~/labs/kotlin-multiplatform/aurora-kmp`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -25,26 +21,14 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `source set`, `commonMain`, `androidMain`, `iosMain`, `compileKotlinMetadata`
 
-> **Problema real:** Un desarrollador agrega `import android.content.Context` dentro de un archivo en `commonMain` para leer preferencias del usuario; en su máquina Android compila bien hasta que el pipeline de iOS falla en `:shared:compileKotlinIosArm64` por símbolo inexistente.
+**Problema real:** Un desarrollador agrega `import android.content.Context` dentro de un archivo en `commonMain` para leer preferencias del usuario; en su máquina Android compila bien hasta que el pipeline de iOS falla en `:shared:compileKotlinIosArm64` por símbolo inexistente.
 
-> **Modelo mental:** Piensa en `commonMain` como la sala común internacional de un edificio donde solo se habla un idioma universal (Kotlin estándar y librerías multiplataforma); `androidMain` e `iosMain` son oficinas privadas conectadas a esa sala que pueden ver todo lo que hay en `commonMain`, pero `commonMain` nunca puede asomarse dentro de ninguna oficina privada.
+**Modelo mental:** Piensa en `commonMain` como la sala común internacional de un edificio donde solo se habla un idioma universal (Kotlin estándar y librerías multiplataforma); `androidMain` e `iosMain` son oficinas privadas conectadas a esa sala que pueden ver todo lo que hay en `commonMain`, pero `commonMain` nunca puede asomarse dentro de ninguna oficina privada.
 
-#### Glosario del tema
-
-**source set**
-- **Definición técnica:** Conjunto nombrado de archivos fuente y dependencias en Gradle que compila para un grupo específico de targets.
-- **En palabras sencillas:** La carpeta lógica donde colocas el código según qué plataformas lo pueden ejecutar.
-- **Ejemplo:** `shared/src/commonMain/kotlin` agrupa código válido para todos los targets declarados.
-
-**`commonMain`**
-- **Definición técnica:** Source set raíz de un proyecto KMP que compila contra la API común de Kotlin sin acceso a SDKs nativos de plataforma.
-- **En palabras sencillas:** El núcleo compartido que todo target (Android, iOS, JVM) puede reutilizar directamente.
-- **Ejemplo:** `data class Tarea(...)` definida una sola vez para toda la app.
-
-**`compileKotlinMetadata`**
-- **Definición técnica:** Tarea de Gradle que valida el código común de `commonMain` contra los metadatos multiplataforma antes de compilar targets específicos.
-- **En palabras sencillas:** El chequeo rápido que confirma que tu código común es realmente multiplataforma.
-- **Ejemplo:** Ejecutar `./gradlew :shared:compileKotlinMetadata` tras mover modelos al módulo compartido.
+#### Conceptos clave
+- **source set:** Conjunto nombrado de archivos fuente y dependencias en Gradle que compila para un grupo específico de targets.
+- **`commonMain`:** Source set raíz de un proyecto KMP que compila contra la API común de Kotlin sin acceso a SDKs nativos de plataforma.
+- **`compileKotlinMetadata`:** Tarea de Gradle que valida el código común de `commonMain` contra los metadatos multiplataforma antes de compilar targets específicos.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -56,19 +40,6 @@ flowchart TB
 1. **Núcleo agnóstico en `commonMain`:** Aquí declaras modelos (`data class Tarea`), casos de uso y contratos usando solo Kotlin estándar y librerías multiplataforma; `compileKotlinMetadata` valida que no haya ningún import específico de Android o iOS.
 2. **Extensiones aisladas por plataforma:** `androidMain` e `iosMain` heredan la visibilidad de `commonMain` para consumir sus clases y añadir implementaciones apoyadas en `android.*` o frameworks de Apple (`Foundation`, `UIKit`).
 3. **Efecto en compilación:** Como la flecha va de `commonMain` hacia cada plataforma y nunca al revés, un cambio en `androidMain` no contamina `iosMain`, pero importar una clase de Android en `commonMain` rompe de inmediato la compilación de iOS.
-
-
-> **En 60 segundos:** **Qué resuelve:** compartir lógica de negocio, modelos, red (Ktor) y persistencia entre Android e iOS sin renunciar a UI 100 % nativa cuando la necesitas. **Úsalo** para eliminar bugs duplicados entre equipos móviles. **Evita** meter imports de Android (`android.*`) dentro de `commonMain`.
-
-> **Sí vs No:**
-> - Sí — Mantén `commonMain` 100 % puro Kotlin multiplataforma y aísla APIs de plataforma detrás de `expect`/`actual` o interfaces limpias.
-> - No — Acoplar `Context` de Android en modelos compartidos ni saltar la verificación `./gradlew :shared:compileKotlinMetadata`.
-
-> **Predice antes de ejecutar:** ¿Por qué `commonMain` puede ser visto desde `androidMain` e `iosMain`, pero `commonMain` jamás puede importar código de `androidMain`?
->
-> Respuesta: Porque `commonMain` debe compilar para **todas** las plataformas destino; depender de una API exclusiva de Android rompería de inmediato la compilación de iOS.
-
-> **Consejo de comunidad y producción:** El consejo más repetido por equipos que usan KMP en producción (Netflix, Cash App, Mercado Libre): empieza compartiendo **red + serialización + reglas de negocio** y deja la capa más acoplada al sistema detrás de puertos pequeños.
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -85,13 +56,45 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **JDK 21+, Andr
 java -version && git --version
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
-
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
 
 [Laboratorio visual interactivo: Arquitectura Móvil Compartida (UDF y Offline-First)](/visuals/temas/mobile/ciclo-vida-estado-ui-lab.html)
 
 #### Checklist de Cumplimiento Multiplataforma (App Store + Google Play)
 - Verifica en iOS el `PrivacyInfo.xcprivacy` y en Android la sección *Data Safety* de Play Console: cualquier SDK de red o analítica compartido desde `commonMain` debe reflejarse en ambas tiendas.
+
+#### Vista previa visual: Lógica compartida (`commonMain`) renderizada en Android e iOS
+
+Una única regla de negocio en Kotlin (`calcularTarifa`) produce exactamente el mismo resultado en ambas plataformas nativas:
+
+```preview
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .dev { border: 2px solid var(--border); border-radius: 12px; padding: 10px; background: var(--card); font-size: 12px; }
+  .tag { font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  input { width: 100%; }
+</style>
+<label style="font-size:12px">Peso del paquete: <strong id="kg">3</strong> kg
+  <input id="sl" type="range" min="1" max="20" value="3" />
+</label>
+<div class="grid">
+  <div class="dev"><div class="tag">Android (Compose)</div><div>Tarifa commonMain: <strong id="a"></strong></div></div>
+  <div class="dev"><div class="tag">iOS (SwiftUI)</div><div>Tarifa commonMain: <strong id="i"></strong></div></div>
+</div>
+<script>
+  const calcularTarifa = (kg) => (4.5 + kg * 1.8).toFixed(2);
+  const sl = document.getElementById('sl');
+  function sync() {
+    const kg = Number(sl.value);
+    const val = '$' + calcularTarifa(kg);
+    document.getElementById('kg').textContent = kg;
+    document.getElementById('a').textContent = val;
+    document.getElementById('i').textContent = val;
+  }
+  sl.oninput = sync;
+  sync();
+</script>
+```
 
 </details>
 
@@ -100,8 +103,6 @@ java -version && git --version
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
-
 #### Paso 0 — Sitúate en tu proyecto KMP en tu carpeta viva
 
 ```bash
@@ -109,7 +110,7 @@ cd ~/labs/kotlin-multiplatform/aurora-kmp
 test -f gradlew && echo "Proyecto KMP listo en $(pwd)"
 ```
 
-> **Si aún no lo descargaste:** Ve a [kmp.jetbrains.com](https://kmp.jetbrains.com), genera el proyecto con módulo `shared` y descomprímelo en `~/labs/kotlin-multiplatform/aurora-kmp` antes de correr `./gradlew`.
+**Si aún no lo descargaste:** Ve a [kmp.jetbrains.com](https://kmp.jetbrains.com), genera el proyecto con módulo `shared` y descomprímelo en `~/labs/kotlin-multiplatform/aurora-kmp` antes de correr `./gradlew`.
 
 ```kotlin
 // shared/src/commonMain/kotlin/com/academia/kmp/Tarea.kt
@@ -171,21 +172,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `expect`, `actual`, `vinculación en compilación`, `plataforma`
 
-> **Problema real:** Necesitas obtener el identificador del sistema operativo y la ruta de almacenamiento local en `commonMain`, pero Android usa `android.os.Build` y `Context.filesDir`, mientras iOS usa `UIDevice.currentDevice` y `NSFileManager`.
+**Problema real:** Necesitas obtener el identificador del sistema operativo y la ruta de almacenamiento local en `commonMain`, pero Android usa `android.os.Build` y `Context.filesDir`, mientras iOS usa `UIDevice.currentDevice` y `NSFileManager`.
 
-> **Modelo mental:** `expect` es un enchufe estándar moldeado en la pared de `commonMain` y `actual` es el adaptador eléctrico específico de cada país (`androidMain`, `iosMain`): el compilador suelda los cables en tiempo de compilación para cada binario, así que no hay reflexión ni despacho dinámico en runtime, y si falta un adaptador en cualquier target configurado la compilación falla al instante.
+**Modelo mental:** `expect` es un enchufe estándar moldeado en la pared de `commonMain` y `actual` es el adaptador eléctrico específico de cada país (`androidMain`, `iosMain`): el compilador suelda los cables en tiempo de compilación para cada binario, así que no hay reflexión ni despacho dinámico en runtime, y si falta un adaptador en cualquier target configurado la compilación falla al instante.
 
-#### Glosario del tema
-
-**declaración `expect`**
-- **Definición técnica:** Firma pública sin cuerpo en `commonMain` que exige una implementación coincidente por cada target compilado.
-- **En palabras sencillas:** La promesa de que cierta función o clase existirá en todas las plataformas.
-- **Ejemplo:** `expect fun nombrePlataforma(): String`.
-
-**declaración `actual`**
-- **Definición técnica:** Implementación concreta en un source set de plataforma cuya firma coincide exactamente con su `expect` asociado.
-- **En palabras sencillas:** El cumplimiento específico de esa promesa para Android, iOS o JVM.
-- **Ejemplo:** `actual fun nombrePlataforma(): String = "Android ${Build.VERSION.SDK_INT}"`.
+#### Conceptos clave
+- **declaración `expect`:** Firma pública sin cuerpo en `commonMain` que exige una implementación coincidente por cada target compilado.
+- **declaración `actual`:** Implementación concreta en un source set de plataforma cuya firma coincide exactamente con su `expect` asociado.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -206,8 +199,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 // shared/src/commonMain/kotlin/com/academia/kmp/Plataforma.kt
@@ -270,21 +261,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `kotlin { }`, `targets`, `commonMain.dependencies`, `ktor-client-core`
 
-> **Problema real:** Al agregar Ktor Client en `androidMain.dependencies` por error, el código de `androidMain` compila, pero al intentar crear `HttpClient()` desde `commonMain` el IDE no encuentra la clase `io.ktor.client.HttpClient`.
+**Problema real:** Al agregar Ktor Client en `androidMain.dependencies` por error, el código de `androidMain` compila, pero al intentar crear `HttpClient()` desde `commonMain` el IDE no encuentra la clase `io.ktor.client.HttpClient`.
 
-> **Modelo mental:** El bloque `kotlin { }` de `build.gradle.kts` tiene dos secciones ortogonales: los *targets* dicen qué binarios finales se van a producir (APK, framework de simulador ARM64, dispositivo ARM64), mientras que `sourceSets` dice qué bibliotecas entran en cada capa para construir esos binarios.
+**Modelo mental:** El bloque `kotlin { }` de `build.gradle.kts` tiene dos secciones ortogonales: los *targets* dicen qué binarios finales se van a producir (APK, framework de simulador ARM64, dispositivo ARM64), mientras que `sourceSets` dice qué bibliotecas entran en cada capa para construir esos binarios.
 
-#### Glosario del tema
-
-**target de compilación**
-- **Definición técnica:** Configuración en el plugin `kotlin-multiplatform` que define una arquitectura y sistema operativo de salida.
-- **En palabras sencillas:** Cada tipo de dispositivo o arquitectura para la que Gradle fabricará un binario.
-- **Ejemplo:** `iosSimulatorArm64()` genera artefactos para el simulador de iOS en Mac con Apple Silicon.
-
-**`commonMain.dependencies`**
-- **Definición técnica:** Bloque de configuración de Gradle donde se declaran artefactos multiplataforma accesibles desde todos los targets.
-- **En palabras sencillas:** La lista de librerías compartidas disponibles para todo el código común.
-- **Ejemplo:** `implementation("io.ktor:ktor-client-core:3.5.0")`.
+#### Conceptos clave
+- **target de compilación:** Configuración en el plugin `kotlin-multiplatform` que define una arquitectura y sistema operativo de salida.
+- **`commonMain.dependencies`:** Bloque de configuración de Gradle donde se declaran artefactos multiplataforma accesibles desde todos los targets.
 
 #### CÓMO FUNCIONA
 En `build.gradle.kts`, cada target declarado crea automáticamente sus source sets asociados (por ejemplo `iosArm64Main`), y la jerarquía predeterminada de Kotlin conecta los targets Apple bajo `iosMain` para evitar duplicación manual.
@@ -295,8 +278,6 @@ En `build.gradle.kts`, cada target declarado crea automáticamente sus source se
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 kotlin {
@@ -353,7 +334,7 @@ cd aurora-kmp
 ./gradlew :shared:compileKotlinMetadata
 ```
 
-> **Trampa común:** Declarar únicamente `iosArm64()` sin `iosSimulatorArm64()` provoca que Xcode en Macs Apple Silicon no encuentre símbolos al intentar correr pruebas o previsualizaciones en el simulador de iOS.
+**Trampa común:** Declarar únicamente `iosArm64()` sin `iosSimulatorArm64()` provoca que Xcode en Macs Apple Silicon no encuentre símbolos al intentar correr pruebas o previsualizaciones en el simulador de iOS.
 
 #### Ejercicio verificable 3
 Intermedio. ¿En qué bloque de `sourceSets` debes añadir `io.ktor:ktor-client-darwin` si solo se necesita para el motor HTTP nativo de iOS y no existe en Android?
@@ -382,21 +363,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `source set intermedio`, `dependsOn`, `appleMain`, `jerarquía de visibilidad`
 
-> **Problema real:** Tu app comparte código con `iosMain` y `macosMain` para leer archivos usando `NSFileManager` de Apple Foundation; copiar el mismo archivo en ambas carpetas duplica mantenimiento, pero subirlo a `commonMain` rompe la compilación de Android.
+**Problema real:** Tu app comparte código con `iosMain` y `macosMain` para leer archivos usando `NSFileManager` de Apple Foundation; copiar el mismo archivo en ambas carpetas duplica mantenimiento, pero subirlo a `commonMain` rompe la compilación de Android.
 
-> **Modelo mental:** La jerarquía de source sets forma un grafo acíclico dirigido (DAG) de herencia de visibilidad: cada flecha `hijo dependsOn padre` significa «el hijo ve todas las APIs y símbolos del padre», nunca al revés; por eso `appleMain` ve `commonMain` y las APIs comunes de Darwin, mientras `androidMain` queda completamente aislado de esa rama.
+**Modelo mental:** La jerarquía de source sets forma un grafo acíclico dirigido (DAG) de herencia de visibilidad: cada flecha `hijo dependsOn padre` significa «el hijo ve todas las APIs y símbolos del padre», nunca al revés; por eso `appleMain` ve `commonMain` y las APIs comunes de Darwin, mientras `androidMain` queda completamente aislado de esa rama.
 
-#### Glosario del tema
-
-**source set intermedio**
-- **Definición técnica:** Source set que no corresponde directamente a un target ejecutable final, sino que agrupa código compartido entre un subconjunto de targets.
-- **En palabras sencillas:** Una capa intermedia para compartir código solo entre plataformas hermanas (como iOS y macOS).
-- **Ejemplo:** `appleMain` compartiendo utilidades de `platform.Foundation` entre `iosMain` y `macosMain`.
-
-**`dependsOn`**
-- **Definición técnica:** Relación explícita en Gradle KMP que establece visibilidad de símbolos y propagación de dependencias desde un source set padre hacia un hijo.
-- **En palabras sencillas:** El enlace que conecta un source set específico con su capa compartida superior.
-- **Ejemplo:** `iosMain.get().dependsOn(appleMain)`.
+#### Conceptos clave
+- **source set intermedio:** Source set que no corresponde directamente a un target ejecutable final, sino que agrupa código compartido entre un subconjunto de targets.
+- **`dependsOn`:** Relación explícita en Gradle KMP que establece visibilidad de símbolos y propagación de dependencias desde un source set padre hacia un hijo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -417,8 +390,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 // jerarquía intermedia: iosMain y macosMain dependen de appleMain, no directamente de commonMain
@@ -489,7 +460,7 @@ cd aurora-kmp
 ./gradlew :shared:allTests
 ```
 
-> **Trampa común:** Usar bibliotecas de UI exclusivas de iOS (como `UIKit`) dentro de `appleMain`: aunque `iosMain` y `macosMain` pertenecen a Apple, `UIKit` no existe en macOS (que usa `AppKit`), por lo que solo APIs comunes como `Foundation` compilan en `appleMain`.
+**Trampa común:** Usar bibliotecas de UI exclusivas de iOS (como `UIKit`) dentro de `appleMain`: aunque `iosMain` y `macosMain` pertenecen a Apple, `UIKit` no existe en macOS (que usa `AppKit`), por lo que solo APIs comunes como `Foundation` compilan en `appleMain`.
 
 #### Ejercicio verificable 4
 Intermedio. En una jerarquía donde `iosMain` y `macosMain` dependen de `appleMain`, y `androidMain` depende solo de `commonMain`, ¿puede código en `androidMain` llamar a una función definida en `appleMain`?
@@ -518,21 +489,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `version catalog`, `libs.versions.toml`, `convention plugin`, `build-logic`
 
-> **Problema real:** Un proyecto multi-módulo crece a seis módulos KMP y cada equipo copia su propio `build.gradle.kts`; uno olvida declarar `iosSimulatorArm64()`, otro usa Ktor `3.4.0` en lugar de `3.5.0` y el build falla con conflictos de dependencias binarias en iOS.
+**Problema real:** Un proyecto multi-módulo crece a seis módulos KMP y cada equipo copia su propio `build.gradle.kts`; uno olvida declarar `iosSimulatorArm64()`, otro usa Ktor `3.4.0` en lugar de `3.5.0` y el build falla con conflictos de dependencias binarias en iOS.
 
-> **Modelo mental:** `libs.versions.toml` es el inventario único de piezas con su referencia exacta, mientras que un convention plugin en `build-logic` es el molde industrial que estampa exactamente los mismos targets, JDK y reglas de compilación en cada módulo que aplica `id("rutaflow.kmp.library")`.
+**Modelo mental:** `libs.versions.toml` es el inventario único de piezas con su referencia exacta, mientras que un convention plugin en `build-logic` es el molde industrial que estampa exactamente los mismos targets, JDK y reglas de compilación en cada módulo que aplica `id("rutaflow.kmp.library")`.
 
-#### Glosario del tema
-
-**Version Catalog (`libs.versions.toml`)**
-- **Definición técnica:** Archivo TOML estándar de Gradle que declara versiones, librerías y plugins bajo alias tipados (`libs.*`).
-- **En palabras sencillas:** La única lista maestra donde cambias una versión una vez y se actualiza en todo el proyecto.
-- **Ejemplo:** `ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }`.
-
-**Convention Plugin**
-- **Definición técnica:** Plugin precompilado en `build-logic` mediante `kotlin-dsl` que aplica y configura plugins estándar en los submódulos consumidores.
-- **En palabras sencillas:** Una plantilla ejecutable de Gradle que evita copiar y pegar configuraciones entre módulos.
-- **Ejemplo:** `plugins { id("rutaflow.kmp.library") }`.
+#### Conceptos clave
+- **Version Catalog (`libs.versions.toml`):** Archivo TOML estándar de Gradle que declara versiones, librerías y plugins bajo alias tipados (`libs.*`).
+- **Convention Plugin:** Plugin precompilado en `build-logic` mediante `kotlin-dsl` que aplica y configura plugins estándar en los submódulos consumidores.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -553,8 +516,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```toml
 [versions]
@@ -610,7 +571,7 @@ kotlin {
 }
 ```
 
-> **Trampa común:** Olvidar exponer el catálogo `libs` dentro de `build-logic/settings.gradle.kts` usando `versionCatalogs { create("libs") { from(files("../gradle/libs.versions.toml")) } }`: sin ese puente, los scripts dentro de `build-logic` no ven los alias de versiones del proyecto raíz.
+**Trampa común:** Olvidar exponer el catálogo `libs` dentro de `build-logic/settings.gradle.kts` usando `versionCatalogs { create("libs") { from(files("../gradle/libs.versions.toml")) } }`: sin ese puente, los scripts dentro de `build-logic` no ven los alias de versiones del proyecto raíz.
 
 #### Ejercicio verificable 5
 Avanzado. Si quieres exigir `allWarningsAsErrors = true` y los targets `iosArm64()` + `iosSimulatorArm64()` en todos los módulos KMP sin repetir esas líneas en cada `build.gradle.kts`, ¿dónde debes colocarlas?
@@ -639,21 +600,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `jvm()`, `js()`, `wasmJs()`, `@JsExport`, `WebAssembly`
 
-> **Problema real:** La lógica de cálculo de tarifas (`tarifaCentavos`) ya corre en Android e iOS, pero ahora necesitas ejecutar exactamente las mismas reglas de redondeo y recargos en un backend Ktor (JVM) y en el cotizador web del navegador sin reescribir la fórmula en TypeScript.
+**Problema real:** La lógica de cálculo de tarifas (`tarifaCentavos`) ya corre en Android e iOS, pero ahora necesitas ejecutar exactamente las mismas reglas de redondeo y recargos en un backend Ktor (JVM) y en el cotizador web del navegador sin reescribir la fórmula en TypeScript.
 
-> **Modelo mental:** `commonMain` es código puro agnóstico del motor de ejecución; cambiar o añadir targets (`jvm`, `js`, `wasmJs`) solo añade un nuevo compilador de backend que traduce exactamente la misma AST de Kotlin a bytecode JVM, JavaScript o WebAssembly, manteniendo una única fuente de verdad para las reglas de negocio.
+**Modelo mental:** `commonMain` es código puro agnóstico del motor de ejecución; cambiar o añadir targets (`jvm`, `js`, `wasmJs`) solo añade un nuevo compilador de backend que traduce exactamente la misma AST de Kotlin a bytecode JVM, JavaScript o WebAssembly, manteniendo una única fuente de verdad para las reglas de negocio.
 
-#### Glosario del tema
-
-**`@JsExport`**
-- **Definición técnica:** Anotación de Kotlin/JS que expone declaraciones de nivel superior, clases o funciones al código JavaScript externo evitando el *name mangling*.
-- **En palabras sencillas:** La etiqueta que vuelve llamable una función Kotlin desde JavaScript/TypeScript con su nombre limpio.
-- **Ejemplo:** `@JsExport fun tarifaCentavos(kilos: Int, urgente: Boolean): Int`.
-
-**`wasmJs`**
-- **Definición técnica:** Target de Kotlin Multiplatform que compila código Kotlin directamente a binario WebAssembly con interoperabilidad JavaScript para navegadores modernos.
-- **En palabras sencillas:** El target que permite correr Kotlin y Compose Multiplatform en la web a velocidad casi nativa.
-- **Ejemplo:** `wasmJs { browser() }`.
+#### Conceptos clave
+- **`@JsExport`:** Anotación de Kotlin/JS que expone declaraciones de nivel superior, clases o funciones al código JavaScript externo evitando el *name mangling*.
+- **`wasmJs`:** Target de Kotlin Multiplatform que compila código Kotlin directamente a binario WebAssembly con interoperabilidad JavaScript para navegadores modernos.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -674,8 +627,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 pluginManagement { includeBuild("build-logic") }
@@ -725,7 +676,7 @@ package co.rutaflow.tarifa
 actual fun plataforma(): String = "JavaScript"
 ```
 
-> **Trampa común:** Marcar con `@JsExport` funciones que reciben o devuelven tipos exclusivos de Kotlin que no tienen traducción estable a JS (como `Long` sin configuración especial o `suspend fun` directas), lo que provoca errores o advertencias del compilador en el target `js`.
+**Trampa común:** Marcar con `@JsExport` funciones que reciben o devuelven tipos exclusivos de Kotlin que no tienen traducción estable a JS (como `Long` sin configuración especial o `suspend fun` directas), lo que provoca errores o advertencias del compilador en el target `js`.
 
 #### Ejercicio verificable 6
 Avanzado. ¿Qué anotación necesitas añadir sobre una función en `commonMain` para que el compilado del target `js` conserve su nombre legible y pueda invocarse directamente desde JavaScript?
@@ -741,4 +692,40 @@ Avanzado. ¿Qué anotación necesitas añadir sobre una función en `commonMain`
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 1: Lógica compartida](/curso/kotlin-multiplatform/1) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Lógica de negocio compartida**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Arquitectura de un proyecto KMP** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Arquitectura de un proyecto KMP** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Arquitectura de un proyecto KMP** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 10: Concurrencia en Spring: @Async, Virtual Threads y propagación MDC
 
-> **De dónde venimos:** En el [Módulo 9: RestClient y caché Redis](/curso/spring-boot/9) dejaste listo en `~/labs/spring-boot/aurora-api`: *Cliente RestClient con timeouts HTTP explícitos y capa de caché con TTL en Redis para el catálogo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**.
-
 ## Aprende construyendo
 
 ### Tema 1: Activar Virtual Threads en Spring Boot 3.2+ con una sola propiedad · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - comprobar en un endpoint que las peticiones HTTP corren realmente en hilos virtuales (`Thread.currentThread().isVirtual()`)
 - entender que Virtual Threads aumentan concurrencia en E/S pero no amplían el tamaño de tu pool HikariCP
 
-> **Antes de empezar:** Ya conoces Virtual Threads del curso de Java (Módulo 7). En Spring Boot 3.2+ sobre Java 21+, Tomcat puede asignar un hilo virtual ligero a cada petición HTTP automáticamente.
+**Problema real:** Un equipo activa `spring.threads.virtual.enabled: true` y sube el tráfico a 2,000 peticiones concurrentes, pero el pool de PostgreSQL sigue en 10 conexiones y todo falla por `HikariPool - Connection is not available`.
 
-> **Problema real:** Un equipo activa `spring.threads.virtual.enabled: true` y sube el tráfico a 2,000 peticiones concurrentes, pero el pool de PostgreSQL sigue en 10 conexiones y todo falla por `HikariPool - Connection is not available`.
-
-> **Modelo mental:** Activar Virtual Threads amplía las cajas registradoras de tu tienda de 200 a miles; pero si detrás solo hay 10 puertas hacia la bodega (HikariCP), debes mantener tus consultas SQL rápidas y tus transacciones cortas.
+**Modelo mental:** Activar Virtual Threads amplía las cajas registradoras de tu tienda de 200 a miles; pero si detrás solo hay 10 puertas hacia la bodega (HikariCP), debes mantener tus consultas SQL rápidas y tus transacciones cortas.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Verificar en runtime:** `Thread.currentThread().isVirtual()` devuelve `true` dentro de tus controladores.
 3. **Acotar recursos externos:** Usa `Semaphore` si necesitas limitar llamadas simultáneas a un proveedor externo lento.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`spring.threads.virtual.enabled`:** Propiedad de Spring Boot 3.2+ que configura Tomcat y ejecutores de tareas sobre hilos virtuales de Java 21+.
 - **Pool HikariCP:** Pool de conexiones JDBC por defecto en Spring Boot (tamaño defecto 10).
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/HiloInfoController.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -s http://localhost:8080/api/runtime/hilo`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -80,18 +74,15 @@ curl -s http://localhost:8080/api/runtime/hilo
 
 Al consultar `/api/runtime/hilo` con `spring.threads.virtual.enabled: true`, la respuesta confirma `"esVirtual":true`.
 
-> **Salida esperada:**
-> ```text
-> {"nombre":"VirtualThread[...]/runnable@...","esVirtual":true}
-> ```
+**Salida esperada:**
+```text
+{"nombre":"VirtualThread[...]/runnable@...","esVirtual":true}
+```
 
 > **Trampa común:** Aumentar `hikari.maximum-pool-size` a 500 pensando que con Virtual Threads hacen falta 500 conexiones a PostgreSQL: eso satura la base de datos por contención; mantén el pool moderado (10–30).
 
-> **Si algo falla:**
-> - **`esVirtual` devuelve `false`:** Revisa que corres sobre JDK 21+ y que la propiedad `spring.threads.virtual.enabled: true` está en el perfil activo.
-
-> **Dudas frecuentes:**
-> - *¿Spring MVC + Virtual Threads reemplaza a WebFlux?* Para la gran mayoría de APIs CRUD con JDBC/JPA y `RestClient`, sí: ofrece alta concurrencia con código imperativo simple y depurable.
+**Si algo falla:**
+- **`esVirtual` devuelve `false`:** Revisa que corres sobre JDK 21+ y que la propiedad `spring.threads.virtual.enabled: true` está en el perfil activo.
 
 #### Ejercicio verificable 1
 ¿Qué propiedad de `application.yml` activa Virtual Threads para las peticiones HTTP en Spring Boot 3.2+ sobre Java 21?
@@ -111,11 +102,9 @@ Al terminar este tema sabrás:
 - manejar excepciones de métodos `@Async void` con `AsyncUncaughtExceptionHandler`
 - evitar la trampa de autoinvocación (`this.enviarAsync()`) que ejecuta en el mismo hilo
 
-> **Antes de empezar:** Algunas tareas (generar un PDF o enviar un correo de bienvenida) no deben hacer esperar al usuario HTTP; `@Async` las delega a otro hilo devolviendo respuesta rápida.
+**Problema real:** Alguien activa `@EnableAsync` sin definir límites de cola (`queueCapacity = Integer.MAX_VALUE`); cuando el servidor de correo se cae, millones de tareas se acumulan en RAM hasta provocar `OutOfMemoryError`.
 
-> **Problema real:** Alguien activa `@EnableAsync` sin definir límites de cola (`queueCapacity = Integer.MAX_VALUE`); cuando el servidor de correo se cae, millones de tareas se acumulan en RAM hasta provocar `OutOfMemoryError`.
-
-> **Modelo mental:** Un `ThreadPoolTaskExecutor` bien configurado tiene tres guardias: hilos activos (`maxPoolSize`), sala de espera acotada (`queueCapacity`) y política clara cuando la sala se llena (`RejectedExecutionHandler`).
+**Modelo mental:** Un `ThreadPoolTaskExecutor` bien configurado tiene tres guardias: hilos activos (`maxPoolSize`), sala de espera acotada (`queueCapacity`) y política clara cuando la sala se llena (`RejectedExecutionHandler`).
 
 #### Cómo funciona
 
@@ -130,7 +119,7 @@ flowchart LR
 2. **Llamar desde otro bean:** El método `@Async` vive en su propio `@Service` para que el proxy realmente despache en segundo plano.
 3. **Capturar fallos explícitamente:** Devuelve `CompletableFuture<T>` o registra un `AsyncUncaughtExceptionHandler`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`@Async`:** Anotación de Spring que delega la ejecución de un método público a un `TaskExecutor` en segundo plano.
 - **Backpressure en cola:** Rechazar o desacelerar nuevas tareas cuando la cola acotada se llena para proteger la memoria del proceso.
 
@@ -140,8 +129,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/config/AsyncConfig.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -186,18 +173,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 Limitar `queueCapacity` a `100` protege la memoria frente a fallos prolongados, y `setWaitForTasksToCompleteOnShutdown(true)` evita cortar recibos a medias al desplegar.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** Llamar `@Async` desde un método dentro de la misma clase: corre de forma síncrona en el hilo HTTP porque se salta el proxy.
 
-> **Si algo falla:**
-> - **Las excepciones en `@Async void` desaparecen:** Implementa `AsyncConfigurer.getAsyncUncaughtExceptionHandler()` o devuelve `CompletableFuture<Void>`.
-
-> **Dudas frecuentes:**
-> - *¿`@Async` conserva el `@Transactional` del llamador?* No: cada hilo nuevo tiene su propia conexión y contexto transaccional independiente.
+**Si algo falla:**
+- **Las excepciones en `@Async void` desaparecen:** Implementa `AsyncConfigurer.getAsyncUncaughtExceptionHandler()` o devuelve `CompletableFuture<Void>`.
 
 #### Ejercicio verificable 2
 ¿Por qué es peligroso dejar `queueCapacity` sin límite en un `ThreadPoolTaskExecutor`?
@@ -217,11 +201,9 @@ Al terminar este tema sabrás:
 - implementar un `TaskDecorator` que copie el mapa `MDC` del hilo padre al hilo hijo y lo limpie en `finally`
 - rastrear una petición completa desde el controlador HTTP hasta su tarea en segundo plano
 
-> **Antes de empezar:** `MDC` guarda el `requestId` dentro de un `ThreadLocal` pegado al hilo HTTP; cuando `@Async` salta a otro hilo, el log del worker sale sin `requestId`.
+**Problema real:** Un cliente reporta que su recibo falló en segundo plano; encuentras el error en los logs del worker pero no tiene `requestId` para relacionarlo con el pedido original.
 
-> **Problema real:** Un cliente reporta que su recibo falló en segundo plano; encuentras el error en los logs del worker pero no tiene `requestId` para relacionarlo con el pedido original.
-
-> **Modelo mental:** `TaskDecorator` es una etiqueta de equipaje: antes de mandar la maleta al hilo `@Async`, copia el `requestId` del hilo HTTP, se lo pega al hilo trabajador y lo borra en `finally` al terminar.
+**Modelo mental:** `TaskDecorator` es una etiqueta de equipaje: antes de mandar la maleta al hilo `@Async`, copia el `requestId` del hilo HTTP, se lo pega al hilo trabajador y lo borra en `finally` al terminar.
 
 #### Cómo funciona
 
@@ -235,7 +217,7 @@ flowchart LR
 2. **Restaurar dentro del `Runnable` hijo:** Si `ctx != null`, llama `MDC.setContextMap(ctx)` antes de `runnable.run()`.
 3. **Limpiar SIEMPRE en `finally`:** `MDC.clear()` evita contaminar futuras tareas que reutilicen el mismo hilo del pool.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`TaskDecorator`:** Interfaz funcional de Spring que envuelve cada `Runnable` enviado a un `TaskExecutor` para propagar contexto como MDC o seguridad.
 - **`ThreadLocal`:** Variable con copia independiente por hilo que no se hereda automáticamente en pools reutilizados.
 
@@ -245,8 +227,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/config/MdcTaskDecorator.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -287,18 +267,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 `MDC.getCopyOfContextMap()` corre en el hilo HTTP que envía la tarea; la lambda corre en el hilo worker, restaura el `requestId` y lo limpia en `finally`.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
-> **Trampa común:** Olvidar `MDC.clear()` en `finally`: el siguiente cliente que caiga en ese mismo hilo del pool heredará el `requestId` del cliente anterior.
+**Trampa común:** Olvidar `MDC.clear()` en `finally`: el siguiente cliente que caiga en ese mismo hilo del pool heredará el `requestId` del cliente anterior.
 
-> **Si algo falla:**
-> - **`MDC` sigue llegando vacío:** Verifica que registraste `exec.setTaskDecorator(new MdcTaskDecorator())` antes de `exec.initialize()`.
-
-> **Dudas frecuentes:**
-> - *¿Spring Boot 3 tiene propagación automática para trazas OpenTelemetry?* Sí, con `ContextPropagatingTaskDecorator` de Micrometer Context Propagation.
+**Si algo falla:**
+- **`MDC` sigue llegando vacío:** Verifica que registraste `exec.setTaskDecorator(new MdcTaskDecorator())` antes de `exec.initialize()`.
 
 #### Ejercicio verificable 3
 ¿Por qué debe invocarse `MDC.clear()` dentro de un bloque `finally` en un `TaskDecorator`?
@@ -307,4 +284,40 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Configuración spring.threads.virtual.enabled=true y TaskExecutor acotado con TaskDecorator de MDC* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 11: RabbitMQ y Spring AMQP](/curso/spring-boot/11) continuaremos sobre estos mismos archivos para avanzar a **Mensajería asíncrona con RabbitMQ y Spring AMQP**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

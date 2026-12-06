@@ -1,141 +1,133 @@
 # Módulo 9: Análisis de redes AC, potencia compleja (P, Q, S) y sistemas trifásicos
 
-> **De dónde venimos:** Dominas fasores e impedancia. Ahora resuelves redes AC completas (incluyendo fuentes dependientes) y dominas el triángulo de potencia P–Q–S usado en toda la industria.
+Resolverás redes AC con fuentes dependientes (Enginerdmath #1973), dominarás el triángulo de potencia \(P\text{–}Q\text{–}S\) y corregirás el factor de potencia.
 
-## Objetivos de aprendizaje
-- Calcular potencia activa \(P\) (W), reactiva \(Q\) (var) y aparente \(S\) (VA) con \(\mathbf{S} = \mathbf{V}_{rms}\mathbf{I}_{rms}^*\).
-- Resolver circuitos AC con fuentes dependientes (potencia promedio en resistencia de \(10\,\Omega\), Enginerdmath #1973).
-- Corregir un factor de potencia bajo y comprender relaciones básicas trifásicas Y/Δ.
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Potencia compleja S = P + jQ, factor de potencia y trifásica · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Un motor consume 10 kW útiles, pero si su factor de potencia es 0.6, los cables deben transportar 16.7 kVA: pagas multas a la eléctrica y recalientas transformadores.
-
-> **Modelo mental:** Piensa en un vaso de cerveza: el líquido útil es la **potencia activa \(P\)** (Watts), la espuma necesaria para crear el campo magnético del motor es la **potencia reactiva \(Q\)** (var) y el tamaño total del vaso que debes pagar es la **potencia aparente \(S\)** (VA).
-
-#### Cómo funciona
-
-Usando valores eficaces (RMS), \(\mathbf{S} = \mathbf{V}_{rms}\mathbf{I}_{rms}^* = P + jQ\), con \(P = |V_{rms}||I_{rms}|\cos\theta\) y **factor de potencia** \(\text{FP} = \cos\theta = P/|S|\). En resistencias puras, \(P = \frac{1}{2}|I_p|^2 R = |I_{rms}|^2 R\). Para corregir un FP inductivo se conecta un **banco de capacitores en paralelo** que aporte \(Q_C = P(\tan\theta_1 - \tan\theta_2)\). En sistemas trifásicos balanceados estrella (Y): \(V_L = \sqrt{3} V_\phi\) y \(P_{3\phi} = \sqrt{3} V_L I_L \cos\theta\).
+La **potencia compleja** es \(\mathbf{S} = \mathbf{V}_{\text{rms}}\mathbf{I}_{\text{rms}}^* = P + jQ\), donde \(P\) es potencia activa (\(\text{W}\)), \(Q\) reactiva (\(\text{var}\)) y \(|\mathbf{S}|\) aparente (\(\text{VA}\)). El **factor de potencia** es \(\text{FP} = \cos\theta = P/|\mathbf{S}|\). Con fasores en amplitud **pico**, la potencia promedio en una resistencia pura es \(P = \frac{|\mathbf{V}_p|^2}{2R} = \frac{1}{2}|\mathbf{I}_p|^2 R\).
 
 \[
-\mathbf{S} = \mathbf{V}_{\text{rms}}\mathbf{I}_{\text{rms}}^* = P + jQ, \qquad P_R = \frac{1}{2}|I_p|^2 R, \qquad C = \frac{P(\tan\theta_1 - \tan\theta_2)}{\omega V_{\text{rms}}^2}
+\mathbf{S} = \mathbf{V}_{\text{rms}}\mathbf{I}_{\text{rms}}^* = P + jQ, \qquad P_R = \frac{|\mathbf{V}_p|^2}{2R}, \qquad C = \frac{P(\tan\theta_1 - \tan\theta_2)}{\omega V_{\text{rms}}^2}
 \]
 
-```mermaid
-flowchart LR
-  Load["Carga inductiva (FP = 0.75)"] --> Cap["Agregar banco de capacitores en paralelo"]
-  Cap --> Good["FP corregido = 0.95 (menor corriente en cable)"]
-```
+![Triángulo de potencia compleja P, Q, S y corrección del factor de potencia](/content/figures/circuitos/m09-potencia-ac-trifasica.svg)
 
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **En 60 segundos:** \(S = P + jQ\), \(\text{FP} = \cos\theta\). Capacitores en paralelo compensan la \(Q\) inductiva de motores. Trifásica Y: \(V_L = \sqrt{3}V_\phi\).
+#### Ejemplo 1: Problema real (Enginerdmath #1973) — Potencia promedio en \(10\,\Omega\) con fuentes dependientes
 
-> **Sí vs No:**
-> - **Sí:** Recordar el factor **\(1/2\)** al calcular potencia promedio desde valores **pico** (\(P = \frac{1}{2}|I_p|^2 R\)), y omitirlo cuando uses valores **RMS**.
-> - **No:** Olvidar tomar el **conjugado** \(\mathbf{I}^*\) en \(\mathbf{S} = \mathbf{V}_{rms}\mathbf{I}_{rms}^*\), porque te invertiría el signo de \(Q\).
+Dado el circuito AC de la imagen (con fuentes dependientes \(0.1\mathbf{V}_o\) y \(8\mathbf{I}_o\)), calcula la potencia promedio absorbida por la resistencia de \(10\,\Omega\).
 
-> **Predice antes de ejecutar:** En una resistencia de \(10\,\Omega\) circula una corriente fasorial pico \(I_p = 3.2\angle -20^\circ\text{ A}\). ¿Cuál es la potencia promedio disipada?
->
-> **Respuesta:** \(P = \frac{1}{2} (3.2)^2 (10) = 51.2\text{ W}\) (el ángulo no afecta la potencia activa en una resistencia pura).
+![Problema real (Enginerdmath #1973) — Potencia promedio en \(10\,\Omega\) con fuentes dependientes](/content/figures/parciales/ac-potencia-1973.png)
 
-> **Trampa común:** Mezclar amplitud pico con RMS en la misma fórmula de potencia (error exacto de factor 2).
+**Desarrollo paso a paso:**
 
-#### Glosario del tema
-- **Factor de potencia (FP):** Cociente \(P/|S| = \cos\theta\) entre potencia útil y aparente (ideal cercano a 1).
-- **Potencia reactiva (Q):** Potencia que oscila entre la fuente y los campos magnéticos/eléctricos de motores y capacitores sin realizar trabajo neto.
+\[
+\begin{aligned}
+\text{1) Lazo izquierdo: } \mathbf{I}_o &= \frac{8\angle 20^\circ - 0.1\mathbf{V}_o}{4} \\
+\text{2) Divisor en la rama derecha: } \mathbf{V}_o &= \mathbf{V}_n \cdot \frac{10}{10 - j5} \implies \mathbf{V}_n = \mathbf{V}_o \left(1 - j0.5\right) \\
+\text{3) LKC en el nodo superior derecho } (\mathbf{V}_n): \\
+8\mathbf{I}_o + \frac{\mathbf{V}_n}{j5} + \frac{\mathbf{V}_n}{10 - j5} &= 0 \\
+2(8\angle 20^\circ - 0.1\mathbf{V}_o) + \mathbf{V}_o\left(\frac{1 - j0.5}{j5} + \frac{1}{10}\right) &= 0 \\
+16\angle 20^\circ + \mathbf{V}_o\left(-0.2 - 0.1 - j0.2 + 0.1\right) &= 0 \\
+16\angle 20^\circ + \mathbf{V}_o(-0.2 - j0.2) &= 0 \implies \mathbf{V}_o = \frac{16\angle 20^\circ}{0.2\sqrt{2}\angle 45^\circ} = 40\sqrt{2}\angle -25^\circ\,\text{V} \\
+\text{4) Potencia promedio en } 10\,\Omega: \quad P_{10\Omega} &= \frac{|\mathbf{V}_o|^2}{2(10)} = \frac{(40\sqrt{2})^2}{20} = \frac{3200}{20} = \mathbf{160\,\text{W}}
+\end{aligned}
+\]
 
-</details>
+Resultado exacto y limpio: \(|\mathbf{V}_o| \approx 56.57\,\text{V}\) y \(P_{10\Omega} = 160\,\text{W}\) (usando fasores en amplitud pico, convención estándar de Sadiku).
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+#### Ejemplo 2: Corrección del factor de potencia industrial
 
-#### Implementación paso a paso
+Una planta consume \(P = 10\,\text{kW}\) a \(220\,\text{V}_{\text{rms}}\), \(60\,\text{Hz}\) con \(\text{FP}_1 = 0.75\) inductivo. Calcula el capacitor paralelo para elevar el FP a \(0.95\).
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/10_potencia_ac.py` · Comando de verificación: `python3 src/10_potencia_ac.py`.
+**Desarrollo paso a paso:**
 
-**Paso 1 — Crea y ejecuta `src/10_potencia_ac.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/10_potencia_ac.py
-import math
-P, Vrms, f = 10000.0, 220.0, 60.0
-fp1, fp2 = 0.75, 0.95
-th1, th2 = math.acos(fp1), math.acos(fp2)
-Qc = P * (math.tan(th1) - math.tan(th2))
-C = Qc / (2 * math.pi * f * Vrms**2)
-print(f"Para corregir FP {fp1}->{fp2} en {P/1000} kW: Qc={Qc:.1f} var -> C={C*1e6:.1f} µF")
-EOF
-python3 src/10_potencia_ac.py
-```
+\[
+\begin{aligned}
+\theta_1 &= \arccos(0.75) = 41.41^\circ, \qquad \theta_2 = \arccos(0.95) = 18.19^\circ \\
+Q_C &= 10\,000(\tan 41.41^\circ - \tan 18.19^\circ) = 10\,000(0.8819 - 0.3287) = 5532\,\text{var} \\
+C &= \frac{5532}{(377)(220^2)} \approx 303.2\,\mu\text{F}
+\end{aligned}
+\]
 
-#### Ejercicio verificable 1
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-Ejecuta `src/10_potencia_ac.py` y verifica cuántos µF se requieren para elevar el FP de 10 kW a 220 V / 60 Hz de 0.75 a 0.95.
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-**Respuesta esperada:** \(Q_C \approx 5532.3\text{ var}\) y \(C \approx 303.2\,\mu\text{F}\).
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | \(P = 800\text{ W}, Q = 600\text{ var} \implies |S|, \text{FP}\) | \(|S| = 1000\text{ VA}, \text{FP} = 0.8\) atrasado |
-| **2** | \(I_p = 4\text{ A}\) en \(R = 10\,\Omega \implies P\) | \(\frac{1}{2}(16)(10) = 80\text{ W}\) |
-| **3** | \(I_{rms} = 4\text{ A}\) en \(R = 10\,\Omega \implies P\) | \(16(10) = 160\text{ W}\) |
-| **4** | Trifásica Y con \(V_\phi = 127\text{ V} \implies V_L\) | \(127\sqrt{3} \approx 220\text{ V}\) |
-| **5** | ¿Qué potencia activa consume un inductor o capacitor ideal? | \(0\text{ W}\) |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Una carga tiene \(P = 800\,\text{W}\) y \(Q = 600\,\text{var}\). Calcula \(|\mathbf{S}|\) y el factor de potencia.
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 9] %s | Script: src/10_potencia_ac.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Por qué la potencia promedio en un inductor ideal es cero aunque circulen 10 A a 120 V?
-
-**Respuesta esperada:** Porque el desfase es \(90^\circ\) y \(\cos(90^\circ) = 0\): la energía que absorbe en un cuarto de ciclo la devuelve íntegra en el siguiente.
+\[
+\begin{aligned}
+|\mathbf{S}| &= \sqrt{800^2 + 600^2} = 1000\,\text{VA}, \qquad \text{FP} = \frac{800}{1000} = 0.80 \;(\text{en atraso})
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Fundamentos de Circuitos Eléctricos (5ª ed.)** — Alexander & Sadiku, Cap. 11–12 (Potencia AC y trifásica).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora haces el puente directo a Señales y Control en el [Módulo 10: Resonancia, filtros y dominio s](/curso/circuitos-electronica/10).
+Por \(R = 10\,\Omega\) circula una corriente pico \(I_p = 4\,\text{A}\). Halla la potencia promedio.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+P &= \frac{1}{2} I_p^2 R = \frac{1}{2}(16)(10) = 80\,\text{W}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Un sistema trifásico balanceado en estrella (Y) tiene voltaje de fase \(V_\phi = 127\,\text{V}\). Calcula el voltaje de línea \(V_L\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+V_L &= \sqrt{3}\,V_\phi = 1.732(127) \approx 220\,\text{V}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Un motor trifásico toma \(I_L = 10\,\text{A}\) a \(V_L = 220\,\text{V}\) con \(\text{FP} = 0.85\). Calcula su potencia activa total.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+P_{3\phi} &= \sqrt{3}(220)(10)(0.85) \approx 3239\,\text{W} = 3.24\,\text{kW}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Si \(\mathbf{V}_{\text{rms}} = 120\angle 30^\circ\,\text{V}\) e \(\mathbf{I}_{\text{rms}} = 5\angle -10^\circ\,\text{A}\), calcula \(\mathbf{S}\), \(P\), \(Q\) y el FP.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\mathbf{S} &= (120\angle 30^\circ)(5\angle +10^\circ) = 600\angle 40^\circ\,\text{VA} \\ P &= 600\cos 40^\circ = 459.6\,\text{W}, \quad Q = 600\sin 40^\circ = 385.7\,\text{var}, \quad \text{FP} = 0.766
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Alexander & Sadiku, Caps. 11–12 (Potencia AC y circuitos trifásicos).

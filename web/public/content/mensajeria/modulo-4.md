@@ -1,7 +1,5 @@
 # Módulo 4: Garantías de entrega e Idempotencia: sobrevivir a mensajes duplicados
 
-> **De dónde venimos:** En el [Módulo 3: Apache Kafka esencial](/curso/mensajeria/3) dejaste listo en `~/labs/mensajeria/aurora-msg`: *Simulador ejecutable de particionado determinista y offsets de Kafka en src/07_kafka_particiones.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/mensajeria/aurora-msg`** de **Tienda Aurora Mensajería (aurora-msg)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Garantías de entrega e Idempotencia: sobrevivir a mensajes duplicados**.
-
 ## Aprende construyendo
 
 ### Tema 1: At-most-once vs At-least-once vs Exactly-once (la verdad sin mitos) · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - diseñar operaciones naturalmente idempotentes (`set estado = "pagado"`) o usar una tabla de mensajes procesados (`inbox`): Dos estrategias complementarias
 - implementar deduplicación por `messageid` en `src/08_consumidor_idempotente.mjs`: Verás el segundo envío ignorado limpiamente
 
-> **Antes de empezar:** En redes reales, un consumidor puede cobrar un pedido, guardar en BD y perder la conexión justo antes de enviar `ACK` al broker. El broker reenviará el mismo mensaje.
+**Problema real:** Un cliente recibe un doble cobro porque el consumidor de pagos no estaba preparado para recibir el mismo mensaje dos veces.
 
-> **Problema real:** Un cliente recibe un doble cobro porque el consumidor de pagos no estaba preparado para recibir el mismo mensaje dos veces.
-
-> **Modelo mental:** Existen 3 garantías: **At-most-once** (puede perder mensajes, nunca duplica), **At-least-once** (nunca pierde, **puede duplicar**) y **Exactly-once** efectivo (que en la práctica se logra combinando **At-least-once + Consumidor Idempotente**).
+**Modelo mental:** Existen 3 garantías: **At-most-once** (puede perder mensajes, nunca duplica), **At-least-once** (nunca pierde, **puede duplicar**) y **Exactly-once** efectivo (que en la práctica se logra combinando **At-least-once + Consumidor Idempotente**).
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Diseñar operaciones naturalmente idempotentes (`SET estado = "PAGADO"`) o usar una tabla de mensajes procesados (`inbox`):** Dos estrategias complementarias.
 3. **Implementar deduplicación por `messageId` en `src/08_consumidor_idempotente.mjs`:** Verás el segundo envío ignorado limpiamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **At-least-once:** Garantía de entrega donde ningún mensaje se pierde, pero ante fallos de red o reinicios un mismo mensaje puede entregarse más de una vez.
 - **Idempotencia:** Propiedad de una operación por la cual aplicarla 1 vez o 5 veces con la misma clave produce exactamente el mismo estado final sin efectos duplicados.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/08_consumidor_idempotente.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/02_sobre_mensaje.mjs` · Comando para probarlo: `node src/08_consumidor_idempotente.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/08_consumidor_idempotente.mjs`:
 
@@ -73,19 +67,16 @@ node src/08_consumidor_idempotente.mjs
 
 El primer intento descuenta 30 (saldo 70); el duplicado detecta `msg-900` y deja el saldo intacto en 70.
 
-> **Salida esperada:**
-> ```text
-> 1er intento: { aplicado: true, saldo: 70 }
-> 2do intento (duplicado): { aplicado: false, motivo: 'DUPLICADO_IGNORADO', saldo: 70 }
-> ```
+**Salida esperada:**
+```text
+1er intento: { aplicado: true, saldo: 70 }
+2do intento (duplicado): { aplicado: false, motivo: 'DUPLICADO_IGNORADO', saldo: 70 }
+```
 
 > **Trampa común:** Guardar `procesados` solo en un `Set` de memoria RAM en producción: al reiniciar el contenedor, el `Set` se vacía y el duplicado se cobra dos veces.
 
-> **Si algo falla:**
-> - **En producción (Inbox Pattern):** Guarda `message_id PRIMARY KEY` en la **misma transacción SQL** que actualiza `saldos` (`BEGIN; INSERT INTO inbox(message_id)...; UPDATE cuentas...; COMMIT;`).
-
-> **Dudas frecuentes:**
-> - *¿Qué hace Kafka Transactions (EOS)?* Garantiza exactamente-una-vez solo **dentro de Kafka** (consume-transform-produce de tópico a tópico); cuando escribes en una BD externa (PostgreSQL, Stripe), sigues necesitando idempotencia.
+**Si algo falla:**
+- **En producción (Inbox Pattern):** Guarda `message_id PRIMARY KEY` en la **misma transacción SQL** que actualiza `saldos` (`BEGIN; INSERT INTO inbox(message_id)...; UPDATE cuentas...; COMMIT;`).
 
 #### Ejercicio verificable 1
 ¿Cómo logras un efecto «exactamente una vez» al consumir un mensaje y actualizar una base de datos SQL externa?
@@ -105,11 +96,9 @@ Al terminar este tema sabrás:
 - combinar `inbox(message_id)` + comprobación `version > actual`: Resiste duplicados Y reordenamientos
 - probar la guarda de versión en `src/09_orden_versiones.mjs`: Verificación ejecutable directa
 
-> **Antes de empezar:** A veces dos eventos sobre la misma entidad llegan en orden invertido si provienen de distintas fuentes o reintentos.
+**Problema real:** Un evento atrasado `pedido.pendiente (v1)` sobrescribe a `pedido.pagado (v2)` regresando el pedido hacia atrás.
 
-> **Problema real:** Un evento atrasado `pedido.pendiente (v1)` sobrescribe a `pedido.pagado (v2)` regresando el pedido hacia atrás.
-
-> **Modelo mental:** Incluye un número de secuencia o versión (`version: 2`) en el evento y actualiza tu tabla solo si la nueva versión es estrictamente mayor: `UPDATE pedidos SET estado=$1, version=$2 WHERE id=$3 AND version < $2`.
+**Modelo mental:** Incluye un número de secuencia o versión (`version: 2`) en el evento y actualiza tu tabla solo si la nueva versión es estrictamente mayor: `UPDATE pedidos SET estado=$1, version=$2 WHERE id=$3 AND version < $2`.
 
 #### Cómo funciona
 
@@ -123,7 +112,7 @@ flowchart LR
 2. **Combinar `inbox(message_id)` + comprobación `version > actual`:** Resiste duplicados Y reordenamientos.
 3. **Probar la guarda de versión en `src/09_orden_versiones.mjs`:** Verificación ejecutable directa.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Inbox Pattern:** Patrón que persiste los `messageId` recibidos en una tabla transaccional de la propia BD del consumidor para garantizar procesamiento idempotente.
 
 </details>
@@ -132,8 +121,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/09_orden_versiones.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/08_consumidor_idempotente.mjs` · Comando para probarlo: `node src/09_orden_versiones.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/09_orden_versiones.mjs`:
 
@@ -157,19 +144,16 @@ node src/09_orden_versiones.mjs
 
 Aunque el evento `v1` llegó tarde, no logra degradar el estado `PAGADO (v2)`.
 
-> **Salida esperada:**
-> ```text
-> v2: APLICADO { id: 'PED-1', status: 'PAGADO', version: 2 }
-> v1 atrasado: IGNORADO_OBSOLETO { id: 'PED-1', status: 'PAGADO', version: 2 }
-> ```
+**Salida esperada:**
+```text
+v2: APLICADO { id: 'PED-1', status: 'PAGADO', version: 2 }
+v1 atrasado: IGNORADO_OBSOLETO { id: 'PED-1', status: 'PAGADO', version: 2 }
+```
 
 > **Trampa común:** Sobrescribir el registro ciegamente con cada mensaje recibido sin comprobar su versión o transición válida de máquina de estados.
 
-> **Si algo falla:**
-> - **Nota:** Además valida transiciones válidas (ej. un pedido `ENTREGADO` nunca puede volver a `PENDIENTE`).
-
-> **Dudas frecuentes:**
-> - *¿Debo guardar los registros de la tabla `inbox` para siempre?* No: basta con una política de limpieza (TTL de 7 a 30 días, mayor que la retención del broker/reintentos).
+**Si algo falla:**
+- **Nota:** Además valida transiciones válidas (ej. un pedido `ENTREGADO` nunca puede volver a `PENDIENTE`).
 
 #### Ejercicio verificable 2
 ¿Cómo proteges a un consumidor frente a un evento atrasado (versión 1) que llega después de haber procesado la versión 2 de la misma entidad?
@@ -189,11 +173,9 @@ Al terminar este tema sabrás:
 - diseñar estados explícitos de negocio (`recibido -> pagando -> confirmado`): El usuario siempre ve progreso real
 - documentar la guía ux de consistencia eventual en `docs/consistencia-eventual.md`: Alinea producto, frontend y backend
 
-> **Antes de empezar:** En un sistema asíncrono, durante 150 milisegundos después de crear un pedido, el historial del cliente puede todavía no mostrar la factura generada.
+**Problema real:** El frontend recarga de inmediato `/facturas/PED-1` tras el `POST /pedidos`, recibe `404` y muestra una pantalla roja de error.
 
-> **Problema real:** El frontend recarga de inmediato `/facturas/PED-1` tras el `POST /pedidos`, recibe `404` y muestra una pantalla roja de error.
-
-> **Modelo mental:** **Consistencia eventual** significa que todos los servicios convergen al mismo estado en milisegundos/segundos. El frontend debe acompañarla devolviendo `202 Accepted`, mostrando estado «Procesando factura...» y actualizando por polling/WebSocket/SSE.
+**Modelo mental:** **Consistencia eventual** significa que todos los servicios convergen al mismo estado en milisegundos/segundos. El frontend debe acompañarla devolviendo `202 Accepted`, mostrando estado «Procesando factura...» y actualizando por polling/WebSocket/SSE.
 
 #### Cómo funciona
 
@@ -208,7 +190,7 @@ flowchart LR
 2. **Diseñar estados explícitos de negocio (`RECIBIDO -> PAGANDO -> CONFIRMADO`):** El usuario siempre ve progreso real.
 3. **Documentar la guía UX de consistencia eventual en `docs/consistencia-eventual.md`:** Alinea producto, frontend y backend.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Consistencia eventual:** Modelo en el que los cambios en un sistema distribuido se propagan de forma asíncrona y todas las réplicas/servicios convergen al estado final tras un breve lapso.
 
 </details>
@@ -217,8 +199,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/consistencia-eventual.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `docs/` · Comando para probarlo: `test -f docs/consistencia-eventual.md && echo "Guia consistencia eventual lista"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/consistencia-eventual.md`:
 
@@ -237,18 +217,15 @@ test -f docs/consistencia-eventual.md && echo "Guia consistencia eventual lista"
 
 Evitas el 90 % de frustraciones de usuarios en aplicaciones orientadas a eventos.
 
-> **Salida esperada:**
-> ```text
-> Guia consistencia eventual lista
-> ```
+**Salida esperada:**
+```text
+Guia consistencia eventual lista
+```
 
-> **Trampa común:** Asumir que porque publicaste un evento en la línea 10, en la línea 11 la base de datos del otro microservicio ya se actualizó.
+**Trampa común:** Asumir que porque publicaste un evento en la línea 10, en la línea 11 la base de datos del otro microservicio ya se actualizó.
 
-> **Si algo falla:**
-> - **Cuándo NO usar consistencia eventual:** Para reservar el último asiento de un avión o comprobar saldo disponible inmediato dentro del mismo servicio propietario (ahí usas consistencia fuerte ACID local).
-
-> **Dudas frecuentes:**
-> - *¿Qué es Read-Your-Own-Writes?* Mostrar al usuario el dato que acaba de crear desde la respuesta o caché local mientras las vistas secundarias terminan de sincronizarse.
+**Si algo falla:**
+- **Cuándo NO usar consistencia eventual:** Para reservar el último asiento de un avión o comprobar saldo disponible inmediato dentro del mismo servicio propietario (ahí usas consistencia fuerte ACID local).
 
 #### Ejercicio verificable 3
 ¿Qué código de estado HTTP representa correctamente que una API aceptó una petición para procesarla de forma asíncrona en segundo plano?
@@ -257,4 +234,40 @@ Evitas el 90 % de frustraciones de usuarios en aplicaciones orientadas a eventos
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Consumidor idempotente con tabla/registro de mensajes procesados en src/08_consumidor_idempotente.mjs* dentro de `~/labs/mensajeria/aurora-msg`. En el [Módulo 5: Retries y DLQ](/curso/mensajeria/5) continuaremos sobre estos mismos archivos para avanzar a **Manejo de errores: Retries, Backoff exponencial con Jitter y Dead Letter Queues (DLQ)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Garantías de entrega e Idempotencia: sobrevivir a mensajes duplicados** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Garantías de entrega e Idempotencia: sobrevivir a mensajes duplicados** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Garantías de entrega e Idempotencia: sobrevivir a mensajes duplicados** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

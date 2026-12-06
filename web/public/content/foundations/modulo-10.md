@@ -19,8 +19,6 @@ Al terminar este módulo podrás:
 6. Redes, seguridad, web e ingeniería profesional.
 7. Proyecto 11: portafolio de orientación.
 
-> **De dónde venimos:** En el [Módulo 9: Razonamiento cuantitativo](/curso/foundations/9) cerraste *Práctica verificable de Razonamiento cuantitativo*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Ciencias de la Computación: mapa de especializaciones**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
-
 ## Aprende construyendo
 
 ### Tema 1: Sistemas, arquitectura y sistemas operativos · Avanzado · 60 min
@@ -46,70 +44,9 @@ quede esperando para siempre? ¿Y qué hace la CPU, por dentro, con cada instruc
 Este tema usa lo que ya conoces: **CPU**, **sistema operativo** y **proceso** tienen su ficha en el Módulo 0, Tema 1;
 **cola** y **`ArrayDeque`**, en el Módulo 2, Tema 2. Aquí no se redefinen.
 
-#### Glosario del tema
-
-**planificador de procesos**
-- **Definición técnica:** parte del sistema operativo que decide qué proceso listo usa la CPU a continuación y durante cuánto tiempo.
-- **En palabras sencillas:** el turnero de un banco que dice a quién atiende la única ventanilla.
-- **Dónde se rompe la comparación:** el planificador puede interrumpir a quien está siendo atendido y mandarlo al final de la fila.
-- **Ejemplo:** en `Planificador.java`, el bucle `while (!procesos.isEmpty())` hace de planificador: saca uno, lo atiende y decide si vuelve.
-- **Error típico:** creer que los procesos corren «a la vez» en una sola CPU; se turnan tan rápido que lo parece.
-
-**Round Robin**
-- **Definición técnica:** política de planificación que atiende la cola en orden de llegada y da a cada proceso un tiempo máximo fijo antes de pasar al siguiente.
-- **En palabras sencillas:** una ronda: cada uno tiene un turno corto y, si no terminó, vuelve al final.
-- **Dónde se rompe la comparación:** en una ronda de juego todos tienen el mismo turno; aquí quien termina antes cede el resto de su tiempo.
-- **Ejemplo:** con turnos de 2 unidades, `gps` usa 2, `sync` usa 2, `fotos` usa 2 y vuelve `gps`.
-- **Error típico:** pensar que Round Robin termina antes todos los trabajos; reparte mejor, pero no reduce el trabajo total.
-
-**quantum**
-- **Definición técnica:** duración máxima que el planificador concede a un proceso en cada turno de CPU antes de expulsarlo.
-- **En palabras sencillas:** cuántos minutos te deja hablar el moderador antes de dar la palabra al siguiente.
-- **Dónde se rompe la comparación:** un sistema real mide el quantum en milisegundos y lo ajusta según la carga.
-- **Ejemplo:** `int quantum = 2;` en la línea 15 de `Planificador.java`.
-- **Error típico:** escoger un quantum diminuto: la CPU pasa más tiempo cambiando de proceso que trabajando.
-
-**cambio de contexto**
-- **Definición técnica:** operación del sistema operativo que guarda el estado de un proceso (registros, contador de programa) y carga el de otro.
-- **En palabras sencillas:** marcar la página del libro que lees, cerrarlo y abrir otro donde lo dejaste.
-- **Dónde se rompe la comparación:** cambiar de libro no cuesta nada; un cambio de contexto gasta tiempo de CPU que nadie aprovecha.
-- **Ejemplo:** la salida de `Planificador.java` cuenta `cambios de contexto: 6`.
-- **Error típico:** ignorar su costo al comparar políticas; en la simulación cuesta cero, en un sistema real no.
-
-**tiempo de retorno**
-- **Definición técnica:** tiempo transcurrido desde que un proceso llega a la cola hasta que termina; en inglés, *turnaround time*.
-- **En palabras sencillas:** cuánto esperaste desde que pediste el trámite hasta que te lo entregaron completo.
-- **Dónde se rompe la comparación:** no es lo mismo que el tiempo de respuesta, que mide cuánto tardas en ser atendido la primera vez.
-- **Ejemplo:** `sync` llega en `t=0` y termina en `t=9`; su tiempo de retorno es 9.
-- **Error típico:** sumar solo el tiempo de CPU del proceso (3) y olvidar el tiempo que pasó esperando en la cola.
-
-**conjunto de instrucciones**
-- **Definición técnica:** lista de operaciones que una CPU sabe ejecutar, con su formato; define la arquitectura que ve el software (*ISA*, como x86-64 o ARM).
-- **En palabras sencillas:** el vocabulario completo que entiende la CPU; nada fuera de él se puede pedir.
-- **Dónde se rompe la comparación:** un idioma acepta palabras nuevas; una CPU rechaza cualquier código que no esté en su conjunto.
-- **Ejemplo:** la CPU de juguete de `Maquina.java` solo entiende `CARGAR`, `SUMAR`, `MULTIPLICAR` y `PARAR`.
-- **Error típico:** copiar un programa compilado para ARM a una máquina x86-64 y esperar que corra sin recompilar.
-
-**registro del procesador**
-- **Definición técnica:** celda de memoria dentro de la CPU, muy pequeña y muy rápida, donde se guardan los valores que la instrucción actual usa.
-- **En palabras sencillas:** la mano del cajero: lo que tiene en la mano lo usa ya; lo demás está en el cajón.
-- **Dónde se rompe la comparación:** una CPU real tiene decenas de registros, no dos, y cada uno tiene un tamaño fijo en bits.
-- **Ejemplo:** `registros`, con `A` y `B` en 0, en la línea 12 de `Maquina.java`.
-- **Error típico:** confundirlo con el registro de eventos (`java.util.logging`) del Módulo 5: comparten nombre y nada más.
-
-**contador de programa**
-- **Definición técnica:** registro especial que guarda la dirección de la próxima instrucción que la CPU va a buscar.
-- **En palabras sencillas:** el dedo que señala en qué renglón de la receta vas.
-- **Dónde se rompe la comparación:** un salto (`if`, bucle) cambia el contador a otro renglón; el dedo no siempre baja de a uno.
-- **Ejemplo:** `int pc = 0;` en la línea 13 y `pc++;` en la línea 17 de `Maquina.java`.
-- **Error típico:** olvidar avanzarlo: la CPU ejecutaría la misma instrucción para siempre.
-
-**ciclo de instrucción**
-- **Definición técnica:** secuencia que la CPU repite sin parar: buscar la instrucción que indica el contador, decodificarla y ejecutarla.
-- **En palabras sencillas:** leer el renglón, entender qué pide y hacerlo; luego el siguiente renglón.
-- **Dónde se rompe la comparación:** las CPU modernas solapan varias instrucciones a la vez (*pipeline*); el orden se respeta solo en el resultado.
-- **Ejemplo:** las líneas 15 a 31 de `Maquina.java` son un ciclo de instrucción completo.
-- **Error típico:** creer que una línea de Java es una instrucción de CPU; una sola línea puede costar cientos.
+#### Conceptos clave
+- **planificador de procesos:** parte del sistema operativo que decide qué proceso listo usa la CPU a continuación y durante cuánto tiempo.
+- **Round Robin:** política de planificación que atiende la cola en orden de llegada y da a cada proceso un tiempo máximo fijo antes de pasar al siguiente.
 
 #### CÓMO FUNCIONA
 Un proceso pasa por tres estados. **Listo** significa que espera en la cola; **ejecutando**, que tiene la CPU;
@@ -207,12 +144,12 @@ cambios de contexto: 6
 - Líneas 31–35: si falta trabajo, vuelve al final de la cola con `addLast`; si no, se anota su tiempo de retorno. `LinkedHashMap` conserva el orden en que terminaron.
 - La salida confirma la ronda: `sync` termina en `t=9` aunque solo necesitaba 3 unidades de CPU. Esperó 6.
 
-> **Error común.** Declarar la cola como `List<Proceso> procesos = new ArrayList<>(...)`. El programa ni siquiera
-> arranca: `Planificador.java:22: error: cannot find symbol`, con `symbol: method pollFirst()`. El compilador dice que
-> una `List` no tiene ese método. Usa `ArrayDeque`, o `removeFirst()` de la lista sabiendo que cuesta O(n).
+**Error común.** Declarar la cola como `List<Proceso> procesos = new ArrayList<>(...)`. El programa ni siquiera
+arranca: `Planificador.java:22: error: cannot find symbol`, con `symbol: method pollFirst()`. El compilador dice que
+una `List` no tiene ese método. Usa `ArrayDeque`, o `removeFirst()` de la lista sabiendo que cuesta O(n).
 
-> **Rendimiento.** Con quantum 2 hubo 6 cambios de contexto; con quantum 10 (Ejercicio verificable 1) hay 2. Un
-> quantum pequeño mejora la sensación de respuesta y aumenta el tiempo perdido en cambios.
+**Rendimiento.** Con quantum 2 hubo 6 cambios de contexto; con quantum 10 (Ejercicio verificable 1) hay 2. Un
+quantum pequeño mejora la sensación de respuesta y aumenta el tiempo perdido en cambios.
 
 #### Problema resuelto 1.2
 Construye una CPU de juguete con dos registros que calcule el costo de un envío: 3 kg a 4200 por kg más un recargo
@@ -275,11 +212,11 @@ total del envío: 15600
 - Líneas 19–29: **decodificar y ejecutar**. `PARAR` imprime el total y termina; una operación fuera del conjunto lanza `IllegalArgumentException`.
 - La traza muestra que `B` se reutiliza: primero guarda los kilos y después el recargo. Los registros son pocos y se reciclan.
 
-> **Error común.** Agregar `new Instruccion("RESTAR", "A", "B")` al programa sin enseñarle a la CPU esa operación. La
-> ejecución termina con `java.lang.IllegalArgumentException: instrucción desconocida: RESTAR`. Es lo mismo que pasa al correr código de otra arquitectura.
+**Error común.** Agregar `new Instruccion("RESTAR", "A", "B")` al programa sin enseñarle a la CPU esa operación. La
+ejecución termina con `java.lang.IllegalArgumentException: instrucción desconocida: RESTAR`. Es lo mismo que pasa al correr código de otra arquitectura.
 
-> **Buena práctica.** Cuando estudies sistemas, simula antes de medir. Una simulación de 40 líneas te deja cambiar el
-> quantum y ver el efecto; después lo compruebas en Linux con herramientas como `top` (Módulo 8).
+**Buena práctica.** Cuando estudies sistemas, simula antes de medir. Una simulación de 40 líneas te deja cambiar el
+quantum y ver el efecto; después lo compruebas en Linux con herramientas como `top` (Módulo 8).
 
 #### Checkpoint 1.1
 En la salida de `Planificador.java`, ¿cuánto tiempo esperó `fotos` en la cola, sin contar el tiempo que usó la CPU?
@@ -290,8 +227,6 @@ Respuesta: 7 unidades. Su tiempo de retorno es 11 y necesitaba 4 de CPU: `11 - 4
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -388,63 +323,9 @@ decide un programa si un texto tiene la forma correcta? ¿Cómo entiende que la 
 Este tema usa lo que ya conoces: **algoritmo** (Módulo 1, Tema 1), **record** (Módulo 1, Tema 1), **interfaz** (Módulo 1, Tema 7),
 **recursión** (Módulo 2, Tema 4), **árbol** (Módulo 2, Tema 5) y los argumentos de `main` (Módulo 0, Tema 4).
 
-#### Glosario del tema
-
-**autómata finito**
-- **Definición técnica:** modelo de cómputo con un número finito de estados, un estado inicial, estados de aceptación y una regla que, según el estado actual y el símbolo leído, decide el estado siguiente.
-- **En palabras sencillas:** un torniquete con memoria mínima: solo recuerda en qué paso va, no todo lo que pasó.
-- **Dónde se rompe la comparación:** un torniquete gira sin fin; un autómata termina al acabarse el texto y entonces dice «acepto» o «rechazo».
-- **Ejemplo:** `esGuia` en `Automata.java` pasa por `INICIO`, `VIO_R`, `VIO_F` y `DIGITOS`.
-- **Error típico:** querer reconocer paréntesis bien cerrados con un autómata finito; no puede contar sin límite.
-
-**lenguaje formal**
-- **Definición técnica:** conjunto de cadenas de símbolos que cumplen unas reglas precisas; las reglas las da un autómata o una gramática.
-- **En palabras sencillas:** la lista de todos los textos «válidos», definida por reglas y no por ejemplos.
-- **Dónde se rompe la comparación:** un idioma humano tolera errores y ambigüedad; un lenguaje formal acepta o rechaza sin término medio.
-- **Ejemplo:** el lenguaje de las guías contiene `RF-2048` y `RF-0000`, y no contiene `RF-204` ni `rf-2048`.
-- **Error típico:** definir el formato con ejemplos sueltos («algo como RF-1234») en vez de una regla verificable.
-
-**compilador**
-- **Definición técnica:** programa que traduce código fuente de un lenguaje a otro, normalmente a instrucciones de máquina, pasando por análisis léxico, sintáctico y semántico, optimización y generación de código.
-- **En palabras sencillas:** un traductor que primero entiende la frase completa y después la reescribe en el idioma de la CPU.
-- **Dónde se rompe la comparación:** un traductor humano adivina la intención; un compilador rechaza el texto si no cumple la gramática.
-- **Ejemplo:** `Lexico.java` y `Analizador.java` hacen las dos primeras fases; en vez de generar código, evalúa el árbol directamente.
-- **Error típico:** creer que `java Archivo.java` no compila; compila en memoria antes de ejecutar, y por eso un `error: ';' expected` aparece antes de que corra una sola línea.
-
-**analizador léxico**
-- **Definición técnica:** fase que recorre el texto carácter por carácter y lo agrupa en tokens, descartando espacios y comentarios; también se llama *lexer* o tokenizador.
-- **En palabras sencillas:** quien separa una frase en palabras antes de que alguien la lea.
-- **Dónde se rompe la comparación:** separar palabras es fácil; aquí `2.5` es un solo token aunque tenga tres caracteres.
-- **Ejemplo:** `Lexico.tokenizar("4200 * 2.5")` devuelve `[NUM:4200, OP:*, NUM:2.5]`.
-- **Error típico:** dejar pasar caracteres desconocidos en silencio; el error aparece después, más lejos de su causa.
-
-**token**
-- **Definición técnica:** unidad mínima con significado que produce el analizador léxico: un par formado por su categoría y su valor.
-- **En palabras sencillas:** una ficha con etiqueta: «esto es un número y vale 4200».
-- **Dónde se rompe la comparación:** dos fichas iguales pueden tener papeles distintos según dónde aparezcan; eso lo decide la gramática.
-- **Ejemplo:** `new Token("OP", "+")`, que se imprime `OP:+`, es un token de categoría operador.
-- **Error típico:** guardar los números como texto en el token (`"4200"`) y olvidar convertirlos antes de operar; en este tema lo hace `Double.parseDouble` al construir la hoja.
-
-**gramática**
-- **Definición técnica:** conjunto de reglas de producción que describen cómo se combinan los tokens en estructuras válidas; las gramáticas libres de contexto permiten anidar sin límite.
-- **En palabras sencillas:** las reglas de construcción de frases: «una suma son términos unidos por más».
-- **Dónde se rompe la comparación:** la gramática de un idioma tiene excepciones; una gramática formal no admite ninguna.
-- **Ejemplo:** `termino -> factor ('*' factor)*` dice que un término es uno o más factores unidos por `*`.
-- **Error típico:** poner suma y multiplicación en la misma regla: entonces `2 + 3 * 4` daría 20 en vez de 14.
-
-**analizador sintáctico**
-- **Definición técnica:** fase que recibe los tokens, comprueba que siguen la gramática y construye su estructura; en inglés, *parser*.
-- **En palabras sencillas:** quien revisa que las palabras formen una frase bien armada y dibuja cómo se agrupan.
-- **Dónde se rompe la comparación:** una persona entiende una frase mal armada; el analizador se detiene en el primer token inesperado.
-- **Ejemplo:** la clase `Analizador` tiene un método por regla de la gramática: `expr`, `termino` y `factor`.
-- **Error típico:** analizar con trucos de texto (`split("\\+")`); falla en cuanto aparecen paréntesis.
-
-**árbol de sintaxis**
-- **Definición técnica:** árbol cuyos nodos internos son operaciones y cuyas hojas son valores; representa la estructura del programa sin paréntesis ni espacios.
-- **En palabras sencillas:** el esquema de la cuenta: qué se calcula primero queda más abajo.
-- **Dónde se rompe la comparación:** un esquema dibujado se lee de arriba abajo; el árbol se evalúa de las hojas hacia la raíz.
-- **Ejemplo:** `(+ (* 4200.0 2.5) 3000.0)`: la multiplicación es hija de la suma, así que va primero.
-- **Error típico:** evaluar el texto de izquierda a derecha sin construir el árbol y perder la precedencia.
+#### Conceptos clave
+- **autómata finito:** modelo de cómputo con un número finito de estados, un estado inicial, estados de aceptación y una regla que, según el estado actual y el símbolo leído, decide el estado siguiente.
+- **lenguaje formal:** conjunto de cadenas de símbolos que cumplen unas reglas precisas; las reglas las da un autómata o una gramática.
 
 #### CÓMO FUNCIONA
 Un compilador trabaja por fases, como una línea de producción. El **analizador léxico** convierte caracteres en
@@ -517,8 +398,8 @@ rf-2048   false
 - Línea 18: el estado final decide. `RF-` termina en `DIGITOS` con 0 dígitos y `RF-12345` con 5: ambos se rechazan.
 - `rf-2048` se rechaza porque el autómata distingue mayúsculas: `'r' == 'R'` es falso.
 
-> **Buena práctica.** Escribe primero la tabla de transiciones (estado, símbolo, siguiente) y después el código. La
-> tabla se revisa en papel con el equipo; el código solo la copia.
+**Buena práctica.** Escribe primero la tabla de transiciones (estado, símbolo, siguiente) y después el código. La
+tabla se revisa en papel con el equipo; el código solo la copia.
 
 #### Problema resuelto 2.2
 Construye una calculadora de tarifas que acepte `+`, `*`, paréntesis y números con decimales, respetando que la
@@ -717,33 +598,33 @@ $ java Revisar.java "2 + 3 * 4"
 valor: 14.0
 ```
 
-> **Error común.** Escribir la multiplicación con `x`. El analizador léxico se detiene en el primer carácter que no
-> conoce:
->
-> ```text
-> $ java Revisar.java "4200 x 2.5"
-> Exception in thread "main" java.lang.IllegalArgumentException: carácter inesperado 'x' en la posición 5
-> 	at Lexico.tokenizar(Lexico.java:25)
-> 	at Revisar.main(Revisar.java:3)
-> ```
->
-> La primera línea dice qué carácter y en qué posición (contando desde 0); la pila dice que falló `Lexico.tokenizar`,
-> la fase léxica. Escribe `*`.
+**Error común.** Escribir la multiplicación con `x`. El analizador léxico se detiene en el primer carácter que no
+conoce:
 
-> **Error común.** Olvidar cerrar un paréntesis:
->
-> ```text
-> $ java Revisar.java "4200 * (2.5 + 1"
-> Exception in thread "main" java.lang.IllegalArgumentException: se esperaba ')' y llegó fin del texto
-> 	at Analizador.consumir(Analizador.java:23)
-> 	at Analizador.factor(Analizador.java:54)
-> 	at Analizador.termino(Analizador.java:41)
-> 	at Analizador.expr(Analizador.java:29)
-> 	at Revisar.main(Revisar.java:3)
-> ```
->
-> Esta vez la fase léxica pasó y falló la sintáctica: la pila atraviesa `expr`, `termino`, `factor` y `consumir`.
-> «Fin del texto» significa que la expresión se acabó antes de tiempo.
+```text
+$ java Revisar.java "4200 x 2.5"
+Exception in thread "main" java.lang.IllegalArgumentException: carácter inesperado 'x' en la posición 5
+	at Lexico.tokenizar(Lexico.java:25)
+	at Revisar.main(Revisar.java:3)
+```
+
+La primera línea dice qué carácter y en qué posición (contando desde 0); la pila dice que falló `Lexico.tokenizar`,
+la fase léxica. Escribe `*`.
+
+**Error común.** Olvidar cerrar un paréntesis:
+
+```text
+$ java Revisar.java "4200 * (2.5 + 1"
+Exception in thread "main" java.lang.IllegalArgumentException: se esperaba ')' y llegó fin del texto
+	at Analizador.consumir(Analizador.java:23)
+	at Analizador.factor(Analizador.java:54)
+	at Analizador.termino(Analizador.java:41)
+	at Analizador.expr(Analizador.java:29)
+	at Revisar.main(Revisar.java:3)
+```
+
+Esta vez la fase léxica pasó y falló la sintáctica: la pila atraviesa `expr`, `termino`, `factor` y `consumir`.
+«Fin del texto» significa que la expresión se acabó antes de tiempo.
 
 #### Checkpoint 2.1
 ¿Qué árbol construye el analizador para `(1 + 2) * 3` y cuánto vale?
@@ -755,8 +636,6 @@ hija de la multiplicación.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Dibuja y programa el autómata
 Dibuja en papel los cuatro estados de `Automata.java` con flechas etiquetadas. Luego escribe el archivo y ejecútalo.
@@ -834,70 +713,9 @@ una base de datos miles de filas en una respuesta por zona? ¿Cómo se pone a pr
 Este tema usa lo que ya conoces: tablas, `SELECT`, `INSERT`, consultas con parámetros `?`, H2 y JDBC (Módulos 4 y 5), y
 **hipótesis** y **evidencia** (Módulo 5, Tema 1; Módulo 0, Tema 5).
 
-#### Glosario del tema
-
-**sistema transaccional**
-- **Definición técnica:** base de datos diseñada para muchas escrituras y lecturas pequeñas y concurrentes, con garantías de consistencia por operación; se le llama OLTP (*online transaction processing*).
-- **En palabras sencillas:** la caja registradora: anota cada venta al instante y sin errores.
-- **Dónde se rompe la comparación:** una caja no responde «¿cuánto vendimos por zona este año?»; un sistema transaccional puede, pero lento.
-- **Ejemplo:** la tabla de RutaFlow donde cada mensajero marca «entregado» al llegar.
-- **Error típico:** lanzar reportes pesados contra la base transaccional en hora pico y frenar las entregas.
-
-**almacén analítico**
-- **Definición técnica:** base de datos optimizada para leer y agregar grandes volúmenes históricos, alimentada por copias periódicas de los sistemas transaccionales; se le llama OLAP o *data warehouse*.
-- **En palabras sencillas:** el archivo del contador: no atiende clientes, pero responde preguntas sobre todo el año.
-- **Dónde se rompe la comparación:** el archivo es estático; un almacén se recarga cada hora o cada noche y sus datos llegan con retraso.
-- **Ejemplo:** una tabla con todas las entregas de 2026 que solo se consulta para reportes por zona y mes.
-- **Error típico:** esperar que el almacén muestre la entrega de hace un minuto; refleja la última carga.
-
-**función de agregación**
-- **Definición técnica:** función de SQL que recibe muchas filas y devuelve un solo valor: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`.
-- **En palabras sencillas:** resumir una columna entera en un número.
-- **Dónde se rompe la comparación:** `COUNT(*)` cuenta filas, pero `AVG(columna)` ignora las filas con `NULL` en esa columna.
-- **Ejemplo:** `ROUND(AVG(minutos), 1)` da el promedio de minutos con un decimal.
-- **Error típico:** mezclar una agregación con una columna sin agrupar: el resultado de esa columna queda sin sentido.
-
-**GROUP BY**
-- **Definición técnica:** cláusula de SQL que parte las filas en grupos con el mismo valor en las columnas indicadas y aplica las funciones de agregación a cada grupo.
-- **En palabras sencillas:** hacer montones por zona y resumir cada montón por separado.
-- **Dónde se rompe la comparación:** los montones no tienen orden; si quieres un orden fijo, agrega `ORDER BY`.
-- **Ejemplo:** `GROUP BY zona` produce una fila para `centro`, otra para `norte` y otra para `sur`.
-- **Error típico:** filtrar grupos con `WHERE COUNT(*) >= 2`; el filtro de grupos se escribe con `HAVING`.
-
-**restricción CHECK**
-- **Definición técnica:** regla declarada en la tabla que la base de datos evalúa en cada `INSERT` o `UPDATE`; si es falsa, rechaza la operación.
-- **En palabras sencillas:** un portero en la puerta de la tabla que no deja entrar datos imposibles.
-- **Dónde se rompe la comparación:** el portero solo revisa lo que le dijiste; un dato posible pero falso (`minutos = 30` cuando fueron 90) entra igual.
-- **Ejemplo:** `CONSTRAINT minutos_positivos CHECK (minutos > 0)`.
-- **Error típico:** validar solo en el programa; otro programa o una consulta manual inserta el dato imposible.
-
-**minería de datos**
-- **Definición técnica:** proceso de descubrir patrones útiles y no evidentes en grandes volúmenes de datos con métodos estadísticos y algorítmicos: reglas de asociación, agrupamiento, detección de anomalías.
-- **En palabras sencillas:** buscar regularidades en el historial que nadie había visto a simple vista.
-- **Dónde se rompe la comparación:** a diferencia de minar oro, aquí siempre «encuentras» algo; la mitad puede ser casualidad.
-- **Ejemplo:** descubrir en el historial que las entregas del sur con lluvia se retrasan más que el promedio.
-- **Error típico:** tratar un patrón como causa; la minería muestra asociaciones, no explica por qué ocurren.
-
-**regla de asociación**
-- **Definición técnica:** implicación del tipo «si A, entonces B» extraída de los datos, acompañada de medidas que dicen con qué frecuencia y fiabilidad se cumple.
-- **En palabras sencillas:** «cuando pasa esto, suele pasar aquello», con números que dicen qué tan seguido.
-- **Dónde se rompe la comparación:** «suele pasar» en lenguaje común es vago; aquí se mide con soporte y confianza.
-- **Ejemplo:** «si es zona sur con lluvia, entonces hay retraso».
-- **Error típico:** aceptar una regla con confianza alta sin compararla con lo que pasa en general.
-
-**soporte**
-- **Definición técnica:** fracción de todas las filas que cumplen a la vez la condición y la consecuencia de la regla.
-- **En palabras sencillas:** qué tan común es el caso completo en todo el historial.
-- **Dónde se rompe la comparación:** un soporte bajo no hace falsa la regla; solo dice que hay pocos casos para creerle.
-- **Ejemplo:** 3 de 10 entregas fueron «sur, lluvia y retraso»: soporte `0.30`.
-- **Error típico:** sacar conclusiones de una regla que se cumplió dos veces en diez mil filas.
-
-**confianza**
-- **Definición técnica:** fracción de las filas que cumplen la condición que también cumplen la consecuencia; estima P(B | A).
-- **En palabras sencillas:** cuando se da la condición, qué tan seguido se da el resultado.
-- **Dónde se rompe la comparación:** «confianza» aquí es una proporción, no una certeza ni un intervalo estadístico.
-- **Ejemplo:** de 4 entregas del sur con lluvia, 3 se retrasaron: confianza `0.75`.
-- **Error típico:** dividir entre todas las filas en vez de entre las que cumplen la condición; eso es el soporte.
+#### Conceptos clave
+- **sistema transaccional:** base de datos diseñada para muchas escrituras y lecturas pequeñas y concurrentes, con garantías de consistencia por operación; se le llama OLTP (*online transaction processing*).
+- **almacén analítico:** base de datos optimizada para leer y agregar grandes volúmenes históricos, alimentada por copias periódicas de los sistemas transaccionales; se le llama OLAP o *data warehouse*.
 
 #### CÓMO FUNCIONA
 Los datos viven primero en el sistema transaccional, que registra cada entrega. Cada noche, un proceso copia esos
@@ -985,13 +803,13 @@ INSERT INTO entrega VALUES (?, ?) [23513-232]
 - Líneas 25–28: `rs.next()` avanza fila por fila; `getString(1)`, `getInt(2)`… leen las columnas por posición.
 - Línea 32: el `INSERT` con `-5` viola la restricción y H2 lo rechaza con una excepción.
 
-> **Error común.** Insertar un dato imposible y no leer el mensaje. La primera línea dice
-> `JdbcSQLIntegrityConstraintViolationException: Check constraint violation: "MINUTOS_POSITIVOS: "`: qué tipo de error
-> es (violación de integridad) y qué regla se violó; la última línea de la pila, en qué línea de tu programa. Sin el
-> `CONSTRAINT minutos_positivos`, H2 inventa un nombre como `CONSTRAINT_C` y el mensaje ya no dice nada útil. No se corrige quitando la restricción, sino corrigiendo el dato o el programa que lo produjo.
+**Error común.** Insertar un dato imposible y no leer el mensaje. La primera línea dice
+`JdbcSQLIntegrityConstraintViolationException: Check constraint violation: "MINUTOS_POSITIVOS: "`: qué tipo de error
+es (violación de integridad) y qué regla se violó; la última línea de la pila, en qué línea de tu programa. Sin el
+`CONSTRAINT minutos_positivos`, H2 inventa un nombre como `CONSTRAINT_C` y el mensaje ya no dice nada útil. No se corrige quitando la restricción, sino corrigiendo el dato o el programa que lo produjo.
 
-> **Buena práctica.** Declara en la tabla las reglas que nunca deben romperse (`NOT NULL`, `CHECK`, `UNIQUE`). El
-> programa puede tener un error; la base de datos las sigue haciendo cumplir para todos los programas.
+**Buena práctica.** Declara en la tabla las reglas que nunca deben romperse (`NOT NULL`, `CHECK`, `UNIQUE`). El
+programa puede tener un error; la base de datos las sigue haciendo cumplir para todos los programas.
 
 #### Problema resuelto 3.2
 Con un historial de diez entregas, comprueba si «zona sur con lluvia» se asocia con retraso más que el promedio.
@@ -1053,13 +871,13 @@ la regla multiplica la probabilidad de retraso por 1.88
 - Líneas 21–23: soporte, confianza y tasa general, cada una con su denominador distinto. El `(double)` evita la división entera, que daría 0.
 - Líneas 33–34: la elevación es 1.88. La regla casi duplica la tasa de retraso: merece una hipótesis y más datos.
 
-> **Error común.** Evaluar una regla cuya condición no se cumple en ninguna fila, por ejemplo con la zona `"oriente"`.
-> La línea 22 divide 0.0 entre 0 y Java no se detiene: la salida dice `confianza=NaN` y la elevación también es
-> `NaN` («no es un número»). Un `NaN` contamina todo cálculo que lo toque. Antes de dividir, comprueba que `cumplenSi`
-> tenga filas.
+**Error común.** Evaluar una regla cuya condición no se cumple en ninguna fila, por ejemplo con la zona `"oriente"`.
+La línea 22 divide 0.0 entre 0 y Java no se detiene: la salida dice `confianza=NaN` y la elevación también es
+`NaN` («no es un número»). Un `NaN` contamina todo cálculo que lo toque. Antes de dividir, comprueba que `cumplenSi`
+tenga filas.
 
-> **Prevenir errores.** Con diez filas, una regla es solo una pista. Antes de cambiar rutas, repite el cálculo con
-> meses de historial y anota el número de casos junto a cada porcentaje.
+**Prevenir errores.** Con diez filas, una regla es solo una pista. Antes de cambiar rutas, repite el cálculo con
+meses de historial y anota el número de casos junto a cada porcentaje.
 
 #### Checkpoint 3.1
 En `Mineria.java`, ¿por qué la confianza (0.75) y el soporte (0.30) son distintos si cuentan los mismos tres casos?
@@ -1071,8 +889,6 @@ del sur con lluvia: `3 / 10 = 0.30` y `3 / 4 = 0.75`.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Agrega por zona
 Copia en `~/herramientas` el jar de H2 del Módulo 5, escribe `Entregas.java` y ejecútalo con
@@ -1147,77 +963,9 @@ mejor que esa respuesta fija? Y para la foto de la firma: ¿cómo encuentra un p
 Este tema usa lo que ya conoces: arreglos y streams (Módulo 2, Tema 1), **métodos** (Módulo 1, Tema 4) y **punto
 flotante** (Módulo 1, Tema 5). Para recorrer dos arreglos a la vez, en pares, se usa un mismo índice `i` en ambos.
 
-#### Glosario del tema
-
-**inteligencia artificial y aprendizaje automático**
-- **Definición técnica:** la inteligencia artificial (IA) estudia programas que realizan tareas que asociamos con inteligencia. El aprendizaje automático (*machine learning*) es la rama que ajusta parámetros a partir de datos, en vez de programar las reglas a mano.
-- **En palabras sencillas:** en lugar de escribir la regla «cada km suma 2.33 minutos», le das ejemplos y el programa calcula ese número.
-- **Dónde se rompe la comparación:** el programa no «entiende» las entregas; solo encuentra los números que mejor encajan con los ejemplos.
-- **Ejemplo:** `Modelo.java` calcula `a` y `b` a partir de cinco entregas pasadas.
-- **Error típico:** llamar «IA» a cualquier `if`; si nada se ajusta con datos, no es aprendizaje automático.
-
-**modelo**
-- **Definición técnica:** función matemática con parámetros ajustables que recibe datos de entrada (variables explicativas) y produce una predicción.
-- **En palabras sencillas:** una fórmula con perillas; entrenar es girar las perillas hasta que la fórmula acierte en los ejemplos.
-- **Dónde se rompe la comparación:** una perilla se gira a mano; los parámetros se calculan con un método, aquí con una fórmula cerrada.
-- **Ejemplo:** `minutos = 17.29 + 2.33·km`, donde `a = 17.29` y `b = 2.33` son los parámetros.
-- **Error típico:** usar el modelo fuera del rango de los datos (200 km) y creer la predicción igual.
-
-**datos de entrenamiento y datos de prueba**
-- **Definición técnica:** partición del conjunto de datos. Los de entrenamiento ajustan los parámetros. Los de prueba, nunca vistos durante el ajuste, estiman el error con datos nuevos.
-- **En palabras sencillas:** estudias con unos ejercicios y te evalúan con otros distintos.
-- **Dónde se rompe la comparación:** en un examen el profesor elige preguntas nuevas; aquí tú separas los datos y debes resistir la tentación de mirar los de prueba.
-- **Ejemplo:** `km_entreno` y `min_entreno` tienen 5 entregas; `km_prueba` y `min_prueba`, 2.
-- **Error típico:** medir el error con los mismos datos de entrenamiento: sale optimista.
-
-**línea base**
-- **Definición técnica:** predictor trivial que sirve de referencia mínima; un modelo solo se justifica si la supera en datos de prueba.
-- **En palabras sencillas:** la respuesta perezosa: «siempre 28 minutos». Si tu modelo no la gana, sobra.
-- **Dónde se rompe la comparación:** la respuesta perezosa a veces es muy buena; superarla por poco puede no valer el costo del modelo.
-- **Ejemplo:** `promedio = 28.0`, el promedio de las entregas de entrenamiento.
-- **Error típico:** presentar el error de un modelo sin el de la línea base; sin referencia, el número no dice nada.
-
-**error absoluto medio**
-- **Definición técnica:** promedio de las diferencias absolutas entre valores reales y predichos, MAE = Σ|real − predicho| / n; se mide en las unidades del dato.
-- **En palabras sencillas:** en promedio, por cuántos minutos se equivoca la predicción.
-- **Dónde se rompe la comparación:** un promedio esconde los casos extremos; un MAE de 2 puede incluir un error de 30 minutos.
-- **Ejemplo:** la línea base tiene `MAE=4.00`: se equivoca por 4 minutos en promedio.
-- **Error típico:** olvidar el valor absoluto: errores de +4 y −4 se cancelan y el promedio da 0.
-
-**regresión lineal**
-- **Definición técnica:** modelo que predice un valor numérico como combinación lineal de las entradas: y = a + b·x en el caso de una variable.
-- **En palabras sencillas:** la recta que mejor pasa entre los puntos de un gráfico.
-- **Dónde se rompe la comparación:** «mejor» no es a ojo: lo define el criterio de mínimos cuadrados.
-- **Ejemplo:** con `b = 2.33`, cada kilómetro extra suma unos 2.33 minutos.
-- **Error típico:** usar una recta cuando la relación es curva; el error crece en los extremos.
-
-**mínimos cuadrados**
-- **Definición técnica:** método que elige los parámetros que minimizan la suma de los cuadrados de los errores; para una recta da b = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)² y a = ȳ − b·x̄.
-- **En palabras sencillas:** de todas las rectas posibles, la que menos se aleja de los puntos, castigando más los errores grandes.
-- **Dónde se rompe la comparación:** elevar al cuadrado hace que un solo dato raro tire de la recta con mucha fuerza.
-- **Ejemplo:** las líneas 24–32 de `Modelo.java` aplican esa fórmula paso a paso.
-- **Error típico:** aplicarla cuando todos los `x` son iguales: el denominador es cero.
-
-**sobreajuste**
-- **Definición técnica:** situación en que un modelo se ajusta tanto a los datos de entrenamiento, incluido su ruido, que su error en datos nuevos es mucho mayor; en inglés, *overfitting*.
-- **En palabras sencillas:** memorizar las respuestas del taller en vez de aprender el método.
-- **Dónde se rompe la comparación:** un estudiante sabe que memorizó; el modelo no, y solo lo delata el error en prueba.
-- **Ejemplo:** la recta tiene MAE 0.21 en entrenamiento y 0.51 en prueba; la diferencia es pequeña, no hay sobreajuste grave.
-- **Error típico:** agregar variables hasta que el error de entrenamiento sea cero y celebrarlo.
-
-**visión por computador**
-- **Definición técnica:** área que extrae información de imágenes y video; una imagen digital es una matriz de números (píxeles) que el programa transforma.
-- **En palabras sencillas:** enseñar al programa a «ver» tratando la foto como una tabla de números.
-- **Dónde se rompe la comparación:** tú ves una etiqueta; el programa ve números y solo detecta cambios entre ellos.
-- **Ejemplo:** en `Vision.java`, `0` es negro y `9` es blanco; la etiqueta blanca empieza en la columna 3.
-- **Error típico:** olvidar que la fila 0 está arriba, al revés del eje y de un gráfico matemático.
-
-**convolución**
-- **Definición técnica:** operación que desliza un filtro pequeño sobre la imagen y, en cada posición, suma los productos entre el filtro y los píxeles que cubre.
-- **En palabras sencillas:** pasar una lupa con una regla de cálculo por toda la foto y anotar un número en cada lugar.
-- **Dónde se rompe la comparación:** la lupa no cambia la foto; la convolución produce una imagen nueva, más pequeña que la original.
-- **Ejemplo:** el filtro `[-1, 1]` calcula «píxel derecho menos píxel izquierdo»; da 9 justo en el borde.
-- **Error típico:** quedarse con el valor máximo y olvidar que un borde de blanco a negro da un número negativo.
+#### Conceptos clave
+- **inteligencia artificial y aprendizaje automático:** la inteligencia artificial (IA) estudia programas que realizan tareas que asociamos con inteligencia. El aprendizaje automático (*machine learning*) es la rama que ajusta parámetros a partir de datos, en vez de programar las reglas a mano.
+- **modelo:** función matemática con parámetros ajustables que recibe datos de entrada (variables explicativas) y produce una predicción.
 
 #### CÓMO FUNCIONA
 Todo proyecto de aprendizaje automático sigue el mismo orden. Separa los datos en entrenamiento y prueba. Construye
@@ -1312,13 +1060,13 @@ regresión:  minutos = 17.29 + 2.33·km       MAE=0.51
 - Línea 33: `map` aplica la recta a cada distancia de prueba. La lambda puede usar `a` y `b` porque no cambian después de asignarse.
 - La regresión baja el MAE de 4.00 a 0.51 en datos nuevos. Aquí el modelo sí se justifica.
 
-> **Error común.** Entrenar con entregas que tienen todas la misma distancia, por ejemplo `kmEntreno = {5, 5, 5, 5, 5}`.
-> El denominador de la línea 29 da cero, y la línea 31 divide 0.0 entre 0.0 sin detenerse. La salida dice
-> `regresión:  minutos = NaN + NaN·km       MAE=NaN`. Sin variación en `x` no hay recta que ajustar: necesitas datos
-> más variados, no otra fórmula. Revisa que `denominador` no sea cero antes de dividir.
+**Error común.** Entrenar con entregas que tienen todas la misma distancia, por ejemplo `kmEntreno = {5, 5, 5, 5, 5}`.
+El denominador de la línea 29 da cero, y la línea 31 divide 0.0 entre 0.0 sin detenerse. La salida dice
+`regresión:  minutos = NaN + NaN·km       MAE=NaN`. Sin variación en `x` no hay recta que ajustar: necesitas datos
+más variados, no otra fórmula. Revisa que `denominador` no sea cero antes de dividir.
 
-> **Prevenir errores.** Separa los datos de prueba antes de mirar nada y no los toques hasta el final. Si ajustas el
-> modelo mirando el error de prueba, ese error deja de medir lo que pasará con datos nuevos.
+**Prevenir errores.** Separa los datos de prueba antes de mirar nada y no los toques hasta el final. Si ajustas el
+modelo mirando el error de prueba, ese error deja de medir lo que pasará con datos nuevos.
 
 #### Problema resuelto 4.2
 Una foto de la etiqueta llega en escala de grises, con un poco de ruido. Encuentra en cada fila la columna donde
@@ -1388,8 +1136,8 @@ fila 3: borde entre las columnas 2 y 3
 - Líneas 22–26: `posicionDelMaximo` recorre la fila y recuerda la posición del mayor valor.
 - La salida marca el borde entre las columnas 2 y 3 en las cuatro filas. El ruido produce valores de 1 y −1, mucho menores que 9.
 
-> **Buena práctica.** Antes de usar una red neuronal para un problema de imágenes, prueba un filtro simple como
-> este. Si un borde basta para encontrar la etiqueta, el sistema será más barato, rápido y fácil de explicar.
+**Buena práctica.** Antes de usar una red neuronal para un problema de imágenes, prueba un filtro simple como
+este. Si un borde basta para encontrar la etiqueta, el sistema será más barato, rápido y fácil de explicar.
 
 #### Checkpoint 4.1
 ¿Qué predice la regresión de `Modelo.java` para una entrega de 10 km? ¿Por qué debes desconfiar un poco de ese número?
@@ -1401,8 +1149,6 @@ está fuera del rango de entrenamiento (2 a 8 km): el modelo nunca vio una entre
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Mide la línea base
 Escribe `Modelo.java` hasta la línea 21, cierra `main` con un `IO.println(mae(minPrueba, base));` y ejecútalo. Debe
@@ -1477,70 +1223,9 @@ calcula una distancia si solo conoces velocidades sueltas?
 Este tema usa lo que ya conoces: **punto flotante y error de redondeo** (Módulo 1, Tema 5) y métodos que reciben
 otras funciones como argumento, como el `Predicate` del Tema 3 de este módulo.
 
-#### Glosario del tema
-
-**gráficos por computador**
-- **Definición técnica:** área que genera y manipula imágenes con modelos geométricos: transforma coordenadas, proyecta escenas 3D en 2D y calcula el color de cada píxel.
-- **En palabras sencillas:** enseñar al computador a dibujar a partir de números.
-- **Dónde se rompe la comparación:** un dibujante ve el dibujo; el programa solo maneja coordenadas hasta el último paso, cuando pinta píxeles.
-- **Ejemplo:** girar el mapa del mensajero 90° y volver a dibujarlo.
-- **Error típico:** pensar que los gráficos son solo diseño visual; su núcleo es álgebra lineal.
-
-**transformación geométrica**
-- **Definición técnica:** función que asigna a cada punto del plano o del espacio un punto nuevo; las básicas son traslación, rotación y escala.
-- **En palabras sencillas:** mover, girar o agrandar un dibujo aplicando la misma regla a todos sus puntos.
-- **Dónde se rompe la comparación:** mover una hoja de papel no la cambia; una escala sí cambia las distancias.
-- **Ejemplo:** `rotar(punto, 90)` es una transformación geométrica.
-- **Error típico:** aplicar la transformación a unos puntos y no a otros: el dibujo se rompe.
-
-**matriz de rotación**
-- **Definición técnica:** matriz 2×2 que gira un punto un ángulo θ alrededor del origen: x' = x·cos θ − y·sin θ, y' = x·sin θ + y·cos θ.
-- **En palabras sencillas:** la receta fija para girar cualquier punto: dos multiplicaciones y una suma por coordenada.
-- **Dónde se rompe la comparación:** gira alrededor del origen `(0, 0)`, no alrededor del centro del dibujo; para eso hay que trasladar antes.
-- **Ejemplo:** con θ = 90°, el punto `(2, 0)` pasa a `(0, 2)`.
-- **Error típico:** cambiar un signo de la fórmula: el dibujo gira al revés o se refleja como en un espejo.
-
-**radián**
-- **Definición técnica:** unidad de ángulo en la que una vuelta completa mide 2π; se convierte con radianes = grados · π / 180.
-- **En palabras sencillas:** otra forma de medir ángulos, la que usan `Math.cos` y `Math.sin`.
-- **Dónde se rompe la comparación:** los grados son cómodos para las personas; los radianes, para las fórmulas.
-- **Ejemplo:** 90° son π/2 ≈ 1.5708 radianes.
-- **Error típico:** pasar grados directamente: `Math.cos(90)` da `-0.448…`, no `0`.
-
-**rasterización**
-- **Definición técnica:** conversión de figuras geométricas con coordenadas reales en una cuadrícula de píxeles con coordenadas enteras.
-- **En palabras sencillas:** pasar un dibujo perfecto a una hoja cuadriculada, pintando las casillas más cercanas.
-- **Dónde se rompe la comparación:** en la hoja cuadriculada eliges tú; aquí `Math.round` decide, y dos puntos cercanos pueden caer en la misma casilla.
-- **Ejemplo:** `rasterizar` convierte `(2.0, 1.0)` en la fila 1, columna 5 de una rejilla de 7×5.
-- **Error típico:** olvidar que la fila 0 de la pantalla está arriba: el dibujo sale de cabeza.
-
-**cómputo científico**
-- **Definición técnica:** área que resuelve con computador problemas matemáticos de la ciencia y la ingeniería (integrales, ecuaciones diferenciales, sistemas lineales) cuando no hay solución exacta práctica.
-- **En palabras sencillas:** usar el computador como calculadora gigante para problemas que a mano no terminarías.
-- **Dónde se rompe la comparación:** una calculadora da la respuesta exacta; aquí casi siempre obtienes una aproximación con un error que debes medir.
-- **Ejemplo:** estimar la distancia recorrida a partir de la velocidad del camión.
-- **Error típico:** reportar todos los decimales de una aproximación como si fueran exactos.
-
-**método numérico**
-- **Definición técnica:** algoritmo que aproxima la solución de un problema matemático con operaciones aritméticas finitas, junto con una forma de estimar su error.
-- **En palabras sencillas:** una receta para acercarte tanto como quieras a una respuesta que no puedes calcular exacta.
-- **Dónde se rompe la comparación:** «tanto como quieras» tiene límite: con pasos demasiado pequeños aparece el error de redondeo.
-- **Ejemplo:** la regla del trapecio es un método numérico para integrales.
-- **Error típico:** usar un método sin comprobarlo antes en un caso cuya respuesta exacta conoces.
-
-**regla del trapecio**
-- **Definición técnica:** método que aproxima la integral de f entre a y b dividiendo el intervalo en n tramos de ancho h y sumando el área de un trapecio en cada tramo.
-- **En palabras sencillas:** medir el área bajo una curva cortándola en franjas y tratando cada franja como un trapecio.
-- **Dónde se rompe la comparación:** un trapecio tiene lados rectos; la curva no, y esa diferencia es el error.
-- **Ejemplo:** con `n=8` franjas, la distancia estimada es `1.171875` km.
-- **Error típico:** olvidar dividir entre 2 los extremos `f(a)` y `f(b)`: cada uno pertenece a un solo trapecio.
-
-**error de discretización**
-- **Definición técnica:** diferencia entre la solución exacta de un problema continuo y la de su versión dividida en pasos finitos; en el trapecio es proporcional a h².
-- **En palabras sencillas:** lo que pierdes por mirar la curva en puntos sueltos en vez de completa.
-- **Dónde se rompe la comparación:** no es un error de programación: aparece aunque el código sea perfecto.
-- **Ejemplo:** al duplicar `n`, el error de la salida se divide aproximadamente entre 4.
-- **Error típico:** confundirlo con el error de redondeo del punto flotante, que es mucho más pequeño aquí.
+#### Conceptos clave
+- **gráficos por computador:** área que genera y manipula imágenes con modelos geométricos: transforma coordenadas, proyecta escenas 3D en 2D y calcula el color de cada píxel.
+- **transformación geométrica:** función que asigna a cada punto del plano o del espacio un punto nuevo; las básicas son traslación, rotación y escala.
 
 #### CÓMO FUNCIONA
 Un programa de gráficos trabaja en dos mundos. En el **mundo geométrico**, los puntos tienen coordenadas reales y
@@ -1654,13 +1339,13 @@ x de la parada 1 sin redondear: 1.2246467991473532E-16
 - En la rejilla, el número es el índice de la parada: `0` es la salida y no se mueve, porque está en el origen.
 - Línea 51: `Math.cos(π/2)` no da 0 exacto sino `6.1E-17`; multiplicado por 2 da `1.2246467991473532E-16` (la `E-16` significa «por \(10^{-16}\)»). Es error de redondeo.
 
-> **Error común.** Pasar el ángulo como texto, por ejemplo `rotar(p, "90")` cuando el valor viene de un formulario.
-> Java ni siquiera ejecuta el programa: `error: method rotar in class Transformar cannot be applied to given types`,
-> con `required: Punto,double` y `found: Punto,String`. El compilador detecta el tipo equivocado antes de calcular
-> nada. Convierte primero con `Double.parseDouble(...)` (Módulo 1, Tema 2).
+**Error común.** Pasar el ángulo como texto, por ejemplo `rotar(p, "90")` cuando el valor viene de un formulario.
+Java ni siquiera ejecuta el programa: `error: method rotar in class Transformar cannot be applied to given types`,
+con `required: Punto,double` y `found: Punto,String`. El compilador detecta el tipo equivocado antes de calcular
+nada. Convierte primero con `Double.parseDouble(...)` (Módulo 1, Tema 2).
 
-> **Prevenir errores.** Redondea solo al mostrar, nunca al guardar. Si guardas `redondear6(x)` después de cada giro, el
-> error se acumula; si guardas el valor completo, solo se redondea lo que ves.
+**Prevenir errores.** Redondea solo al mostrar, nunca al guardar. Si guardas `redondear6(x)` después de cada giro, el
+error se acumula; si guardas el valor completo, solo se redondea lo que ves.
 
 #### Problema resuelto 5.2
 La velocidad del camión durante un tramo de 10 minutos es v(t) = 0.01·t + 0.002·t² km por minuto. Aproxima la
@@ -1717,8 +1402,8 @@ exacta     1.166667 km
 - Línea 19: el valor exacto permite medir el error; sin él solo verías que los números se estabilizan. El `3.0` evita la división entera.
 - La columna de error baja de `0.083333` a `0.020833`: cada vez que `n` se duplica, se divide entre 4. Eso es «error proporcional a h²».
 
-> **Buena práctica.** Valida todo método numérico con un caso cuya respuesta exacta conoces, como aquí. Cuando lo
-> uses con datos reales sin fórmula, compara dos valores de `n` para estimar el error.
+**Buena práctica.** Valida todo método numérico con un caso cuya respuesta exacta conoces, como aquí. Cuando lo
+uses con datos reales sin fórmula, compara dos valores de `n` para estimar el error.
 
 #### Checkpoint 5.1
 Si la tendencia se mantiene, ¿qué error esperas con `n=64`?
@@ -1729,8 +1414,6 @@ Respuesta: unos `0.000081`, la cuarta parte de `0.000326`. Al ejecutarlo, la dis
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Rota y mide
 Escribe `Transformar.java` y ejecútalo. Comprueba con papel cuadriculado que la parada 2 pasa de `(2, 1)` a `(-1, 2)`.
@@ -1805,84 +1488,9 @@ Este tema usa lo que ya conoces: **red**, **cliente y servidor**, **HTTP** y **p
 **evidencia** (Módulo 0, Tema 5), **hipótesis** (Módulo 5, Tema 1), **JSON** (Módulo 3, Tema 2) y **función hash**
 (Módulo 2, Tema 6).
 
-#### Glosario del tema
-
-**latencia**
-- **Definición técnica:** tiempo entre el envío de una petición y la llegada de su respuesta, medido desde el cliente; incluye red, colas y procesamiento.
-- **En palabras sencillas:** cuánto esperas desde que pides algo hasta que te contestan.
-- **Dónde se rompe la comparación:** no es la velocidad de la conexión: una red rápida con un servidor saturado tiene latencia alta.
-- **Ejemplo:** `610` ms en la lista de `Registrar.java` es una petición lenta a la API de mapas.
-- **Error típico:** medir la latencia solo desde el servidor y olvidar el tiempo de red que sí sufre el cliente.
-
-**percentil**
-- **Definición técnica:** el percentil p de una muestra es el valor por debajo del cual queda el p % de las observaciones; p50 es la mediana y p95 marca la cola lenta.
-- **En palabras sencillas:** «el 95 % de las peticiones tardó esto o menos».
-- **Dónde se rompe la comparación:** hay varias formas de calcularlo; con muestras pequeñas dan valores distintos y conviene decir cuál usaste.
-- **Ejemplo:** `p50=168 ms` y `p95=610 ms`: la petición típica es rápida y la cola es más de tres veces más lenta.
-- **Error típico:** reportar solo el promedio; dos peticiones de 700 ms se diluyen entre dieciocho rápidas.
-
-**semilla**
-- **Definición técnica:** valor inicial de un generador de números pseudoaleatorios; con la misma semilla, el generador produce siempre la misma secuencia.
-- **En palabras sencillas:** el número que hace que el «azar» se repita igual cada vez que ejecutas.
-- **Dónde se rompe la comparación:** una semilla fija sirve para experimentos y pruebas; para contraseñas o claves es un error grave.
-- **Ejemplo:** `new Random(2026)` en la línea 6 de `Registrar.java`.
-- **Error típico:** no fijar la semilla en un experimento y no poder reproducir el resultado que se reportó.
-
-**reproducibilidad**
-- **Definición técnica:** propiedad de un resultado que otra persona obtiene de nuevo con el mismo código, datos, versiones y semilla.
-- **En palabras sencillas:** que tu compañera ejecute lo mismo y vea exactamente lo mismo.
-- **Dónde se rompe la comparación:** reproducir no es repetir a mano; exige anotar versiones, semillas y origen de los datos.
-- **Ejemplo:** el sello `8d0c8a2a220fed0b` sale igual en cada ejecución de `Registrar.java`.
-- **Error típico:** reportar un número que salió una vez y que nadie, ni tú, puede volver a obtener.
-
-**inferencia**
-- **Definición técnica:** conclusión que se razona a partir de la evidencia y que va más allá de ella; debe poder fallar con nueva evidencia.
-- **En palabras sencillas:** lo que crees que significan los datos, escrito aparte de los datos.
-- **Dónde se rompe la comparación:** en la conversación diaria se mezclan dato y opinión; en un hallazgo técnico van en campos distintos.
-- **Ejemplo:** «la latencia alta podría concentrarse en una dependencia» es inferencia; «2 de 20 superaron 500 ms» es evidencia.
-- **Error típico:** escribir la inferencia como si fuera evidencia: «la API de mapas es lenta» sin haberla medido aparte.
-
-**record**
-- **Definición técnica:** clase de Java declarada con `record`, cuyos campos son privados y `final`; el compilador genera el constructor, los métodos de acceso (`evidencia()`), `equals`, `hashCode` y `toString`.
-- **En palabras sencillas:** una clase para guardar datos en la que Java escribe por ti el código repetitivo.
-- **Dónde se rompe la comparación:** que el record no tenga métodos para cambiar sus campos no impide que un campo apunte a una lista que sí cambia.
-- **Ejemplo:** `record Hallazgo(String evidencia, String inferencia, String decision)` en `Hallazgo.java`.
-- **Error típico:** buscar un `setDecision`: no existe. Para cambiar un valor se crea otro record.
-
-**dato inmutable**
-- **Definición técnica:** objeto cuyo estado no puede cambiar después de crearse; un record lo es por construcción, porque todos sus campos son `final` y no tiene métodos que los modifiquen.
-- **En palabras sencillas:** un acta firmada: si hay que corregir, se escribe otra acta, no se tacha la vieja.
-- **Dónde se rompe la comparación:** la inmutabilidad es superficial: si un campo guarda una lista, la lista sí se puede modificar.
-- **Ejemplo:** `Hallazgo`: `Congelado.java` intenta cambiar su decisión y el compilador lo rechaza.
-- **Error típico:** creer que inmutable protege el archivo guardado; solo protege el objeto en memoria. Para el archivo existe el sello.
-
-**hash criptográfico**
-- **Definición técnica:** función hash diseñada para que sea inviable encontrar dos entradas con el mismo resultado o deducir la entrada desde el resultado; SHA-256 produce 256 bits.
-- **En palabras sencillas:** una huella digital del texto: cualquier cambio, por mínimo que sea, da otra huella.
-- **Dónde se rompe la comparación:** a diferencia de `hashCode()` (Módulo 2, Tema 6), que tiene solo 32 bits y está pensado para tablas hash, SHA-256 hace inviable fabricar a propósito dos textos con la misma huella.
-- **Ejemplo:** cambiar `610` por `210` en el reporte cambia el sello de `75c4d6579a39ece3` a `27e959e5fb5e3164`.
-- **Error típico:** usar un hash sin clave para ocultar datos con pocos valores posibles, como teléfonos: se prueban todos.
-
-**HMAC**
-- **Definición técnica:** código de autenticación de mensajes que combina una función hash con una clave secreta; solo quien tiene la clave puede calcularlo o verificarlo.
-- **En palabras sencillas:** una huella digital con sello privado: sin la clave, nadie puede fabricar la misma huella.
-- **Dónde se rompe la comparación:** si la clave se filtra, el sello deja de proteger; la clave vale tanto como los datos.
-- **Ejemplo:** `Mac.getInstance("HmacSHA256")`, iniciado con la clave, en las líneas 20–22 de `Seudonimo.java`.
-- **Error típico:** escribir la clave real dentro del código y subirla al repositorio.
-
-**seudonimización**
-- **Definición técnica:** reemplazo de un identificador personal por un seudónimo estable que no revela la identidad sin información adicional guardada aparte.
-- **En palabras sencillas:** cambiar el teléfono del cliente por un código que solo tu equipo puede relacionar con él.
-- **Dónde se rompe la comparación:** no es anonimizar: con la clave se puede volver a enlazar, así que la ley la sigue tratando como dato personal.
-- **Ejemplo:** `+57 300 555 0101` se publica como `5a5959bec9` en las dos quejas de ese cliente.
-- **Error típico:** seudonimizar el teléfono y dejar el nombre o la dirección en otra columna.
-
-**ética profesional**
-- **Definición técnica:** conjunto de deberes del ingeniero con usuarios, colegas y sociedad: honestidad en los resultados, protección de datos, competencia y responsabilidad por las consecuencias; los recogen códigos como el de ACM.
-- **En palabras sencillas:** no inventar números, no exponer a las personas y decir lo que no sabes.
-- **Dónde se rompe la comparación:** no es solo seguir la ley: algo legal puede seguir siendo engañoso o dañino.
-- **Ejemplo:** recomendar «añadir trazas antes de comprar servidores» en vez de pedir presupuesto sin evidencia.
-- **Error típico:** borrar los datos que contradicen la conclusión que el jefe esperaba.
+#### Conceptos clave
+- **latencia:** tiempo entre el envío de una petición y la llegada de su respuesta, medido desde el cliente; incluye red, colas y procesamiento.
+- **percentil:** el percentil p de una muestra es el valor por debajo del cual queda el p % de las observaciones; p50 es la mediana y p95 marca la cola lenta.
 
 #### CÓMO FUNCIONA
 Un hallazgo profesional tiene tres partes separadas. La **evidencia** son mediciones reproducibles. La **inferencia**
@@ -1984,13 +1592,13 @@ Congelado.java:4: error: decision has private access in Hallazgo
 error: compilation failed
 ```
 
-> **Error común.** Intentar «corregir» un hallazgo asignando a un campo. El compilador responde
-> `error: decision has private access in Hallazgo`: el campo es privado y además `final`. No es un obstáculo que haya
-> que esquivar: si la decisión cambia, crea un hallazgo nuevo,
-> `new Hallazgo(hallazgo.evidencia(), hallazgo.inferencia(), "otra decisión")`, y conserva el anterior.
+**Error común.** Intentar «corregir» un hallazgo asignando a un campo. El compilador responde
+`error: decision has private access in Hallazgo`: el campo es privado y además `final`. No es un obstáculo que haya
+que esquivar: si la decisión cambia, crea un hallazgo nuevo,
+`new Hallazgo(hallazgo.evidencia(), hallazgo.inferencia(), "otra decisión")`, y conserva el anterior.
 
-> **Ingeniería de software.** El error aparece al compilar, antes de ejecutar una sola línea: el programa nunca llega
-> a correr con el dato alterado. Es la ventaja de declarar la inmutabilidad en el tipo en vez de comprobarla después.
+**Ingeniería de software.** El error aparece al compilar, antes de ejecutar una sola línea: el programa nunca llega
+a correr con el dato alterado. Es la ventaja de declarar la inmutabilidad en el tipo en vez de comprobarla después.
 
 #### Problema resuelto 6.2
 Comparte con el equipo de mapas las quejas de clientes sin exponer sus teléfonos. Sella el reporte y demuestra que
@@ -2060,11 +1668,11 @@ sello recalculado: 27e959e5fb5e3164 coincide: false
 - Línea 33: el reporte público solo lleva seudónimo, guía y minutos: minimiza los datos.
 - Línea 38: alguien cambia 610 por 210 «para que se vea mejor». Como los records no se modifican, reemplaza la fila entera; el sello recalculado ya no coincide.
 
-> **Error común.** Seudonimizar con un hash sin clave: `MessageDigest.getInstance("SHA-256").digest(telefono.getBytes())`. Los teléfonos
-> de un país son pocos millones; un atacante calcula el hash de todos y recupera cada número. Usa HMAC con clave secreta.
+**Error común.** Seudonimizar con un hash sin clave: `MessageDigest.getInstance("SHA-256").digest(telefono.getBytes())`. Los teléfonos
+de un país son pocos millones; un atacante calcula el hash de todos y recupera cada número. Usa HMAC con clave secreta.
 
-> **Buena práctica.** Publica el sello por un canal distinto al del reporte, por ejemplo en el ticket. Si alguien
-> cambia el archivo y el sello en el mismo lugar, el sello no protege nada.
+**Buena práctica.** Publica el sello por un canal distinto al del reporte, por ejemplo en el ticket. Si alguien
+cambia el archivo y el sello en el mismo lugar, el sello no protege nada.
 
 #### Checkpoint 6.1
 Con 20 latencias, ¿por qué el p95 es 610 ms y no 740 ms? ¿Qué pasaría con el promedio si quitas las dos lentas?
@@ -2077,8 +1685,6 @@ delata la cola y el promedio la diluye.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Mide y registra
 Escribe `Hallazgo.java` y `Registrar.java`, y ejecuta `java Registrar.java` dos veces. Comprueba que el sello
@@ -2161,4 +1767,40 @@ de evidencia, incluido el sello del hallazgo de elección.
 
 </details>
 
-> **Hacia dónde vamos:** Has completado todo el recorrido de **Kit de diagnóstico y automatización CLI (aurora-base)** dentro de `~/labs/foundations/aurora-base`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Ciencias de la Computación: mapa de especializaciones** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Ciencias de la Computación: mapa de especializaciones** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Ciencias de la Computación: mapa de especializaciones** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

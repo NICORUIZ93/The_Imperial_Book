@@ -824,182 +824,198 @@
   "calculo": {
     "0": [
       {
-        "title": "Qué es una función f(x) explicado como a un niño (la máquina de transformar números)",
-        "fragment": "tema-1-que-es-una-funcion-f-x-explicado-como-a-un-nino-la-maquina-de-transformar-numeros"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Dominio, restricciones reales (división por cero y raíces) y composición de funciones",
-        "fragment": "tema-2-dominio-restricciones-reales-division-por-cero-y-raices-y-composicion-de-funciones"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "Pendiente y tasa de cambio promedio: el puente directo hacia el Cálculo",
-        "fragment": "tema-3-pendiente-y-tasa-de-cambio-promedio-el-puente-directo-hacia-el-calculo"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "1": [
       {
-        "title": "Lineales vs Cuadráticas vs Polinomios: entender forma, vértice y raíces",
-        "fragment": "tema-1-lineales-vs-cuadraticas-vs-polinomios-entender-forma-vertice-y-raices"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Exponenciales (e^x) y Logaritmos (ln(x)): interés compuesto, decaimiento e IA",
-        "fragment": "tema-2-exponenciales-ex-y-logaritmos-ln-x-interes-compuesto-decaimiento-e-ia"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "Funciones trigonométricas (seno y coseno) en radianes: ondas, ciclos y rotaciones",
-        "fragment": "tema-3-funciones-trigonometricas-seno-y-coseno-en-radianes-ondas-ciclos-y-rotaciones"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "2": [
       {
-        "title": "Qué es un límite explicado sin sustos: «¿hacia dónde camina la curva?»",
-        "fragment": "tema-1-que-es-un-limite-explicado-sin-sustos-hacia-donde-camina-la-curva"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Continuidad: «dibujar sin levantar el lápiz» y el Teorema del Valor Intermedio",
-        "fragment": "tema-2-continuidad-dibujar-sin-levantar-el-lapiz-y-el-teorema-del-valor-intermedio"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "Límites al infinito y comportamiento asintótico (la matemática detrás de Big-O)",
-        "fragment": "tema-3-limites-al-infinito-y-comportamiento-asintotico-la-matematica-detras-de-big-o"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "3": [
       {
-        "title": "Qué es la derivada f'(x): el velocímetro instantáneo y la recta tangente",
-        "fragment": "tema-1-que-es-la-derivada-f-x-el-velocimetro-instantaneo-y-la-recta-tangente"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Reglas esenciales de derivación: Potencia, Constante, Suma, Producto y Cociente",
-        "fragment": "tema-2-reglas-esenciales-de-derivacion-potencia-constante-suma-producto-y-cociente"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "La Regla de la Cadena (Chain Rule): el motor matemático de Backpropagation en IA",
-        "fragment": "tema-3-la-regla-de-la-cadena-chain-rule-el-motor-matematico-de-backpropagation-en-ia"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "4": [
       {
-        "title": "Puntos críticos, prueba de la segunda derivada y convexidad",
-        "fragment": "tema-1-puntos-criticos-prueba-de-la-segunda-derivada-y-convexidad"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Método de Newton-Raphson: encontrar raíces a velocidad vertiginosa usando tangentes",
-        "fragment": "tema-2-metodo-de-newton-raphson-encontrar-raices-a-velocidad-vertiginosa-usando-tangentes"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "Aproximación lineal y Series de Taylor: cómo calcula tu computadora sin(x) y e^x",
-        "fragment": "tema-3-aproximacion-lineal-y-series-de-taylor-como-calcula-tu-computadora-sin-x-y-ex"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "5": [
       {
-        "title": "Qué es una integral explicado fácil: de velocidad a distancia acumulada",
-        "fragment": "tema-1-que-es-una-integral-explicado-facil-de-velocidad-a-distancia-acumulada"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "El Teorema Fundamental del Cálculo (TFC): el puente mágico entre derivar e integrar",
-        "fragment": "tema-2-el-teorema-fundamental-del-calculo-tfc-el-puente-magico-entre-derivar-e-integrar"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "Técnicas clave de integración: Sustitución (u-sub), Por Partes e Integración Numérica (Simpson)",
-        "fragment": "tema-3-tecnicas-clave-de-integracion-sustitucion-u-sub-por-partes-e-integracion-numerica-simpson"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "6": [
       {
-        "title": "Sustitución, integración por partes (ILATE / tabular) e integrales trigonométricas",
-        "fragment": "tema-1-sustitucion-integracion-por-partes-ilate-tabular-e-integrales-trigonometricas"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada",
-        "fragment": "tema-2-bateria-de-agilidad-graduada"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "7": [
       {
-        "title": "Fracciones parciales, integrales impropias ∫₀^∞ y valor RMS exacto",
-        "fragment": "tema-1-fracciones-parciales-integrales-impropias-y-valor-rms-exacto"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada",
-        "fragment": "tema-2-bateria-de-agilidad-graduada"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "8": [
       {
-        "title": "Funciones de varias variables y Derivadas Parciales (∂f/∂x)",
-        "fragment": "tema-1-funciones-de-varias-variables-y-derivadas-parciales-f-x"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Descenso de Gradiente (Gradient Descent): bajar la montaña del error paso a paso",
-        "fragment": "tema-2-descenso-de-gradiente-gradient-descent-bajar-la-montana-del-error-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "Integrales múltiples y multiplicadores de Lagrange (optimización con restricciones)",
-        "fragment": "tema-3-integrales-multiples-y-multiplicadores-de-lagrange-optimizacion-con-restricciones"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "9": [
       {
-        "title": "EDOs separables, factor integrante y deducción exacta de circuitos RC/RL",
-        "fragment": "tema-1-edos-separables-factor-integrante-y-deduccion-exacta-de-circuitos-rc-rl"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada",
-        "fragment": "tema-2-bateria-de-agilidad-graduada"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "10": [
       {
-        "title": "Qué es una Ecuación Diferencial (EDO): las leyes de la naturaleza escritas en código",
-        "fragment": "tema-1-que-es-una-ecuacion-diferencial-edo-las-leyes-de-la-naturaleza-escritas-en-codigo"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Simulación numérica de EDOs: Método de Euler vs Runge-Kutta de orden 4 (RK4)",
-        "fragment": "tema-2-simulacion-numerica-de-edos-metodo-de-euler-vs-runge-kutta-de-orden-4-rk4"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "Estabilidad de equilibrios y sistemas dinámicos (del Cálculo al Control)",
-        "fragment": "tema-3-estabilidad-de-equilibrios-y-sistemas-dinamicos-del-calculo-al-control"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "11": [
       {
-        "title": "Series infinitas y criterio práctico de convergencia (¿cuándo suma algo finito?)",
-        "fragment": "tema-1-series-infinitas-y-criterio-practico-de-convergencia-cuando-suma-algo-finito"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Probabilidad continua (PDF y CDF) + Transformada de Fourier (DFT) con código real",
-        "fragment": "tema-2-probabilidad-continua-pdf-y-cdf-transformada-de-fourier-dft-con-codigo-real"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "Cálculo Vectorial panorámico: Gradiente, Divergencia, Rotacional y dónde seguir",
-        "fragment": "tema-3-calculo-vectorial-panoramico-gradiente-divergencia-rotacional-y-donde-seguir"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "12": [
       {
-        "title": "Diagnóstico rápido de Cálculo aplicado a Circuitos, Señales y Ogata",
-        "fragment": "tema-1-diagnostico-rapido-de-calculo-aplicado-a-circuitos-senales-y-ogata"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada",
-        "fragment": "tema-2-bateria-de-agilidad-graduada"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "13": [
       {
-        "title": "Integración práctica: problema de negocio + ingeniería resuelto de principio a fin",
-        "fragment": "tema-1-integracion-practica-problema-de-negocio-ingenieria-resuelto-de-principio-a-fin"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Suite científica verificadora de los 19 laboratorios de Cálculo",
-        "fragment": "tema-2-suite-cientifica-verificadora-de-los-19-laboratorios-de-calculo"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
       },
       {
-        "title": "Cierre del curso: README.md y camino hacia Ingeniería de Control y Ciencia de Datos",
-        "fragment": "tema-3-cierre-del-curso-readme-md-y-camino-hacia-ingenieria-de-control-y-ciencia-de-datos"
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ]
   },
@@ -1034,8 +1050,8 @@
         "fragment": "tema-1-anatomia-de-http-cabeceras-de-seguridad-y-frontera-de-confianza"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "3": [
@@ -1044,8 +1060,8 @@
         "fragment": "tema-1-automatizar-auditorias-comprobador-tcp-y-auditor-de-cabeceras-http"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "4": [
@@ -1054,8 +1070,8 @@
         "fragment": "tema-1-sha-256-base64-falsa-seguridad-hmac-y-clave-simetrica-vs-asimetrica"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "5": [
@@ -1064,8 +1080,8 @@
         "fragment": "tema-1-metodologia-de-5-fases-bitacora-y-entorno-victima-en-docker-compose"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "6": [
@@ -1074,8 +1090,8 @@
         "fragment": "tema-1-osint-pasivo-vs-reconocimiento-activo-y-huella-tecnologica"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "7": [
@@ -1084,8 +1100,8 @@
         "fragment": "tema-1-las-4-preguntas-del-escaneo-flags-de-nmap-y-lectura-de-resultados"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "8": [
@@ -1094,8 +1110,8 @@
         "fragment": "tema-1-de-la-version-al-cve-escala-cvss-y-priorizacion-por-riesgo-real"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "9": [
@@ -1104,8 +1120,8 @@
         "fragment": "tema-1-command-injection-reproducible-correccion-segura-y-anatomia-de-shells"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "10": [
@@ -1114,8 +1130,8 @@
         "fragment": "tema-1-enumeracion-local-y-auditoria-de-vectores-suid-sudoers-y-cron"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "11": [
@@ -1124,8 +1140,8 @@
         "fragment": "tema-1-estructura-del-informe-anatomia-de-un-hallazgo-y-retest"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "12": [
@@ -1134,8 +1150,8 @@
         "fragment": "tema-1-donde-viven-los-logs-event-ids-clave-y-caza-de-ataques-con-tuberias"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "13": [
@@ -1144,8 +1160,8 @@
         "fragment": "tema-1-ids-vs-ips-vs-siem-reglas-sigma-y-lenguaje-comun-mitre-att-ck"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "14": [
@@ -1154,8 +1170,8 @@
         "fragment": "tema-1-superficie-minima-hardening-ssh-ufw-lynis-zero-trust-y-nist-csf-2-0"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ],
     "15": [
@@ -1164,8 +1180,8 @@
         "fragment": "tema-1-respuesta-a-incidentes-picerl-preservacion-forense-y-capstone-purple-team"
       },
       {
-        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
-        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+        "title": "Ejercicios prácticos Red Team / Blue Team",
+        "fragment": "tema-2-ejercicios-practicos-red-team-blue-team"
       }
     ]
   },
@@ -1314,182 +1330,254 @@
   "circuitos-electronica": {
     "0": [
       {
-        "title": "Voltaje, corriente, potencia, Ley de Ohm y simulador en vivo",
-        "fragment": "tema-1-voltaje-corriente-potencia-ley-de-ohm-y-simulador-en-vivo"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "1": [
       {
-        "title": "Mallas serie, divisor de voltaje y efecto de carga",
-        "fragment": "tema-1-mallas-serie-divisor-de-voltaje-y-efecto-de-carga"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "2": [
       {
-        "title": "Ramas paralelas, divisor de corriente y reducción mixta",
-        "fragment": "tema-1-ramas-paralelas-divisor-de-corriente-y-reduccion-mixta"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "3": [
       {
-        "title": "LKC, LKV, análisis nodal y análisis de mallas",
-        "fragment": "tema-1-lkc-lkv-analisis-nodal-y-analisis-de-mallas"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "4": [
       {
-        "title": "Superposición, Thévenin/Norton y máxima transferencia de potencia",
-        "fragment": "tema-1-superposicion-thevenin-norton-y-maxima-transferencia-de-potencia"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "5": [
       {
-        "title": "Capacitor, constante de tiempo τ = RC y fórmula universal",
-        "fragment": "tema-1-capacitor-constante-de-tiempo-rc-y-formula-universal"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "6": [
       {
-        "title": "Inductores, transitorio RL real y clasificación RLC",
-        "fragment": "tema-1-inductores-transitorio-rl-real-y-clasificacion-rlc"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "7": [
       {
-        "title": "Senoidales, valor eficaz RMS y campo magnético (Biot-Savart)",
-        "fragment": "tema-1-senoidales-valor-eficaz-rms-y-campo-magnetico-biot-savart"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "8": [
       {
-        "title": "Fasores, impedancias R / jωL / 1/(jωC) y Ohm complejo",
-        "fragment": "tema-1-fasores-impedancias-r-j-l-1-j-c-y-ohm-complejo"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "9": [
       {
-        "title": "Potencia compleja S = P + jQ, factor de potencia y trifásica",
-        "fragment": "tema-1-potencia-compleja-s-p-jq-factor-de-potencia-y-trifasica"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "10": [
       {
-        "title": "H(s), filtros RC pasa-bajos y resonancia RLC",
-        "fragment": "tema-1-h-s-filtros-rc-pasa-bajos-y-resonancia-rlc"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "11": [
       {
-        "title": "Diodo silicio (0.7 V), puente rectificador y regulador Zener",
-        "fragment": "tema-1-diodo-silicio-0-7-v-puente-rectificador-y-regulador-zener"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "12": [
       {
-        "title": "Análisis DC del BJT, recta de carga y los 4 ejercicios reales",
-        "fragment": "tema-1-analisis-dc-del-bjt-recta-de-carga-y-los-4-ejercicios-reales"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "13": [
       {
-        "title": "Amplificador emisor común y MOSFET de conmutación",
-        "fragment": "tema-1-amplificador-emisor-comun-y-mosfet-de-conmutacion"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "14": [
       {
-        "title": "Las 2 reglas de oro, Op-Amp inversor con carga y bloques PID",
-        "fragment": "tema-1-las-2-reglas-de-oro-op-amp-inversor-con-carga-y-bloques-pid"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "15": [
       {
-        "title": "Fuentes reguladas Zener + Op-Amp y acondicionamiento Arduino",
-        "fragment": "tema-1-fuentes-reguladas-zener-op-amp-y-acondicionamiento-arduino"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "16": [
       {
-        "title": "Álgebra de Boole, De Morgan y simplificación con Karnaugh",
-        "fragment": "tema-1-algebra-de-boole-de-morgan-y-simplificacion-con-karnaugh"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "17": [
       {
-        "title": "Flip-Flops, máquinas de estado (FSM) y Capstone integrador",
-        "fragment": "tema-1-flip-flops-maquinas-de-estado-fsm-y-capstone-integrador"
+        "title": "Teoría puntual y esquema eléctrico",
+        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
       },
       {
-        "title": "Batería de agilidad y verificación de ingeniería",
-        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ]
   },
@@ -5556,162 +5644,226 @@
   "matematicas-base": {
     "0": [
       {
-        "title": "Entorno por SO, reglas de signos, fracciones exactas y exponentes negativos",
-        "fragment": "tema-1-entorno-por-so-reglas-de-signos-fracciones-exactas-y-exponentes-negativos"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "1": [
       {
-        "title": "Polinomios, productos notables y división polinómica",
-        "fragment": "tema-1-polinomios-productos-notables-y-division-polinomica"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "2": [
       {
-        "title": "Los 6 patrones de factorización y fracciones algebraicas",
-        "fragment": "tema-1-los-6-patrones-de-factorizacion-y-fracciones-algebraicas"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "3": [
       {
-        "title": "Despejes de ingeniería y ecuaciones con exponentes fraccionarios",
-        "fragment": "tema-1-despejes-de-ingenieria-y-ecuaciones-con-exponentes-fraccionarios"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "4": [
       {
-        "title": "Discriminante, completar el cuadrado y polos complejos",
-        "fragment": "tema-1-discriminante-completar-el-cuadrado-y-polos-complejos"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "5": [
       {
-        "title": "Rectas, pendientes, perpendicularidad y parábolas",
-        "fragment": "tema-1-rectas-pendientes-perpendicularidad-y-parabolas"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "6": [
       {
-        "title": "Dominio, composición en cascada e inversas",
-        "fragment": "tema-1-dominio-composicion-en-cascada-e-inversas"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "7": [
       {
-        "title": "Decaimiento e^(-t/τ), leyes de logaritmos y decibelios (dB)",
-        "fragment": "tema-1-decaimiento-e-t-leyes-de-logaritmos-y-decibelios-db"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "8": [
       {
-        "title": "Radianes, SOH-CAH-TOA y triángulos de impedancia/potencia",
-        "fragment": "tema-1-radianes-soh-cah-toa-y-triangulos-de-impedancia-potencia"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "9": [
       {
-        "title": "Ondas A·sin(ωt + φ), desfase e identidades esenciales",
-        "fragment": "tema-1-ondas-asin-t-desfase-e-identidades-esenciales"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "10": [
       {
-        "title": "Rectangular, polar, fórmula de Euler y evaluación de G(jω)",
-        "fragment": "tema-1-rectangular-polar-formula-de-euler-y-evaluacion-de-g-j"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "11": [
       {
-        "title": "Vectores, producto punto y eliminación de Gauss-Jordan",
-        "fragment": "tema-1-vectores-producto-punto-y-eliminacion-de-gauss-jordan"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "12": [
       {
-        "title": "Producto matricial, determinantes e inversa A⁻¹",
-        "fragment": "tema-1-producto-matricial-determinantes-e-inversa-a"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "13": [
       {
-        "title": "Polinomio característico, autovalores λ y estabilidad de sistemas",
-        "fragment": "tema-1-polinomio-caracteristico-autovalores-y-estabilidad-de-sistemas"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "14": [
       {
-        "title": "Polos, ceros y método del tapado (residuos de Heaviside)",
-        "fragment": "tema-1-polos-ceros-y-metodo-del-tapado-residuos-de-heaviside"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "15": [
       {
-        "title": "Protocolo de diagnóstico rápido y suite verificadora Capstone",
-        "fragment": "tema-1-protocolo-de-diagnostico-rapido-y-suite-verificadora-capstone"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
-        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ]
   },
@@ -6992,122 +7144,170 @@
   "senales-sistemas": {
     "0": [
       {
-        "title": "Señales elementales u(t), δ(t), r(t) y desplazamientos temporales",
-        "fragment": "tema-1-senales-elementales-u-t-t-r-t-y-desplazamientos-temporales"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "1": [
       {
-        "title": "Propiedades LTI, respuesta al impulso h(t) y convolución",
-        "fragment": "tema-1-propiedades-lti-respuesta-al-impulso-h-t-y-convolucion"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "2": [
       {
-        "title": "Definición integral, tabla demostrada y Teorema del Valor Final",
-        "fragment": "tema-1-definicion-integral-tabla-demostrada-y-teorema-del-valor-final"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "3": [
       {
-        "title": "Los 3 casos de transformada inversa y modelado de circuitos en s",
-        "fragment": "tema-1-los-3-casos-de-transformada-inversa-y-modelado-de-circuitos-en-s"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "4": [
       {
-        "title": "Armónicos de Fourier, espectro X(jω) y filtrado de frecuencias",
-        "fragment": "tema-1-armonicos-de-fourier-espectro-x-j-y-filtrado-de-frecuencias"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "5": [
       {
-        "title": "Nyquist-Shannon, filtro antialiasing y resolución ADC",
-        "fragment": "tema-1-nyquist-shannon-filtro-antialiasing-y-resolucion-adc"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "6": [
       {
-        "title": "Operador retardo z⁻¹, círculo unitario |z| < 1 y filtro exponencial",
-        "fragment": "tema-1-operador-retardo-z-circulo-unitario-z-1-y-filtro-exponencial"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "7": [
       {
-        "title": "Masa-resorte-amortiguador, tanques y analogías entre dominios",
-        "fragment": "tema-1-masa-resorte-amortiguador-tanques-y-analogias-entre-dominios"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "8": [
       {
-        "title": "Lazo 4–20 mA (cero vivo) y control seguro de motores trifásicos",
-        "fragment": "tema-1-lazo-4-20-ma-cero-vivo-y-control-seguro-de-motores-trifasicos"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "9": [
       {
-        "title": "Etapas, transiciones, divergencias O/Y y reglas de evolución",
-        "fragment": "tema-1-etapas-transiciones-divergencias-o-y-y-reglas-de-evolucion"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "10": [
       {
-        "title": "Ciclo de barrido (Scan Cycle), Ladder, Structured Text y bloques FB/DB",
-        "fragment": "tema-1-ciclo-de-barrido-scan-cycle-ladder-structured-text-y-bloques-fb-db"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ],
     "11": [
       {
-        "title": "Pirámide ISA-95, Modbus/OPC UA, SCADA vs DCS e ISA-88",
-        "fragment": "tema-1-piramide-isa-95-modbus-opc-ua-scada-vs-dcs-e-isa-88"
+        "title": "Teoría puntual y representación visual",
+        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
       },
       {
-        "title": "Batería de agilidad y aplicación a Control / Planta",
-        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+        "title": "Ejemplos resueltos paso a paso",
+        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos (con solución paso a paso)",
+        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
       }
     ]
   },

@@ -1,7 +1,5 @@
 # Módulo 7: Gradle Kotlin DSL y pruebas automatizadas con JUnit 5
 
-> **De dónde venimos:** En el [Módulo 6: Genéricos y Result](/curso/kotlin/6) dejaste listo en `~/labs/kotlin/aurora-kt`: *Repositorio genérico y manejo de fallos tipado con Result en aurora-kt*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5**.
-
 ## Aprende construyendo
 
 ### Tema 1: Inicializar build.gradle.kts y estructura estándar src/main/kotlin + src/test/kotlin · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - crear las carpetas estándar `src/main/kotlin/aurora` y `src/test/kotlin/aurora`: Convención universal de proyectos Kotlin
 - añadir `kotlin("test")` y `kotlinx-coroutines-core`: Listo para testing y corrutinas en los módulos siguientes
 
-> **Antes de empezar:** Compilar archivos `.kt` uno por uno con `kotlinc` sirve para aprender el lenguaje; para proyectos reales con corrutinas, serialización y tests usamos **Gradle Kotlin DSL** (`build.gradle.kts`).
+**Problema real:** Gestionar 10 archivos `.jar` manualmente en la terminal se vuelve insostenible al añadir librerías.
 
-> **Problema real:** Gestionar 10 archivos `.jar` manualmente en la terminal se vuelve insostenible al añadir librerías.
-
-> **Modelo mental:** `build.gradle.kts` es código Kotlin real con autocompletado que declara tu versión de Kotlin, dependencias (`kotlinx-coroutines`) y ejecuta `gradle test`.
+**Modelo mental:** `build.gradle.kts` es código Kotlin real con autocompletado que declara tu versión de Kotlin, dependencias (`kotlinx-coroutines`) y ejecuta `gradle test`.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Crear las carpetas estándar `src/main/kotlin/aurora` y `src/test/kotlin/aurora`:** Convención universal de proyectos Kotlin.
 3. **Añadir `kotlin("test")` y `kotlinx-coroutines-core`:** Listo para testing y corrutinas en los módulos siguientes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Gradle Kotlin DSL:** Configuración de build de Gradle escrita en Kotlin tipado (`build.gradle.kts`).
 - **`jvmToolchain(21)`:** Fija exactamente la versión de Java objetivo para que el proyecto compile igual en cualquier máquina.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `build.gradle.kts` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/kotlin/aurora-kt` (ya tienes `Genericos.kt`, `Varianza.kt`, `ErroresResult.kt`) · Comando para probarlo: `test -f build.gradle.kts && test -f settings.gradle.kts && echo "Proyecto Gradle Kotlin configurado"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -75,18 +69,15 @@ test -f build.gradle.kts && test -f settings.gradle.kts && echo "Proyecto Gradle
 
 A partir de aquí `aurora-kt` ya tiene su estructura real de proyecto Gradle con corrutinas y `kotlin.test`/JUnit 5 declarados.
 
-> **Salida esperada:**
-> ```text
-> Proyecto Gradle Kotlin configurado
-> ```
+**Salida esperada:**
+```text
+Proyecto Gradle Kotlin configurado
+```
 
 > **Trampa común:** Olvidar `tasks.test { useJUnitPlatform() }`: Gradle no descubrirá las pruebas de JUnit 5.
 
-> **Si algo falla:**
-> - **Nota:** Ejecuta `gradle wrapper` si quieres incluir `./gradlew` dentro de tu repositorio.
-
-> **Dudas frecuentes:**
-> - *¿`kotlin("test")` usa JUnit 5?* Sí: al activar `useJUnitPlatform()`, `kotlin("test")` delega automáticamente en JUnit Jupiter.
+**Si algo falla:**
+- **Nota:** Ejecuta `gradle wrapper` si quieres incluir `./gradlew` dentro de tu repositorio.
 
 #### Ejercicio verificable 1
 ¿Qué configuración en `build.gradle.kts` garantiza que el proyecto compile siempre con la misma versión de JDK en cualquier máquina?
@@ -106,11 +97,9 @@ Al terminar este tema sabrás:
 - probar caso normal y error con `assertfailswith<illegalargumentexception>`: Cobertura de bordes real
 - compilar y verificar limpieza: Código 100 % idiomatico
 
-> **Antes de empezar:** Kotlin permite escribir nombres de pruebas como frases en español natural usando backticks: ``fun `aplica descuento del 15 por ciento a clientes ORO`()``.
+**Problema real:** Nombres ilegibles como `testCalcDescOro15Valid` que nadie entiende cuando fallan en CI.
 
-> **Problema real:** Nombres ilegibles como `testCalcDescOro15Valid` que nadie entiende cuando fallan en CI.
-
-> **Modelo mental:** Un buen test de dominio es especificación ejecutable: lees el nombre del test en español y sabes exactamente qué regla protege.
+**Modelo mental:** Un buen test de dominio es especificación ejecutable: lees el nombre del test en español y sabes exactamente qué regla protege.
 
 #### Cómo funciona
 
@@ -123,7 +112,7 @@ flowchart LR
 2. **Probar caso normal y error con `assertFailsWith<IllegalArgumentException>`:** Cobertura de bordes real.
 3. **Compilar y verificar limpieza:** Código 100 % idiomatico.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`assertFailsWith<E>`:** Aserción de `kotlin.test` que verifica que el bloque lanza exactamente la excepción `E`.
 - **Nombres con backticks:** Sintaxis de Kotlin (solo recomendada en tests) para escribir nombres de funciones descriptivos con espacios.
 
@@ -133,8 +122,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/Carrito.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `build.gradle.kts`, `src/main/kotlin/aurora/` · Comando para probarlo: `kotlinc src/main/kotlin/aurora/Carrito.kt -d /tmp/carrito_check.jar && echo "Carrito.kt compilado OK"`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/main/kotlin/aurora/Carrito.kt`:
 
@@ -166,18 +153,15 @@ kotlinc src/main/kotlin/aurora/Carrito.kt -d /tmp/carrito_check.jar && echo "Car
 
 `Carrito` es 100 % inmutable (`agregar` devuelve un nuevo `Carrito`), lo que lo hace trivial de probar y seguro bajo concurrencia.
 
-> **Salida esperada:**
-> ```text
-> Carrito.kt compilado OK
-> ```
+**Salida esperada:**
+```text
+Carrito.kt compilado OK
+```
 
 > **Trampa común:** Usar backticks con espacios en funciones de producción: resérvalos exclusivamente para funciones `@Test`.
 
-> **Si algo falla:**
-> - **Nota:** Con `gradle test` corres toda la suite en `src/test/kotlin`.
-
-> **Dudas frecuentes:**
-> - *¿Qué librería de mocks se usa más en Kotlin?* `MockK` (idiomática con soporte nativo para `suspend` y corrutinas).
+**Si algo falla:**
+- **Nota:** Con `gradle test` corres toda la suite en `src/test/kotlin`.
 
 #### Ejercicio verificable 2
 ¿Qué aserción de `kotlin.test` verifica que un bloque lanza una excepción específica como `IllegalArgumentException`?
@@ -197,11 +181,9 @@ Al terminar este tema sabrás:
 - probar cada invariante de `require`: Confirma que tus defensas funcionan de verdad
 - mantener cada test independiente sin estado compartido: Cero tests frágiles
 
-> **Antes de empezar:** Probemos `Carrito.kt` cubriendo camino feliz, inmutabilidad y límites de descuento.
+**Problema real:** Probar solo el caso ideal sin probar si alguien envía `descuentoPct = 90` o `cantidad = 0`.
 
-> **Problema real:** Probar solo el caso ideal sin probar si alguien envía `descuentoPct = 90` o `cantidad = 0`.
-
-> **Modelo mental:** Tres tests claros: 1) suma exacta con descuento válido, 2) `agregar` no muta el carrito anterior, 3) rechaza descuento mayor a 50 %.
+**Modelo mental:** Tres tests claros: 1) suma exacta con descuento válido, 2) `agregar` no muta el carrito anterior, 3) rechaza descuento mayor a 50 %.
 
 #### Cómo funciona
 
@@ -216,7 +198,7 @@ flowchart LR
 2. **Probar cada invariante de `require`:** Confirma que tus defensas funcionan de verdad.
 3. **Mantener cada test independiente sin estado compartido:** Cero tests frágiles.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Arrange-Act-Assert:** Estructura en 3 pasos de toda prueba clara: preparar datos, ejecutar acción y comprobar resultado.
 - **Prueba determinista:** Test que siempre produce el mismo resultado sin depender de reloj, red ni orden de ejecución.
 
@@ -226,8 +208,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/test/kotlin/aurora/CarritoTest.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/Carrito.kt`, `src/test/kotlin/aurora/` · Comando para probarlo: `test -f src/test/kotlin/aurora/CarritoTest.kt && echo "CarritoTest.kt listo para gradle test"`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/test/kotlin/aurora/CarritoTest.kt`:
 
@@ -261,18 +241,15 @@ test -f src/test/kotlin/aurora/CarritoTest.kt && echo "CarritoTest.kt listo para
 
 Pruebas súper legibles que documentan las reglas reales del carrito de Tienda Aurora.
 
-> **Salida esperada:**
-> ```text
-> CarritoTest.kt listo para gradle test
-> ```
+**Salida esperada:**
+```text
+CarritoTest.kt listo para gradle test
+```
 
-> **Trampa común:** Poner lógica `if` o bucles complejos dentro de un test: un test debe ser tan simple que su corrección sea obvia a simple vista.
+**Trampa común:** Poner lógica `if` o bucles complejos dentro de un test: un test debe ser tan simple que su corrección sea obvia a simple vista.
 
-> **Si algo falla:**
-> - **Nota:** Si instalaste Gradle (`gradle test`), ejecuta `gradle test --info` dentro de `~/labs/kotlin/aurora-kt`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo pruebo funciones `suspend`?* Con `runTest { ... }` de `kotlinx-coroutines-test`, que además salta `delay(...)` en tiempo virtual instantáneo.
+**Si algo falla:**
+- **Nota:** Si instalaste Gradle (`gradle test`), ejecuta `gradle test --info` dentro de `~/labs/kotlin/aurora-kt`.
 
 #### Ejercicio verificable 3
 ¿Qué utilidad de `kotlinx-coroutines-test` permite probar funciones `suspend` con `delay(...)` sin esperar segundos reales?
@@ -281,4 +258,40 @@ Pruebas súper legibles que documentan las reglas reales del carrito de Tienda A
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Proyecto Gradle build.gradle.kts en aurora-kt con suite de pruebas unitarias* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 8: Corrutinas Kotlin](/curso/kotlin/8) continuaremos sobre estos mismos archivos para avanzar a **Corrutinas desde cero: suspend, launch, async y concurrencia estructurada**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

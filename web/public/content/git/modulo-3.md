@@ -1,7 +1,5 @@
 # Módulo 3: Fusionar cambios (merge) y resolver conflictos sin miedo
 
-> **De dónde venimos:** En el [Módulo 2: Ramas en Git](/curso/git/2) dejaste listo en `~/labs/git/aurora-repo`: *Rama feature/ofertas creada y probada de forma independiente sin tocar main*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Fusionar cambios (merge) y resolver conflictos sin miedo**.
-
 ## Aprende construyendo
 
 ### Tema 1: Fast-Forward vs Merge Commit (--no-ff) · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - eliminar la rama ya integrada con `git branch -d feature/ofertas`: Mantiene limpio el repo
 - conocer `git merge --no-ff` cuando quieras preservar un commit explícito de agrupación: Útil en algunos flujos de auditoría
 
-> **Antes de empezar:** Cuando `main` no se movió mientras trabajabas en `feature/ofertas`, Git simplemente desliza el puntero `main` hacia adelante (*Fast-Forward*).
+**Problema real:** Dos personas no entienden por qué a veces `git merge` crea un commit de fusión y otras veces no.
 
-> **Problema real:** Dos personas no entienden por qué a veces `git merge` crea un commit de fusión y otras veces no.
-
-> **Modelo mental:** Fast-Forward es avanzar el marcador sobre una carretera recta; un Merge Commit (3-way merge) une dos carriles distintos que avanzaron a la vez.
+**Modelo mental:** Fast-Forward es avanzar el marcador sobre una carretera recta; un Merge Commit (3-way merge) une dos carriles distintos que avanzaron a la vez.
 
 #### Cómo funciona
 
@@ -32,10 +28,9 @@ flowchart LR
 2. **Eliminar la rama ya integrada con `git branch -d feature/ofertas`:** Mantiene limpio el repo.
 3. **Conocer `git merge --no-ff` cuando quieras preservar un commit explícito de agrupación:** Útil en algunos flujos de auditoría.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Fast-Forward:** Fusión sin commit extra cuando la rama destino no tiene commits nuevos desde que nació la rama fuente.
 - **3-way Merge:** Fusión que combina dos ramas divergentes usando su ancestro común y genera un nuevo merge commit.
-
 
 [Laboratorio visual interactivo: Practica Merge vs Rebase en el grafo DAG](/visuals/temas/git/grafo-ramas-rebase.html)
 
@@ -45,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `07_merge_ff.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 07_merge_ff.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `07_merge_ff.sh`:
 
@@ -67,20 +60,17 @@ bash 07_merge_ff.sh
 
 `ofertas.txt` ya forma parte de `main` y la rama temporal quedó eliminada limpiamente.
 
-> **Salida esperada:**
-> ```text
-> Fast-forward
-> Deleted branch feature/ofertas
-> ofertas.txt
-> ```
+**Salida esperada:**
+```text
+Fast-forward
+Deleted branch feature/ofertas
+ofertas.txt
+```
 
 > **Trampa común:** Hacer `git merge` parado en la rama equivocada: siempre cámbiate primero a la rama que **recibe** los cambios (`main`).
 
-> **Si algo falla:**
-> - **Abortar un merge a medias:** Ejecuta `git merge --abort` para volver al estado limpio anterior.
-
-> **Dudas frecuentes:**
-> - *¿Qué es Squash Merge en GitHub?* Junta todos los commits pequeños de un PR en un solo commit limpio sobre `main`.
+**Si algo falla:**
+- **Abortar un merge a medias:** Ejecuta `git merge --abort` para volver al estado limpio anterior.
 
 #### Ejercicio verificable 1
 ¿En qué situación realiza Git un *Fast-Forward merge* sin crear un nuevo commit de fusión?
@@ -100,11 +90,9 @@ Al terminar este tema sabrás:
 - resolver dejando el valor correcto y sin marcas `<<<`: Verifica con `git diff --check` que no quedaron marcadores olvidados
 - completar la fusión con `git add` y `git commit`: Conflicto resuelto como profesional
 
-> **Antes de empezar:** Un conflicto NO es un error grave: es simplemente Git diciéndote «dos personas editaron exactamente la misma línea; elige tú cuál queda (o combina ambas)».
+**Problema real:** Principiantes ven `<<<<<<< HEAD` y borran todo el repositorio para volver a clonar.
 
-> **Problema real:** Principiantes ven `<<<<<<< HEAD` y borran todo el repositorio para volver a clonar.
-
-> **Modelo mental:** Las marcas `<<<<<<< HEAD` (tu rama actual), `=======` (separador) y `>>>>>>> otra-rama` (la rama entrante) son solo corchetes de texto normal: los editas, borras las marcas, haces `git add` y `git commit`.
+**Modelo mental:** Las marcas `<<<<<<< HEAD` (tu rama actual), `=======` (separador) y `>>>>>>> otra-rama` (la rama entrante) son solo corchetes de texto normal: los editas, borras las marcas, haces `git add` y `git commit`.
 
 #### Cómo funciona
 
@@ -117,7 +105,7 @@ flowchart LR
 2. **Resolver dejando el valor correcto y sin marcas `<<<`:** Verifica con `git diff --check` que no quedaron marcadores olvidados.
 3. **Completar la fusión con `git add` y `git commit`:** Conflicto resuelto como profesional.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Marcadores de conflicto:** Líneas `<<<<<<<`, `=======` y `>>>>>>>` que Git inserta para señalar las dos versiones en disputa.
 - **`git merge --abort`:** Cancela una fusión en curso y devuelve tu rama al estado exacto previo al conflicto.
 
@@ -127,8 +115,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `08_resolver_conflicto.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `ofertas.txt` · Comando para probarlo: `bash 08_resolver_conflicto.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `08_resolver_conflicto.sh`:
 
@@ -156,18 +142,15 @@ bash 08_resolver_conflicto.sh
 
 Provocaste un conflicto real, combinaste ambas reglas de negocio, limpiaste marcadores y cerraste la fusión.
 
-> **Salida esperada:**
-> ```text
-> [main ...] merge: combinar promo fin de semana y descuento VIP
-> ```
+**Salida esperada:**
+```text
+[main ...] merge: combinar promo fin de semana y descuento VIP
+```
 
 > **Trampa común:** Hacer `git add` dejando una línea `>>>>>>>` olvidada dentro del archivo, rompiendo el compilador.
 
-> **Si algo falla:**
-> - **Revisar que no quedó ningún marcador:** Ejecuta `git diff --check` antes del `commit`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar VS Code para resolver conflictos?* Sí, muestra botones de un clic («Aceptar actual», «Aceptar entrante», «Aceptar ambos»).
+**Si algo falla:**
+- **Revisar que no quedó ningún marcador:** Ejecuta `git diff --check` antes del `commit`.
 
 #### Ejercicio verificable 2
 Después de editar el archivo y borrar las marcas `<<<<<<<`, `=======` y `>>>>>>>`, ¿qué dos comandos finalizan la resolución del conflicto de un merge?
@@ -187,11 +170,9 @@ Al terminar este tema sabrás:
 - revisar siempre el diff antes de commitear: Nunca confíes a ciegas sin mirar
 - mantener ramas cortas como mejor prevención real de conflictos: La mejor resolución es evitar conflictos largos
 
-> **Antes de empezar:** Si resuelves el mismo conflicto repetidamente en ramas largas, Git puede recordar cómo lo resolviste la primera vez.
+**Problema real:** Un equipo resuelve manualmente el mismo conflicto 6 veces durante pruebas de integración.
 
-> **Problema real:** Un equipo resuelve manualmente el mismo conflicto 6 veces durante pruebas de integración.
-
-> **Modelo mental:** `rerere` (*Reuse Recorded Resolution*) es la memoria fotográfica de Git: aprende tu resolución y la reaplica automáticamente si vuelve a aparecer.
+**Modelo mental:** `rerere` (*Reuse Recorded Resolution*) es la memoria fotográfica de Git: aprende tu resolución y la reaplica automáticamente si vuelve a aparecer.
 
 #### Cómo funciona
 
@@ -204,7 +185,7 @@ flowchart LR
 2. **Revisar siempre el diff antes de commitear:** Nunca confíes a ciegas sin mirar.
 3. **Mantener ramas cortas como mejor prevención real de conflictos:** La mejor resolución es evitar conflictos largos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git rerere`:** Función integrada que registra y reutiliza resoluciones de conflictos recurrentes.
 - **`conflictStyle = zdiff3`:** Configuración recomendada que además muestra el código original común (`|||||||`) para entender mejor qué cambió cada lado.
 
@@ -214,8 +195,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `09_config_pro.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 09_config_pro.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `09_config_pro.sh`:
 
@@ -235,19 +214,16 @@ bash 09_config_pro.sh
 
 Activar `merge.conflictStyle zdiff3` es uno de los mejores trucos senior de Git: te muestra la versión base original en medio de cada conflicto.
 
-> **Salida esperada:**
-> ```text
-> rerere.enabled=true
-> merge.conflictstyle=zdiff3
-> ```
+**Salida esperada:**
+```text
+rerere.enabled=true
+merge.conflictstyle=zdiff3
+```
 
-> **Trampa común:** Confiar en una resolución automática sin ejecutar tus pruebas unitarias después.
+**Trampa común:** Confiar en una resolución automática sin ejecutar tus pruebas unitarias después.
 
-> **Si algo falla:**
-> - **Git antiguo no soporta `zdiff3`:** Usa `diff3` en versiones menores a Git 2.35.
-
-> **Dudas frecuentes:**
-> - *¿Afecta esto a mis compañeros?* No: es una configuración personal que solo mejora cómo ves tú los conflictos.
+**Si algo falla:**
+- **Git antiguo no soporta `zdiff3`:** Usa `diff3` en versiones menores a Git 2.35.
 
 #### Ejercicio verificable 3
 ¿Qué información adicional muestra `merge.conflictStyle = zdiff3` al aparecer un conflicto?
@@ -256,4 +232,40 @@ Activar `merge.conflictStyle zdiff3` es uno de los mejores trucos senior de Git:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Fusión de feature/ofertas en main y resolución práctica de un conflicto real en catalogo.txt* dentro de `~/labs/git/aurora-repo`. En el [Módulo 4: Rebase limpio](/curso/git/4) continuaremos sobre estos mismos archivos para avanzar a **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Fusionar cambios (merge) y resolver conflictos sin miedo** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Fusionar cambios (merge) y resolver conflictos sin miedo** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Fusionar cambios (merge) y resolver conflictos sin miedo** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,14 +1,10 @@
 # Módulo 0: Introducción y preparación
 
-> **En palabras sencillas (desde cero absoluto):** ¿Qué es la **nube (Cloud)** en palabras sencillas? En lugar de comprar servidores caros y mantenerlos encendidos en tu oficina, alquilas almacenamiento, bases de datos y cómputo bajo demanda a través de internet. En este curso practicarás **100 % gratis y sin tarjeta de crédito** en tu propio computador usando servicios locales y **Floci**, empezando desde qué es una terminal hasta arquitecturas multi-nube.
-
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Para empezar el Tema 1 no necesitas instalar nada: basta abrir Terminal (macOS/Linux) o PowerShell (Windows).
 - A medida que avances necesitarás **Node.js LTS**, **Docker** y **AWS CLI** (cada herramienta se prepara justo en el tema que la usa).
 - Usa siempre las credenciales ficticias de laboratorio local indicadas en los ejemplos; nunca pegues llaves reales de producción.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Cloud local multi-nube con Floci (aurora-cloud)** dentro de una única carpeta viva: `~/labs/cloud/aurora-cloud`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -20,30 +16,14 @@
 #### Objetivos
 Al finalizar este tema podrás: navegar entre directorios desde la línea de comandos, crear carpetas y escribir archivos de texto verificando tu ubicación actual. Conocimiento previo: ninguno. Abre Terminal en macOS/Linux o PowerShell en Windows. No necesitas saber programar ni instalar Docker.
 
-> **Problema real:** En operación cloud, el 90 % de los despliegues, depuraciones en contenedores y consultas a AWS/Azure/GCP ocurren en servidores Linux sin interfaz gráfica; equivocarse de directorio de trabajo provoca errores como subir configuraciones vacías o ejecutar scripts en la ruta incorrecta.
+**Problema real:** En operación cloud, el 90 % de los despliegues, depuraciones en contenedores y consultas a AWS/Azure/GCP ocurren en servidores Linux sin interfaz gráfica; equivocarse de directorio de trabajo provoca errores como subir configuraciones vacías o ejecutar scripts en la ruta incorrecta.
 
-> **Modelo mental:** La terminal es un intérprete de texto que ejecuta comandos dentro de un directorio de trabajo actual (`pwd` / `Get-Location`) proporcionado por el sistema operativo; cada comando lee entradas, opera sobre el sistema de archivos y devuelve texto o códigos de salida.
+**Modelo mental:** La terminal es un intérprete de texto que ejecuta comandos dentro de un directorio de trabajo actual (`pwd` / `Get-Location`) proporcionado por el sistema operativo; cada comando lee entradas, opera sobre el sistema de archivos y devuelve texto o códigos de salida.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Shell (intérprete de comandos):** Programa (como `zsh`, `bash` o PowerShell) que lee tus instrucciones escritas y las traduce en llamadas al sistema operativo.
 - **Directorio de trabajo (`pwd`):** Carpeta exacta en la que está posicionada tu sesión de terminal y desde donde se resuelven las rutas relativas.
 - **Redirección de salida (`>`):** Operador que toma el texto generado por un comando y lo guarda en un archivo nuevo o sobrescribe uno existente.
-
-
-![Arquitectura animada Serverless y servicios cloud](content/figures/animados/serverless-aws.svg)
-
-
-> **En 60 segundos:** **Qué resuelve:** operar almacenamiento, bases de datos, colas, funciones serverless y redes escalables bajo demanda en AWS/Azure/GCP, practicando 100 % gratis en local con Floci. **Úsalo** aplicando mínimo privilegio IAM y control de costos desde el primer recurso. **Evita** dejar buckets públicos o llaves raíz sin MFA.
-
-> **Sí vs No:**
-> - Sí — Practica en local con Floci sin riesgo de factura, usa IAM de mínimo privilegio, etiqueta recursos y define alertas de presupuesto en nube real.
-> - No — Usar la cuenta `root` de AWS para el día a día ni subir `AWS_SECRET_ACCESS_KEY` a un repositorio Git.
-
-> **Predice antes de ejecutar:** En AWS IAM, si una política permite `s3:GetObject` y otra política explícita tiene `Deny` sobre el mismo bucket, ¿gana el `Allow` o el `Deny`?
->
-> Respuesta: **Siempre gana el `Deny` explícito.** En IAM el orden es: Deny explícito > Allow explícito > Deny implícito por defecto.
-
-> **Consejo de comunidad y producción:** **TechWorld with Nana** y arquitectos cloud en Reddit recalcan que probar en local (Floci/LocalStack) acelera 5× tu aprendizaje de IAM, S3, SQS y Lambda antes de tocar cuentas reales. Referente en YouTube: [TechWorld with Nana](https://www.youtube.com/@TechWorldwithNana).
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -60,7 +40,7 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Docker + Comp
 docker --version && aws --version && jq --version
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
 
 **Crea desde cero tu `docker-compose.yml` local para levantar Floci (cero archivos previos asumidos):**
 ```bash
@@ -79,12 +59,13 @@ EOF
 docker compose up -d && curl -s http://localhost:4566/_floci/health
 ```
 
-
 [Laboratorio visual interactivo: Flujo Event-Driven en Floci Local (S3 → SQS → Lambda → DynamoDB)](/visuals/temas/cloud/floci-flujo-aws-lab.html)
 
 #### Floci vs `aws/aws-emulator` y Mapa AWS 2026
 - **Emulación local sin costos:** **Floci** te ofrece emulación multi-nube local (AWS, Azure y GCP en un solo contenedor Docker); como complemento emergente, AWS publicó el emulador open-source **`aws/aws-emulator`** (escrito en Rust, licencia CC0) enfocado en fidelidad de contratos para servicios puntuales como SQS, S3 y Secrets Manager. Practicar con ambos fortalece tu criterio sin gastar un centavo.
 - **Mapa AWS 2026 (14 estaciones y 6 rutas):** organiza tu carrera por bloques (Identidad IAM/Cognito → Red VPC/Route53 → Cómputo EC2/ECS/EKS/Lambda → Datos S3/RDS/DynamoDB → Mensajería SQS/SNS/EventBridge → Observabilidad CloudWatch/IaC) evitando los 3 errores más costosos en cuenta real: dejar la cuenta *root* sin MFA, olvidar un NAT Gateway encendido 24/7 y no configurar *AWS Budgets* con alertas desde el día 1.
+
+![Arquitectura animada Serverless y servicios cloud](content/figures/animados/serverless-aws.svg)
 
 </details>
 
@@ -93,8 +74,6 @@ docker compose up -d && curl -s http://localhost:4566/_floci/health
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
-
 #### Paso 0 — Prepara tu carpeta viva de laboratorio Cloud (solo la primera vez)
 
 ```bash
@@ -102,7 +81,7 @@ mkdir -p ~/labs/cloud/aurora-cloud && cd ~/labs/cloud/aurora-cloud
 pwd
 ```
 
-> **Verificación:** Confirmaste tu ubicación actual dentro de `~/labs/cloud/aurora-cloud`. Todos los ejercicios y despliegues locales de este curso viven ordenadamente aquí.
+**Verificación:** Confirmaste tu ubicación actual dentro de `~/labs/cloud/aurora-cloud`. Todos los ejercicios y despliegues locales de este curso viven ordenadamente aquí.
 
 > **Trampa común:** Ejecutar `mkdir` o crear archivos sin entrar primero con `cd` ni verificar con `pwd` deja los archivos dispersos en `$HOME` o en `C:\Users\tu-usuario`, rompiendo rutas relativas de scripts posteriores; además, `>` sobrescribe el contenido previo del archivo sin pedir confirmación.
 
@@ -148,11 +127,11 @@ Desde la carpeta `ejemplo-terminal`, crea una subcarpeta llamada `logs`, entra e
 #### Objetivos
 Al finalizar este tema podrás: distinguir entre un servidor apagado (conexión rechazada) y una ruta inexistente (`404 Not Found`) analizando peticiones HTTP locales por IP y puerto. Prerrequisitos: Node.js instalado y una terminal. Comprueba `node --version`; en Windows usa `curl.exe`. Este ejemplo independiente empieza en una carpeta vacía.
 
-> **Problema real:** Cuando un microservicio en la nube falla en producción, el equipo suele confundir un puerto cerrado o proceso caído (`ECONNREFUSED`) con un endpoint mal escrito o sin registrar (`HTTP 404`), perdiendo tiempo revisando firewalls cuando el problema está en el enrutador de la aplicación.
+**Problema real:** Cuando un microservicio en la nube falla en producción, el equipo suele confundir un puerto cerrado o proceso caído (`ECONNREFUSED`) con un endpoint mal escrito o sin registrar (`HTTP 404`), perdiendo tiempo revisando firewalls cuando el problema está en el enrutador de la aplicación.
 
-> **Modelo mental:** Una IP (`127.0.0.1`) identifica la máquina en la red, un puerto (`3000`) identifica el proceso que escucha en esa máquina y HTTP define el contrato de petición (método + ruta) y respuesta (código de estado + cabeceras + cuerpo JSON).
+**Modelo mental:** Una IP (`127.0.0.1`) identifica la máquina en la red, un puerto (`3000`) identifica el proceso que escucha en esa máquina y HTTP define el contrato de petición (método + ruta) y respuesta (código de estado + cabeceras + cuerpo JSON).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Loopback (`127.0.0.1` / `localhost`):** Dirección IP reservada que apunta a tu propia máquina sin salir a la red física ni a internet.
 - **Puerto TCP:** Número de 16 bits (por ejemplo `3000` o `4566`) que permite que múltiples procesos servidores convivan en la misma IP sin colisionar.
 - **Código de estado HTTP:** Número de tres dígitos (`200 OK`, `404 Not Found`, `500 Internal Server Error`) que resume si una petición fue atendida con éxito o por qué falló.
@@ -163,8 +142,6 @@ Al finalizar este tema podrás: distinguir entre un servidor apagado (conexión 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Dejar el servidor escuchando únicamente en `127.0.0.1` dentro de un contenedor Docker o confundir `curl` de PowerShell (que es un alias de `Invoke-WebRequest`) con `curl.exe`, lo que cambia las banderas y el formato de salida al inspeccionar cabeceras `-i`.
 
@@ -224,11 +201,11 @@ Con `server.mjs` actualizado para responder `/version`, ejecuta `curl -i http://
 #### Objetivos
 Al finalizar este tema podrás: organizar tu aprendizaje cloud en una bitácora técnica estructurada para registrar comandos, resultados, errores resueltos y próximos pasos. Conocimiento previo: ninguno. No necesitas memorizar los servicios antes de comenzar.
 
-> **Problema real:** En plataformas cloud con decenas de servicios (IAM, S3, SQS, DynamoDB, Lambda), los ingenieros que solo copian comandos sin documentar errores ni criterios de verificación olvidan qué configuración arregló un fallo de permisos o red semanas después.
+**Problema real:** En plataformas cloud con decenas de servicios (IAM, S3, SQS, DynamoDB, Lambda), los ingenieros que solo copian comandos sin documentar errores ni criterios de verificación olvidan qué configuración arregló un fallo de permisos o red semanas después.
 
-> **Modelo mental:** La arquitectura de la nube se aprende por capas progresivas (fundamentos de sistema y red, servicios de aplicación desacoplados, integración por eventos y operación experta), consolidando cada módulo sobre evidencia reproducible en texto plano.
+**Modelo mental:** La arquitectura de la nube se aprende por capas progresivas (fundamentos de sistema y red, servicios de aplicación desacoplados, integración por eventos y operación experta), consolidando cada módulo sobre evidencia reproducible en texto plano.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Bitácora técnica (Runbook de aprendizaje):** Registro conciso con contexto, comando ejecutado, salida observada y error corregido que permite reproducir pruebas sin depender de la memoria.
 - **Arquitectura por capas:** Progresión de diseño donde los servicios de almacenamiento, colas y bases de datos se conectan primero por separado antes de orquestarlos con funciones y APIs.
 - **Evidencia verificable:** Salida concreta de consola o archivo resultante que demuestra objetivamente que una prueba funcionó.
@@ -240,9 +217,7 @@ Al finalizar este tema podrás: organizar tu aprendizaje cloud en una bitácora 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Guardar comandos sueltos sin anotar las variables de entorno activas ni el error exacto que se corrigió; cuando repites el ejercicio días después en otra terminal sin esas variables, el comando falla y no sabes por qué antes funcionaba.
+**Trampa común:** Guardar comandos sueltos sin anotar las variables de entorno activas ni el error exacto que se corrigió; cuando repites el ejercicio días después en otra terminal sin esas variables, el comando falla y no sabes por qué antes funcionaba.
 
 ```bash
 mkdir mi-ruta
@@ -280,11 +255,11 @@ Agrega una nueva entrada al final de `mi-ruta/bitacora.md` registrando el puerto
 #### Objetivos
 Al finalizar este tema podrás: explicar el propósito de Floci como emulador cloud local frente a LocalStack, iniciar su contenedor y comprobar su endpoint de salud vía HTTP y JavaScript. Necesitas Docker Desktop abierto y una terminal. En tu carpeta de laboratorio ejecuta `docker --version`.
 
-> **Problema real:** Desarrollar y probar integraciones contra AWS real implica latencia de red, riesgo de facturación accidental por recursos olvidados y bloqueo entre desarrolladores que comparten una misma cuenta sandbox.
+**Problema real:** Desarrollar y probar integraciones contra AWS real implica latencia de red, riesgo de facturación accidental por recursos olvidados y bloqueo entre desarrolladores que comparten una misma cuenta sandbox.
 
-> **Modelo mental:** Floci actúa como un plano de control y datos compatible con las APIs oficiales de AWS, Azure y GCP corriendo dentro de Docker en tu máquina; tus SDKs y CLIs hablan el mismo protocolo HTTP, solo cambia el `endpoint` de destino.
+**Modelo mental:** Floci actúa como un plano de control y datos compatible con las APIs oficiales de AWS, Azure y GCP corriendo dentro de Docker en tu máquina; tus SDKs y CLIs hablan el mismo protocolo HTTP, solo cambia el `endpoint` de destino.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Emulador cloud local:** Servicio que implementa localmente las APIs HTTP de un proveedor nube para desarrollar y ejecutar pruebas sin costos ni conexión a internet.
 - **Endpoint de salud (`/_floci/health`):** Ruta HTTP de diagnóstico que confirma si el motor del emulador ya arrancó y está listo para recibir peticiones de SDK o CLI.
 - **Contenedor (`aws-local`):** Instancia aislada definida en `docker-compose.yml` que empaqueta Floci con sus puertos y estado sin ensuciar tu sistema operativo anfitrión.
@@ -296,9 +271,7 @@ Al finalizar este tema podrás: explicar el propósito de Floci como emulador cl
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Lanzar comandos `aws` o scripts Node.js inmediatamente después de `docker compose up -d` antes de que el contenedor termine de inicializar su servidor HTTP, o olvidar que Docker Desktop debe estar ejecutándose en segundo plano.
+**Trampa común:** Lanzar comandos `aws` o scripts Node.js inmediatamente después de `docker compose up -d` antes de que el contenedor termine de inicializar su servidor HTTP, o olvidar que Docker Desktop debe estar ejecutándose en segundo plano.
 
 ```bash
 docker compose up -d aws-local
@@ -332,11 +305,11 @@ Vuelve a iniciar `aws-local` con `docker compose up -d aws-local`, consulta `htt
 #### Objetivos
 Al finalizar este tema podrás: identificar los servicios multi-nube emulados por Floci (AWS, Azure y GCP) y mapear qué proveedor y puerto atiende cada servicio en el Compose del proyecto. No necesitas instalar tres herramientas: el archivo `docker-compose.yml` que creas en el Módulo 0 describe los tres servicios.
 
-> **Problema real:** En arquitecturas multi-nube o equipos con múltiples emuladores levantados simultáneamente, enviar peticiones de Azure Blob o Cloud Storage al puerto de AWS S3 (`4566`) produce errores de firma o formato difíciles de diagnosticar si no tienes claro el mapa de puertos.
+**Problema real:** En arquitecturas multi-nube o equipos con múltiples emuladores levantados simultáneamente, enviar peticiones de Azure Blob o Cloud Storage al puerto de AWS S3 (`4566`) produce errores de firma o formato difíciles de diagnosticar si no tienes claro el mapa de puertos.
 
-> **Modelo mental:** Cada proveedor cloud expone una familia distinta de protocolos y puertos mapeados en `docker-compose.yml`: AWS en `4566`, Azure en `4577` y Google Cloud en `4588`, compartiendo una misma estrategia de desarrollo local.
+**Modelo mental:** Cada proveedor cloud expone una familia distinta de protocolos y puertos mapeados en `docker-compose.yml`: AWS en `4566`, Azure en `4577` y Google Cloud en `4588`, compartiendo una misma estrategia de desarrollo local.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Multi-nube (Multi-cloud):** Estrategia o entorno donde una organización combina servicios de más de un proveedor (AWS, Azure, GCP) según necesidades técnicas o regulatorias.
 - **Mapeo de puertos en Compose:** Declaración que conecta un puerto interno del contenedor con un puerto accesible en `localhost` (por ejemplo `4566`, `4577`, `4588`).
 - **Almacenamiento de objetos equivalente:** Servicios equivalentes entre proveedores para guardar blobs o archivos por clave: S3 en AWS, Blob Storage en Azure y Cloud Storage en GCP.
@@ -348,9 +321,7 @@ Al finalizar este tema podrás: identificar los servicios multi-nube emulados po
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Asumir que el puerto `4566` responde automáticamente con la API de Azure Blob Storage o Google Cloud Storage; cada cliente o CLI debe apuntar al puerto específico asignado a su proveedor en el archivo Compose.
+**Trampa común:** Asumir que el puerto `4566` responde automáticamente con la API de Azure Blob Storage o Google Cloud Storage; cada cliente o CLI debe apuntar al puerto específico asignado a su proveedor en el archivo Compose.
 
 ```bash
 docker compose config --services
@@ -377,11 +348,11 @@ Ejecuta `docker compose config --services` y verifica también los puertos publi
 #### Objetivos
 Al finalizar este tema podrás: distinguir qué comportamientos valida fielmente un emulador local (contratos de API, rutas, serialización) y qué aspectos requieren validación en la nube real (IAM estricto, latencia de red, límites y facturación). Necesitas tu carpeta de laboratorio y puedes hacer el ejercicio aunque Docker no esté instalado.
 
-> **Problema real:** Confiar ciegamente en que "funcionó en local" lleva a fallos en producción cuando una política IAM deniega un `PutObject`, un cold start supera el timeout del cliente o un volumen de datos real dispara costos inesperados de transferencia.
+**Problema real:** Confiar ciegamente en que "funcionó en local" lleva a fallos en producción cuando una política IAM deniega un `PutObject`, un cold start supera el timeout del cliente o un volumen de datos real dispara costos inesperados de transferencia.
 
-> **Modelo mental:** Un emulador local es un simulador de contratos funcionales (rápido, gratuito y determinista), pero no replica la física de red distribuida, la evaluación exhaustiva de permisos ni los medidores de facturación del proveedor real.
+**Modelo mental:** Un emulador local es un simulador de contratos funcionales (rápido, gratuito y determinista), pero no replica la física de red distribuida, la evaluación exhaustiva de permisos ni los medidores de facturación del proveedor real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Paridad funcional vs paridad operativa:** Grado en que un emulador reproduce la forma de las peticiones/respuestas de la API frente a cómo reproduce límites, latencia y seguridad de producción.
 - **Contrato de API:** Estructura exacta de parámetros, cabeceras, códigos HTTP y payloads JSON/XML que espera un servicio cloud.
 - **Límite de servicio (Quota):** Tope máximo impuesto por el proveedor real (por ejemplo solicitudes por segundo, tamaño de payload o roles permitidos) que normalmente no aplica en local.
@@ -393,9 +364,7 @@ Al finalizar este tema podrás: distinguir qué comportamientos valida fielmente
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Dar por probada la seguridad IAM o los tiempos de respuesta bajo carga porque el flujo pasó contra `localhost:4566`; en local muchas validaciones de permisos o cuotas son permisivas por defecto.
+**Trampa común:** Dar por probada la seguridad IAM o los tiempos de respuesta bajo carga porque el flujo pasó contra `localhost:4566`; en local muchas validaciones de permisos o cuotas son permisivas por defecto.
 
 ```bash
 curl -i http://localhost:4566/_floci/health
@@ -416,9 +385,9 @@ Ejecuta `curl -i http://localhost:4566/_floci/health` y redacta en `mi-ruta/bita
 #### Objetivos
 Al finalizar este tema podrás: aplicar en cada módulo el ciclo teoría-laboratorio-evaluación registrando avances versionados en Git y verificando la identidad configurada contra el emulador local. Conceptos clave: ciclo teoría-práctica-evaluación, entregable verificable, autoevaluación con criterios de éxito. Prerrequisitos: una terminal con Git y AWS CLI disponibles.
 
-> **Problema real:** Saltarse la fase teórica para copiar comandos o terminar un laboratorio sin validar criterios de éxito genera una falsa sensación de dominio que se rompe al primer cambio de requisitos o incidente real.
+**Problema real:** Saltarse la fase teórica para copiar comandos o terminar un laboratorio sin validar criterios de éxito genera una falsa sensación de dominio que se rompe al primer cambio de requisitos o incidente real.
 
-> **Modelo mental:** Cada módulo sigue un bucle cerrado de ingeniería: comprender el modelo mental del servicio (Capa 1), construir e instrumentar en local con verificación inmediata (Capa 2) y consolidar evidencia reproducible en control de versiones.
+**Modelo mental:** Cada módulo sigue un bucle cerrado de ingeniería: comprender el modelo mental del servicio (Capa 1), construir e instrumentar en local con verificación inmediata (Capa 2) y consolidar evidencia reproducible en control de versiones.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -432,7 +401,7 @@ flowchart LR
 2. **Laboratorio guiado con verificación:** Ejecutas cada operación contra tu entorno Floci local y compruebas la salida real; ver el cambio en el servicio fija el concepto mucho mejor que solo leerlo.
 3. **Ejercicios sin ayuda y resumen:** Resuelves los retos de forma autónoma y cierras con el checklist final, convirtiendo la exposición pasiva en habilidad reproducible.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Ciclo teoría-práctica-evaluación:** Método iterativo donde cada concepto se estudia primero, se implementa en laboratorio después y se comprueba mediante una salida verificable.
 - **Control de versiones (`git`):** Sistema que guarda instantáneas inmutables de tus archivos y bitácoras para rastrear cambios y revertir errores.
 - **Identidad de llamada (`sts get-caller-identity`):** Operación de solo lectura que confirma qué credenciales y cuenta están activas antes de ejecutar comandos destructivos.
@@ -444,9 +413,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Ejecutar comandos `aws` sin pasar `--endpoint-url http://localhost:4566` (ni tener `AWS_ENDPOINT_URL` exportado), lo que intenta conectarse a AWS real y falla con `InvalidClientTokenId` o toca recursos equivocados si hay un perfil real configurado.
+**Trampa común:** Ejecutar comandos `aws` sin pasar `--endpoint-url http://localhost:4566` (ni tener `AWS_ENDPOINT_URL` exportado), lo que intenta conectarse a AWS real y falla con `InvalidClientTokenId` o toca recursos equivocados si hay un perfil real configurado.
 
 ```bash
 mkdir -p academia-cloud/src && cd academia-cloud
@@ -475,9 +442,9 @@ Actualiza `src/study-log.md` marcando `- Laboratorio: completado`, haz un segund
 #### Objetivos
 Al finalizar este tema podrás: distinguir los modelos de servicio IaaS, PaaS y SaaS y consultar regiones y zonas de disponibilidad para fundamentar decisiones de latencia, costo y residencia de datos. Prerrequisitos: ten a mano la AWS CLI configurada contra el emulador local del curso (levántalo con `docker compose up -d aws-local` desde tu carpeta de laboratorio y exporta `AWS_ENDPOINT_URL=http://localhost:4566` junto con las credenciales `test` del laboratorio de este módulo) o una cuenta real en modo solo lectura.
 
-> **Problema real:** Desplegar una aplicación en una sola Zona de Disponibilidad o elegir `us-east-1` por costumbre cuando tus usuarios y regulaciones exigen `sa-east-1` provoca caídas totales ante el fallo de un centro de datos o multas por residencia de datos.
+**Problema real:** Desplegar una aplicación en una sola Zona de Disponibilidad o elegir `us-east-1` por costumbre cuando tus usuarios y regulaciones exigen `sa-east-1` provoca caídas totales ante el fallo de un centro de datos o multas por residencia de datos.
 
-> **Modelo mental:** IaaS, PaaS y SaaS mueven la frontera de responsabilidad entre tú y el proveedor (desde administrar el sistema operativo hasta solo consumir el software), mientras que una Región agrupa geográficamente múltiples Zonas de Disponibilidad aisladas físicamente entre sí para tolerar fallos.
+**Modelo mental:** IaaS, PaaS y SaaS mueven la frontera de responsabilidad entre tú y el proveedor (desde administrar el sistema operativo hasta solo consumir el software), mientras que una Región agrupa geográficamente múltiples Zonas de Disponibilidad aisladas físicamente entre sí para tolerar fallos.
 
 #### LA IDEA EN UNA FRASE
 **Ten a mano la AWS CLI configurada contra el emulador local del curso (levántalo con docker compose up -d aws-local desde tu carpeta de laboratorio y exporta AWS_ENDPOINT_URL=http://localhost:4566 junto con las credenciales test del laboratorio de este módulo) o una cuenta real en modo solo lectura.**
@@ -495,7 +462,7 @@ flowchart TB
 2. **Aislamiento de fallos entre AZ:** Dentro de esa región, la aplicación se replica en las zonas de disponibilidad `a`, `b` y `c`, mientras la base primaria vive en `AZ a` y su réplica sincronizada en `AZ b`.
 3. **Causa y efecto ante una caída:** Si `AZ a` sufre un corte eléctrico o de red, el tráfico sigue atendiéndose en `AZ b` y `AZ c` y la réplica puede promoverse a primaria sin tumbar el servicio completo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **IaaS / PaaS / SaaS:** Modelos que definen cuánta infraestructura gestionas: servidores virtuales (IaaS), plataforma de ejecución sin parchear el SO (PaaS) o aplicación lista para usar (SaaS).
 - **Región:** Ubicación geográfica independiente (como `us-east-1` o `sa-east-1`) que aísla datos, precios y disponibilidad de servicios.
 - **Zona de Disponibilidad (AZ):** Uno o más centros de datos físicamente separados dentro de una misma región, con energía y red independientes pero conectados por enlaces de baja latencia.
@@ -507,9 +474,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Crear recursos en una región distinta a la configurada en `AWS_DEFAULT_REGION` y luego creer que "desaparecieron" porque las consultas posteriores apuntan a otra región, o no considerar que los precios y servicios disponibles varían de una región a otra.
+**Trampa común:** Crear recursos en una región distinta a la configurada en `AWS_DEFAULT_REGION` y luego creer que "desaparecieron" porque las consultas posteriores apuntan a otra región, o no considerar que los precios y servicios disponibles varían de una región a otra.
 
 ```markdown
 # Decisión de región para RutaFlow
@@ -541,4 +506,40 @@ Con las variables `AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KE
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 1: Laboratorio Floci](/curso/cloud/1) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Laboratorio DevOps con Floci: ejercicios verificables**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Introducción y preparación** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Introducción y preparación** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Introducción y preparación** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

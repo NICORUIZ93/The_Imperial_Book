@@ -1,7 +1,5 @@
 # Módulo 11: Mensajería asíncrona con RabbitMQ y Spring AMQP
 
-> **De dónde venimos:** En el [Módulo 10: Concurrencia y Virtual Threads](/curso/spring-boot/10) dejaste listo en `~/labs/spring-boot/aurora-api`: *Configuración spring.threads.virtual.enabled=true y TaskExecutor acotado con TaskDecorator de MDC*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Mensajería asíncrona con RabbitMQ y Spring AMQP**.
-
 ## Aprende construyendo
 
 ### Tema 1: Declarar Exchanges, Colas y Bindings con Spring AMQP · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - enviar `record`s en JSON usando `Jackson2JsonMessageConverter` en `RabbitTemplate`
 - entender la ruta Productor -> Exchange -> Routing Key -> Queue -> Consumidor
 
-> **Antes de empezar:** En RabbitMQ nunca publicas directo a una cola: publicas a un **Exchange** con una *routing key* (`pedido.creado`), y el Exchange enruta el mensaje a las colas suscritas.
+**Problema real:** Un equipo usa la serialización binaria por defecto de Java en RabbitMQ: los mensajes son ilegibles en la consola web y fallan si otro servicio en Node o Python intenta leerlos.
 
-> **Problema real:** Un equipo usa la serialización binaria por defecto de Java en RabbitMQ: los mensajes son ilegibles en la consola web y fallan si otro servicio en Node o Python intenta leerlos.
-
-> **Modelo mental:** El Exchange es la oficina postal que lee la dirección (`pedido.creado`), el Binding es la regla de reparto y la Queue durable es el buzón resistente a reinicios donde esperan los paquetes.
+**Modelo mental:** El Exchange es la oficina postal que lee la dirección (`pedido.creado`), el Binding es la regla de reparto y la Queue durable es el buzón resistente a reinicios donde esperan los paquetes.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Crear colas durables (`QueueBuilder.durable(...)`):** Sobreviven si el broker RabbitMQ se reinicia.
 3. **Adjuntar `deadLetterExchange` desde el diseño:** Todo mensaje venenoso tendrá adónde ir sin atascar la cola principal.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`TopicExchange`:** Intercambiador AMQP que enruta mensajes según patrones de *routing key* (`pedido.*`, `pedido.#`).
 - **`Jackson2JsonMessageConverter`:** Conversor de Spring AMQP que serializa y deserializa automáticamente mensajes en JSON.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/mensajeria/RabbitConfig.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -96,18 +90,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 Cuando Spring conecta con RabbitMQ, `RabbitAdmin` crea automáticamente el exchange, la cola principal, la DLQ y el binding en JSON.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** Cambiar argumentos `x-dead-letter-*` de una cola ya creada en RabbitMQ sin borrar/recrear la cola: el broker rechaza con `PRECONDITION_FAILED`.
 
-> **Si algo falla:**
-> - **`AmqpConnectException` al arrancar:** Levanta RabbitMQ local con `docker run -d --name rabbit -p 5672:5672 -p 15672:15672 rabbitmq:3-management-alpine`.
-
-> **Dudas frecuentes:**
-> - *¿Qué puerto usa AMQP y cuál la UI web?* AMQP usa `5672` y la consola de gestión `http://localhost:15672` (`guest`/`guest`).
+**Si algo falla:**
+- **`AmqpConnectException` al arrancar:** Levanta RabbitMQ local con `docker run -d --name rabbit -p 5672:5672 -p 15672:15672 rabbitmq:3-management-alpine`.
 
 #### Ejercicio verificable 1
 ¿Qué bean de Spring AMQP debes declarar para enviar y recibir mensajes en JSON en lugar de serialización binaria de Java?
@@ -127,11 +118,9 @@ Al terminar este tema sabrás:
 - limitar cuántos mensajes sin confirmar recibe cada worker usando `prefetch`
 - evitar bucles infinitos de reencolado (*poison pill*) lanzando `AmqpRejectAndDontRequeueException`
 
-> **Antes de empezar:** Si un `@RabbitListener` lanza una excepción sin límite de reintentos, RabbitMQ reencola el mismo mensaje roto mil veces por segundo congelando el consumidor.
+**Problema real:** Un mensaje con JSON mal formado o un SKU borrado entra en bucle infinito `reject -> requeue -> error` saturando al 100 % la CPU del worker.
 
-> **Problema real:** Un mensaje con JSON mal formado o un SKU borrado entra en bucle infinito `reject -> requeue -> error` saturando al 100 % la CPU del worker.
-
-> **Modelo mental:** La **DLQ (Dead Letter Queue)** es el carril de estacionamiento de emergencia: tras 3 intentos fallidos, el mensaje problemático se aparta a `aurora.envios.dlq` para inspección humana y los pedidos sanos siguen fluyendo.
+**Modelo mental:** La **DLQ (Dead Letter Queue)** es el carril de estacionamiento de emergencia: tras 3 intentos fallidos, el mensaje problemático se aparta a `aurora.envios.dlq` para inspección humana y los pedidos sanos siguen fluyendo.
 
 #### Cómo funciona
 
@@ -146,7 +135,7 @@ flowchart LR
 2. **Desactivar `default-requeue-rejected: false`:** Cuando se agotan los reintentos, RabbitMQ mueve el mensaje a la DLQ en vez de reencolarlo infinitamente.
 3. **Acotar `prefetch` (ej. `10`):** Reparte trabajo de forma justa entre varias réplicas del consumidor.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Poison pill:** Mensaje corrupto o permanentemente inválido que provoca fallo repetido en cualquier consumidor que intenta procesarlo.
 - **DLQ (Dead Letter Queue):** Cola secundaria donde se desvían los mensajes rechazados o expirados para diagnóstico y reproceso seguro.
 
@@ -156,8 +145,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/mensajeria/EnviosListener.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -199,18 +186,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 Si falta `pedidoId` (error permanente que nunca se arreglará reintentando), lanzar `AmqpRejectAndDontRequeueException` lo envía directo a `aurora.envios.dlq`.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** Dejar `default-requeue-rejected: true` sin límite de reintentos: un solo mensaje malo bloquea la cola entera en un bucle infinito.
 
-> **Si algo falla:**
-> - **Mensajes quedan en `Unacked` para siempre:** Asegúrate de no atrapar y bloquear el hilo indefinidamente dentro del listener y configura timeouts de BD/HTTP.
-
-> **Dudas frecuentes:**
-> - *¿Qué pasa si el consumidor procesa dos veces el mismo `pedidoId`?* En sistemas *at-least-once* debes diseñar el consumidor idempotente (guardando `pedidoId` procesado en tabla `UNIQUE`).
+**Si algo falla:**
+- **Mensajes quedan en `Unacked` para siempre:** Asegúrate de no atrapar y bloquear el hilo indefinidamente dentro del listener y configura timeouts de BD/HTTP.
 
 #### Ejercicio verificable 2
 ¿Qué excepción de Spring AMQP envía un mensaje permanentemente inválido directo a la DLQ sin reencolarlo?
@@ -230,11 +214,9 @@ Al terminar este tema sabrás:
 - entender por qué `convertAndSend` sin confirmaciones es *fire-and-forget*
 - saber cuándo combinar RabbitMQ con el patrón Outbox si no puedes perder ningún evento
 
-> **Antes de empezar:** Llamar a `rabbitTemplate.convertAndSend(...)` devuelve inmediatamente tras escribir en el socket TCP, pero si el broker se cae justo antes de persistir el mensaje, el evento se pierde.
+**Problema real:** Un reinicio brusco de RabbitMQ descarta 12 pedidos confirmados porque el publicador asumió éxito sin esperar ACK del broker.
 
-> **Problema real:** Un reinicio brusco de RabbitMQ descarta 12 pedidos confirmados porque el publicador asumió éxito sin esperar ACK del broker.
-
-> **Modelo mental:** Sin *Publisher Confirms* es echar una carta al buzón sin recibo; con `publisher-confirm-type: correlated` el correo te devuelve un comprobante firmado confirmando que quedó registrado.
+**Modelo mental:** Sin *Publisher Confirms* es echar una carta al buzón sin recibo; con `publisher-confirm-type: correlated` el correo te devuelve un comprobante firmado confirmando que quedó registrado.
 
 #### Cómo funciona
 
@@ -248,7 +230,7 @@ flowchart LR
 2. **Adjuntar `CorrelationData(pedidoId)`:** Identifica exactamente qué mensaje fue confirmado o rechazado en el callback.
 3. **Persistir antes si el evento es crítico:** En el Módulo 12 verás el patrón Transactional Outbox para garantizar cero pérdida entre BD y broker.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Publisher Confirms:** Extensión AMQP mediante la cual RabbitMQ responde ACK/NACK al productor tras aceptar y persistir un mensaje.
 - **At-least-once:** Semántica de entrega que garantiza no perder mensajes pero exige consumidores idempotentes ante posibles duplicados.
 
@@ -258,8 +240,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/mensajeria/PedidoAmqpPublisher.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -296,18 +276,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 Cada publicación lleva `CorrelationData(msg.pedidoId())` para vincular confirmaciones ACK/NACK del broker con el pedido exacto.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
-> **Trampa común:** Hacer doble escritura (`repo.save(pedido)` + `rabbitTemplate.convertAndSend(...)`) creyendo que es atómica: si la JVM cae entre ambas líneas, el pedido queda guardado pero nunca se emite el evento.
+**Trampa común:** Hacer doble escritura (`repo.save(pedido)` + `rabbitTemplate.convertAndSend(...)`) creyendo que es atómica: si la JVM cae entre ambas líneas, el pedido queda guardado pero nunca se emite el evento.
 
-> **Si algo falla:**
-> - **El mensaje se pierde porque ninguna cola hizo match con la routing key:** Activa `publisher-returns: true` y `template.mandatory: true` para recibir aviso de mensajes no enrutables.
-
-> **Dudas frecuentes:**
-> - *¿RabbitMQ o Kafka?* RabbitMQ brilla en colas de tareas, enrutamiento flexible y trabajo por mensaje; Kafka (Módulo 12) brilla en logs de eventos durables, múltiples consumidores independientes y replay histórico.
+**Si algo falla:**
+- **El mensaje se pierde porque ninguna cola hizo match con la routing key:** Activa `publisher-returns: true` y `template.mandatory: true` para recibir aviso de mensajes no enrutables.
 
 #### Ejercicio verificable 3
 ¿Qué ocurre si guardas en PostgreSQL y luego llamas a `rabbitTemplate.convertAndSend` y el proceso muere justo entre ambas líneas?
@@ -316,4 +293,40 @@ Cada publicación lleva `CorrelationData(msg.pedidoId())` para vincular confirma
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Productor y consumidor Spring AMQP sobre cola durable con DLQ configurada en RabbitMQ* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 12: Kafka e idempotencia](/curso/spring-boot/12) continuaremos sobre estos mismos archivos para avanzar a **Eventos a escala con Apache Kafka, idempotencia y Outbox**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Mensajería asíncrona con RabbitMQ y Spring AMQP** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Mensajería asíncrona con RabbitMQ y Spring AMQP** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Mensajería asíncrona con RabbitMQ y Spring AMQP** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

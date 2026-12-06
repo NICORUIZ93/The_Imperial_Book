@@ -1,8 +1,6 @@
 # Módulo 15: Estabilidad y criterio de Routh-Hurwitz
 
-> Para un polinomio de tercer orden o superior, hallar raíces a mano es impráctico. El criterio de Routh-Hurwitz determina cuántas raíces viven en el semiplano derecho sin factorizar el polinomio y permite calcular el rango exacto de ganancias \(K\) que mantienen el lazo estable.
-
-> **De dónde venimos:** En el [Módulo 14: Error estacionario](/curso/control-1/14) cerraste *Práctica verificable de Error estacionario*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Estabilidad y criterio de Routh-Hurwitz**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
+Para un polinomio de tercer orden o superior, hallar raíces a mano es impráctico. El criterio de Routh-Hurwitz determina cuántas raíces viven en el semiplano derecho sin factorizar el polinomio y permite calcular el rango exacto de ganancias \(K\) que mantienen el lazo estable.
 
 ## Aprende construyendo
 
@@ -19,18 +17,13 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `estabilidad BIBO`, `semiplano izquierdo`, `polos`, `marginalmente estable`
 
-> **Problema real:** Un controlador funciona perfecto en simulación ideal, pero al subir la ganancia un polo cruza al semiplano derecho (\(+\sigma > 0\)): ante un pequeño escalón de entrada, la salida crece exponencialmente sin control hasta saturar o dañar el actuador.
+**Problema real:** Un controlador funciona perfecto en simulación ideal, pero al subir la ganancia un polo cruza al semiplano derecho (\(+\sigma > 0\)): ante un pequeño escalón de entrada, la salida crece exponencialmente sin control hasta saturar o dañar el actuador.
 
-> **Modelo mental:** Cada polo es un modo natural \(e^{\sigma t}\). Si todos los polos viven en el semiplano izquierdo (\(\sigma < 0\)), las perturbaciones se apagan solas; si al menos uno cruza al lado derecho (\(\sigma > 0\)), la energía se amplifica sola sin freno.
+**Modelo mental:** Cada polo es un modo natural \(e^{\sigma t}\). Si todos los polos viven en el semiplano izquierdo (\(\sigma < 0\)), las perturbaciones se apagan solas; si al menos uno cruza al lado derecho (\(\sigma > 0\)), la energía se amplifica sola sin freno.
 
-#### Glosario del tema
-
-**estabilidad BIBO**
-- **Definición técnica:** Propiedad de un sistema lineal por la cual toda entrada acotada produce una salida acotada para condiciones iniciales nulas, equivalente a que todos los polos de \(G(s)\) tengan parte real estrictamente negativa.
-- **En palabras sencillas:** Si das empujones finitos al sistema, la respuesta nunca explota hacia infinito.
+#### Conceptos clave
+- **estabilidad BIBO:** Propiedad de un sistema lineal por la cual toda entrada acotada produce una salida acotada para condiciones iniciales nulas, equivalente a que todos los polos de \(G(s)\) tengan parte real estrictamente negativa.
 - **Dónde se rompe la comparación:** Un polo simple sobre el eje imaginario (\(s = 0\) o \(\pm j\omega\)) parece estable ante el impulso, pero un integrador puro \(1/s\) diverge ante un escalón constante; por eso **no es BIBO estable**, sino marginalmente estable.
-- **Ejemplo:** \(G(s) = \frac{1}{(s+1)(s+3)}\) tiene polos en \(-1\) y \(-3\): ambos \(< 0\), es BIBO estable.
-- **Error típico:** Confundir estabilidad con rapidez: un polo en \(-0.01\) es estable aunque tarde minutos en asentarse.
 
 #### CÓMO FUNCIONA
 
@@ -49,8 +42,6 @@ Respuesta: No; basta un polo con parte real positiva (`+0.2`) en el semiplano de
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -94,9 +85,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `arreglo de Routh`, `primera columna`, `cambios de signo`
 
-> **Problema real:** Tienes \(s^4 + 2s^3 + 3s^2 + 4s + 5 = 0\). Todos los coeficientes son positivos, así que la inspección rápida parece aprobarlo, pero ¿seguro que no tiene un par de polos en el semiplano derecho?
+**Problema real:** Tienes \(s^4 + 2s^3 + 3s^2 + 4s + 5 = 0\). Todos los coeficientes son positivos, así que la inspección rápida parece aprobarlo, pero ¿seguro que no tiene un par de polos en el semiplano derecho?
 
-> **Modelo mental:** La primera columna de Routh es un detector de cruces: cada vez que cambias de signo al bajar de una fila a la siguiente en esa columna izquierda, hay exactamente un polo escondido en el lado derecho inestable.
+**Modelo mental:** La primera columna de Routh es un detector de cruces: cada vez que cambias de signo al bajar de una fila a la siguiente en esa columna izquierda, hay exactamente un polo escondido en el lado derecho inestable.
 
 #### CÓMO FUNCIONA
 
@@ -118,8 +109,6 @@ Respuesta: **2 raíces** (un cambio de `+3` a `-2` y otro cambio de `-2` a `+5`)
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -164,9 +153,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `cero aislado ε`, `fila de ceros`, `polinomio auxiliar`, `derivada dA/ds`
 
-> **Problema real:** Al calcular la fila de \(s^1\) te queda `0 0`. Si te detienes ahí pierdes la cuenta de estabilidad o ignoras que el sistema está oscilando sostenidamente sobre el eje imaginario.
+**Problema real:** Al calcular la fila de \(s^1\) te queda `0 0`. Si te detienes ahí pierdes la cuenta de estabilidad o ignoras que el sistema está oscilando sostenidamente sobre el eje imaginario.
 
-> **Modelo mental:** Una fila completa de ceros no es un error de cálculo: es una alarma que avisa que hay raíces simétricas (como \(\pm j\omega\)). El polinomio auxiliar \(A(s)\) de la fila de arriba guarda exactamente esas raíces simétricas, y su derivada desatasca la tabla para seguir contando.
+**Modelo mental:** Una fila completa de ceros no es un error de cálculo: es una alarma que avisa que hay raíces simétricas (como \(\pm j\omega\)). El polinomio auxiliar \(A(s)\) de la fila de arriba guarda exactamente esas raíces simétricas, y su derivada desatasca la tabla para seguir contando.
 
 #### CÓMO FUNCIONA
 
@@ -176,7 +165,7 @@ En \(s^3 + 2s^2 + 4s + 8\):
 - Fila \(s^1\) da `0`: derivas \(A'(s) = 4s\) y pones `4` en \(s^1\).
 - \(A(s) = 0 \implies 2s^2 + 8 = 0 \implies s = \pm 2j\) (oscilación sostenida).
 
-> **Trampa común:** En una fila completa de ceros, NO sustituyas la fila por \(\varepsilon\); usa siempre la derivada del polinomio auxiliar de la fila inmediatamente superior.
+**Trampa común:** En una fila completa de ceros, NO sustituyas la fila por \(\varepsilon\); usa siempre la derivada del polinomio auxiliar de la fila inmediatamente superior.
 
 #### Checkpoint 3.1
 ¿Qué indica físicamente una fila completa de ceros en Routh cuando no hay cambios de signo arriba ni abajo?
@@ -187,8 +176,6 @@ Respuesta: Presencia de raíces simétricas sobre el eje imaginario (\(\pm j\ome
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -240,7 +227,7 @@ Para \(s(s+1)(s+2) + K = s^3 + 3s^2 + 2s + K = 0\):
 - Fila \(s^0\): `K`
 Exigiendo todos \(> 0\): \(0 < K < 6\). En \(K_{\text{crit}} = 6\), la fila \(s^2\) da \(A(s) = 3s^2 + 6 = 0 \implies s = \pm j\sqrt{2}\text{ rad/s}\).
 
-> **Trampa común:** Olvidar la condición de la última fila (`K > 0`): un rango incompleto como `K < 6` permitiría ganancias negativas inestables.
+**Trampa común:** Olvidar la condición de la última fila (`K > 0`): un rango incompleto como `K < 6` permitiría ganancias negativas inestables.
 
 #### Checkpoint 4.1
 En \(s^3 + 3s^2 + 2s + K = 0\), ¿qué rango exacto de \(K\) hace que la primera columna sea estrictamente positiva?
@@ -251,8 +238,6 @@ Respuesta: \(0 < K < 6\).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -287,4 +272,40 @@ De \(\frac{6 - K}{3} > 0\) resulta \(K < 6\), luego en \(K = 6\) la fila de \(s^
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 16: Zona de diseño](/curso/control-1/16) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Plano s, estabilidad y zona de diseño**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Estabilidad y criterio de Routh-Hurwitz** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Estabilidad y criterio de Routh-Hurwitz** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Estabilidad y criterio de Routh-Hurwitz** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

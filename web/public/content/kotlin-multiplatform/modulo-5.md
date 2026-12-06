@@ -1,7 +1,5 @@
 # Módulo 5: Interoperabilidad con iOS
 
-> **De dónde venimos:** En el [Módulo 4: Compose Multiplatform](/curso/kotlin-multiplatform/4) cerraste *Práctica verificable de Compose Multiplatform*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Interoperabilidad con iOS**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
-
 ## Aprende construyendo
 
 ### Tema 1: El framework generado para iOS · Avanzado · 40 min
@@ -16,9 +14,9 @@ Al finalizar este tema podrás:
 - Distinguir qué símbolos de Kotlin (`public` frente a `internal`) y qué arquitecturas (`iosSimulatorArm64` e `iosArm64`) compila Kotlin/Native en el framework.
 - Validar la integridad de un framework generado mediante un script automatizado con `plutil` antes de integrarlo en Xcode.
 
-> **Problema real:** Un equipo actualiza la configuración de Gradle en `shared`, genera `Shared.framework` y al abrir Xcode la compilación de Swift falla con `No such module 'Shared'` o no encuentra una clase recién añadida. Sin verificar `Info.plist` (`CFBundlePackageType = FMWK`), el `module.modulemap` y las cabeceras exportadas, el equipo pierde horas depurando cachés de DerivedData cuando el fallo estaba en el empaquetado del framework.
+**Problema real:** Un equipo actualiza la configuración de Gradle en `shared`, genera `Shared.framework` y al abrir Xcode la compilación de Swift falla con `No such module 'Shared'` o no encuentra una clase recién añadida. Sin verificar `Info.plist` (`CFBundlePackageType = FMWK`), el `module.modulemap` y las cabeceras exportadas, el equipo pierde horas depurando cachés de DerivedData cuando el fallo estaba en el empaquetado del framework.
 
-> **Modelo mental:** Swift no lee código fuente ni bytecode de Kotlin directamente: consume un módulo Objective-C estándar descrito por un contrato de tres piezas (`Info.plist` identifica el bundle como `FMWK`, `module.modulemap` declara el *umbrella header* y `Shared.h` expone las declaraciones `@interface` de las clases públicas). Todo símbolo marcado como `internal` en `commonMain` se queda fuera de `Shared.h` y es invisible para Swift.
+**Modelo mental:** Swift no lee código fuente ni bytecode de Kotlin directamente: consume un módulo Objective-C estándar descrito por un contrato de tres piezas (`Info.plist` identifica el bundle como `FMWK`, `module.modulemap` declara el *umbrella header* y `Shared.h` expone las declaraciones `@interface` de las clases públicas). Todo símbolo marcado como `internal` en `commonMain` se queda fuera de `Shared.h` y es invisible para Swift.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -36,8 +34,7 @@ flowchart LR
 2. **Empaquetado como módulo Objective-C/Apple:** Gradle ensambla `Shared.framework` con sus tres contratos (`Info.plist` con `FMWK`, `module.modulemap` y el *umbrella header* `Shared.h`) para que Clang y Xcode lo reconozcan al ejecutar `import Shared`.
 3. **Control estricto de visibilidad:** Solo las declaraciones `public` se traducen al header exportado; cualquier símbolo marcado `internal` queda oculto y no aparece disponible desde Swift.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Umbrella header (`Shared.h`):** Cabecera Objective-C principal declarada en `module.modulemap` que agrupa todas las declaraciones públicas que Kotlin/Native expone hacia Swift.
 - **`module.modulemap`:** Archivo de metadatos de Clang dentro de `Modules/` que indica al compilador de Swift cómo importar las cabeceras C/Objective-C del framework como un módulo nombrado.
 - **`CFBundlePackageType` (`FMWK`):** Clave obligatoria en `Info.plist` que identifica al directorio como un framework Apple válido para Xcode y el enlazador dinámico/estático.
@@ -48,8 +45,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo && cd ejemplo
@@ -146,12 +141,11 @@ Al finalizar este tema podrás:
 - Comprobar por qué un `switch` en Swift sobre una `sealed class` de Kotlin requiere rama `default:` y no garantiza exhaustividad en tiempo de compilación.
 - Ejecutar la suite de pruebas de `shared` para verificar el contrato de tipos antes de consumirlo en la capa Swift.
 
-> **Problema real:** Un desarrollador añade una nueva subclase `ResultadoSinConexion` a una `sealed class Resultado` en `commonMain`. En Android, el compilador de Kotlin detiene el build porque el `when` dejó de ser exhaustivo; en iOS, el `switch` de Swift sigue compilando sin advertencias porque cae silenciosamente en `default: break`, dejando la pantalla en blanco en producción cuando el usuario pierde conexión.
+**Problema real:** Un desarrollador añade una nueva subclase `ResultadoSinConexion` a una `sealed class Resultado` en `commonMain`. En Android, el compilador de Kotlin detiene el build porque el `when` dejó de ser exhaustivo; en iOS, el `switch` de Swift sigue compilando sin advertencias porque cae silenciosamente en `default: break`, dejando la pantalla en blanco en producción cuando el usuario pierde conexión.
 
-> **Modelo mental:** Debido a que Kotlin/Native interoperaba históricamente a través de Objective-C (que no tiene tipos suma ni `enum` con valores asociados), una `sealed class` de Kotlin llega a Swift como una jerarquía abierta de clases que heredan de `NSObject`. Para el compilador de Swift, cualquier clase puede tener subclases desconocidas en tiempo de compilación, por lo que exige una cláusula `default:` y pierde la comprobación de exhaustividad que sí existe en Kotlin.
+**Modelo mental:** Debido a que Kotlin/Native interoperaba históricamente a través de Objective-C (que no tiene tipos suma ni `enum` con valores asociados), una `sealed class` de Kotlin llega a Swift como una jerarquía abierta de clases que heredan de `NSObject`. Para el compilador de Swift, cualquier clase puede tener subclases desconocidas en tiempo de compilación, por lo que exige una cláusula `default:` y pierde la comprobación de exhaustividad que sí existe en Kotlin.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Puente Objective-C:** Capa intermedia de cabeceras generadas por Kotlin/Native mediante la cual Swift importa tipos Kotlin, restringiendo el mapeo a construcciones representables en Objective-C.
 - **Exhaustividad en compilación:** Garantía del compilador (presente en `when` sobre `sealed class` en Kotlin) de que todos los subtipos posibles están contemplados; se pierde al cruzar a Swift como clases Objective-C.
 - **Prefijo de módulo (`Shared...`):** Prefijo que Kotlin/Native antepone a los nombres de clases en la cabecera generada (como `SharedUsuario`) para evitar colisiones en el espacio de nombres plano de Objective-C.
@@ -162,8 +156,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```swift
 import Shared
@@ -204,9 +196,9 @@ Al finalizar este tema podrás:
 - Declarar `@Throws` en Kotlin para propagar excepciones de negocio controladas hacia Swift sin provocar cierres abruptos de la aplicación.
 - Evaluar por qué Swift Package Manager (SPM) reemplaza a CocoaPods como mecanismo recomendado de distribución del framework KMP.
 
-> **Problema real:** Una función `suspend` en Kotlin lanza `TareasException` cuando el servidor responde `503`, pero el autor olvidó anotarla con `@Throws(TareasException::class)`. Al ejecutarse desde iOS, Kotlin/Native no convierte la excepción en un `NSError` para el callback de Swift sino que aborta el proceso nativo con un crash inmediato, o bien un adaptador con `withCheckedThrowingContinuation` olvida llamar a `continuation.resume` en la rama de error y deja la tarea colgada indefinidamente.
+**Problema real:** Una función `suspend` en Kotlin lanza `TareasException` cuando el servidor responde `503`, pero el autor olvidó anotarla con `@Throws(TareasException::class)`. Al ejecutarse desde iOS, Kotlin/Native no convierte la excepción en un `NSError` para el callback de Swift sino que aborta el proceso nativo con un crash inmediato, o bien un adaptador con `withCheckedThrowingContinuation` olvida llamar a `continuation.resume` en la rama de error y deja la tarea colgada indefinidamente.
 
-> **Modelo mental:** Las funciones `suspend` de Kotlin se exportan a Objective-C/Swift como métodos con un *completion handler* `(Resultado?, Error?) -> Void` (y en Swift 5.5+ también como puente `async`). Solo las excepciones declaradas en `@Throws` cruzan esa frontera como `Error` capturable en Swift; cualquier otra excepción se trata como fallo irrecuperable. En distribución, SPM integra el binario XCFramework de forma nativa en Xcode sin dependencias de Ruby/CocoaPods.
+**Modelo mental:** Las funciones `suspend` de Kotlin se exportan a Objective-C/Swift como métodos con un *completion handler* `(Resultado?, Error?) -> Void` (y en Swift 5.5+ también como puente `async`). Solo las excepciones declaradas en `@Throws` cruzan esa frontera como `Error` capturable en Swift; cualquier otra excepción se trata como fallo irrecuperable. En distribución, SPM integra el binario XCFramework de forma nativa en Xcode sin dependencias de Ruby/CocoaPods.
 
 #### LA ANALOGÍA
 Kotlin/Native exporta funciones suspend mediante completion handlers; desde Swift 5.5 también pueden importarse como funciones async. Para recibir errores de negocio en Swift, la función Kotlin debe declarar las excepciones con `@Throws`. La analogía: traducir "esperá aquí hasta que el resultado esté listo" hacia "cuando el resultado esté listo, ejecutá esta acción específica" — mismo efecto final, sintaxis distinta según las capacidades del idioma destino.
@@ -239,8 +231,7 @@ sharedRepository.obtenerTareas { tareas, error in
 **Transferencia al proyecto integrador «Núcleo móvil compartido»:** Adapta la consulta suspend para el consumidor Swift y cubre éxito, error y cancelación. Una prueba iOS debe terminar también en el camino de error, sin dejar una continuación pendiente.
 Como **siguiente** paso, lleva lo aprendido al próximo tema y conéctalo con el proyecto integrador del track.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`@Throws`:** Anotación de Kotlin/Native que declara explícitamente qué excepciones Kotlin deben traducirse a `NSError`/`Error` en Objective-C y Swift en lugar de terminar la app.
 - **`withCheckedThrowingContinuation`:** Primitiva de Swift Concurrency que envuelve una API basada en callbacks en una función `async throws`, verificando en tiempo de ejecución que la continuación se reanude exactamente una vez.
 - **Swift Package Manager (SPM):** Gestor de paquetes oficial integrado en Xcode que distribuye el `XCFramework` compartido sin requerir CocoaPods.
@@ -251,8 +242,6 @@ Como **siguiente** paso, lleva lo aprendido al próximo tema y conéctalo con el
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```swift
 sharedRepository.obtenerTareas { tareas, error in
@@ -315,7 +304,7 @@ import Shared
 }
 ```
 
-> **Trampa común:** Omitir la rama `else` en `withCheckedThrowingContinuation` o llamar a `continuation.resume(...)` más de una vez. Si `tareas` y `error` llegan ambos como `nil`, la continuación nunca se reanuda y la `Task` de Swift se cuelga con fuga de memoria; si se reanuda dos veces, Swift detiene la app con un error fatal.
+**Trampa común:** Omitir la rama `else` en `withCheckedThrowingContinuation` o llamar a `continuation.resume(...)` más de una vez. Si `tareas` y `error` llegan ambos como `nil`, la continuación nunca se reanuda y la `Task` de Swift se cuelga con fuga de memoria; si se reanuda dos veces, Swift detiene la app con un error fatal.
 
 #### Ejercicio verificable 3
 ¿Qué sucede en `contratoDeExitoYError()` si eliminas `@Throws(TareasException::class)` de `obtenerTareas(simularFallo: Boolean)` en Kotlin y ejecutas la llamada con `simularFallo: true` desde Swift?
@@ -336,9 +325,9 @@ Al finalizar este tema podrás:
 - Integrar vistas nativas de UIKit (como `MKMapView`) dentro de un árbol de Compose Multiplatform mediante `UIKitView(factory, update)`.
 - Evaluar los límites de rendimiento y coordinación de gestos y teclado al anidar ambos sistemas de renderizado en iOS.
 
-> **Problema real:** Un equipo migra una pantalla a Compose Multiplatform dentro de una app SwiftUI existente, pero necesita mantener `MKMapView` de MapKit para mostrar rutas de entrega. Si intenta recrear la vista nativa en cada recomposición o anida decenas de `UIKitView` dentro de un `LazyColumn`, la app sufre tirones de scroll, pérdida de estado del mapa y conflictos entre el gesto de arrastre del mapa y el desplazamiento de Compose.
+**Problema real:** Un equipo migra una pantalla a Compose Multiplatform dentro de una app SwiftUI existente, pero necesita mantener `MKMapView` de MapKit para mostrar rutas de entrega. Si intenta recrear la vista nativa en cada recomposición o anida decenas de `UIKitView` dentro de un `LazyColumn`, la app sufre tirones de scroll, pérdida de estado del mapa y conflictos entre el gesto de arrastre del mapa y el desplazamiento de Compose.
 
-> **Modelo mental:** En iOS, UIKit actúa como el puente universal entre SwiftUI y Compose Multiplatform: `ComposeUIViewController` empaqueta un lienzo Skiko/Compose dentro de un `UIViewController` estándar que SwiftUI hospeda con `UIViewControllerRepresentable`. En sentido inverso, `UIKitView` reserva una región del árbol de Compose para una `UIView` nativa real, separando su creación única (`factory`) de las actualizaciones de estado (`update`).
+**Modelo mental:** En iOS, UIKit actúa como el puente universal entre SwiftUI y Compose Multiplatform: `ComposeUIViewController` empaqueta un lienzo Skiko/Compose dentro de un `UIViewController` estándar que SwiftUI hospeda con `UIViewControllerRepresentable`. En sentido inverso, `UIKitView` reserva una región del árbol de Compose para una `UIView` nativa real, separando su creación única (`factory`) de las actualizaciones de estado (`update`).
 
 #### LA ANALOGÍA
 **Conceptos clave:** `ComposeUIViewController`, `UIViewControllerRepresentable`, `UIKitView`, `MKMapView`, ciclo de vida, `iosMain`.
@@ -368,8 +357,7 @@ flowchart TB
 
 La jerarquía resultante combina tres capas coordinadas en un mismo árbol de ventanas de iOS: SwiftUI controla la barra de navegación nativa (`NavigationStack`), `ComposeUIViewController` dibuja el contenido compartido de Compose y `UIKitView` delega el área del mapa directamente a `MKMapView`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`ComposeUIViewController`:** Constructor de `iosMain` que envuelve una jerarquía `@Composable` dentro de un `UIViewController` nativo de UIKit.
 - **`UIViewControllerRepresentable`:** Protocolo de SwiftUI que permite incrustar y gestionar el ciclo de vida de un `UIViewController` dentro de una vista SwiftUI.
 - **`UIKitView`:** Composable de interoperabilidad en Compose Multiplatform para iOS que instancia una `UIView` nativa en `factory` y sincroniza sus propiedades en `update`.
@@ -380,8 +368,6 @@ La jerarquía resultante combina tres capas coordinadas en un mismo árbol de ve
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package co.rutaflow.ios
@@ -449,7 +435,7 @@ La app de SwiftUI muestra la barra de navegación nativa «Resumen», el texto �
 El mapa responde a gestos de zoom y arrastre como cualquier mapa nativo.
 ```
 
-> **Trampa común:** Olvidar `.ignoresSafeArea(.keyboard)` en la vista SwiftUI que envuelve a `ComposeUIViewController` o realizar trabajo pesado dentro del bloque `update` de `UIKitView`. Sin `.ignoresSafeArea(.keyboard)`, SwiftUI y Compose ajustan ambos los márgenes del teclado provocando un doble desplazamiento; y ejecutar lógica costosa en `update` bloquea el hilo principal en cada recomposición.
+**Trampa común:** Olvidar `.ignoresSafeArea(.keyboard)` en la vista SwiftUI que envuelve a `ComposeUIViewController` o realizar trabajo pesado dentro del bloque `update` de `UIKitView`. Sin `.ignoresSafeArea(.keyboard)`, SwiftUI y Compose ajustan ambos los márgenes del teclado provocando un doble desplazamiento; y ejecutar lógica costosa en `update` bloquea el hilo principal en cada recomposición.
 
 #### Ejercicio verificable 4
 En `UIKitView(factory = { MKMapView() }, update = { mapa -> ... })`, ¿cuál es la responsabilidad exacta de `factory` frente a `update`, y qué pasaría si pusieras la creación de `MKMapView()` fuera de `factory`?
@@ -458,4 +444,40 @@ En `UIKitView(factory = { MKMapView() }, update = { mapa -> ... })`, ¿cuál es 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 6: Testing](/curso/kotlin-multiplatform/6) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing multiplataforma**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Interoperabilidad con iOS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Interoperabilidad con iOS** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Interoperabilidad con iOS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

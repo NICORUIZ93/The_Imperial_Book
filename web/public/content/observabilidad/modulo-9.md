@@ -1,7 +1,5 @@
 # Módulo 9: Proyecto final master Observabilidad: auditoría integral de aurora-obs
 
-> **De dónde venimos:** En el [Módulo 8: Profiling e Incidentes](/curso/observabilidad/8) dejaste listo en `~/labs/observabilidad/aurora-obs`: *Runbook de incidentes y plantilla de Postmortem blameless en aurora-obs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/observabilidad/aurora-obs`** de **Plataforma Tienda Aurora Obs (aurora-obs)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final master Observabilidad: auditoría integral de aurora-obs**.
-
 ## Aprende construyendo
 
 ### Tema 1: Ensamblar y ejecutar la verificación integral de los 3 pilares en aurora-obs · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - confirmar que todos los archivos de configuración prometheus, alertmanager y otel existen y no están vacíos: Integridad verificada
 - confirmar salida `0` en verde: Evidencia ejecutable real
 
-> **Antes de empezar:** Probamos en una sola ejecución real todos los componentes construidos en `~/labs/observabilidad/aurora-obs`.
+**Problema real:** Configurar logs, métricas y trazas en módulos separados sin confirmar que todos funcionan y cumplen estándares juntos.
 
-> **Problema real:** Configurar logs, métricas y trazas en módulos separados sin confirmar que todos funcionan y cumplen estándares juntos.
-
-> **Modelo mental:** Tu auditoría ejecuta el logger JSON, el wide event, la redacción PII, el exportador Prometheus, el normalizador de rutas, el generador W3C `traceparent` y comprueba tus archivos Prometheus/Alertmanager/OTel.
+**Modelo mental:** Tu auditoría ejecuta el logger JSON, el wide event, la redacción PII, el exportador Prometheus, el normalizador de rutas, el generador W3C `traceparent` y comprueba tus archivos Prometheus/Alertmanager/OTel.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Confirmar que todos los archivos de configuración Prometheus, Alertmanager y OTel existen y no están vacíos:** Integridad verificada.
 3. **Confirmar salida `0` en verde:** Evidencia ejecutable real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Auditoría de observabilidad:** Verificación automatizada de que los tres pilares, la privacidad PII y las reglas de alerta funcionan en conjunto.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `scripts/auditar_obs_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `src/logger.mjs`, `src/wide-event.mjs`, `src/redactar.mjs`, `src/metricas.mjs`, `src/normalizar-ruta.mjs`, `src/traza.mjs`, `prom/prometheus.yml`, `prom/red.promql`, `prom/alertas-slo.yaml`, `prom/alertmanager.yaml`, `otel/collector-config.yaml` · Comando para probarlo: `bash scripts/auditar_obs_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `scripts/auditar_obs_master.sh`:
 
@@ -69,18 +63,15 @@ bash scripts/auditar_obs_master.sh
 
 Acabas de probar de extremo a extremo todo tu stack real de observabilidad.
 
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER OBSERVABILIDAD AURORA-OBS: 100% VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== PROYECTO MASTER OBSERVABILIDAD AURORA-OBS: 100% VERDE ===
+```
 
 > **Trampa común:** Olvidar probar la redacción PII tras añadir nuevos campos a tus logs.
 
-> **Si algo falla:**
-> - **Nota:** Puedes conectar este mismo script dentro de tu pipeline de CI para garantizar que ninguna regresión rompa la telemetría.
-
-> **Dudas frecuentes:**
-> - *¿Qué es Observability-Driven Development?* Diseñar logs, métricas y trazas mientras escribes la feature, no después del primer incidente.
+**Si algo falla:**
+- **Nota:** Puedes conectar este mismo script dentro de tu pipeline de CI para garantizar que ninguna regresión rompa la telemetría.
 
 #### Ejercicio verificable 1
 ¿Qué 6 comprobaciones ejecutables realiza `scripts/auditar_obs_master.sh` sobre los scripts de `src/`?
@@ -100,11 +91,9 @@ Al terminar este tema sabrás:
 - re-ejecutar `bash scripts/auditar_obs_master.sh`: Verificación final en verde
 - preparado para integrar con docker compose y kubernetes: Listo para producción real
 
-> **Antes de empezar:** Cierra tu carpeta `~/labs/observabilidad/aurora-obs` documentando la arquitectura completa y cómo verificarla en un solo comando.
+**Problema real:** Instrumentación excelente pero sin un mapa claro de qué dashboards, SLOs y alertas existen.
 
-> **Problema real:** Instrumentación excelente pero sin un mapa claro de qué dashboards, SLOs y alertas existen.
-
-> **Modelo mental:** El `README.md` resume la arquitectura de telemetría, el comando único de auditoría y las guías de SLOs, incidentes y costes.
+**Modelo mental:** El `README.md` resume la arquitectura de telemetría, el comando único de auditoría y las guías de SLOs, incidentes y costes.
 
 #### Cómo funciona
 
@@ -117,7 +106,7 @@ flowchart LR
 2. **Re-ejecutar `bash scripts/auditar_obs_master.sh`:** Verificación final en verde.
 3. **Preparado para integrar con Docker Compose y Kubernetes:** Listo para producción real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Telemetría documentada:** Catálogo claro de métricas, SLOs, alertas y runbooks que cualquier ingeniero puede operar desde el primer día.
 
 </details>
@@ -126,8 +115,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `scripts/auditar_obs_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_obs_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `README.md`:
 
@@ -146,18 +133,15 @@ test -f README.md && bash scripts/auditar_obs_master.sh
 
 Todo tu proyecto final de observabilidad está verificado y documentado.
 
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER OBSERVABILIDAD AURORA-OBS: 100% VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== PROYECTO MASTER OBSERVABILIDAD AURORA-OBS: 100% VERDE ===
+```
 
 > **Trampa común:** Mantener runbooks desactualizados cuyos enlaces de alerta dan `404`.
 
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Kubernetes](/curso/kubernetes/0), [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0) y [Seguridad](/curso/seguridad/0).
-
-> **Dudas frecuentes:**
-> - *¿Ya puedes diseñar el stack de observabilidad de una empresa real?* Sí: dominas los 3 pilares, PromQL, Loki, Grafana, OpenTelemetry, Tail Sampling, SLOs, Burn Rate, Flamegraphs e Incidentes.
+**Si algo falla:**
+- **Siguientes cursos recomendados:** [Kubernetes](/curso/kubernetes/0), [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0) y [Seguridad](/curso/seguridad/0).
 
 #### Ejercicio verificable 2
 ¿Por qué es clave definir las métricas y trazas mientras construyes una funcionalidad (*Observability-Driven Development*) y no después de un incidente?
@@ -177,11 +161,9 @@ Al terminar este tema sabrás:
 - equilibrar siempre valor diagnóstico contra observability tax: Observabilidad sostenible
 - confirmar cierre exitoso del curso: Nivel Master completado
 
-> **Antes de empezar:** La observabilidad no solo sirve para apagar incendios: sus datos guían qué optimizar, cuánto escalar y dónde invertir el presupuesto de ingeniería.
+**Problema real:** Equipos toman decisiones de arquitectura basadas en opiniones en lugar de latencias reales, trazas y consumo de Error Budget.
 
-> **Problema real:** Equipos toman decisiones de arquitectura basadas en opiniones en lugar de latencias reales, trazas y consumo de Error Budget.
-
-> **Modelo mental:** Conectar observabilidad con decisiones de negocio convierte a la ingeniería en una disciplina basada en evidencia objetiva.
+**Modelo mental:** Conectar observabilidad con decisiones de negocio convierte a la ingeniería en una disciplina basada en evidencia objetiva.
 
 #### Cómo funciona
 
@@ -194,7 +176,7 @@ flowchart LR
 2. **Equilibrar siempre valor diagnóstico contra Observability Tax:** Observabilidad sostenible.
 3. **Confirmar cierre exitoso del curso:** Nivel Master completado.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Ingeniería basada en evidencia:** Priorizar optimizaciones, refactors y estabilidad apoyándose en métricas p99, trazas y Error Budgets reales.
 
 </details>
@@ -203,8 +185,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/checklist-master-obs.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `README.md` · Comando para probarlo: `test -f docs/checklist-master-obs.md && echo "Curso Observabilidad Master completado"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/checklist-master-obs.md`:
 
@@ -224,18 +204,15 @@ test -f docs/checklist-master-obs.md && echo "Curso Observabilidad Master comple
 
 Completaste Observabilidad de cero absoluto a nivel SRE/Master.
 
-> **Salida esperada:**
-> ```text
-> Curso Observabilidad Master completado
-> ```
+**Salida esperada:**
+```text
+Curso Observabilidad Master completado
+```
 
-> **Trampa común:** Instalar herramientas caras de observabilidad sin cultura de SLOs, runbooks ni postmortems blameless.
+**Trampa común:** Instalar herramientas caras de observabilidad sin cultura de SLOs, runbooks ni postmortems blameless.
 
-> **Si algo falla:**
-> - **Recuerda:** Las herramientas amplifican la cultura; la claridad de SLOs y la disciplina sin culpa son el verdadero motor.
-
-> **Dudas frecuentes:**
-> - *¿Cómo empiezo hoy en un proyecto real?* Empieza por 1 wide event JSON + 3 métricas RED + 1 alerta Burn Rate.
+**Si algo falla:**
+- **Recuerda:** Las herramientas amplifican la cultura; la claridad de SLOs y la disciplina sin culpa son el verdadero motor.
 
 #### Ejercicio verificable 3
 ¿Cuál es la forma más pragmática de iniciar la observabilidad en un servicio existente sin abrumar al equipo?
@@ -244,4 +221,40 @@ Completaste Observabilidad de cero absoluto a nivel SRE/Master.
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Plataforma Tienda Aurora Obs (aurora-obs)** dentro de `~/labs/observabilidad/aurora-obs` con *Suite verificadora scripts/auditar_obs_master.sh + documentación completa README.md* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final master Observabilidad: auditoría integral de aurora-obs** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final master Observabilidad: auditoría integral de aurora-obs** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto final master Observabilidad: auditoría integral de aurora-obs** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

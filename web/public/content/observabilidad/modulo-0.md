@@ -1,7 +1,5 @@
 # Módulo 0: Qué es observabilidad y los 3 pilares explicados sin jerga
 
-> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/observabilidad/aurora-obs` construyendo paso a paso **Plataforma Tienda Aurora Obs (aurora-obs)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
-
 ## Aprende construyendo
 
 ### Tema 1: Monitoreo clásico vs Observabilidad: los 3 pilares · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - crear tu carpeta viva `~/labs/observabilidad/aurora-obs`: Todo el curso instrumentará este mismo servicio
 - emitir logs json limpios a `stdout`: Listos para cualquier agregador
 
-> **Antes de empezar:** Si tu tienda online se vuelve lenta a las 3 PM, ¿cómo sabes en 30 segundos qué componente falló sin adivinar?
-
-> **Problema real:** Un equipo solo mira CPU y RAM y descubre que las ventas llevan caídas 2 horas por quejas de clientes.
-
-> **En palabras sencillas:** En un auto de carreras: **Métricas** son el tablero (velocidad, errores/s); **Logs** son la caja negra que anota qué pasó; **Trazas** son el GPS que cronometra cuánto tiempo pasó en cada servicio.
+**Problema real:** Un equipo solo mira CPU y RAM y descubre que las ventas llevan caídas 2 horas por quejas de clientes.
 
 #### Cómo funciona
 
@@ -34,25 +28,9 @@ flowchart LR
 2. **Crear tu carpeta viva `~/labs/observabilidad/aurora-obs`:** Todo el curso instrumentará este mismo servicio.
 3. **Emitir logs JSON limpios a `stdout`:** Listos para cualquier agregador.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Observabilidad:** Capacidad de diagnosticar causas internas desconocidas analizando métricas, logs y trazas externas.
 - **Correlación:** Enlazar logs y trazas de la misma petición mediante `traceId`.
-
-
-[Laboratorio visual interactivo: Waterfall de Traza Distribuida y Calculadora SLO](/visuals/temas/observabilidad/trazas-slo-pipeline.html)
-
-
-> **En 60 segundos:** **Qué resuelve:** saber **por qué** falló o está lento tu sistema en producción usando los 3 pilares (Logs JSON, Métricas RED/USE y Trazas OpenTelemetry) sin adivinar a ciegas. **Úsalo** antes del primer despliegue real. **Evita** crear 200 alertas ruidosas que nadie lee.
-
-> **Sí vs No:**
-> - Sí — Usa logs estructurados JSON con `traceId`, mide latencia con percentiles (`p95`/`p99`) y alerta sobre síntomas de usuario (SLOs), no sobre cada pico puntual de CPU.
-> - No — Confiar en el promedio de latencia (oculta el 5 % de usuarios con 8 s de espera) ni loguear contraseñas, JWT o datos bancarios.
-
-> **Predice antes de ejecutar:** Si 95 peticiones responden en 20 ms y 5 peticiones tardan 4 000 ms, ¿qué métrica revela el dolor real de esos clientes: el promedio o el `p99`?
->
-> Respuesta: El **`p99` (4 000 ms)**. El promedio (~219 ms) maquilla la tragedia y te hace creer que todo está bien mientras 1 de cada 20 clientes abandona la compra.
-
-> **Consejo de comunidad y producción:** Los equipos SRE coinciden en que un buen `traceId` compartido entre logs, métricas y trazas reduce el tiempo medio de diagnóstico (MTTR) de horas a minutos.
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -69,7 +47,9 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Docker + Dock
 docker compose version && curl --version | head -n 1
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+[Laboratorio visual interactivo: Waterfall de Traza Distribuida y Calculadora SLO](/visuals/temas/observabilidad/trazas-slo-pipeline.html)
 
 </details>
 
@@ -77,8 +57,6 @@ docker compose version && curl --version | head -n 1
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/logger.mjs` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/observabilidad/aurora-obs` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `node src/logger.mjs`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -103,18 +81,15 @@ node src/logger.mjs
 
 Cada línea emitida es JSON válido consultable por máquina en Loki o Elasticsearch.
 
-> **Salida esperada:**
-> ```text
-> {"ts":"...","nivel":"info","servicio":"aurora-obs","mensaje":"Servicio iniciado","version":"1.0"}
-> ```
+**Salida esperada:**
+```text
+{"ts":"...","nivel":"info","servicio":"aurora-obs","mensaje":"Servicio iniciado","version":"1.0"}
+```
 
 > **Trampa común:** Escribir texto libre multilínea con `console.log` imposible de filtrar en producción.
 
-> **Si algo falla:**
-> - **Error de sintaxis:** Verifica Node 20+ y `"type":"module"` en `package.json`.
-
-> **Dudas frecuentes:**
-> - *¿Necesito los 3 pilares en un proyecto pequeño?* Empieza con logs JSON + métricas RED.
+**Si algo falla:**
+- **Error de sintaxis:** Verifica Node 20+ y `"type":"module"` en `package.json`.
 
 #### Ejercicio verificable 1
 ¿Qué pregunta distinta responde cada uno de los 3 pilares de observabilidad?
@@ -134,11 +109,7 @@ Al terminar este tema sabrás:
 - preferir 1 wide event por petición: Reduce volumen 5x y facilita consultas analíticas
 - escribir `src/wide-event.mjs`: Patrón reutilizable en cualquier middleware HTTP
 
-> **Antes de empezar:** Emitir 12 líneas sueltas por cada petición HTTP satura el almacenamiento y dificulta ver el panorama completo de esa compra.
-
-> **Problema real:** Un servidor genera 30 GB diarios de logs `DEBUG` inútiles en producción.
-
-> **En palabras sencillas:** Un **wide event** (*canonical log line*) emite UNA sola línea JSON rica al finalizar cada petición con ruta, status, duración, `traceId` y `pedidoId`.
+**Problema real:** Un servidor genera 30 GB diarios de logs `DEBUG` inútiles en producción.
 
 #### Cómo funciona
 
@@ -151,7 +122,7 @@ flowchart LR
 2. **Preferir 1 wide event por petición:** Reduce volumen 5x y facilita consultas analíticas.
 3. **Escribir `src/wide-event.mjs`:** Patrón reutilizable en cualquier middleware HTTP.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Wide event:** Registro JSON único por petición que concentra todos sus metadatos, estado y duración.
 
 </details>
@@ -160,8 +131,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/wide-event.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `src/logger.mjs` · Comando para probarlo: `node src/wide-event.mjs`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `src/wide-event.mjs`:
 
@@ -182,18 +151,15 @@ node src/wide-event.mjs
 
 Automáticamente asigna nivel `error` a `5xx`, `warn` a `4xx` e `info` a `2xx`.
 
-> **Salida esperada:**
-> ```text
-> {"ts":"...","nivel":"info","servicio":"aurora-obs","mensaje":"http_request","ruta":"/api/pedidos","status":201,"duracionMs":42,"traceId":"tr-001"}
-> ```
+**Salida esperada:**
+```text
+{"ts":"...","nivel":"info","servicio":"aurora-obs","mensaje":"http_request","ruta":"/api/pedidos","status":201,"duracionMs":42,"traceId":"tr-001"}
+```
 
 > **Trampa común:** Loguear un `404` de usuario como `ERROR` llenando alertas de falsos fallos del servidor.
 
-> **Si algo falla:**
-> - **Nota:** `4xx` suele ser `warn` o `info`; `5xx` siempre es `error`.
-
-> **Dudas frecuentes:**
-> - *¿Qué librería usar en Node real?* `pino` por su mínimo impacto en el Event Loop.
+**Si algo falla:**
+- **Nota:** `4xx` suele ser `warn` o `info`; `5xx` siempre es `error`.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja tiene emitir un único *wide event* al terminar cada petición HTTP frente a imprimir 10 logs sueltos?
@@ -213,11 +179,7 @@ Al terminar este tema sabrás:
 - probar la redacción con datos simulados: Verificación directa en `src/redactar.mjs`
 - recordar que los logs suelen conservarse 30+ días y ser visibles para muchos ingenieros: Nunca pongas secretos ahí
 
-> **Antes de empezar:** Un solo log imprimiendo `req.headers` expone los JWT `Authorization: Bearer ...` y contraseñas de tus clientes a todo el equipo.
-
-> **Problema real:** Una auditoría descubre números de tarjeta y correos de clientes almacenados en texto claro en Loki.
-
-> **En palabras sencillas:** Pasa siempre tus objetos por una capa de **redacción** que sustituye campos sensibles (`password`, `token`, `authorization`, `tarjeta`) por `[REDACTADO]` antes de serializar.
+**Problema real:** Una auditoría descubre números de tarjeta y correos de clientes almacenados en texto claro en Loki.
 
 #### Cómo funciona
 
@@ -230,7 +192,7 @@ flowchart LR
 2. **Probar la redacción con datos simulados:** Verificación directa en `src/redactar.mjs`.
 3. **Recordar que los logs suelen conservarse 30+ días y ser visibles para muchos ingenieros:** Nunca pongas secretos ahí.
 
-#### Glosario del tema
+#### Conceptos clave
 - **PII:** Información personal identificable que debe protegerse o redactarse por leyes de privacidad y seguridad.
 
 </details>
@@ -239,8 +201,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/redactar.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `src/logger.mjs` · Comando para probarlo: `node src/redactar.mjs`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `src/redactar.mjs`:
 
@@ -260,18 +220,15 @@ node src/redactar.mjs
 
 Cualquier clave prohibida queda saneada automáticamente antes de tocar `stdout`.
 
-> **Salida esperada:**
-> ```text
-> { pedidoId: 'P-1', authorization: '[REDACTADO]' }
-> ```
+**Salida esperada:**
+```text
+{ pedidoId: 'P-1', authorization: '[REDACTADO]' }
+```
 
-> **Trampa común:** Hacer `JSON.stringify(req.body)` al recibir un error de login: imprime la contraseña del usuario en el log.
+**Trampa común:** Hacer `JSON.stringify(req.body)` al recibir un error de login: imprime la contraseña del usuario en el log.
 
-> **Si algo falla:**
-> - **En Pino/Spring:** Usa filtros nativos (`redact` en Pino o conversores Logback).
-
-> **Dudas frecuentes:**
-> - *¿Y si necesito buscar a un cliente en logs?* Loguea su `clienteId` opaco (UUID), nunca su email ni documento.
+**Si algo falla:**
+- **En Pino/Spring:** Usa filtros nativos (`redact` en Pino o conversores Logback).
 
 #### Ejercicio verificable 3
 ¿Qué identificador seguro debes loguear para rastrear la compra de un cliente sin exponer PII?
@@ -280,4 +237,40 @@ Cualquier clave prohibida queda saneada automáticamente antes de tocar `stdout`
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Carpeta viva ~/labs/observabilidad/aurora-obs con tu primer logger JSON estructurado* dentro de `~/labs/observabilidad/aurora-obs`. En el [Módulo 1: Métricas RED y USE](/curso/observabilidad/1) continuaremos sobre estos mismos archivos para avanzar a **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Qué es observabilidad y los 3 pilares explicados sin jerga** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Qué es observabilidad y los 3 pilares explicados sin jerga** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Qué es observabilidad y los 3 pilares explicados sin jerga** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

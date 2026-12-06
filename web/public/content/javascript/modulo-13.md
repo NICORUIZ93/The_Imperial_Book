@@ -1,7 +1,5 @@
 # Módulo 13: Proyecto integrador — SPA sin framework
 
-> **De dónde venimos:** En el [Módulo 12: JavaScript Master](/curso/javascript/12) cerraste *Práctica verificable de JavaScript Master*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Proyecto integrador — SPA sin framework**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: Routing manual con History API · Avanzado · 45 min
@@ -17,12 +15,11 @@ Al finalizar este tema podrás:
 - Construir un router de SPA con `history.pushState`, evento `popstate` y delegación de clics en `a[data-link]` que respete teclas modificadoras (`Cmd`/`Ctrl`/clic central).
 - Exponer un método `destroy()` que retire los listeners globales de `window` y `document`.
 
-> **Problema real:** Un router casero intercepta todos los clics en enlaces sin verificar `metaKey`/`ctrlKey`/`button !== 0`, rompiendo la posibilidad de abrir páginas en una pestaña nueva, y falla con 404 o no decodifica `%2D` cuando el usuario navega con los botones Atrás/Adelante del navegador.
+**Problema real:** Un router casero intercepta todos los clics en enlaces sin verificar `metaKey`/`ctrlKey`/`button !== 0`, rompiendo la posibilidad de abrir páginas en una pestaña nueva, y falla con 404 o no decodifica `%2D` cuando el usuario navega con los botones Atrás/Adelante del navegador.
 
-> **Modelo mental:** La History API cambia la URL visible sin solicitar un nuevo documento HTML al servidor: `history.pushState` apila una entrada nueva (sin disparar `popstate`, por eso el router llama a `renderActual()`), mientras que los botones Atrás/Adelante del navegador sí disparan `popstate` para que la aplicación vuelva a derivar la vista a partir de `location.pathname`.
+**Modelo mental:** La History API cambia la URL visible sin solicitar un nuevo documento HTML al servidor: `history.pushState` apila una entrada nueva (sin disparar `popstate`, por eso el router llama a `renderActual()`), mientras que los botones Atrás/Adelante del navegador sí disparan `popstate` para que la aplicación vuelva a derivar la vista a partir de `location.pathname`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **History API (`pushState` / `popstate`):** Interfaz del navegador para manipular la pila del historial de sesión y reaccionar a navegaciones sin recargar la página.
 - **Ruta parametrizada:** Patrón de URL (como `/guias/:numero`) que captura segmentos dinámicos y los decodifica con `decodeURIComponent`.
 - **Navegación modificada:** Clic con botón central o teclas `Ctrl`/`Cmd`/`Shift`/`Alt` que el router debe ignorar para preservar el comportamiento nativo del navegador.
@@ -33,8 +30,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-history-router
@@ -155,12 +150,11 @@ Al finalizar este tema podrás:
 - Garantizar inmutabilidad superficial en cada cambio usando `Object.freeze({ ...estado, ...parcial })` para producir referencias nuevas y predecibles.
 - Verificar con Vitest el orden de notificaciones, la creación de nuevas referencias y la limpieza efectiva tras invocar `unsubscribe()`.
 
-> **Problema real:** Dos componentes mutan directamente propiedades de un objeto global compartido (`estado.filtro = "EN_RUTA"`): una vista no se entera del cambio porque no hubo notificación y los tests se contaminan entre sí al compartir referencias mutables.
+**Problema real:** Dos componentes mutan directamente propiedades de un objeto global compartido (`estado.filtro = "EN_RUTA"`): una vista no se entera del cambio porque no hubo notificación y los tests se contaminan entre sí al compartir referencias mutables.
 
-> **Modelo mental:** El store encapsula el estado dentro de un closure privado y expone un flujo unidireccional: `setState` nunca muta el objeto anterior sino que produce una instantánea congelada nueva (`Object.freeze`) y notifica a cada suscriptor registrado en un `Set`, devolviendo una función de desuscripción que elimina el callback en $O(1)$.
+**Modelo mental:** El store encapsula el estado dentro de un closure privado y expone un flujo unidireccional: `setState` nunca muta el objeto anterior sino que produce una instantánea congelada nueva (`Object.freeze`) y notifica a cada suscriptor registrado en un `Set`, devolviendo una función de desuscripción que elimina el callback en $O(1)$.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Store:** Contenedor centralizado de estado con API explícita de lectura (`getState`), escritura (`setState`) y observación (`subscribe`).
 - **Actualización funcional:** Patrón `setState((estado) => ...)` que deriva el siguiente estado a partir del estado más reciente, evitando condiciones de carrera con valores obsoletos.
 - **Inmutabilidad por referencia:** Creación de un nuevo objeto en cada actualización (`store.getState() !== anterior`) que permite detectar cambios comparando referencias.
@@ -187,8 +181,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-store
@@ -275,12 +267,11 @@ Al finalizar este tema podrás:
 - Validar la frontera de red comprobando `respuesta.ok`, la estructura del JSON (`Array.isArray`) y cada elemento mediante `parsearGuia`.
 - Manejar cancelaciones con `AbortController` ignorando `AbortError` sin sobrescribir la UI con un falso mensaje de error, y cubrir los tres caminos con pruebas unitarias inyectando `fetchImpl`.
 
-> **Problema real:** Una pantalla usa dos booleanos independientes (`cargando: true` y `error: "Falló"` simultáneamente) mostrando un spinner junto a un mensaje de error, y además considera válida una respuesta HTTP 500 porque `fetch` no rechaza ante códigos 4xx/5xx.
+**Problema real:** Una pantalla usa dos booleanos independientes (`cargando: true` y `error: "Falló"` simultáneamente) mostrando un spinner junto a un mensaje de error, y además considera válida una respuesta HTTP 500 porque `fetch` no rechaza ante códigos 4xx/5xx.
 
-> **Modelo mental:** `fetch` solo rechaza por fallos de red o cancelación (`AbortError`), nunca por estatus HTTP 4xx/5xx; por eso el cliente debe validar tres fronteras en cadena (`respuesta.ok` → forma del JSON → contrato de cada entidad) y publicar un único objeto discriminado `{ tipo: ... }` para que estados imposibles sean irrepresentables.
+**Modelo mental:** `fetch` solo rechaza por fallos de red o cancelación (`AbortError`), nunca por estatus HTTP 4xx/5xx; por eso el cliente debe validar tres fronteras en cadena (`respuesta.ok` → forma del JSON → contrato de cada entidad) y publicar un único objeto discriminado `{ tipo: ... }` para que estados imposibles sean irrepresentables.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Estados mutuamente excluyentes:** Modelado mediante un campo discriminador (`tipo: "loading" | "success" | "error"`) que impide combinaciones inválidas de banderas booleanas.
 - **Inyección de dependencias (`fetchImpl`):** Parámetro opcional con valor por defecto `fetch` que permite probar el cliente con respuestas simuladas (`new Response(...)`) sin acceder a la red.
 - **`AbortError`:** `DOMException` lanzada por `fetch` cuando se cancela la señal de un `AbortController`, indicando cancelación intencional y no un fallo que deba mostrarse al usuario.
@@ -291,8 +282,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-api-client
@@ -375,7 +364,7 @@ describe("cargarGuias", () => {
 npm test -- test/cargar.test.js
 ```
 
-> **Trampa común:** Tratar el `AbortError` dentro del `catch` como un error normal y ejecutar `store.setState({ remoto: { tipo: "error", ... } })`: al cancelar una petición cuando el usuario cambia de ruta, se contaminaría el estado global con un error falso de la vista abandonada.
+**Trampa común:** Tratar el `AbortError` dentro del `catch` como un error normal y ejecutar `store.setState({ remoto: { tipo: "error", ... } })`: al cancelar una petición cuando el usuario cambia de ruta, se contaminaría el estado global con un error falso de la vista abandonada.
 
 #### Ejercicio verificable 3
 
@@ -398,12 +387,11 @@ Al finalizar este tema podrás:
 - Garantizar el ciclo de vida limpio de cada vista ejecutando `vistaActual.destroy()` y `raiz.replaceChildren()` antes de montar la ruta siguiente.
 - Gestionar el foco accesible al cambiar de ruta (`titulo.tabIndex = -1; titulo.focus()`) y cancelar tanto la suscripción al store como el `fetch` activo al abandonar `/guias`.
 
-> **Problema real:** Al navegar repetidamente entre `/guias` y `/`, cada visita deja una suscripción viva en el store y una petición `fetch` sin cancelar; tras diez cambios de ruta, una sola actualización del store ejecuta diez callbacks sobre nodos DOM desconectados y la respuesta tardía de `/guias` pisa el estado actual.
+**Problema real:** Al navegar repetidamente entre `/guias` y `/`, cada visita deja una suscripción viva en el store y una petición `fetch` sin cancelar; tras diez cambios de ruta, una sola actualización del store ejecuta diez callbacks sobre nodos DOM desconectados y la respuesta tardía de `/guias` pisa el estado actual.
 
-> **Modelo mental:** En una SPA sin framework, la navegación es un ciclo explícito de *desmontar → limpiar contenedor → montar*: el *composition root* posee la referencia a `vistaActual` y exige que toda vista devuelva `{ destroy() }`, asegurando simetría perfecta entre los recursos adquiridos al entrar (`subscribe`, `AbortController`) y los liberados al salir.
+**Modelo mental:** En una SPA sin framework, la navegación es un ciclo explícito de *desmontar → limpiar contenedor → montar*: el *composition root* posee la referencia a `vistaActual` y exige que toda vista devuelva `{ destroy() }`, asegurando simetría perfecta entre los recursos adquiridos al entrar (`subscribe`, `AbortController`) y los liberados al salir.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Composition root:** Punto único de entrada (`crearAplicacion`) donde se instancian e inyectan todas las dependencias de la aplicación.
 - **Ciclo de vida de vista (`destroy()`):** Contrato de limpieza que toda vista expone para cancelar peticiones en curso, desuscribirse del store y liberar listeners antes de desmontarse.
 - **Gestión de foco en SPA:** Movimiento explícito del foco al `<h1>` de la nueva vista (`tabIndex = -1`) para que usuarios de teclado y lectores de pantalla sepan que la pantalla cambió.
@@ -424,8 +412,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-spa-completa
@@ -538,7 +524,7 @@ export function crearAplicacion(raiz, dependencias) {
 }
 ```
 
-> **Trampa común:** Llamar a `cliente.cargarGuias(store, ...)` antes de suscribir la vista al store (`store.subscribe(pintar)`): la transición síncrona `{ tipo: "loading" }` ocurre antes de registrar `pintar`, por lo que el usuario nunca ve el indicador `"Cargando…"`.
+**Trampa común:** Llamar a `cliente.cargarGuias(store, ...)` antes de suscribir la vista al store (`store.subscribe(pintar)`): la transición síncrona `{ tipo: "loading" }` ocurre antes de registrar `pintar`, por lo que el usuario nunca ve el indicador `"Cargando…"`.
 
 #### Ejercicio verificable 4
 
@@ -557,4 +543,40 @@ npm run build
 npm test
 ```
 
-> **Hacia dónde vamos:** Has completado todo el recorrido de **Seguimiento público Tienda Aurora (aurora-js)** dentro de `~/labs/javascript/aurora-js`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto integrador — SPA sin framework** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Proyecto integrador — SPA sin framework** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Proyecto integrador — SPA sin framework** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

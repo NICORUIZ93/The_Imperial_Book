@@ -1,7 +1,5 @@
 # Módulo 3: Caché distribuida y locks con Redis
 
-> **De dónde venimos:** En el [Módulo 2: Testing distribuido](/curso/spring-microservices/2) dejaste listo en `~/labs/spring-microservices/aurora-spring-ms`: *Pruebas de integración Testcontainers en pedidos-service y verificación de contrato HTTP con catalogo-service*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-microservices/aurora-spring-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Caché distribuida y locks con Redis**.
-
 ## Aprende construyendo
 
 ### Tema 1: Caché distribuida con Redis en catalogo-service (@Cacheable + JSON + TTL) · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - configurar `RedisCacheManager` con TTL obligatorio y serialización JSON (nunca binaria Java)
 - invalidar claves precisas al actualizar precios con `@CacheEvict`
 
-> **Antes de empezar:** Si guardas caché en un `Map` en RAM y despliegas 4 réplicas de `catalogo-service`, actualizar el precio en la réplica 1 deja obsoletas a las réplicas 2, 3 y 4.
+**Problema real:** Un cliente recarga la página del producto y ve `$14.90`, recarga de nuevo y ve `$18.00` porque cada réplica tenía su propia caché local desincronizada.
 
-> **Problema real:** Un cliente recarga la página del producto y ve `$14.90`, recarga de nuevo y ve `$18.00` porque cada réplica tenía su propia caché local desincronizada.
-
-> **Modelo mental:** Redis es la pizarra compartida en el centro de la cocina: todas las réplicas de `catalogo-service` leen de la misma pizarra en < 1 ms y cuando cambia un precio, se borra una sola vez para todas.
+**Modelo mental:** Redis es la pizarra compartida en el centro de la cocina: todas las réplicas de `catalogo-service` leen de la misma pizarra en < 1 ms y cuando cambia un precio, se borra una sola vez para todas.
 
 #### Cómo funciona
 
@@ -34,9 +30,8 @@ flowchart LR
 2. **Configurar TTL por caché (`productos`: 5m):** Ninguna clave sin expiración en Redis.
 3. **Añadir prefijo por servicio (`catalogo::`):** Evita colisiones si varios microservicios comparten un clúster Redis.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Serialización JSON en Redis:** Almacenamiento de objetos cacheados como JSON legible e independiente de la versión exacta de bytecode Java.
-- **Cache Stampede (*thundering herd*):** Caída súbita cuando una clave muy popular expira y cientos de peticiones golpean simultáneamente a PostgreSQL.
 
 </details>
 
@@ -44,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `catalogo-service/src/main/java/com/aurora/catalogo/RedisCacheConfig.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -90,18 +83,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 Combinamos 4 protecciones: TTL de 5 minutos, no cachear nulos, prefijo `catalogo::` y serialización JSON limpia.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** No manejar la caída de Redis: si Redis se reinicia y no tienes un `CacheErrorHandler` que degrade leyendo de PostgreSQL, toda tu API devuelve `500` aunque PostgreSQL esté sano.
 
-> **Si algo falla:**
-> - **`RedisConnectionFailureException` tumba los endpoints:** Registra un `CachingConfigurer` con un `CacheErrorHandler` que registre el aviso y deje continuar contra PostgreSQL.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito *cache stampede*?* Añade un pequeño jitter aleatorio al TTL (ej. 5 min +/- 30 s) o usa `sync = true` en `@Cacheable(value="productos", sync=true)`.
+**Si algo falla:**
+- **`RedisConnectionFailureException` tumba los endpoints:** Registra un `CachingConfigurer` con un `CacheErrorHandler` que registre el aviso y deje continuar contra PostgreSQL.
 
 #### Ejercicio verificable 1
 ¿Por qué debemos usar `GenericJackson2JsonRedisSerializer` en lugar del serializador JDK por defecto en Redis?
@@ -121,11 +111,9 @@ Al terminar este tema sabrás:
 - configurar `CacheErrorHandler` para que una caída de Redis degrade a PostgreSQL sin tumbar el servicio
 - medir tasa de aciertos (*hit ratio*) en Micrometer antes de optimizar más
 
-> **Antes de empezar:** La caché es una optimización, nunca tu fuente de verdad: si Redis se apaga durante 30 segundos, `catalogo-service` debe seguir respondiendo desde PostgreSQL con algo más de latencia, no con `500`.
+**Problema real:** Se reinicia el nodo Redis por mantenimiento y `catalogo-service` empieza a lanzar `500 Internal Server Error` en el 100 % de peticiones.
 
-> **Problema real:** Se reinicia el nodo Redis por mantenimiento y `catalogo-service` empieza a lanzar `500 Internal Server Error` en el 100 % de peticiones.
-
-> **Modelo mental:** Con un `CacheErrorHandler`, Redis es un atajo asfaltado: si el atajo está cerrado por obras, el tráfico toma automáticamente la carretera principal (PostgreSQL) en lugar de chocar contra la valla.
+**Modelo mental:** Con un `CacheErrorHandler`, Redis es un atajo asfaltado: si el atajo está cerrado por obras, el tráfico toma automáticamente la carretera principal (PostgreSQL) en lugar de chocar contra la valla.
 
 #### Cómo funciona
 
@@ -140,9 +128,8 @@ flowchart LR
 2. **Fijar timeout corto en Redis (`spring.data.redis.timeout: 300ms`):** Si Redis tarda 10 segundos, deja de ser útil como caché; falla rápido en 300 ms y lee de PostgreSQL.
 3. **Monitorizar `cache.gets{result=hit|miss}`:** Un *hit ratio* menor al 50 % indica TTL demasiado corto o datos poco repetitivos que no conviene cachear.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Hit ratio:** Porcentaje de consultas atendidas desde caché respecto al total de consultas.
-- **Degradación elegante (*graceful degradation*):** Capacidad de seguir operando con menor rendimiento cuando una dependencia auxiliar como Redis falla.
 
 </details>
 
@@ -150,8 +137,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `catalogo-service/src/main/java/com/aurora/catalogo/ResilientCacheErrorHandler.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -190,18 +175,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 Al registrar este handler en una `@Configuration implements CachingConfigurer`, cualquier fallo de Redis queda registrado en los logs pero el cliente sigue recibiendo `200 OK` desde la base de datos.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** No configurar `spring.data.redis.timeout` corto: si Redis queda inaccesible en red, el cliente puede esperar 60 segundos antes de disparar el `CacheErrorHandler`.
 
-> **Si algo falla:**
-> - **El handler no se invoca:** Asegúrate de devolver `new ResilientCacheErrorHandler()` sobrescribiendo `errorHandler()` en una clase `@Configuration implements CachingConfigurer`.
-
-> **Dudas frecuentes:**
-> - *¿Qué pasa con `@CacheEvict` si Redis cae al actualizar un precio?* El TTL de 5 minutos actúa como garantía límite, o puedes publicar un evento de invalidación cuando Redis vuelva.
+**Si algo falla:**
+- **El handler no se invoca:** Asegúrate de devolver `new ResilientCacheErrorHandler()` sobrescribiendo `errorHandler()` en una clase `@Configuration implements CachingConfigurer`.
 
 #### Ejercicio verificable 2
 ¿Qué componente de Spring Cache impide que una caída temporal de Redis devuelva `500 Internal Server Error` en un método `@Cacheable`?
@@ -221,11 +203,9 @@ Al terminar este tema sabrás:
 - liberar el lock verificando siempre el token de propietario (evitando borrar el lock de otra réplica)
 - entender por qué un lock con TTL por sí solo no basta para consistencia crítica sin un *fencing token* validado por el recurso destino
 
-> **Antes de empezar:** En una sola JVM bastaba `ReentrantLock`; con 4 réplicas en distintos servidores necesitas un coordinador externo para tareas exclusivas (ej. reconciliar un pago).
+**Problema real:** La réplica A toma un lock con TTL de 10 s, sufre una pausa GC de 12 s, el lock expira y lo toma la réplica B; al despertar A borra el lock de B y ambas cobran al mismo cliente.
 
-> **Problema real:** La réplica A toma un lock con TTL de 10 s, sufre una pausa GC de 12 s, el lock expira y lo toma la réplica B; al despertar A borra el lock de B y ambas cobran al mismo cliente.
-
-> **Modelo mental:** Un lock Redis es un turno con reloj de arena: siempre debe llevar tu firma única (`UUID`) para que al terminar solo borres TU propio turno, y para escrituras críticas la base de datos debe exigir un número de versión creciente (*fencing token* o *optimistic locking* `@Version`).
+**Modelo mental:** Un lock Redis es un turno con reloj de arena: siempre debe llevar tu firma única (`UUID`) para que al terminar solo borres TU propio turno, y para escrituras críticas la base de datos debe exigir un número de versión creciente (*fencing token* o *optimistic locking* `@Version`).
 
 #### Cómo funciona
 
@@ -239,7 +219,7 @@ flowchart LR
 2. **Liberar atómicamente con script Lua:** Solo ejecuta `DEL` si `redis.call("get", KEYS[1]) == ARGV[1]`.
 3. **Proteger escrituras críticas en BD con `@Version` o `UNIQUE`:** El lock reduce contención; la base de datos garantiza la invariante final.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`SET NX PX`:** Comando atómico de Redis que crea una clave solo si no existe (`NX`) junto con su expiración en milisegundos (`PX`).
 - **Fencing Token:** Número estrictamente creciente asignado al adquirir un lock que el almacenamiento verifica para rechazar escrituras tardías de procesos pausados.
 
@@ -249,8 +229,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/RedisLockService.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -299,18 +277,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 El script Lua corre atómicamente dentro de Redis, impidiendo que la réplica A borre un lock que ya expiró y ahora pertenece a la réplica B.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
-> **Trampa común:** Hacer `SETNX` y luego `EXPIRE` en dos comandos separados: si la app muere entre ambos, el lock queda bloqueado para siempre (*deadlock*).
+**Trampa común:** Hacer `SETNX` y luego `EXPIRE` en dos comandos separados: si la app muere entre ambos, el lock queda bloqueado para siempre (*deadlock*).
 
-> **Si algo falla:**
-> - **Dos procesos ejecutaron la tarea pese al lock:** Revisa si el trabajo tardó más que `ttl` y protege la escritura final en PostgreSQL con `@Version` o clave `UNIQUE`.
-
-> **Dudas frecuentes:**
-> - *¿Debo escribir esto a mano o usar Redisson/ShedLock?* Para tareas `@Scheduled` usa ShedLock; para locks con renovación automática (*watchdog*) Redisson, pero entender `SET NX PX` + Lua evita errores graves.
+**Si algo falla:**
+- **Dos procesos ejecutaron la tarea pese al lock:** Revisa si el trabajo tardó más que `ttl` y protege la escritura final en PostgreSQL con `@Version` o clave `UNIQUE`.
 
 #### Ejercicio verificable 3
 ¿Por qué al liberar un lock distribuido en Redis debemos comprobar nuestro `token` dentro de un script Lua en lugar de hacer simplemente `DEL lock:recurso`?
@@ -319,4 +294,40 @@ El script Lua corre atómicamente dentro de Redis, impidiendo que la réplica A 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Caché Redis con serialización JSON, TTL con jitter y lock distribuido seguro con token de propiedad* dentro de `~/labs/spring-microservices/aurora-spring-ms`. En el [Módulo 4: Comunicación](/curso/spring-microservices/4) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Comunicación entre servicios: RestClient, gRPC y Kafka**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Caché distribuida y locks con Redis** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Caché distribuida y locks con Redis** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Caché distribuida y locks con Redis** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

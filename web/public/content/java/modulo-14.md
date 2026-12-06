@@ -1,7 +1,5 @@
 # Módulo 14: ORM con JPA e Hibernate: entidades, relaciones y problema N+1
 
-> **De dónde venimos:** En el [Módulo 13: JDBC, DAO y transacciones](/curso/java/13) dejaste listo en `~/labs/java/tienda-aurora`: *ProductoDao JDBC con PreparedStatement parametrizado y transferencia de stock atómica con commit y rollback*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **ORM con JPA e Hibernate: entidades, relaciones y problema N+1**.
-
 ## Aprende construyendo
 
 ### Tema 1: Entidades JPA, @Id y ciclo de vida del EntityManager · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - distinguir los 4 estados de una entidad: *transient*, *managed*, *detached* y *removed*
 - entender cómo el *dirty checking* de Hibernate genera `UPDATE` automáticos al hacer commit
 
-> **Antes de empezar:** JPA (*Jakarta Persistence*) es la especificación estándar de mapeo objeto-relacional (ORM) y **Hibernate** es su implementación más usada. Por debajo, JPA sigue ejecutando SQL sobre JDBC (Módulo 13).
+**Problema real:** Un desarrollador usa `record` para una `@Entity` o confunde cuándo hace falta llamar a `persist()` vs `merge()`, provocando errores de mapeo o actualizaciones perdidas.
 
-> **Problema real:** Un desarrollador usa `record` para una `@Entity` o confunde cuándo hace falta llamar a `persist()` vs `merge()`, provocando errores de mapeo o actualizaciones perdidas.
-
-> **Modelo mental:** El `EntityManager` es una libreta de seguimiento: mientras una entidad está en estado *managed* dentro de una transacción, Hibernate compara su estado al inicio y al final y genera automáticamente el `UPDATE` SQL solo para los campos que cambiaron (*dirty checking*).
+**Modelo mental:** El `EntityManager` es una libreta de seguimiento: mientras una entidad está en estado *managed* dentro de una transacción, Hibernate compara su estado al inicio y al final y genera automáticamente el `UPDATE` SQL solo para los campos que cambiaron (*dirty checking*).
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Evitar `record` como `@Entity`:** Las entidades tienen identidad mutable y proxies; usa `class` para `@Entity` y `record` para DTOs de lectura.
 3. **Configurar `ddl-auto` seguro:** En pruebas locales sirve `create-drop`, pero en producción usa siempre migraciones (Flyway) con `validate`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Dirty checking:** Detección automática de cambios en entidades *managed* al cerrar la transacción para emitir el `UPDATE` sin código manual.
 - **Persistence Context:** Caché de primer nivel dentro de un `EntityManager` que garantiza una sola instancia Java por fila cargada en esa transacción.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jpa/PedidoEntity.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -95,18 +89,15 @@ gradle compileJava
 
 El constructor `protected PedidoEntity()` permite que Hibernate cree proxies sin exponer un constructor sin validar a otros paquetes. `actualizarTotal` disparará un `UPDATE` automático en una transacción activa.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL (PedidoEntity válida para Hibernate 6 / Jakarta Persistence 3.1)
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL (PedidoEntity válida para Hibernate 6 / Jakarta Persistence 3.1)
+```
 
 > **Trampa común:** Usar `equals`/`hashCode` basados en el campo `@Id` autogenerado sin cuidado: antes de `persist()`, `id` es `null` y después cambia, rompiendo `HashSet`.
 
-> **Si algo falla:**
-> - **`No default constructor for entity`:** Añade `protected PedidoEntity() {}` a tu clase `@Entity`.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo conviene JDBC puro frente a JPA?* JDBC es ideal para reportes analíticos masivos o SQL muy específico; JPA brilla en CRUD de grafos de entidades con reglas transaccionales.
+**Si algo falla:**
+- **`No default constructor for entity`:** Añade `protected PedidoEntity() {}` a tu clase `@Entity`.
 
 #### Ejercicio verificable 1
 ¿Por qué JPA no permite usar un `record` de Java como clase `@Entity`?
@@ -126,11 +117,9 @@ Al terminar este tema sabrás:
 - mantener sincronizados ambos lados de una relación bidireccional con métodos auxiliares
 - comprender qué causa `LazyInitializationException` y cómo evitarla con diseño limpio
 
-> **Antes de empezar:** En JPA `@OneToMany` es `LAZY` por defecto, pero `@ManyToOne` y `@OneToOne` son **`EAGER`** por defecto: cargan tablas relacionadas aunque nunca las uses.
+**Problema real:** Al cargar una lista de 500 líneas de pedido, JPA dispara 500 consultas extra innecesarias a la tabla `pedidos` porque `@ManyToOne` quedó en modo `EAGER`.
 
-> **Problema real:** Al cargar una lista de 500 líneas de pedido, JPA dispara 500 consultas extra innecesarias a la tabla `pedidos` porque `@ManyToOne` quedó en modo `EAGER`.
-
-> **Modelo mental:** `LAZY` significa «trae los hijos solo si te los pido explícitamente en esta consulta»; `EAGER` significa «trae siempre todo el árbol relacionado aunque solo quieras contar filas».
+**Modelo mental:** `LAZY` significa «trae los hijos solo si te los pido explícitamente en esta consulta»; `EAGER` significa «trae siempre todo el árbol relacionado aunque solo quieras contar filas».
 
 #### Cómo funciona
 
@@ -144,7 +133,7 @@ flowchart LR
 2. **Proyectar a DTO dentro de la transacción:** Mapea las entidades a un `record` DTO antes de cerrar el `EntityManager` para evitar `LazyInitializationException`.
 3. **Evitar `CascadeType.ALL` en `@ManyToOne`:** Borrar una línea jamás debe borrar el pedido padre; `cascade` solo va del padre hacia sus hijos dependientes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`FetchType.LAZY`:** Estrategia que retrasa la carga de asociaciones hasta que la consulta o código las solicita explícitamente.
 - **`LazyInitializationException`:** Excepción lanzada cuando accedes a una relación `LAZY` después de que se cerró la sesión/`EntityManager`.
 
@@ -154,8 +143,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jpa/LineaEntity.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -208,18 +195,15 @@ gradle compileJava
 
 `@ManyToOne(fetch = FetchType.LAZY, optional = false)` evita consultas ocultas y declara que toda línea pertenece obligatoriamente a un `pedido_id` no nulo.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL (relación ManyToOne configurada en modo LAZY)
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL (relación ManyToOne configurada en modo LAZY)
+```
 
 > **Trampa común:** Activar `open-in-view=true` para esconder `LazyInitializationException`: mantiene conexiones de base de datos abiertas mientras se renderiza la respuesta HTTP, agotando el pool en producción.
 
-> **Si algo falla:**
-> - **`LazyInitializationException`:** Carga la asociación explícitamente en la consulta JPQL con `JOIN FETCH` dentro de la transacción.
-
-> **Dudas frecuentes:**
-> - *¿Siempre necesito relaciones bidireccionales?* No: muchas veces una relación unidireccional `@ManyToOne` en el lado hijo es más simple y eficiente.
+**Si algo falla:**
+- **`LazyInitializationException`:** Carga la asociación explícitamente en la consulta JPQL con `JOIN FETCH` dentro de la transacción.
 
 #### Ejercicio verificable 2
 ¿Cuál es el modo de carga (`FetchType`) por defecto de `@ManyToOne` en JPA y a cuál debemos cambiarlo siempre?
@@ -239,11 +223,9 @@ Al terminar este tema sabrás:
 - resolverlo en una sola consulta usando `JOIN FETCH` en JPQL o `@EntityGraph`
 - usar proyecciones directas a `record` DTO (`SELECT new ...`) para listados de solo lectura
 
-> **Antes de empezar:** Con relaciones `LAZY`, si haces `SELECT p FROM PedidoEntity p` (1 consulta que trae 100 pedidos) y luego en un bucle lees `p.getLineas()`, Hibernate dispara **100 consultas extra** (1 + N = 101 viajes a la BD).
+**Problema real:** Una pantalla que en tu portátil con 5 pedidos tardaba 12 ms pasa a tardar 4 segundos en producción con 800 pedidos por ejecutar 801 queries secuenciales.
 
-> **Problema real:** Una pantalla que en tu portátil con 5 pedidos tardaba 12 ms pasa a tardar 4 segundos en producción con 800 pedidos por ejecutar 801 queries secuenciales.
-
-> **Modelo mental:** El problema N+1 es ir al supermercado a comprar una lista de 50 ingredientes haciendo 50 viajes en coche de uno en uno; `JOIN FETCH` mete todos los ingredientes en un solo viaje.
+**Modelo mental:** El problema N+1 es ir al supermercado a comprar una lista de 50 ingredientes haciendo 50 viajes en coche de uno en uno; `JOIN FETCH` mete todos los ingredientes en un solo viaje.
 
 #### Cómo funciona
 
@@ -257,7 +239,7 @@ flowchart LR
 2. **Aplicar `JOIN FETCH` para grafos pequeños:** `SELECT DISTINCT p FROM PedidoEntity p JOIN FETCH p.lineas WHERE p.codigo = :cod` carga todo en 1 SQL.
 3. **Usar proyección DTO para listados paginados:** `SELECT new com.aurora.jpa.PedidoResumen(p.codigo, p.totalCentavos) FROM PedidoEntity p` evita cargar entidades pesadas y el *dirty checking*.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Problema N+1:** Antipatrón ORM donde 1 consulta inicial trae N filas y luego se ejecutan N consultas adicionales para cargar una relación de cada fila.
 - **Proyección DTO (`SELECT new`):** Consulta JPQL que instancia directamente un `record` liviano sin registrar entidades en el Persistence Context.
 
@@ -267,8 +249,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jpa/ConsultasPedido.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -305,18 +285,15 @@ gradle compileJava
 
 `SELECT new ...` pide a PostgreSQL/H2 únicamente las dos columnas `codigo` y `total_centavos`, saltándose el *dirty checking* de Hibernate y devolviendo `record`s inmutables.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL (proyección JPQL sin N+1 lista)
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL (proyección JPQL sin N+1 lista)
+```
 
-> **Trampa común:** Combinar `JOIN FETCH` sobre una colección `@OneToMany` junto con `.setMaxResults(20)`: Hibernate avisa `HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory` y trae TODA la tabla a RAM.
+**Trampa común:** Combinar `JOIN FETCH` sobre una colección `@OneToMany` junto con `.setMaxResults(20)`: Hibernate avisa `HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory` y trae TODA la tabla a RAM.
 
-> **Si algo falla:**
-> - **`Unable to locate appropriate constructor` en `SELECT new`:** Verifica que el nombre completo del `record` (con `$` si es anidado) y el orden exacto de tipos coincidan con la cláusula `SELECT`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo pagino un pedido con líneas sin paginar en memoria?* Haz 2 consultas limpias: primero pagina solo los IDs de `Pedido`, y segundo haz `WHERE p.id IN (:ids)` con `JOIN FETCH`.
+**Si algo falla:**
+- **`Unable to locate appropriate constructor` en `SELECT new`:** Verifica que el nombre completo del `record` (con `$` si es anidado) y el orden exacto de tipos coincidan con la cláusula `SELECT`.
 
 #### Ejercicio verificable 3
 Si una consulta carga 50 pedidos y luego un bucle dispara 1 consulta por cada pedido para leer sus líneas, ¿cuántas consultas SQL en total se ejecutaron?
@@ -325,4 +302,40 @@ Si una consulta carga 50 pedidos y luego un bucle dispara 1 consulta por cada pe
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Entidades Pedido y LineaPedidoEntity con FetchType.LAZY y consulta JPQL con JOIN FETCH sin N+1* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 15: Patrones de diseño](/curso/java/15) continuaremos sobre estos mismos archivos para avanzar a **Patrones de diseño en Java moderno**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **ORM con JPA e Hibernate: entidades, relaciones y problema N+1** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **ORM con JPA e Hibernate: entidades, relaciones y problema N+1** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **ORM con JPA e Hibernate: entidades, relaciones y problema N+1** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 9: Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize
 
-> **De dónde venimos:** En el [Módulo 8: HPA y Alta Disponibilidad](/curso/kubernetes/8) dejaste listo en `~/labs/kubernetes/aurora-k8s`: *HPA manifests/12-hpa.yaml y PDB manifests/13-pdb.yaml protegiendo aurora-api*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kubernetes/aurora-k8s`** de **Plataforma Tienda Aurora K8s (aurora-k8s)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize**.
-
 ## Aprende construyendo
 
 ### Tema 1: Kustomize (integrado en kubectl): base común + overlays dev y prod sin plantillas · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - aprovechar `configmapgenerator` (genera hash automático en el nombre para forzar recarga de pods al cambiar config): Superpoder oculto de Kustomize
 - previsualizar con `kubectl kustomize` antes de aplicar con `kubectl apply -k`: Verificación transparente
 
-> **Antes de empezar:** Copiar 10 archivos YAML en `dev/`, `staging/` y `prod/` termina con archivos desincronizados. **Kustomize** mantiene una única `base/` y pequeños parches por entorno (`overlays/prod/`).
+**Problema real:** Añades una nueva `readinessProbe` en `staging/` y olvidas copiarla a `prod/`.
 
-> **Problema real:** Añades una nueva `readinessProbe` en `staging/` y olvidas copiarla a `prod/`.
-
-> **Modelo mental:** Kustomize trabaja con YAML puro sin llaves `{{ }}`: la carpeta `base/` define la app y `overlays/prod/kustomization.yaml` solo declara las diferencias (tag de imagen, 3 réplicas, dominio de producción).
+**Modelo mental:** Kustomize trabaja con YAML puro sin llaves `{{ }}`: la carpeta `base/` define la app y `overlays/prod/kustomization.yaml` solo declara las diferencias (tag de imagen, 3 réplicas, dominio de producción).
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Aprovechar `configMapGenerator` (genera hash automático en el nombre para forzar recarga de Pods al cambiar config):** Superpoder oculto de Kustomize.
 3. **Previsualizar con `kubectl kustomize` antes de aplicar con `kubectl apply -k`:** Verificación transparente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Kustomize:** Herramienta nativa integrada en `kubectl` (`-k`) que personaliza manifiestos YAML por entorno mediante overlays y parches.
 - **Overlay:** Capa específica de entorno (`dev`, `prod`) que modifica una configuración `base` compartida.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `kustomize/prod/kustomization.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/05-deployment-probes.yaml`, `manifests/03-service.yaml`, `manifests/12-hpa.yaml`, `manifests/13-pdb.yaml` · Comando para probarlo: `test -f kustomize/prod/kustomization.yaml && echo "Overlay Kustomize prod listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -77,18 +71,15 @@ test -f kustomize/prod/kustomization.yaml && echo "Overlay Kustomize prod listo"
 
 Con un único archivo `kustomization.yaml` compones todos los manifiestos de producción que construiste en los módulos anteriores.
 
-> **Salida esperada:**
-> ```text
-> Overlay Kustomize prod listo
-> ```
+**Salida esperada:**
+```text
+Overlay Kustomize prod listo
+```
 
 > **Trampa común:** Usar `commonLabels:` con cuidado sobre un Deployment ya desplegado: cambiar los `selector.matchLabels` de un Deployment existente es inmutable en Kubernetes (usa `labels:` con `includeSelectors: false` en Kustomize moderno).
 
-> **Si algo falla:**
-> - **Aplicar en clúster:** `kubectl apply -k kustomize/prod`.
-
-> **Dudas frecuentes:**
-> - *¿Kustomize o Helm?* Helm brilla para instalar software de terceros (Prometheus, cert-manager, Ingress) o distribuir un paquete versionado; Kustomize brilla para personalizar tus propios manifiestos por entorno.
+**Si algo falla:**
+- **Aplicar en clúster:** `kubectl apply -k kustomize/prod`.
 
 #### Ejercicio verificable 1
 ¿Qué comando de `kubectl` aplica directamente un directorio que contiene un archivo `kustomization.yaml`?
@@ -108,11 +99,9 @@ Al terminar este tema sabrás:
 - usar `helm upgrade --install --atomic`: `--atomic` revierte automáticamente si los Pods no quedan sanos
 - auditar el yaml generado antes de aplicar con `helm template`: Cero cajas negras
 
-> **Antes de empezar:** Instalar Prometheus + Grafana o `cert-manager` escribiendo 40 archivos YAML a mano sería imposible. Con **Helm** los instalas en 1 comando parametrizado con tu `values.yaml`.
+**Problema real:** Instalar un chart de terceros pasando 15 flags `--set a=1 --set b=2` por terminal sin dejarlo guardado en Git.
 
-> **Problema real:** Instalar un chart de terceros pasando 15 flags `--set a=1 --set b=2` por terminal sin dejarlo guardado en Git.
-
-> **Modelo mental:** Helm es el gestor de paquetes de Kubernetes (como `apt` o `npm`): un **Chart** es el paquete con plantillas y tu archivo `values-prod.yaml` (guardado en Git) define tus ajustes exactos.
+**Modelo mental:** Helm es el gestor de paquetes de Kubernetes (como `apt` o `npm`): un **Chart** es el paquete con plantillas y tu archivo `values-prod.yaml` (guardado en Git) define tus ajustes exactos.
 
 #### Cómo funciona
 
@@ -125,7 +114,7 @@ flowchart LR
 2. **Usar `helm upgrade --install --atomic`:** `--atomic` revierte automáticamente si los Pods no quedan sanos.
 3. **Auditar el YAML generado antes de aplicar con `helm template`:** Cero cajas negras.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Helm Chart:** Paquete versionado de plantillas Kubernetes y valores por defecto (`Chart.yaml`, `values.yaml`, `templates/`).
 - **`helm upgrade --install --atomic`:** Instala o actualiza un release de forma idempotente haciendo rollback automático si falla.
 
@@ -135,8 +124,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `helm/aurora-values.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml` · Comando para probarlo: `test -f helm/aurora-values.yaml && echo "Helm values.yaml listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -169,18 +156,15 @@ test -f helm/aurora-values.yaml && echo "Helm values.yaml listo"
 
 Fijar `tag: "2.1.0"` y recursos explícitos dentro de `values.yaml` hace repetibles tus instalaciones Helm.
 
-> **Salida esperada:**
-> ```text
-> Helm values.yaml listo
-> ```
+**Salida esperada:**
+```text
+Helm values.yaml listo
+```
 
 > **Trampa común:** Instalar un chart de terceros sin fijar `--version x.y.z`: una actualización mayor del chart puede romper tu `values.yaml`.
 
-> **Si algo falla:**
-> - **Previsualizar cambios antes de tocar producción:** Instala el plugin `helm-diff` o corre `helm template`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo combinar Helm + Kustomize?* Sí: Kustomize incluso tiene `helmCharts:` para inflar un chart y aplicarle parches encima.
+**Si algo falla:**
+- **Previsualizar cambios antes de tocar producción:** Instala el plugin `helm-diff` o corre `helm template`.
 
 #### Ejercicio verificable 2
 ¿Qué garantiza añadir la bandera `--atomic` al ejecutar `helm upgrade --install`?
@@ -200,11 +184,9 @@ Al terminar este tema sabrás:
 - comprobar políticas de seguridad con `trivy config manifests/`: Detecta Pods root o sin límites antes del merge
 - mantener scripts de validación en el repo: Calidad verificable desde el portátil
 
-> **Antes de empezar:** No esperes a aplicar un YAML en producción para descubrir una clave mal escrita (`repicas: 2` en vez de `replicas: 2`).
+**Problema real:** Un error tipográfico de indentación en YAML rompe el despliegue en plena ventana de entrega.
 
-> **Problema real:** Un error tipográfico de indentación en YAML rompe el despliegue en plena ventana de entrega.
-
-> **Modelo mental:** `kubeconform` valida en milisegundos tus YAML contra el esquema oficial de Kubernetes sin necesitar ningún clúster encendido.
+**Modelo mental:** `kubeconform` valida en milisegundos tus YAML contra el esquema oficial de Kubernetes sin necesitar ningún clúster encendido.
 
 #### Cómo funciona
 
@@ -217,7 +199,7 @@ flowchart LR
 2. **Comprobar políticas de seguridad con `trivy config manifests/`:** Detecta Pods root o sin límites antes del merge.
 3. **Mantener scripts de validación en el repo:** Calidad verificable desde el portátil.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`kubeconform`:** Validador rápido de esquemas YAML de Kubernetes sin conexión a un clúster.
 - **`trivy config`:** Escáner de malas configuraciones de seguridad en manifiestos Kubernetes, Dockerfiles y Terraform.
 
@@ -227,8 +209,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/ci-k8s-validacion.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml` · Comando para probarlo: `test -f docs/ci-k8s-validacion.md && echo "Puerta CI K8s lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/ci-k8s-validacion.md`:
 
@@ -246,18 +226,15 @@ test -f docs/ci-k8s-validacion.md && echo "Puerta CI K8s lista"
 
 Validar sintaxis + esquema + seguridad estática en CI atrapa casi todos los errores de Kubernetes en 5 segundos.
 
-> **Salida esperada:**
-> ```text
-> Puerta CI K8s lista
-> ```
+**Salida esperada:**
+```text
+Puerta CI K8s lista
+```
 
-> **Trampa común:** Probar cambios de manifiestos únicamente aplicando directo sobre producción.
+**Trampa común:** Probar cambios de manifiestos únicamente aplicando directo sobre producción.
 
-> **Si algo falla:**
-> - **Nota:** En CI también puedes levantar un clúster `kind` efímero en 25 segundos para una prueba de integración real.
-
-> **Dudas frecuentes:**
-> - *¿`kubeconform` soporta CRDs como Argo CD o Gateway API?* Sí, indicando `-schema-location` hacia el catálogo de CRDs.
+**Si algo falla:**
+- **Nota:** En CI también puedes levantar un clúster `kind` efímero en 25 segundos para una prueba de integración real.
 
 #### Ejercicio verificable 3
 ¿Qué detecta `kubeconform -strict` en CI sin necesitar conexión a un clúster Kubernetes real?
@@ -266,4 +243,40 @@ Validar sintaxis + esquema + seguridad estática en CI atrapa casi todos los err
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Estructura Kustomize base + overlay prod y guía de Helm Charts en aurora-k8s* dentro de `~/labs/kubernetes/aurora-k8s`. En el [Módulo 10: NetworkPolicies y GitOps](/curso/kubernetes/10) continuaremos sobre estos mismos archivos para avanzar a **NetworkPolicies (Zero-Trust), observabilidad del clúster y GitOps con Argo CD**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -17,8 +17,6 @@ sino **dónde va** cada una para que se pueda cambiar y probar sin tocar las dem
 repositorio) → Tema 3 (presentación: el modelo de la pantalla) → Tema 4 (interfaz: cada estado en el simulador) →
 Proyecto 49.
 
-> **De dónde venimos:** En el [Módulo 13: SwiftUI Master](/curso/ios/13) cerraste *Práctica verificable de SwiftUI Master*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-14`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Proyecto integrador: app SwiftUI completa**.
-
 ## Aprende construyendo
 
 ### Tema 1: Arquitectura por capas: el dominio en un paquete Swift · Avanzado · 45 min
@@ -45,42 +43,11 @@ exige tocar la vista; y en un teléfono en inglés el peso sale «20.6 kg» en v
 Este tema usa **MVVM e inyección por inicializador** (Módulo 8), **`struct`, `enum` y protocolos** (Módulo 0) y
 **Swift Testing con argumentos** (Módulo 9).
 
-#### Glosario del tema
-
-**capa**
-- **Definición técnica:** grupo de tipos con una sola responsabilidad (dominio, datos, presentación, interfaz) que solo depende de las capas más internas.
-- **En palabras sencillas:** un piso del edificio: cada piso se apoya en el de abajo, nunca en el de arriba.
+#### Conceptos clave
+- **capa:** grupo de tipos con una sola responsabilidad (dominio, datos, presentación, interfaz) que solo depende de las capas más internas.
 - **Dónde se rompe la comparación:** las capas no son carpetas: dos archivos en carpetas distintas pueden estar igual de acoplados. La frontera real es lo que cada archivo **importa**.
-- **Ejemplo:** `ModeloRuta` (presentación) usa `RepositorioEntregas` (datos) y `Entrega` (dominio); `Entrega` no sabe que existen los otros.
-- **Error típico:** un modelo de dominio con `import SwiftUI` «solo para un `Color`».
-
-**dominio**
-- **Definición técnica:** los tipos y las reglas del negocio expresados en Swift puro: `Entrega`, `ResumenRuta`, `Reglas.ordenar`, `Reglas.kilos`.
-- **En palabras sencillas:** lo que el negocio diría igual aunque no existiera la app.
+- **dominio:** los tipos y las reglas del negocio expresados en Swift puro: `Entrega`, `ResumenRuta`, `Reglas.ordenar`, `Reglas.kilos`.
 - **Dónde se rompe la comparación:** el dominio también decide cosas que parecen de la interfaz, como el formato «20,6 kg», cuando es una regla del negocio y no una preferencia visual.
-- **Ejemplo:** «más de 10 kg necesita carretilla» es `Entrega.esPesada`.
-- **Error típico:** repetir la regla en la vista (`if entrega.pesoGramos > 10000`) y en el servidor, con umbrales distintos.
-
-**regla de dependencia**
-- **Definición técnica:** las dependencias del código apuntan hacia adentro: interfaz → presentación → datos → dominio; ninguna capa interna conoce a una externa.
-- **En palabras sencillas:** el que sabe menos no depende del que sabe más.
-- **Dónde se rompe la comparación:** la capa de datos depende del dominio (usa `Entrega`), pero no al revés; los protocolos (`FuenteRemota`) permiten que una capa interna pida algo sin conocer quién lo da.
-- **Ejemplo:** el paquete `Nucleo` no puede importar `SwiftUI`: en Linux ni siquiera existe, y el compilador lo haría fallar.
-- **Error típico:** «solo esta vez» llamar a `URLSession` desde la vista para un dato pequeño.
-
-**paquete local de Swift**
-- **Definición técnica:** carpeta con un `Package.swift` que declara módulos (*targets*) y sus dependencias; se compila con `swift build`, se prueba con `swift test` y Xcode lo puede agregar a un proyecto como dependencia local.
-- **En palabras sencillas:** una caja con su propia lista de lo que necesita.
-- **Dónde se rompe la comparación:** dentro de un mismo módulo todo se ve; entre módulos, solo lo `public`. Por eso los tipos del núcleo son `public`.
-- **Ejemplo:** `nucleo/` tiene los módulos `Nucleo`, `ServidorLocal`, dos ejecutables y las pruebas.
-- **Error típico:** olvidar `public` en el inicializador de un `struct`: el inicializador automático es `internal` y la app no puede crear el valor.
-
-**raíz de composición**
-- **Definición técnica:** el único lugar de la app que elige las implementaciones concretas (`ClienteAPI` o una fuente de demostración, qué archivo de copia) y las conecta.
-- **En palabras sencillas:** el tablero donde se enchufan los cables.
-- **Dónde se rompe la comparación:** no es un «contenedor de dependencias» mágico: aquí es un `enum` con una función.
-- **Ejemplo:** `Composicion.modelo(escena:)` en el Tema 4.
-- **Error típico:** crear `ClienteAPI(...)` dentro de una vista: ya no se puede probar esa vista sin red.
 
 #### CÓMO FUNCIONA
 
@@ -391,20 +358,20 @@ $ swift test 2>&1 | grep -E '✔ Test|✘|error:'
 - La salida también muestra el orden en que Swift Testing termina las pruebas: corren **en paralelo**, por eso el
   orden de la lista no es el del archivo.
 
-> **Error común.** Formatear el peso con `formatted()` o `NumberFormatter` sin fijar el idioma «porque en mi
-> simulador se ve bien». En un teléfono en inglés la misma app muestra «20.6 kg», y una prueba escrita en tu Mac
-> pasa o falla según el idioma de la máquina que la ejecuta. Si el formato es una regla del negocio, va en el dominio
-> con el idioma fijo; si es preferencia de la persona, va en la interfaz con su idioma (Módulo 10).
+**Error común.** Formatear el peso con `formatted()` o `NumberFormatter` sin fijar el idioma «porque en mi
+simulador se ve bien». En un teléfono en inglés la misma app muestra «20.6 kg», y una prueba escrita en tu Mac
+pasa o falla según el idioma de la máquina que la ejecuta. Si el formato es una regla del negocio, va en el dominio
+con el idioma fijo; si es preferencia de la persona, va en la interfaz con su idioma (Módulo 10).
 
-> **Error común.** Poner en el modelo de dominio cosas de la interfaz, como `var color: Color` o `var icono: Image`.
-> El paquete deja de compilar en Linux y en cualquier objetivo sin SwiftUI, y la regla («pesada») queda escondida
-> dentro de un detalle visual («rojo»).
+**Error común.** Poner en el modelo de dominio cosas de la interfaz, como `var color: Color` o `var icono: Image`.
+El paquete deja de compilar en Linux y en cualquier objetivo sin SwiftUI, y la regla («pesada») queda escondida
+dentro de un detalle visual («rojo»).
 
-> **Buena práctica.** Haz `Sendable` los tipos del dominio desde el principio. Con Swift 6 todo lo que cruza entre
-> actores debe serlo, y un `struct` con propiedades `Sendable` lo es sin esfuerzo.
+**Buena práctica.** Haz `Sendable` los tipos del dominio desde el principio. Con Swift 6 todo lo que cruza entre
+actores debe serlo, y un `struct` con propiedades `Sendable` lo es sin esfuerzo.
 
-> **Prevenir errores.** Compila el paquete en un entorno sin SwiftUI (Linux, o `swift build` para macOS) en la
-> integración continua. Si alguien agrega `import SwiftUI` al núcleo, la compilación falla en ese mismo momento.
+**Prevenir errores.** Compila el paquete en un entorno sin SwiftUI (Linux, o `swift build` para macOS) en la
+integración continua. Si alguien agrega `import SwiftUI` al núcleo, la compilación falla en ese mismo momento.
 
 #### Checkpoint 1.1
 Una nueva regla dice que las guías con ventana `07:00–08:00` van antes que todas. ¿En qué archivo cambias algo y
@@ -418,8 +385,6 @@ cambiara a algo que el texto no ordena bien (por ejemplo, «urgente» primero), 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -499,42 +464,11 @@ viejos y que cada tipo de fallo se pueda provocar a voluntad para probarlo.
 Este tema usa **`URLSession` con `async`/`await`** y **errores tipados** (Módulo 5), **actores** (Módulo 4) y
 **las carpetas de la app y la escritura atómica** (Módulo 6).
 
-#### Glosario del tema
-
-**fuente remota**
-- **Definición técnica:** protocolo `FuenteRemota: Sendable` con lo que la app necesita del servidor (`entregas()` y `marcarEntregada(id:)`); `ClienteAPI` lo implementa con HTTP.
-- **En palabras sencillas:** el enchufe; el cable puede ser el servidor real, uno de pruebas o uno de mentira.
+#### Conceptos clave
+- **fuente remota:** protocolo `FuenteRemota: Sendable` con lo que la app necesita del servidor (`entregas()` y `marcarEntregada(id:)`); `ClienteAPI` lo implementa con HTTP.
 - **Dónde se rompe la comparación:** el protocolo también fija el **tipo de error** (`throws(ErrorDatos)`): quien lo implemente no puede lanzar otra cosa.
-- **Ejemplo:** `FuenteFalsa` en las pruebas y `FuenteDemo` en la app (Tema 4) cumplen el mismo protocolo.
-- **Error típico:** un protocolo que devuelve `Data` o `HTTPURLResponse`: la capa de arriba termina sabiendo de HTTP.
-
-**error de datos (`throws(ErrorDatos)`)**
-- **Definición técnica:** `enum ErrorDatos: Error` con tres casos (`sinConexion`, `servidor(codigo:)`, `datosInvalidos`), usado con *typed throws* de Swift 6 (`throws(ErrorDatos)`).
-- **En palabras sencillas:** tres cajones para todos los problemas posibles.
+- **error de datos (`throws(ErrorDatos)`):** `enum ErrorDatos: Error` con tres casos (`sinConexion`, `servidor(codigo:)`, `datosInvalidos`), usado con *typed throws* de Swift 6 (`throws(ErrorDatos)`).
 - **Dónde se rompe la comparación:** no dice qué texto mostrar: eso lo decide la presentación (Tema 3).
-- **Ejemplo:** un 500 llega como `.servidor(codigo: 500)`; un JSON con `"destinatario": 12` como `.datosInvalidos`.
-- **Error típico:** dejar pasar `URLError` o `DecodingError` hasta la vista.
-
-**copia local**
-- **Definición técnica:** actor `CopiaLocal` que guarda una `Instantanea` (entregas + fecha) en un archivo JSON con `write(to:options: .atomic)` y la lee devolviendo `nil` si falta o está dañada.
-- **En palabras sencillas:** la foto de la última lista buena, con la hora en que se tomó.
-- **Dónde se rompe la comparación:** no es una base de datos: no se consulta ni se filtra; se reemplaza entera. Para eso está SwiftData (Módulo 6).
-- **Ejemplo:** `Application Support/ruta.json` en la app; un archivo temporal en las pruebas.
-- **Error típico:** guardarla en `Caches`: el sistema la puede borrar justo cuando hace falta.
-
-**repositorio**
-- **Definición técnica:** actor `RepositorioEntregas` que decide de dónde salen los datos y lo informa en el resultado (`Carga` con `OrigenDatos.servidor` o `.copiaLocal(guardada:motivo:)`).
-- **En palabras sencillas:** el bodeguero: sabe si el paquete viene del camión o del estante, y te lo dice.
-- **Dónde se rompe la comparación:** no muestra nada ni decide textos; solo entrega datos y su origen.
-- **Ejemplo:** con el servidor en 500 y una copia de las 04:52, `cargar()` devuelve la copia con `motivo: .servidor(codigo: 500)`.
-- **Error típico:** esconder el origen: la persona cree que ve datos frescos.
-
-**servidor de desarrollo**
-- **Definición técnica:** un servidor HTTP mínimo (`ServidorHTTP`, con sockets POSIX) y sus rutas (`ServidorReparto`), con modos `normal`, `vacio`, `error`, `roto` y `lento` que se cambian con `POST /_modo/<modo>`.
-- **En palabras sencillas:** un servidor de juguete que falla cuando tú se lo pides.
-- **Dónde se rompe la comparación:** atiende una conexión a la vez y no es seguro: nunca entra a la app ni a producción.
-- **Ejemplo:** `servidor-reparto 8242 normal` en Linux; dentro de una prueba en el simulador (Tema 4).
-- **Error típico:** probar la capa de datos solo con el servidor real del equipo, que nunca falla cuando uno quiere.
 
 #### CÓMO FUNCIONA
 
@@ -1360,21 +1294,21 @@ Servidor de desarrollo en http://127.0.0.1:8242 (modo normal)
   levantan el servidor unos 0,052 s cada una, porque el hilo del servidor revisa si debe seguir cada 50 ms al
   detenerse.
 
-> **Error común.** Decodificar el cuerpo sin mirar antes el código HTTP. Un 500 con una página de error termina como
-> `DecodingError`, y la persona lee «los datos no tienen el formato correcto» cuando el problema es el servidor. Por
-> eso `pedir` revisa `200..<300` antes de decodificar, y el caso `roto` (200 con JSON inválido) es el único que llega a
-> `datosInvalidos`.
+**Error común.** Decodificar el cuerpo sin mirar antes el código HTTP. Un 500 con una página de error termina como
+`DecodingError`, y la persona lee «los datos no tienen el formato correcto» cuando el problema es el servidor. Por
+eso `pedir` revisa `200..<300` antes de decodificar, y el caso `roto` (200 con JSON inválido) es el único que llega a
+`datosInvalidos`.
 
-> **Error común.** Usar la copia local solo cuando «no hay internet» (`URLError.notConnectedToInternet`). Un servidor
-> caído, un 503 o un JSON roto dejan a la persona igual de bloqueada; el repositorio usa la copia ante cualquier
-> `ErrorDatos`, y dice cuál fue.
+**Error común.** Usar la copia local solo cuando «no hay internet» (`URLError.notConnectedToInternet`). Un servidor
+caído, un 503 o un JSON roto dejan a la persona igual de bloqueada; el repositorio usa la copia ante cualquier
+`ErrorDatos`, y dice cuál fue.
 
-> **Buena práctica.** Haz que el resultado diga de dónde vienen los datos (`OrigenDatos`). Así la interfaz puede
-> avisar «mostrando la copia de las 04:52» y nadie confunde datos viejos con datos frescos.
+**Buena práctica.** Haz que el resultado diga de dónde vienen los datos (`OrigenDatos`). Así la interfaz puede
+avisar «mostrando la copia de las 04:52» y nadie confunde datos viejos con datos frescos.
 
-> **Prevenir errores.** Ten un modo del servidor de desarrollo por cada fallo que te importa (vacío, 500, JSON roto,
-> lento) y una prueba por modo. Es la forma más barata de saber que la app sigue en pie cuando el servidor real
-> falla.
+**Prevenir errores.** Ten un modo del servidor de desarrollo por cada fallo que te importa (vacío, 500, JSON roto,
+lento) y una prueba por modo. Es la forma más barata de saber que la app sigue en pie cuando el servidor real
+falla.
 
 #### Checkpoint 2.1
 Con el servidor en modo `roto` y sin copia guardada, ¿qué estado ve la persona? ¿Y si hay copia?
@@ -1387,8 +1321,6 @@ de las …».
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El servidor de desarrollo
 Crea `ServidorHTTP.swift`, `ServidorReparto.swift` y `servidor-reparto/main.swift`. Arráncalo con
@@ -1460,42 +1392,11 @@ peticiones. Ninguna de las dos cosas se podía probar sin abrir el simulador y t
 
 Este tema usa **`@Observable`** (Módulo 2), **`@MainActor` y `Task`** (Módulo 4) y **MVVM** (Módulo 8).
 
-#### Glosario del tema
-
-**estado de pantalla**
-- **Definición técnica:** `enum Estado { case cargando, vacio, error(String), lista }`: un solo valor dice qué dibujar, y los estados imposibles no se pueden escribir.
-- **En palabras sencillas:** el letrero de la puerta: «abierto», «cerrado» o «vuelvo en 5 minutos», nunca dos a la vez.
+#### Conceptos clave
+- **estado de pantalla:** `enum Estado { case cargando, vacio, error(String), lista }`: un solo valor dice qué dibujar, y los estados imposibles no se pueden escribir.
 - **Dónde se rompe la comparación:** algunos datos acompañan a varios estados (el `aviso` sobre la lista); esos van aparte, no dentro del `enum`.
-- **Ejemplo:** con copia local, `estado == .lista` y `aviso == "Sin conexión… Mostrando la copia de las 07:42."`.
-- **Error típico:** `var cargando: Bool` + `var error: String?` + `var vacia: Bool`.
-
-**`@Observable`**
-- **Definición técnica:** macro del módulo `Observation` que hace que SwiftUI (o `withObservationTracking`) se entere de qué propiedades se leyeron y vuelva a dibujar cuando cambian.
-- **En palabras sencillas:** el modelo avisa solo; la vista no tiene que preguntar.
+- **`@Observable`:** macro del módulo `Observation` que hace que SwiftUI (o `withObservationTracking`) se entere de qué propiedades se leyeron y vuelva a dibujar cuando cambian.
 - **Dónde se rompe la comparación:** `Observation` es parte de Swift, no de SwiftUI: el modelo se compila y se prueba en Linux.
-- **Ejemplo:** `ModeloRuta` no importa SwiftUI.
-- **Error típico:** seguir usando `ObservableObject` y `@Published` en código nuevo para iOS 17 o posterior.
-
-**`@MainActor`**
-- **Definición técnica:** atributo que aísla un tipo al actor principal: sus propiedades solo se leen y escriben desde él, y el compilador lo comprueba.
-- **En palabras sencillas:** solo una persona escribe en el tablero, y es la misma que lo muestra.
-- **Dónde se rompe la comparación:** las esperas (`await repositorio.cargar()`) no bloquean el actor principal: el trabajo pesado ocurre en el actor del repositorio.
-- **Ejemplo:** leer `modelo.entregas` desde una función normal de un programa de terminal da error de compilación (abajo).
-- **Error típico:** quitar `@MainActor` para «arreglar» un error y cambiarlo por una condición de carrera.
-
-**traducción de errores**
-- **Definición técnica:** función `texto(_ error: ErrorDatos) -> String` en la presentación: el único lugar donde un error técnico se vuelve una frase.
-- **En palabras sencillas:** el intérprete entre el sistema y la persona.
-- **Dónde se rompe la comparación:** no inventa soluciones: dice qué pasó; la acción (reintentar) la da la interfaz.
-- **Ejemplo:** `.servidor(codigo: 503)` → «El servidor respondió con un error (503).».
-- **Error típico:** `error.localizedDescription` directo en la pantalla.
-
-**acción en curso**
-- **Definición técnica:** conjunto `enviando: Set<String>` con las guías que se están enviando; una segunda llamada para la misma guía vuelve sin hacer nada.
-- **En palabras sencillas:** el botón «ocupado» mientras el ascensor ya viene.
-- **Dónde se rompe la comparación:** protege al cliente, no al servidor: dos teléfonos pueden enviar igual. Para eso está la idempotencia del Módulo 13.
-- **Ejemplo:** dos `Task` que marcan `EN-4471` a la vez: el servidor recibe una sola petición.
-- **Error típico:** desactivar el botón en la vista pero dejar que el modelo acepte la segunda llamada.
 
 #### CÓMO FUNCIONA
 
@@ -1857,18 +1758,18 @@ Sources/demo/main.swift:23:21: error: main actor-isolated property 'entregas' ca
   `entregas`) dentro de una función que no está aislada al actor principal. Swift 6 no deja leer estado del
   `@MainActor` desde fuera: es una carrera de datos posible, detectada antes de ejecutar.
 
-> **Error común.** Resolver ese error quitando `@MainActor` del modelo. El código compila, pero ahora una tarea en
-> segundo plano puede escribir `entregas` mientras SwiftUI la lee para dibujar. La solución es aislar también a
-> quien lee (`@MainActor func mostrar()`), o leer con `await` desde otro contexto.
+**Error común.** Resolver ese error quitando `@MainActor` del modelo. El código compila, pero ahora una tarea en
+segundo plano puede escribir `entregas` mientras SwiftUI la lee para dibujar. La solución es aislar también a
+quien lee (`@MainActor func mostrar()`), o leer con `await` desde otro contexto.
 
-> **Error común.** Poner `estado = .cargando` siempre al empezar `cargar()`. Al tirar para recargar, la lista
-> desaparece y aparece un indicador en el centro: la pantalla «parpadea». Con datos en pantalla, se recarga encima.
+**Error común.** Poner `estado = .cargando` siempre al empezar `cargar()`. Al tirar para recargar, la lista
+desaparece y aparece un indicador en el centro: la pantalla «parpadea». Con datos en pantalla, se recarga encima.
 
-> **Buena práctica.** Inyecta lo que depende del mundo exterior (la hora, el idioma, el reloj) como funciones. Las
-> pruebas fijan el valor y comparan textos exactos.
+**Buena práctica.** Inyecta lo que depende del mundo exterior (la hora, el idioma, el reloj) como funciones. Las
+pruebas fijan el valor y comparan textos exactos.
 
-> **Prevenir errores.** Escribe primero las pruebas de los estados (una por fila del diagrama) y después la vista.
-> Si una transición no tiene prueba, la vista terminará decidiendo por su cuenta.
+**Prevenir errores.** Escribe primero las pruebas de los estados (una por fila del diagrama) y después la vista.
+Si una transición no tiene prueba, la vista terminará decidiendo por su cuenta.
 
 #### Checkpoint 3.1
 Con una lista en pantalla, `marcarEntregada("EN-4471")` falla por falta de red. ¿Qué cambia en `estado`, `entregas`
@@ -1881,8 +1782,6 @@ marcar EN-4471. Sin conexión con el servidor.». Es lo que fotografía la prueb
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El modelo
 Crea `ModeloRuta.swift` y `ModeloRutaTests.swift`, y ejecuta `swift test --filter ModeloRuta`.
@@ -1955,42 +1854,11 @@ aviso naranja ilegible en modo oscuro.
 Este tema usa **`NavigationStack` con valores** (Módulo 3), **`ContentUnavailableView` y Dynamic Type** (Módulos 1
 y 10) y **las pruebas alojadas en la app** (Módulo 9).
 
-#### Glosario del tema
-
-**vista sin lógica**
-- **Definición técnica:** vista que solo lee el estado del modelo y le avisa de los toques; no llama a la red, no decide textos de error ni calcula reglas.
-- **En palabras sencillas:** la vitrina: muestra lo que hay y toma el pedido.
+#### Conceptos clave
+- **vista sin lógica:** vista que solo lee el estado del modelo y le avisa de los toques; no llama a la red, no decide textos de error ni calcula reglas.
 - **Dónde se rompe la comparación:** sí decide cosas visuales (íconos, colores, disposición) y de accesibilidad.
-- **Ejemplo:** `PantallaRuta` tiene un `switch modelo.estado` y nada más que decidir.
-- **Error típico:** `if entregas.isEmpty && !cargando && error == nil` dentro de la vista.
-
-**raíz de composición con escenas**
-- **Definición técnica:** `Composicion.modelo(escena:)` arma el modelo con la fuente real (`ClienteAPI` con la URL de `Info.plist`) o con una `FuenteDemo` según el argumento de arranque `-escena`.
-- **En palabras sencillas:** un selector que decide si la app habla con el servidor o con datos de ensayo.
+- **raíz de composición con escenas:** `Composicion.modelo(escena:)` arma el modelo con la fuente real (`ClienteAPI` con la URL de `Info.plist`) o con una `FuenteDemo` según el argumento de arranque `-escena`.
 - **Dónde se rompe la comparación:** las escenas son para desarrollo y capturas; en la app publicada no se pasa ningún argumento.
-- **Ejemplo:** `-escena sin-conexion` siembra una copia de las 07:42 y usa una fuente que siempre falla.
-- **Error típico:** `#if DEBUG` repartidos por las vistas para mostrar datos falsos.
-
-**`ContentUnavailableView`**
-- **Definición técnica:** vista de SwiftUI (iOS 17+) para estados sin contenido: título con ícono, descripción y acciones.
-- **En palabras sencillas:** la pantalla de «aquí no hay nada, y esto es lo que puedes hacer».
-- **Dónde se rompe la comparación:** no sabe por qué no hay contenido; el texto lo da el modelo.
-- **Ejemplo:** «No se pudo cargar la ruta» con el botón «Reintentar».
-- **Error típico:** una pantalla en blanco con un `Text` pequeño en una esquina.
-
-**captura desde una prueba**
-- **Definición técnica:** prueba alojada en la app que pone la vista en una `UIWindow` de la escena de la app y la dibuja con `drawHierarchy` (función `capturar` de `Captura.swift`).
-- **En palabras sencillas:** una foto de la pantalla real, tomada sin tocar nada.
-- **Dónde se rompe la comparación:** no reemplaza ver la app instalada: el arranque, la barra de estado y la navegación real solo se ven con `simctl`.
-- **Ejemplo:** `try capturar(PantallaRuta(modelo: m), "ios12-vacia")`.
-- **Error típico:** usar `ImageRenderer`, que dibuja `List` y `NavigationStack` como un símbolo de «prohibido».
-
-**servidor embebido**
-- **Definición técnica:** el mismo `ServidorReparto` del Tema 2, arrancado dentro del proceso de pruebas del simulador en `127.0.0.1:8244`.
-- **En palabras sencillas:** llevar el servidor de juguete dentro de la maleta de pruebas.
-- **Dónde se rompe la comparación:** la app declara `NSAllowsLocalNetworking` porque, según Apple, desde iOS 17 ATS no deja pasar HTTP a una IP sin excepción (en el simulador pasó igual; Módulo 13, Tema 2); y un iPhone real no ve el `127.0.0.1` de tu Mac.
-- **Ejemplo:** `pantallaContraElServidorEmbebido` carga, marca, fotografía, apaga el servidor y vuelve a cargar.
-- **Error típico:** probar la integración solo con fuentes falsas y descubrir en producción que el JSON real no coincide.
 
 #### CÓMO FUNCIONA
 
@@ -2744,18 +2612,18 @@ errores/mac/PantallaSinTask.swift:10:17: error: 'async' call in a function that 
 - **Dos defectos que solo se vieron en las capturas:** los dos «Error común» de abajo. Ninguna prueba de lógica los
   detectó, porque las de Linux usan una hora fija «07:42» y no dibujan nada.
 
-> **Error común.** Armar una frase con una hora formateada y ponerle punto final. En español de Colombia, iOS escribe
-> la hora como «7:42 a.m.», que ya termina en punto: el aviso salió «…de las 7:42 a.m..» (primera captura de
-> abajo), y en la prueba de integración de esa ronda, «5:41a.m..». Las pruebas de Linux no lo vieron porque su hora fija no termina
-> en punto. La corrección está en `ModeloRuta.cerrar(_:)`, con su prueba `unaHoraQueTerminaEnPuntoNoLlevaOtro`.
+**Error común.** Armar una frase con una hora formateada y ponerle punto final. En español de Colombia, iOS escribe
+la hora como «7:42 a.m.», que ya termina en punto: el aviso salió «…de las 7:42 a.m..» (primera captura de
+abajo), y en la prueba de integración de esa ronda, «5:41a.m..». Las pruebas de Linux no lo vieron porque su hora fija no termina
+en punto. La corrección está en `ModeloRuta.cerrar(_:)`, con su prueba `unaHoraQueTerminaEnPuntoNoLlevaOtro`.
 
 ![Primera ronda, antes de corregir: la lista con el aviso naranja «Sin conexión con el servidor. Mostrando la copia de las 7:42 a.m..», con dos puntos al final](content/figures/ios/ios12-sin-conexion-antes.png)
 
-> **Error común.** Revisar la pantalla solo con el texto normal. Con el tamaño de accesibilidad más grande, la
-> tarjeta de resumen de tres columnas no cabe y SwiftUI parte las palabras en sílabas: «pen-dien-tes», «en-tre-ga-das»
-> y el peso en tres renglones («20,» «6» «kg») (captura de abajo). La corrección cambia la disposición a vertical
-> con los tamaños de accesibilidad (`dynamicTypeSize.isAccessibilitySize` y `AnyLayout`). En modo oscuro, en cambio,
-> no hubo nada que corregir: los colores del sistema se adaptaron solos.
+**Error común.** Revisar la pantalla solo con el texto normal. Con el tamaño de accesibilidad más grande, la
+tarjeta de resumen de tres columnas no cabe y SwiftUI parte las palabras en sílabas: «pen-dien-tes», «en-tre-ga-das»
+y el peso en tres renglones («20,» «6» «kg») (captura de abajo). La corrección cambia la disposición a vertical
+con los tamaños de accesibilidad (`dynamicTypeSize.isAccessibilitySize` y `AnyLayout`). En modo oscuro, en cambio,
+no hubo nada que corregir: los colores del sistema se adaptaron solos.
 
 ![Primera ronda, antes de corregir, con texto de accesibilidad extra grande: la tarjeta de resumen en tres columnas angostas con «pen-dien-tes», «en-tre-ga-das» y «por en-tregar» partidos en sílabas y «20,6 kg» en tres renglones; debajo, la fila de Ana Ruiz con la dirección en tres líneas](content/figures/ios/ios12-lista-texto-grande-antes.png)
 
@@ -2767,12 +2635,12 @@ Después de la corrección (segunda ronda en la Mac). En la tarjeta ya no se par
 
 ![Después de corregir, con texto de accesibilidad extra grande: la tarjeta de resumen en una columna, con «4 pendientes», «1 entregadas» y «20,6 kg por entregar» cada uno completo en su renglón; debajo, la fila de Ana Ruiz sigue partiendo la dirección en varias líneas, pero entre palabras](content/figures/ios/ios12-lista-texto-grande.png)
 
-> **Buena práctica.** Ten una escena de arranque (`-escena`) por cada estado y una prueba de captura por cada una.
-> Cuando cambies el diseño, vuelves a generar todas las capturas y las comparas antes de publicar.
+**Buena práctica.** Ten una escena de arranque (`-escena`) por cada estado y una prueba de captura por cada una.
+Cuando cambies el diseño, vuelves a generar todas las capturas y las comparas antes de publicar.
 
-> **Prevenir errores.** Mantén al menos una prueba de integración con todas las capas reales y un servidor de
-> verdad, aunque sea embebido. Las fuentes falsas prueban la lógica; la integración prueba el contrato JSON, ATS y
-> la decodificación con datos reales.
+**Prevenir errores.** Mantén al menos una prueba de integración con todas las capas reales y un servidor de
+verdad, aunque sea embebido. Las fuentes falsas prueban la lógica; la integración prueba el contrato JSON, ATS y
+la decodificación con datos reales.
 
 #### Checkpoint 4.1
 ¿Por qué `PantallaRuta` busca la entrega en `modelo.entregas` dentro de `navigationDestination`, en lugar de
@@ -2786,8 +2654,6 @@ el estado actual.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La interfaz
 Crea `RutaApp.swift`, `Composicion.swift`, `Demo/FuenteDemo.swift` y los tres archivos de `UI/`. Copia el núcleo
@@ -2879,4 +2745,40 @@ cambiarías para pasar la copia local a SwiftData.
 
 </details>
 
-> **Hacia dónde vamos:** Has completado todo el recorrido de **Aplicación del repartidor iOS (aurora-ios)** dentro de `~/labs/ios/aurora-ios`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto integrador: app SwiftUI completa** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto integrador: app SwiftUI completa** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto integrador: app SwiftUI completa** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

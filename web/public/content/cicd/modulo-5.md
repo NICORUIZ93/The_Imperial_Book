@@ -1,7 +1,5 @@
 # Módulo 5: Entornos protegidos, aprobaciones y autenticación OIDC sin llaves estáticas
 
-> **De dónde venimos:** En el [Módulo 4: DevSecOps en CI](/curso/cicd/4) dejaste listo en `~/labs/cicd/aurora-ci`: *Checklist y escaneo automatizado de seguridad integrado en aurora-ci*. Seguimos trabajando dentro de **la misma carpeta `~/labs/cicd/aurora-ci`** de **Pipeline Tienda Aurora (aurora-ci)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Entornos protegidos, aprobaciones y autenticación OIDC sin llaves estáticas**.
-
 ## Aprende construyendo
 
 ### Tema 1: GitHub Environments: secretos por entorno, revisores obligatorios y reglas de rama · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - restringir `deployment branches` de `production` estrictamente a `main` o tags `v*`: Impide despliegues desde ramas de feature
 - encadenar `deploy-prod` con `needs: deploy-staging`: Nada llega a producción sin pasar primero por staging
 
-> **Antes de empezar:** Un PR cualquiera jamás debe poder tocar el entorno `production` ni leer sus secretos.
+**Problema real:** Guardar los secretos de dev y prod mezclados al nivel raíz del repositorio permite que cualquier workflow los lea.
 
-> **Problema real:** Guardar los secretos de dev y prod mezclados al nivel raíz del repositorio permite que cualquier workflow los lea.
-
-> **Modelo mental:** Un **Environment** (`staging`, `production`) encierra sus propios secretos detrás de reglas: solo la rama `main` puede entrar y `production` exige aprobación manual de un revisor designado.
+**Modelo mental:** Un **Environment** (`staging`, `production`) encierra sus propios secretos detrás de reglas: solo la rama `main` puede entrar y `production` exige aprobación manual de un revisor designado.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Restringir `Deployment branches` de `production` estrictamente a `main` o tags `v*`:** Impide despliegues desde ramas de feature.
 3. **Encadenar `deploy-prod` con `needs: deploy-staging`:** Nada llega a producción sin pasar primero por staging.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Environment (CI/CD):** Entorno de destino con secretos propios, revisores requeridos, tiempo de espera y registro histórico de despliegues.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/cd.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh`, `.github/workflows/` · Comando para probarlo: `test -f .github/workflows/cd.yml && echo "Workflow CD con entornos listo"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `.github/workflows/cd.yml`:
 
@@ -80,18 +74,15 @@ test -f .github/workflows/cd.yml && echo "Workflow CD con entornos listo"
 
 Este workflow separa claramente staging y producción con permisos mínimos y puerta de aprobación.
 
-> **Salida esperada:**
-> ```text
-> Workflow CD con entornos listo
-> ```
+**Salida esperada:**
+```text
+Workflow CD con entornos listo
+```
 
 > **Trampa común:** Guardar las credenciales de producción como secretos generales del repositorio en lugar de dentro del Environment `production`.
 
-> **Si algo falla:**
-> - **Nota:** Puedes añadir además un *Wait timer* de 5 minutos o reglas personalizadas de verificación antes de liberar producción.
-
-> **Dudas frecuentes:**
-> - *¿Se registra quién aprobó cada despliegue?* Sí: GitHub guarda autor, commit, hora y aprobador en el historial de Deployments.
+**Si algo falla:**
+- **Nota:** Puedes añadir además un *Wait timer* de 5 minutos o reglas personalizadas de verificación antes de liberar producción.
 
 #### Ejercicio verificable 1
 ¿Qué ventaja ofrece colocar los secretos de producción dentro de un Environment `production` restringido a `main` frente a guardarlos como secretos globales del repositorio?
@@ -111,11 +102,9 @@ Al terminar este tema sabrás:
 - restringir el `sub` en el proveedor cloud a repositorio + entorno exacto: Bloquea asumición desde otras ramas o repos
 - retirar todas las llaves iam estáticas antiguas: Cero rotación manual de secretos
 
-> **Antes de empezar:** Guardar Access Keys estáticas en CI es un riesgo constante de filtración y caducidad. Con OIDC, el runner se autentica con un token firmado que muere en minutos.
+**Problema real:** Una Access Key guardada en CI hace 2 años se filtra y permite acceso permanente hasta que alguien la detecta.
 
-> **Problema real:** Una Access Key guardada en CI hace 2 años se filtra y permite acceso permanente hasta que alguien la detecta.
-
-> **Modelo mental:** El permiso `id-token: write` pide a GitHub un JWT firmado; AWS STS / GCP Workload Identity comprueban el claim `sub` exacto (`repo:org/aurora-ci:environment:production`) y emiten credenciales temporales solo para ese despliegue.
+**Modelo mental:** El permiso `id-token: write` pide a GitHub un JWT firmado; AWS STS / GCP Workload Identity comprueban el claim `sub` exacto (`repo:org/aurora-ci:environment:production`) y emiten credenciales temporales solo para ese despliegue.
 
 #### Cómo funciona
 
@@ -128,7 +117,7 @@ flowchart LR
 2. **Restringir el `sub` en el proveedor cloud a repositorio + entorno exacto:** Bloquea asumición desde otras ramas o repos.
 3. **Retirar todas las llaves IAM estáticas antiguas:** Cero rotación manual de secretos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Claim `sub` en OIDC:** Campo del JWT que identifica exactamente el origen (`repo:<org>/<repo>:environment:<env>`) validado por la nube.
 
 </details>
@@ -137,8 +126,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/oidc-cloud.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `.github/workflows/cd.yml` · Comando para probarlo: `test -f docs/oidc-cloud.md && echo "Guia OIDC cloud lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/oidc-cloud.md`:
 
@@ -157,18 +144,15 @@ test -f docs/oidc-cloud.md && echo "Guia OIDC cloud lista"
 
 OIDC es hoy el estándar obligatorio en auditorías SOC 2 e ISO 27001 para pipelines cloud.
 
-> **Salida esperada:**
-> ```text
-> Guia OIDC cloud lista
-> ```
+**Salida esperada:**
+```text
+Guia OIDC cloud lista
+```
 
 > **Trampa común:** Usar comodines amplios como `repo:mi-org/*` en el rol de producción: cualquier repositorio menor de la organización podría desplegar a producción.
 
-> **Si algo falla:**
-> - **Nota:** En AWS se usa `aws-actions/configure-aws-credentials@v4`; en GCP `google-github-actions/auth@v2`.
-
-> **Dudas frecuentes:**
-> - *¿OIDC tiene coste adicional en AWS/GCP/GitHub?* Ninguno: es completamente gratuito.
+**Si algo falla:**
+- **Nota:** En AWS se usa `aws-actions/configure-aws-credentials@v4`; en GCP `google-github-actions/auth@v2`.
 
 #### Ejercicio verificable 2
 En una política de confianza OIDC en AWS/GCP, ¿por qué debes restringir el claim `sub` al repositorio y entorno exacto (`environment:production`)?
@@ -188,11 +172,9 @@ Al terminar este tema sabrás:
 - nunca pasar secretos como argumentos cli visibles en `ps aux`: Usa variables de entorno o stdin/archivos `600`
 - usar `::add-mask::$valor` si un script genera un token temporal en ci: GitHub oculta automáticamente ese valor en todo el log
 
-> **Antes de empezar:** Incluso con OIDC, tu aplicación necesita secretos en tiempo de ejecución (claves de pasarela de pago, URLs privadas). Nunca los pases sin cuidado por argumentos de línea de comandos.
+**Problema real:** Un comando `echo "TOKEN=$MI_SECRETO"` o un error de shell imprime un secreto en los logs de CI.
 
-> **Problema real:** Un comando `echo "TOKEN=$MI_SECRETO"` o un error de shell imprime un secreto en los logs de CI.
-
-> **Modelo mental:** Los secretos de despliegue se sincronizan directo desde el Secret Manager de la nube (no desde el runner CI), y cualquier valor dinámico sensible en un script se enmascara con `::add-mask::`.
+**Modelo mental:** Los secretos de despliegue se sincronizan directo desde el Secret Manager de la nube (no desde el runner CI), y cualquier valor dinámico sensible en un script se enmascara con `::add-mask::`.
 
 #### Cómo funciona
 
@@ -205,7 +187,7 @@ flowchart LR
 2. **Nunca pasar secretos como argumentos CLI visibles en `ps aux`:** Usa variables de entorno o stdin/archivos `600`.
 3. **Usar `::add-mask::$VALOR` si un script genera un token temporal en CI:** GitHub oculta automáticamente ese valor en todo el log.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`::add-mask::`:** Comando de workflow de GitHub Actions que registra un valor dinámico para ocultarlo (`***`) en los logs del runner.
 
 </details>
@@ -214,8 +196,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/secretos-cd.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/oidc-cloud.md` · Comando para probarlo: `test -f docs/secretos-cd.md && echo "Guia secretos CD lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/secretos-cd.md`:
 
@@ -234,18 +214,15 @@ test -f docs/secretos-cd.md && echo "Guia secretos CD lista"
 
 Separar el despliegue de código de la custodia de secretos reduce enormemente el impacto si un pipeline es comprometido.
 
-> **Salida esperada:**
-> ```text
-> Guia secretos CD lista
-> ```
+**Salida esperada:**
+```text
+Guia secretos CD lista
+```
 
-> **Trampa común:** Codificar un secreto en `base64` e imprimirlo en CI para depurarlo: el enmascarador automático no detecta el texto codificado en base64 y queda visible.
+**Trampa común:** Codificar un secreto en `base64` e imprimirlo en CI para depurarlo: el enmascarador automático no detecta el texto codificado en base64 y queda visible.
 
-> **Si algo falla:**
-> - **Auditoría:** Si un secreto aparece en un log de CI, bórralo y **rótalo** inmediatamente.
-
-> **Dudas frecuentes:**
-> - *¿Puedo rotar secretos sin redesplegar CI?* Sí, si la app o External Secrets Operator los leen del Secret Manager.
+**Si algo falla:**
+- **Auditoría:** Si un secreto aparece en un log de CI, bórralo y **rótalo** inmediatamente.
 
 #### Ejercicio verificable 3
 ¿Por qué es mejor que la aplicación (o Kubernetes External Secrets) lea las contraseñas directo del Secret Manager en vez de inyectarlas desde GitHub Actions?
@@ -254,4 +231,40 @@ Separar el despliegue de código de la custodia de secretos reduce enormemente e
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Workflow .github/workflows/cd.yml con staging, aprobación de producción y OIDC* dentro de `~/labs/cicd/aurora-ci`. En el [Módulo 6: Estrategias de despliegue](/curso/cicd/6) continuaremos sobre estos mismos archivos para avanzar a **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Entornos protegidos, aprobaciones y autenticación OIDC sin llaves estáticas** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Entornos protegidos, aprobaciones y autenticación OIDC sin llaves estáticas** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Entornos protegidos, aprobaciones y autenticación OIDC sin llaves estáticas** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

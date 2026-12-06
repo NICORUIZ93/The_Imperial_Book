@@ -1,7 +1,5 @@
 # Módulo 1: Módulos, npm/pnpm y gestión de dependencias
 
-> **De dónde venimos:** En el [Módulo 0: Runtime de Node](/curso/node/0) cerraste *Práctica verificable de Runtime de Node*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Módulos, npm/pnpm y gestión de dependencias**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
-
 ## Aprende construyendo
 
 ### Tema 1: package.json y semver · Básico · 45 min
@@ -16,31 +14,13 @@ Al finalizar este tema podrás:
 - Interpretar rangos de versionado semántico (`^`, `~`, versión exacta) y declarar requisitos de runtime con `engines.node` y `type: "module"`.
 - Comprobar el impacto real de mover un paquete entre `dependencies` y `devDependencies` usando `npm ci --omit=dev`.
 
-> **Problema real:** Un servicio pasa todas las pruebas en la máquina del desarrollador, pero falla al arrancar en el contenedor de producción con `ERR_MODULE_NOT_FOUND` porque el framework HTTP se instaló por error en `devDependencies` y el despliegue ejecutó `npm ci --omit=dev`.
+**Problema real:** Un servicio pasa todas las pruebas en la máquina del desarrollador, pero falla al arrancar en el contenedor de producción con `ERR_MODULE_NOT_FOUND` porque el framework HTTP se instaló por error en `devDependencies` y el despliegue ejecutó `npm ci --omit=dev`.
 
-> **Modelo mental:** `package.json` es el contrato operativo de tu proyecto: declara qué necesita el servidor para vivir en producción (`dependencies`), qué solo se usa para construir o probar (`devDependencies`) y qué rango de cambios compatibles acepta cada librería (SemVer).
+**Modelo mental:** `package.json` es el contrato operativo de tu proyecto: declara qué necesita el servidor para vivir en producción (`dependencies`), qué solo se usa para construir o probar (`devDependencies`) y qué rango de cambios compatibles acepta cada librería (SemVer).
 
 #### CÓMO FUNCIONA
 
 El versionado semántico (`MAJOR.MINOR.PATCH`) comunica el riesgo de actualizar: `PATCH` corrige errores sin romper contratos, `MINOR` agrega funcionalidades compatibles hacia atrás y `MAJOR` introduce cambios incompatibles. El prefijo `^5.0.0` autoriza actualizaciones dentro de la misma versión mayor (`>=5.0.0 <6.0.0`), mientras que `~5.0.0` restringe a correcciones de parche (`>=5.0.0 <5.1.0`).
-
-#### Glosario del tema
-
-- **SemVer (Semantic Versioning)**
-  - **Definición técnica:** Convención de versionado `MAJOR.MINOR.PATCH` usada por npm para resolver rangos compatibles de dependencias.
-  - **En palabras sencillas:** Un código de tres números que avisa si actualizar una librería solo arregla bugs, añade funciones o puede romper tu código.
-  - **Ejemplo:** `"express": "^5.0.0"` permite instalar `5.1.2`, pero nunca saltará automáticamente a `6.0.0`.
-  - **Error típico:** Asumir que `^0.4.2` permite saltar a `0.5.0`; en versiones `0.x`, npm trata el segundo número como cambio potencialmente incompatible y solo avanza en el parche.
-- **dependencies vs devDependencies**
-  - **Definición técnica:** Secciones de `package.json` que separan paquetes requeridos en tiempo de ejecución en producción de aquellos usados únicamente durante desarrollo, linting, compilación o testing.
-  - **En palabras sencillas:** Lo que tu servidor necesita para responder peticiones va en `dependencies`; lo que solo usas tú o CI (como `vitest`) va en `devDependencies`.
-  - **Ejemplo:** `express` en `dependencies` y `vitest` en `devDependencies`.
-  - **Error típico:** Instalar librerías usadas en `src/` con `--save-dev` o instalar herramientas de test en `dependencies`, inflando la imagen de producción o rompiendo el arranque con `--omit=dev`.
-- **Campo `engines`**
-  - **Definición técnica:** Metadato de `package.json` que especifica el rango de versiones de Node.js (y opcionalmente npm) soportado por el proyecto.
-  - **En palabras sencillas:** Un letrero oficial que documenta qué versión mínima de Node necesita tu backend para funcionar sin errores de sintaxis o APIs faltantes.
-  - **Ejemplo:** `"engines": { "node": ">=22" }`.
-  - **Error típico:** Creer que `engines` bloquea automáticamente la instalación en npm por defecto; sin `engine-strict=true` o un script de verificación, npm solo emite una advertencia.
 
 </details>
 
@@ -48,8 +28,6 @@ El versionado semántico (`MAJOR.MINOR.PATCH`) comunica el riesgo de actualizar:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-package-json
@@ -129,31 +107,13 @@ Al finalizar este tema podrás:
 - Elegir entre `npm install` (actualizar o agregar dependencias en desarrollo) y `npm ci` (instalación limpia y determinista en CI y producción).
 - Verificar con `diff` y `npm ls --all` que el árbol de dependencias reconstruido en otro entorno es bit a bit equivalente.
 
-> **Problema real:** Un cambio menor en una subdependencia publicada hoy en npm rompe el build de producción del viernes, aunque nadie haya modificado `package.json`, porque el pipeline ejecutaba `npm install` en lugar de `npm ci` con un lockfile versionado en Git.
+**Problema real:** Un cambio menor en una subdependencia publicada hoy en npm rompe el build de producción del viernes, aunque nadie haya modificado `package.json`, porque el pipeline ejecutaba `npm install` en lugar de `npm ci` con un lockfile versionado en Git.
 
-> **Modelo mental:** `package.json` expresa tu *intención* (rangos aceptables); `package-lock.json` es la *fotografía exacta* y verificada criptográficamente de todo el árbol que probaste y que debe replicarse sin sorpresas en cualquier servidor.
+**Modelo mental:** `package.json` expresa tu *intención* (rangos aceptables); `package-lock.json` es la *fotografía exacta* y verificada criptográficamente de todo el árbol que probaste y que debe replicarse sin sorpresas en cualquier servidor.
 
 #### CÓMO FUNCIONA
 
 Cuando ejecutas `npm ci`, npm elimina `node_modules` por completo, lee exclusivamente `package-lock.json`, valida que coincida con `package.json` y verifica el hash `integrity` de cada tarball descargado. Nunca modifica `package-lock.json`: si hay discrepancia, falla rápido para evitar despliegues no reproducibles.
-
-#### Glosario del tema
-
-- **Lockfile (`package-lock.json` / `pnpm-lock.yaml`)**
-  - **Definición técnica:** Archivo determinista que fija la versión exacta, URL de resolución y suma criptográfica (`integrity`) de cada dependencia directa y transitiva.
-  - **En palabras sencillas:** La receta exacta con marcas y pesos precisos para que el mismo código reciba exactamente los mismos paquetes en tu laptop, en CI y en producción.
-  - **Ejemplo:** Comparar `package-lock.referencia.json` contra `package-lock.json` tras `npm ci` produce cero diferencias.
-  - **Error típico:** Agregar `package-lock.json` al `.gitignore` en aplicaciones backend; esto destruye la reproducibilidad entre desarrolladores y despliegues.
-- **`npm ci` (Clean Install)**
-  - **Definición técnica:** Comando de instalación determinista que borra `node_modules`, instala estrictamente desde el lockfile y aborta si `package.json` y `package-lock.json` discrepan.
-  - **En palabras sencillas:** El botón de "instalar exactamente lo aprobado, sin improvisar ni tocar el lockfile".
-  - **Ejemplo:** `npm ci --omit=dev` dentro de un `Dockerfile` de producción.
-  - **Error típico:** Usar `npm install` en pipelines de CI/CD, permitiendo que npm resuelva versiones nuevas o mute el lockfile durante el build.
-- **Dependencia transitiva**
-  - **Definición técnica:** Paquete del que no dependes directamente en tu `package.json`, pero que es requerido por alguna de tus dependencias directas (o por las de estas).
-  - **En palabras sencillas:** Las librerías que tus librerías traen consigo detrás de escena.
-  - **Ejemplo:** Al instalar `express`, `npm ls --all` muestra decenas de paquetes transitivos como `body-parser` o `router`.
-  - **Error típico:** Importar directamente en tu código una dependencia transitiva sin declararla en tu `package.json`; si la librería padre deja de usarla, tu código se rompe sin aviso.
 
 </details>
 
@@ -161,8 +121,6 @@ Cuando ejecutas `npm ci`, npm elimina `node_modules` por completo, lee exclusiva
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-lockfile
@@ -235,9 +193,9 @@ Al finalizar este tema podrás:
 - Interoperar de forma segura entre módulos ESM modernos (`import`/`export`) y módulos CommonJS heredados (`require`/`module.exports`) en un mismo proyecto.
 - Evitar errores clásicos de migración como usar `__dirname` en ESM o `require()` sin las reglas de interoperabilidad vigentes.
 
-> **Problema real:** Al migrar un backend antiguo de CommonJS a ESM activando `"type": "module"`, varios archivos de utilidades que usan `require()` y `__dirname` dejan de arrancar con `ReferenceError: require is not defined in ES module scope`.
+**Problema real:** Al migrar un backend antiguo de CommonJS a ESM activando `"type": "module"`, varios archivos de utilidades que usan `require()` y `__dirname` dejan de arrancar con `ReferenceError: require is not defined in ES module scope`.
 
-> **Modelo mental:** Node.js decide el sistema de módulos de cada archivo mediante una regla determinista de dos niveles: las extensiones explícitas (`.mjs` / `.cjs`) siempre ganan; solo para `.js` consulta `"type"` en el `package.json` más cercano hacia arriba.
+**Modelo mental:** Node.js decide el sistema de módulos de cada archivo mediante una regla determinista de dos niveles: las extensiones explícitas (`.mjs` / `.cjs`) siempre ganan; solo para `.js` consulta `"type"` en el `package.json` más cercano hacia arriba.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -253,32 +211,12 @@ flowchart TD
 2. **Desempate mediante `package.json`:** Si el archivo termina en `.js`, Node sube por el árbol de directorios hasta el `package.json` más cercano y revisa el campo `type`: `"module"` lo interpreta como ESM, y `"commonjs"` (o su ausencia) lo carga como CommonJS.
 3. **Causa y efecto al convivir:** Esta regla explica por qué puedes mezclar ambos formatos en el mismo repositorio sin conflictos: basta nombrar el puente con `.cjs` o `.mjs` cuando necesitas una sintaxis distinta al valor por defecto del paquete.
 
-#### Glosario del tema
-
-- **ESM (ECMAScript Modules)**
-  - **Definición técnica:** Sistema estándar oficial de módulos de JavaScript basado en `import`/`export`, resolución estática asíncrona y soporte de `top-level await`.
-  - **En palabras sencillas:** El formato moderno de módulos de JavaScript que funciona igual en Node.js y en el navegador.
-  - **Ejemplo:** `export const zonas = ['Norte', 'Sur', 'Centro'];` importado con `import saludo, { zonas } from './saludo.js';`.
-  - **Error típico:** Omitir la extensión `.js` en imports relativos (`import './saludo'`), lo que en ESM nativo de Node lanza `ERR_MODULE_NOT_FOUND`.
-- **CommonJS (CJS)**
-  - **Definición técnica:** Sistema de módulos histórico de Node.js basado en carga síncrona con `require()` y exportación mediante `module.exports`, que inyecta variables locales como `__dirname` y `__filename`.
-  - **En palabras sencillas:** El formato clásico de Node con `require` y `module.exports` que todavía usan muchas librerías existentes.
-  - **Ejemplo:** Un archivo `.cjs` que usa `const path = require('node:path');` y `module.exports = { nombreReporte };`.
-  - **Error típico:** Intentar usar `__dirname` directamente en un archivo ESM (`.mjs` o `.js` con `"type": "module"`); en ESM moderno se usa `import.meta.dirname` o `new URL(..., import.meta.url)`.
-- **Interoperabilidad ESM / CJS**
-  - **Definición técnica:** Conjunto de reglas de Node.js que permite a ESM importar módulos CJS (exponiendo `module.exports` como exportación por defecto) y a CJS cargar ESM mediante `import()` dinámico (o `require(esm)` síncrono en versiones recientes cuando no hay `top-level await`).
-  - **En palabras sencillas:** El puente que te permite migrar un proyecto poco a poco sin reescribir todos los archivos el mismo día.
-  - **Ejemplo:** Un archivo `.js` en un paquete `"type": "module"` importa un reporte heredado renombrado a `reporte.cjs`.
-  - **Error típico:** Mezclar `export default` y `module.exports` en el mismo archivo; un archivo solo puede pertenecer a un único sistema de módulos.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir esm-y-cjs
@@ -312,7 +250,7 @@ export default function saludo(nombre) {
 { "ciudad": "Bogotá" }
 ```
 
-> **Trampa común:** Importar archivos JSON en ESM sin el atributo de importación (`import config from './config.json' with { type: 'json' }`), lo que hace que Node rechace la carga con `ERR_IMPORT_ATTRIBUTE_MISSING`.
+**Trampa común:** Importar archivos JSON en ESM sin el atributo de importación (`import config from './config.json' with { type: 'json' }`), lo que hace que Node rechace la carga con `ERR_IMPORT_ATTRIBUTE_MISSING`.
 
 #### Ejercicio verificable 3
 
@@ -341,31 +279,13 @@ Al finalizar este tema podrás:
 - Evaluar los riesgos de seguridad de la cadena de suministro asociados a la ejecución automática de scripts de paquetes de terceros.
 - Aplicar `npm ci --ignore-scripts` en entornos de CI/producción y ejecutar explícitamente solo los pasos de generación controlados por tu proyecto.
 
-> **Problema real:** Un paquete comprometido en npm incluye un script `postinstall` malicioso que exfiltra variables de entorno y tokens de CI en cuanto alguien corre `npm install` o `npm ci` sin restricciones.
+**Problema real:** Un paquete comprometido en npm incluye un script `postinstall` malicioso que exfiltra variables de entorno y tokens de CI en cuanto alguien corre `npm install` o `npm ci` sin restricciones.
 
-> **Modelo mental:** Los scripts de ciclo de vida son automatizaciones que npm ejecuta implícitamente al instalar o empaquetar; en entornos confiables agilizan tareas como validar la versión de Node o generar clientes, pero en CI y producción la regla segura es desactivarlos por defecto (`--ignore-scripts`) y correr explícitamente únicamente los scripts propios auditados.
+**Modelo mental:** Los scripts de ciclo de vida son automatizaciones que npm ejecuta implícitamente al instalar o empaquetar; en entornos confiables agilizan tareas como validar la versión de Node o generar clientes, pero en CI y producción la regla segura es desactivarlos por defecto (`--ignore-scripts`) y correr explícitamente únicamente los scripts propios auditados.
 
 #### CÓMO FUNCIONA
 
 Al ejecutar `npm install` o `npm ci`, npm recorre fases predefinidas (`preinstall` → instalación → `install` → `postinstall` → `prepare`). La bandera `--foreground-scripts` hace visible la salida de cada hook en tu terminal, mientras que `--ignore-scripts` bloquea por completo la ejecución automática tanto de hooks propios como de dependencias transitivas.
-
-#### Glosario del tema
-
-- **Lifecycle scripts (hooks de npm)**
-  - **Definición técnica:** Scripts con nombres reservados en `package.json` (`preinstall`, `postinstall`, `prepare`, `prepack`) que npm invoca automáticamente en momentos específicos del ciclo de vida del paquete.
-  - **En palabras sencillas:** Comandos automáticos que se disparan solos al instalar o preparar un proyecto, sin que tengas que escribir `npm run`.
-  - **Ejemplo:** `"preinstall": "node scripts/verificar-node.js"` comprueba que la versión mayor de Node sea compatible antes de instalar.
-  - **Error típico:** Poner lógica crítica de compilación oculta en `postinstall` sin ofrecer un script explícito (`npm run generate`), rompiendo pipelines endurecidos que usan `--ignore-scripts`.
-- **`--ignore-scripts`**
-  - **Definición técnica:** Bandera de seguridad de npm que suprime la ejecución de todos los scripts de ciclo de vida durante `install` o `ci`.
-  - **En palabras sencillas:** Un interruptor de seguridad que impide que cualquier librería descargada ejecute código arbitrario en tu máquina al instalarse.
-  - **Ejemplo:** `npm ci --ignore-scripts && npm run generate`.
-  - **Error típico:** Activar `--ignore-scripts` y olvidar invocar después los pasos legítimos necesarios (como compilar un binario nativo aprobado o generar el cliente de ORM).
-- **`prepare`**
-  - **Definición técnica:** Hook de ciclo de vida que se ejecuta tras `npm install` local (sin argumentos) y antes de `npm pack` o `npm publish`.
-  - **En palabras sencillas:** El paso automático que deja listos los artefactos compilados o generados del propio proyecto.
-  - **Ejemplo:** `"prepare": "npm run generate"`.
-  - **Error típico:** Confundir `prepare` con `postinstall`: `prepare` no corre al instalar el paquete como dependencia desde el registro npm, solo en el repositorio local o al instalar desde Git.
 
 </details>
 
@@ -373,8 +293,6 @@ Al ejecutar `npm install` o `npm ci`, npm recorre fases predefinidas (`preinstal
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-hooks-npm
@@ -418,7 +336,7 @@ npm run generate
 cd ../ejemplo-hooks-npm
 ```
 
-> **Trampa común:** Usar `process.exit(1)` bruscamente en un script de verificación en lugar de `process.exitCode = 1`; `process.exit()` puede truncar mensajes aún en el búfer de `stderr` en ciertos entornos de CI, mientras que `process.exitCode = 1` deja terminar limpiamente la salida antes de devolver código de error.
+**Trampa común:** Usar `process.exit(1)` bruscamente en un script de verificación en lugar de `process.exitCode = 1`; `process.exit()` puede truncar mensajes aún en el búfer de `stderr` en ciertos entornos de CI, mientras que `process.exitCode = 1` deja terminar limpiamente la salida antes de devolver código de error.
 
 #### Ejercicio verificable 4
 
@@ -447,9 +365,9 @@ Al finalizar este tema podrás:
 - Declarar fronteras públicas limpias entre paquetes internos usando el campo `exports` en cada workspace.
 - Gestionar dependencias y ejecutar scripts por paquete individual o en todo el monorepo usando `--workspace` y `--workspaces`.
 
-> **Problema real:** Un equipo mantiene tres servicios Node.js en repositorios separados y copia y pega las reglas de validación de guías de envío en cada uno; cuando cambia el formato de la guía, dos servicios se actualizan y el tercero queda rechazando tráfico válido en producción.
+**Problema real:** Un equipo mantiene tres servicios Node.js en repositorios separados y copia y pega las reglas de validación de guías de envío en cada uno; cuando cambia el formato de la guía, dos servicios se actualizan y el tercero queda rechazando tráfico válido en producción.
 
-> **Modelo mental:** Los workspaces enlazan simbólicamente tus paquetes locales dentro de un único `node_modules` y un solo lockfile en la raíz, permitiendo importar `@academia/core` exactamente como si viniera de npm pero reflejando tus cambios en tiempo real.
+**Modelo mental:** Los workspaces enlazan simbólicamente tus paquetes locales dentro de un único `node_modules` y un solo lockfile en la raíz, permitiendo importar `@academia/core` exactamente como si viniera de npm pero reflejando tus cambios en tiempo real.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -463,32 +381,12 @@ flowchart LR
 2. **Enlace local simbólico:** Cuando `packages/api` declara dependencia sobre el paquete de dominio `packages/core`, el gestor crea un enlace directo dentro de `node_modules` apuntando a la carpeta local en lugar de descargarlo del registro remoto.
 3. **Causa y efecto en el desarrollo:** Cualquier cambio en las reglas de negocio de `core` queda disponible al instante para la capa HTTP de `api` sin empaquetar ni publicar versiones intermedias, manteniendo los límites de módulo claros.
 
-#### Glosario del tema
-
-- **Workspace (Monorepo)**
-  - **Definición técnica:** Funcionalidad nativa de npm/pnpm que agrupa múltiples paquetes dentro de un mismo repositorio bajo un único `package-lock.json` y crea enlaces simbólicos automáticos entre paquetes locales.
-  - **En palabras sencillas:** Varios mini-proyectos viviendo bajo un mismo techo que se importan entre sí por nombre sin tener que subir nada a internet.
-  - **Ejemplo:** `"workspaces": ["packages/*"]` enlaza `@academia/core` para que `@academia/api` lo importe con `import { crearGuia } from "@academia/core"`.
-  - **Error típico:** Importar archivos de otro paquete con rutas relativas como `../../core/src/index.js`, rompiendo el encapsulamiento y el contrato de `exports`.
-- **Hoisting (elevación de dependencias)**
-  - **Definición técnica:** Mecanismo por el cual npm instala las dependencias compartidas de todos los workspaces en el `node_modules` de la raíz para evitar duplicación en disco.
-  - **En palabras sencillas:** En lugar de guardar diez copias de la misma librería en cada carpeta, npm la coloca una sola vez arriba para todos.
-  - **Ejemplo:** `express` instalado en `@academia/api` aparece en el `node_modules` raíz y queda registrado en el lockfile único.
-  - **Error típico:** Aprovechar una dependencia elevada en la raíz desde otro workspace que no la declaró en su propio `package.json` (*phantom dependency*), lo que falla al desplegar ese paquete por separado o al migrar a pnpm.
-- **Campo `exports`**
-  - **Definición técnica:** Mapa de puntos de entrada públicos de un paquete en `package.json` que encapsula su estructura interna y bloquea importaciones profundas no autorizadas.
-  - **En palabras sencillas:** La puerta oficial del paquete: solo se puede importar lo que declares ahí.
-  - **Ejemplo:** `"exports": "./src/index.js"` en `packages/core/package.json`.
-  - **Error típico:** Olvidar actualizar `exports` al mover o renombrar `src/index.js`, provocando `ERR_PACKAGE_PATH_NOT_EXPORTED` en los paquetes consumidores.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-workspaces
@@ -533,7 +431,7 @@ export function crearGuia(numero) {
 }
 ```
 
-> **Trampa común:** Olvidar marcar `"private": true` en el `package.json` raíz del monorepo o ejecutar `npm install` dentro de una subcarpeta en lugar de la raíz, generando múltiples `package-lock.json` desincronizados.
+**Trampa común:** Olvidar marcar `"private": true` en el `package.json` raíz del monorepo o ejecutar `npm install` dentro de una subcarpeta en lugar de la raíz, generando múltiples `package-lock.json` desincronizados.
 
 #### Ejercicio verificable 5
 
@@ -562,9 +460,9 @@ Al finalizar este tema podrás:
 - Empaquetar y auditar un tarball real con `npm pack` antes de publicarlo, probándolo en una aplicación consumidora local.
 - Aplicar las reglas de publicación de paquetes con *scope* (`@rutaflow/tarifas`) y versionado semántico sin filtrar archivos sensibles ni código de pruebas.
 
-> **Problema real:** Un equipo publica su primera librería interna en npm sin definir la lista blanca `files` y sube por accidente archivos `.env`, fixtures de pruebas y certificados locales dentro del tarball del paquete.
+**Problema real:** Un equipo publica su primera librería interna en npm sin definir la lista blanca `files` y sube por accidente archivos `.env`, fixtures de pruebas y certificados locales dentro del tarball del paquete.
 
-> **Modelo mental:** Publicar un paquete no es "subir tu carpeta Git": es construir un artefacto mínimo y sellado (`.tgz`) que contiene únicamente la interfaz pública declarada en `files` y `exports`, probado primero en local con `npm pack` antes de tocar cualquier registro.
+**Modelo mental:** Publicar un paquete no es "subir tu carpeta Git": es construir un artefacto mínimo y sellado (`.tgz`) que contiene únicamente la interfaz pública declarada en `files` y `exports`, probado primero en local con `npm pack` antes de tocar cualquier registro.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -580,32 +478,12 @@ flowchart LR
 2. **Empaquetado reproducible:** El resultado es un tarball versionado (`rutaflow-tarifas-1.0.0.tgz`) que contiene exactamente lo que recibirán los consumidores, dejando fuera pruebas, borradores y secretos locales.
 3. **Distribución y consumo:** Ese mismo `.tgz` se puede probar instalándolo localmente en otra app (`npm install`) antes de publicarlo en el registro público o privado, asegurando que la API exportada funciona exactamente como se declaró.
 
-#### Glosario del tema
-
-- **`npm pack`**
-  - **Definición técnica:** Comando que genera exactamente el mismo archivo comprimido `.tgz` que `npm publish` subiría al registro, listando su contenido y tamaño en terminal.
-  - **En palabras sencillas:** El ensayo general real de publicación: crea el paquete final en tu disco para que puedas inspeccionarlo e instalarlo localmente antes de publicarlo.
-  - **Ejemplo:** Generar `rutaflow-tarifas-1.0.0.tgz` y referenciarlo como `"file:../tarifas/rutaflow-tarifas-1.0.0.tgz"` desde `app`.
-  - **Error típico:** Ejecutar `npm publish` a ciegas sin haber inspeccionado el contenido con `npm pack --dry-run` o `tar -tzf`.
-- **Campo `files`**
-  - **Definición técnica:** Lista blanca (allowlist) en `package.json` que declara qué archivos o directorios se empaquetan en el tarball final (además de `package.json`, `README` y `LICENSE`, que siempre se incluyen).
-  - **En palabras sencillas:** La lista exacta de lo que sí entra en la caja del paquete; todo lo demás se queda fuera.
-  - **Ejemplo:** `"files": ["src"]` excluye tests, borradores y `.env`.
-  - **Error típico:** Confiar solo en `.gitignore` o `.npmignore` en vez de usar la lista blanca `files`, lo que facilita filtrar archivos nuevos por olvido.
-- **Paquete con *scope* (`@org/nombre`)**
-  - **Definición técnica:** Paquete npm agrupado bajo un espacio de nombres de organización o usuario (`@rutaflow/tarifas`), que por defecto requiere `--access public` para publicarse públicamente o se dirige a un registro privado mediante `.npmrc`.
-  - **En palabras sencillas:** Un paquete con apellido de empresa para evitar choques de nombres y controlar si es público o interno.
-  - **Ejemplo:** `@rutaflow/tarifas` publicado en el registro privado de la empresa o con `npm publish --access public`.
-  - **Error típico:** Intentar publicar un paquete con *scope* con `npm publish` sin `--access public` en una cuenta gratuita de npm y recibir `402 Payment Required` (porque npm asume acceso privado por defecto para scopes).
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir paquete-npm
@@ -657,7 +535,7 @@ console.log('Bogotá 2.5 kg =', cotizar('Bogotá', 2.5));
 console.log('Medellín 1 kg =', cotizar('Medellín', 1));
 ```
 
-> **Trampa común:** Volver a publicar una corrección olvidando incrementar la versión con `npm version patch` (o intentar sobrescribir `1.0.0`); los registros npm son inmutables por versión y rechazan cualquier intento de republicar un número ya existente.
+**Trampa común:** Volver a publicar una corrección olvidando incrementar la versión con `npm version patch` (o intentar sobrescribir `1.0.0`); los registros npm son inmutables por versión y rechazan cualquier intento de republicar un número ya existente.
 
 #### Ejercicio verificable 6
 
@@ -837,4 +715,40 @@ npm run generate
 npm test --workspaces --if-present
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 2: FS y streams](/curso/node/2) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Sistema de archivos y streams**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Módulos, npm/pnpm y gestión de dependencias** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Módulos, npm/pnpm y gestión de dependencias** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Módulos, npm/pnpm y gestión de dependencias** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

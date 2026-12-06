@@ -1,7 +1,5 @@
 # Módulo 12: Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets
 
-> **De dónde venimos:** En el [Módulo 11: Canales nativos y Pigeon](/curso/flutter/11) dejaste listo en `~/labs/flutter/aurora-app`: *Puente nativo tipado para consultar estado de batería/hardware y flujo de eventos en Tienda Aurora App*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets**.
-
 ## Aprende construyendo
 
 ### Tema 1: Permisos de ubicación responsables y modelo de coordenadas · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - explicar el propósito del permiso antes de lanzar el diálogo del sistema operativo
 - modelar coordenadas geográficas y distancia entre tienda y cliente en Dart puro
 
-> **Antes de empezar:** iOS y Android rechazan apps que piden ubicación apenas abren sin explicar para qué la usan. En Tienda Aurora solo pediremos ubicación cuando el cliente abre "Seguir entrega" o "Tiendas cercanas".
+**Problema real:** Un usuario rechaza el permiso GPS una vez y la pantalla se queda en un spinner eterno porque el código solo contemplaba el camino feliz.
 
-> **Problema real:** Un usuario rechaza el permiso GPS una vez y la pantalla se queda en un spinner eterno porque el código solo contemplaba el camino feliz.
-
-> **Modelo mental:** Pedir permisos es una máquina de 4 estados: concedido, denegado temporalmente (puedes explicar y reintentar), denegado permanentemente (ofrece abrir Ajustes) y GPS apagado (pide encenderlo).
+**Modelo mental:** Pedir permisos es una máquina de 4 estados: concedido, denegado temporalmente (puedes explicar y reintentar), denegado permanentemente (ofrece abrir Ajustes) y GPS apagado (pide encenderlo).
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart TD
 2. **Separar el estado del permiso como `enum` explícito:** La UI muestra el mensaje exacto para cada caso en lugar de una pantalla vacía.
 3. **Ofrecer alternativa manual (buscar por código postal):** Un cliente sin GPS debe poder comprar igualmente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`deniedForever`:** Estado en el que el sistema operativo ya no mostrará el diálogo emergente y el usuario debe habilitar el permiso en Ajustes.
 - **Precisión aproximada vs fina:** Android 12+ e iOS 14+ permiten conceder ubicación aproximada; diseña tu UI para tolerar ambos casos.
 
@@ -44,8 +40,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/mapa/estado_ubicacion.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -95,18 +89,15 @@ flutter analyze
 
 La fórmula de Haversine encapsulada en `PuntoGeo.distanciaKmHasta` calcula la distancia real en kilómetros sin depender de servicios de pago.
 
-> **Salida esperada:**
-> ```text
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+No issues found!
+```
 
 > **Trampa común:** Pedir `ACCESS_BACKGROUND_LOCATION` cuando solo necesitas la ubicación con la app abierta: Google Play y App Store rechazan la app salvo justificación estricta.
 
-> **Si algo falla:**
-> - **iOS cierra la app al pedir ubicación:** Falta la clave `NSLocationWhenInUseUsageDescription` en `ios/Runner/Info.plist`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo pruebo ubicaciones en el emulador?* Tanto Android Emulator (Extended Controls > Location) como iOS Simulator (Features > Location) permiten inyectar coordenadas GPX.
+**Si algo falla:**
+- **iOS cierra la app al pedir ubicación:** Falta la clave `NSLocationWhenInUseUsageDescription` en `ios/Runner/Info.plist`.
 
 #### Ejercicio verificable 1
 ¿Qué debe ofrecer la UI cuando el usuario marca un permiso como denegado permanentemente (`deniedForever`)?
@@ -126,11 +117,9 @@ Al terminar este tema sabrás:
 - colocar marcadores de tienda y repartidor sobre `MarkerLayer`
 - mover la cámara suavemente con `MapController`
 
-> **Antes de empezar:** `flutter_map` es 100 % Dart/Flutter (sin vistas nativas pesadas ni API keys obligatorias para aprender), funciona en móvil, web y desktop, y soporta cualquier proveedor de teselas.
+**Problema real:** Cargar Google Maps SDK requiere configurar facturación y claves distintas en Android e iOS desde el primer minuto, frenando el desarrollo local.
 
-> **Problema real:** Cargar Google Maps SDK requiere configurar facturación y claves distintas en Android e iOS desde el primer minuto, frenando el desarrollo local.
-
-> **Modelo mental:** Un mapa en `flutter_map` es una pila de capas (`children`): primero las imágenes del mapa (`TileLayer`), encima las rutas (`PolylineLayer`) y arriba los marcadores (`MarkerLayer`).
+**Modelo mental:** Un mapa en `flutter_map` es una pila de capas (`children`): primero las imágenes del mapa (`TileLayer`), encima las rutas (`PolylineLayer`) y arriba los marcadores (`MarkerLayer`).
 
 #### Cómo funciona
 
@@ -145,8 +134,7 @@ flowchart TD
 2. **Usar `MapController` para centrar cámara:** Permite saltar a la posición del repartidor cuando llegan nuevas coordenadas.
 3. **Añadir atribución visible de OpenStreetMap:** Usa `RichAttributionWidget` en producción.
 
-#### Glosario del tema
-- **Tesela (*tile*):** Cuadro de imagen de 256×256 px que compone el mapa para un nivel de zoom y coordenadas dados.
+#### Conceptos clave
 - **`MarkerLayer`:** Capa de `flutter_map` que posiciona widgets Flutter normales sobre coordenadas `LatLng`.
 
 </details>
@@ -155,8 +143,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/mapa/mapa_entrega_page.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -218,18 +204,15 @@ flutter analyze
 
 Cada `Marker` acepta cualquier widget Flutter (iconos, avatares o etiquetas animadas), lo que facilita personalizar la experiencia de seguimiento.
 
-> **Salida esperada:**
-> ```text
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+No issues found!
+```
 
 > **Trampa común:** Usar los servidores públicos de OpenStreetMap para tráfico alto en producción sin proveedor dedicado (MapTiler, Stadia, Mapbox o servidor propio): bloquearán tu `userAgentPackageName`.
 
-> **Si algo falla:**
-> - **El mapa aparece gris sin imágenes:** Verifica permisos de internet en `AndroidManifest.xml` (`android.permission.INTERNET`) y que `userAgentPackageName` esté definido.
-
-> **Dudas frecuentes:**
-> - *¿Cómo agrupo cientos de tiendas en el mapa?* Con `flutter_map_marker_cluster`, que agrupa marcadores cercanos según el zoom.
+**Si algo falla:**
+- **El mapa aparece gris sin imágenes:** Verifica permisos de internet en `AndroidManifest.xml` (`android.permission.INTERNET`) y que `userAgentPackageName` esté definido.
 
 #### Ejercicio verificable 2
 ¿Por qué es obligatorio configurar `userAgentPackageName` en `TileLayer` al usar teselas de OpenStreetMap?
@@ -249,11 +232,9 @@ Al terminar este tema sabrás:
 - reintentar la conexión automáticamente con espera exponencial (*backoff*) si el túnel móvil se cae
 - cerrar el canal y el `StreamController` al salir de la pantalla
 
-> **Antes de empezar:** Las redes móviles 4G/5G cambian de antena o pasan por túneles constantemente. Un WebSocket que no se reconecta deja el mapa congelado para siempre.
+**Problema real:** Cuando el usuario entra al ascensor 10 segundos y vuelve a tener señal, el punto del repartidor nunca vuelve a moverse hasta reiniciar la app.
 
-> **Problema real:** Cuando el usuario entra al ascensor 10 segundos y vuelve a tener señal, el punto del repartidor nunca vuelve a moverse hasta reiniciar la app.
-
-> **Modelo mental:** El cliente WebSocket con backoff es un telefonista paciente: si se corta la llamada, espera 1 s, luego 2 s, luego 4 s (hasta un tope de 30 s) y vuelve a marcar automáticamente hasta reconectar.
+**Modelo mental:** El cliente WebSocket con backoff es un telefonista paciente: si se corta la llamada, espera 1 s, luego 2 s, luego 4 s (hasta un tope de 30 s) y vuelve a marcar automáticamente hasta reconectar.
 
 #### Cómo funciona
 
@@ -267,7 +248,7 @@ flowchart LR
 2. **Duplicar el tiempo de espera tras cada fallo con techo:** `Duration(seconds: min(30, 1 << intento))` evita saturar el servidor si cae globalmente.
 3. **Implementar `cerrar()` con bandera `_cerrado`:** Evita que un `Future.delayed` intente reconectar después de que el usuario ya cerró la pantalla.
 
-#### Glosario del tema
+#### Conceptos clave
 - **WebSocket (`wss://`):** Conexión TCP persistente y bidireccional para enviar y recibir mensajes con latencia mínima.
 - **Backoff exponencial:** Estrategia que multiplica el intervalo entre reintentos para no provocar tormentas de reconexión.
 
@@ -277,8 +258,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/mapa/cliente_tracking_ws.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -356,18 +335,15 @@ flutter analyze
 
 En cuanto llega un mensaje válido, `_intento = 0` reinicia el backoff; si el usuario cierra la pantalla, `_cerrado = true` detiene cualquier reconexión pendiente.
 
-> **Salida esperada:**
-> ```text
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+No issues found!
+```
 
-> **Trampa común:** Reconectar en un bucle inmediato (`while (true)`) sin espera exponencial: si el backend se reinicia, miles de teléfonos lo derriban otra vez al mismo segundo.
+**Trampa común:** Reconectar en un bucle inmediato (`while (true)`) sin espera exponencial: si el backend se reinicia, miles de teléfonos lo derriban otra vez al mismo segundo.
 
-> **Si algo falla:**
-> - **Error de certificado en desarrollo local:** Usa `ws://` solo en `localhost`/emulador (`10.0.2.2` en Android) y exige `wss://` en producción.
-
-> **Dudas frecuentes:**
-> - *¿Conviene añadir un ping/heartbeat?* Sí, si el servidor o proxy cierra sockets inactivos tras 60 s, envía un pequeño mensaje `{"tipo":"ping"}` cada 25 s.
+**Si algo falla:**
+- **Error de certificado en desarrollo local:** Usa `ws://` solo en `localhost`/emulador (`10.0.2.2` en Android) y exige `wss://` en producción.
 
 #### Ejercicio verificable 3
 ¿Por qué es importante limitar el backoff exponencial con un techo (por ejemplo 30 segundos) y reiniciarlo a 0 tras recibir un mensaje válido?
@@ -376,4 +352,40 @@ En cuanto llega un mensaje válido, `_intento = 0` reinicia el backoff; si el us
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pantalla de seguimiento de pedidos con mapa, marcadores dinámicos y cliente WebSocket con backoff exponencial* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 13: Generación de código y features](/curso/flutter/13) continuaremos sobre estos mismos archivos para avanzar a **Generación de código (build_runner, freezed, json_serializable) y arquitectura por features**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

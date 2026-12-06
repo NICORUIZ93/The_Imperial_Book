@@ -1,7 +1,5 @@
 # Módulo 15: Proyecto final: capstone Spring microservicios (aurora-ms)
 
-> **De dónde venimos:** En el [Módulo 14: Migración y anti-patrones](/curso/spring-microservices/14) dejaste listo en `~/labs/spring-microservices/aurora-spring-ms`: *Plan de extracción incremental Strangler Fig desde monolito a catalogo-service con tráfico sombra y rollback*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-microservices/aurora-spring-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)**.
-
 ## Aprende construyendo
 
 ### Tema 1: Orquestación completa de aurora-ms (4 microservicios + PostgreSQL + Redis + Kafka) · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - verificar la independencia de bases de datos (`aurora_catalogo`, `aurora_pedidos`, `aurora_pagos`) y healthchecks de arranque
 - comprobar el flujo de compra completo desde `:8080` hasta confirmación de pago
 
-> **Antes de empezar:** En este capstone conectas todos los bloques construidos desde el Módulo 0 hasta el Módulo 28 en un sistema distribuido reproducible en tu propia máquina.
+**Problema real:** Muchos estudiantes conocen teoría de microservicios pero nunca han visto una petición real cruzar Gateway -> Pedidos -> Catalogo -> Outbox -> Kafka -> Pagos con bases aisladas y pruebas de fallo.
 
-> **Problema real:** Muchos estudiantes conocen teoría de microservicios pero nunca han visto una petición real cruzar Gateway -> Pedidos -> Catalogo -> Outbox -> Kafka -> Pagos con bases aisladas y pruebas de fallo.
-
-> **Modelo mental:** `compose.yaml` es el escenario de ensayo general completo de `aurora-ms`: con un comando levantas la flota entera, creas pedidos, apagas un servicio a propósito y observas cómo el resto sobrevive.
+**Modelo mental:** `compose.yaml` es el escenario de ensayo general completo de `aurora-ms`: con un comando levantas la flota entera, creas pedidos, apagas un servicio a propósito y observas cómo el resto sobrevive.
 
 #### Cómo funciona
 
@@ -35,7 +31,7 @@ flowchart LR
 2. **Inyectar configuración por variables de entorno:** Cero contraseñas ni `localhost` fijos en los JARs compilados.
 3. **Verificar todos los `/actuator/health`:** Los 4 servicios reportan `UP` antes de disparar el flujo de compra.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Topología multi-servicio:** Mapa completo de servicios, bases de datos exclusivas, caché y broker que conforman `aurora-ms`.
 - **Prueba de humo distribuida:** Verificación rápida punta a punta que confirma que todos los servicios se comunican correctamente tras levantar el entorno.
 
@@ -45,8 +41,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `compose-aurora-ms.yaml` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `docker compose -f compose-aurora-ms.yaml config`.
 
 Asegúrate de estar dentro de `~/labs/spring-microservices/aurora-spring-ms` y En `~/labs/spring-microservices/aurora-spring-ms`, declara la topología completa en `compose-aurora-ms.yaml`:
 
@@ -83,18 +77,15 @@ docker compose -f compose-aurora-ms.yaml config
 
 Usar `condition: service_healthy` evita fallos de carrera al arrancar y garantiza comunicación interna limpia por DNS de Docker.
 
-> **Salida esperada:**
-> ```text
-> Topología compose-aurora-ms.yaml validada sin errores
-> ```
+**Salida esperada:**
+```text
+Topología compose-aurora-ms.yaml validada sin errores
+```
 
 > **Trampa común:** Publicar los puertos de todas las bases de datos y servicios internos hacia `0.0.0.0` en producción: solo `gateway-service` debe exponerse al exterior.
 
-> **Si algo falla:**
-> - **Un microservicio se reinicia 2 veces antes de conectar a PostgreSQL:** Asegúrate de que `depends_on` usa `condition: service_healthy` y no solo el nombre del servicio.
-
-> **Dudas frecuentes:**
-> - *¿Cuánta RAM necesita correr esto en local?* Con `-Xmx256m` por servicio Java y contenedores Alpine, toda la pila corre holgadamente en 4–6 GB de RAM.
+**Si algo falla:**
+- **Un microservicio se reinicia 2 veces antes de conectar a PostgreSQL:** Asegúrate de que `depends_on` usa `condition: service_healthy` y no solo el nombre del servicio.
 
 #### Ejercicio verificable 1
 En `aurora-ms` en producción, ¿cuál de los 4 servicios debe exponerse al tráfico externo de clientes y por qué?
@@ -114,11 +105,9 @@ Al terminar este tema sabrás:
 - observar la apertura del Circuit Breaker en `pedidos-service` sin caídas en cascada
 - verificar que reenviar la misma `Idempotency-Key` y eventos duplicados en Kafka mantiene cero duplicados en `pagos-service`
 
-> **Antes de empezar:** La resiliencia que nunca se prueba con un fallo real solo existe en los diagramas.
+**Problema real:** Un equipo configura Resilience4j y Outbox pero jamás ensaya apagar un contenedor; el día de un incidente real descubren que el timeout era demasiado largo y el fallback lanzaba `NullPointerException`.
 
-> **Problema real:** Un equipo configura Resilience4j y Outbox pero jamás ensaya apagar un contenedor; el día de un incidente real descubren que el timeout era demasiado largo y el fallback lanzaba `NullPointerException`.
-
-> **Modelo mental:** Una prueba de caos controlada es un simulacro de incendio: apagas `catalogo-service` a propósito en local para comprobar en vivo que el Circuit Breaker abre a tiempo y que, al encenderlo de nuevo, el sistema se autorrecupera solo (`HALF_OPEN -> CLOSED`).
+**Modelo mental:** Una prueba de caos controlada es un simulacro de incendio: apagas `catalogo-service` a propósito en local para comprobar en vivo que el Circuit Breaker abre a tiempo y que, al encenderlo de nuevo, el sistema se autorrecupera solo (`HALF_OPEN -> CLOSED`).
 
 #### Cómo funciona
 
@@ -133,9 +122,8 @@ flowchart LR
 2. **Provocar fallo controlado:** `docker compose stop catalogo-service` y observar métricas `/actuator/circuitbreakers`.
 3. **Validar recuperación automática:** Arrancar `catalogo-service` y comprobar que tras `waitDurationInOpenState` el tráfico vuelve a fluir sin reiniciar `pedidos-service`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Chaos Engineering (Game Day):** Experimentación controlada inyectando fallos reales (detener un contenedor, inyectar latencia) para verificar hipótesis de resiliencia.
-- **Autorrecuperación (*self-healing*):** Capacidad del sistema de volver a estado normal automáticamente una vez que la dependencia caída regresa.
 
 </details>
 
@@ -143,8 +131,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `scripts/game-day-aurora.sh` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `bash -n scripts/game-day-aurora.sh`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -179,18 +165,15 @@ bash -n scripts/game-day-aurora.sh
 
 El script valida el camino feliz y la idempotencia; tras confirmar que pasa, detienes `catalogo-service` para verificar la apertura del Circuit Breaker y su posterior recuperación.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis verificada; en ejecución ambas llamadas con gameday-001 retornan el mismo pedidoId
-> ```
+**Salida esperada:**
+```text
+Sintaxis verificada; en ejecución ambas llamadas con gameday-001 retornan el mismo pedidoId
+```
 
 > **Trampa común:** Probar solo en un entorno perfecto donde nada falla y asumir que Resilience4j o Outbox funcionarán el día del incidente.
 
-> **Si algo falla:**
-> - **El Circuit Breaker no se recupera solo:** Revisa `waitDurationInOpenState` y `automaticTransitionFromOpenToHalfOpenEnabled: true`.
-
-> **Dudas frecuentes:**
-> - *¿Debo hacer pruebas de caos en producción desde el primer día?* Empieza siempre en local y staging hasta tener observabilidad completa y confianza en los runbooks.
+**Si algo falla:**
+- **El Circuit Breaker no se recupera solo:** Revisa `waitDurationInOpenState` y `automaticTransitionFromOpenToHalfOpenEnabled: true`.
 
 #### Ejercicio verificable 2
 ¿Qué dos comportamientos demuestra una prueba de caos al detener y luego reiniciar `catalogo-service`?
@@ -210,11 +193,9 @@ Al terminar este tema sabrás:
 - documentar la arquitectura C2, los ADRs y el reporte del Game Day en el repositorio final
 - presentar decisiones técnicas reales (por qué Outbox, por qué REST vs gRPC, por qué Canary) con criterio de ingeniero senior
 
-> **Antes de empezar:** Al terminar estos 16 módulos de la Ruta Spring has construido cada capa desde tu primer microservicio `:8081` hasta una arquitectura distribuida observable, resiliente y desplegable en Kubernetes.
+**Problema real:** Muchos portafolios muestran solo un CRUD sin pruebas de fallo, sin ADRs ni observabilidad, fallando en entrevistas técnicas de arquitectura backend.
 
-> **Problema real:** Muchos portafolios muestran solo un CRUD sin pruebas de fallo, sin ADRs ni observabilidad, fallando en entrevistas técnicas de arquitectura backend.
-
-> **Modelo mental:** Tu diferenciador como ingeniero senior no es saber 20 anotaciones de memoria: es saber explicar **qué falla en red**, **qué compromiso arquitectónico elegiste** y **cómo demostrarlo con pruebas reproducibles**.
+**Modelo mental:** Tu diferenciador como ingeniero senior no es saber 20 anotaciones de memoria: es saber explicar **qué falla en red**, **qué compromiso arquitectónico elegiste** y **cómo demostrarlo con pruebas reproducibles**.
 
 #### Cómo funciona
 
@@ -229,7 +210,7 @@ flowchart LR
 2. **Adjuntar el diagrama C2 y ADRs en `README.md`:** Resume la arquitectura de `aurora-ms` en una lectura de 2 minutos.
 3. **Conservar evidencias del Game Day:** Captura de una traza `traceId` cruzando `gateway -> pedidos -> catalogo` y estado del Circuit Breaker.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Entrevista de diseño de sistemas:** Evaluación técnica centrada en límites de dominio, consistencia, escalabilidad, resiliencia y trade-offs reales.
 - **Runbook operativo:** Guía paso a paso para diagnosticar y mitigar incidentes (DLT creciendo, Circuit Breaker abierto, réplicas OOMKilled).
 
@@ -239,8 +220,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat README.md`.
 
 Asegúrate de estar dentro de `~/labs/spring-microservices/aurora-spring-ms` y Resumen ejecutivo recomendado para el `README.md` raíz de `~/labs/spring-microservices/aurora-spring-ms`:
 
@@ -259,18 +238,15 @@ cat README.md
 
 Con este repositorio completo y verificable cierras la Ruta Spring de Microservicios de cero a nivel profesional.
 
-> **Salida esperada:**
-> ```text
-> Documentación final de aurora-ms lista
-> ```
+**Salida esperada:**
+```text
+Documentación final de aurora-ms lista
+```
 
-> **Trampa común:** Presentar una arquitectura compleja sin saber justificar por qué cada componente existe y qué costo operativo introduce.
+**Trampa común:** Presentar una arquitectura compleja sin saber justificar por qué cada componente existe y qué costo operativo introduce.
 
-> **Si algo falla:**
-> - **Duda sobre siguiente paso:** Puedes profundizar en [Kubernetes](/curso/kubernetes/0), [Observabilidad](/curso/observabilidad/0) o comparar con la Ruta Node de este mismo curso.
-
-> **Dudas frecuentes:**
-> - *¿Qué fue lo más importante aprendido en esta ruta?* Que los microservicios resuelven problemas de escala organizacional y técnica a cambio de consistencia eventual y operación distribuida, y que cada fallo de red debe diseñarse y probarse desde el principio.
+**Si algo falla:**
+- **Duda sobre siguiente paso:** Puedes profundizar en [Kubernetes](/curso/kubernetes/0), [Observabilidad](/curso/observabilidad/0) o comparar con la Ruta Node de este mismo curso.
 
 #### Ejercicio verificable 3
 ¿Qué tres elementos en tu repositorio demuestran madurez real en microservicios más allá de que el código compile?
@@ -279,4 +255,40 @@ Con este repositorio completo y verificable cierras la Ruta Spring de Microservi
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Microservicios (aurora-ms)** dentro de `~/labs/spring-microservices/aurora-spring-ms` con *Sistema distribuido aurora-ms levantado con docker compose up verificando flujo completo, fallback ante caída de catalogo y trazabilidad OpenTelemetry* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final: capstone Spring microservicios (aurora-ms)** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final: capstone Spring microservicios (aurora-ms)** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto final: capstone Spring microservicios (aurora-ms)** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

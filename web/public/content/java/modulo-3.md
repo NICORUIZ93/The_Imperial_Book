@@ -1,7 +1,5 @@
 # Módulo 3: Colecciones (List, Set, Map) y manejo seguro de excepciones
 
-> **De dónde venimos:** En el [Módulo 2: POO, records e interfaces](/curso/java/2) dejaste listo en `~/labs/java/tienda-aurora`: *Modelo de dominio de Tienda Aurora con clase Producto encapsulada, record LineaPedido e interfaz PoliticaDescuento*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Colecciones (List, Set, Map) y manejo seguro de excepciones**.
-
 ## Aprende construyendo
 
 ### Tema 1: Elegir entre List, Set y Map según el acceso real · Básico · 45 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - programar contra la interfaz (`List<String>`) en lugar de la implementación (`ArrayList<String>`)
 - evitar listas mutables expuestas usando `List.of(...)` o `List.copyOf(...)`
 
-> **Antes de empezar:** Las colecciones de Java (`java.util`) reemplazan a los arreglos cuando el tamaño cambia dinámicamente. Usan genéricos (`<String>`) para asegurar en compilación qué tipo de elementos guardan.
-
-> **Problema real:** Guardar 50,000 productos en un `ArrayList` y buscar por SKU con un bucle `for` en cada petición hace que cada consulta recorra miles de filas innecesarias en lugar de ir directo en $O(1)$.
-
-> **En palabras sencillas:** `List` es una fila numerada (permite repetidos), `Set` es una lista de invitados sin duplicados y `Map` es un casillero con etiquetas (`"CAF-001" -> Producto`) donde vas directo a la llave.
+**Problema real:** Guardar 50,000 productos en un `ArrayList` y buscar por SKU con un bucle `for` en cada petición hace que cada consulta recorra miles de filas innecesarias en lugar de ir directo en $O(1)$.
 
 #### Cómo funciona
 
@@ -34,10 +28,9 @@ flowchart LR
 2. **Evitar `null` al consultar `Map`:** Usa `inventario.getOrDefault(sku, 0)` para obtener un valor por defecto limpio cuando falta la clave.
 3. **Crear listas inmutables rápidas:** `List.of("CAF-001", "TAZ-002")` crea una colección inmutable que rechaza `add` o `null`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`HashMap`:** Implementación de `Map` respaldada por tabla hash con inserción y búsqueda promedio en tiempo constante O(1).
 - **`HashSet`:** Implementación de `Set` que impide elementos duplicados usando `hashCode()` y `equals()`.
-
 
 [Laboratorio visual interactivo: Clases, objetos y referencias en memoria](/visuals/temas/java/modulo-1-poo.html)
 
@@ -47,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `InventarioColecciones.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoProducto.java`, `DemoRecord.java`, `DemoPolimorfismo.java`) · Comando para probarlo: `javac InventarioColecciones.java && java InventarioColecciones`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `InventarioColecciones.java` en `~/labs/java/tienda-aurora` usando `List`, `Set` y `Map` en conjunto:
 
@@ -80,21 +71,18 @@ javac InventarioColecciones.java && java InventarioColecciones
 
 `LinkedHashSet` elimina el duplicado `"CAF-001"` conservando el orden de llegada. `getOrDefault` devuelve `0` en vez de `null` para `"XXX-999"`.
 
-> **Salida esperada:**
-> ```text
-> Pedidos (con duplicados): [CAF-001, TAZ-002, CAF-001]
-> SKUs únicos             : [CAF-001, TAZ-002]
-> Stock CAF-001           : 12
-> Stock INEXISTENTE       : 0
-> ```
+**Salida esperada:**
+```text
+Pedidos (con duplicados): [CAF-001, TAZ-002, CAF-001]
+SKUs únicos             : [CAF-001, TAZ-002]
+Stock CAF-001           : 12
+Stock INEXISTENTE       : 0
+```
 
 > **Trampa común:** Intentar llamar `.add(...)` sobre una lista creada con `List.of(...)`: lanza `UnsupportedOperationException` porque es inmutable.
 
-> **Si algo falla:**
-> - **`NullPointerException` en `List.of`:** Las colecciones creadas con `List.of`/`Map.of` prohíben elementos `null` por diseño.
-
-> **Dudas frecuentes:**
-> - *¿Por qué `ArrayList<int>` no compila?* Los genéricos en Java solo aceptan objetos, así que usas el tipo envoltorio `Integer` (`List<Integer>`).
+**Si algo falla:**
+- **`NullPointerException` en `List.of`:** Las colecciones creadas con `List.of`/`Map.of` prohíben elementos `null` por diseño.
 
 #### Ejercicio verificable 1
 ¿Qué estructura de `java.util` elegirías para consultar el precio de un producto por su `sku` en tiempo promedio O(1)?
@@ -114,11 +102,7 @@ Al terminar este tema sabrás:
 - demostrar por qué mutar un campo usado en `hashCode` hace "desaparecer" una clave dentro de un `HashMap`
 - usar objetos inmutables (`String`, `record`) como claves seguras de `Map` y `Set`
 
-> **Antes de empezar:** `HashMap` y `HashSet` calculan primero `clave.hashCode()` para elegir la cubeta (*bucket*) donde guardar o buscar, y luego confirman la coincidencia con `equals()`.
-
-> **Problema real:** Guardas un objeto cliente en un `HashMap`, cambias su campo `email` después de insertarlo y al buscarlo `map.get(cliente)` devuelve `null` aunque el objeto siga atrapado dentro del mapa.
-
-> **En palabras sencillas:** Un `HashMap` es un archivador alfabético: si guardas la carpeta de «Ana» en el cajón A y luego le cambias el nombre a «Zoe» sin moverla, cuando busques en el cajón Z nunca la encontrarás.
+**Problema real:** Guardas un objeto cliente en un `HashMap`, cambias su campo `email` después de insertarlo y al buscarlo `map.get(cliente)` devuelve `null` aunque el objeto siga atrapado dentro del mapa.
 
 #### Cómo funciona
 
@@ -132,7 +116,7 @@ flowchart LR
 2. **Nunca mutar claves:** Una clave de `HashMap` o elemento de `HashSet` debe basar su igualdad solo en campos `final` inmutables.
 3. **Preferir `record` como clave:** Un `record ClaveSku(String codigo)` es inmutable por construcción e implementa `equals`/`hashCode` sin fallos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Colisión de hash:** Situación válida donde dos objetos distintos producen el mismo `hashCode()`; `HashMap` los distingue usando `equals()`.
 - **Clave inmutable:** Objeto cuyo estado relevante para `equals`/`hashCode` jamás cambia tras crearse.
 
@@ -142,8 +126,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ContratoHash.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoRecord.java`, `DemoPolimorfismo.java`, `InventarioColecciones.java`) · Comando para probarlo: `javac ContratoHash.java && java ContratoHash`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ContratoHash.java` para comprobar cómo un `record` funciona como clave segura en `HashMap`:
 
@@ -173,19 +155,16 @@ javac ContratoHash.java && java ContratoHash
 
 Aunque `consulta` es una instancia nueva creada con `new`, `record` genera `hashCode()` y `equals()` consistentes con los valores `"CO"` y `"CAF-001"`, encontrando `1490` al instante.
 
-> **Salida esperada:**
-> ```text
-> Tarifa encontrada: 1490
-> Tamaño del mapa  : 2
-> ```
+**Salida esperada:**
+```text
+Tarifa encontrada: 1490
+Tamaño del mapa  : 2
+```
 
 > **Trampa común:** Sobrescribir `equals` en una clase normal y olvidar sobrescribir `hashCode`: `map.get(otraInstanciaIgual)` devolverá `null` de forma silenciosa.
 
-> **Si algo falla:**
-> - **Dos objetos "iguales" se duplican en un `HashSet`:** Verifica que implementaste tanto `equals` como `hashCode` (o convierte la clase en `record`).
-
-> **Dudas frecuentes:**
-> - *¿Dos objetos con el mismo `hashCode` tienen que ser `equals`?* No; el contrato solo obliga la dirección contraria (`equals == true` implica mismo `hashCode`).
+**Si algo falla:**
+- **Dos objetos "iguales" se duplican en un `HashSet`:** Verifica que implementaste tanto `equals` como `hashCode` (o convierte la clase en `record`).
 
 #### Ejercicio verificable 2
 Si `a.equals(b)` devuelve `true`, ¿qué relación debe cumplirse obligatoriamente entre `a.hashCode()` y `b.hashCode()`?
@@ -205,11 +184,7 @@ Al terminar este tema sabrás:
 - cerrar recursos automáticamente con `try-with-resources` sin fugas de descriptores
 - crear una excepción de negocio clara sin tragar errores con `catch` vacíos
 
-> **Antes de empezar:** Una **excepción** interrumpe el flujo normal cuando ocurre una condición excepcional (archivo ausente, saldo insuficiente) y propaga el contexto hacia quien sabe recuperarse.
-
-> **Problema real:** Un `catch (Exception e) {}` vacío oculta un fallo de escritura en disco y el sistema responde «Pedido guardado» mientras pierde los datos del cliente.
-
-> **En palabras sencillas:** `try-with-resources` es como una puerta con cierre automático hidráulico: salgas normalmente o salgas disparado por una excepción, el recurso (`BufferedReader`, conexión BD) siempre queda cerrado detrás de ti.
+**Problema real:** Un `catch (Exception e) {}` vacío oculta un fallo de escritura en disco y el sistema responde «Pedido guardado» mientras pierde los datos del cliente.
 
 #### Cómo funciona
 
@@ -224,7 +199,7 @@ flowchart TD
 2. **Definir excepciones de dominio:** Creas `StockInsuficienteException extends RuntimeException` con mensaje útil (SKU y unidades).
 3. **Nunca silenciar errores:** Solo captura una excepción si puedes recuperarte, traducirla o registrarla y relanzarla.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`try-with-resources`:** Bloque `try (...)` que invoca `close()` automáticamente sobre recursos `AutoCloseable` incluso si ocurre una excepción.
 - **Excepción no verificada:** Subclase de `RuntimeException` usada para errores de programación o reglas de negocio sin obligar `throws` en cada firma intermedia.
 
@@ -234,8 +209,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ManejoExcepciones.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoPolimorfismo.java`, `InventarioColecciones.java`, `ContratoHash.java`) · Comando para probarlo: `javac ManejoExcepciones.java && java ManejoExcepciones`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ManejoExcepciones.java` para practicar una excepción de negocio y el cierre automático con `try-with-resources`:
 
@@ -281,20 +254,17 @@ javac ManejoExcepciones.java && java ManejoExcepciones
 
 `BufferedReader` se declara dentro de `try (...)` y se cierra automáticamente al terminar el bloque. En el segundo bloque capturamos específicamente `StockInsuficienteException` y mostramos un diagnóstico accionable.
 
-> **Salida esperada:**
-> ```text
-> Leído: CAF-001,10
-> Leído: TAZ-002,2
-> Regla de negocio activada: Stock insuficiente para TAZ-002: pedido=5, disponible=2
-> ```
+**Salida esperada:**
+```text
+Leído: CAF-001,10
+Leído: TAZ-002,2
+Regla de negocio activada: Stock insuficiente para TAZ-002: pedido=5, disponible=2
+```
 
-> **Trampa común:** Capturar `Exception` genérica y solo llamar `e.printStackTrace()` continuando como si nada hubiera fallado.
+**Trampa común:** Capturar `Exception` genérica y solo llamar `e.printStackTrace()` continuando como si nada hubiera fallado.
 
-> **Si algo falla:**
-> - **`unreported exception IOException; must be caught or declared to be thrown`:** `IOException` es *checked*; debes declararla en `throws` o capturarla explícitamente.
-
-> **Dudas frecuentes:**
-> - *¿Por qué `StringReader` en lugar de un archivo?* Permite ejecutar el ejemplo exactamente igual sin crear archivos extra; en el Módulo 6 usarás `Files.newBufferedReader(Path)`.
+**Si algo falla:**
+- **`unreported exception IOException; must be caught or declared to be thrown`:** `IOException` es *checked*; debes declararla en `throws` o capturarla explícitamente.
 
 #### Ejercicio verificable 3
 ¿Qué interfaz debe implementar un recurso para poder usarse dentro de `try (...)` con cierre automático?
@@ -303,4 +273,40 @@ javac ManejoExcepciones.java && java ManejoExcepciones
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Inventario dinámico con búsqueda O(1) en Map, control de duplicados en Set y lectura segura con try-with-resources* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 4: Genéricos y Java funcional](/curso/java/4) continuaremos sobre estos mismos archivos para avanzar a **Genéricos y programación funcional en Java**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Colecciones (List, Set, Map) y manejo seguro de excepciones** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Colecciones (List, Set, Map) y manejo seguro de excepciones** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Colecciones (List, Set, Map) y manejo seguro de excepciones** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 15: Patrones de diseño en Java moderno
 
-> **De dónde venimos:** En el [Módulo 14: JPA e Hibernate](/curso/java/14) dejaste listo en `~/labs/java/tienda-aurora`: *Entidades Pedido y LineaPedidoEntity con FetchType.LAZY y consulta JPQL con JOIN FETCH sin N+1*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Patrones de diseño en Java moderno**.
-
 ## Aprende construyendo
 
 ### Tema 1: Builder fluido para configuraciones con múltiples parámetros opcionales · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - validar todas las reglas de consistencia dentro de `.build()` antes de devolver un objeto inmutable
 - saber cuándo un `record` simple basta y cuándo realmente conviene un `Builder`
 
-> **Antes de empezar:** Si una clase tiene 2 o 3 parámetros obligatorios, un `record` basta. Cuando tiene 6+ opciones combinables (descuento, envío, notas, moneda, prioridad), un constructor largo invita a invertir argumentos del mismo tipo.
+**Problema real:** Alguien llama `new Envio(true, false, 500, 1200, "CO", "BOG")` y confunde el primer `boolean` (`asegurado`) con el segundo (`fragil`).
 
-> **Problema real:** Alguien llama `new Envio(true, false, 500, 1200, "CO", "BOG")` y confunde el primer `boolean` (`asegurado`) con el segundo (`fragil`).
-
-> **Modelo mental:** Un `Builder` es un formulario por pasos que vas llenando con etiquetas claras (`.asegurado(true).ciudad("BOG")`) y que al pulsar `.build()` revisa todo y te entrega una copia inmutable sellada.
+**Modelo mental:** Un `Builder` es un formulario por pasos que vas llenando con etiquetas claras (`.asegurado(true).ciudad("BOG")`) y que al pulsar `.build()` revisa todo y te entrega una copia inmutable sellada.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Usar `static class Builder`:** Recuerda el Módulo 9: `static` evita referencias ocultas.
 3. **Validar en `build()`:** Todas las invariantes cruzadas se comprueban en un único punto antes de instanciar el `record`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Constructor telescópico:** Antipatrón de sobrecargar muchos constructores con largas listas de parámetros difíciles de leer.
 - **Patrón Builder:** Objeto auxiliar fluido que construye paso a paso una instancia compleja e inmutable.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoBuilder.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoBuilder.java && java DemoBuilder`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoBuilder.java` en `~/labs/java/tienda-aurora` implementando un Builder limpio sobre un `record`:
 
@@ -92,18 +86,15 @@ javac DemoBuilder.java && java DemoBuilder
 
 El código que construye `ConfigEnvio` se lee como una frase, no permite olvidar `sku` ni poner un seguro negativo, y devuelve un `record` inmutable.
 
-> **Salida esperada:**
-> ```text
-> ConfigEnvio[sku=CAF-001, prioritario=true, seguroCentavos=450, destino=BOGOTA]
-> ```
+**Salida esperada:**
+```text
+ConfigEnvio[sku=CAF-001, prioritario=true, seguroCentavos=450, destino=BOGOTA]
+```
 
 > **Trampa común:** Crear un Builder para un `record` de 2 campos: solo añade código inútil donde `new Dinero(1490, "USD")` ya es cristalino.
 
-> **Si algo falla:**
-> - **Campos obligatorios quedaron en `null`:** Muévelos como parámetros del método estático `builder(obligatorio1, obligatorio2)`.
-
-> **Dudas frecuentes:**
-> - *¿Debo usar `@Builder` de Lombok o escribirlo?* Conocer el patrón a mano te permite validar reglas reales en `build()` sin depender de generadores ocultos.
+**Si algo falla:**
+- **Campos obligatorios quedaron en `null`:** Muévelos como parámetros del método estático `builder(obligatorio1, obligatorio2)`.
 
 #### Ejercicio verificable 1
 ¿Dónde deben ubicarse las validaciones de consistencia entre campos dentro del patrón Builder?
@@ -123,11 +114,9 @@ Al terminar este tema sabrás:
 - seleccionar implementaciones dinámicamente mediante una Factory respaldada por `Map`
 - abrir el diseño a nuevas estrategias sin modificar el despachador central (principio Open/Closed)
 
-> **Antes de empezar:** Strategy encapsula una familia de algoritmos intercambiables; Factory centraliza qué implementación concreta crear a partir de un código o configuración.
+**Problema real:** Un `switch` gigante de 150 líneas decide cómo calcular impuestos para 12 países y se duplica en facturación y cotización.
 
-> **Problema real:** Un `switch` gigante de 150 líneas decide cómo calcular impuestos para 12 países y se duplica en facturación y cotización.
-
-> **Modelo mental:** La Factory es un tablero de fichas: le das la clave `"CO"` o `"MX"` y te entrega la estrategia exacta (`UnaryOperator<Long>`) lista para aplicar.
+**Modelo mental:** La Factory es un tablero de fichas: le das la clave `"CO"` o `"MX"` y te entrega la estrategia exacta (`UnaryOperator<Long>`) lista para aplicar.
 
 #### Cómo funciona
 
@@ -142,7 +131,7 @@ flowchart LR
 2. **Registrar estrategias en un `Map.of(...)`:** Evita `if/else` en cascada y permite consultar en O(1).
 3. **Fallar rápido ante clave desconocida:** Si el país no existe en el mapa, lanza `IllegalArgumentException` clara en vez de devolver `null`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Patrón Strategy:** Patrón que encapsula algoritmos intercambiables detrás de una interfaz común para elegirlos en tiempo de ejecución.
 - **Patrón Factory:** Componente encargado de instanciar o devolver la implementación adecuada según un parámetro de entrada.
 
@@ -152,8 +141,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `StrategyFactory.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac StrategyFactory.java && java StrategyFactory`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `StrategyFactory.java` combinando Strategy funcional y Factory basada en `Map`:
 
@@ -194,19 +181,16 @@ javac StrategyFactory.java && java StrategyFactory
 
 Añadir un país nuevo solo exige una nueva entrada en `POR_PAIS` sin tocar el código cliente que invoca `paraPais(pais).calcular(base)`.
 
-> **Salida esperada:**
-> ```text
-> IVA CO: 1900
-> IVA MX: 1600
-> ```
+**Salida esperada:**
+```text
+IVA CO: 1900
+IVA MX: 1600
+```
 
 > **Trampa común:** Devolver `null` desde una Factory cuando el código no existe: traslada el fallo lejos con un `NullPointerException` difícil de rastrear.
 
-> **Si algo falla:**
-> - **`NullPointerException` en `pais.toUpperCase()`:** Valida `if (pais == null)` antes de normalizar.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo pasar de lambda a una clase concreta por estrategia?* Cuando la regla supera 5–10 líneas o requiere sus propias dependencias y tests dedicados.
+**Si algo falla:**
+- **`NullPointerException` en `pais.toUpperCase()`:** Valida `if (pais == null)` antes de normalizar.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja tiene usar un `Map<String, ReglaImpuesto>` frente a una cadena larga de `if/else` para despachar estrategias?
@@ -226,11 +210,9 @@ Al terminar este tema sabrás:
 - combinar múltiples decoradores en tiempo de ejecución sin explosión de subclases
 - reconocer este patrón dentro del propio JDK (`BufferedReader`, `Collections.synchronizedList`)
 
-> **Antes de empezar:** Si tienes `ServicioEnvio` y quieres añadirle logging, métricas y reintentos mediante herencia, acabarías con `ServicioEnvioConLogYMetricasYReintentos`.
+**Problema real:** Mezclar `System.nanoTime()` y trazas de auditoría dentro de la lógica de negocio ensucia las reglas y obliga a duplicar el código en cada implementación.
 
-> **Problema real:** Mezclar `System.nanoTime()` y trazas de auditoría dentro de la lógica de negocio ensucia las reglas y obliga a duplicar el código en cada implementación.
-
-> **Modelo mental:** Un **Decorator** es una capa de abrigo sobre la misma interfaz: por fuera se ve idéntico (`Cotizador`), ejecuta algo antes/después (como medir milisegundos) y delega el trabajo real al objeto envuelto.
+**Modelo mental:** Un **Decorator** es una capa de abrigo sobre la misma interfaz: por fuera se ve idéntico (`Cotizador`), ejecuta algo antes/después (como medir milisegundos) y delega el trabajo real al objeto envuelto.
 
 #### Cómo funciona
 
@@ -244,7 +226,7 @@ flowchart LR
 2. **Añadir comportamiento alrededor:** Registra entrada/salida o tiempo y delega `interno.cotizar(subtotal)`.
 3. **Apilar capas libremente:** Puedes envolver `new ConAuditoria(new ConDescuento(base))` sin modificar ninguna clase existente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Patrón Decorator:** Patrón estructural que envuelve un objeto implementando su misma interfaz para añadirle comportamiento dinámico.
 - **Explosión de subclases:** Multiplicación inmanejable de clases heredadas al combinar características independientes con `extends`.
 
@@ -254,8 +236,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoDecorator.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoDecorator.java && java DemoDecorator`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoDecorator.java` envolviendo un cotizador puro con un decorador de auditoría:
 
@@ -293,19 +273,16 @@ javac DemoDecorator.java && java DemoDecorator
 
 `base` permanece 100 % puro y fácil de probar; `CotizadorConAuditoria` agrega trazabilidad sin modificar una sola línea de la fórmula del IVA.
 
-> **Salida esperada:**
-> ```text
-> [AUDIT] entrada=10000 -> salida=11900
-> Resultado final: 11900
-> ```
+**Salida esperada:**
+```text
+[AUDIT] entrada=10000 -> salida=11900
+Resultado final: 11900
+```
 
-> **Trampa común:** Olvidar delegar en `interno` o alterar parámetros de forma inesperada rompiendo el contrato de la interfaz envuelta.
+**Trampa común:** Olvidar delegar en `interno` o alterar parámetros de forma inesperada rompiendo el contrato de la interfaz envuelta.
 
-> **Si algo falla:**
-> - **Orden invertido al apilar decoradores:** El decorador más externo se ejecuta primero a la entrada y último a la salida.
-
-> **Dudas frecuentes:**
-> - *¿Dónde usa el JDK este patrón?* En `new BufferedReader(new InputStreamReader(stream))`: cada clase envuelve a la anterior añadiendo buffer o decodificación.
+**Si algo falla:**
+- **Orden invertido al apilar decoradores:** El decorador más externo se ejecuta primero a la entrada y último a la salida.
 
 #### Ejercicio verificable 3
 ¿Qué requisito estructural cumple un Decorator para poder sustituir transparentemente al objeto que envuelve?
@@ -314,4 +291,40 @@ javac DemoDecorator.java && java DemoDecorator
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Constructor fluido de cotizaciones (Builder), estrategias funcionales (Strategy) y decoradores de auditoría (Decorator)* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 16: HTTP y seguridad JCA](/curso/java/16) continuaremos sobre estos mismos archivos para avanzar a **Cliente HTTP moderno (HttpClient) y criptografía con JCA**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Patrones de diseño en Java moderno** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Patrones de diseño en Java moderno** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Patrones de diseño en Java moderno** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -2,8 +2,6 @@
 
 Cada tema verifica su garantía con navegación real (`RouterTestingHarness` oficial de Angular): el orden real del array de rutas, la invocación directa de un guard como función pura, un espía real confirmando que `loadComponent` no descarga hasta navegar, y el input binding real de parámetros de ruta.
 
-> **De dónde venimos:** En el [Módulo 3: DI](/curso/angular/3) cerraste *Práctica verificable de DI*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Routing y navegación**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: Router config con rutas standalone · Intermedio · 25 min
@@ -19,13 +17,11 @@ Al finalizar este tema podrás:
 - Verificar con `RouterTestingHarness` que una ruta comodín `**` ubicada al final no intercepta rutas específicas como `/tareas`.
 - Combinar redirecciones con `pathMatch: 'full'` y carga diferida de componentes standalone en una configuración de rutas limpia.
 
-> **Problema real:** Tras añadir una página 404 con `path: '**'` al principio o en medio de `app.routes.ts` durante un merge, cualquier navegación a `/tareas` empieza a mostrar "Página no encontrada" sin ningún error de compilación ni consola, porque el router evalúa las rutas en orden secuencial.
+**Problema real:** Tras añadir una página 404 con `path: '**'` al principio o en medio de `app.routes.ts` durante un merge, cualquier navegación a `/tareas` empieza a mostrar "Página no encontrada" sin ningún error de compilación ni consola, porque el router evalúa las rutas en orden secuencial.
 
-> **Modelo mental:** El Router de Angular recorre el array `Routes` de arriba hacia abajo y se detiene en la primera entrada que coincide con la URL (*first-match-wins*). Por eso `path: ''` necesita `pathMatch: 'full'` (de lo contrario coincide como prefijo de cualquier URL) y `path: '**'` debe quedar siempre en la última posición como red de seguridad.
+**Modelo mental:** El Router de Angular recorre el array `Routes` de arriba hacia abajo y se detiene en la primera entrada que coincide con la URL (*first-match-wins*). Por eso `path: ''` necesita `pathMatch: 'full'` (de lo contrario coincide como prefijo de cualquier URL) y `path: '**'` debe quedar siempre en la última posición como red de seguridad.
 
-#### Glosario del tema
-
-- ***First-match-wins*:** Estrategia del Router de Angular por la cual activa la primera definición de ruta del array `Routes` cuyo `path` coincide con la URL solicitada.
+#### Conceptos clave
 - **`pathMatch: 'full'`:** Restricción que exige que toda la URL restante coincida con el `path` (obligatoria en redirecciones de ruta vacía `path: ''` para evitar coincidencias con todas las rutas).
 - **`RouterTestingHarness`:** Utilidad oficial de `@angular/router/testing` que ejecuta navegaciones reales sobre `provideRouter(...)` y devuelve la instancia del componente activado.
 
@@ -40,8 +36,6 @@ Al finalizar podrás confirmar, con navegación real vía `RouterTestingHarness`
 **Conocimiento previo:** Módulo 3 de este track (inyección de dependencias); Módulo 8 (standalone y `provideRouter`).
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 // src/app/app.routes.ts
@@ -101,12 +95,11 @@ Al finalizar este tema podrás:
 - Testear un guard funcional directamente dentro de `TestBed.runInInjectionContext()` sin montar componentes ni levantar un `RouterOutlet`.
 - Diferenciar entre bloquear una navegación devolviendo `false` y redirigir limpiamente devolviendo un `UrlTree`.
 
-> **Problema real:** Un guard de autenticación llama a `router.navigate(['/login'])` como efecto secundario y devuelve `false`; en navegaciones rápidas o con múltiples guards en paralelo, la redirección imperativa compite con la cancelación actual y deja al usuario en una pantalla en blanco o con historial corrupto.
+**Problema real:** Un guard de autenticación llama a `router.navigate(['/login'])` como efecto secundario y devuelve `false`; en navegaciones rápidas o con múltiples guards en paralelo, la redirección imperativa compite con la cancelación actual y deja al usuario en una pantalla en blanco o con historial corrupto.
 
-> **Modelo mental:** Un guard funcional `CanActivateFn` es una función pura respecto al router que corre dentro de un contexto de inyección: si devuelve `true` permite activar la ruta; si devuelve un `UrlTree`, el propio Router cancela la navegación en curso y programa la redirección atómicamente sin condiciones de carrera.
+**Modelo mental:** Un guard funcional `CanActivateFn` es una función pura respecto al router que corre dentro de un contexto de inyección: si devuelve `true` permite activar la ruta; si devuelve un `UrlTree`, el propio Router cancela la navegación en curso y programa la redirección atómicamente sin condiciones de carrera.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`CanActivateFn`:** Tipo de función guard que decide si una ruta puede activarse devolviendo `boolean`, `UrlTree`, `RedirectCommand` o un `Observable`/`Promise` de cualquiera de ellos.
 - **`UrlTree`:** Representación estructurada de una URL creada con `router.parseUrl(...)` que indica al Router redirigir de forma segura y cancelable.
 - **Guard funcional:** Función simple que reemplaza a los antiguos guards basados en clases `@Injectable` con `implements CanActivate`, reduciendo boilerplate y simplificando los tests unitarios.
@@ -117,8 +110,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```typescript
 export const authGuard: CanActivateFn = () => {
@@ -218,14 +209,12 @@ Al finalizar este tema podrás:
 - Demostrar en un test automatizado con un espía (`vi.fn`) y `RouterTestingHarness` que la función de importación dinámica no se ejecuta hasta navegar a esa ruta.
 - Verificar que la descarga del chunk ocurre bajo demanda y solo cuando el usuario solicita efectivamente la ruta diferida.
 
-> **Problema real:** Una aplicación crece hasta varios megabytes de JavaScript inicial porque todas las pantallas (incluido un panel de administración con gráficos que solo usa el 5 % de los usuarios) se importaron estáticamente en `app.routes.ts` con `component: AdminPage`, penalizando el tiempo de carga en móvil para todos los clientes.
+**Problema real:** Una aplicación crece hasta varios megabytes de JavaScript inicial porque todas las pantallas (incluido un panel de administración con gráficos que solo usa el 5 % de los usuarios) se importaron estáticamente en `app.routes.ts` con `component: AdminPage`, penalizando el tiempo de carga en móvil para todos los clientes.
 
-> **Modelo mental:** Usar `component: AdminPage` crea un `import` estático que obliga al bundler a incluir `AdminPage` en el chunk inicial; en cambio, `loadComponent: () => import('./admin')` crea un punto de corte (*code-splitting*) y retrasa tanto la ejecución del factory como la petición de red del chunk hasta que el Router hace match con esa ruta.
+**Modelo mental:** Usar `component: AdminPage` crea un `import` estático que obliga al bundler a incluir `AdminPage` en el chunk inicial; en cambio, `loadComponent: () => import('./admin')` crea un punto de corte (*code-splitting*) y retrasa tanto la ejecución del factory como la petición de red del chunk hasta que el Router hace match con esa ruta.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`loadComponent`:** Propiedad de `Route` que acepta una función de importación dinámica que resuelve a un componente standalone, generando un chunk separado en el build.
-- ***Code-splitting* (división de código):** Separación automática del bundle en archivos más pequeños que el navegador descarga solo cuando se necesitan.
 - **Importación dinámica (`import(...)`):** Expresión estándar de ES que devuelve una `Promise` con el módulo cargado bajo demanda.
 
 #### LA IDEA EN UNA FRASE
@@ -237,8 +226,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 carga inicial de la app
@@ -310,7 +297,7 @@ describe('loadComponent invoca el import dinamico solo al navegar', () => {
 npx ng test --watch=false
 ```
 
-> **Trampa común:** Importar estáticamente `AdminLazyComponent` en la parte superior de `app.routes.ts` aunque la ruta use `loadComponent`: el compilador ve el import estático y puede arrastrar el componente al bundle inicial, anulando el beneficio del *lazy loading*.
+**Trampa común:** Importar estáticamente `AdminLazyComponent` en la parte superior de `app.routes.ts` aunque la ruta use `loadComponent`: el compilador ve el import estático y puede arrastrar el componente al bundle inicial, anulando el beneficio del *lazy loading*.
 
 #### Ejercicio verificable 3
 
@@ -333,12 +320,11 @@ Al finalizar este tema podrás:
 - Diferenciar el papel estructural de los parámetros de ruta frente a los query params para filtros compartibles y persistentes en la URL.
 - Distinguir cuándo aplicar `CanDeactivateFn`, `CanMatchFn`, `canActivateChild` y `ResolveFn` dentro del ciclo de vida del Router.
 
-> **Problema real:** Un componente de detalle lee `this.route.snapshot.paramMap.get('id')` en el constructor; cuando el usuario navega de `/pedidos/42` a `/pedidos/99` reutilizando el mismo componente, la vista se queda congelada mostrando el pedido `42` porque `snapshot` nunca se actualiza ante cambios de parámetro en la misma ruta.
+**Problema real:** Un componente de detalle lee `this.route.snapshot.paramMap.get('id')` en el constructor; cuando el usuario navega de `/pedidos/42` a `/pedidos/99` reutilizando el mismo componente, la vista se queda congelada mostrando el pedido `42` porque `snapshot` nunca se actualiza ante cambios de parámetro en la misma ruta.
 
-> **Modelo mental:** Al habilitar `withComponentInputBinding()`, el Router enlaza reactivamente los parámetros de ruta, query params y datos resueltos a los `input()` del componente cuyo nombre coincida; cuando `:id` cambia de `'42'` a `'99'`, el signal `id()` emite el nuevo valor automáticamente y dispara cualquier `computed()` o `effect()` dependiente.
+**Modelo mental:** Al habilitar `withComponentInputBinding()`, el Router enlaza reactivamente los parámetros de ruta, query params y datos resueltos a los `input()` del componente cuyo nombre coincida; cuando `:id` cambia de `'42'` a `'99'`, el signal `id()` emite el nuevo valor automáticamente y dispara cualquier `computed()` o `effect()` dependiente.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`withComponentInputBinding()`:** Función de configuración pasada a `provideRouter(...)` que vincula parámetros de ruta, query params y datos de `resolve` a los `input()` del componente activado.
 - **Query params:** Pares clave-valor opcionales tras `?` en la URL (como `?estado=pendiente`) ideales para filtros, paginación y ordenamiento sin cambiar la jerarquía de rutas.
 - **`CanMatchFn`:** Guard que decide antes de emparejar la ruta si esta debe considerarse candidata, permitiendo definir varias rutas con el mismo `path` para distintos perfiles o feature flags.
@@ -380,14 +366,12 @@ export class Detalle {
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Objetivo observable
 Al finalizar podrás confirmar, navegando con `RouterTestingHarness` hacia una URL con un parámetro dinámico, que Angular llena automáticamente un `input()` del componente de destino con el valor real de ese parámetro — sin ninguna suscripción manual a `ActivatedRoute`.
 
 **Conocimiento previo:** Tema 1 de este módulo (`RouterTestingHarness`); Módulo 1 de este track (`input()`).
 
-> **Trampa común:** Declarar `id = input<string>()` en el componente de detalle pero olvidar añadir `withComponentInputBinding()` en `provideRouter(routes, withComponentInputBinding())`: Angular no lanza ningún error, simplemente `id()` permanece `undefined` en toda navegación.
+**Trampa común:** Declarar `id = input<string>()` en el componente de detalle pero olvidar añadir `withComponentInputBinding()` en `provideRouter(routes, withComponentInputBinding())`: Angular no lanza ningún error, simplemente `id()` permanece `undefined` en toda navegación.
 
 #### Ejercicio verificable 4
 
@@ -410,14 +394,12 @@ Al finalizar este tema podrás:
 - Diferenciar la protección de cambios sin guardar (`canDeactivate`, experiencia de usuario) de la autorización de acceso (`canActivate`, seguridad).
 - Comprobar ambas ramas de salida: navegación inmediata cuando `text() === saved()` y confirmación condicional cuando hay cambios pendientes.
 
-> **Problema real:** Un conductor redacta una observación larga de entrega y pulsa accidentalmente el enlace «Ir al listado»; sin `canDeactivate`, Angular destruye el componente `Editor` al instante y el borrador se pierde irremediablemente sin pedir confirmación.
+**Problema real:** Un conductor redacta una observación larga de entrega y pulsa accidentalmente el enlace «Ir al listado»; sin `canDeactivate`, Angular destruye el componente `Editor` al instante y el borrador se pierde irremediablemente sin pedir confirmación.
 
-> **Modelo mental:** Mientras `CanActivateFn` decide si puedes *entrar* a una ruta, `CanDeactivateFn<T>` recibe la instancia viva del componente actual (`editor`) justo antes de *abandonarla*; si devuelve `false`, el Router aborta la transición y mantiene montado el componente con todo su estado intacto.
+**Modelo mental:** Mientras `CanActivateFn` decide si puedes *entrar* a una ruta, `CanDeactivateFn<T>` recibe la instancia viva del componente actual (`editor`) justo antes de *abandonarla*; si devuelve `false`, el Router aborta la transición y mantiene montado el componente con todo su estado intacto.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`CanDeactivateFn<T>`:** Guard funcional tipado con el componente activo `T` que decide si la navegación puede abandonar la ruta actual.
-- **Estado sucio (*dirty state*):** Condición en la que el valor actual editado por el usuario (`text()`) difiere del último estado persistido (`saved()`).
 - **Cancelación de navegación:** Interrupción limpia del ciclo del Router al devolver `false` desde un guard, conservando la URL y la instancia del componente sin destruirla.
 
 </details>
@@ -426,8 +408,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npx @angular/cli@21 new borrador-demo --standalone --routing --style=css --skip-tests --skip-git --defaults
@@ -470,7 +450,7 @@ bootstrapApplication(App, { providers: [provideRouter([
 npm start
 ```
 
-> **Trampa común:** Esperar que `canDeactivate` intercepte el cierre de la pestaña del navegador o una recarga completa (`F5`): `CanDeactivateFn` solo gobierna navegaciones internas del Router de Angular; para proteger contra cierre de pestaña hace falta escuchar aparte el evento `beforeunload` del navegador.
+**Trampa común:** Esperar que `canDeactivate` intercepte el cierre de la pestaña del navegador o una recarga completa (`F5`): `CanDeactivateFn` solo gobierna navegaciones internas del Router de Angular; para proteger contra cierre de pestaña hace falta escuchar aparte el evento `beforeunload` del navegador.
 
 #### Ejercicio verificable 5
 
@@ -493,12 +473,11 @@ Al finalizar este tema podrás:
 - Redirigir limpiamente a `/no-encontrado` devolviendo `new RedirectCommand(router.parseUrl('/no-encontrado'))` cuando el recurso solicitado no existe.
 - Recibir el dato resuelto directamente como `input.required<Envio>()` gracias a `withComponentInputBinding()`.
 
-> **Problema real:** `DetalleEnvio` recibe el código por URL y lanza la petición HTTP en `ngOnInit`, mostrando primero una pantalla vacía que parpadea y luego redirigiendo a `/no-encontrado` cuando el backend responde 404, dejando un destello visual y un historial sucio al pulsar «Atrás».
+**Problema real:** `DetalleEnvio` recibe el código por URL y lanza la petición HTTP en `ngOnInit`, mostrando primero una pantalla vacía que parpadea y luego redirigiendo a `/no-encontrado` cuando el backend responde 404, dejando un destello visual y un historial sucio al pulsar «Atrás».
 
-> **Modelo mental:** Un resolver se ejecuta en la fase de precarga del Router *antes* de instanciar `DetalleEnvio`. Si emite un `Envio`, el Router lo inyecta en el `input.required<Envio>()` de forma garantizada; si emite un `RedirectCommand`, aborta la activación y redirige sin haber renderizado nunca una vista rota.
+**Modelo mental:** Un resolver se ejecuta en la fase de precarga del Router *antes* de instanciar `DetalleEnvio`. Si emite un `Envio`, el Router lo inyecta en el `input.required<Envio>()` de forma garantizada; si emite un `RedirectCommand`, aborta la activación y redirige sin haber renderizado nunca una vista rota.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`ResolveFn<T>`:** Función que el Router ejecuta antes de activar una ruta para resolver datos síncronos, promesas u observables.
 - **`RedirectCommand`:** Objeto devuelto por un guard o resolver que instruye al Router a cancelar la ruta actual y navegar a otro `UrlTree`.
 - **Clave de `resolve`:** Nombre de propiedad en `resolve: { envio: envioResolver }` que debe coincidir exactamente con el nombre del `input()` del componente cuando se usa `withComponentInputBinding()`.
@@ -543,8 +522,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 import { Injectable } from '@angular/core';
@@ -606,7 +583,7 @@ ng serve
 # abre http://localhost:4200/envios/ENV-42 y luego /envios/ENV-99
 ```
 
-> **Trampa común:** Devolver un Observable que nunca completa (como un `BehaviorSubject` sin `first()` o `take(1)`) desde un `ResolveFn`: el Router espera a que el Observable emita y complete, por lo que la navegación se queda colgada indefinidamente sin mostrar ningún error.
+**Trampa común:** Devolver un Observable que nunca completa (como un `BehaviorSubject` sin `first()` o `take(1)`) desde un `ResolveFn`: el Router espera a que el Observable emita y complete, por lo que la navegación se queda colgada indefinidamente sin mostrar ningún error.
 
 #### Ejercicio verificable 6
 
@@ -616,4 +593,40 @@ ng serve
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 5: Formularios](/curso/angular/5) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Formularios reactivos y template-driven**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Routing y navegación** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Routing y navegación** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Routing y navegación** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

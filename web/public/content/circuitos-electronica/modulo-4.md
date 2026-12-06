@@ -1,141 +1,126 @@
 # Módulo 4: Teoremas de red: superposición, Thévenin, Norton y máxima transferencia
 
-> **De dónde venimos:** Dominas nodos y mallas. Ahora aprenderás a resumir cualquier red lineal enorme en una sola fuente y una resistencia equivalente.
+Simplificarás cualquier red lineal compleja a un único equivalente de dos elementos y hallarás la carga exacta de máxima potencia.
 
-## Objetivos de aprendizaje
-- Aplicar superposición apagando fuentes independientes una por una.
-- Calcular el equivalente de Thévenin (\(V_{th}, R_{th}\)) y Norton (\(I_N, R_N\)).
-- Determinar la carga óptima \(R_L = R_{th}\) para máxima transferencia de potencia.
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Superposición, Thévenin/Norton y máxima transferencia de potencia · Básico · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Si quieres probar 5 cargas distintas \(R_L\) en un circuito complejo, resolver todo el circuito 5 veces es un desperdicio; con Thévenin lo resuelves una sola vez.
-
-> **Modelo mental:** Thévenin mete toda la red compleja dentro de una caja con dos bornes: desde afuera se comporta idénticamente a una batería \(V_{th}\) en serie con una resistencia \(R_{th}\).
-
-#### Cómo funciona
-
-Para hallar Thévenin en los bornes \(a\text{–}b\): 1) retira \(R_L\) y calcula el voltaje de circuito abierto \(V_{th} = V_{ab}\); 2) apaga todas las fuentes independientes (**fuente de voltaje → cortocircuito**, **fuente de corriente → circuito abierto**) y halla la resistencia vista desde \(a\text{–}b\) (\(R_{th}\)). Norton equivale a \(I_N = V_{th}/R_{th}\) en paralelo con \(R_{th}\). La máxima potencia ocurre en \(R_L = R_{th}\) y vale \(P_{max} = \frac{V_{th}^2}{4 R_{th}}\).
+Por el **Teorema de Thévenin**, toda red lineal vista desde dos bornes \(a\text{–}b\) equivale a una fuente \(V_{\text{th}}\) (voltaje en circuito abierto) en serie con \(R_{\text{th}}\) (resistencia vista con fuentes independientes apagadas: **fuente de voltaje → cortocircuito**, **fuente de corriente → circuito abierto**). Su dual es **Norton** (\(I_N = V_{\text{th}}/R_{\text{th}}\) en paralelo con \(R_{\text{th}}\)). La máxima potencia en una carga \(R_L\) ocurre exactamente cuando \(R_L = R_{\text{th}}\).
 
 \[
-I_N = \frac{V_{th}}{R_{th}}, \qquad P_{\max} = \frac{V_{th}^2}{4 R_{th}} \; (\text{cuando } R_L = R_{th})
+I_N = \frac{V_{\text{th}}}{R_{\text{th}}}, \qquad P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}} \quad (R_L = R_{\text{th}})
 \]
 
-```mermaid
-flowchart LR
-  Net["Red lineal compleja"] --> Th["Thévenin: Vth en serie con Rth"]
-  Th <-->|"Vth = In·Rth"| Nor["Norton: In en paralelo con Rth"]
-  Th --> Max["Máxima potencia en RL = Rth"]
-```
+![Equivalentes de Thévenin y Norton](/content/figures/circuitos/m04-thevenin-norton.svg)
 
+> **Nota clave:** La superposición solo se aplica a voltajes y corrientes (lineales); **nunca** sumes potencias individuales porque \(P = I^2 R\) es cuadrática.
 
-> **En 60 segundos:** Apagar fuente de V = corto; apagar fuente de I = abierto. Máxima potencia en \(R_L = R_{th}\) con eficiencia del 50 %.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Usar superposición SOLO para voltajes y corrientes (lineales), y calcular la potencia al final con el resultado total.
-> - **No:** Sumar potencias individuales de superposición: \(P = I^2 R\) es cuadrática, nunca se superpone.
+#### Ejemplo 1: Equivalente de Thévenin, Norton y potencia máxima
 
-> **Predice antes de ejecutar:** Un divisor de \(12\text{ V}\) con \(R_1 = 6\,\Omega\) y \(R_2 = 3\,\Omega\) alimenta bornes \(a\text{–}b\) sobre \(R_2\). ¿Cuánto valen \(V_{th}\) y \(R_{th}\)?
->
-> **Respuesta:** \(V_{th} = 12\cdot\frac{3}{9} = 4\text{ V}\); al cortocircuitar la fuente de 12 V quedan \(6\,\Omega \parallel 3\,\Omega = 2\,\Omega = R_{th}\).
+Un divisor de \(12\,\text{V}\) con \(R_1 = 6\,\Omega\) y \(R_2 = 3\,\Omega\) entrega salida en bornes \(a\text{–}b\) sobre \(R_2\). Halla \(V_{\text{th}}\), \(R_{\text{th}}\), \(I_N\) y \(P_{\max}\).
 
-> **Trampa común:** Cortocircuitar una fuente de corriente al apagarla (debe quedar en **circuito abierto**).
+**Desarrollo paso a paso:**
 
-#### Glosario del tema
-- **Voltaje de Thévenin (Vth):** Voltaje medido en los terminales de salida sin carga conectada (circuito abierto).
-- **Transferencia máxima:** Condición \(R_L = R_{th}\) donde la carga recibe la mayor potencia posible de una fuente fija.
+\[
+\begin{aligned}
+V_{\text{th}} &= 12\,\text{V} \cdot \frac{3}{6 + 3} = 4\,\text{V} \\
+R_{\text{th}} &= 6\,\Omega \parallel 3\,\Omega = \frac{18}{9} = 2\,\Omega \quad (\text{fuente de } 12\,\text{V en cortocircuito}) \\
+I_N &= \frac{V_{\text{th}}}{R_{\text{th}}} = \frac{4}{2} = 2\,\text{A}, \qquad P_{\max} = \frac{4^2}{4(2)} = 2\,\text{W} \;(\text{en } R_L = 2\,\Omega)
+\end{aligned}
+\]
 
-</details>
+#### Ejemplo 2: Superposición con fuente de voltaje y fuente de corriente
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Una resistencia \(R_2 = 4\,\Omega\) está conectada en paralelo con una fuente de corriente de \(2\,\text{A}\) y alimentada a través de \(R_1 = 4\,\Omega\) por una fuente de \(12\,\text{V}\). Halla \(V_{R2}\) por superposición.
 
-#### Implementación paso a paso
+**Desarrollo paso a paso:**
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/05_thevenin.py` · Comando de verificación: `python3 src/05_thevenin.py`.
+\[
+\begin{aligned}
+\text{1) Solo } 12\,\text{V (fuente de } 2\,\text{A abierta): } V' &= 12 \cdot \frac{4}{4 + 4} = 6\,\text{V} \\
+\text{2) Solo } 2\,\text{A (fuente de } 12\,\text{V en corto): } R_p &= 4 \parallel 4 = 2\,\Omega \implies V'' = (2\,\text{A})(2\,\Omega) = 4\,\text{V} \\
+V_{R2} &= V' + V'' = 6 + 4 = 10\,\text{V}
+\end{aligned}
+\]
 
-**Paso 1 — Crea y ejecuta `src/05_thevenin.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/05_thevenin.py
-Vth, Rth = 4.0, 2.0
-Pmax = Vth**2 / (4 * Rth)
-for RL in [1.0, 2.0, 4.0]:
-    I = Vth / (Rth + RL)
-    print(f"RL={RL:.1f} Ω -> P_RL = {I**2 * RL:.3f} W")
-print(f"Máxima teórica en RL=Rth={Rth} Ω: Pmax = {Pmax:.3f} W")
-EOF
-python3 src/05_thevenin.py
-```
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio verificable 1
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-Comprueba en `src/05_thevenin.py` que \(R_L = 2\,\Omega\) entrega exactamente \(2.000\text{ W}\), más que \(1\,\Omega\) o \(4\,\Omega\).
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-**Respuesta esperada:** \(1\,\Omega \to 1.778\text{ W}\), \(2\,\Omega \to 2.000\text{ W}\) (máximo), \(4\,\Omega \to 1.778\text{ W}\).
-
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | Apagar fuente de 10 V | Cortocircuito (cable directo) |
-| **2** | Apagar fuente de 2 A | Circuito abierto |
-| **3** | Thévenin \(V_{th}=10\text{ V}, R_{th}=5\,\Omega\) → Norton | \(I_N = 2\text{ A}\) en paralelo con \(5\,\Omega\) |
-| **4** | \(P_{max}\) para \(V_{th}=10\text{ V}, R_{th}=5\,\Omega\) | \(100/20 = 5\text{ W}\) |
-| **5** | ¿Se puede usar superposición para sumar potencias? | No, solo voltajes y corrientes |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Convierte un equivalente Thévenin de \(V_{\text{th}} = 10\,\text{V}, R_{\text{th}} = 5\,\Omega\) a su equivalente Norton.
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 4] %s | Script: src/05_thevenin.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Por qué las centrales eléctricas NO operan en condición de máxima transferencia (\(R_L = R_{th}\))?
-
-**Respuesta esperada:** Porque la eficiencia sería solo del 50 % (la mitad de la energía se quemaría dentro del generador); buscan \(R_{th} \ll R_L\) para superar el 95 % de eficiencia.
+\[
+\begin{aligned}
+I_N &= \frac{10}{5} = 2\,\text{A}, \qquad R_N = 5\,\Omega \;(\text{en paralelo})
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Fundamentos de Circuitos Eléctricos (5ª ed.)** — Alexander & Sadiku, Cap. 4 (Teoremas de circuitos).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora el tiempo entra en juego: en el [Módulo 5: Capacitores y transitorios RC](/curso/circuitos-electronica/5) estudiarás respuestas exponenciales reales.
+Para el equivalente anterior, calcula la potencia máxima transferible a una carga \(R_L\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+P_{\max} &= \frac{10^2}{4(5)} = 5\,\text{W} \;(\text{con } R_L = 5\,\Omega)
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Una red entrega \(V_{ab} = 15\,\text{V}\) en circuito abierto e \(I_{sc} = 3\,\text{A}\) en cortocircuito. Halla su Thévenin.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+V_{\text{th}} &= 15\,\text{V}, \qquad R_{\text{th}} = \frac{V_{ab}}{I_{sc}} = \frac{15}{3} = 5\,\Omega
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Del circuito del Ejemplo 1 (\(V_{\text{th}} = 4\,\text{V}, R_{\text{th}} = 2\,\Omega\)), calcula la potencia en \(R_L = 6\,\Omega\) y compárala con \(P_{\max}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+I &= \frac{4}{2 + 6} = 0.5\,\text{A} \implies P_L = (0.5)^2(6) = 1.5\,\text{W} < 2\,\text{W}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Demuestra por qué la eficiencia \(\eta = \frac{P_L}{P_{\text{total}}}\) en condición de máxima transferencia de potencia es exactamente del \(50\%\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\eta &= \frac{I^2 R_L}{I^2(R_{\text{th}} + R_L)} = \frac{R_L}{R_{\text{th}} + R_L} \xrightarrow{R_L = R_{\text{th}}} \frac{R_{\text{th}}}{2 R_{\text{th}}} = 0.50 = 50\%
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Alexander & Sadiku, Cap. 4 (Teoremas de circuitos); Dorf, Cap. 5.

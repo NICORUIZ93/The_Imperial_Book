@@ -1,7 +1,5 @@
 # Módulo 2: Filtrar y transformar texto como un cirujano: grep, sed y awk
 
-> **De dónde venimos:** En el [Módulo 1: Pipes y redirecciones](/curso/linux/1) dejaste listo en `~/labs/linux/aurora-sys`: *Flujos combinados de análisis de CSV y logs sobre datos/productos.csv y logs/aurora.log*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Filtrar y transformar texto como un cirujano: grep, sed y awk**.
-
 ## Aprende construyendo
 
 ### Tema 1: Buscar patrones en logs y código con grep y expresiones regulares · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - usar `-v` para invertir y excluir ruido (`grep -v "info"`): Deja solo advertencias y errores
 - buscar errores en `logs/aurora.log`: Resultado inmediato en milisegundos
 
-> **Antes de empezar:** En un incidente de producción, `grep` es tu linterna: encuentra cada línea `ERROR` con su número de línea y el contexto antes y después.
-
-> **Problema real:** Leer un log de 50 000 líneas buscando a ojo el motivo de un error `503`.
-
-> **En palabras sencillas:** `grep -En -C 1 "ERROR|WARN" logs/aurora.log` activa expresiones regulares extendidas (`-E`), muestra número de línea (`-n`) y 1 línea de contexto alrededor (`-C 1`).
+**Problema real:** Leer un log de 50 000 líneas buscando a ojo el motivo de un error `503`.
 
 #### Cómo funciona
 
@@ -32,10 +26,9 @@ flowchart LR
 2. **Usar `-v` para invertir y excluir ruido (`grep -v "INFO"`):** Deja solo advertencias y errores.
 3. **Buscar errores en `logs/aurora.log`:** Resultado inmediato en milisegundos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`grep`:** Herramienta estándar para filtrar líneas que coinciden con un texto o expresión regular.
 - **Bandera `-C N`:** Muestra `N` líneas de contexto antes y después de cada coincidencia encontrada.
-
 
 [Laboratorio visual interactivo: Permisos chmod 755, 644 y 600 en tiempo real](/visuals/temas/linux/permisos-chmod-pipes.html)
 
@@ -45,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/05_grep_errores.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `logs/aurora.log` · Comando para probarlo: `bash scripts/05_grep_errores.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/05_grep_errores.sh`:
 
@@ -64,20 +55,17 @@ bash scripts/05_grep_errores.sh
 
 Aísla al instante las líneas 3, 4 y 5 problemáticas del servidor junto con su código HTTP (`503`, `429`, `500`).
 
-> **Salida esperada:**
-> ```text
-> 3:... ERROR POST /api/pagos 503...
-> 4:... WARN ... 429...
-> 5:... ERROR ... 500...
-> ```
+**Salida esperada:**
+```text
+3:... ERROR POST /api/pagos 503...
+4:... WARN ... 429...
+5:... ERROR ... 500...
+```
 
 > **Trampa común:** Usar `grep -r` sobre una carpeta con `node_modules` o `.git` sin `--exclude-dir=.git`.
 
-> **Si algo falla:**
-> - **Contar solo cuántos errores hay:** `grep -c "ERROR" logs/aurora.log` devuelve `2`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo busco un punto literal `.` sin que signifique «cualquier carácter»?* Con `-F` (cadena fija sin regex) o escapando `\.`.
+**Si algo falla:**
+- **Contar solo cuántos errores hay:** `grep -c "ERROR" logs/aurora.log` devuelve `2`.
 
 #### Ejercicio verificable 1
 ¿Qué bandera de `grep` invierte la búsqueda para mostrar únicamente las líneas que NO contienen un patrón?
@@ -97,11 +85,7 @@ Al terminar este tema sabrás:
 - usar otro delimitador (`s|http://a|https://b|g`) cuando hay barras `/` en urls: Evita un bosque de barras invertidas `\/`
 - limpiar o renombrar etiquetas sobre `datos/productos.csv`: Salida verificada al instante
 
-> **Antes de empezar:** `sed` (*Stream Editor*) sustituye texto, borra líneas o extrae rangos al vuelo sin abrir ningún editor.
-
-> **Problema real:** Necesitas reemplazar un nombre de host o anonimizar correos en 20 archivos de configuración manualmente.
-
-> **En palabras sencillas:** `sed "s/viejo/nuevo/g"` busca `viejo` y lo reemplaza por `nuevo` en cada línea (`g` = todas las apariciones de la línea).
+**Problema real:** Necesitas reemplazar un nombre de host o anonimizar correos en 20 archivos de configuración manualmente.
 
 #### Cómo funciona
 
@@ -114,7 +98,7 @@ flowchart LR
 2. **Usar otro delimitador (`s|http://a|https://b|g`) cuando hay barras `/` en URLs:** Evita un bosque de barras invertidas `\/`.
 3. **Limpiar o renombrar etiquetas sobre `datos/productos.csv`:** Salida verificada al instante.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`sed`:** Editor de flujo no interactivo ideal para sustituciones y filtrado de líneas por rango.
 - **Delimitador alternativo (`s|...|...|g`):** Permite elegir `|` o `#` en vez de `/` cuando sustituyes rutas de archivos o URLs.
 
@@ -124,8 +108,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/06_sed_limpieza.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash scripts/06_sed_limpieza.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/06_sed_limpieza.sh`:
 
@@ -143,18 +125,15 @@ bash scripts/06_sed_limpieza.sh
 
 Transforma el texto en la salida estándar manteniendo intacto `datos/productos.csv`.
 
-> **Salida esperada:**
-> ```text
-> CSV con Tecnologia sustituido por Tech
-> ```
+**Salida esperada:**
+```text
+CSV con Tecnologia sustituido por Tech
+```
 
 > **Trampa común:** Usar `sed -i` sin conocer la diferencia entre macOS (`sed -i ""`) y Linux (`sed -i`): en scripts portables es mejor escribir a un archivo temporal y moverlo con `mv`.
 
-> **Si algo falla:**
-> - **Extraer solo líneas 2 a 4 de un archivo:** `sed -n "2,4p" datos/productos.csv`.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace la `g` al final de `s/a/b/g`?* Reemplaza todas las ocurrencias en la línea; sin `g` solo cambia la primera.
+**Si algo falla:**
+- **Extraer solo líneas 2 a 4 de un archivo:** `sed -n "2,4p" datos/productos.csv`.
 
 #### Ejercicio verificable 2
 ¿Por qué al sustituir URLs o rutas de carpetas con `sed` conviene escribir `s|origen|destino|g` en lugar de usar `/`?
@@ -174,11 +153,7 @@ Al terminar este tema sabrás:
 - sumar valor total del inventario (`$4 * $5`) en una línea: Cálculo instantáneo en terminal
 - formatear salida con `printf`: Números limpios con 2 decimales
 
-> **Antes de empezar:** Cuando necesitas calcular la suma del stock o filtrar filas donde la columna 5 sea menor a 20 directamente en la terminal, `awk` es invencible.
-
-> **Problema real:** Escribir un programa entero en Python o Java solo para sumar una columna de un CSV de 10 000 líneas.
-
-> **En palabras sencillas:** `awk -F,` divide cada línea por comas en columnas `$1, $2, $3...`, evalúa condiciones por fila y ejecuta el bloque `END { ... }` al terminar para imprimir totales.
+**Problema real:** Escribir un programa entero en Python o Java solo para sumar una columna de un CSV de 10 000 líneas.
 
 #### Cómo funciona
 
@@ -191,7 +166,7 @@ flowchart LR
 2. **Sumar valor total del inventario (`$4 * $5`) en una línea:** Cálculo instantáneo en terminal.
 3. **Formatear salida con `printf`:** Números limpios con 2 decimales.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`awk`:** Lenguaje de procesamiento de texto por columnas (`$1`, `$2`...) integrado en todo sistema Unix/Linux.
 - **`NR` y `NF`:** Variables integradas de `awk`: número de línea actual (`NR`) y cantidad de campos en la línea (`NF`).
 
@@ -201,8 +176,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/07_awk_inventario.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash scripts/07_awk_inventario.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/07_awk_inventario.sh`:
 
@@ -221,18 +194,15 @@ bash scripts/07_awk_inventario.sh
 
 En 2 líneas de `awk` sumaste todas las unidades (`85`) y calculaste el valor exacto del inventario en dólares.
 
-> **Salida esperada:**
-> ```text
-> Unidades: 85 | Valor total: $2522.70
-> ```
+**Salida esperada:**
+```text
+Unidades: 85 | Valor total: $2522.70
+```
 
-> **Trampa común:** Usar `awk` con comillas dobles `"..."` en Bash: el shell expande `$5` antes de pasárselo a `awk`; usa siempre comillas simples `'...'`.
+**Trampa común:** Usar `awk` con comillas dobles `"..."` en Bash: el shell expande `$5` antes de pasárselo a `awk`; usa siempre comillas simples `'...'`.
 
-> **Si algo falla:**
-> - **Filtrar líneas con latencia > 100 ms en logs:** `awk '$6+0 > 100 { print $0 }' logs/aurora.log`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo muestro la última columna de una línea sin saber cuántas hay?* Usa `$NF`.
+**Si algo falla:**
+- **Filtrar líneas con latencia > 100 ms en logs:** `awk '$6+0 > 100 { print $0 }' logs/aurora.log`.
 
 #### Ejercicio verificable 3
 En `awk`, ¿por qué debemos encerrar el programa entre comillas simples (`'...'`) en lugar de comillas dobles?
@@ -241,4 +211,40 @@ En `awk`, ¿por qué debemos encerrar el programa entre comillas simples (`'...'
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Scripts de análisis de logs y totales de inventario usando grep, sed y awk* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 3: Usuarios y permisos](/curso/linux/3) continuaremos sobre estos mismos archivos para avanzar a **Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Filtrar y transformar texto como un cirujano: grep, sed y awk** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Filtrar y transformar texto como un cirujano: grep, sed y awk** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Filtrar y transformar texto como un cirujano: grep, sed y awk** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

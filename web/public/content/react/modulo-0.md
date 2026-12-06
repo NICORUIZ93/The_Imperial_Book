@@ -1,14 +1,10 @@
 # Módulo 0: JSX, componentes y props
 
-> **En palabras sencillas (desde cero absoluto):** Piensa en **React** como construir una casa con **piezas de Lego**: en lugar de escribir una página HTML gigante de mil líneas, creas piezas pequeñas y reutilizables (**componentes**, como un botón o una tarjeta de pedido) a las que les pasas datos (**props**). Cuando un dato cambia, React actualiza solo las piezas afectadas en pantalla.
-
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Node.js LTS**, **Git**, **VS Code** y un navegador moderno (Chrome, Firefox o Edge). No necesitas instalar React de forma global.
 - Conviene conocer variables, funciones, arrays (`map`/`filter`) y módulos básicos de JavaScript.
 - En la Capa 2 del Tema 1 crearemos juntos tu proyecto Vite + React + Vitest dentro de `~/labs/react/aurora-react` para que `npm run dev` y `npm test` funcionen desde el primer minuto.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Portal de clientes Tienda Aurora (aurora-react)** dentro de una única carpeta viva: `~/labs/react/aurora-react`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -25,12 +21,11 @@ Al finalizar este tema podrás:
 - Crear un componente funcional (`DeliveryCard`) que reciba `props` desestructuradas y renderice marcado semántico.
 - Verificar el renderizado de un componente con React Testing Library y Vitest comprobando roles y textos en el DOM.
 
-> **Problema real:** Un desarrollador escribe un componente en minúscula (`function deliveryCard()`) y lo invoca como `<deliveryCard guia="RF-4471" />`. React no arroja error de sintaxis, pero trata la etiqueta como un elemento HTML nativo desconocido y nunca ejecuta la función del componente, dejando la tarjeta vacía en pantalla.
+**Problema real:** Un desarrollador escribe un componente en minúscula (`function deliveryCard()`) y lo invoca como `<deliveryCard guia="RF-4471" />`. React no arroja error de sintaxis, pero trata la etiqueta como un elemento HTML nativo desconocido y nunca ejecuta la función del componente, dejando la tarjeta vacía en pantalla.
 
-> **Modelo mental:** JSX no es HTML ni un motor de plantillas; es azúcar sintáctica que el compilador traduce a llamadas `React.createElement(type, props, ...children)`. Esas llamadas solo construyen objetos planos en memoria que describen la UI deseada; React luego reconcilia esos objetos con el DOM real.
+**Modelo mental:** JSX no es HTML ni un motor de plantillas; es azúcar sintáctica que el compilador traduce a llamadas `React.createElement(type, props, ...children)`. Esas llamadas solo construyen objetos planos en memoria que describen la UI deseada; React luego reconcilia esos objetos con el DOM real.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Elemento React:** Objeto plano inmutable (`{ type, props, key }`) devuelto por `createElement` que describe qué debe aparecer en pantalla, sin ser todavía un nodo DOM.
 - **Prop:** Dato de entrada de solo lectura que un componente padre pasa a un hijo como atributo JSX y que llega agrupado en el primer parámetro del componente.
 - **Compilación JSX:** Transformación en tiempo de compilación (Babel/Vite) que convierte etiquetas JSX en llamadas a funciones JavaScript válidas antes de llegar al navegador.
@@ -52,21 +47,7 @@ graph TD
 2. **Construcción del elemento en memoria:** Al ejecutarse en runtime, esa llamada no crea nodos HTML aún: devuelve un objeto plano liviano `{ type, props, key, ref }` que describe qué debería verse; por eso un nombre en minúscula se trata como etiqueta HTML y no como función componente.
 3. **Materialización en el DOM:** React reconcilia ese árbol de descripciones y solo entonces crea o actualiza el elemento `<button>` real en el navegador.
 
-
 [Laboratorio visual interactivo: Cola de estado (valor vs función) y Render vs Commit](/visuals/temas/react/ciclo-render-estado.html)
-
-
-> **En 60 segundos:** **Qué resuelve:** construir interfaces reactivas componibles como piezas de Lego donde la UI es función del estado (`UI = f(state)`). **Úsalo** con componentes pequeños y flujo de datos claro. **Evita** abusar de `useEffect` para sincronizar datos que puedes calcular directamente en el render.
-
-> **Sí vs No:**
-> - Sí — Calcula valores derivados directo en el render, usa `prev => ...` al actualizar estado dependiente del anterior y usa IDs estables en `key`.
-> - No — Usar el índice del array como `key` en listas reordenables ni duplicar en `useState` datos que ya vienen por `props`.
-
-> **Predice antes de ejecutar:** Si tienes `const [items, setItems] = useState([...])` y necesitas mostrar el total de elementos filtrados, ¿debes guardar `filteredCount` en otro `useState` con un `useEffect`?
->
-> Respuesta: **No.** Es estado derivado: basta una variable normal `const filteredCount = items.filter(...).length;` calculada en el render, evitando un re-render extra y bugs de desincronización.
-
-> **Consejo de comunidad y producción:** El artículo más recomendado en `r/reactjs`, **Josh Comeau** y **Midudev** es *«You Might Not Need an Effect»* de la doc oficial de React: aprender cuándo **NO** usar `useEffect` marca el salto a React profesional. Referentes en YouTube: [Midudev](https://www.youtube.com/@midudev) · [Fernando Herrera](https://www.youtube.com/@fernandoherrera).
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -83,8 +64,7 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LT
 node -v && npm -v
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
-
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
 
 [Laboratorio visual interactivo: Maquetación CSS (Box Model, Flexbox y CSS Grid)](/visuals/temas/frontend/maquetacion-css-lab.html)
 
@@ -92,14 +72,40 @@ node -v && npm -v
 - **Composición visual limpia:** separa componentes de *layout* (Stack, Grid, Container con `box-sizing: border-box` y `gap`) de los componentes con lógica de estado.
 - **Accesibilidad y semántica:** evita `<div>` clicables (usa `<button type="button">`), vincula mensajes de error con `aria-describedby` y valida navegación completa por teclado.
 
+#### Vista previa visual: Composición de componentes y props (`DeliveryCard`)
+
+Observa cómo un mismo componente reutilizable recibe distintas `props` (`guia`, `destino`, `urgente`) y compone la UI sin duplicar HTML:
+
+```preview
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; color: #fff; font-weight: 600; }
+</style>
+<div class="grid" id="root"></div>
+<script>
+  function DeliveryCard({ guia, destino, urgente }) {
+    return `<article class="card">
+      <div class="top"><strong>${guia}</strong><span class="badge" style="background:${urgente ? '#dc2626' : '#2563eb'}">${urgente ? 'Urgente' : 'Estándar'}</span></div>
+      <p style="margin:0;font-size:12px;opacity:.85">Destino: ${destino}</p>
+    </article>`;
+  }
+  const envios = [
+    { id: 1, guia: 'RF-4471', destino: 'Bogotá Norte', urgente: true },
+    { id: 2, guia: 'RF-4472', destino: 'Medellín Centro', urgente: false },
+    { id: 3, guia: 'RF-4473', destino: 'Cali Sur', urgente: false }
+  ];
+  document.getElementById('root').innerHTML = envios.map(DeliveryCard).join('');
+</script>
+```
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
 #### Paso 0 — Crea tu proyecto React + Vitest en tu carpeta viva (solo la primera vez)
 
@@ -133,7 +139,7 @@ import { afterEach } from 'vitest';
 afterEach(cleanup);
 ```
 
-> **Verificación:** Ejecuta `npm run dev` para abrir la app en tu navegador y `npm test` para comprobar que Vitest responde en verde dentro de `~/labs/react/aurora-react`.
+**Verificación:** Ejecuta `npm run dev` para abrir la app en tu navegador y `npm test` para comprobar que Vitest responde en verde dentro de `~/labs/react/aurora-react`.
 
 ```jsx
 function Boton({ texto, onClick }) {
@@ -216,12 +222,11 @@ Al finalizar este tema podrás:
 - Diagnosticar por qué usar el índice del array como `key` corrompe el estado local de nodos DOM como `<input>` al reordenar o eliminar elementos.
 - Comprobar en vivo con `ListaEnvios` cómo una `key={envio.id}` preserva la nota escrita por el operador cuando un envío cambia de posición.
 
-> **Problema real:** En un panel de despachos, el operador escribe una nota en el `<input>` del envío `RF-4471` y luego hace clic en «Mover el último al principio». Si la lista usa `key={indice}`, la nota se queda pegada visualmente al nuevo primer envío (`RF-4473`) porque React reutiliza el mismo nodo `<input>` de la posición 0 en vez de mover el de `RF-4471`.
+**Problema real:** En un panel de despachos, el operador escribe una nota en el `<input>` del envío `RF-4471` y luego hace clic en «Mover el último al principio». Si la lista usa `key={indice}`, la nota se queda pegada visualmente al nuevo primer envío (`RF-4473`) porque React reutiliza el mismo nodo `<input>` de la posición 0 en vez de mover el de `RF-4471`.
 
-> **Modelo mental:** Durante la reconciliación de una lista, React empareja cada elemento del árbol anterior con el nuevo usando su `key`, no su contenido. Si la `key` deriva de la identidad del dato (`envio.id`), React sabe que el nodo se desplazó y mueve su instancia DOM y su estado junto con él.
+**Modelo mental:** Durante la reconciliación de una lista, React empareja cada elemento del árbol anterior con el nuevo usando su `key`, no su contenido. Si la `key` deriva de la identidad del dato (`envio.id`), React sabe que el nodo se desplazó y mueve su instancia DOM y su estado junto con él.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Key:** Identificador único entre hermanos que permite al reconciliador rastrear qué elementos de una lista se insertaron, movieron o eliminaron entre renders.
 - **Reconciliación de listas:** Algoritmo mediante el cual React compara el array de elementos del render anterior con el nuevo para minimizar mutaciones en el DOM.
 - **Estado no controlado del DOM:** Valores que guarda directamente el navegador en el nodo HTML (como el texto de un `<input>` sin `value`), que se conservan mientras React reutilice la misma instancia de nodo.
@@ -256,8 +261,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 {tareas.map(tarea => <li key={tarea.id}>{tarea.titulo}</li>)}
@@ -332,12 +335,11 @@ Al finalizar este tema podrás:
 - Agrupar elementos hermanos sin añadir nodos `<div>` innecesarios al DOM utilizando Fragments (`<>...</>`).
 - Componer componentes especializados (`EnvioCard`) combinando un envoltorio genérico con contenido específico del dominio.
 
-> **Problema real:** Un equipo crea una tabla de envíos donde un componente `ColumnasEnvio` devuelve `<div><td>...</td><td>...</td></div>` porque JSX exige un único padre. El `<div>` extra dentro de `<tr>` produce HTML inválido, rompe el layout de columnas y genera advertencias de hidratación en consola.
+**Problema real:** Un equipo crea una tabla de envíos donde un componente `ColumnasEnvio` devuelve `<div><td>...</td><td>...</td></div>` porque JSX exige un único padre. El `<div>` extra dentro de `<tr>` produce HTML inválido, rompe el layout de columnas y genera advertencias de hidratación en consola.
 
-> **Modelo mental:** En React los componentes se especializan componiendo piezas como cajas encajables: el componente padre pasa JSX arbitrario a través de `props.children` y el contenedor decide dónde renderizarlo. Un Fragment (`<>...</>`) actúa como un agrupador lógico en el árbol de React que desaparece al llegar al DOM real.
+**Modelo mental:** En React los componentes se especializan componiendo piezas como cajas encajables: el componente padre pasa JSX arbitrario a través de `props.children` y el contenedor decide dónde renderizarlo. Un Fragment (`<>...</>`) actúa como un agrupador lógico en el árbol de React que desaparece al llegar al DOM real.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Prop `children`:** Prop especial que contiene todo lo que se coloca entre las etiquetas de apertura y cierre de un componente JSX.
 - **Composición:** Patrón de diseño en el que componentes complejos se construyen combinando componentes más simples y agnósticos de su contenido.
 - **Fragment (`<>...</>`):** Contenedor sin representación en el DOM que permite devolver múltiples elementos hermanos desde un componente sin contaminar el HTML resultante.
@@ -373,8 +375,6 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```jsx
 function Tarjeta({ children }) {
   return <div className="tarjeta">{children}</div>;
@@ -409,7 +409,7 @@ export default function App() {
 npm run dev
 ```
 
-> **Trampa común:** Usar la sintaxis abreviada `<>...</>` cuando necesitas pasar una `key` dentro de un `.map()`. La forma corta no acepta atributos; en ese caso debes importar `Fragment` de `'react'` y escribir `<Fragment key={envio.id}>...</Fragment>`.
+**Trampa común:** Usar la sintaxis abreviada `<>...</>` cuando necesitas pasar una `key` dentro de un `.map()`. La forma corta no acepta atributos; en ese caso debes importar `Fragment` de `'react'` y escribir `<Fragment key={envio.id}>...</Fragment>`.
 
 #### Ejercicio verificable 3
 
@@ -432,12 +432,11 @@ Al finalizar este tema podrás:
 - Elegir el operador ternario (`condicion ? A : B`) cuando existen dos representaciones alternativas excluyentes en la interfaz.
 - Evitar la filtración accidental de valores falsy numéricos (como `0`) al escribir expresiones condicionales en JSX.
 
-> **Problema real:** Un desarrollador escribe `{envios.length && <ListaEnvios envios={envios} />}` para ocultar la lista cuando está vacía. Cuando `envios` tiene 0 elementos, JavaScript evalúa `0 && ...` como `0` y React renderiza literalmente el dígito `0` en la interfaz en lugar de no mostrar nada.
+**Problema real:** Un desarrollador escribe `{envios.length && <ListaEnvios envios={envios} />}` para ocultar la lista cuando está vacía. Cuando `envios` tiene 0 elementos, JavaScript evalúa `0 && ...` como `0` y React renderiza literalmente el dígito `0` en la interfaz en lugar de no mostrar nada.
 
-> **Modelo mental:** Dentro de llaves `{...}`, JSX acepta cualquier expresión de JavaScript. React ignora `false`, `null`, `undefined` y `true`, pero sí renderiza números (incluido `0`) y cadenas no vacías. Por eso el lado izquierdo de `&&` debe ser siempre un booleano explícito.
+**Modelo mental:** Dentro de llaves `{...}`, JSX acepta cualquier expresión de JavaScript. React ignora `false`, `null`, `undefined` y `true`, pero sí renderiza números (incluido `0`) y cadenas no vacías. Por eso el lado izquierdo de `&&` debe ser siempre un booleano explícito.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Cortocircuito lógico (`&&`):** Operador que devuelve el segundo operando solo si el primero es truthy; útil en JSX para renderizar «esto o nada» siempre que la condición sea estrictamente booleana.
 - **Operador ternario (`? :`):** Expresión condicional de dos ramas que garantiza elegir exactamente uno de dos bloques JSX según una condición.
 - **Renderizado condicional:** Técnica de incluir o sustituir nodos del árbol JSX en función de las props o el estado actuales durante la fase de render.
@@ -474,8 +473,6 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```jsx
 function Spinner() {
   return <p role="status">Cargando envío…</p>;
@@ -504,7 +501,7 @@ export default function App() {
 npm run dev
 ```
 
-> **Trampa común:** Evaluar directamente una longitud numérica o un contador con `&&` (como `{pendientes && <Badge />}` cuando `pendientes` es `0`). Convierte siempre la condición a booleano explícito (`{pendientes > 0 && <Badge />}`) para evitar que se pinte un `0` suelto en el DOM.
+**Trampa común:** Evaluar directamente una longitud numérica o un contador con `&&` (como `{pendientes && <Badge />}` cuando `pendientes` es `0`). Convierte siempre la condición a booleano explícito (`{pendientes > 0 && <Badge />}`) para evitar que se pinte un `0` suelto en el DOM.
 
 #### Ejercicio verificable 4
 
@@ -514,4 +511,40 @@ En `App`, se renderizan `<EnvioCard envio={null} cargando={true} />` y `<EnvioCa
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 1: Estado y render](/curso/react/1) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Estado local y el ciclo de render**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **JSX, componentes y props** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **JSX, componentes y props** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **JSX, componentes y props** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

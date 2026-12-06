@@ -1,7 +1,5 @@
 # Módulo 11: Builds profesionales con Gradle Kotlin DSL y Maven
 
-> **De dónde venimos:** En el [Módulo 10: Fechas, dinero y Regex](/curso/java/10) dejaste listo en `~/labs/java/tienda-aurora`: *Módulo utilitario con cálculo de fecha de entrega en días hábiles, aritmética financiera BigDecimal y validador regex precompilado*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Builds profesionales con Gradle Kotlin DSL y Maven**.
-
 ## Aprende construyendo
 
 ### Tema 1: Estructura estándar de proyecto y build.gradle.kts desde cero · Básico · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - escribir un `build.gradle.kts` mínimo con `toolchain` Java 21, `repositories` y `dependencies`
 - entender qué resuelve un gestor de builds frente a ejecutar `javac -cp ...` a mano
 
-> **Antes de empezar:** Hasta ahora compilamos un archivo a la vez con `javac`. En cuanto un proyecto tiene 20 clases, JUnit, Jackson y un driver SQL, necesitas un gestor de builds (`Gradle` o `Maven`) que descargue dependencias, compile, pruebe y empaquete con un solo comando.
+**Problema real:** Un equipo comparte JARs pegados en una carpeta `lib/` dentro de Git; cada desarrollador usa un JDK distinto y el proyecto compila en una máquina pero falla en CI.
 
-> **Problema real:** Un equipo comparte JARs pegados en una carpeta `lib/` dentro de Git; cada desarrollador usa un JDK distinto y el proyecto compila en una máquina pero falla en CI.
-
-> **Modelo mental:** `build.gradle.kts` es la receta declarativa de tu fábrica: declara qué versión de Java usar (`toolchain`), de dónde bajar ingredientes (`mavenCentral()`), qué librerías necesitas (`dependencies`) y cuál es la clase principal (`application`).
+**Modelo mental:** `build.gradle.kts` es la receta declarativa de tu fábrica: declara qué versión de Java usar (`toolchain`), de dónde bajar ingredientes (`mavenCentral()`), qué librerías necesitas (`dependencies`) y cuál es la clase principal (`application`).
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Fijar `java { toolchain }`:** Garantiza que todos compilen contra la misma versión exacta de Java (21).
 3. **Separar scopes de dependencia:** `implementation` entra al runtime de producción; `testImplementation` solo existe al ejecutar pruebas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Toolchain de Gradle:** Configuración que fija la versión exacta del JDK usada para compilar y probar sin depender del `JAVA_HOME` casual de cada equipo.
 - **`implementation` vs `testImplementation`:** Configuraciones que separan dependencias necesarias en producción de librerías usadas únicamente en pruebas.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `build.gradle.kts` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `FechasEntrega.java`, `FinanzasBigDecimal.java`, `ValidadorRegex.java`) · Comando para probarlo: `mkdir -p src/main/java/com/aurora src/test/java/com/aurora && echo 'rootProject.name = "aurora-java"' > settings.gradle.kts && gradle --version`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -94,18 +88,15 @@ mkdir -p src/main/java/com/aurora src/test/java/com/aurora && echo 'rootProject.
 
 Con este `build.gradle.kts` ya tienes Jackson disponible para JSON y JUnit 5 listo para el Módulo 12. Observa que `tasks.test { useJUnitPlatform() }` activa JUnit 5.
 
-> **Salida esperada:**
-> ```text
-> Gradle 8.x / 9.x (o wrapper ./gradlew listo para compilar aurora-java)
-> ```
+**Salida esperada:**
+```text
+Gradle 8.x / 9.x (o wrapper ./gradlew listo para compilar aurora-java)
+```
 
 > **Trampa común:** Olvidar `tasks.test { useJUnitPlatform() }` en Gradle: tus pruebas con `@Test` de JUnit 5 nunca se descubren ni se ejecutan.
 
-> **Si algo falla:**
-> - **`gradle: command not found`:** Instala Gradle con SDKMAN (`sdk install gradle`) o Homebrew (`brew install gradle`), o genera el wrapper una sola vez con `gradle wrapper`.
-
-> **Dudas frecuentes:**
-> - *¿Por qué Gradle Kotlin DSL y no Groovy?* Kotlin DSL (`build.gradle.kts`) ofrece tipado estático y autocompletado real en el IDE.
+**Si algo falla:**
+- **`gradle: command not found`:** Instala Gradle con SDKMAN (`sdk install gradle`) o Homebrew (`brew install gradle`), o genera el wrapper una sola vez con `gradle wrapper`.
 
 #### Ejercicio verificable 1
 ¿Qué bloque en `build.gradle.kts` obliga a que JUnit 5 descubra y ejecute las pruebas?
@@ -125,11 +116,9 @@ Al terminar este tema sabrás:
 - inspeccionar dependencias transitivas y resolver conflictos de versión con `./gradlew dependencies`
 - comparar equivalencias directas entre `build.gradle.kts` y `pom.xml` de Maven
 
-> **Antes de empezar:** Una librería que declaras (como `jackson-databind`) trae consigo otras librerías internas llamadas **dependencias transitivas** (`jackson-core`, `jackson-annotations`).
+**Problema real:** Un compañero ejecuta `gradle build` con Gradle 9 y otro con Gradle 7 instalado localmente; el script falla en la mitad del equipo.
 
-> **Problema real:** Un compañero ejecuta `gradle build` con Gradle 9 y otro con Gradle 7 instalado localmente; el script falla en la mitad del equipo.
-
-> **Modelo mental:** El Wrapper (`./gradlew`) es un instalador portátil pegado al repositorio: garantiza que cualquiera —en portátil o en GitHub Actions— corra la misma versión exacta de Gradle sin instalar nada global.
+**Modelo mental:** El Wrapper (`./gradlew`) es un instalador portátil pegado al repositorio: garantiza que cualquiera —en portátil o en GitHub Actions— corra la misma versión exacta de Gradle sin instalar nada global.
 
 #### Cómo funciona
 
@@ -144,7 +133,7 @@ flowchart LR
 2. **Auditar el árbol de dependencias:** `./gradlew dependencies --configuration runtimeClasspath` muestra qué librería trajo cada versión.
 3. **Reconocer equivalencias Maven:** En Maven `pom.xml`: `<dependencies>` equivale a `dependencies {}`, `<scope>test</scope>` a `testImplementation` y `./mvnw` a `./gradlew`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Gradle Wrapper (`./gradlew`):** Script incluido en el proyecto que ejecuta la versión exacta de Gradle declarada en `gradle-wrapper.properties`.
 - **Dependencia transitiva:** Librería requerida indirectamente por otra dependencia que declaraste en tu proyecto.
 
@@ -154,8 +143,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/App.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ValidadorRegex.java`, `build.gradle.kts`, `settings.gradle.kts`) · Comando para probarlo: `gradle run -q`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -189,18 +176,15 @@ gradle run -q
 
 Nota la línea `package com.aurora;` al inicio: coincide con la carpeta `src/main/java/com/aurora/`. Gradle descarga Jackson automáticamente, compila `App.java` y ejecuta `main`.
 
-> **Salida esperada:**
-> ```text
-> JSON generado con Jackson: {"sku":"CAF-001","precioCentavos":1490}
-> ```
+**Salida esperada:**
+```text
+JSON generado con Jackson: {"sku":"CAF-001","precioCentavos":1490}
+```
 
 > **Trampa común:** Ignorar `gradle/wrapper/gradle-wrapper.jar` en `.gitignore`: rompe `./gradlew` en máquinas nuevas y en CI.
 
-> **Si algo falla:**
-> - **`Could not resolve com.fasterxml.jackson...`:** Verifica conexión a internet para la primera descarga desde `mavenCentral()`.
-
-> **Dudas frecuentes:**
-> - *¿Maven o Gradle en empresas?* Ambos dominan el ecosistema Java; si entiendes `dependencies`, `scopes`, `wrapper` y ciclo `compile -> test -> package`, cambias entre ambos en minutos.
+**Si algo falla:**
+- **`Could not resolve com.fasterxml.jackson...`:** Verifica conexión a internet para la primera descarga desde `mavenCentral()`.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja aporta ejecutar `./gradlew build` en lugar de `gradle build` en un equipo o pipeline CI?
@@ -220,11 +204,9 @@ Al terminar este tema sabrás:
 - usar `implementation(project(":dominio"))` manteniendo flechas de dependencia en un solo sentido
 - evitar ciclos (`A -> B -> A`) que rompen la compilación y el diseño
 
-> **Antes de empezar:** Cuando todo vive en un solo proyecto, cualquier clase de dominio termina importando accidentalmente clases de SQL o HTTP.
+**Problema real:** Un equipo mete dominio, JDBC y consola en un solo paquete; al querer reutilizar las reglas de precios en otro servicio, arrastra el driver entero de base de datos.
 
-> **Problema real:** Un equipo mete dominio, JDBC y consola en un solo paquete; al querer reutilizar las reglas de precios en otro servicio, arrastra el driver entero de base de datos.
-
-> **Modelo mental:** Un proyecto multi-módulo es un edificio con pisos independientes: `infraestructura` puede mirar hacia abajo a `dominio`, pero `dominio` jamás puede importar nada de `infraestructura`.
+**Modelo mental:** Un proyecto multi-módulo es un edificio con pisos independientes: `infraestructura` puede mirar hacia abajo a `dominio`, pero `dominio` jamás puede importar nada de `infraestructura`.
 
 #### Cómo funciona
 
@@ -238,7 +220,7 @@ flowchart TD
 2. **Conectar con `project(":dominio")`:** En `app/build.gradle.kts` añades `implementation(project(":dominio"))`.
 3. **Respetar el grafo acíclico (DAG):** Si `:dominio` intenta depender de `:app`, Gradle falla inmediatamente protegiendo tu arquitectura.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Submódulo Gradle:** Subproyecto con su propio `build.gradle.kts` y código fuente compilado de forma independiente.
 - **`api` vs `implementation`:** `implementation` oculta dependencias internas a los consumidores; `api` (plugin `java-library`) las expone en su contrato público.
 
@@ -248,8 +230,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `settings.gradle.kts` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `build.gradle.kts`, `settings.gradle.kts`, `src/main/java/com/aurora/App.java`) · Comando para probarlo: `gradle projects -q`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Estructura mínima de `settings.gradle.kts` para separar `:dominio` puro de `:app`:
 
@@ -272,20 +252,17 @@ gradle projects -q
 
 Al separar `:dominio` en su propio submódulo sin dependencias de frameworks ni BD, tus reglas de negocio compilan en milisegundos y se prueban aisladas.
 
-> **Salida esperada:**
-> ```text
-> Root project 'aurora-java'
-> +--- Project ':app'
-> \--- Project ':dominio'
-> ```
+**Salida esperada:**
+```text
+Root project 'aurora-java'
++--- Project ':app'
+\--- Project ':dominio'
+```
 
-> **Trampa común:** Exponer todo con `api(...)` en lugar de `implementation(...)`: hace que cambiar una librería interna obligue a recompilar todos los módulos dependientes.
+**Trampa común:** Exponer todo con `api(...)` en lugar de `implementation(...)`: hace que cambiar una librería interna obligue a recompilar todos los módulos dependientes.
 
-> **Si algo falla:**
-> - **`Circular dependency between the following tasks`:** Extrae la interfaz compartida hacia `:dominio` para que ambos módulos apunten hacia abajo.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo vale la pena dividir en multi-módulo?* Cuando quieres forzar fronteras reales de arquitectura (dominio sin frameworks) o reutilizar librerías entre varios servicios.
+**Si algo falla:**
+- **`Circular dependency between the following tasks`:** Extrae la interfaz compartida hacia `:dominio` para que ambos módulos apunten hacia abajo.
 
 #### Ejercicio verificable 3
 En un proyecto multi-módulo con `:dominio` y `:infraestructura`, ¿cuál debe depender de cuál para mantener el dominio limpio?
@@ -294,4 +271,40 @@ En un proyecto multi-módulo con `:dominio` y `:infraestructura`, ¿cuál debe d
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Proyecto Gradle Kotlin DSL reproducible con Wrapper, estructura src/main y src/test y tarea de compilación verificada* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 12: Testing con JUnit y Mockito](/curso/java/12) continuaremos sobre estos mismos archivos para avanzar a **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Builds profesionales con Gradle Kotlin DSL y Maven** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Builds profesionales con Gradle Kotlin DSL y Maven** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Builds profesionales con Gradle Kotlin DSL y Maven** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

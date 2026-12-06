@@ -1,7 +1,5 @@
 # Módulo 4: Utility Types y Mapped Types: transformar tipos sin repetir código
 
-> **De dónde venimos:** En el [Módulo 3: Genéricos TypeScript](/curso/typescript/3) dejaste listo en `~/labs/typescript/aurora-ts`: *Utilidades genéricas de indexación y extracción segura por clave en src/10_genericos.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Utility Types y Mapped Types: transformar tipos sin repetir código**.
-
 ## Aprende construyendo
 
 ### Tema 1: Partial, Required, Pick, Omit y Readonly aplicados a DTOs reales · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - derivar `actualizarproductodto = partial<omit<producto, "sku">>`: Impide cambiar la clave primaria en un PATCH
 - usar `readonly<t>` para parámetros que no deben mutarse: Seguridad sin duplicar código
 
-> **Antes de empezar:** Cuando editas un producto (`PATCH /productos/CAF-001`), el cliente envía solo los campos que quiere cambiar (nunca `sku`). En vez de copiar y pegar la interfaz `Producto`, derivas `ActualizarProductoDto` en 1 línea.
+**Problema real:** Duplicar interfaces `Producto`, `CrearProducto`, `EditarProducto` hace que al añadir una columna nueva olvides actualizar 2 de las 3.
 
-> **Problema real:** Duplicar interfaces `Producto`, `CrearProducto`, `EditarProducto` hace que al añadir una columna nueva olvides actualizar 2 de las 3.
-
-> **Modelo mental:** `Partial<Omit<Producto, "sku">>` significa literalmente: «toma `Producto`, quítale `sku` y haz todos los demás campos opcionales». Si mañana `Producto` gana un campo nuevo, el DTO se actualiza solo.
+**Modelo mental:** `Partial<Omit<Producto, "sku">>` significa literalmente: «toma `Producto`, quítale `sku` y haz todos los demás campos opcionales». Si mañana `Producto` gana un campo nuevo, el DTO se actualiza solo.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Derivar `ActualizarProductoDto = Partial<Omit<Producto, "sku">>`:** Impide cambiar la clave primaria en un PATCH.
 3. **Usar `Readonly<T>` para parámetros que no deben mutarse:** Seguridad sin duplicar código.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Pick<T, K>` / `Omit<T, K>`:** Utility types que seleccionan o excluyen un subconjunto de propiedades de un tipo `T`.
 - **`Partial<T>` / `Required<T>`:** Vuelven opcionales u obligatorias todas las propiedades del nivel superior de `T`.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/13_utility_types.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/13_utility_types.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/13_utility_types.ts`:
 
@@ -70,18 +64,15 @@ npx tsc --noEmit && node src/13_utility_types.ts
 
 Si intentas pasar `{ sku: "OTRO" }` a `aplicarParche`, TypeScript lo rechaza porque `Omit` lo excluyó del contrato.
 
-> **Salida esperada:**
-> ```text
-> { sku: 'CAF-001', nombre: 'Cafe Origen', precioCentavos: 1590 }
-> ```
+**Salida esperada:**
+```text
+{ sku: 'CAF-001', nombre: 'Cafe Origen', precioCentavos: 1590 }
+```
 
 > **Trampa común:** Creer que `Readonly<T>` congela objetos anidados en profundidad: `Readonly` y `Partial` son superficiales (1 nivel).
 
-> **Si algo falla:**
-> - **Nota:** `ReturnType<typeof miFuncion>` y `Parameters<typeof miFuncion>` también extraen tipos directamente de funciones existentes.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `Exclude<A, B>` frente a `Omit<T, K>`?* `Exclude` quita miembros de una unión (`"a" | "b"`); `Omit` quita propiedades de un objeto.
+**Si algo falla:**
+- **Nota:** `ReturnType<typeof miFuncion>` y `Parameters<typeof miFuncion>` también extraen tipos directamente de funciones existentes.
 
 #### Ejercicio verificable 1
 ¿Qué tipo produce `Partial<Omit<Producto, "sku">>`?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - conocer `deepreadonly<t>` recursivo para inmutabilidad profunda: Protege objetos anidados
 - renombrar claves con `as` (`[k in keyof t as `get${capitalize<string & k>}`]`): Metaprogramación tipada clara
 
-> **Antes de empezar:** ¿Cómo están implementados `Partial`, `Readonly` y `Record` por dentro? Con **Mapped Types**: un bucle sobre las claves `[K in keyof T]`.
+**Problema real:** Necesitas crear un tipo de errores de formulario `{ [K in keyof T]?: string }` para cualquier entidad y lo escribes a mano en cada formulario.
 
-> **Problema real:** Necesitas crear un tipo de errores de formulario `{ [K in keyof T]?: string }` para cualquier entidad y lo escribes a mano en cada formulario.
-
-> **Modelo mental:** Un Mapped Type recorre todas las claves `K` de `T` y decide qué nuevo tipo y modificadores (`readonly`, `?`, `-?`) tendrá cada propiedad.
+**Modelo mental:** Un Mapped Type recorre todas las claves `K` de `T` y decide qué nuevo tipo y modificadores (`readonly`, `?`, `-?`) tendrá cada propiedad.
 
 #### Cómo funciona
 
@@ -118,7 +107,7 @@ flowchart LR
 2. **Conocer `DeepReadonly<T>` recursivo para inmutabilidad profunda:** Protege objetos anidados.
 3. **Renombrar claves con `as` (`[K in keyof T as `get${Capitalize<string & K>}`]`):** Metaprogramación tipada clara.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Mapped Type:** Construcción `{ [K in keyof T]: ... }` que genera un nuevo tipo transformando cada propiedad de `T`.
 - **Modificador `-readonly` / `-?`:** Elimina `readonly` o la opcionalidad `?` al mapear un tipo existente.
 
@@ -128,8 +117,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/14_mapped_types.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/14_mapped_types.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/14_mapped_types.ts`:
 
@@ -154,18 +141,15 @@ npx tsc --noEmit && node src/14_mapped_types.ts
 
 Si intentas poner una clave que no existe en `Producto` dentro de `errores`, TypeScript falla en compilación.
 
-> **Salida esperada:**
-> ```text
-> Errores tipados: { precioCentavos: 'Debe ser mayor o igual a 0' }
-> ```
+**Salida esperada:**
+```text
+Errores tipados: { precioCentavos: 'Debe ser mayor o igual a 0' }
+```
 
 > **Trampa común:** Crear Mapped Types demasiado crípticos de 15 líneas anidados que nadie del equipo entiende: úsalos donde eliminen duplicación real.
 
-> **Si algo falla:**
-> - **Nota:** `Partial<T>` en la librería estándar de TypeScript está definido literalmente como `type Partial<T> = { [P in keyof T]?: T[P] }`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo filtrar propiedades con `as`?* Sí: devolver `never` en `as` elimina esa propiedad del tipo resultante.
+**Si algo falla:**
+- **Nota:** `Partial<T>` en la librería estándar de TypeScript está definido literalmente como `type Partial<T> = { [P in keyof T]?: T[P] }`.
 
 #### Ejercicio verificable 2
 ¿Cómo está implementado el Utility Type estándar `Readonly<T>` usando un Mapped Type?
@@ -185,11 +169,9 @@ Al terminar este tema sabrás:
 - usar `nonnullable<t>` para eliminar `null | undefined` de un tipo: Limpio y expresivo
 - usar `awaited<t>` para desempaquetar promesas: Sincronizado automáticamente
 
-> **Antes de empezar:** Completamos tu caja de herramientas con 4 Utility Types muy frecuentes en APIs asíncronas y tablas de configuración.
+**Problema real:** Escribir `Promise<...> ` a mano al tipar el resultado de una función `async` ajena que mañana cambia.
 
-> **Problema real:** Escribir `Promise<...> ` a mano al tipar el resultado de una función `async` ajena que mañana cambia.
-
-> **Modelo mental:** `Awaited<ReturnType<typeof fn>>` extrae automáticamente el tipo resuelto real de cualquier función `async`, manteniéndolo siempre sincronizado.
+**Modelo mental:** `Awaited<ReturnType<typeof fn>>` extrae automáticamente el tipo resuelto real de cualquier función `async`, manteniéndolo siempre sincronizado.
 
 #### Cómo funciona
 
@@ -202,7 +184,7 @@ flowchart LR
 2. **Usar `NonNullable<T>` para eliminar `null | undefined` de un tipo:** Limpio y expresivo.
 3. **Usar `Awaited<T>` para desempaquetar promesas:** Sincronizado automáticamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Record<K, V>`:** Construye un tipo objeto cuyas claves pertenecen a `K` y todos sus valores tienen tipo `V`.
 - **`Awaited<T>`:** Extrae recursivamente el tipo resuelto dentro de una `Promise<T>`.
 
@@ -212,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/15_utilidades_extra.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/15_utilidades_extra.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/15_utilidades_extra.ts`:
 
@@ -240,18 +220,15 @@ npx tsc --noEmit && node src/15_utilidades_extra.ts
 
 Si mañana agregas `DEVUELTO` a `EstadoEnvio`, `ETIQUETAS` mostrará error inmediato hasta que añadas su texto en español.
 
-> **Salida esperada:**
-> ```text
-> Con repartidor
-> ```
+**Salida esperada:**
+```text
+Con repartidor
+```
 
-> **Trampa común:** Usar `Record<string, unknown>` cuando las claves en realidad son un conjunto finito conocido (`EstadoEnvio`).
+**Trampa común:** Usar `Record<string, unknown>` cuando las claves en realidad son un conjunto finito conocido (`EstadoEnvio`).
 
-> **Si algo falla:**
-> - **Nota:** `Record<EstadoEnvio, string>` es uno de los trucos más rentables para evitar mapas incompletos en UI.
-
-> **Dudas frecuentes:**
-> - *¿`NonNullable<string | null | undefined>` qué devuelve?* `string`.
+**Si algo falla:**
+- **Nota:** `Record<EstadoEnvio, string>` es uno de los trucos más rentables para evitar mapas incompletos en UI.
 
 #### Ejercicio verificable 3
 Si tienes `async function listar(): Promise<Producto[]>`, ¿qué tipo devuelve `Awaited<ReturnType<typeof listar>>`?
@@ -260,4 +237,40 @@ Si tienes `async function listar(): Promise<Producto[]>`, ¿qué tipo devuelve `
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *DTOs derivados automáticamente de Producto sin duplicación en src/13_utility_types.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 5: Tipos avanzados](/curso/typescript/5) continuaremos sobre estos mismos archivos para avanzar a **Tipos condicionales, infer y Template Literal Types**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Utility Types y Mapped Types: transformar tipos sin repetir código** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Utility Types y Mapped Types: transformar tipos sin repetir código** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Utility Types y Mapped Types: transformar tipos sin repetir código** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

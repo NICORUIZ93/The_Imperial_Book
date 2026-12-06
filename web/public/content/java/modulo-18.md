@@ -1,7 +1,5 @@
 # Módulo 18: Sistema de módulos de Java (JPMS y module-info.java)
 
-> **De dónde venimos:** En el [Módulo 17: APIs y compatibilidad](/curso/java/17) dejaste listo en `~/labs/java/tienda-aurora`: *Contrato público versionado con default methods y política de deprecación sin ruptura binaria*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Sistema de módulos de Java (JPMS y module-info.java)**.
-
 ## Aprende construyendo
 
 ### Tema 1: Encapsulación fuerte: module-info.java, exports y requires · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - entender la diferencia entre el *classpath* plano tradicional y el *module-path* de JPMS
 - verificar que un paquete no exportado queda inaccesible incluso si sus clases son `public`
 
-> **Antes de empezar:** En el *classpath* tradicional cualquier clase `public` de cualquier paquete puede importarse desde todo el proyecto. JPMS (Java 9+) añade una capa de encapsulación por encima de los paquetes.
+**Problema real:** Un equipo importa una clase `public` de `com.aurora.interno.Parser` que pensabas mantener privada; al cambiarla rompes sus builds.
 
-> **Problema real:** Un equipo importa una clase `public` de `com.aurora.interno.Parser` que pensabas mantener privada; al cambiarla rompes sus builds.
-
-> **Modelo mental:** Un módulo JPMS es una aduana: `exports com.aurora.api;` abre solo la ventanilla oficial; el resto de paquetes (`com.aurora.interno`) quedan sellados detrás del muro aunque tengan clases `public`.
+**Modelo mental:** Un módulo JPMS es una aduana: `exports com.aurora.api;` abre solo la ventanilla oficial; el resto de paquetes (`com.aurora.interno`) quedan sellados detrás del muro aunque tengan clases `public`.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Exportar únicamente la API:** `exports com.aurora.dominio.api;` oculta automáticamente los demás paquetes.
 3. **Declarar dependencias explícitas:** `requires java.sql;` o `requires com.aurora.dominio;` verifica que nada falte al arrancar la JVM.
 
-#### Glosario del tema
+#### Conceptos clave
 - **JPMS (Java Platform Module System):** Sistema nativo de módulos del JDK (Java 9+) basado en `module-info.java`.
 - **Encapsulación fuerte:** Regla de JPMS que impide acceder a paquetes no exportados incluso a sus clases `public`.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/com.aurora.dominio/module-info.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `mkdir -p src/com.aurora.dominio/com/aurora/dominio/api out && javac -d out --module-source-path src -m com.aurora.dominio && java --module-path out -m com.aurora.dominio/com.aurora.dominio.api.SaludoModulo`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -78,18 +72,15 @@ mkdir -p src/com.aurora.dominio/com/aurora/dominio/api out && javac -d out --mod
 
 Al arrancar con `--module-path` y `-m`, `SaludoModulo.class.getModule().getName()` confirma que corre como módulo nombrado `com.aurora.dominio`, no en el módulo anónimo del classpath.
 
-> **Salida esperada:**
-> ```text
-> Ejecutando dentro del módulo: com.aurora.dominio
-> ```
+**Salida esperada:**
+```text
+Ejecutando dentro del módulo: com.aurora.dominio
+```
 
 > **Trampa común:** Tener el mismo paquete (`com.aurora.util`) repartido en dos módulos distintos (*split package*): JPMS lo prohíbe y rechaza el arranque.
 
-> **Si algo falla:**
-> - **`package ... is not visible`:** El paquete no fue listado con `exports` en el `module-info.java` del módulo proveedor.
-
-> **Dudas frecuentes:**
-> - *¿Todos los proyectos Spring Boot necesitan `module-info.java`?* No: muchas aplicaciones empresariales corren perfecto en el classpath; JPMS brilla en librerías, plataformas modulares y runtimes reducidos con `jlink`.
+**Si algo falla:**
+- **`package ... is not visible`:** El paquete no fue listado con `exports` en el `module-info.java` del módulo proveedor.
 
 #### Ejercicio verificable 1
 En JPMS, ¿puede otro módulo importar una clase `public` ubicada en un paquete que NO está declarado en `exports`?
@@ -109,11 +100,9 @@ Al terminar este tema sabrás:
 - habilitar reflexión dirigida con `opens paquete to framework`
 - diagnosticar `InaccessibleObjectException` en módulos Java 17/21
 
-> **Antes de empezar:** Frameworks como Jackson, Hibernate o Spring inspeccionan campos `private` usando reflexión. Con encapsulación fuerte, JPMS bloquea esa reflexión a menos que la autorices explícitamente.
+**Problema real:** Modularizas tu librería con `module-info.java` y de pronto Jackson lanza `InaccessibleObjectException: module com.aurora.dominio does not "opens com.aurora.dto"` al serializar un objeto.
 
-> **Problema real:** Modularizas tu librería con `module-info.java` y de pronto Jackson lanza `InaccessibleObjectException: module com.aurora.dominio does not "opens com.aurora.dto"` al serializar un objeto.
-
-> **Modelo mental:** `exports` da permiso para **compilar y llamar métodos públicos**; `opens` entrega una llave especial de mantenimiento solo en tiempo de ejecución para que un framework lea campos privados con reflexión.
+**Modelo mental:** `exports` da permiso para **compilar y llamar métodos públicos**; `opens` entrega una llave especial de mantenimiento solo en tiempo de ejecución para que un framework lea campos privados con reflexión.
 
 #### Cómo funciona
 
@@ -127,7 +116,7 @@ flowchart LR
 2. **Evitar `open module` salvo migración temporal:** Marcar todo el módulo `open` desactiva la protección reflexiva de todos sus paquetes.
 3. **Conocer el escape de emergencia en CLI:** En librerías heredadas que no controlas, `--add-opens modulo/paquete=ALL-UNNAMED` resuelve el bloqueo temporalmente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`opens`:** Directiva de `module-info.java` que permite reflexión profunda (incluyendo miembros `private`) en tiempo de ejecución sin permitir compilación directa.
 - **`InaccessibleObjectException`:** Excepción lanzada por `setAccessible(true)` cuando un módulo no abrió el paquete destino.
 
@@ -137,8 +126,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/com.aurora.dominio/module-info.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `java --describe-module -p out com.aurora.dominio`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -163,20 +150,17 @@ java --describe-module -p out com.aurora.dominio
 
 `java --describe-module` inspecciona el descriptor compilado confirmando qué paquetes están exportados (`exports`), cuáles abiertos (`opens`) y qué dependencias requiere (`requires java.base`).
 
-> **Salida esperada:**
-> ```text
-> com.aurora.dominio
-> exports com.aurora.dominio.api
-> requires java.base mandated
-> ```
+**Salida esperada:**
+```text
+com.aurora.dominio
+exports com.aurora.dominio.api
+requires java.base mandated
+```
 
 > **Trampa común:** Confundir `exports` con `opens`: un paquete únicamente en `exports` sigue bloqueando `Field.setAccessible(true)` sobre campos `private`.
 
-> **Si algo falla:**
-> - **`module not found` en `opens ... to`:** El módulo destino especificado después de `to` debe existir en el `--module-path` (o ser un módulo estándar como `java.base`).
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `requires transitive`?* Re-exporta una dependencia: si tu método público devuelve un tipo de `java.sql`, declara `requires transitive java.sql;` para que tus clientes también lo vean.
+**Si algo falla:**
+- **`module not found` en `opens ... to`:** El módulo destino especificado después de `to` debe existir en el `--module-path` (o ser un módulo estándar como `java.base`).
 
 #### Ejercicio verificable 2
 ¿Qué directiva de `module-info.java` permite que una librería inspeccione campos privados mediante reflexión en tiempo de ejecución?
@@ -196,11 +180,9 @@ Al terminar este tema sabrás:
 - declarar proveedores y consumidores de servicios con `provides ... with` y `uses`
 - entender cómo JDBC carga drivers automáticamente sin `Class.forName`
 
-> **Antes de empezar:** `ServiceLoader` es el mecanismo nativo del JDK para arquitectura de plugins: el consumidor solo conoce la interfaz y descubre implementaciones conectadas en el módulo o JAR.
+**Problema real:** Quieres soportar nuevos proveedores de envío (DHL, FedEx, Local) instalando un JAR adicional sin recompilar ni editar el núcleo de `aurora-java`.
 
-> **Problema real:** Quieres soportar nuevos proveedores de envío (DHL, FedEx, Local) instalando un JAR adicional sin recompilar ni editar el núcleo de `aurora-java`.
-
-> **Modelo mental:** `uses` publica un anuncio de trabajo («necesito implementaciones de `Transportista`»); `provides ... with` entrega la hoja de vida; y `ServiceLoader.load(...)` realiza la conexión automática.
+**Modelo mental:** `uses` publica un anuncio de trabajo («necesito implementaciones de `Transportista`»); `provides ... with` entrega la hoja de vida; y `ServiceLoader.load(...)` realiza la conexión automática.
 
 #### Cómo funciona
 
@@ -215,7 +197,7 @@ flowchart LR
 2. **Registrar proveedor en `module-info.java`:** `provides com.aurora.spi.Transportista with com.aurora.local.EnvioLocal;` (o en `META-INF/services/` en classpath).
 3. **Iterar proveedores con `ServiceLoader`:** `ServiceLoader.load(Transportista.class).stream()` carga implementaciones de forma perezosa.
 
-#### Glosario del tema
+#### Conceptos clave
 - **SPI (Service Provider Interface):** Interfaz diseñada para ser implementada por plugins externos descubiertos en runtime.
 - **`ServiceLoader`:** Utilidad estándar del JDK que localiza e instancia implementaciones de una SPI.
 
@@ -225,8 +207,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoSpi.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoSpi.java && java DemoSpi`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoSpi.java` para comprobar cómo el JDK mismo descubre servicios con `ServiceLoader` (por ejemplo, proveedores de `ToolProvider` como `javac`):
 
@@ -254,24 +234,21 @@ javac DemoSpi.java && java DemoSpi
 
 Sin importar clases internas del compilador, `ServiceLoader` descubre dinámicamente herramientas del JDK como `jar`, `javac`, `javadoc` o `javap` registradas como proveedores `ToolProvider`.
 
-> **Salida esperada:**
-> ```text
-> Herramientas descubiertas vía ServiceLoader en este JDK:
->  - jar
->  - javac
->  - javadoc
->  - javap
->  - jdeps
->  - jlink
-> ```
+**Salida esperada:**
+```text
+Herramientas descubiertas vía ServiceLoader en este JDK:
+ - jar
+ - javac
+ - javadoc
+ - javap
+ - jdeps
+ - jlink
+```
 
-> **Trampa común:** Olvidar `uses MiInterfaz;` en el `module-info.java` del consumidor al trabajar en `--module-path`: `ServiceLoader` devuelve cero proveedores silenciosamente.
+**Trampa común:** Olvidar `uses MiInterfaz;` en el `module-info.java` del consumidor al trabajar en `--module-path`: `ServiceLoader` devuelve cero proveedores silenciosamente.
 
-> **Si algo falla:**
-> - **Lista vacía en classpath:** Asegúrate de tener el archivo `META-INF/services/<nombre.completo.Interfaz>` con el nombre de la clase proveedora dentro.
-
-> **Dudas frecuentes:**
-> - *¿JDBC usa esto hoy?* Sí: `DriverManager` usa `ServiceLoader<Driver>` para registrar H2 o PostgreSQL automáticamente apenas el JAR está en el classpath.
+**Si algo falla:**
+- **Lista vacía en classpath:** Asegúrate de tener el archivo `META-INF/services/<nombre.completo.Interfaz>` con el nombre de la clase proveedora dentro.
 
 #### Ejercicio verificable 3
 ¿Qué clase estándar del JDK descubre implementaciones de una interfaz (SPI) registradas en `module-info.java` o `META-INF/services/`?
@@ -280,4 +257,40 @@ Sin importar clases internas del compilador, `ServiceLoader` descubre dinámicam
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Módulo com.aurora.dominio con encapsulación fuerte verificada por javac --module-path* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 19: JVM interna y profiling](/curso/java/19) continuaremos sobre estos mismos archivos para avanzar a **JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Sistema de módulos de Java (JPMS y module-info.java)** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Sistema de módulos de Java (JPMS y module-info.java)** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Sistema de módulos de Java (JPMS y module-info.java)** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

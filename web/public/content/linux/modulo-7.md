@@ -1,7 +1,5 @@
 # Módulo 7: SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros
 
-> **De dónde venimos:** En el [Módulo 6: Redes en Linux](/curso/linux/6) dejaste listo en `~/labs/linux/aurora-sys`: *Script de verificación de red y cabeceras HTTP en aurora-sys*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros**.
-
 ## Aprende construyendo
 
 ### Tema 1: Configuración profesional de ~/.ssh/config y endurecimiento de sshd · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - validar cambios en `/etc/ssh/sshd_config` con `sudo sshd -t` antes de reiniciar: Y deja siempre una sesión SSH abierta mientras pruebas otra nueva para nunca bloquearte fuera
 - guardar tu plantilla limpia en `docs/ssh_config.example`: Lista para adaptar a tus servidores
 
-> **Antes de empezar:** En lugar de memorizar `ssh -i ~/.ssh/aurora_prod -p 2222 ubuntu@203.0.113.10`, escribes `ssh aurora-prod` usando `~/.ssh/config`.
+**Problema real:** Servidores en la nube con acceso SSH por contraseña para `root` reciben miles de intentos de fuerza bruta cada hora.
 
-> **Problema real:** Servidores en la nube con acceso SSH por contraseña para `root` reciben miles de intentos de fuerza bruta cada hora.
-
-> **Modelo mental:** Endurecer SSH son 3 reglas: solo llaves `Ed25519`, `PasswordAuthentication no` y `PermitRootLogin no` en `/etc/ssh/sshd_config`.
+**Modelo mental:** Endurecer SSH son 3 reglas: solo llaves `Ed25519`, `PasswordAuthentication no` y `PermitRootLogin no` en `/etc/ssh/sshd_config`.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Validar cambios en `/etc/ssh/sshd_config` con `sudo sshd -t` ANTES de reiniciar:** Y deja siempre una sesión SSH abierta mientras pruebas otra nueva para nunca bloquearte fuera.
 3. **Guardar tu plantilla limpia en `docs/ssh_config.example`:** Lista para adaptar a tus servidores.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`sshd -t`:** Prueba la sintaxis de `/etc/ssh/sshd_config` sin reiniciar el servicio todavía.
 - **`ProxyJump` (`-J`):** Salta de forma segura a un servidor privado a través de un bastión sin copiar tu llave privada al bastión.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/ssh_config.example` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/chuleta-procesos.md` · Comando para probarlo: `test -f docs/ssh_config.example && echo "Plantilla SSH lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/ssh_config.example`:
 
@@ -64,18 +58,15 @@ test -f docs/ssh_config.example && echo "Plantilla SSH lista"
 
 `IdentitiesOnly yes` evita el error `Too many authentication failures` cuando tienes varias llaves SSH en tu portátil.
 
-> **Salida esperada:**
-> ```text
-> Plantilla SSH lista
-> ```
+**Salida esperada:**
+```text
+Plantilla SSH lista
+```
 
 > **Trampa común:** Reiniciar `sshd` tras cambiar el puerto o firewall sin dejar una segunda terminal abierta de respaldo.
 
-> **Si algo falla:**
-> - **Nunca copies tu llave privada al servidor bastión:** Usa `ProxyJump bastión` en `~/.ssh/config`.
-
-> **Dudas frecuentes:**
-> - *¿Para qué sirve `ServerAliveInterval 60`?* Envía un pulso cada 60 s para evitar que routers o NAT corten sesiones SSH inactivas.
+**Si algo falla:**
+- **Nunca copies tu llave privada al servidor bastión:** Usa `ProxyJump bastión` en `~/.ssh/config`.
 
 #### Ejercicio verificable 1
 Al endurecer `/etc/ssh/sshd_config` en un servidor remoto, ¿qué comando valida la sintaxis antes de reiniciar `sshd` y qué precaución debes tomar?
@@ -95,11 +86,9 @@ Al terminar este tema sabrás:
 - entender la diferencia entre `datos/` (contenido) y `datos` (la carpeta entera): Detalle clásico de `rsync`
 - sincronizar `datos/` hacia `backups/sync_datos/` localmente: Verificación real en tu carpeta viva
 
-> **Antes de empezar:** `scp` vuelve a copiar los 100 archivos cada vez aunque solo haya cambiado 1 KB. `rsync` transfiere únicamente las diferencias.
+**Problema real:** Subir 2 GB de archivos estáticos con `scp` tras cambiar una sola línea CSS tarda 10 minutos.
 
-> **Problema real:** Subir 2 GB de archivos estáticos con `scp` tras cambiar una sola línea CSS tarda 10 minutos.
-
-> **Modelo mental:** `rsync -avz --dry-run origen/ destino/` te muestra primero en seco qué cambiará (`-n` / `--dry-run`) y luego sincroniza en segundos conservando permisos y fechas.
+**Modelo mental:** `rsync -avz --dry-run origen/ destino/` te muestra primero en seco qué cambiará (`-n` / `--dry-run`) y luego sincroniza en segundos conservando permisos y fechas.
 
 #### Cómo funciona
 
@@ -112,7 +101,7 @@ flowchart LR
 2. **Entender la diferencia entre `datos/` (contenido) y `datos` (la carpeta entera):** Detalle clásico de `rsync`.
 3. **Sincronizar `datos/` hacia `backups/sync_datos/` localmente:** Verificación real en tu carpeta viva.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`rsync -avz`:** Sincronización incremental en modo archivo (`-a`), detallado (`-v`) y comprimido en tránsito (`-z`).
 - **`--dry-run` (`-n`):** Simula exactamente qué copiaría o borraría `rsync` sin tocar ningún archivo real.
 
@@ -122,8 +111,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/16_rsync_incremental.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/productos.csv`, `datos/secreto.env` · Comando para probarlo: `bash scripts/16_rsync_incremental.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/16_rsync_incremental.sh`:
 
@@ -143,18 +130,15 @@ bash scripts/16_rsync_incremental.sh
 
 Sincronizaste `datos/` excluyendo `secreto.env` de forma incremental y reproducible.
 
-> **Salida esperada:**
-> ```text
-> productos.csv
-> ```
+**Salida esperada:**
+```text
+productos.csv
+```
 
 > **Trampa común:** Usar `rsync --delete` sin `--dry-run` y con la ruta invertida: borra todos tus archivos fuente.
 
-> **Si algo falla:**
-> - **Sobre SSH:** `rsync -avz datos/ aurora-prod:/srv/aurora/datos/`.
-
-> **Dudas frecuentes:**
-> - *¿`rsync` reanuda transferencias interrumpidas?* Sí, añade `--partial --progress` (o `-P`).
+**Si algo falla:**
+- **Sobre SSH:** `rsync -avz datos/ aurora-prod:/srv/aurora/datos/`.
 
 #### Ejercicio verificable 2
 ¿Por qué conviene ejecutar primero `rsync` con `--dry-run` cuando incluyes la bandera `--delete`?
@@ -174,11 +158,9 @@ Al terminar este tema sabrás:
 - añadir `-n` (sin abrir shell interactivo): Mantiene el túnel limpio solo para reenvío de puertos
 - cerrar el túnel con `ctrl+c` al terminar tu diagnóstico: Exposición temporal mínima
 
-> **Antes de empezar:** Tu base de datos PostgreSQL en producción vive en red privada sin puerto `5432` expuesto a internet. Con un túnel SSH accedes cifrado desde tu portátil sin abrir el firewall.
+**Problema real:** Un equipo abre el puerto `5432` de PostgreSQL al mundo entero (`0.0.0.0/0`) solo para poder conectarse desde DBeaver.
 
-> **Problema real:** Un equipo abre el puerto `5432` de PostgreSQL al mundo entero (`0.0.0.0/0`) solo para poder conectarse desde DBeaver.
-
-> **Modelo mental:** `ssh -N -L 15432:127.0.0.1:5432 aurora-prod` tiende un túnel cifrado desde tu puerto local `15432` directo al `5432` privado del servidor.
+**Modelo mental:** `ssh -N -L 15432:127.0.0.1:5432 aurora-prod` tiende un túnel cifrado desde tu puerto local `15432` directo al `5432` privado del servidor.
 
 #### Cómo funciona
 
@@ -191,7 +173,7 @@ flowchart LR
 2. **Añadir `-N` (sin abrir shell interactivo):** Mantiene el túnel limpio solo para reenvío de puertos.
 3. **Cerrar el túnel con `Ctrl+C` al terminar tu diagnóstico:** Exposición temporal mínima.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Local Port Forwarding (`-L`):** Reenvío de un puerto local hacia un servicio interno remoto a través de una conexión SSH cifrada.
 - **Bastion / Jump Host:** Servidor endurecido único por el que entran las conexiones SSH hacia una red privada.
 
@@ -201,8 +183,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/tunel-ssh.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/ssh_config.example` · Comando para probarlo: `test -f docs/tunel-ssh.md && echo "Guia tunel SSH lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/tunel-ssh.md`:
 
@@ -222,18 +202,15 @@ test -f docs/tunel-ssh.md && echo "Guia tunel SSH lista"
 
 Con una sola línea accedes seguro a cualquier base de datos o dashboard interno (Prometheus/Grafana) sin exponerlo públicamente.
 
-> **Salida esperada:**
-> ```text
-> Guia tunel SSH lista
-> ```
+**Salida esperada:**
+```text
+Guia tunel SSH lista
+```
 
-> **Trampa común:** Dejar `GatewayPorts yes` sin necesidad, exponiendo tu túnel local a otros equipos de tu Wi-Fi.
+**Trampa común:** Dejar `GatewayPorts yes` sin necesidad, exponiendo tu túnel local a otros equipos de tu Wi-Fi.
 
-> **Si algo falla:**
-> - **Nota:** Si tu servidor está detrás de AWS SSM o Tailscale, aplican exactamente el mismo principio de cero puertos públicos.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `-R` (Remote Port Forwarding)?* El sentido inverso: expone un puerto local tuyo en el servidor remoto.
+**Si algo falla:**
+- **Nota:** Si tu servidor está detrás de AWS SSM o Tailscale, aplican exactamente el mismo principio de cero puertos públicos.
 
 #### Ejercicio verificable 3
 ¿Cómo te permite `ssh -N -L 15432:127.0.0.1:5432 aurora-prod` consultar una base PostgreSQL privada sin abrir el puerto `5432` en el firewall?
@@ -242,4 +219,40 @@ Con una sola línea accedes seguro a cualquier base de datos o dashboard interno
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Plantilla ~/.ssh/config endurecida y sincronización local verificada con rsync* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 8: Scripting Bash](/curso/linux/8) continuaremos sobre estos mismos archivos para avanzar a **Scripting Bash profesional: variables, funciones, bucles y modo estricto**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

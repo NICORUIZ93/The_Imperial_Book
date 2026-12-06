@@ -1,7 +1,5 @@
 # Módulo 9: Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps
 
-> **De dónde venimos:** En el [Módulo 8: Temas Material 3 y accesibilidad](/curso/flutter/8) dejaste listo en `~/labs/flutter/aurora-app`: *Sistema de temas claro/oscuro Material 3 y componentes accesibles verificados con Semantics*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps**.
-
 ## Aprende construyendo
 
 ### Tema 1: Animaciones implícitas: AnimatedContainer, AnimatedSwitcher y Hero · Básico · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - conectar la foto del producto entre Catálogo y Detalle con el widget `Hero(tag: sku)`
 - elegir animaciones implícitas primero antes de escribir un `AnimationController` manual
 
-> **Antes de empezar:** Para el 80 % de las micro-interacciones (resaltar una tarjeta seleccionada, cambiar el contador del carrito, expandir un panel), Flutter incluye widgets `Animated*` que gestionan toda la interpolación por ti.
+**Problema real:** Un desarrollador escribe 90 líneas de `AnimationController`, `Tween` y `SingleTickerProviderStateMixin` solo para animar el cambio de color de un botón.
 
-> **Problema real:** Un desarrollador escribe 90 líneas de `AnimationController`, `Tween` y `SingleTickerProviderStateMixin` solo para animar el cambio de color de un botón.
-
-> **Modelo mental:** Las animaciones implícitas son como piloto automático: solo cambias el destino (`seleccionado ? 1.0 : 0.6`) y das una duración (`200 ms`) + curva (`Curves.easeOut`), y Flutter calcula cada cuadro intermedio.
+**Modelo mental:** Las animaciones implícitas son como piloto automático: solo cambias el destino (`seleccionado ? 1.0 : 0.6`) y das una duración (`200 ms`) + curva (`Curves.easeOut`), y Flutter calcula cada cuadro intermedio.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Dar `ValueKey(qty)` dentro de `AnimatedSwitcher`:** Sin una `Key` distinta, `AnimatedSwitcher` cree que es el mismo `Text` y no anima el cambio.
 3. **Emparejar `Hero(tag: "producto-$sku")`:** Asegura que el `tag` sea único en cada pantalla para evitar colisiones.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Animación implícita:** Animación declarativa (`AnimatedContainer`, `AnimatedOpacity`, `AnimatedSwitcher`) que se dispara automáticamente al cambiar una propiedad.
 - **`Hero`:** Widget que anima suavemente un elemento visual (como la imagen de un producto) al navegar de una pantalla a otra compartiendo el mismo `tag`.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/badge_animado.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -84,19 +78,16 @@ cd aurora_app && flutter analyze
 
 `key: ValueKey(cantidad)` le indica a `AnimatedSwitcher` que el número cambió, disparando la transición `ScaleTransition` en 220 ms sin ningún `AnimationController`.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Olvidar `key: ValueKey(cantidad)` en el hijo de `AnimatedSwitcher`: el texto cambia de golpe sin ninguna animación.
 
-> **Si algo falla:**
-> - **Error `There are multiple heroes that share the same tag`:** Dos ítems en la misma lista comparten el mismo `Hero.tag`; usa un identificador único (`"hero-$sku"`).
-
-> **Dudas frecuentes:**
-> - *¿Qué duración se siente natural en móvil?* Entre `180 ms` y `300 ms` con `Curves.easeOutCubic`; animaciones de más de `500 ms` hacen sentir la app lenta.
+**Si algo falla:**
+- **Error `There are multiple heroes that share the same tag`:** Dos ítems en la misma lista comparten el mismo `Hero.tag`; usa un identificador único (`"hero-$sku"`).
 
 #### Ejercicio verificable 1
 ¿Por qué es obligatorio pasar una `ValueKey(cantidad)` al hijo de `AnimatedSwitcher` cuando animas el cambio de un mismo tipo de widget `Text`?
@@ -116,11 +107,9 @@ Al terminar este tema sabrás:
 - limitar el área redibujada en cada cuadro usando `AnimatedBuilder` + parámetro `child`
 - liberar SIEMPRE `_controller.dispose()` antes de `super.dispose()`
 
-> **Antes de empezar:** Cuando necesitas repetir en bucle (`repeat(reverse: true)`), pausar o enlazar una animación a un gesto de arrastre, necesitas una animación explícita con `AnimationController`.
+**Problema real:** Un desarrollador añade un listener que llama a `setState(() {})` 60 veces por segundo en la raíz de la pantalla entera, provocando tirones (*jank*) y olvidando `dispose()`.
 
-> **Problema real:** Un desarrollador añade un listener que llama a `setState(() {})` 60 veces por segundo en la raíz de la pantalla entera, provocando tirones (*jank*) y olvidando `dispose()`.
-
-> **Modelo mental:** `AnimatedBuilder` con `child` aísla el movimiento: la parte estática (`child`) se construye **una sola vez**, y solo la transformación (`Transform.scale` u `Opacity`) corre cada cuadro.
+**Modelo mental:** `AnimatedBuilder` con `child` aísla el movimiento: la parte estática (`child`) se construye **una sola vez**, y solo la transformación (`Transform.scale` u `Opacity`) corre cada cuadro.
 
 #### Cómo funciona
 
@@ -134,7 +123,7 @@ flowchart LR
 2. **Pasar el subárbol estático en `child:` de `AnimatedBuilder`:** Evita reconstruir textos o iconos 60 veces por segundo.
 3. **Llamar `_controller.dispose()` en `dispose()`:** Previene fugas de Ticker y excepciones en pruebas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`vsync` (`TickerProvider`):** Sincronización con el refresco de pantalla que además detiene la animación cuando la ruta queda oculta.
 - **`AnimatedBuilder`:** Widget eficiente que reconstruye solo la envoltura animada conservando intacto su parámetro `child`.
 
@@ -144,8 +133,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/pulso_carga.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -197,19 +184,16 @@ cd aurora_app && flutter analyze
 
 `widget.child` pasa una sola vez a `AnimatedBuilder`; durante los 60 cuadros por segundo solo cambia `Opacity`, y `_ctrl.dispose()` limpia el `Ticker` al salir.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Olvidar `_ctrl.dispose()` antes de `super.dispose()`: lanza `Ticker was not disposed` y falla tus pruebas de widgets.
 
-> **Si algo falla:**
-> - **Tienes dos `AnimationController` en el mismo `State`:** Cambia `SingleTickerProviderStateMixin` por `TickerProviderStateMixin`.
-
-> **Dudas frecuentes:**
-> - *¿Debo probar el rendimiento en modo debug (`flutter run`)?* Nunca: el modo debug usa JIT sin optimizaciones; mide fluidez y cuadros siempre en modo `--profile`.
+**Si algo falla:**
+- **Tienes dos `AnimationController` en el mismo `State`:** Cambia `SingleTickerProviderStateMixin` por `TickerProviderStateMixin`.
 
 #### Ejercicio verificable 2
 ¿Por qué pasamos el subárbol estático en el parámetro `child:` de `AnimatedBuilder` en vez de construirlo dentro del `builder`?
@@ -229,11 +213,9 @@ Al terminar este tema sabrás:
 - distinguir el hilo de UI (Dart `build`/layout) del hilo Raster (GPU/Impeller) en Performance Overlay
 - aplicar las 4 victorias rápidas: `const`, `ListView.builder`, `RepaintBoundary` e imágenes dimensionadas (`cacheWidth`)
 
-> **Antes de empezar:** Una app se siente fluida cuando cada cuadro se construye y dibuja dentro del presupuesto de `16.6 ms`. Superar ese tiempo provoca saltos visibles (*jank*).
+**Problema real:** Un listado carga fotos de 4000x3000 píxeles dentro de miniaturas de 64x64 sin `cacheWidth`, disparando el consumo de RAM y causando tirones al hacer scroll.
 
-> **Problema real:** Un listado carga fotos de 4000x3000 píxeles dentro de miniaturas de 64x64 sin `cacheWidth`, disparando el consumo de RAM y causando tirones al hacer scroll.
-
-> **Modelo mental:** Cada cuadro tiene una ventana de 16.6 ms repartida entre **UI** (tu código Dart) y **Raster** (dibujado en GPU). Medir en `--profile` en un dispositivo real te muestra al instante cuál de las dos barras se pasó de rojo.
+**Modelo mental:** Cada cuadro tiene una ventana de 16.6 ms repartida entre **UI** (tu código Dart) y **Raster** (dibujado en GPU). Medir en `--profile` en un dispositivo real te muestra al instante cuál de las dos barras se pasó de rojo.
 
 #### Cómo funciona
 
@@ -248,7 +230,7 @@ flowchart LR
 2. **Redimensionar imágenes al decodificar:** `Image.network(url, cacheWidth: 200)` ahorra decenas de megabytes de RAM en listas.
 3. **Respetar `MediaQuery.disableAnimationsOf(context)`:** Si el usuario activó «Reducir movimiento» en su teléfono, acorta o desactiva animaciones intensas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Jank:** Salto visual perceptible producido cuando un cuadro tarda más que el presupuesto de refresco (`16.6 ms` a 60 Hz).
 - **Modo `--profile`:** Modo de compilación AOT de Flutter con rendimiento casi idéntico a `--release` pero con ganchos activos para DevTools.
 
@@ -258,8 +240,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/miniatura_optimizada.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -305,19 +285,16 @@ cd aurora_app && flutter analyze
 
 Multiplicar `64` por `devicePixelRatioOf(context)` decodifica la imagen a la resolución exacta de la pantalla del dispositivo sin malgastar RAM en fotos de 12 megapíxeles.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
-> **Trampa común:** Envolver cada tarjeta con `Opacity` animado sobre widgets pesados con sombras o usar `BackdropFilter` en cada ítem de un `ListView`: dispara `saveLayer` costosos en GPU.
+**Trampa común:** Envolver cada tarjeta con `Opacity` animado sobre widgets pesados con sombras o usar `BackdropFilter` en cada ítem de un `ListView`: dispara `saveLayer` costosos en GPU.
 
-> **Si algo falla:**
-> - **Error al correr `flutter run --profile` en emulador:** `--profile` está diseñado para dispositivos físicos reales (en simulador usa `--debug` solo para funcionalidad, nunca para medir FPS).
-
-> **Dudas frecuentes:**
-> - *¿Qué es Impeller?* Es el motor de renderizado moderno por defecto de Flutter en iOS y Android que precompila shaders eliminando el jank de primera animación.
+**Si algo falla:**
+- **Error al correr `flutter run --profile` en emulador:** `--profile` está diseñado para dispositivos físicos reales (en simulador usa `--debug` solo para funcionalidad, nunca para medir FPS).
 
 #### Ejercicio verificable 3
 ¿Por qué nunca debes medir rendimiento ni FPS ejecutando Flutter en modo `debug`?
@@ -326,4 +303,40 @@ Multiplicar `64` por `devicePixelRatioOf(context)` decodifica la imagen a la res
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Transiciones fluidas en aurora_app sin fugas de Ticker ni caídas de frames (jank)* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 10: Testing en Flutter](/curso/flutter/10) continuaremos sobre estos mismos archivos para avanzar a **Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

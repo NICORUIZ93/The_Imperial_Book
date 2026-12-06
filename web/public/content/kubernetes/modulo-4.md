@@ -1,7 +1,5 @@
 # Módulo 4: Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)
 
-> **De dónde venimos:** En el [Módulo 3: ConfigMaps y Secrets](/curso/kubernetes/3) dejaste listo en `~/labs/kubernetes/aurora-k8s`: *ConfigMap manifests/04-configmap.yaml y estrategia segura de Secrets en aurora-k8s*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kubernetes/aurora-k8s`** de **Plataforma Tienda Aurora K8s (aurora-k8s)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)**.
-
 ## Aprende construyendo
 
 ### Tema 1: startupProbe, readinessProbe y livenessProbe: qué hace exactamente cada una · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - mantener `livenessprobe` ligera y sin dependencias externas: Nunca compruebes servicios vecinos en `liveness`
 - configurar `manifests/05-deployment-probes.yaml` con las 3 probes y recursos: Estándar de producción
 
-> **Antes de empezar:** Sin probes, Kubernetes asume que tu app está lista el milisegundo que arranca el proceso —y manda usuarios a recibir errores `502` mientras todavía está inicializando.
+**Problema real:** Confundir `liveness` con `readiness` provoca reinicios masivos en bucle cuando una base de datos tiene 2 segundos de lentitud.
 
-> **Problema real:** Confundir `liveness` con `readiness` provoca reinicios masivos en bucle cuando una base de datos tiene 2 segundos de lentitud.
-
-> **Modelo mental:** **`startupProbe`**: «¿ya terminó de arrancar la primera vez?»; **`readinessProbe`**: «¿puedo enviarte tráfico de clientes ahora?» (si falla, solo te saca del Service, NO te mata); **`livenessProbe`**: «¿sigues vivo o estás colgado en deadlock?» (si falla, reinicia el contenedor).
+**Modelo mental:** **`startupProbe`**: «¿ya terminó de arrancar la primera vez?»; **`readinessProbe`**: «¿puedo enviarte tráfico de clientes ahora?» (si falla, solo te saca del Service, NO te mata); **`livenessProbe`**: «¿sigues vivo o estás colgado en deadlock?» (si falla, reinicia el contenedor).
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Mantener `livenessProbe` ligera y SIN dependencias externas:** Nunca compruebes servicios vecinos en `liveness`.
 3. **Configurar `manifests/05-deployment-probes.yaml` con las 3 probes y recursos:** Estándar de producción.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`readinessProbe`:** Controla si el Pod se incluye en los Endpoints del Service para recibir tráfico.
 - **`livenessProbe`:** Controla si el kubelet debe reiniciar el contenedor por bloqueo irrecuperable.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/05-deployment-probes.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/04-configmap.yaml` · Comando para probarlo: `test -f manifests/05-deployment-probes.yaml && echo "Deployment con probes y cuotas listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/05-deployment-probes.yaml`:
 
@@ -91,18 +85,15 @@ test -f manifests/05-deployment-probes.yaml && echo "Deployment con probes y cuo
 
 Este Deployment ya es apto para producción: `startupProbe` protege el arranque, `readiness` controla tráfico y `requests/limits` permiten HPA y planificación limpia.
 
-> **Salida esperada:**
-> ```text
-> Deployment con probes y cuotas listo
-> ```
+**Salida esperada:**
+```text
+Deployment con probes y cuotas listo
+```
 
 > **Trampa común:** Poner la misma URL que revisa PostgreSQL y Redis dentro de `livenessProbe`: si Redis cae 5 segundos, Kubernetes mata todos tus Pods a la vez.
 
-> **Si algo falla:**
-> - **En Spring Boot:** Apunta `liveness` a `/actuator/health/liveness` y `readiness` a `/actuator/health/readiness`.
-
-> **Dudas frecuentes:**
-> - *¿Qué significa `100m` de CPU?* 100 milicores = 0,1 núcleos de CPU (`1000m` = 1 núcleo completo).
+**Si algo falla:**
+- **En Spring Boot:** Apunta `liveness` a `/actuator/health/liveness` y `readiness` a `/actuator/health/readiness`.
 
 #### Ejercicio verificable 1
 ¿Qué acción toma Kubernetes cuando falla `readinessProbe` frente a cuando falla `livenessProbe`?
@@ -122,11 +113,9 @@ Al terminar este tema sabrás:
 - evitar límites de cpu demasiado bajos que disparen *cpu throttling*: Mide uso real en Prometheus antes de apretar `limits.cpu`
 - usar `limitrange` y `resourcequota` en el namespace `aurora`: Impide que un Deployment olvide declarar recursos
 
-> **Antes de empezar:** `requests` es lo que Kubernetes **reserva** para colocar tu Pod en un nodo; `limits` es el **techo** máximo que puede consumir.
+**Problema real:** Desplegar Pods sin `requests` ni `limits` (clase `BestEffort`): si falta memoria en el nodo, son los primeros que Kubernetes desaloja.
 
-> **Problema real:** Desplegar Pods sin `requests` ni `limits` (clase `BestEffort`): si falta memoria en el nodo, son los primeros que Kubernetes desaloja.
-
-> **Modelo mental:** Piensa en `requests` como la mesa reservada en un restaurante y `limits` como el consumo máximo permitido: si `requests == limits` en CPU y RAM obtienes clase **Guaranteed** (últimos en ser desalojados bajo presión).
+**Modelo mental:** Piensa en `requests` como la mesa reservada en un restaurante y `limits` como el consumo máximo permitido: si `requests == limits` en CPU y RAM obtienes clase **Guaranteed** (últimos en ser desalojados bajo presión).
 
 #### Cómo funciona
 
@@ -139,7 +128,7 @@ flowchart LR
 2. **Evitar límites de CPU demasiado bajos que disparen *CPU throttling*:** Mide uso real en Prometheus antes de apretar `limits.cpu`.
 3. **Usar `LimitRange` y `ResourceQuota` en el namespace `aurora`:** Impide que un Deployment olvide declarar recursos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`requests` vs `limits`:** `requests` garantiza capacidad mínima para el scheduler; `limits` fija el techo en cgroups (si excede memoria -> OOMKilled).
 - **QoS (Quality of Service):** Prioridad de supervivencia del Pod (`Guaranteed`, `Burstable`, `BestEffort`) cuando un nodo se queda sin memoria.
 
@@ -149,8 +138,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/06-resource-quota.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/00-namespace.yaml` · Comando para probarlo: `test -f manifests/06-resource-quota.yaml && echo "ResourceQuota lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/06-resource-quota.yaml`:
 
@@ -176,18 +163,15 @@ test -f manifests/06-resource-quota.yaml && echo "ResourceQuota lista"
 
 Un `ResourceQuota` garantiza que ningún error de escalado en el namespace `aurora` pueda agotar el clúster entero.
 
-> **Salida esperada:**
-> ```text
-> ResourceQuota lista
-> ```
+**Salida esperada:**
+```text
+ResourceQuota lista
+```
 
 > **Trampa común:** Activar un `ResourceQuota` en un namespace sin crear un `LimitRange` por defecto: cualquier Pod que olvide `requests/limits` será rechazado al crearse.
 
-> **Si algo falla:**
-> - **Tip:** Combina siempre `ResourceQuota` con un `LimitRange` para asignar valores por defecto seguros.
-
-> **Dudas frecuentes:**
-> - *¿Por qué muchos expertos en K8s fijan `requests.memory == limits.memory` pero dejan `limits.cpu` amplio o sin techo?* Porque memoria no es comprimible (OOM mata el Pod), mientras CPU sí es comprimible y límites de CPU muy ajustados causan latencia por throttling.
+**Si algo falla:**
+- **Tip:** Combina siempre `ResourceQuota` con un `LimitRange` para asignar valores por defecto seguros.
 
 #### Ejercicio verificable 2
 ¿Qué clase QoS recibe un Pod cuando no especifica ningún `requests` ni `limits`, y qué consecuencia tiene cuando el nodo se queda sin RAM?
@@ -207,11 +191,9 @@ Al terminar este tema sabrás:
 - ajustar `terminationgraceperiodseconds` (por defecto 30 s) mayor que tu petición más larga + `prestop`: Evita `SIGKILL` prematuro
 - confirmar que tu app maneja `sigterm` limpiamente: Cierre completo con cero peticiones caídas
 
-> **Antes de empezar:** Al apagar un Pod en un RollingUpdate pasan dos cosas EN PARALELO: se envía `SIGTERM` al contenedor Y se actualiza el balanceo de red. Durante unos milisegundos todavía pueden llegar peticiones nuevas.
+**Problema real:** Durante cada despliegue aparecen 3 o 4 errores `502 Bad Gateway` aunque tu app ya escucha `SIGTERM`.
 
-> **Problema real:** Durante cada despliegue aparecen 3 o 4 errores `502 Bad Gateway` aunque tu app ya escucha `SIGTERM`.
-
-> **Modelo mental:** Añadir un `lifecycle.preStop` de 5 segundos le dice al Pod: «espera 5 segundos mientras todos los proxies terminan de quitarte del balanceador, y recién ahí cierra tus conexiones con `SIGTERM`».
+**Modelo mental:** Añadir un `lifecycle.preStop` de 5 segundos le dice al Pod: «espera 5 segundos mientras todos los proxies terminan de quitarte del balanceador, y recién ahí cierra tus conexiones con `SIGTERM`».
 
 #### Cómo funciona
 
@@ -225,7 +207,7 @@ flowchart LR
 2. **Ajustar `terminationGracePeriodSeconds` (por defecto 30 s) mayor que tu petición más larga + `preStop`:** Evita `SIGKILL` prematuro.
 3. **Confirmar que tu app maneja `SIGTERM` limpiamente:** Cierre completo con cero peticiones caídas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`preStop` hook:** Acción ejecutada justo antes de enviar `SIGTERM` al contenedor durante su terminación.
 - **`terminationGracePeriodSeconds`:** Tiempo máximo que Kubernetes espera tras iniciar la terminación antes de enviar `SIGKILL`.
 
@@ -235,8 +217,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/zero-downtime-k8s.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/05-deployment-probes.yaml` · Comando para probarlo: `test -f docs/zero-downtime-k8s.md && echo "Receta zero-downtime lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/zero-downtime-k8s.md`:
 
@@ -255,18 +235,15 @@ test -f docs/zero-downtime-k8s.md && echo "Receta zero-downtime lista"
 
 Estas 3 piezas juntas logran despliegues 100 % invisibles para los usuarios incluso bajo miles de peticiones por segundo.
 
-> **Salida esperada:**
-> ```text
-> Receta zero-downtime lista
-> ```
+**Salida esperada:**
+```text
+Receta zero-downtime lista
+```
 
-> **Trampa común:** Poner `preStop: sleep 35` dejando `terminationGracePeriodSeconds: 30`: Kubernetes matará el Pod con `SIGKILL` antes siquiera de enviar `SIGTERM`.
+**Trampa común:** Poner `preStop: sleep 35` dejando `terminationGracePeriodSeconds: 30`: Kubernetes matará el Pod con `SIGKILL` antes siquiera de enviar `SIGTERM`.
 
-> **Si algo falla:**
-> - **Regla:** `terminationGracePeriodSeconds` incluye el tiempo de `preStop` + el tiempo de `SIGTERM`.
-
-> **Dudas frecuentes:**
-> - *¿Aplica también a `PodDisruptionBudget`?* Sí: en el Módulo 8 protegeremos el mínimo de réplicas vivas durante mantenimientos de nodos.
+**Si algo falla:**
+- **Regla:** `terminationGracePeriodSeconds` incluye el tiempo de `preStop` + el tiempo de `SIGTERM`.
 
 #### Ejercicio verificable 3
 ¿Por qué añadir un breve `preStop` (`sleep 5`) reduce errores `502` durante un RollingUpdate en Kubernetes?
@@ -275,4 +252,40 @@ Estas 3 piezas juntas logran despliegues 100 % invisibles para los usuarios incl
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Deployment endurecido manifests/05-deployment-probes.yaml con las 3 probes y cuotas CPU/RAM* dentro de `~/labs/kubernetes/aurora-k8s`. En el [Módulo 5: PVC y StatefulSets](/curso/kubernetes/5) continuaremos sobre estos mismos archivos para avanzar a **Almacenamiento persistente: PersistentVolumeClaim (PVC) y StatefulSets**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

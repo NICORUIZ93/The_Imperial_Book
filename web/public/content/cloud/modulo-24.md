@@ -1,7 +1,5 @@
 # Módulo 24: Bases de datos de grafos y búsqueda — Neptune y OpenSearch
 
-> **De dónde venimos:** En el [Módulo 23: Athena / BigQuery](/curso/cloud/23) cerraste *Práctica verificable de Athena / BigQuery*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Bases de datos de grafos y búsqueda — Neptune y OpenSearch**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Bases de datos de grafos — cuando las relaciones son el dato · Avanzado · 35 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: reconocer, mediante el caso real de sugerir repartidores de respaldo, cuándo las consultas multi-salto sobre relaciones superan al modelo clave-valor de DynamoDB. Prerrequisitos: Módulo 4 completo.
 
-> **Problema real:** Responder preguntas conectadas como "qué repartidores cubrieron antes la misma zona que Ana y además no tienen entregas activas hoy" en DynamoDB o en tablas relacionales muy normalizadas obliga a ejecutar múltiples rondas de lectura en la aplicación o `JOIN` costosos cuyo tiempo crece con la profundidad de las relaciones.
+**Problema real:** Responder preguntas conectadas como "qué repartidores cubrieron antes la misma zona que Ana y además no tienen entregas activas hoy" en DynamoDB o en tablas relacionales muy normalizadas obliga a ejecutar múltiples rondas de lectura en la aplicación o `JOIN` costosos cuyo tiempo crece con la profundidad de las relaciones.
 
-> **Modelo mental:** En una base de datos de grafos (*Property Graph*), las entidades son **vértices (`V`)** y sus conexiones con atributos son **aristas (`E`)** almacenadas con adyacencia directa; recorrer 2, 3 o 5 saltos con Gremlin cuesta según el subgrafo cercano al nodo inicial y no según el volumen total de registros.
+**Modelo mental:** En una base de datos de grafos (*Property Graph*), las entidades son **vértices (`V`)** y sus conexiones con atributos son **aristas (`E`)** almacenadas con adyacencia directa; recorrer 2, 3 o 5 saltos con Gremlin cuesta según el subgrafo cercano al nodo inicial y no según el volumen total de registros.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Vértice (`V`):** Nodo del grafo que representa una entidad de negocio (por ejemplo, un repartidor o una zona geográfica) con sus propiedades.
 - **Arista (`E`):** Relación dirigida y etiquetada entre dos vértices (por ejemplo, `cubrio_zona`) que también puede almacenar propiedades como fecha o frecuencia.
 - **Traversal multi-salto:** Navegación encadenada por aristas (`out()`, `in()`, `dedup()`) expresada en lenguajes de grafo como Gremlin o openCypher.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: reconocer, mediante el caso real de sugerir repa
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar modelar recorridos de 3 o más saltos en DynamoDB mediante `Scan` encadenados o múltiples GSIs buscando latencia constante, o caer en el error inverso de usar un grafo costoso para simples búsquedas puntuales por ID de guía.
 ```bash
@@ -62,11 +58,11 @@ echo "respaldo: $pregunta_respaldo"
 #### Objetivos
 Al finalizar este tema podrás: crear el clúster real de Amazon Neptune en Floci —respaldado por un servidor Gremlin en Docker— donde RutaFlow modela qué repartidores cubrieron qué zonas. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Desarrollar consultas de grafo contra simulaciones estáticas que no ejecutan TinkerPop oculta errores reales de sintaxis Gremlin, diferencias de serialización de tipos y fallos de conexión WebSocket que solo explotan al desplegar contra Amazon Neptune en AWS.
+**Problema real:** Desarrollar consultas de grafo contra simulaciones estáticas que no ejecutan TinkerPop oculta errores reales de sintaxis Gremlin, diferencias de serialización de tipos y fallos de conexión WebSocket que solo explotan al desplegar contra Amazon Neptune en AWS.
 
-> **Modelo mental:** En Floci, `aws neptune create-db-cluster` levanta tanto el plano de control compatible con las APIs de administración de Neptune como un contenedor real de Apache TinkerPop Gremlin Server en Docker, exponiendo el endpoint y puerto reales para clientes de grafo estándar.
+**Modelo mental:** En Floci, `aws neptune create-db-cluster` levanta tanto el plano de control compatible con las APIs de administración de Neptune como un contenedor real de Apache TinkerPop Gremlin Server en Docker, exponiendo el endpoint y puerto reales para clientes de grafo estándar.
 
-#### Glosario del tema
+#### Conceptos clave
 - **DB Cluster (Neptune):** Recurso de plano de control que agrupa el almacenamiento del grafo y expone el endpoint de lectura/escritura y puerto del motor.
 - **Gremlin Server (Apache TinkerPop):** Motor de ejecución de grafos basado en WebSocket/HTTP que interpreta traversals Gremlin sobre vértices y aristas reales.
 - **Plano de control vs plano de datos:** Separación entre la gestión del clúster (`create-db-cluster`, `describe-db-clusters`) y la ejecución de consultas sobre el puerto del servidor Gremlin.
@@ -77,8 +73,6 @@ Al finalizar este tema podrás: crear el clúster real de Amazon Neptune en Floc
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar abrir una sesión Gremlin contra el puerto devuelto inmediatamente después de `create-db-cluster` sin esperar a que el clúster alcance estado `available` y el contenedor Docker termine de iniciar, o intentar enviar consultas Gremlin directamente al endpoint de control de AWS CLI (`4566`) en lugar del puerto específico de Neptune.
 ```bash
@@ -116,11 +110,11 @@ aws neptune describe-db-clusters --db-cluster-identifier demo-grafo \
 #### Objetivos
 Al finalizar este tema podrás: crear un dominio OpenSearch, indexar la descripción de un paquete real de RutaFlow y distinguir cuándo operas frente al modo simulado frente a un motor OpenSearch real. Prerrequisitos: Módulo 9 (los paquetes/tareas del proyecto final).
 
-> **Problema real:** Buscar envíos por palabras parciales o descripciones libres (`"caja fragil"`, `"retraso aduana"`) mediante `Scan` con filtros en DynamoDB o consultas `LIKE '%texto%'` en SQL escala linealmente con el tamaño de la tabla y carece de tokenización, tolerancia lingüística y ordenamiento por relevancia.
+**Problema real:** Buscar envíos por palabras parciales o descripciones libres (`"caja fragil"`, `"retraso aduana"`) mediante `Scan` con filtros en DynamoDB o consultas `LIKE '%texto%'` en SQL escala linealmente con el tamaño de la tabla y carece de tokenización, tolerancia lingüística y ordenamiento por relevancia.
 
-> **Modelo mental:** OpenSearch tokeniza los campos textuales de cada documento JSON y los almacena en un **índice invertido** (`palabra → lista de documentos + puntuación BM25`), de modo que las consultas `_search` localizan coincidencias en milisegundos sin recorrer todos los registros uno a uno.
+**Modelo mental:** OpenSearch tokeniza los campos textuales de cada documento JSON y los almacena en un **índice invertido** (`palabra → lista de documentos + puntuación BM25`), de modo que las consultas `_search` localizan coincidencias en milisegundos sin recorrer todos los registros uno a uno.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Índice invertido:** Estructura de datos que mapea cada término normalizado hacia los documentos donde aparece, acelerando búsquedas de texto completo.
 - **Dominio OpenSearch:** Clúster gestionado que expone una API REST JSON (`/indice/_doc`, `/indice/_search`) bajo un `Endpoint` HTTP dedicado.
 - **Modo simulado vs modo real:** En Floci, el modo simulado responde rápido en memoria para flujos básicos, mientras que el modo real ejecuta un nodo OpenSearch completo con analizadores, relevancia y agregaciones nativas.
@@ -132,9 +126,8 @@ Al finalizar este tema podrás: crear un dominio OpenSearch, indexar la descripc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Esperar en AWS real que `create-domain` esté listo en segundos (un dominio real tarda 10–15 minutos en pasar de `Processing=true` a disponible), o asumir que el modo simulado soporta todas las consultas DSL avanzadas (fuzziness, pipelines de ingesta o agregaciones complejas) igual que un nodo OpenSearch real.
 
-> **Trampa común:** Esperar en AWS real que `create-domain` esté listo en segundos (un dominio real tarda 10–15 minutos en pasar de `Processing=true` a disponible), o asumir que el modo simulado soporta todas las consultas DSL avanzadas (fuzziness, pipelines de ingesta o agregaciones complejas) igual que un nodo OpenSearch real.
 ```bash
 # archivo: src/labs/modulo-28/tema-3-opensearch.sh — ejecutar con: bash tema-3-opensearch.sh
 aws opensearch create-domain --domain-name demo-busqueda --engine-version "OpenSearch_2.11" \
@@ -178,11 +171,11 @@ curl -fsS "http://$ENDPOINT/paquetes/_search?q=urgente"
 #### Objetivos
 Al finalizar este tema podrás: mapear las tres preguntas operativas reales de RutaFlow —buscar por clave exacta de guía, recorrer relaciones entre entidades y buscar por texto libre— a los tres almacenes correctos: DynamoDB, Neptune y OpenSearch. Prerrequisitos: Temas 1-3 de este módulo.
 
-> **Problema real:** Intentar resolver todas las consultas del negocio con una sola base de datos por evitar la complejidad inicial termina generando `Scan` costosos en DynamoDB, texto sin relevancia o recorridos multi-salto imposibles de mantener en producción.
+**Problema real:** Intentar resolver todas las consultas del negocio con una sola base de datos por evitar la complejidad inicial termina generando `Scan` costosos en DynamoDB, texto sin relevancia o recorridos multi-salto imposibles de mantener en producción.
 
-> **Modelo mental:** La **persistencia políglota** asigna cada patrón de lectura a su estructura óptima: **DynamoDB** responde en O(1) por clave conocida (`guia`); **Neptune** recorre relaciones conectadas (`repartidor ↔ zona ↔ pedido`); **OpenSearch** indexa texto libre y filtros combinados (`observaciones`, `descripcion`).
+**Modelo mental:** La **persistencia políglota** asigna cada patrón de lectura a su estructura óptima: **DynamoDB** responde en O(1) por clave conocida (`guia`); **Neptune** recorre relaciones conectadas (`repartidor ↔ zona ↔ pedido`); **OpenSearch** indexa texto libre y filtros combinados (`observaciones`, `descripcion`).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Persistencia políglota:** Estrategia arquitectónica que combina motores especializados (clave-valor, grafo y búsqueda) según el patrón de acceso de cada consulta.
 - **Fuente de verdad (System of Record):** Base transaccional principal (como DynamoDB) desde la cual se proyectan copias especializadas hacia índices de búsqueda o grafos.
 - **Proyección asíncrona:** Replicación eventual de cambios hacia OpenSearch o Neptune usando streams y eventos en lugar de escrituras síncronas acopladas desde el cliente.
@@ -194,9 +187,8 @@ Al finalizar este tema podrás: mapear las tres preguntas operativas reales de R
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Escribir en DynamoDB, OpenSearch y Neptune de forma síncrona dentro del mismo endpoint HTTP sin compensación: si falla el tercer motor, los datos quedan desincronizados; en su lugar, escribe en la fuente de verdad y propaga cambios vía DynamoDB Streams o EventBridge.
 
-> **Trampa común:** Escribir en DynamoDB, OpenSearch y Neptune de forma síncrona dentro del mismo endpoint HTTP sin compensación: si falla el tercer motor, los datos quedan desincronizados; en su lugar, escribe en la fuente de verdad y propaga cambios vía DynamoDB Streams o EventBridge.
 ```bash
 # archivo: src/labs/modulo-28/tema-4-tres-vistas.sh — ejecutar con: bash tema-4-tres-vistas.sh
 # El endpoint se recupera por nombre de dominio, no de la sesión del Tema 3.
@@ -241,9 +233,9 @@ aws neptune describe-db-clusters --db-cluster-identifier demo-grafo --query 'DBC
 #### Objetivos
 Al finalizar este tema podrás: modelar lecturas de sensores indexadas por entidad y tiempo, detectar picos anómalos y aplicar reducción de resolución (*downsampling*) con retención escalonada usando `sqlite3`. Prerrequisitos: cliente `sqlite3` instalado (incluido en macOS y la mayoría de distribuciones Linux; en Windows descárgalo desde sqlite.org) y carpeta `academia-labs/cloud/series`.
 
-> **Problema real:** Conservar métricas minuto a minuto de cientos de camiones o sensores IoT sin expiración ni agregación multiplica los costos de almacenamiento en servicios como Amazon Timestream o InfluxDB y vuelve lentas las consultas de tendencias trimestrales o anuales.
+**Problema real:** Conservar métricas minuto a minuto de cientos de camiones o sensores IoT sin expiración ni agregación multiplica los costos de almacenamiento en servicios como Amazon Timestream o InfluxDB y vuelve lentas las consultas de tendencias trimestrales o anuales.
 
-> **Modelo mental:** Una serie temporal se comporta como un registro **append-only ordenado por `(entidad, instante)`** gobernado por políticas de ciclo de vida: alta resolución en almacenamiento caliente para alertas recientes, **downsampling** por ventanas (`min`, `avg`, `max`) para histórico medio y expiración automática por TTL.
+**Modelo mental:** Una serie temporal se comporta como un registro **append-only ordenado por `(entidad, instante)`** gobernado por políticas de ciclo de vida: alta resolución en almacenamiento caliente para alertas recientes, **downsampling** por ventanas (`min`, `avg`, `max`) para histórico medio y expiración automática por TTL.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -257,7 +249,7 @@ flowchart LR
 2. **Reducción progresiva de resolución (*downsampling*):** Al envejecer, una agregación horaria resume 60 lecturas en `min`, `prom` y `max` conservándolas por 12 meses, y una agregación diaria compacta aún más la serie para retener tendencias por 5 años.
 3. **Equilibrio entre precisión y almacenamiento:** Así consultas tendencias históricas de años en milisegundos sin pagar por almacenar ni escanear millones de puntos crudos por minuto.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Downsampling (Reducción de resolución):** Agregación de puntos crudos de alta frecuencia en resúmenes periódicos (por hora o día) conservando métricas clave como mínimo, promedio y máximo.
 - **Índice compuesto `(entidad, instante)`:** Ordenación física que agrupa las lecturas de un mismo camión en rango temporal continuo, evitando escaneos completos de tabla.
 - **Retención escalonada (Tiering / TTL):** Política que mueve o resume datos antiguos hacia capas más baratas antes de eliminarlos al vencer su ventana de retención.
@@ -269,9 +261,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Reducir resolución guardando únicamente el promedio (`avg`) y descartando `min`/`max`, lo que oculta picos peligrosos de corta duración (como una puerta abierta a `9.5 °C` dentro de una hora con promedio `5.1 °C`), o indexar solo por `instante` sin incluir la entidad (`camion`) al inicio del índice.
+**Trampa común:** Reducir resolución guardando únicamente el promedio (`avg`) y descartando `min`/`max`, lo que oculta picos peligrosos de corta duración (como una puerta abierta a `9.5 °C` dentro de una hora con promedio `5.1 °C`), o indexar solo por `instante` sin incluir la entidad (`camion`) al inicio del índice.
 
 Crea `series.sql`. Todo ocurre en SQL: una CTE recursiva genera las 180 lecturas y un `GROUP BY` por hora las reduce:
 
@@ -339,4 +329,40 @@ curl -fsS -X POST "http://localhost:9200/envios/_search" \
 aws neptune describe-db-clusters --query 'DBClusters[].{Id:DBClusterIdentifier,Estado:Status,Endpoint:Endpoint}'
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 25: Bedrock / IA](/curso/cloud/25) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **IA y servicios especializados: Bedrock, Textract y Transcribe**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Bases de datos de grafos y búsqueda — Neptune y OpenSearch** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Bases de datos de grafos y búsqueda — Neptune y OpenSearch** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Bases de datos de grafos y búsqueda — Neptune y OpenSearch** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

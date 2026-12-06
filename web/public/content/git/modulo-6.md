@@ -1,7 +1,5 @@
 # Módulo 6: Repositorios remotos: origin, fetch, pull, push y sincronización en equipo
 
-> **De dónde venimos:** En el [Módulo 5: Deshacer y reflog](/curso/git/5) dejaste listo en `~/labs/git/aurora-repo`: *Práctica real de restore, revert seguro y rescate con reflog en aurora-repo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Repositorios remotos: origin, fetch, pull, push y sincronización en equipo**.
-
 ## Aprende construyendo
 
 ### Tema 1: Cómo funciona un remoto: practicar con un repositorio bare local real · Básico · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - subir `main` con `git push -u origin main`: `-u` guarda la relación de seguimiento (*upstream*) para futuros `git push` cortos
 - verificar con `git remote -v` y `git branch -a`: Ves tanto `main` como `remotes/origin/main`
 
-> **Antes de empezar:** No necesitas depender de internet ni crear 10 repos de prueba en GitHub para entender remotos: puedes crear un remoto real tipo servidor (`git init --bare`) en una carpeta vecina y practicar `remote`, `push` y `fetch`.
+**Problema real:** Muchos aprenden a teclear `git push origin main` de memoria sin entender qué es `origin` ni `origin/main`.
 
-> **Problema real:** Muchos aprenden a teclear `git push origin main` de memoria sin entender qué es `origin` ni `origin/main`.
-
-> **Modelo mental:** `origin` es solo un apodo para la dirección del servidor remoto, y `origin/main` es tu marcador local de «dónde estaba `main` en el servidor la última vez que pregunté».
+**Modelo mental:** `origin` es solo un apodo para la dirección del servidor remoto, y `origin/main` es tu marcador local de «dónde estaba `main` en el servidor la última vez que pregunté».
 
 #### Cómo funciona
 
@@ -32,8 +28,7 @@ flowchart LR
 2. **Subir `main` con `git push -u origin main`:** `-u` guarda la relación de seguimiento (*upstream*) para futuros `git push` cortos.
 3. **Verificar con `git remote -v` y `git branch -a`:** Ves tanto `main` como `remotes/origin/main`.
 
-#### Glosario del tema
-- **Repositorio *bare*:** Repositorio Git sin carpeta de trabajo (solo contenido de `.git`), formato que usan GitHub y GitLab en sus servidores.
+#### Conceptos clave
 - **`origin`:** Nombre convencional por defecto del primer repositorio remoto configurado.
 
 </details>
@@ -42,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `16_remoto_real.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `15_ver_reflog.sh` · Comando para probarlo: `bash 16_remoto_real.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `16_remoto_real.sh`:
 
@@ -66,19 +59,16 @@ bash 16_remoto_real.sh
 
 Acabas de hacer un `git push -u origin main` real contra un servidor bare local sin depender de red.
 
-> **Salida esperada:**
-> ```text
-> origin  ../aurora-remote.git (fetch)
-> origin  ../aurora-remote.git (push)
-> ```
+**Salida esperada:**
+```text
+origin  ../aurora-remote.git (fetch)
+origin  ../aurora-remote.git (push)
+```
 
 > **Trampa común:** Confundir `origin/main` con el servidor en vivo: `origin/main` solo se actualiza cuando corres `git fetch` o `git pull`.
 
-> **Si algo falla:**
-> - **En GitHub real:** La URL será `git@github.com:usuario/repo.git` (SSH recomendado) o `https://github.com/usuario/repo.git`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo tener más de un remoto?* Sí: es muy común tener `origin` (tu fork) y `upstream` (el repositorio original).
+**Si algo falla:**
+- **En GitHub real:** La URL será `git@github.com:usuario/repo.git` (SSH recomendado) o `https://github.com/usuario/repo.git`.
 
 #### Ejercicio verificable 1
 ¿Para qué sirve la bandera `-u` en `git push -u origin main` la primera vez que subes una rama?
@@ -98,11 +88,9 @@ Al terminar este tema sabrás:
 - comparar lo remoto contra lo local con `git log head..origin/main`: Muestra exactamente qué te falta traer
 - comprobar estado de sincronización con `git status -sb`: Indica si estás `ahead` o `behind`
 
-> **Antes de empezar:** `git pull` son dos comandos pegados: `git fetch` + `git merge` (o `rebase`). Usar `git fetch` primero te deja ver qué subió el equipo antes de tocar tu código.
+**Problema real:** Hacer `git pull` a ciegas en medio de una tarea trae cambios inesperados que rompen tu compilación local.
 
-> **Problema real:** Hacer `git pull` a ciegas en medio de una tarea trae cambios inesperados que rompen tu compilación local.
-
-> **Modelo mental:** `git fetch` es recoger el correo del buzón y leer el sobre; `git pull` es abrirlo y mezclarlo directamente en tu escritorio.
+**Modelo mental:** `git fetch` es recoger el correo del buzón y leer el sobre; `git pull` es abrirlo y mezclarlo directamente en tu escritorio.
 
 #### Cómo funciona
 
@@ -115,7 +103,7 @@ flowchart LR
 2. **Comparar lo remoto contra lo local con `git log HEAD..origin/main`:** Muestra exactamente qué te falta traer.
 3. **Comprobar estado de sincronización con `git status -sb`:** Indica si estás `ahead` o `behind`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git fetch --prune`:** Actualiza todas las referencias remotas y limpia las que ya fueron borradas en el servidor.
 - **Tracking branch:** Rama local vinculada a una rama remota (`origin/main`) que informa cuántos commits adelante o atrás estás.
 
@@ -125,8 +113,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `17_fetch_y_estado.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `remote:origin` · Comando para probarlo: `bash 17_fetch_y_estado.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `17_fetch_y_estado.sh`:
 
@@ -145,18 +131,15 @@ bash 17_fetch_y_estado.sh
 
 Verás `## main...origin/main` confirmando sincronización exacta entre tu repo local y `origin`.
 
-> **Salida esperada:**
-> ```text
-> ## main...origin/main
-> ```
+**Salida esperada:**
+```text
+## main...origin/main
+```
 
 > **Trampa común:** Hacer `git push` sin haber sincronizado cambios nuevos del servidor: Git te responderá `rejected (non-fast-forward)` para proteger el trabajo ajeno.
 
-> **Si algo falla:**
-> - **Error `Updates were rejected`:** Ejecuta `git pull --rebase origin main`, resuelve si hay conflicto y vuelve a hacer `git push`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo activar prune siempre?* Sí: `git config --global fetch.prune true`.
+**Si algo falla:**
+- **Error `Updates were rejected`:** Ejecuta `git pull --rebase origin main`, resuelve si hay conflicto y vuelve a hacer `git push`.
 
 #### Ejercicio verificable 2
 ¿Qué hace la bandera `--prune` cuando ejecutas `git fetch --prune origin`?
@@ -176,11 +159,9 @@ Al terminar este tema sabrás:
 - probar conexión con `ssh -t git@github.com`: Confirma autenticación sin clonar nada
 - conocer firma de commits (`git config gpg.format ssh`): Muestra la insignia **Verified** en GitHub
 
-> **Antes de empezar:** GitHub ya no acepta contraseñas en `git push`. Usar llaves **SSH Ed25519** es más seguro y te ahorra escribir tokens cada día.
+**Problema real:** Un desarrollador pega un Personal Access Token en texto plano dentro de la URL `.git/config` y lo expone en una captura.
 
-> **Problema real:** Un desarrollador pega un Personal Access Token en texto plano dentro de la URL `.git/config` y lo expone en una captura.
-
-> **Modelo mental:** Una llave SSH son dos mitades matemáticas: la **pública** (`id_ed25519.pub`) la pegas en GitHub y la **privada** (`id_ed25519`) jamás sale de tu computadora.
+**Modelo mental:** Una llave SSH son dos mitades matemáticas: la **pública** (`id_ed25519.pub`) la pegas en GitHub y la **privada** (`id_ed25519`) jamás sale de tu computadora.
 
 #### Cómo funciona
 
@@ -193,7 +174,7 @@ flowchart LR
 2. **Probar conexión con `ssh -T git@github.com`:** Confirma autenticación sin clonar nada.
 3. **Conocer firma de commits (`git config gpg.format ssh`):** Muestra la insignia **Verified** en GitHub.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Ed25519:** Algoritmo criptográfico moderno de curva elíptica recomendado para llaves SSH y firma de commits.
 - **Commit firmado (`-S`):** Commit con firma criptográfica que demuestra que realmente fue creado por el titular de la llave.
 
@@ -203,8 +184,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `18_guia_ssh.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `remote:origin` · Comando para probarlo: `git add 18_guia_ssh.md && git commit -m "docs: agregar checklist de llaves SSH Ed25519" && git push`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `18_guia_ssh.md`:
 
@@ -223,18 +202,15 @@ git add 18_guia_ssh.md && git commit -m "docs: agregar checklist de llaves SSH E
 
 Guardaste la guía y probaste el push limpio sin argumentos gracias a `-u` configurado antes.
 
-> **Salida esperada:**
-> ```text
-> main -> main
-> ```
+**Salida esperada:**
+```text
+main -> main
+```
 
-> **Trampa común:** Compartir o subir a Git el archivo privado `id_ed25519` (el que NO termina en `.pub`).
+**Trampa común:** Compartir o subir a Git el archivo privado `id_ed25519` (el que NO termina en `.pub`).
 
-> **Si algo falla:**
-> - **`Permission denied (publickey)`:** Añade tu llave al agente con `ssh-add ~/.ssh/id_ed25519` y comprueba que pegaste la clave `.pub` en tu cuenta.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar HTTPS con credential helper?* Sí (`gh auth login` con GitHub CLI es otra alternativa muy cómoda).
+**Si algo falla:**
+- **`Permission denied (publickey)`:** Añade tu llave al agente con `ssh-add ~/.ssh/id_ed25519` y comprueba que pegaste la clave `.pub` en tu cuenta.
 
 #### Ejercicio verificable 3
 Al configurar SSH en GitHub, ¿cuál de los dos archivos (`id_ed25519` o `id_ed25519.pub`) debes pegar en tu perfil y cuál nunca debe salir de tu máquina?
@@ -243,4 +219,40 @@ Al configurar SSH en GitHub, ¿cuál de los dos archivos (`id_ed25519` o `id_ed2
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Remoto bare local sincronizado con aurora-repo practicando push, fetch y ramas remotas* dentro de `~/labs/git/aurora-repo`. En el [Módulo 7: PRs y Code Review](/curso/git/7) continuaremos sobre estos mismos archivos para avanzar a **Pull Requests, Code Review profesional y ramas protegidas**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Repositorios remotos: origin, fetch, pull, push y sincronización en equipo** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Repositorios remotos: origin, fetch, pull, push y sincronización en equipo** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Repositorios remotos: origin, fetch, pull, push y sincronización en equipo** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

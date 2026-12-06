@@ -9,8 +9,6 @@ Un controlador no solo debe estabilizar el lazo: también debe llevar la salida 
 - Elegir una ganancia para cumplir un error de seguimiento.
 - Reconocer cuándo el error pedido exige algo más que subir la ganancia.
 
-> **De dónde venimos:** En el [Módulo 13: Polos dominantes](/curso/control-1/13) cerraste *Práctica verificable de Polos dominantes*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Error en estado estacionario**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: Fórmula general del error en estado estacionario · Aplicación · 45 min
@@ -35,56 +33,11 @@ En un lazo real, el controlador actúa mientras exista error. Si el error desapa
 
 Calcular ese error por simulación es posible, pero lento y poco informativo. El teorema del valor final lo da con un límite en \(s\), usando la función de transferencia en lazo cerrado. El requisito es que el lazo sea estable; si no lo es, el «valor final» no existe.
 
-#### Glosario del tema
-
-**error de seguimiento**
-- **Definición técnica:** diferencia \(e(t)=r(t)-y(t)\) entre la referencia y la salida.
-- **En palabras sencillas:** lo que falta para llegar a lo pedido.
+#### Conceptos clave
+- **error de seguimiento:** diferencia \(e(t)=r(t)-y(t)\) entre la referencia y la salida.
 - **Dónde se rompe la comparación:** no es el error de medición del sensor; es una diferencia de control.
-- **Ejemplo:** si la consigna es \(10\) y la salida se estabiliza en \(9{,}5\), el error es \(0{,}5\).
-- **Error típico:** cambiar el signo y reportar \(y-r\) sin aclarar la convención.
-
-**error en estado estacionario**
-- **Definición técnica:** límite \(\lim_{t\to\infty}e(t)\) cuando el lazo es estable y la referencia es polinómica.
-- **En palabras sencillas:** la diferencia que queda cuando todo se calma.
+- **error en estado estacionario:** límite \(\lim_{t\to\infty}e(t)\) cuando el lazo es estable y la referencia es polinómica.
 - **Dónde se rompe la comparación:** no siempre existe; si la salida oscila o diverge, no hay valor final.
-- **Ejemplo:** un sistema tipo 0 con ganancia \(1\) deja un error de \(0{,}5\) ante un escalón unitario.
-- **Error típico:** calcularlo sin comprobar la estabilidad del lazo cerrado.
-
-**referencia**
-- **Definición técnica:** señal \(r(t)\) que se desea que la salida siga.
-- **En palabras sencillas:** el valor pedido.
-- **Dónde se rompe la comparación:** no es una perturbación; se conoce y se puede usar en el control.
-- **Ejemplo:** un escalón de \(1\) para probar la respuesta o una rampa para seguir una trayectoria.
-- **Error típico:** confundir la referencia con la entrada de la planta.
-
-**realimentación unitaria**
-- **Definición técnica:** configuración en la que se compara la salida directamente con la referencia, \(e=r-y\).
-- **En palabras sencillas:** el sensor no cambia la escala: lo medido se resta tal cual.
-- **Dónde se rompe la comparación:** si el sensor tiene ganancia \(H\neq1\), la fórmula del error cambia.
-- **Ejemplo:** un lazo de velocidad con tacómetro calibrado en las mismas unidades que la consigna.
-- **Error típico:** usar \(1/(1+G)\) cuando el sensor tiene ganancia distinta de uno.
-
-**ganancia de lazo**
-- **Definición técnica:** producto de todos los bloques que recorren el lazo abierto, \(G(s)H(s)\).
-- **En palabras sencillas:** cuánto amplifica el lazo completo antes de cerrarse.
-- **Dónde se rompe la comparación:** no es la ganancia de la planta sola; incluye el controlador y el sensor.
-- **Ejemplo:** con controlador \(K=2\) y planta \(10/(s+5)\), la ganancia de lazo es \(20/(s+5)\).
-- **Error típico:** calcular el error con \(G\) de la planta y olvidar el controlador.
-
-**teorema del valor final**
-- **Definición técnica:** si \(sE(s)\) tiene todos sus polos en \(\operatorname{Re}(s)<0\), salvo a lo sumo uno simple en el origen, entonces \(\lim_{t\to\infty}e(t)=\lim_{s\to0}sE(s)\).
-- **En palabras sencillas:** el valor de llegada se lee en \(s\) sin invertir la transformada.
-- **Dónde se rompe la comparación:** un lazo inestable o marginal invalida el teorema aunque el límite exista.
-- **Ejemplo:** \(E(s)=1/(s(s+2))\) produce \(e(\infty)=1/2\).
-- **Error típico:** aplicarlo a un lazo que oscila permanentemente.
-
-**régimen permanente**
-- **Definición técnica:** comportamiento de la salida cuando el transitorio se extinguió.
-- **En palabras sencillas:** lo que queda después de que el sistema se asienta.
-- **Dónde se rompe la comparación:** una rampa no tiene régimen permanente constante, aunque sí un error constante.
-- **Ejemplo:** un sistema tipo 1 siguiendo una rampa con error \(1/K_v\).
-- **Error típico:** suponer que régimen permanente significa salida constante.
 
 #### CÓMO FUNCIONA
 
@@ -239,11 +192,11 @@ error(5 s) = 0.49999999999999345
 - Línea 9: el límite confirma \(e_{ss}=0{,}5\).
 - La simulación integra el lazo cerrado, no la planta sola: por eso el valor final es \(0{,}5\) y no \(50\).
 
-> **Error común.** Simular la planta en lazo abierto y llamar «error» a la diferencia con la referencia. En lazo abierto no hay comparación; el error es una señal del lazo cerrado.
+**Error común.** Simular la planta en lazo abierto y llamar «error» a la diferencia con la referencia. En lazo abierto no hay comparación; el error es una señal del lazo cerrado.
 
-> **Error común.** Usar \(K_p=50\) en vez de \(G(0)=1\). La constante de error se evalúa en \(s=0\), no se toma el numerador.
+**Error común.** Usar \(K_p=50\) en vez de \(G(0)=1\). La constante de error se evalúa en \(s=0\), no se toma el numerador.
 
-> **Buena práctica.** Antes de calcular el error, verifica los polos de \(1+G(s)\). Si alguno tiene parte real no negativa, el error calculado no tiene sentido físico.
+**Buena práctica.** Antes de calcular el error, verifica los polos de \(1+G(s)\). Si alguno tiene parte real no negativa, el error calculado no tiene sentido físico.
 
 #### Checkpoint 14.1
 Si duplicas la ganancia de la planta, ¿qué pasa con el error ante un escalón?
@@ -254,8 +207,6 @@ Respuesta: \(K_p\) se duplica y el error baja de \(1/(1+K_p)\) a \(1/(1+2K_p)\).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribir el error del lazo
 Para cualquier lazo de realimentación unitaria, el error se obtiene de \(E=R/(1+G)\). Escríbelo antes de sustituir la entrada: así puedes cambiar de escalón a rampa sin repetir el álgebra.
@@ -330,56 +281,11 @@ Calcular el error con la fórmula general funciona, pero exige repetir el límit
 
 El problema aparece cuando la ganancia necesaria para cumplir el error es tan alta que desestabiliza el lazo. Entonces hay que reconocer el límite del control proporcional y pasar a un compensador. Sin esa comprobación, el diseño cumple en el papel y falla en la planta.
 
-#### Glosario del tema
-
-**tipo de sistema**
-- **Definición técnica:** número de polos en \(s=0\) de la función de transferencia en lazo abierto \(G(s)H(s)\), después de cancelar factores comunes.
-- **En palabras sencillas:** cuántos integradores tiene el lazo antes de cerrarlo.
+#### Conceptos clave
+- **tipo de sistema:** número de polos en \(s=0\) de la función de transferencia en lazo abierto \(G(s)H(s)\), después de cancelar factores comunes.
 - **Dónde se rompe la comparación:** no es el orden del sistema; un sistema de tercer orden puede ser tipo 0.
-- **Ejemplo:** \(10/(s(s+2))\) es tipo 1; \(10/((s+1)(s+3))\) es tipo 0.
-- **Error típico:** contar un polo en el origen que se cancela con un cero del numerador.
-
-**constante de error de posición**
-- **Definición técnica:** \(K_p=\lim_{s\to0}G(s)H(s)\).
-- **En palabras sencillas:** la ganancia de continua del lazo abierto.
+- **constante de error de posición:** \(K_p=\lim_{s\to0}G(s)H(s)\).
 - **Dónde se rompe la comparación:** es infinita si hay un integrador, no un número grande.
-- **Ejemplo:** \(G(0)=2\) da \(K_p=2\) y error \(1/3\) ante escalón unitario.
-- **Error típico:** confundirla con la ganancia de la planta en lazo cerrado.
-
-**constante de error de velocidad**
-- **Definición técnica:** \(K_v=\lim_{s\to0}sG(s)H(s)\).
-- **En palabras sencillas:** la ganancia que determina el error al seguir una rampa.
-- **Dónde se rompe la comparación:** no es una velocidad física; es un número con unidades de \(1/s\).
-- **Ejemplo:** \(G=20/(s(s+5)(s+1))\) tiene \(K_v=20/5=4\).
-- **Error típico:** calcularla sin el factor \(s\) y obtener un error diez veces distinto.
-
-**constante de error de aceleración**
-- **Definición técnica:** \(K_a=\lim_{s\to0}s^2G(s)H(s)\).
-- **En palabras sencillas:** la ganancia que determina el error al seguir una parábola.
-- **Dónde se rompe la comparación:** solo tiene sentido para sistemas tipo 2 o mayor.
-- **Ejemplo:** \(G=10/(s^2(s+2))\) tiene \(K_a=10/2=5\).
-- **Error típico:** usarla en un sistema tipo 1, donde vale cero y el error es infinito.
-
-**integrador en lazo abierto**
-- **Definición técnica:** polo en \(s=0\) de \(G(s)H(s)\), que aporta acción acumulativa.
-- **En palabras sencillas:** un bloque que suma el error en el tiempo y no se conforma con uno constante.
-- **Dónde se rompe la comparación:** no es un integrador ideal en la planta real; suele saturarse.
-- **Ejemplo:** la acción integral de un PID agrega un polo en el origen.
-- **Error típico:** agregar varios integradores sin revisar la estabilidad.
-
-**ganancia de lazo**
-- **Definición técnica:** producto \(G(s)H(s)\) que recorre el lazo abierto.
-- **En palabras sencillas:** la amplificación total antes de cerrar el circuito.
-- **Dónde se rompe la comparación:** no es la ganancia del controlador sola.
-- **Ejemplo:** controlador \(K=5\) con planta \(2/(s+1)\) da ganancia de lazo \(10/(s+1)\).
-- **Error típico:** diseñar \(K\) con la planta y olvidar el factor del sensor.
-
-**error de seguimiento**
-- **Definición técnica:** diferencia entre referencia y salida en régimen permanente.
-- **En palabras sencillas:** lo que queda sin corregir cuando el sistema se asienta.
-- **Dónde se rompe la comparación:** en una rampa el error es constante, pero la salida no lo es.
-- **Ejemplo:** un tipo 1 con \(K_v=4\) sigue una rampa unitaria con error \(0{,}25\).
-- **Error típico:** exigir error cero ante rampa a un sistema tipo 0.
 
 #### CÓMO FUNCIONA
 
@@ -522,11 +428,11 @@ s^0 & 100 &
 
 Hay dos cambios de signo en la primera columna, así que hay dos polos en el semiplano derecho. La ganancia que cumple el error desestabiliza el lazo.
 
-> **Error común.** Diseñar \(K\) con la fórmula del error y no comprobar la estabilidad. El resultado cumple una ecuación y falla en la planta.
+**Error común.** Diseñar \(K\) con la fórmula del error y no comprobar la estabilidad. El resultado cumple una ecuación y falla en la planta.
 
-> **Error común.** Contar como tipo 1 un sistema con un polo en el origen cancelado por un cero. Después de la cancelación, el sistema es tipo 0 y el error ante escalón no es cero.
+**Error común.** Contar como tipo 1 un sistema con un polo en el origen cancelado por un cero. Después de la cancelación, el sistema es tipo 0 y el error ante escalón no es cero.
 
-> **Buena práctica.** Después de elegir \(K\), calcula los polos del lazo cerrado o aplica Routh. Si el margen es pequeño, reduce la ganancia o agrega un compensador.
+**Buena práctica.** Después de elegir \(K\), calcula los polos del lazo cerrado o aplica Routh. Si el margen es pequeño, reduce la ganancia o agrega un compensador.
 
 #### Checkpoint 14.2
 ¿Por qué un sistema tipo 1 no tiene error ante escalón pero sí ante rampa?
@@ -537,8 +443,6 @@ Respuesta: porque el integrador acumula el error hasta anularlo cuando la refere
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Construir la tabla de tres sistemas
 Calcula las constantes para tres plantas: tipo 0, tipo 1 y tipo 2. La comparación muestra cómo el integrador cambia la columna de errores.
@@ -621,4 +525,40 @@ Cuando la ganancia necesaria no es estable, el diseño pasa a compensación. Un 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 15: Routh-Hurwitz](/curso/control-1/15) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Estabilidad y criterio de Routh-Hurwitz**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Error en estado estacionario** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Error en estado estacionario** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Error en estado estacionario** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -2,8 +2,6 @@
 
 **Preparación del módulo:** cada tema comienza en una carpeta vacía e independiente con Node 24 LTS. Crearás el proyecto, el manifiesto, los puntos de entrada y todos los archivos indicados; las rutas son relativas a esa carpeta. Conserva cada laboratorio para comparar los cambios posteriores sin depender de archivos prefabricados.
 
-> **De dónde venimos:** En el [Módulo 11: Producción](/curso/javascript/11) cerraste *Práctica verificable de Producción*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **JavaScript Master: TypeScript, WASM y cómputo emergente**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: TypeScript avanzado · Avanzado · 45 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Garantizar exhaustividad en tiempo de compilación con una función auxiliar `assertNever(value: never): never`.
 - Verificar contratos de tipos con `tsc --noEmit` sin recurrir a `any` ni aserciones inseguras (`as`).
 
-> **Problema real:** Un equipo añade un nuevo estado `'cancelled'` al dominio de entregas, pero olvida actualizar el `switch` que genera la etiqueta visible en pantalla; sin verificación exhaustiva, la función devuelve `undefined` silenciosamente en producción.
+**Problema real:** Un equipo añade un nuevo estado `'cancelled'` al dominio de entregas, pero olvida actualizar el `switch` que genera la etiqueta visible en pantalla; sin verificación exhaustiva, la función devuelve `undefined` silenciosamente en producción.
 
-> **Modelo mental:** El *type checker* de TypeScript realiza análisis de flujo de control (*control-flow narrowing*): en cada `case` de `status.kind` estrecha la unión al miembro exacto, de modo que al llegar al `default` el tipo residual es `never`; si alguien agrega una variante nueva y omite su `case`, el tipo residual deja de ser asignable a `never` y `tsc` detiene la compilación antes de desplegar.
+**Modelo mental:** El *type checker* de TypeScript realiza análisis de flujo de control (*control-flow narrowing*): en cada `case` de `status.kind` estrecha la unión al miembro exacto, de modo que al llegar al `default` el tipo residual es `never`; si alguien agrega una variante nueva y omite su `case`, el tipo residual deja de ser asignable a `never` y `tsc` detiene la compilación antes de desplegar.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Unión discriminada:** Tipo unión cuyos miembros comparten una propiedad literal común (como `kind`) que permite a TypeScript distinguir cada variante de forma segura.
 - **Exhaustividad con `never`:** Patrón que fuerza al compilador a fallar si existe algún caso de una unión discriminada sin rama correspondiente.
 - **`tsc --noEmit`:** Ejecución del compilador de TypeScript exclusivamente para validar tipos sin generar archivos JavaScript de salida.
@@ -49,8 +46,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-1
@@ -129,12 +124,11 @@ Al finalizar este tema podrás:
 - Validar la estructura real de `event.data` en tiempo de ejecución dentro del worker (`MessageEvent<unknown>`) sin confiar ciegamente en los tipos compilados.
 - Comprobar la fluidez interactiva de la UI mientras el worker procesa y terminar el worker en `pagehide`.
 
-> **Problema real:** Un worker tipa su entrada como `MessageEvent<{ segments: number[] }>` y llama directamente a `event.data.segments.reduce(...)`; cuando un mensaje malformado o una versión desfasada llega por `postMessage`, el worker falla con `TypeError` no controlado porque los tipos de TypeScript se borran al compilar.
+**Problema real:** Un worker tipa su entrada como `MessageEvent<{ segments: number[] }>` y llama directamente a `event.data.segments.reduce(...)`; cuando un mensaje malformado o una versión desfasada llega por `postMessage`, el worker falla con `TypeError` no controlado porque los tipos de TypeScript se borran al compilar.
 
-> **Modelo mental:** TypeScript solo verifica tipos en tiempo de compilación (*type erasure*), mientras que `postMessage` cruza una frontera de serialización entre dos hilos de ejecución; tratar `event.data` como `unknown` y aplicar *type guards* en tiempo de ejecución convierte el worker en una frontera defensiva que siempre responde con un resultado discriminado `{ kind: "success" | "error" }`.
+**Modelo mental:** TypeScript solo verifica tipos en tiempo de compilación (*type erasure*), mientras que `postMessage` cruza una frontera de serialización entre dos hilos de ejecución; tratar `event.data` como `unknown` y aplicar *type guards* en tiempo de ejecución convierte el worker en una frontera defensiva que siempre responde con un resultado discriminado `{ kind: "success" | "error" }`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Type erasure (borrado de tipos):** Eliminación completa de las anotaciones de TypeScript al emitirse JavaScript ejecutable, por lo que no validan datos externos en runtime.
 - **Protocolo discriminado:** Contrato de mensajes estructurados con campo `kind` (`"success"` o `"error"`) que hace explícito el éxito y el fallo en la comunicación asíncrona.
 - **Evento `pagehide`:** Evento del ciclo de vida de la página recomendado para limpiar recursos como `worker.terminate()` sin romper el *back/forward cache* (bfcache).
@@ -163,8 +157,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-2
@@ -252,14 +244,12 @@ Al finalizar este tema podrás:
 - Cargar el módulo de mapa bajo demanda mediante `await import('./map-view')` con degradación elegante si falla la red.
 - Auditar la salida de `npm run build` para verificar que el chunk de mapas no se descarga en la carga inicial por un import estático accidental.
 
-> **Problema real:** Un desarrollador añade `manualChunks: { maps: ['maplibre-gl'] }` y un `await import('./map-view')`, pero deja un `import 'maplibre-gl/dist/maplibre-gl.css'` o un import estático de `maplibre-gl` en `main.ts`, provocando que el navegador descargue recursos del mapa incluso cuando el usuario nunca pulsa "Abrir mapa".
+**Problema real:** Un desarrollador añade `manualChunks: { maps: ['maplibre-gl'] }` y un `await import('./map-view')`, pero deja un `import 'maplibre-gl/dist/maplibre-gl.css'` o un import estático de `maplibre-gl` en `main.ts`, provocando que el navegador descargue recursos del mapa incluso cuando el usuario nunca pulsa "Abrir mapa".
 
-> **Modelo mental:** `manualChunks` le indica a Rollup en qué archivo agrupar un paquete, pero **no** cambia cuándo se descarga: solo un borde exclusivamente dinámico (`await import(...)`) sin ningún `import` estático paralelo en el grafo inicial hace que el chunk sea realmente diferido (*lazy*).
+**Modelo mental:** `manualChunks` le indica a Rollup en qué archivo agrupar un paquete, pero **no** cambia cuándo se descarga: solo un borde exclusivamente dinámico (`await import(...)`) sin ningún `import` estático paralelo en el grafo inicial hace que el chunk sea realmente diferido (*lazy*).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`manualChunks`:** Opción de Rollup/Vite que agrupa dependencias específicas en un archivo chunk dedicado para mejorar caché y separación de peso.
-- **Importación ansiosa (*eager import*):** `import` estático en el nivel superior que fuerza a descargar el módulo desde la carga inicial de la página.
 - **Sourcemap de producción:** Mapa que vincula código minificado con el código fuente original; desactivarlo en artefactos públicos evita exponer el código fuente sin control.
 
 #### CÓMO FUNCIONA
@@ -280,8 +270,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-3
@@ -348,7 +336,7 @@ npm run build
 npm run preview
 ```
 
-> **Trampa común:** Creer que `manualChunks` convierte automáticamente una dependencia en *lazy-loaded*: si cualquier archivo del bundle inicial importa estáticamente `maplibre-gl`, el navegador igualmente descarga el chunk `maps-*.js` al abrir la página.
+**Trampa común:** Creer que `manualChunks` convierte automáticamente una dependencia en *lazy-loaded*: si cualquier archivo del bundle inicial importa estáticamente `maplibre-gl`, el navegador igualmente descarga el chunk `maps-*.js` al abrir la página.
 
 #### Ejercicio verificable 3
 
@@ -371,12 +359,11 @@ Al finalizar este tema podrás:
 - Gestionar el estado ocupado de una acción asíncrona con `button.disabled`, `aria-busy="true"` y anuncios en una región viva (`role="status"`, `aria-live="polite"`).
 - Verificar el comportamiento accesible y el bloqueo de dobles envíos mediante pruebas automatizadas con Vitest y `jsdom`.
 
-> **Problema real:** Una confirmación de entrega implementada con `<div onclick>` no puede activarse con teclado ni aparece como botón para lectores de pantalla; además, al no deshabilitarse mientras responde la API, un doble clic registra la entrega dos veces y el usuario ciego nunca recibe confirmación de éxito o error.
+**Problema real:** Una confirmación de entrega implementada con `<div onclick>` no puede activarse con teclado ni aparece como botón para lectores de pantalla; además, al no deshabilitarse mientras responde la API, un doble clic registra la entrega dos veces y el usuario ciego nunca recibe confirmación de éxito o error.
 
-> **Modelo mental:** El navegador expone un **Árbol de Accesibilidad** paralelo al DOM que consumen lectores de pantalla y navegación por teclado: un `<button>` nativo publica automáticamente su rol, foco y activación por teclado, `aria-busy="true"` indica operación en curso y actualizar `textContent` en un `<p role="status" aria-live="polite">` dispara el anuncio auditivo sin robar el foco.
+**Modelo mental:** El navegador expone un **Árbol de Accesibilidad** paralelo al DOM que consumen lectores de pantalla y navegación por teclado: un `<button>` nativo publica automáticamente su rol, foco y activación por teclado, `aria-busy="true"` indica operación en curso y actualizar `textContent` en un `<p role="status" aria-live="polite">` dispara el anuncio auditivo sin robar el foco.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Árbol de accesibilidad:** Representación semántica del DOM (roles, nombres accesibles y estados ARIA) que el navegador expone a las tecnologías de asistencia.
 - **`aria-busy="true"`:** Atributo ARIA que señala que un control o región está procesando una actualización asíncrona.
 - **Región viva (`aria-live="polite"`):** Contenedor cuyos cambios de texto son anunciados por lectores de pantalla en cuanto terminan la locución actual.
@@ -402,8 +389,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-4
@@ -476,7 +461,7 @@ describe('confirmación accesible', () => {
 });
 ```
 
-> **Trampa común:** Quitar el contorno de foco con `outline: none` sin ofrecer un `:focus-visible` alternativo o usar `<div>` con `click` en lugar de `<button>`: ambos rompen la operación con teclado y generan fallos críticos de accesibilidad WCAG.
+**Trampa común:** Quitar el contorno de foco con `outline: none` sin ofrecer un `:focus-visible` alternativo o usar `<div>` con `click` en lugar de `<button>`: ambos rompen la operación con teclado y generan fallos críticos de accesibilidad WCAG.
 
 #### Ejercicio verificable 4
 
@@ -499,12 +484,11 @@ Al finalizar este tema podrás:
 - Evaluar límites numéricos, sesgos potenciales y explicabilidad de los factores antes de justificar ML en cliente o tecnologías Web3.
 - Diseñar señales de riesgo que asistan a una revisión humana en lugar de ejecutar sanciones automáticas opacas.
 
-> **Problema real:** Un equipo integra un modelo de caja negra de varios megabytes (o intenta grabar eventos en blockchain sin necesidad real) para penalizar automáticamente a repartidores cuando su GPS pierde señal en un túnel, generando sanciones injustas y exponiendo datos de ubicación a terceros.
+**Problema real:** Un equipo integra un modelo de caja negra de varios megabytes (o intenta grabar eventos en blockchain sin necesidad real) para penalizar automáticamente a repartidores cuando su GPS pierde señal en un túnel, generando sanciones injustas y exponiendo datos de ubicación a terceros.
 
-> **Modelo mental:** Antes de introducir ML pesado en navegador o infraestructura descentralizada, una heurística determinista y local (*pure function*) ofrece latencia cero, privacidad por diseño (los datos nunca salen del dispositivo) y total trazabilidad de qué factor (`batteryRisk`, `gpsRisk`, `delayRisk`) contribuyó al puntaje final.
+**Modelo mental:** Antes de introducir ML pesado en navegador o infraestructura descentralizada, una heurística determinista y local (*pure function*) ofrece latencia cero, privacidad por diseño (los datos nunca salen del dispositivo) y total trazabilidad de qué factor (`batteryRisk`, `gpsRisk`, `delayRisk`) contribuyó al puntaje final.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Modelo explicable:** Algoritmo cuya puntuación puede descomponerse en factores comprensibles y auditables por una persona.
 - **Inferencia local (on-device):** Ejecución del cálculo directamente en el navegador del usuario sin transmitir entradas sensibles por la red.
 - **Human-in-the-loop:** Principio de diseño donde una señal automática apoya la decisión de una persona en lugar de aplicar consecuencias irreversibles sin supervisión.
@@ -528,8 +512,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-6
@@ -556,7 +538,7 @@ console.log(deliveryRisk({ battery: 10, accuracyMeters: 120, minutesLate: 30 }))
 npx tsx src/risk/delivery-risk.ts
 ```
 
-> **Trampa común:** Acotar el techo de `delayRisk` con `Math.min(input.minutesLate / 120, 0.3)` sin validar entradas negativas (`minutesLate < 0`), lo que permitiría que una entrega adelantada produzca un término negativo que enmascare una batería crítica o un GPS impreciso.
+**Trampa común:** Acotar el techo de `delayRisk` con `Math.min(input.minutesLate / 120, 0.3)` sin validar entradas negativas (`minutesLate < 0`), lo que permitiría que una entrega adelantada produzca un término negativo que enmascare una batería crítica o un GPS impreciso.
 
 #### Ejercicio verificable 5
 
@@ -579,12 +561,11 @@ Al finalizar este tema podrás:
 - Tratar la precisión (`coords.accuracy`) y el instante de captura (`timestamp`) como parte inseparable de cada coordenada.
 - Cancelar el observador con `navigator.geolocation.clearWatch(id)` al reiniciar el seguimiento o al dispararse `pagehide`.
 
-> **Problema real:** Una app de entregas solicita geolocalización al cargar la página (lo que provoca rechazo inmediato del permiso), marca automáticamente una entrega como "en destino" con una lectura de antena celular de ±1 200 m de error, y deja `watchPosition` activo drenando la batería tras cerrar la vista.
+**Problema real:** Una app de entregas solicita geolocalización al cargar la página (lo que provoca rechazo inmediato del permiso), marca automáticamente una entrega como "en destino" con una lectura de antena celular de ±1 200 m de error, y deja `watchPosition` activo drenando la batería tras cerrar la vista.
 
-> **Modelo mental:** La Geolocation API no devuelve un punto exacto sino un círculo de incertidumbre (`latitude`, `longitude`, `accuracyMeters`) válido en un instante (`capturedAt`); además, cada llamada a `watchPosition` registra una suscripción de hardware en el navegador que debe emparejarse con `clearWatch(id)` para no duplicar observadores ni agotar la batería.
+**Modelo mental:** La Geolocation API no devuelve un punto exacto sino un círculo de incertidumbre (`latitude`, `longitude`, `accuracyMeters`) válido en un instante (`capturedAt`); además, cada llamada a `watchPosition` registra una suscripción de hardware en el navegador que debe emparejarse con `clearWatch(id)` para no duplicar observadores ni agotar la batería.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`watchPosition` / `clearWatch`:** Pareja de métodos de la Geolocation API para iniciar y detener la observación continua de cambios de ubicación.
 - **`coords.accuracy`:** Radio de incertidumbre en metros con un nivel de confianza aproximado del 95 % alrededor de la coordenada reportada.
 - **Fallback manual:** Alternativa de entrada explícita que mantiene operable el flujo cuando el usuario deniega el permiso o el sensor falla.
@@ -607,8 +588,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-7
@@ -665,7 +644,7 @@ window.addEventListener('pagehide', () => detener(), { once: true });
 npm run dev
 ```
 
-> **Trampa común:** Volver a llamar a `iniciarUbicacion(...)` al hacer clic repetidas veces en `#share` sin ejecutar primero `detener()`: se acumulan múltiples `watchPosition` simultáneos disparando callbacks duplicados y consumiendo GPS innecesariamente.
+**Trampa común:** Volver a llamar a `iniciarUbicacion(...)` al hacer clic repetidas veces en `#share` sin ejecutar primero `detener()`: se acumulan múltiples `watchPosition` simultáneos disparando callbacks duplicados y consumiendo GPS innecesariamente.
 
 #### Ejercicio verificable 6
 
@@ -688,12 +667,11 @@ Al finalizar este tema podrás:
 - Implementar un borrador temporal en `sessionStorage` (`saveDraft`/`loadDraft`) con recuperación segura ante JSON corrupto.
 - Explicar por qué las credenciales de sesión nunca deben guardarse en almacenamientos legibles por JavaScript.
 
-> **Problema real:** Una aplicación guarda tokens JWT en `localStorage` o `sessionStorage`, permitiendo que cualquier dependencia comprometida o XSS robe la sesión con una sola línea, o guarda borradores en `localStorage` haciendo que dos pestañas abiertas del mismo operador se sobrescriban mutuamente.
+**Problema real:** Una aplicación guarda tokens JWT en `localStorage` o `sessionStorage`, permitiendo que cualquier dependencia comprometida o XSS robe la sesión con una sola línea, o guarda borradores en `localStorage` haciendo que dos pestañas abiertas del mismo operador se sobrescriban mutuamente.
 
-> **Modelo mental:** Cada mecanismo de almacenamiento del navegador tiene un límite de aislamiento distinto: `sessionStorage` vive aislado por pestaña y se borra al cerrarla (ideal para borradores); `localStorage` persiste entre pestañas del mismo origen; `IndexedDB` ofrece transacciones asíncronas para volúmenes grandes y búsquedas por índice; y las cookies con `HttpOnly` + `Secure` + `SameSite` son el único canal inaccesible desde `document.cookie` para sesiones autenticadas.
+**Modelo mental:** Cada mecanismo de almacenamiento del navegador tiene un límite de aislamiento distinto: `sessionStorage` vive aislado por pestaña y se borra al cerrarla (ideal para borradores); `localStorage` persiste entre pestañas del mismo origen; `IndexedDB` ofrece transacciones asíncronas para volúmenes grandes y búsquedas por índice; y las cookies con `HttpOnly` + `Secure` + `SameSite` son el único canal inaccesible desde `document.cookie` para sesiones autenticadas.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`sessionStorage`:** Almacenamiento síncrono clave-valor acotado al ciclo de vida de una única pestaña del navegador.
 - **Cookie `HttpOnly`:** Cookie que el navegador envía automáticamente en peticiones HTTP pero oculta a JavaScript para mitigar robo de sesión por XSS.
 - **`IndexedDB`:** Base de datos transaccional asíncrona integrada en el navegador, apta para grandes volúmenes de datos estructurados y trabajo offline.
@@ -704,8 +682,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-8
@@ -748,7 +724,7 @@ input.addEventListener('input', () => {
 npm run dev
 ```
 
-> **Trampa común:** Asumir que lo leído de `sessionStorage` siempre es JSON válido del esquema actual: sin un `try/catch` en `loadDraft()`, un valor corrupto o editado manualmente rompe el arranque de toda la pantalla.
+**Trampa común:** Asumir que lo leído de `sessionStorage` siempre es JSON válido del esquema actual: sin un `try/catch` en `loadDraft()`, un valor corrupto o editado manualmente rompe el arranque de toda la pantalla.
 
 #### Ejercicio verificable 7
 
@@ -771,12 +747,11 @@ Al finalizar este tema podrás:
 - Escapar entradas dinámicas de usuario de forma segura con `RegExp.escape()` para evitar inyección de metacaracteres en patrones construidos en runtime.
 - Reconocer riesgos de *catastrophic backtracking* (ReDoS) y cuándo reemplazar una regex compleja por un parser explícito.
 
-> **Problema real:** Una expresión regular sin anclas (`/[A-Z]{2}-\d{4}-\d{6}/`) acepta cadenas con basura alrededor como `"prefijo-CO-2026-000123"`, y construir `new RegExp(busqueda)` sin escapar falla o altera el significado cuando la búsqueda del usuario contiene paréntesis como `"CO-2026 (urgente)"`.
+**Problema real:** Una expresión regular sin anclas (`/[A-Z]{2}-\d{4}-\d{6}/`) acepta cadenas con basura alrededor como `"prefijo-CO-2026-000123"`, y construir `new RegExp(busqueda)` sin escapar falla o altera el significado cuando la búsqueda del usuario contiene paréntesis como `"CO-2026 (urgente)"`.
 
-> **Modelo mental:** El motor de expresiones regulares de V8 (Irregexp) evalúa patrones mediante retroceso (*backtracking*): las anclas `^` y `$` obligan a validar la cadena completa, `normalize('NFC')` unifica representaciones equivalentes de caracteres Unicode antes de comparar y `RegExp.escape` neutraliza metacaracteres como `(`, `)`, `*` o `+` cuando la búsqueda proviene del usuario.
+**Modelo mental:** El motor de expresiones regulares de V8 (Irregexp) evalúa patrones mediante retroceso (*backtracking*): las anclas `^` y `$` obligan a validar la cadena completa, `normalize('NFC')` unifica representaciones equivalentes de caracteres Unicode antes de comparar y `RegExp.escape` neutraliza metacaracteres como `(`, `)`, `*` o `+` cuando la búsqueda proviene del usuario.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Grupos de captura nombrados (`(?<country>...)`):** Subpatrones accesibles por nombre en `match.groups`, mejorando legibilidad frente a índices posicionales.
 - **Normalización Unicode (`NFC`):** Conversión de secuencias Unicode equivalentes (por ejemplo `e` + acento combinante) a su forma compuesta canónica antes de validar o comparar.
 - **Catastrophic backtracking (ReDoS):** Explosión exponencial del tiempo de evaluación de una regex con cuantificadores anidados ambiguos frente a entradas adversarias.
@@ -787,8 +762,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 const busqueda = 'CO-2026 (urgente)';
@@ -830,7 +803,7 @@ for (const invalid of ['prefijo-CO-2026-000123', 'CO-2026-123']) {
 npx tsx src/demo.ts
 ```
 
-> **Trampa común:** Omitir las anclas `^` y `$` en validadores de formato o usar cuantificadores anidados como `(a+)+$` sobre entradas no confiables: lo primero deja pasar prefijos/sufijos inválidos y lo segundo puede congelar el hilo principal por *backtracking* exponencial.
+**Trampa común:** Omitir las anclas `^` y `$` en validadores de formato o usar cuantificadores anidados como `(a+)+$` sobre entradas no confiables: lo primero deja pasar prefijos/sufijos inválidos y lo segundo puede congelar el hilo principal por *backtracking* exponencial.
 
 #### Ejercicio verificable 8
 
@@ -853,12 +826,11 @@ Al finalizar este tema podrás:
 - Reconocer cuándo aplicar Factory, Strategy, Observer y Pub/Sub en arquitecturas de frontend.
 - Justificar por qué la inyección de dependencias explícita evita el acoplamiento y los problemas de testing de un Singleton global.
 
-> **Problema real:** Un planificador de rutas acumula un bloque `if/else if` gigante acoplado a todas las políticas de negocio, muta `delivery.routes` in-place con `.sort()` afectando otras vistas, y guarda la estrategia activa en un Singleton global que contamina los tests paralelos.
+**Problema real:** Un planificador de rutas acumula un bloque `if/else if` gigante acoplado a todas las políticas de negocio, muta `delivery.routes` in-place con `.sort()` afectando otras vistas, y guarda la estrategia activa en un Singleton global que contamina los tests paralelos.
 
-> **Modelo mental:** En JavaScript las funciones son valores de primera clase: el patrón Strategy se reduce a pasar una función pura que cumple un contrato común `(delivery) => route`, mientras que `toSorted()` devuelve una copia ordenada sin mutar el array original y pasar las dependencias como argumentos elimina el estado global oculto.
+**Modelo mental:** En JavaScript las funciones son valores de primera clase: el patrón Strategy se reduce a pasar una función pura que cumple un contrato común `(delivery) => route`, mientras que `toSorted()` devuelve una copia ordenada sin mutar el array original y pasar las dependencias como argumentos elimina el estado global oculto.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Strategy:** Patrón de comportamiento que encapsula algoritmos intercambiables detrás de una interfaz común (en JS, una función) para elegirlos en tiempo de ejecución.
 - **Observer / Pub-Sub:** Patrones de notificación donde los productores publican cambios o eventos sin acoplarse a la implementación concreta de los consumidores.
 - **Inyección explícita frente a Singleton:** Pasar dependencias por parámetro facilita sustituir implementaciones y aislar pruebas, a diferencia de una instancia global compartida.
@@ -883,8 +855,6 @@ classDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-10
@@ -922,7 +892,7 @@ console.log(planRoute(delivery, strategies.lowBattery).id);
 npx tsx src/demo.ts
 ```
 
-> **Trampa común:** Usar `routes.sort(...)` en lugar de `routes.toSorted(...)` dentro de una estrategia: `.sort()` muta el array `delivery.routes` original como efecto lateral, alterando el orden que reciben otras partes de la aplicación.
+**Trampa común:** Usar `routes.sort(...)` en lugar de `routes.toSorted(...)` dentro de una estrategia: `.sort()` muta el array `delivery.routes` original como efecto lateral, alterando el orden que reciben otras partes de la aplicación.
 
 #### Ejercicio verificable 9
 
@@ -945,12 +915,11 @@ Al finalizar este tema podrás:
 - Validar cada mensaje recibido con `JSON.parse` dentro de `try/catch` y comprobar su contrato (`id`, `type`) antes de pasarlo a la UI.
 - Diseñar estrategias de *heartbeat* y reconexión con *backoff* exponencial evitando duplicar listeners o suscripciones.
 
-> **Problema real:** Un cliente WebSocket asume que todo mensaje del servidor autenticado es JSON válido y confía en el evento `open` sin cerrar sockets previos al reconectar: un mensaje malformado derriba el manejador y cada microcorte de red crea una nueva conexión paralela que duplica cada notificación en pantalla.
+**Problema real:** Un cliente WebSocket asume que todo mensaje del servidor autenticado es JSON válido y confía en el evento `open` sin cerrar sockets previos al reconectar: un mensaje malformado derriba el manejador y cada microcorte de red crea una nueva conexión paralela que duplica cada notificación en pantalla.
 
-> **Modelo mental:** Un WebSocket mantiene una conexión TCP persistente bidireccional cuyo estado (`connecting`, `connected`, `disconnected`) debe modelarse explícitamente: incluso en un canal autenticado, cada trama entrante es una frontera externa no confiable que debe validarse, y el cierre ordenado con código `1000` evita fugas de sockets en el servidor.
+**Modelo mental:** Un WebSocket mantiene una conexión TCP persistente bidireccional cuyo estado (`connecting`, `connected`, `disconnected`) debe modelarse explícitamente: incluso en un canal autenticado, cada trama entrante es una frontera externa no confiable que debe validarse, y el cierre ordenado con código `1000` evita fugas de sockets en el servidor.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **WebSocket:** Protocolo full-duplex sobre una única conexión TCP que permite al servidor empujar eventos al navegador con baja latencia.
 - **Heartbeat (ping/pong):** Intercambio periódico de mensajes livianos para detectar conexiones "zombi" caídas silenciosamente por proxies o redes móviles.
 - **Backoff exponencial con jitter:** Espera progresivamente mayor con variación aleatoria entre reintentos de reconexión para evitar saturar el servidor tras un reinicio masivo.
@@ -961,8 +930,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-12
@@ -1032,7 +999,7 @@ npm run socket
 npm run dev
 ```
 
-> **Trampa común:** Volver a crear `new WebSocket(url)` en un reintento sin cerrar ni limpiar la instancia anterior, o insertar los datos del evento con `innerHTML`: lo primero duplica eventos en pantalla y lo segundo abre XSS si algún campo del evento proviene de otro usuario.
+**Trampa común:** Volver a crear `new WebSocket(url)` en un reintento sin cerrar ni limpiar la instancia anterior, o insertar los datos del evento con `innerHTML`: lo primero duplica eventos en pantalla y lo segundo abre XSS si algún campo del evento proviene de otro usuario.
 
 #### Ejercicio verificable 10
 
@@ -1055,12 +1022,11 @@ Al finalizar este tema podrás:
 - Decodificar un paquete binario GPS de 8 bytes validando su instancia y longitud exacta (`buffer.byteLength !== 8`) antes de leer.
 - Especificar explícitamente el *endianness* (`false` para *big-endian*) con `DataView.getInt32` para que el protocolo no dependa de la arquitectura de CPU.
 
-> **Problema real:** Un rastreador GPS envía coordenadas en formato binario *big-endian* (orden de red), pero el cliente JavaScript las lee con `new Int32Array(buffer)`: en procesadores x86/ARM (*little-endian*) los bytes se interpretan al revés y las entregas aparecen en medio del océano.
+**Problema real:** Un rastreador GPS envía coordenadas en formato binario *big-endian* (orden de red), pero el cliente JavaScript las lee con `new Int32Array(buffer)`: en procesadores x86/ARM (*little-endian*) los bytes se interpretan al revés y las entregas aparecen en medio del océano.
 
-> **Modelo mental:** `ArrayBuffer` es únicamente un bloque contiguo de bytes sin tipo ni orden; los *Typed Arrays* (`Int32Array`, `Float64Array`) leen usando el *endianness* nativo de la máquina (rápidos para cómputo numérico homogéneo), mientras que `DataView` permite leer campos heterogéneos en desplazamientos arbitrarios declarando explícitamente *big-endian* (`false`) o *little-endian* (`true`).
+**Modelo mental:** `ArrayBuffer` es únicamente un bloque contiguo de bytes sin tipo ni orden; los *Typed Arrays* (`Int32Array`, `Float64Array`) leen usando el *endianness* nativo de la máquina (rápidos para cómputo numérico homogéneo), mientras que `DataView` permite leer campos heterogéneos en desplazamientos arbitrarios declarando explícitamente *big-endian* (`false`) o *little-endian* (`true`).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`ArrayBuffer`:** Bloque fijo de memoria binaria cruda que no se lee directamente, sino a través de una vista.
 - **`DataView`:** Vista flexible sobre un `ArrayBuffer` que lee y escribe enteros y flotantes en cualquier desplazamiento con *endianness* explícito.
 - **Endianness (big-endian / little-endian):** Orden en el que se almacenan los bytes de un número multibyte (byte más significativo primero en big-endian, estándar en protocolos de red).
@@ -1071,8 +1037,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-13
@@ -1114,7 +1078,7 @@ try {
 npx tsx src/demo.ts
 ```
 
-> **Trampa común:** Usar `Int32Array` para decodificar un protocolo de red sin controlar el *endianness* o leer sin comprobar `buffer.byteLength`: lo primero corrompe los valores en arquitecturas con distinto orden de bytes y lo segundo lanza un `RangeError` inesperado o lee basura parcial.
+**Trampa común:** Usar `Int32Array` para decodificar un protocolo de red sin controlar el *endianness* o leer sin comprobar `buffer.byteLength`: lo primero corrompe los valores en arquitecturas con distinto orden de bytes y lo segundo lanza un `RangeError` inesperado o lee basura parcial.
 
 #### Ejercicio verificable 11
 
@@ -1137,12 +1101,11 @@ Al finalizar este tema podrás:
 - Aislar capacidades emergentes detrás de un adaptador propio (`formatDeliveryInstant`, `supportsTemporal`) con fallback estable sobre `Date` + `Intl.DateTimeFormat`.
 - Consumir generadores asíncronos con `Array.fromAsync()` y validar instantes ISO antes de formatearlos.
 
-> **Problema real:** Un proyecto adopta `Temporal` directamente en veinte componentes sin adaptador ni comprobación de soporte; en navegadores que todavía no lo implementan nativamente la aplicación falla con `ReferenceError: Temporal is not defined`, y cargar un polyfill completo sin evaluar su peso infla el bundle inicial innecesariamente.
+**Problema real:** Un proyecto adopta `Temporal` directamente en veinte componentes sin adaptador ni comprobación de soporte; en navegadores que todavía no lo implementan nativamente la aplicación falla con `ReferenceError: Temporal is not defined`, y cargar un polyfill completo sin evaluar su peso infla el bundle inicial innecesariamente.
 
-> **Modelo mental:** Las propuestas de ECMAScript recorren etapas TC39 (Stage 0 → Stage 4) y llegan de forma escalonada a V8, SpiderMonkey y JavaScriptCore: encapsular el formato temporal en un adaptador (`src/platform/time.js`) respaldado por `Date` + `Intl` permite aprovechar nuevas APIs cuando existan (`typeof globalThis.Temporal !== 'undefined'`) sin romper los entornos objetivo.
+**Modelo mental:** Las propuestas de ECMAScript recorren etapas TC39 (Stage 0 → Stage 4) y llegan de forma escalonada a V8, SpiderMonkey y JavaScriptCore: encapsular el formato temporal en un adaptador (`src/platform/time.js`) respaldado por `Date` + `Intl` permite aprovechar nuevas APIs cuando existan (`typeof globalThis.Temporal !== 'undefined'`) sin romper los entornos objetivo.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **TC39:** Comité técnico de ECMA responsable de evolucionar el estándar ECMAScript mediante etapas de madurez (Stage 0 a Stage 4).
 - **`Temporal`:** API moderna de fechas, horas y zonas horarias inmutables diseñada para superar las limitaciones históricas de `Date`.
 - **`Array.fromAsync()`:** Método estándar que materializa un iterable asíncrono (como un `async function*`) en un array resolviendo cada elemento en orden.
@@ -1163,8 +1126,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 async function* paginasDeEntregas() {
@@ -1207,7 +1168,7 @@ console.log('Temporal disponible:', supportsTemporal());
 npx tsx src/demo.ts
 ```
 
-> **Trampa común:** Construir `new Date(iso)` y pasarlo directamente a `Intl.DateTimeFormat.format()` sin validar `Number.isNaN(instant.getTime())`: una cadena malformada produce un `Invalid Date` que lanza un `RangeError` genérico lejos de donde entró el dato inválido.
+**Trampa común:** Construir `new Date(iso)` y pasarlo directamente a `Intl.DateTimeFormat.format()` sin validar `Number.isNaN(instant.getTime())`: una cadena malformada produce un `Invalid Date` que lanza un `RangeError` genérico lejos de donde entró el dato inválido.
 
 #### Ejercicio verificable 12
 
@@ -1230,12 +1191,11 @@ Al finalizar este tema podrás:
 - Garantizar la liberación determinista de múltiples recursos en orden inverso (LIFO) mediante `DisposableStack`, `use()` y `defer()`.
 - Predecir el orden exacto de cierre al salir de un bloque por `return`, finalización normal o excepción.
 
-> **Problema real:** Una función que abre una conexión a base de datos, un archivo temporal y una caché usa varios `try/finally` anidados; al añadir un `return` temprano o lanzarse una excepción en el segundo paso, el primer recurso queda abierto fugando descriptores de archivo hasta tumbar el proceso Node.js.
+**Problema real:** Una función que abre una conexión a base de datos, un archivo temporal y una caché usa varios `try/finally` anidados; al añadir un `return` temprano o lanzarse una excepción en el segundo paso, el primer recurso queda abierto fugando descriptores de archivo hasta tumbar el proceso Node.js.
 
-> **Modelo mental:** `using` y `await using` ligan la vida de un recurso al alcance léxico del bloque (similar a RAII en C++/Rust o `with` en Python): cuando el bloque termina —sea por `return` o por `throw`—, el motor invoca automáticamente `[Symbol.dispose]()` o `await [Symbol.asyncDispose]()` en estricto orden inverso al de declaración (LIFO), y `DisposableStack` agrupa recursos dinámicos y callbacks `defer()` bajo la misma garantía.
+**Modelo mental:** `using` y `await using` ligan la vida de un recurso al alcance léxico del bloque (similar a RAII en C++/Rust o `with` en Python): cuando el bloque termina —sea por `return` o por `throw`—, el motor invoca automáticamente `[Symbol.dispose]()` o `await [Symbol.asyncDispose]()` en estricto orden inverso al de declaración (LIFO), y `DisposableStack` agrupa recursos dinámicos y callbacks `defer()` bajo la misma garantía.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`using` / `await using`:** Declaraciones léxicas de ECMAScript que invocan automáticamente el método de limpieza de un recurso al salir de su bloque.
 - **`Symbol.dispose` / `Symbol.asyncDispose`:** Símbolos bien conocidos que definen el contrato de liberación síncrona y asíncrona de un objeto.
 - **`DisposableStack`:** Contenedor LIFO que registra varios recursos (`use`) y funciones de limpieza (`defer`) para liberarlos todos juntos al salir del ámbito.
@@ -1263,8 +1223,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 class Conexion {
@@ -1325,7 +1283,7 @@ borra temporales
 cierra reporte.csv
 ```
 
-> **Trampa común:** Declarar un recurso con `[Symbol.asyncDispose]()` usando `using` en vez de `await using`: `using` busca únicamente `[Symbol.dispose]()` y falla con `TypeError`, dejando sin esperar el vaciado asíncrono del recurso.
+**Trampa común:** Declarar un recurso con `[Symbol.asyncDispose]()` usando `using` en vez de `await using`: `using` busca únicamente `[Symbol.dispose]()` y falla con `TypeError`, dejando sin esperar el vaciado asíncrono del recurso.
 
 #### Ejercicio verificable 13
 
@@ -1348,12 +1306,11 @@ Al finalizar este tema podrás:
 - Envolver la invocación WASM con un fallback en JavaScript puro para que un fallo al descargar o instanciar el `.wasm` nunca rompa la aplicación.
 - Evaluar el coste fijo de carga e instanciación frente al volumen de cómputo antes de decidir si WASM supera a JavaScript optimizado por V8.
 
-> **Problema real:** Un equipo reescribe una fórmula aritmética sencilla en Rust/WASM esperando "velocidad nativa", pero el tiempo de descarga, compilación e instanciación del `.wasm` más el cruce de la frontera JS↔WASM hace que la pantalla tarde más que con una sola línea en JavaScript puro.
+**Problema real:** Un equipo reescribe una fórmula aritmética sencilla en Rust/WASM esperando "velocidad nativa", pero el tiempo de descarga, compilación e instanciación del `.wasm` más el cruce de la frontera JS↔WASM hace que la pantalla tarde más que con una sola línea en JavaScript puro.
 
-> **Modelo mental:** WebAssembly ejecuta bytecode compilado a código máquina con rendimiento predecible para bucles numéricos densos, procesamiento binario, audio/video o codecs, pero conlleva un coste fijo de carga (`init()`) y serialización al cruzar entre memoria lineal de WASM y el heap de V8; solo compensa cuando el cómputo amortiza ese coste fijo, y siempre conviene mantener un fallback JS para degradación segura.
+**Modelo mental:** WebAssembly ejecuta bytecode compilado a código máquina con rendimiento predecible para bucles numéricos densos, procesamiento binario, audio/video o codecs, pero conlleva un coste fijo de carga (`init()`) y serialización al cruzar entre memoria lineal de WASM y el heap de V8; solo compensa cuando el cómputo amortiza ese coste fijo, y siempre conviene mantener un fallback JS para degradación segura.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **WebAssembly (WASM):** Formato binario portable de bajo nivel que se ejecuta junto a JavaScript en el navegador o Node.js dentro de un entorno aislado con memoria lineal.
 - **`wasm-bindgen`:** Herramienta del ecosistema Rust que genera los enlaces JavaScript/TypeScript necesarios para llamar funciones Rust compiladas a `.wasm`.
 - **Fallback JavaScript:** Implementación equivalente en JS que se ejecuta dentro del `catch` si el módulo `.wasm` no puede cargarse o instanciarse.
@@ -1377,8 +1334,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-5
@@ -1432,7 +1387,7 @@ const output = document.querySelector<HTMLOutputElement>('#score')!;
 output.value = String(await routeScore(12.5, 2));
 ```
 
-> **Trampa común:** Llamar a `route_score(...)` antes de completar `await init()`, o invocar `await init()` sin comprobar si el coste del cruce JS↔WASM y la descarga del `.wasm` realmente mejoran el rendimiento para un cálculo trivial.
+**Trampa común:** Llamar a `route_score(...)` antes de completar `await init()`, o invocar `await init()` sin comprobar si el coste del cruce JS↔WASM y la descarga del `.wasm` realmente mejoran el rendimiento para un cálculo trivial.
 
 #### Ejercicio verificable 14
 
@@ -1455,15 +1410,13 @@ Al finalizar este tema podrás:
 - Implementar el ciclo de vida completo (`install` para precachear el shell y assets, `activate` para limpiar cachés obsoletas y `fetch` con estrategia *network-first* y fallback `503`).
 - Distinguir entre conservar el último estado conocido offline y emitir una confirmación falsa cuando no hay red.
 
-> **Problema real:** Un Service Worker cachea indefinidamente `/index.html` con estrategia *cache-first* sin versionar la caché ni limpiar versiones viejas en `activate`: tras desplegar una actualización, los usuarios cargan el HTML antiguo que apunta a chunks JS con hashes que ya no existen en el servidor.
+**Problema real:** Un Service Worker cachea indefinidamente `/index.html` con estrategia *cache-first* sin versionar la caché ni limpiar versiones viejas en `activate`: tras desplegar una actualización, los usuarios cargan el HTML antiguo que apunta a chunks JS con hashes que ya no existen en el servidor.
 
-> **Modelo mental:** Un Service Worker actúa como un proxy programable en un hilo separado entre la aplicación web, la red y `Cache Storage`: durante `install` prepara la nueva caché versionada (`academia-lab-shell-v1`), durante `activate` elimina cachés de versiones anteriores, y en `fetch` decide por petición si priorizar la red (*network-first*) o la caché (*cache-first*), devolviendo una respuesta explícita `503` si ambos fallan.
+**Modelo mental:** Un Service Worker actúa como un proxy programable en un hilo separado entre la aplicación web, la red y `Cache Storage`: durante `install` prepara la nueva caché versionada (`academia-lab-shell-v1`), durante `activate` elimina cachés de versiones anteriores, y en `fetch` decide por petición si priorizar la red (*network-first*) o la caché (*cache-first*), devolviendo una respuesta explícita `503` si ambos fallan.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Service Worker:** Worker dirigido por eventos que intercepta peticiones de red del origen y gestiona caché offline de forma independiente a la pestaña.
 - **Cache Storage API:** Almacenamiento de pares `Request`/`Response` versionable por nombre de caché para servir assets y respuestas offline.
-- **Estrategia *network-first*:** Patrón que intenta obtener primero la respuesta fresca de la red y recurre a `caches.match()` únicamente cuando la red falla.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -1484,8 +1437,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-11
@@ -1550,7 +1501,7 @@ npm run build
 npm run preview
 ```
 
-> **Trampa común:** Registrar el Service Worker en modo desarrollo (`npm run dev`) o interceptar peticiones `POST` y orígenes de terceros dentro del evento `fetch`: en desarrollo la caché interfiere con HMR de Vite, y cachear mutaciones `POST` puede corromper operaciones no idempotentes.
+**Trampa común:** Registrar el Service Worker en modo desarrollo (`npm run dev`) o interceptar peticiones `POST` y orígenes de terceros dentro del evento `fetch`: en desarrollo la caché interfiere con HMR de Vite, y cachear mutaciones `POST` puede corromper operaciones no idempotentes.
 
 #### Ejercicio verificable 15
 
@@ -1560,4 +1511,40 @@ En el manejador `fetch` del Service Worker del ejemplo, ¿por qué comienza con 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 13: Proyecto final](/curso/javascript/13) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador — SPA sin framework**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **JavaScript Master: TypeScript, WASM y cómputo emergente** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **JavaScript Master: TypeScript, WASM y cómputo emergente** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **JavaScript Master: TypeScript, WASM y cómputo emergente** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

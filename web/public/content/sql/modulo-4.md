@@ -1,7 +1,5 @@
 # Módulo 4: Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas
 
-> **De dónde venimos:** En el [Módulo 3: Agregaciones y GROUP BY](/curso/sql/3) dejaste listo en `~/labs/sql/tienda-aurora`: *Reportes agregados de inventario y valor por categoría sobre aurora.db*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas**.
-
 ## Aprende construyendo
 
 ### Tema 1: Por qué no meter todo en una tabla gigante (1FN, 2FN y 3FN sin fórmulas raras) · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - crear `clientes`, `pedidos` e `items_pedido` en `aurora.db`: Modela una relación muchos-a-muchos (N:M) real entre pedidos y productos
 - guardar `precio_unitario_centavos` en `items_pedido`: Así un cambio futuro de precio en `productos` no altera facturas históricas
 
-> **Antes de empezar:** Si guardas el email del cliente repetido en cada fila de pedido, el día que cambie su correo tendrás que actualizar 40 filas (y si olvidas una, tendrás datos contradictorios).
+**Problema real:** Una tabla plana con «cliente_email, producto_1, producto_2, producto_3» no soporta 10 productos y duplica datos por todas partes.
 
-> **Problema real:** Una tabla plana con «cliente_email, producto_1, producto_2, producto_3» no soporta 10 productos y duplica datos por todas partes.
-
-> **Modelo mental:** Normalizar hasta **3FN** significa tres reglas simples de sentido común: **1FN** (un solo dato por celda, sin listas separadas por coma), **2FN** (cada dato depende de toda la clave) y **3FN** (cada tabla guarda solo lo suyo: clientes en `clientes`, productos en `productos`, compras en `pedidos`).
+**Modelo mental:** Normalizar hasta **3FN** significa tres reglas simples de sentido común: **1FN** (un solo dato por celda, sin listas separadas por coma), **2FN** (cada dato depende de toda la clave) y **3FN** (cada tabla guarda solo lo suyo: clientes en `clientes`, productos en `productos`, compras en `pedidos`).
 
 #### Cómo funciona
 
@@ -34,10 +30,9 @@ flowchart LR
 2. **Crear `clientes`, `pedidos` e `items_pedido` en `aurora.db`:** Modela una relación muchos-a-muchos (N:M) real entre pedidos y productos.
 3. **Guardar `precio_unitario_centavos` en `items_pedido`:** Así un cambio futuro de precio en `productos` no altera facturas históricas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`FOREIGN KEY`:** Regla que exige que el ID guardado en una tabla exista realmente en la tabla padre.
 - **Tabla puente (`items_pedido`):** Tabla intermedia que resuelve una relación muchos-a-muchos (un pedido tiene muchos productos y un producto está en muchos pedidos).
-
 
 [Laboratorio visual interactivo: Explorador de INNER, LEFT, RIGHT y FULL JOIN](/visuals/temas/sql/joins-e-indices.html)
 
@@ -47,8 +42,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `13_modelo_relacional.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 aurora.db < 13_modelo_relacional.sql && sqlite3 aurora.db ".tables"`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `13_modelo_relacional.sql`:
 
@@ -85,18 +78,15 @@ sqlite3 aurora.db < 13_modelo_relacional.sql && sqlite3 aurora.db ".tables"
 
 Acabas de crear el modelo relacional profesional de Tienda Aurora dentro de `aurora.db`.
 
-> **Salida esperada:**
-> ```text
-> clientes  items_pedido  pedidos  productos
-> ```
+**Salida esperada:**
+```text
+clientes  items_pedido  pedidos  productos
+```
 
 > **Trampa común:** Olvidar guardar el precio histórico en `items_pedido`: si subes el precio del café el próximo mes, tus ventas pasadas cambiarían de total.
 
-> **Si algo falla:**
-> - **SQLite no valida claves foráneas por defecto:** Recuerda ejecutar `PRAGMA foreign_keys = ON;` en cada conexión (en PostgreSQL siempre están activas).
-
-> **Dudas frecuentes:**
-> - *¿Cuándo se desnormaliza intencionalmente?* Solo al medir un cuello de botella real en reportes masivos, nunca antes de diseñar bien en 3FN.
+**Si algo falla:**
+- **SQLite no valida claves foráneas por defecto:** Recuerda ejecutar `PRAGMA foreign_keys = ON;` en cada conexión (en PostgreSQL siempre están activas).
 
 #### Ejercicio verificable 1
 ¿Por qué guardamos `precio_unitario_centavos` dentro de `items_pedido` aunque `productos` ya tiene `precio_centavos`?
@@ -116,11 +106,9 @@ Al terminar este tema sabrás:
 - insertar 3 pedidos con múltiples ítems: Usando IDs reales de `productos` en `aurora.db`
 - verificar conteo en las 4 tablas: Confirmas que toda la tienda tiene datos coherentes
 
-> **Antes de empezar:** Carguemos clientes y pedidos reales en `aurora.db` para trabajar en todos los módulos siguientes (JOINs, CTEs, ventanas, índices y transacciones).
+**Problema real:** Intentar insertar un pedido con `cliente_id = 999` que no existe rompe la integridad si no hay `FOREIGN KEY`.
 
-> **Problema real:** Intentar insertar un pedido con `cliente_id = 999` que no existe rompe la integridad si no hay `FOREIGN KEY`.
-
-> **Modelo mental:** La clave foránea es un guardia en la puerta de `pedidos`: comprueba que el `cliente_id` exista en `clientes` antes de aceptar la compra.
+**Modelo mental:** La clave foránea es un guardia en la puerta de `pedidos`: comprueba que el `cliente_id` exista en `clientes` antes de aceptar la compra.
 
 #### Cómo funciona
 
@@ -135,7 +123,7 @@ flowchart LR
 2. **Insertar 3 pedidos con múltiples ítems:** Usando IDs reales de `productos` en `aurora.db`.
 3. **Verificar conteo en las 4 tablas:** Confirmas que toda la tienda tiene datos coherentes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Integridad referencial:** Garantía de que no existen filas huérfanas apuntando a registros inexistentes.
 
 </details>
@@ -144,8 +132,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `14_datos_pedidos.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `13_modelo_relacional.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 14_datos_pedidos.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `14_datos_pedidos.sql`:
 
@@ -179,19 +165,16 @@ sqlite3 -header -column aurora.db < 14_datos_pedidos.sql
 
 Fíjate en Sofía (`id = 3`): existe como cliente pero aún no tiene pedidos, lo cual será clave en el próximo módulo.
 
-> **Salida esperada:**
-> ```text
-> clientes  pedidos  items
-> 3         3        5
-> ```
+**Salida esperada:**
+```text
+clientes  pedidos  items
+3         3        5
+```
 
 > **Trampa común:** Usar `ON DELETE CASCADE` sin pensar en `clientes -> pedidos`: borrar un cliente borraría su historial contable y fiscal. Úsalo solo en hijos dependientes como `pedidos -> items_pedido`.
 
-> **Si algo falla:**
-> - **Error `FOREIGN KEY constraint failed`:** Asegúrate de haber ejecutado `13_modelo_relacional.sql` y que los IDs referenciados existen.
-
-> **Dudas frecuentes:**
-> - *¿Es mejor `ON DELETE RESTRICT` para clientes?* Sí: impide borrar un cliente que ya tiene facturas asociadas.
+**Si algo falla:**
+- **Error `FOREIGN KEY constraint failed`:** Asegúrate de haber ejecutado `13_modelo_relacional.sql` y que los IDs referenciados existen.
 
 #### Ejercicio verificable 2
 ¿Por qué `ON DELETE CASCADE` tiene sentido entre `pedidos` e `items_pedido`, pero suele evitarse entre `clientes` y `pedidos`?
@@ -211,11 +194,9 @@ Al terminar este tema sabrás:
 - preferir `check` para estados permitidos: Ejemplo: `estado IN ("PENDIENTE","PAGADO","ENVIADO","CANCELADO")`
 - comprobar las reglas con `.schema`: Inspecciona el contrato real guardado en `aurora.db`
 
-> **Antes de empezar:** El esquema SQL no es solo almacenamiento pasivo: es un contrato que rechaza datos corruptos desde cualquier aplicación o script.
+**Problema real:** Dos peticiones concurrentes insertan dos filas duplicadas del mismo producto dentro del mismo pedido.
 
-> **Problema real:** Dos peticiones concurrentes insertan dos filas duplicadas del mismo producto dentro del mismo pedido.
-
-> **Modelo mental:** Un `UNIQUE(pedido_id, producto_id)` impide duplicar el mismo producto en el mismo pedido obligando a sumar la `cantidad`.
+**Modelo mental:** Un `UNIQUE(pedido_id, producto_id)` impide duplicar el mismo producto en el mismo pedido obligando a sumar la `cantidad`.
 
 #### Cómo funciona
 
@@ -228,7 +209,7 @@ flowchart LR
 2. **Preferir `CHECK` para estados permitidos:** Ejemplo: `estado IN ("PENDIENTE","PAGADO","ENVIADO","CANCELADO")`.
 3. **Comprobar las reglas con `.schema`:** Inspecciona el contrato real guardado en `aurora.db`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Restricción `UNIQUE` compuesta:** Impide que se repita la misma combinación de dos o más columnas.
 
 </details>
@@ -237,8 +218,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `15_restricciones.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 15_restricciones.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `15_restricciones.sql`:
 
@@ -257,19 +236,16 @@ sqlite3 -header -column aurora.db < 15_restricciones.sql
 
 Ahora ni siquiera un error de concurrencia puede meter dos líneas distintas para el mismo café dentro del mismo pedido.
 
-> **Salida esperada:**
-> ```text
-> name                tbl_name
-> uq_pedido_producto  items_pedido
-> ```
+**Salida esperada:**
+```text
+name                tbl_name
+uq_pedido_producto  items_pedido
+```
 
-> **Trampa común:** Confiar solo en validaciones `if` del código backend sin restricciones en base de datos.
+**Trampa común:** Confiar solo en validaciones `if` del código backend sin restricciones en base de datos.
 
-> **Si algo falla:**
-> - **¿Puedo añadir `CHECK` en PostgreSQL después de crear la tabla?** Sí, con `ALTER TABLE pedidos ADD CONSTRAINT chk_estado CHECK (...)`.
-
-> **Dudas frecuentes:**
-> - *¿Un `UNIQUE INDEX` también acelera consultas?* Sí: además de garantizar unicidad, sirve como índice B-Tree para buscar por `(pedido_id, producto_id)`.
+**Si algo falla:**
+- **¿Puedo añadir `CHECK` en PostgreSQL después de crear la tabla?** Sí, con `ALTER TABLE pedidos ADD CONSTRAINT chk_estado CHECK (...)`.
 
 #### Ejercicio verificable 3
 ¿Qué garantiza `CREATE UNIQUE INDEX uq_pedido_producto ON items_pedido (pedido_id, producto_id)`?
@@ -278,4 +254,40 @@ Ahora ni siquiera un error de concurrencia puede meter dos líneas distintas par
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Modelo relacional normalizado en aurora.db: tablas clientes, pedidos e items_pedido con integridad referencial* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 5: JOINs a fondo](/curso/sql/5) continuaremos sobre estos mismos archivos para avanzar a **Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

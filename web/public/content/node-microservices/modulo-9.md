@@ -1,7 +1,5 @@
 # Módulo 9: Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus
 
-> **De dónde venimos:** En el [Módulo 8: Seguridad Node](/curso/node-microservices/8) dejaste listo en `~/labs/node-microservices/aurora-node-ms`: *Guardia de autorización JWT + validación de propiedad BOLA y cabeceras HTTP seguras en node-pedidos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/node-microservices/aurora-node-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus**.
-
 ## Aprende construyendo
 
 ### Tema 1: Logs estructurados JSON con correlación (estilo Pino) · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - incluir `servicio`, `nivel`, `traceid` y `timestamp` iso: Permite cruzar logs de Spring y Node del mismo pedido
 - usar `pino` en producción por su bajísima sobrecarga en el event loop: Evita serializaciones pesadas bloqueantes
 
-> **Antes de empezar:** Con 20 servicios escribiendo `console.log("error en pedido")` en texto plano es imposible buscar qué pasó en un incidente real.
+**Problema real:** Un cliente reporta un error en checkout y tardas 2 horas leyendo texto mezclado de 4 contenedores.
 
-> **Problema real:** Un cliente reporta un error en checkout y tardas 2 horas leyendo texto mezclado de 4 contenedores.
-
-> **Modelo mental:** Un log JSON estructurado es una ficha ordenable (`servicio`, `nivel`, `traceId`, `pedidoId`, `duracionMs`) que Loki o Elasticsearch filtran en milisegundos.
+**Modelo mental:** Un log JSON estructurado es una ficha ordenable (`servicio`, `nivel`, `traceId`, `pedidoId`, `duracionMs`) que Loki o Elasticsearch filtran en milisegundos.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Incluir `servicio`, `nivel`, `traceId` y `timestamp` ISO:** Permite cruzar logs de Spring y Node del mismo pedido.
 3. **Usar `pino` en producción por su bajísima sobrecarga en el Event Loop:** Evita serializaciones pesadas bloqueantes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Log estructurado:** Registro emitido en formato JSON con campos consultables por máquina.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-pedidos/logger.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/logger.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-pedidos/logger.mjs`:
 
@@ -67,18 +61,15 @@ node --check node-pedidos/logger.mjs
 
 Un solo helper consistente te asegura que cada evento emitido por `node-pedidos` es filtrable por `traceId` y `pedidoId`.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en logger.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en logger.mjs
+```
 
 > **Trampa común:** Usar `console.log` con saltos de línea multilínea que rompen los recolectores de logs de Kubernetes.
 
-> **Si algo falla:**
-> - **Demasiado volumen de logs `debug` en producción:** Configura nivel `info` por defecto en producción y reserva `debug` para desarrollo.
-
-> **Dudas frecuentes:**
-> - *¿Puedo pasar el `traceId` automáticamente en Node?* Sí, usando `AsyncLocalStorage` (nativo de Node) o la auto-instrumentación de OpenTelemetry.
+**Si algo falla:**
+- **Demasiado volumen de logs `debug` en producción:** Configura nivel `info` por defecto en producción y reserva `debug` para desarrollo.
 
 #### Ejercicio verificable 1
 ¿Por qué los microservicios en contenedores escriben logs JSON a `stdout` en vez de guardar archivos `.log` en disco?
@@ -98,11 +89,9 @@ Al terminar este tema sabrás:
 - inicializar `@opentelemetry/sdk-node` antes de importar http/express: Permite auto-instrumentación sin ensuciar la lógica de negocio
 - usar `asynclocalstorage` para mantener el contexto de traza: Evita pasar `traceId` manualmente por 10 funciones
 
-> **Antes de empezar:** Una compra toca Gateway -> `node-pedidos` -> `node-catalogo` -> Kafka. Sin `traceparent`, cada servicio parece una isla aislada.
+**Problema real:** Sabes que la compra tardó 4 segundos, pero no sabes cuál de los 4 servicios causó la demora.
 
-> **Problema real:** Sabes que la compra tardó 4 segundos, pero no sabes cuál de los 4 servicios causó la demora.
-
-> **Modelo mental:** Una traza distribuida es el número de seguimiento de un paquete: cada servicio añade su tramo (*span*) bajo el mismo `traceId` pasando la cabecera estándar `traceparent`.
+**Modelo mental:** Una traza distribuida es el número de seguimiento de un paquete: cada servicio añade su tramo (*span*) bajo el mismo `traceId` pasando la cabecera estándar `traceparent`.
 
 #### Cómo funciona
 
@@ -116,7 +105,7 @@ flowchart LR
 2. **Inicializar `@opentelemetry/sdk-node` antes de importar HTTP/Express:** Permite auto-instrumentación sin ensuciar la lógica de negocio.
 3. **Usar `AsyncLocalStorage` para mantener el contexto de traza:** Evita pasar `traceId` manualmente por 10 funciones.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`traceparent`:** Cabecera estándar W3C (`00-<traceId>-<spanId>-01`) para propagar trazas distribuidas entre servicios de cualquier lenguaje.
 
 </details>
@@ -125,8 +114,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-pedidos/traza-contexto.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/traza-contexto.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-pedidos/traza-contexto.mjs`:
 
@@ -154,18 +141,15 @@ node --check node-pedidos/traza-contexto.mjs
 
 `AsyncLocalStorage` es la pieza nativa de Node.js que usa OpenTelemetry por debajo para recordar el `traceId` a través de promesas `async/await`.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en traza-contexto.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en traza-contexto.mjs
+```
 
 > **Trampa común:** Importar Express o `http` antes de inicializar el SDK de OpenTelemetry: la auto-instrumentación no logra envolver los módulos.
 
-> **Si algo falla:**
-> - **Trazas rotas al pasar por Kafka/RabbitMQ:** Inyecta `traceparent` en los headers del mensaje al publicar y extráelo en el consumidor.
-
-> **Dudas frecuentes:**
-> - *¿Funciona entre Node y Spring Boot?* Sí: ambos hablan el estándar W3C `traceparent` y aparecen unidos en Grafana Tempo o Jaeger.
+**Si algo falla:**
+- **Trazas rotas al pasar por Kafka/RabbitMQ:** Inyecta `traceparent` en los headers del mensaje al publicar y extráelo en el consumidor.
 
 #### Ejercicio verificable 2
 ¿Qué API nativa de Node.js permite mantener el `traceId` disponible a lo largo de llamadas `async/await` sin pasarlo como parámetro a cada función?
@@ -185,11 +169,9 @@ Al terminar este tema sabrás:
 - evitar alta cardinalidad en etiquetas: Nunca pongas `pedidoId` ni `usuarioId` como label en Prometheus (explota la RAM)
 - exponer ruta normalizada (`/api/v1/pedidos/:id`) como label: Agrupa todas las llamadas del mismo endpoint limpiamente
 
-> **Antes de empezar:** Los logs explican qué falló en un caso concreto; las métricas te dicen en tiempo real cuántos pedidos entran, cuántos fallan y cuánto tardan (p95/p99).
+**Problema real:** El servicio se degrada poco a poco de 50 ms a 2 000 ms y nadie lo nota hasta que los clientes llaman a soporte.
 
-> **Problema real:** El servicio se degrada poco a poco de 50 ms a 2 000 ms y nadie lo nota hasta que los clientes llaman a soporte.
-
-> **Modelo mental:** Las métricas **RED** son el tablero del auto: velocidad (**R**ate), luz de falla (**E**rrors) y temperatura (**D**uration).
+**Modelo mental:** Las métricas **RED** son el tablero del auto: velocidad (**R**ate), luz de falla (**E**rrors) y temperatura (**D**uration).
 
 #### Cómo funciona
 
@@ -203,7 +185,7 @@ flowchart LR
 2. **Evitar alta cardinalidad en etiquetas:** Nunca pongas `pedidoId` ni `usuarioId` como label en Prometheus (explota la RAM).
 3. **Exponer ruta normalizada (`/api/v1/pedidos/:id`) como label:** Agrupa todas las llamadas del mismo endpoint limpiamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Métricas RED:** Rate (peticiones/s), Errors (tasa de error) y Duration (latencia en percentiles p95/p99).
 
 </details>
@@ -212,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-pedidos/metricas-red.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/metricas-red.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-pedidos/metricas-red.mjs`:
 
@@ -240,18 +220,15 @@ node --check node-pedidos/metricas-red.mjs
 
 El texto generado sigue exactamente el formato de exposición que Prometheus recolecta periódicamente (en producción usarás `prom-client`).
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en metricas-red.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en metricas-red.mjs
+```
 
-> **Trampa común:** Usar la URL cruda `/api/v1/pedidos/uuid-123` como etiqueta de Prometheus: crea millones de series temporales y tumba Prometheus.
+**Trampa común:** Usar la URL cruda `/api/v1/pedidos/uuid-123` como etiqueta de Prometheus: crea millones de series temporales y tumba Prometheus.
 
-> **Si algo falla:**
-> - **¿Medias o percentiles?** El promedio oculta lentitud; vigila siempre p95 y p99 con histogramas.
-
-> **Dudas frecuentes:**
-> - *¿Qué librería estándar usa Node para Prometheus?* `prom-client`, que además recolecta automáticamente CPU, memoria y lag del Event Loop.
+**Si algo falla:**
+- **¿Medias o percentiles?** El promedio oculta lentitud; vigila siempre p95 y p99 con histogramas.
 
 #### Ejercicio verificable 3
 ¿Por qué nunca debes usar un identificador único como `pedidoId` o `userId` como etiqueta (*label*) en una métrica de Prometheus?
@@ -260,4 +237,40 @@ El texto generado sigue exactamente el formato de exposición que Prometheus rec
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Logger estructurado JSON con correlación traceId y contador de métricas RED en node-pedidos* dentro de `~/labs/node-microservices/aurora-node-ms`. En el [Módulo 10: Gateway y BFF](/curso/node-microservices/10) continuaremos sobre estos mismos archivos para avanzar a **Ruta Node · API Gateway, patrón BFF y políticas de borde en Node**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,12 +1,8 @@
 # Módulo 10: Testing en Android
 
-> **Antes de empezar este módulo.** Las pruebas tienen su propia carpeta y su propio tipo de dependencia: `app/src/test` (pruebas locales en la JVM, `testImplementation`, se ejecutan con `./gradlew :app:testDebugUnitTest`) y `app/src/androidTest` (pruebas instrumentadas en el emulador, `androidTestImplementation`, se ejecutan con `./gradlew :app:connectedDebugAndroidTest`). Nada de lo que está en `app/src/main` se ejecuta como prueba: allí `org.junit` ni siquiera está en el classpath. Comprueba que `app/build.gradle.kts` tiene, dentro de `dependencies { }`:
->
-> 
->
-> Los nombres de las líneas «de la plantilla» pueden variar ligeramente según tu versión de Android Studio; si falta alguna, añádela con el nombre que aparezca en tu `gradle/libs.versions.toml`.
+**Antes de empezar este módulo.** Las pruebas tienen su propia carpeta y su propio tipo de dependencia: `app/src/test` (pruebas locales en la JVM, `testImplementation`, se ejecutan con `./gradlew :app:testDebugUnitTest`) y `app/src/androidTest` (pruebas instrumentadas en el emulador, `androidTestImplementation`, se ejecutan con `./gradlew :app:connectedDebugAndroidTest`). Nada de lo que está en `app/src/main` se ejecuta como prueba: allí `org.junit` ni siquiera está en el classpath. Comprueba que `app/build.gradle.kts` tiene, dentro de `dependencies { }`:
 
-> **De dónde venimos:** En el [Módulo 9: Compose profesional](/curso/android/9) cerraste *Práctica verificable de Compose profesional*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Testing en Android**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+Los nombres de las líneas «de la plantilla» pueden variar ligeramente según tu versión de Android Studio; si falta alguna, añádela con el nombre que aparezca en tu `gradle/libs.versions.toml`.
 
 ## Aprende construyendo
 
@@ -21,27 +17,9 @@ Al finalizar este tema podrás:
 - Configurar `Dispatchers.setMain(UnconfinedTestDispatcher())` y `Dispatchers.resetMain()` para ejecutar corrutinas de `viewModelScope` en la JVM sin emulador.
 - Explicar por qué los tests con *fakes* son deterministas y órdenes de magnitud más rápidos que probar contra una API real.
 
-> **Problema real:** Si tu única forma de verificar si `TareasViewModelConEstado` maneja bien la carga y los errores es compilar el APK, abrir el emulador y depender de un backend externo, las pruebas tardan minutos y fallan aleatoriamente cada vez que el servidor de pruebas se cae o cambia datos. Los tests locales con *fakes* y `runTest` validan tu lógica en milisegundos dentro de cada build o CI.
+**Problema real:** Si tu única forma de verificar si `TareasViewModelConEstado` maneja bien la carga y los errores es compilar el APK, abrir el emulador y depender de un backend externo, las pruebas tardan minutos y fallan aleatoriamente cada vez que el servidor de pruebas se cae o cambia datos. Los tests locales con *fakes* y `runTest` validan tu lógica en milisegundos dentro de cada build o CI.
 
-> **Modelo mental:** Un test unitario de `ViewModel` coloca tu clase en un laboratorio aislado: reemplazas `Dispatchers.Main` (el hilo de Android que no existe en la JVM) por un `TestDispatcher`, sustituyes la red/base de datos por un *fake* en memoria que responde al instante, ejecutas la acción dentro de `runTest` y verificas el valor final del `StateFlow`.
-
-#### Glosario del tema
-
-- **Fake (`TareaRepositoryFake`)**:
-  - **Definición técnica:** Implementación real y simplificada de una interfaz (`TareaRepository`) escrita en Kotlin ordinario que opera en memoria (por ejemplo, con `MutableStateFlow`) y respeta el mismo contrato que la implementación de producción.
-  - **En palabras sencillas:** Un doble de acción funcional de tu repositorio que guarda datos en memoria para que el test corra sin internet ni SQLite.
-  - **Ejemplo:** `class TareaRepositoryFake(datosIniciales: List<Tarea>) : TareaRepository`.
-  - **Error típico:** Hacer que el `ViewModel` dependa directamente de la clase concreta `TareaRepositoryImpl` en lugar de la interfaz `TareaRepository`, imposibilitando inyectar un *fake* en los tests.
-- **`runTest`**:
-  - **Definición técnica:** Constructor de corrutinas de `kotlinx-coroutines-test` que ejecuta pruebas suspendibles con tiempo virtual (avanza automáticamente llamadas a `delay(...)`) y verifica que no queden corrutinas hijas sin terminar.
-  - **En palabras sencillas:** El entorno de pruebas de corrutinas que hace que los `suspend` y los `delay` se ejecuten al instante y de forma determinista.
-  - **Ejemplo:** `@Test fun cargaTareasCorrectamente() = runTest { ... }`.
-  - **Error típico:** Usar `runBlocking` en lugar de `runTest`, lo que espera en tiempo real cualquier `delay(...)` y puede causar condiciones de carrera con dispatchers virtuales.
-- **`Dispatchers.setMain` / `resetMain`**:
-  - **Definición técnica:** Funciones de `kotlinx-coroutines-test` que reemplazan temporalmente `Dispatchers.Main` (usado por `viewModelScope`) por un `TestDispatcher` en tests JVM locales y restauran el estado original al finalizar.
-  - **En palabras sencillas:** El adaptador que simula el hilo principal de Android durante un test en tu computadora y lo limpia al terminar.
-  - **Ejemplo:** `@Before fun usarMainDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())` y `@After fun restaurarMain() = Dispatchers.resetMain()`.
-  - **Error típico:** Olvidar `Dispatchers.setMain(...)` al testear un `ViewModel` en `src/test`, lo que lanza `IllegalStateException: Module with the Main dispatcher had failed to initialize`.
+**Modelo mental:** Un test unitario de `ViewModel` coloca tu clase en un laboratorio aislado: reemplazas `Dispatchers.Main` (el hilo de Android que no existe en la JVM) por un `TestDispatcher`, sustituyes la red/base de datos por un *fake* en memoria que responde al instante, ejecutas la acción dentro de `runTest` y verificas el valor final del `StateFlow`.
 
 </details>
 
@@ -49,8 +27,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -160,27 +136,9 @@ Al finalizar este tema podrás:
 - Explicar qué es el árbol semántico (*Semantics Tree*) y cómo los *finders* (`onNodeWithText`, `onNodeWithTag`) y *assertions* (`assertIsDisplayed`) interactúan con él.
 - Diferenciar qué valida un test de `ViewModel` frente a qué valida un test de Compose UI.
 
-> **Problema real:** Un `ViewModel` puede emitir `EstadoUI.Exito(listOf("Comprar leche"))` con un test unitario en verde, pero si un bug en el composable oculta el texto por un `if` invertido, un color idéntico al fondo o un recorte de layout, el usuario verá una pantalla rota. Los tests de Compose UI verifican que el estado realmente se traduzca en elementos visibles e interactivos.
+**Problema real:** Un `ViewModel` puede emitir `EstadoUI.Exito(listOf("Comprar leche"))` con un test unitario en verde, pero si un bug en el composable oculta el texto por un `if` invertido, un color idéntico al fondo o un recorte de layout, el usuario verá una pantalla rota. Los tests de Compose UI verifican que el estado realmente se traduzca en elementos visibles e interactivos.
 
-> **Modelo mental:** Compose mantiene en paralelo al árbol visual un **árbol semántico** que describe cada nodo para accesibilidad y testing (texto, etiquetas `testTag`, acciones de clic, estado marcado). `createComposeRule()` monta tu composable en un contenedor mínimo y te permite consultar ese árbol semántico con tres pasos: *Finder* (encontrar nodo) -> *Action* (opcional, tocar/escribir) -> *Assertion* (comprobar).
-
-#### Glosario del tema
-
-- **`createComposeRule()`**:
-  - **Definición técnica:** Regla JUnit (`ComposeContentTestRule`) de `androidx.compose.ui.test.junit4` que provee `setContent { ... }` y sincronización automática del reloj de Compose para probar composables aislados sin lanzar la `MainActivity` completa.
-  - **En palabras sencillas:** Un escenario vacío de pruebas donde montas un solo botón o tarjeta para comprobar cómo se ve y reacciona.
-  - **Ejemplo:** `@get:Rule val composeTestRule = createComposeRule()`.
-  - **Error típico:** Escribir `@Rule` en lugar de `@get:Rule` en Kotlin, provocando `ValidationError: The @Rule 'composeTestRule' must be public` porque Kotlin aplica `@Rule` al campo privado en vez del getter.
-- **Árbol semántico (*Semantics Tree*)**:
-  - **Definición técnica:** Representación paralela a la jerarquía de composición que expone propiedades semánticas (`Text`, `ContentDescription`, `TestTag`, `OnClick`) consumidas tanto por TalkBack como por `ComposeTestRule`.
-  - **En palabras sencillas:** La ficha descriptiva de cada elemento en pantalla que leen tanto los lectores de pantalla como tus tests de UI.
-  - **Ejemplo:** `composeTestRule.onNodeWithText("Comprar leche").assertIsDisplayed()`.
-  - **Error típico:** Buscar textos traducibles que cambian por idioma o formato en tests frágiles cuando el nodo podría identificarse de forma estable con `Modifier.testTag("...")` o recursos string.
-- **Sincronización automática de Compose Test**:
-  - **Definición técnica:** Mecanismo mediante el cual `ComposeTestRule` espera automáticamente a que terminen recomposiciones pendientes y animaciones antes de evaluar cada *assertion*.
-  - **En palabras sencillas:** El test espera solo a que Compose termine de redibujar, sin que tengas que meter `Thread.sleep(1000)`.
-  - **Ejemplo:** Tras `performClick()`, `assertIsDisplayed()` espera a que Compose recomponga el nuevo estado antes de comprobar.
-  - **Error típico:** Insertar `Thread.sleep(...)` dentro de tests de Compose UI, volviéndolos lentos e inestables (*flaky*) en CI.
+**Modelo mental:** Compose mantiene en paralelo al árbol visual un **árbol semántico** que describe cada nodo para accesibilidad y testing (texto, etiquetas `testTag`, acciones de clic, estado marcado). `createComposeRule()` monta tu composable en un contenedor mínimo y te permite consultar ese árbol semántico con tres pasos: *Finder* (encontrar nodo) -> *Action* (opcional, tocar/escribir) -> *Assertion* (comprobar).
 
 </details>
 
@@ -188,8 +146,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Test de ViewModel ──────────────────────┐
@@ -261,9 +217,9 @@ Al finalizar este tema podrás:
 - Explicar qué defectos de integración detecta un test E2E (navegación, inyección de dependencias, cableado real) que ni un test de `ViewModel` ni un test de composable aislado detectan.
 - Decidir con criterio técnico cuándo escribir un *fake* en Kotlin frente a cuándo usar un *mock*.
 
-> **Problema real:** Puedes tener 100 % de cobertura en los tests de `ViewModel` y en cada pantalla por separado, y aun así romper producción porque el botón `"boton_agregar"` olvidó invocar `navController.navigate(...)` o porque una ruta del `NavHost` está mal cableada. Un test E2E con `createAndroidComposeRule<MainActivity>()` valida que toda la app conectada de punta a punta realmente complete el flujo crítico del usuario.
+**Problema real:** Puedes tener 100 % de cobertura en los tests de `ViewModel` y en cada pantalla por separado, y aun así romper producción porque el botón `"boton_agregar"` olvidó invocar `navController.navigate(...)` o porque una ruta del `NavHost` está mal cableada. Un test E2E con `createAndroidComposeRule<MainActivity>()` valida que toda la app conectada de punta a punta realmente complete el flujo crítico del usuario.
 
-> **Modelo mental:** Piensa en la pirámide de pruebas de Android: muchos tests unitarios rápidos de `ViewModel` en la base (con *fakes*), tests medianos de Compose UI aislado en el medio (`createComposeRule()`), y unos pocos tests E2E críticos en la cima (`createAndroidComposeRule<MainActivity>()`) que recorren el camino real del usuario de principio a fin.
+**Modelo mental:** Piensa en la pirámide de pruebas de Android: muchos tests unitarios rápidos de `ViewModel` en la base (con *fakes*), tests medianos de Compose UI aislado en el medio (`createComposeRule()`), y unos pocos tests E2E críticos en la cima (`createAndroidComposeRule<MainActivity>()`) que recorren el camino real del usuario de principio a fin.
 
 #### LA ANALOGÍA
 **Conceptos clave:** validación de flujos completos de usuario lanzando la Activity real, código Kotlin ordinario frente a proxies generados.
@@ -286,32 +242,12 @@ Al finalizar este tema podrás:
 #### REGLA PRÁCTICA
 Prefiere un fake por defecto: es código Kotlin reutilizable con comportamiento consistente entre tests. Recurre a un mock solo cuando lo que quieres verificar es una interacción puntual muy específica (que se llamó un método exacto, con esos argumentos exactos, esa cantidad de veces) y no el comportamiento general del colaborador.
 
-#### Glosario del tema
-
-- **`createAndroidComposeRule<MainActivity>()`**:
-  - **Definición técnica:** Regla JUnit (`AndroidComposeTestRule`) que inicia la `Activity` real de producción con su grafo de navegación, tema y dependencias, permitiendo interactuar con toda la app mediante el árbol semántico de Compose.
-  - **En palabras sencillas:** Arranca tu app de verdad en el emulador y deja que el test pulse botones y navegue entre pantallas igual que un usuario.
-  - **Ejemplo:** `@get:Rule val compose = createAndroidComposeRule<MainActivity>()`.
-  - **Error típico:** Intentar llamar `compose.setContent { ... }` sobre `createAndroidComposeRule<MainActivity>()` cuando `MainActivity.onCreate` ya llamó a `setContent`, provocando `IllegalStateException: Cannot set content twice`.
-- **`Modifier.testTag(...)` y `onNodeWithTag`**:
-  - **Definición técnica:** Propiedad semántica de Compose que asigna un identificador estable independiente del texto traducido para localizar nodos en tests con `onNodeWithTag("...")`.
-  - **En palabras sencillas:** Una etiqueta interna invisible para el usuario que le dice al test exactamente qué botón o campo tocar.
-  - **Ejemplo:** `Button(modifier = Modifier.testTag("boton_guardar"), ...) { ... }` verificado con `compose.onNodeWithTag("boton_guardar").performClick()`.
-  - **Error típico:** Abusar de `testTag` cuando el nodo ya tiene un texto o `contentDescription` accesible claro, perdiendo la oportunidad de validar también la accesibilidad en el mismo test.
-- **Fake vs. Mock**:
-  - **Definición técnica:** Un *fake* es una implementación funcional ligera en memoria que verifica estado/comportamiento; un *mock* es un doble programable (ej. MockK/Mockito) que verifica expectativas de invocación (*behavior verification*).
-  - **En palabras sencillas:** El *fake* funciona de verdad en memoria; el *mock* finge respuestas y vigila exactamente qué método llamaste.
-  - **Ejemplo:** `TareaRepositoryFake` para tests de `ViewModel` frente a un mock de `AnalyticsTracker` para comprobar que `track("tarea_creada")` se llamó exactamente una vez.
-  - **Error típico:** Mockear cada método interno de un repositorio con `every { ... } returns ...` en 20 tests distintos: al refactorizar un detalle interno del repositorio, todos los tests se rompen aunque el comportamiento siga siendo correcto.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Test de ViewModel ──────────────────────────┐  verifica la lógica de estado aislada
@@ -359,7 +295,7 @@ class FlujoCrearTareaTest {
 ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.academia.android.FlujoCrearTareaTest"
 ```
 
-> **Trampa común:** Escribir docenas de tests E2E lentos para cada caso borde (validaciones de strings, códigos HTTP 404/500) en lugar de cubrir esos casos con tests unitarios de `ViewModel` y reservar `createAndroidComposeRule<MainActivity>()` para los flujos críticos de punta a punta. Una suite E2E sobredimensionada tarda demasiado y genera falsos negativos en CI.
+**Trampa común:** Escribir docenas de tests E2E lentos para cada caso borde (validaciones de strings, códigos HTTP 404/500) en lugar de cubrir esos casos con tests unitarios de `ViewModel` y reservar `createAndroidComposeRule<MainActivity>()` para los flujos críticos de punta a punta. Una suite E2E sobredimensionada tarda demasiado y genera falsos negativos en CI.
 
 #### Ejercicio verificable 3
 Necesitas verificar dos cosas distintas: (A) que `TareasViewModel` actualiza correctamente su lista al crear y filtrar tareas en 10 escenarios diferentes, y (B) que al crear una tarea se envió exactamente una llamada a `AnalyticsLogger.registrarEvento("tarea_creada")`. ¿En cuál caso elegirías un *fake* y en cuál un *mock*, y por qué?
@@ -375,4 +311,40 @@ Para **(A)** conviene un **fake** (`TareaRepositoryFake`) porque ofrece comporta
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 11: Performance y UX](/curso/android/11) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Performance, Material 3 y accesibilidad**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Testing en Android** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Testing en Android** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Testing en Android** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

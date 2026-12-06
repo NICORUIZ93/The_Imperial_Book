@@ -1,7 +1,5 @@
 # Módulo 10: Proyecto final Master: Bus de Eventos End-to-End de Tienda Aurora
 
-> **De dónde venimos:** En el [Módulo 9: Observabilidad y Escala](/curso/mensajeria/9) dejaste listo en `~/labs/mensajeria/aurora-msg`: *Simulador de propagación de trazas asíncronas y checklist de métricas críticas de brokers*. Seguimos trabajando dentro de **la misma carpeta `~/labs/mensajeria/aurora-msg`** de **Tienda Aurora Mensajería (aurora-msg)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final Master: Bus de Eventos End-to-End de Tienda Aurora**.
-
 ## Aprende construyendo
 
 ### Tema 1: Arquitectura completa del flujo de eventos de Tienda Aurora · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - verificar que cada decisión (broker, clave, dlq, compensación) está justificada: Nivel arquitecto de mensajería
 - revisar cero acoplamiento circular entre servicios: Arquitectura limpia
 
-> **Antes de empezar:** Antes de ejecutar la suite integradora, consolidamos el mapa completo de cómo interactúan todos los patrones que construiste desde M00.
+**Problema real:** Conocer cada patrón por separado sin ver cómo encajan juntos en una compra real de principio a fin.
 
-> **Problema real:** Conocer cada patrón por separado sin ver cómo encajan juntos en una compra real de principio a fin.
-
-> **Modelo mental:** Un pedido nace con **Transactional Outbox** -> viaja con **sobre tipado + `traceparent`** por partición ordenada -> lo procesan consumidores **idempotentes** con **backoff+jitter y DLQ** -> una **Saga** coordina compensaciones si falla el pago -> **CQRS** actualiza el tablero instantáneo.
+**Modelo mental:** Un pedido nace con **Transactional Outbox** -> viaja con **sobre tipado + `traceparent`** por partición ordenada -> lo procesan consumidores **idempotentes** con **backoff+jitter y DLQ** -> una **Saga** coordina compensaciones si falla el pago -> **CQRS** actualiza el tablero instantáneo.
 
 #### Cómo funciona
 
@@ -35,7 +31,7 @@ flowchart LR
 2. **Verificar que cada decisión (broker, clave, DLQ, compensación) está justificada:** Nivel arquitecto de mensajería.
 3. **Revisar cero acoplamiento circular entre servicios:** Arquitectura limpia.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Topología de eventos:** Mapa oficial que documenta qué servicio produce cada evento, su contrato/esquema, su clave de partición y qué servicios lo consumen.
 
 </details>
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/arquitectura-eda-aurora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/16_traza_async.mjs`, `docs/rendimiento-y-seguridad-msg.md` · Comando para probarlo: `test -f docs/arquitectura-eda-aurora.md && echo "Topologia EDA documentada"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/arquitectura-eda-aurora.md`:
 
@@ -65,18 +59,15 @@ test -f docs/arquitectura-eda-aurora.md && echo "Topologia EDA documentada"
 
 Cada módulo del curso se conecta en una arquitectura coherente de extremo a extremo.
 
-> **Salida esperada:**
-> ```text
-> Topologia EDA documentada
-> ```
+**Salida esperada:**
+```text
+Topologia EDA documentada
+```
 
 > **Trampa común:** Construir eventos ad-hoc sin una topología documentada: al cabo de un año nadie sabe quién consume qué evento ni si es seguro modificarlo.
 
-> **Si algo falla:**
-> - **Estándar útil:** **AsyncAPI** es el equivalente a OpenAPI/Swagger para documentar tópicos, colas y contratos de eventos.
-
-> **Dudas frecuentes:**
-> - *¿AsyncAPI puede generar validadores y documentación web automática?* Sí, a partir de un único archivo `asyncapi.yaml`.
+**Si algo falla:**
+- **Estándar útil:** **AsyncAPI** es el equivalente a OpenAPI/Swagger para documentar tópicos, colas y contratos de eventos.
 
 #### Ejercicio verificable 1
 ¿Qué especificación estándar cumple en arquitecturas de mensajería y eventos el mismo papel que OpenAPI/Swagger cumple en APIs REST?
@@ -96,11 +87,9 @@ Al terminar este tema sabrás:
 - ejecutar `bash scripts/verificar_mensajeria_master.sh`: Comprueba todas las salidas esperadas
 - confirmar código de salida `0`: Proyecto Master validado
 
-> **Antes de empezar:** Creamos `scripts/verificar_mensajeria_master.sh` para ejecutar todos los módulos que construiste en `~/labs/mensajeria/aurora-msg` y comprobar sus resultados reales en menos de 1 segundo.
+**Problema real:** Dejar un proyecto con decenas de scripts sin una prueba integrada que certifique que todo funciona junto.
 
-> **Problema real:** Dejar un proyecto con decenas de scripts sin una prueba integrada que certifique que todo funciona junto.
-
-> **Modelo mental:** El script corre cada pieza desde la cola básica hasta Outbox, Saga, CQRS y trazas distribuidas, fallando de inmediato (`set -euo pipefail`) si algo no produce la salida esperada.
+**Modelo mental:** El script corre cada pieza desde la cola básica hasta Outbox, Saga, CQRS y trazas distribuidas, fallando de inmediato (`set -euo pipefail`) si algo no produce la salida esperada.
 
 #### Cómo funciona
 
@@ -113,7 +102,7 @@ flowchart LR
 2. **Ejecutar `bash scripts/verificar_mensajeria_master.sh`:** Comprueba todas las salidas esperadas.
 3. **Confirmar código de salida `0`:** Proyecto Master validado.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Prueba end-to-end de mensajería:** Verificación automatizada que valida contrato, enrutamiento, deduplicación, manejo de fallos y proyecciones de principio a fin.
 
 </details>
@@ -122,8 +111,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `scripts/verificar_mensajeria_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/01_cola_basica.mjs`, `src/02_sobre_mensaje.mjs`, `src/03_amortiguador.mjs`, `src/04_competing_consumers.mjs`, `src/05_pubsub_bus.mjs`, `src/06_rabbitmq_router.mjs`, `src/07_kafka_particiones.mjs`, `src/08_consumidor_idempotente.mjs`, `src/09_orden_versiones.mjs`, `src/10_retry_dlq.mjs`, `src/11_dlq_redrive.mjs`, `src/12_contratos.mjs`, `src/13_outbox.mjs`, `src/14_saga_compensacion.mjs`, `src/15_cqrs_proyeccion.mjs`, `src/16_traza_async.mjs`, `docs/arquitectura-eda-aurora.md` · Comando para probarlo: `bash scripts/verificar_mensajeria_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `scripts/verificar_mensajeria_master.sh`:
 
@@ -157,18 +144,15 @@ bash scripts/verificar_mensajeria_master.sh
 
 Todos los patrones desde cero hasta arquitectura Master pasan su prueba automatizada.
 
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER MENSAJERIA AURORA-MSG: 16/16 EN VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== PROYECTO MASTER MENSAJERIA AURORA-MSG: 16/16 EN VERDE ===
+```
 
 > **Trampa común:** Probar la mensajería solo en el «camino feliz» sin simular duplicados, eventos fuera de orden ni caídas del broker.
 
-> **Si algo falla:**
-> - **Nota:** En proyectos Java/Node reales complementa esto con **Testcontainers** levantando RabbitMQ o Redpanda reales en tus pruebas de integración.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito pruebas lentas con Testcontainers?* Reutiliza el contenedor entre pruebas de la misma clase y usa tópicos con nombres únicos por test.
+**Si algo falla:**
+- **Nota:** En proyectos Java/Node reales complementa esto con **Testcontainers** levantando RabbitMQ o Redpanda reales en tus pruebas de integración.
 
 #### Ejercicio verificable 2
 ¿Qué escenarios de fallo reales debes incluir siempre en tus pruebas automatizadas de mensajería además del camino feliz?
@@ -188,11 +172,9 @@ Al terminar este tema sabrás:
 - ejecutar la verificación final en verde: Evidencia completa
 - aplicar estos patrones en microservicios, observabilidad y arquitectura: Integración con toda la academia
 
-> **Antes de empezar:** Documenta tu laboratorio completo en `README.md` y confirma la ejecución final en verde.
+**Problema real:** Terminar un curso extenso sin una guía de referencia rápida para tus proyectos reales.
 
-> **Problema real:** Terminar un curso extenso sin una guía de referencia rápida para tus proyectos reales.
-
-> **Modelo mental:** Empezaste entendiendo una cola con la analogía de la pizzería y terminaste dominando RabbitMQ, Kafka, idempotencia, Outbox, Sagas, CQRS, KEDA y trazas distribuidas.
+**Modelo mental:** Empezaste entendiendo una cola con la analogía de la pizzería y terminaste dominando RabbitMQ, Kafka, idempotencia, Outbox, Sagas, CQRS, KEDA y trazas distribuidas.
 
 #### Cómo funciona
 
@@ -205,7 +187,7 @@ flowchart LR
 2. **Ejecutar la verificación final en verde:** Evidencia completa.
 3. **Aplicar estos patrones en Microservicios, Observabilidad y Arquitectura:** Integración con toda la academia.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Arquitectura orientada a eventos (EDA):** Paradigma donde los servicios se comunican produciendo y reaccionando a eventos de negocio inmutables de forma desacoplada y asíncrona.
 
 </details>
@@ -214,8 +196,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `scripts/verificar_mensajeria_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/verificar_mensajeria_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `README.md`:
 
@@ -234,18 +214,15 @@ test -f README.md && bash scripts/verificar_mensajeria_master.sh
 
 Completaste el curso de Mensajería y Colas de cero a nivel Master.
 
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER MENSAJERIA AURORA-MSG: 16/16 EN VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== PROYECTO MASTER MENSAJERIA AURORA-MSG: 16/16 EN VERDE ===
+```
 
-> **Trampa común:** Intentar meter Kafka y Sagas en un proyecto pequeño que se resuelve limpiamente con una sola base de datos PostgreSQL.
+**Trampa común:** Intentar meter Kafka y Sagas en un proyecto pequeño que se resuelve limpiamente con una sola base de datos PostgreSQL.
 
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0), [Arquitectura](/curso/arquitectura/0) y [Observabilidad](/curso/observabilidad/0).
-
-> **Dudas frecuentes:**
-> - *¿Cuándo es momento de añadir un broker a un proyecto?* Cuando tienes trabajo pesado en segundo plano, picos de carga impredecibles o varios servicios que deben reaccionar de forma desacoplada a los mismos hechos.
+**Si algo falla:**
+- **Siguientes cursos recomendados:** [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0), [Arquitectura](/curso/arquitectura/0) y [Observabilidad](/curso/observabilidad/0).
 
 #### Ejercicio verificable 3
 ¿Cuál es la combinación estándar de dos patrones que resuelve de extremo a extremo el Dual-Write Problem y los mensajes duplicados en sistemas orientados a eventos?
@@ -254,4 +231,40 @@ Completaste el curso de Mensajería y Colas de cero a nivel Master.
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Mensajería (aurora-msg)** dentro de `~/labs/mensajeria/aurora-msg` con *Suite verificadora scripts/verificar_mensajeria_master.sh y README.md profesional* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final Master: Bus de Eventos End-to-End de Tienda Aurora** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final Master: Bus de Eventos End-to-End de Tienda Aurora** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto final Master: Bus de Eventos End-to-End de Tienda Aurora** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 4: Módulos reutilizables y diseño limpio de componentes IaC
 
-> **De dónde venimos:** En el [Módulo 3: for_each y dinámicos](/curso/iac/3) dejaste listo en `~/labs/iac/aurora-infra`: *Generación declarativa de configuraciones para los 3 servicios de Tienda Aurora con for_each*. Seguimos trabajando dentro de **la misma carpeta `~/labs/iac/aurora-infra`** de **Infraestructura Tienda Aurora (aurora-infra)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Módulos reutilizables y diseño limpio de componentes IaC**.
-
 ## Aprende construyendo
 
 ### Tema 1: Crear tu primer módulo reutilizable (variables, recursos y outputs) · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - nunca configurar bloques `provider {}` con credenciales dentro de un módulo hijo: El módulo raíz pasa los providers
 - versionar módulos compartidos con tags git (`?ref=v1.2.0`): Actualizaciones controladas por equipo
 
-> **Antes de empezar:** Un módulo en Terraform es simplemente una carpeta con `main.tf`, `variables.tf` y `outputs.tf` que encapsula una pieza cohesiva de infraestructura.
+**Problema real:** Copiar 300 líneas de red, firewall y permisos cada vez que nace un nuevo microservicio.
 
-> **Problema real:** Copiar 300 líneas de red, firewall y permisos cada vez que nace un nuevo microservicio.
-
-> **Modelo mental:** Un módulo IaC es como una función bien diseñada: recibe parámetros validados (`variables.tf`), oculta los detalles repetitivos adentro (`main.tf`) y devuelve solo lo que el llamador necesita (`outputs.tf`).
+**Modelo mental:** Un módulo IaC es como una función bien diseñada: recibe parámetros validados (`variables.tf`), oculta los detalles repetitivos adentro (`main.tf`) y devuelve solo lo que el llamador necesita (`outputs.tf`).
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Nunca configurar bloques `provider {}` con credenciales dentro de un módulo hijo:** El módulo raíz pasa los providers.
 3. **Versionar módulos compartidos con tags Git (`?ref=v1.2.0`):** Actualizaciones controladas por equipo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Módulo hijo:** Carpeta o repositorio invocado mediante `module "<nombre>" { source = ... }` para reutilizar infraestructura estándar.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `modules/servicio-aurora/main.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `locals.tf` · Comando para probarlo: `test -f modules/servicio-aurora/main.tf && echo "Modulo servicio-aurora listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -73,18 +67,15 @@ test -f modules/servicio-aurora/main.tf && echo "Modulo servicio-aurora listo"
 
 Acabas de crear un módulo limpio, cohesivo y con salida tipada usando `jsonencode`.
 
-> **Salida esperada:**
-> ```text
-> Modulo servicio-aurora listo
-> ```
+**Salida esperada:**
+```text
+Modulo servicio-aurora listo
+```
 
 > **Trampa común:** Envolver un único recurso simple (`aws_s3_bucket`) en un módulo que solo repite sus 20 argumentos sin aportar políticas de seguridad ni valor real.
 
-> **Si algo falla:**
-> - **Cuándo crear un módulo:** Cuando agrupes varios recursos con políticas de la empresa (ej. bucket + cifrado + bloqueo público + versionado).
-
-> **Dudas frecuentes:**
-> - *¿Un módulo soporta `for_each`?* Sí: `module "servicios" { for_each = var.servicios; source = "./modules/servicio-aurora" ... }`.
+**Si algo falla:**
+- **Cuándo crear un módulo:** Cuando agrupes varios recursos con políticas de la empresa (ej. bucket + cifrado + bloqueo público + versionado).
 
 #### Ejercicio verificable 1
 ¿Por qué un módulo hijo reutilizable NO debe declarar configuraciones fijas de `provider` con regiones o credenciales dentro de sí mismo?
@@ -104,11 +95,9 @@ Al terminar este tema sabrás:
 - inyectar dependencias por variables (inversión de dependencias): Cada módulo se prueba de forma aislada
 - invocar `modules/servicio-aurora` desde `uso_modulo.tf`: Verificación directa en `aurora-infra`
 
-> **Antes de empezar:** Al igual que en programación, anidar módulos dentro de módulos 4 niveles hacia abajo crea un monstruo rígido imposible de depurar.
+**Problema real:** Un módulo «todo-en-uno» intenta crear VPC + EKS + RDS + DNS juntos, y actualizar un pequeño tag bloquea todo.
 
-> **Problema real:** Un módulo «todo-en-uno» intenta crear VPC + EKS + RDS + DNS juntos, y actualizar un pequeño tag bloquea todo.
-
-> **Modelo mental:** Prefiere **módulos planos y pequeños** compuestos desde la raíz: pasas el `output.vpc_id` del módulo `red` como entrada `var.vpc_id` al módulo `base_datos`.
+**Modelo mental:** Prefiere **módulos planos y pequeños** compuestos desde la raíz: pasas el `output.vpc_id` del módulo `red` como entrada `var.vpc_id` al módulo `base_datos`.
 
 #### Cómo funciona
 
@@ -122,7 +111,7 @@ flowchart LR
 2. **Inyectar dependencias por variables (inversión de dependencias):** Cada módulo se prueba de forma aislada.
 3. **Invocar `modules/servicio-aurora` desde `uso_modulo.tf`:** Verificación directa en `aurora-infra`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Composición plana:** Conectar módulos independientes en la raíz pasando outputs de uno como inputs del siguiente.
 
 </details>
@@ -131,8 +120,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `uso_modulo.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `modules/servicio-aurora/main.tf` · Comando para probarlo: `test -f uso_modulo.tf && echo "Composicion de modulo lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `uso_modulo.tf`:
 
@@ -157,18 +144,15 @@ test -f uso_modulo.tf && echo "Composicion de modulo lista"
 
 La raíz compone `gateway_aurora` en 6 líneas sin repetir el detalle de `jsonencode` ni nombres de archivo.
 
-> **Salida esperada:**
-> ```text
-> Composicion de modulo lista
-> ```
+**Salida esperada:**
+```text
+Composicion de modulo lista
+```
 
 > **Trampa común:** Meter toda la infraestructura de la empresa (red, clústeres, 15 bases de datos) en un único estado gigante: un `plan` tardará 15 minutos y el radio de fallo será total.
 
-> **Si algo falla:**
-> - **Regla de radio de impacto (*blast radius*):** Separa estados independientes para red base, bases de datos y aplicaciones.
-
-> **Dudas frecuentes:**
-> - *¿Cómo actualizo el módulo cuando añado uno nuevo?* Ejecutando `terraform init` (descarga o registra la referencia del módulo).
+**Si algo falla:**
+- **Regla de radio de impacto (*blast radius*):** Separa estados independientes para red base, bases de datos y aplicaciones.
 
 #### Ejercicio verificable 2
 ¿Por qué es mejor separar tu infraestructura en varios stacks/estados pequeños (red, datos, apps) en vez de meter toda la empresa en un solo estado gigante?
@@ -188,11 +172,9 @@ Al terminar este tema sabrás:
 - revisar permisos iam y recursos creados antes de adoptar un módulo público: Seguridad de cadena de suministro
 - documentar cada módulo interno con `readme.md` (inputs, outputs, ejemplo): Adopción rápida en el equipo
 
-> **Antes de empezar:** En el Registro oficial (ej. `terraform-aws-modules/vpc/aws`) existen módulos muy maduros, pero jamás debes usar un módulo externo sin fijar versión y revisar su código.
+**Problema real:** Apuntar un módulo a `main` de un repo de GitHub externo introduce cambios inesperados en producción.
 
-> **Problema real:** Apuntar un módulo a `main` de un repo de GitHub externo introduce cambios inesperados en producción.
-
-> **Modelo mental:** Fija siempre versión exacta (`version = "5.13.0"`) o tag/SHA inmutable en módulos externos, y crea módulos propios cuando necesites estándares internos específicos.
+**Modelo mental:** Fija siempre versión exacta (`version = "5.13.0"`) o tag/SHA inmutable en módulos externos, y crea módulos propios cuando necesites estándares internos específicos.
 
 #### Cómo funciona
 
@@ -205,7 +187,7 @@ flowchart LR
 2. **Revisar permisos IAM y recursos creados antes de adoptar un módulo público:** Seguridad de cadena de suministro.
 3. **Documentar cada módulo interno con `README.md` (inputs, outputs, ejemplo):** Adopción rápida en el equipo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Version pinning:** Fijar versiones exactas o acotadas de providers y módulos para garantizar builds repetibles.
 
 </details>
@@ -214,8 +196,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `modules/servicio-aurora/README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `modules/servicio-aurora/main.tf` · Comando para probarlo: `test -f modules/servicio-aurora/README.md && echo "Documentacion modulo lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `modules/servicio-aurora/README.md`:
 
@@ -234,18 +214,15 @@ test -f modules/servicio-aurora/README.md && echo "Documentacion modulo lista"
 
 Herramientas como `terraform-docs` incluso generan automáticamente estas tablas de inputs y outputs en cada PR.
 
-> **Salida esperada:**
-> ```text
-> Documentacion modulo lista
-> ```
+**Salida esperada:**
+```text
+Documentacion modulo lista
+```
 
-> **Trampa común:** Referenciar módulos Git por rama (`?ref=main`) en producción.
+**Trampa común:** Referenciar módulos Git por rama (`?ref=main`) en producción.
 
-> **Si algo falla:**
-> - **Usa siempre tags inmutables:** `?ref=v1.0.0` o commit SHA completo.
-
-> **Dudas frecuentes:**
-> - *¿OpenTofu tiene registro propio?* Sí: `registry.opentofu.org`, compatible con la misma sintaxis.
+**Si algo falla:**
+- **Usa siempre tags inmutables:** `?ref=v1.0.0` o commit SHA completo.
 
 #### Ejercicio verificable 3
 ¿Por qué nunca debes referenciar un módulo externo de Git usando `?ref=main` en infraestructura de producción?
@@ -254,4 +231,40 @@ Herramientas como `terraform-docs` incluso generan automáticamente estas tablas
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Módulo reutilizable modules/servicio-aurora consumido desde la raíz de aurora-infra* dentro de `~/labs/iac/aurora-infra`. En el [Módulo 5: Estado remoto y Locking](/curso/iac/5) continuaremos sobre estos mismos archivos para avanzar a **Estado remoto cifrado, bloqueo (locking) y colaboración en equipo**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Módulos reutilizables y diseño limpio de componentes IaC** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Módulos reutilizables y diseño limpio de componentes IaC** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Módulos reutilizables y diseño limpio de componentes IaC** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

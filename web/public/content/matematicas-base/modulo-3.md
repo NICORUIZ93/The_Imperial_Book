@@ -1,151 +1,119 @@
-# Módulo 3: Despejes, ecuaciones lineales, fraccionarias y radicales
+# Módulo 3: Despejes de fórmulas, ecuaciones racionales y exponentes fraccionarios
 
-> **De dónde venimos:** Sabes factorizar y operar fracciones algebraicas. Ahora dominarás el despeje de fórmulas de ingeniería y ecuaciones con raíces y exponentes fraccionarios.
+Despejarás cualquier variable en ecuaciones físicas o de control y resolverás ecuaciones con raíces, incluyendo el problema real \((x+1)^{2/3} = x^2\).
 
-## Objetivos de aprendizaje
-- Despejar cualquier variable de ecuaciones físicas y eléctricas sin dudar.
-- Resolver ecuaciones racionales y radicales descartando soluciones extrañas.
-- Resolver paso a paso el caso real de tus capturas: \((x+1)^{2/3} = x^2\).
+### Tema 1: Teoría puntual y representación visual
 
-## Aprende construyendo
-
-### Tema 1: Despejes de ingeniería y ecuaciones con exponentes fraccionarios · Básico · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** En circuitos y control debes despejar \(R_2\), \(K\) o \(\omega_n\) dentro de fracciones o raíces; además, elevar a una potencia par puede introducir soluciones falsas.
-
-> **Modelo mental:** Una ecuación es una balanza en equilibrio: cualquier operación que hagas a la izquierda (sumar, multiplicar, elevar al cubo) debes hacerla idéntica a la derecha.
-
-#### Cómo funciona
-
-Para despejar una variable que aparece en varios términos, primero elimina denominadores multiplicando por el MCD, agrupa todos los términos con la incógnita de un lado, saca **factor común** y divide. En el problema real \((x+1)^{2/3} = x^2\), elevamos ambos lados al cubo: \((x+1)^2 = x^6 \Rightarrow x^6 - (x+1)^2 = 0\), que es una **diferencia de cuadrados** \((x^3 - x - 1)(x^3 + x + 1) = 0\), con dos raíces reales simétricas (\(x \approx 1.3247\) y \(x \approx -0.6823\)).
+Para despejar una incógnita: elimina denominadores multiplicando por el MCD, agrupa los términos con la incógnita en un solo lado, saca **factor común** y divide. Si elevas ambos lados a una potencia par para quitar raíces, comprueba siempre las soluciones obtenidas en la ecuación original para descartar soluciones extrañas.
 
 \[
-(x+1)^{2/3} = x^2 \iff (x+1)^2 = x^6 \iff (x^3 - x - 1)(x^3 + x + 1) = 0
+T = \frac{G}{1 + GH} \iff G = \frac{T}{1 - TH}, \qquad (x+1)^{2/3} = x^2 \iff (x+1)^2 = x^6
 \]
 
-```mermaid
-flowchart LR
-  Eq["(x+1)^(2/3) = x²"] --> Cubo["Elevar al cubo: (x+1)² = x⁶"]
-  Cubo --> Diff["Diferencia de cuadrados: (x³-x-1)(x³+x+1)=0"]
-  Diff --> Check["Comprobar raíces reales en la ecuación original"]
-```
+![Intersección de curvas como raíces de una ecuación](/content/figures/matematicas/recta-y-parabola.svg)
 
-> **En 60 segundos:** Para despejar: 1) quita denominadores, 2) agrupa incógnitas, 3) saca factor común, 4) divide. Comprueba siempre soluciones en ecuaciones con raíces.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Sustituir las raíces obtenidas en la ecuación original cuando hayas elevado a una potencia o multiplicado por la incógnita.
-> - **No:** Dividir ambos lados de una ecuación por \(x\) sin comprobar si \(x = 0\) era solución.
+#### Ejemplo 1: Problema real — Ecuación con exponente fraccionario \((x+1)^{2/3} = x^2\)
 
-> **Predice antes de ejecutar:** Al despejar \(R_2\) de la resistencia en paralelo \(\frac{1}{R_{eq}} = \frac{1}{R_1} + \frac{1}{R_2}\), ¿qué fórmula obtienes?
->
-> **Respuesta:** \(R_2 = \frac{R_1 \cdot R_{eq}}{R_1 - R_{eq}}\).
+Encuentra las soluciones reales de la ecuación mostrada en la captura.
 
-> **Trampa común:** Olvidar que si \(x^2 = 9\), existen DOS soluciones reales: \(x = +3\) y \(x = -3\).
+![Problema real — Ecuación con exponente fraccionario \((x+1)^{2/3} = x^2\)](/content/figures/parciales/ecuacion-exponente-fraccionario.png)
 
-#### Glosario del tema
-- **Solución extraña:** Valor algebraico que aparece al elevar ambos lados de una ecuación a una potencia, pero no satisface la ecuación original.
-- **Despeje explícito:** Aislar una variable en función únicamente de las demás magnitudes conocidas.
+\[
+\begin{aligned}
+(x + 1)^{2/3} &= x^2 \quad (\text{elevando ambos lados al cubo}) \\
+(x + 1)^2 &= x^6 \implies x^6 - (x + 1)^2 = 0 \\
+\text{Diferencia de cuadrados: } (x^3 - x - 1)(x^3 + x + 1) &= 0 \\
+x^3 - x - 1 = 0 \implies x_1 \approx \mathbf{1.3247}, \qquad x^3 + x + 1 = 0 \implies x_2 \approx \mathbf{-0.6823}
+\end{aligned}
+\]
 
-</details>
+#### Ejemplo 2: Despeje de una resistencia en paralelo
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Despeja \(R_2\) de \(\frac{1}{R_{\text{eq}}} = \frac{1}{R_1} + \frac{1}{R_2}\).
 
-#### Implementación paso a paso
+\[
+\begin{aligned}
+\frac{1}{R_2} &= \frac{1}{R_{\text{eq}}} - \frac{1}{R_1} = \frac{R_1 - R_{\text{eq}}}{R_1 R_{\text{eq}}} \implies R_2 = \frac{R_1 R_{\text{eq}}}{R_1 - R_{\text{eq}}}
+\end{aligned}
+\]
 
-> **Origen del ejemplo:** Proyecto **Aurora Math Lab (aurora-math)** · Carpeta única `~/labs/matematicas-base/aurora-math` · Archivo que creas ahora: `src/04_ecuaciones.py` · Comando de verificación: `python3 src/04_ecuaciones.py`.
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-**Paso 1 — Crea la carpeta viva y escribe `src/04_ecuaciones.py`:**
-```bash
-mkdir -p ~/labs/matematicas-base/aurora-math/{src,scripts}
-cd ~/labs/matematicas-base/aurora-math
-cat << 'EOF' > src/04_ecuaciones.py
-def biseccion(f, a, b, tol=1e-9):
-    for _ in range(100):
-        m = (a + b) / 2
-        if f(a) * f(m) <= 0: b = m
-        else: a = m
-    return (a + b) / 2
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-# Caso real: (x + 1)^(2/3) = x^2  =>  (x^3 - x - 1)(x^3 + x + 1) = 0
-r1 = biseccion(lambda x: x**3 - x - 1, 1.0, 2.0)
-r2 = biseccion(lambda x: x**3 + x + 1, -1.0, 0.0)
-for r in [r1, r2]:
-    lhs = ((r + 1)**2)**(1/3)
-    rhs = r**2
-    print(f"x = {r:.6f} -> izq={lhs:.6f}, der={rhs:.6f}")
-EOF
-python3 src/04_ecuaciones.py
-```
-
-#### Ejercicio verificable 1
-
-Despeja \(C\) de la frecuencia de corte \(f_c = \frac{1}{2\pi R C}\) y ejecuta `src/04_ecuaciones.py` para verificar las dos raíces reales de \((x+1)^{2/3} = x^2\).
-
-**Respuesta esperada:** \(C = \frac{1}{2\pi R f_c}\). Las raíces reales son \(x_1 \approx 1.324718\) y \(x_2 \approx -0.682328\).
-
-</details>
-
-### Tema 2: Batería de agilidad graduada (5 problemas con solución paso a paso) · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** En Cálculo, Circuitos y Control (Ogata) no te frenan los conceptos profundos, sino dudar 40 segundos en un signo, un despeje o un complejo. La agilidad mecánica libera tu mente para el problema de ingeniería.
-
-> **Modelo mental:** Practicar matemáticas es como tocar escalas musicales: primero despacio y exacto, luego a velocidad fluida sin mirar las notas.
-
-#### Cómo funciona
-
-Resuelve primero los 5 problemas en papel sin mirar la columna derecha; luego comprueba cada respuesta y anota en tu cuaderno de errores cualquier fallo de signo o despeje para repetirlo en 48 horas.
-
-| # | Problema de agilidad | Resultado exacto y clave rápida |
-|---|---|---|
-| **1** | Despejar \(I\) de \(P = I^2 R\) | \(I = \sqrt{P/R}\) (para \(I \ge 0\)) |
-| **2** | Resolver \(\frac{3}{x-2} = 5\) | \(x = \frac{13}{5} = 2.6\) |
-| **3** | Resolver \(\sqrt{2x + 3} = 5\) | \(2x + 3 = 25 \Rightarrow x = 11\) |
-| **4** | Despejar \(G\) de \(T = \frac{G}{1 + G H}\) | \(G = \frac{T}{1 - T H}\) |
-| **5** | Resolver \(\frac{x}{2} + \frac{x}{3} = 10\) | \(\frac{5x}{6} = 10 \Rightarrow x = 12\) |
-
-
-> **En 60 segundos:** Completa la batería de 5 ejercicios en menos de 8 minutos con 100 % de precisión antes de avanzar al siguiente módulo.
-
-> **Trampa común:** Leer la solución creyendo que "ya la entendiste" sin haber resuelto el ejercicio a mano con lápiz y papel.
-
-#### Glosario del tema
-- **Agilidad algebraica:** Capacidad de transformar expresiones matemáticas sin errores de signo en pocos segundos.
-- **Verificación simbólica:** Comprobación de tu resultado manual usando Python/SymPy para detectar fallos ocultos.
-
-</details>
+Despeja \(C\) de la frecuencia de corte \(f_c = \frac{1}{2\pi R C}\).
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Math Lab (aurora-math)** · Carpeta única `~/labs/matematicas-base/aurora-math` · Archivo que actualizas ahora: `docs/bitacora-agilidad.md` · Comando de verificación: `tail -n 5 docs/bitacora-agilidad.md`.
-
-**Paso 1 — Registra tu tiempo y precisión en la batería de agilidad:**
-```bash
-mkdir -p ~/labs/matematicas-base/aurora-math/docs
-cd ~/labs/matematicas-base/aurora-math
-printf -- "- [Módulo 3] %s | Batería 5/5 verificada\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-agilidad.md
-tail -n 5 docs/bitacora-agilidad.md
-```
-
-#### Ejercicio verificable 2
-
-Despeja la ganancia \(G\) de la fórmula clásica de lazo cerrado \(T = \frac{G}{1 + G}\).
-
-**Respuesta esperada:** \(T(1+G) = G \Rightarrow T = G(1-T) \Rightarrow G = \frac{T}{1-T}\).
+\[
+\begin{aligned}
+C = \frac{1}{2\pi R f_c}
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Precálculo (7ª ed.)** — James Stewart, Cap. 1.5 (Ecuaciones).
-- **Álgebra Superior (Schaum)** — Murray R. Spiegel, Cap. 11–13 (Ecuaciones lineales y radicales).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** En el [Módulo 4: Cuadráticas y completar el cuadrado](/curso/matematicas-base/4) aprenderás la técnica más usada en Laplace y Control.
+Resuelve \(\frac{3}{x - 2} = 5\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+3 = 5(x - 2) = 5x - 10 \implies 5x = 13 \implies x = 2.6
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Resuelve \(\sqrt{2x + 3} = 5\) y comprueba la raíz.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+2x + 3 = 25 \implies x = 11 \quad (\sqrt{25} = 5 \;\checkmark)
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Despeja \(G\) de \(T = \frac{G}{1 + G H}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+T + TGH = G \implies T = G(1 - TH) \implies G = \frac{T}{1 - TH}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Resuelve \(\sqrt{x + 6} = x\) y descarta la solución extraña.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+x + 6 = x^2 \implies x^2 - x - 6 = (x - 3)(x + 2) = 0 \\ x = 3 \;(\sqrt{9}=3\;\checkmark), \quad x = -2 \;(\sqrt{4}=2 \neq -2,\;\text{extraña})
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Stewart, *Precálculo* (7ª ed.), Cap. 1.5.

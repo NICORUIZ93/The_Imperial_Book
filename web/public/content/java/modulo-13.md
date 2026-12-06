@@ -1,7 +1,5 @@
 # Módulo 13: Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones
 
-> **De dónde venimos:** En el [Módulo 12: Testing con JUnit y Mockito](/curso/java/12) dejaste listo en `~/labs/java/tienda-aurora`: *Batería de pruebas JUnit 5 + Mockito + @ParameterizedTest sobre el servicio de pedidos de aurora-java*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones**.
-
 ## Aprende construyendo
 
 ### Tema 1: Conexión JDBC, PreparedStatement y prevención real de SQL Injection · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - ejecutar `INSERT` y `SELECT` usando `PreparedStatement` con marcadores `?`
 - explicar por qué `PreparedStatement` bloquea la inyección SQL frente a `Statement` concatenado
 
-> **Antes de empezar:** JDBC (`java.sql`) es la API estándar de Java sobre la que se construyen Spring JDBC, Hibernate y JPA. Entenderla primero te quita toda la magia cuando uses frameworks.
+**Problema real:** Una consulta construida con `"SELECT * FROM productos WHERE sku = '" + sku + "'"` permite que un atacante envíe `' OR '1'='1` y extraiga toda la base de datos.
 
-> **Problema real:** Una consulta construida con `"SELECT * FROM productos WHERE sku = '" + sku + "'"` permite que un atacante envíe `' OR '1'='1` y extraiga toda la base de datos.
-
-> **Modelo mental:** `PreparedStatement` envía primero el plano de la consulta (`WHERE sku = ?`) al motor SQL y después entrega el parámetro por un canal separado de datos: el motor jamás interpreta el texto del usuario como comandos SQL.
+**Modelo mental:** `PreparedStatement` envía primero el plano de la consulta (`WHERE sku = ?`) al motor SQL y después entrega el parámetro por un canal separado de datos: el motor jamás interpreta el texto del usuario como comandos SQL.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Usar `?` y `setString`/`setLong`:** Nunca concatenes variables dentro del SQL.
 3. **Cerrar `Connection`, `PreparedStatement` y `ResultSet`:** Todos implementan `AutoCloseable` y deben vivir dentro de `try (...)`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`PreparedStatement`:** Sentencia SQL precompilada que separa la estructura del comando de los valores de entrada, previniendo SQL Injection.
 - **`ResultSet`:** Cursor que recorre fila por fila los resultados devueltos por una consulta `SELECT`.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jdbc/DemoJdbc.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle run -q`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -92,18 +86,15 @@ gradle run -q
 
 El parámetro `ataque` se trata como texto literal `' OR '1'='1`, no coincide con `"CAF-001"`, y `rs.next()` devuelve `false` demostrando la inmunidad ante SQL Injection.
 
-> **Salida esperada:**
-> ```text
-> ¿El ataque devolvió filas?: false
-> ```
+**Salida esperada:**
+```text
+¿El ataque devolvió filas?: false
+```
 
 > **Trampa común:** Recordar que en JDBC los índices de parámetros `?` y columnas de `ResultSet` empiezan en **`1`**, no en `0`.
 
-> **Si algo falla:**
-> - **`No suitable driver found for jdbc:h2`:** Agrega `implementation("com.h2database:h2:2.3.232")` a `build.gradle.kts`.
-
-> **Dudas frecuentes:**
-> - *¿Qué cambia al pasar de H2 a PostgreSQL?* Solo la dependencia del driver (`org.postgresql:postgresql`) y la URL (`jdbc:postgresql://localhost:5432/aurora`); todo tu código `java.sql` es idéntico.
+**Si algo falla:**
+- **`No suitable driver found for jdbc:h2`:** Agrega `implementation("com.h2database:h2:2.3.232")` a `build.gradle.kts`.
 
 #### Ejercicio verificable 1
 ¿Por qué `PreparedStatement` con `?` impide la inyección SQL incluso si el usuario envía comillas y `OR 1=1`?
@@ -123,11 +114,9 @@ Al terminar este tema sabrás:
 - mapear filas de `ResultSet` a `record`s inmutables de dominio
 - recibir un `DataSource` (pool de conexiones) en lugar de llamar a `DriverManager` en cada método
 
-> **Antes de empezar:** Mezclar `SELECT` e `INSERT` dentro de tu lógica de negocio hace imposible probar las reglas sin levantar base de datos.
+**Problema real:** Doce clases distintas tienen copiado el mismo `SELECT sku, precio FROM productos`; cuando renombras una columna, rompes doce archivos.
 
-> **Problema real:** Doce clases distintas tienen copiado el mismo `SELECT sku, precio FROM productos`; cuando renombras una columna, rompes doce archivos.
-
-> **Modelo mental:** Un **DAO** es la ventanilla única de archivos: tu lógica de negocio solo pide `dao.buscarPorSku("CAF-001")` y recibe `Optional<ProductoFila>` sin saber nada de SQL ni `ResultSet`.
+**Modelo mental:** Un **DAO** es la ventanilla única de archivos: tu lógica de negocio solo pide `dao.buscarPorSku("CAF-001")` y recibe `Optional<ProductoFila>` sin saber nada de SQL ni `ResultSet`.
 
 #### Cómo funciona
 
@@ -141,7 +130,7 @@ flowchart LR
 2. **Inyectar `DataSource`:** En producción un pool como HikariCP implementa `DataSource` y reutiliza conexiones sin abrir TCP en cada consulta.
 3. **Traducir `ResultSet` dentro del DAO:** Nunca devuelvas un `ResultSet` abierto fuera del método DAO porque su conexión se cerrará al salir del `try`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **DAO (Data Access Object):** Objeto que abstrae el acceso SQL a una tabla exponiendo métodos de dominio (`guardar`, `buscarPorSku`).
 - **`DataSource`:** Fábrica estándar de conexiones JDBC respaldada normalmente por un pool de conexiones como HikariCP.
 
@@ -151,8 +140,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jdbc/ProductoDao.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -197,18 +184,15 @@ gradle compileJava
 
 Si la fila existe, `buscarPorSku` la convierte en `ProductoFila` y cierra `ResultSet`, `PreparedStatement` y `Connection` en orden inverso antes de retornar.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL (ProductoDao compilado limpio y listo para pruebas)
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL (ProductoDao compilado limpio y listo para pruebas)
+```
 
 > **Trampa común:** Devolver el `ResultSet` directo desde el DAO: provoca `SQLException: ResultSet is closed` o fugas permanentes de conexiones del pool.
 
-> **Si algo falla:**
-> - **Pool agotado bajo carga:** Verifica que TODA llamada `dataSource.getConnection()` esté dentro de un bloque `try (...)`.
-
-> **Dudas frecuentes:**
-> - *¿`c.close()` en un pool cierra la conexión TCP real?* No: un pool como HikariCP intercepta `close()` y devuelve la conexión sana al pool para que otro hilo la reutilice.
+**Si algo falla:**
+- **Pool agotado bajo carga:** Verifica que TODA llamada `dataSource.getConnection()` esté dentro de un bloque `try (...)`.
 
 #### Ejercicio verificable 2
 ¿Por qué un método DAO debe mapear el `ResultSet` a un `record` antes de salir del bloque `try-with-resources`?
@@ -228,11 +212,9 @@ Al terminar este tema sabrás:
 - hacer `commit()` solo si todos los pasos tienen éxito y `rollback()` ante cualquier error
 - entender cómo `READ COMMITTED` protege contra lecturas sucias
 
-> **Antes de empezar:** Por defecto en JDBC cada sentencia SQL se confirma al instante (`autoCommit = true`). Si una operación necesita dos `UPDATE` (descontar almacén A y sumar almacén B), un fallo en medio deja datos corruptos.
+**Problema real:** Se descuenta el stock de la bodega central, la red falla antes de registrar el pedido y las unidades desaparecen del inventario para siempre.
 
-> **Problema real:** Se descuenta el stock de la bodega central, la red falla antes de registrar el pedido y las unidades desaparecen del inventario para siempre.
-
-> **Modelo mental:** Una transacción es un carrito de supermercado: puedes meter o sacar cambios mientras `autoCommit` está apagado; nada se vuelve visible ni definitivo hasta que pasas por caja (`commit()`), y si cancelas (`rollback()`), todo vuelve intacto a los estantes.
+**Modelo mental:** Una transacción es un carrito de supermercado: puedes meter o sacar cambios mientras `autoCommit` está apagado; nada se vuelve visible ni definitivo hasta que pasas por caja (`commit()`), y si cancelas (`rollback()`), todo vuelve intacto a los estantes.
 
 #### Cómo funciona
 
@@ -248,7 +230,7 @@ flowchart TD
 2. **Ejecutar todos los pasos sobre la misma `Connection`:** Dos conexiones distintas nunca comparten transacción local.
 3. **Confirmar o revertir siempre:** `conn.commit();` al final del `try` y `conn.rollback();` dentro del `catch`, restaurando `autoCommit(true)` en `finally`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Atomicidad (A de ACID):** Garantía de que todas las operaciones de una transacción se confirman juntas o ninguna surte efecto.
 - **`rollback()`:** Instrucción que deshace todos los cambios pendientes de la transacción actual ante un fallo.
 
@@ -258,8 +240,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/main/java/com/aurora/jdbc/DemoTransaccion.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `gradle run -q -PmainClass=com.aurora.jdbc.DemoTransaccion`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -309,19 +289,16 @@ gradle run -q -PmainClass=com.aurora.jdbc.DemoTransaccion
 
 El primer `UPDATE` descontó 3 unidades dentro de la transacción, pero al fallar el pago `c.rollback()` devolvió el stock exactamente a `5`.
 
-> **Salida esperada:**
-> ```text
-> Rollback aplicado por: Fallo en pasarela de pago
-> Stock conservado tras rollback: 5
-> ```
+**Salida esperada:**
+```text
+Rollback aplicado por: Fallo en pasarela de pago
+Stock conservado tras rollback: 5
+```
 
-> **Trampa común:** Abrir una segunda `Connection` para el segundo `UPDATE`: cada conexión tiene su propia transacción y el `rollback()` de la primera no deshace lo confirmado en la segunda.
+**Trampa común:** Abrir una segunda `Connection` para el segundo `UPDATE`: cada conexión tiene su propia transacción y el `rollback()` de la primera no deshace lo confirmado en la segunda.
 
-> **Si algo falla:**
-> - **Cambios guardados a pesar del error:** Verifica que llamaste a `conn.setAutoCommit(false)` ANTES del primer `executeUpdate()`.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `@Transactional` en Spring Boot?* Automatiza exactamente este patrón (`setAutoCommit(false)`, `commit`, `rollback`) usando un proxy alrededor de tu método.
+**Si algo falla:**
+- **Cambios guardados a pesar del error:** Verifica que llamaste a `conn.setAutoCommit(false)` ANTES del primer `executeUpdate()`.
 
 #### Ejercicio verificable 3
 ¿Qué método de `java.sql.Connection` debes llamar antes de varias escrituras para que no se confirmen individualmente?
@@ -330,4 +307,40 @@ El primer `UPDATE` descontó 3 unidades dentro de la transacción, pero al falla
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *ProductoDao JDBC con PreparedStatement parametrizado y transferencia de stock atómica con commit y rollback* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 14: JPA e Hibernate](/curso/java/14) continuaremos sobre estos mismos archivos para avanzar a **ORM con JPA e Hibernate: entidades, relaciones y problema N+1**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Persistencia SQL con JDBC, PreparedStatement, DAO y transacciones** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

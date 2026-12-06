@@ -1,7 +1,5 @@
 # Módulo 3: ConfigMaps, Secrets y configuración desacoplada de la imagen
 
-> **De dónde venimos:** En el [Módulo 2: Services y DNS K8s](/curso/kubernetes/2) dejaste listo en `~/labs/kubernetes/aurora-k8s`: *Service ClusterIP manifests/03-service.yaml enrutando tráfico a aurora-api*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kubernetes/aurora-k8s`** de **Plataforma Tienda Aurora K8s (aurora-k8s)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **ConfigMaps, Secrets y configuración desacoplada de la imagen**.
-
 ## Aprende construyendo
 
 ### Tema 1: ConfigMaps: inyectar parámetros y archivos de configuración en Pods · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - elegir `envfrom` para variables planas o `volumemount` para archivos `.yml`/`.conf`: Los archivos montados incluso se actualizan en vivo tras unos segundos
 - recordar que cambios en `envfrom` requieren reiniciar el pod (`kubectl rollout restart`): A diferencia de archivos montados
 
-> **Antes de empezar:** Al igual que en Docker, tu imagen `aurora/api` debe ser idéntica en dev, staging y producción. Cambias comportamiento con un `ConfigMap`.
+**Problema real:** Hornear URLs de entorno dentro de la imagen obliga a recompilar para cada ambiente.
 
-> **Problema real:** Hornear URLs de entorno dentro de la imagen obliga a recompilar para cada ambiente.
-
-> **Modelo mental:** Un `ConfigMap` es un diccionario clave-valor o conjunto de archivos que Kubernetes enchufa al Pod como variables (`envFrom`) o archivos montados en un volumen.
+**Modelo mental:** Un `ConfigMap` es un diccionario clave-valor o conjunto de archivos que Kubernetes enchufa al Pod como variables (`envFrom`) o archivos montados en un volumen.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Elegir `envFrom` para variables planas o `volumeMount` para archivos `.yml`/`.conf`:** Los archivos montados incluso se actualizan en vivo tras unos segundos.
 3. **Recordar que cambios en `envFrom` requieren reiniciar el Pod (`kubectl rollout restart`):** A diferencia de archivos montados.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ConfigMap`:** Recurso de Kubernetes para almacenar configuración no confidencial separada de las imágenes de contenedor.
 - **`envFrom`:** Inyecta todas las claves de un ConfigMap o Secret como variables de entorno del contenedor.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/04-configmap.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/00-namespace.yaml` · Comando para probarlo: `test -f manifests/04-configmap.yaml && echo "ConfigMap aurora-config listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/04-configmap.yaml`:
 
@@ -67,18 +61,15 @@ test -f manifests/04-configmap.yaml && echo "ConfigMap aurora-config listo"
 
 Este ConfigMap centraliza toda la configuración pública de `aurora-api` fuera del código.
 
-> **Salida esperada:**
-> ```text
-> ConfigMap aurora-config listo
-> ```
+**Salida esperada:**
+```text
+ConfigMap aurora-config listo
+```
 
 > **Trampa común:** Esperar que una variable inyectada por `envFrom` cambie en caliente dentro de un Pod ya corriendo: las variables de entorno solo se leen al arrancar el proceso.
 
-> **Si algo falla:**
-> - **Forzar recarga limpia:** Usa `kubectl -n aurora rollout restart deployment/aurora-api` o un hash del ConfigMap en las anotaciones de Helm/Kustomize.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `immutable: true` en un ConfigMap?* Impide cambios accidentales y reduce carga sobre el API Server en clústeres grandes.
+**Si algo falla:**
+- **Forzar recarga limpia:** Usa `kubectl -n aurora rollout restart deployment/aurora-api` o un hash del ConfigMap en las anotaciones de Helm/Kustomize.
 
 #### Ejercicio verificable 1
 Si modificas una clave de un `ConfigMap` que fue inyectado mediante `envFrom` en tus Pods, ¿se actualiza automáticamente dentro de los procesos ya en ejecución?
@@ -98,11 +89,9 @@ Al terminar este tema sabrás:
 - activar cifrado en reposo (*encryptionconfiguration*) en `etcd`: Sin ello, cualquiera con copia de `etcd` lee los secretos
 - montar secretos como archivos de solo lectura cuando sea posible: Reduce exposición frente a volcados de `env`
 
-> **Antes de empezar:** Kubernetes tiene el recurso `Secret`, pero un error muy común es creer que porque sus valores están en `base64` ya son seguros para subir a Git.
+**Problema real:** Alguien sube `04-secret.yaml` con `base64` a GitHub y cualquiera ejecuta `base64 -d` en 1 segundo leyendo la contraseña de producción.
 
-> **Problema real:** Alguien sube `04-secret.yaml` con `base64` a GitHub y cualquiera ejecuta `base64 -d` en 1 segundo leyendo la contraseña de producción.
-
-> **Modelo mental:** **Base64 es solo codificación, NO cifrado.** En producción los Secrets nunca entran en texto plano a Git: se sincronizan desde Vault / AWS Secrets Manager / GCP Secret Manager con **External Secrets Operator** o se cifran con **Sealed Secrets / SOPS** y se activa *Encryption at Rest* en `etcd`.
+**Modelo mental:** **Base64 es solo codificación, NO cifrado.** En producción los Secrets nunca entran en texto plano a Git: se sincronizan desde Vault / AWS Secrets Manager / GCP Secret Manager con **External Secrets Operator** o se cifran con **Sealed Secrets / SOPS** y se activa *Encryption at Rest* en `etcd`.
 
 #### Cómo funciona
 
@@ -115,7 +104,7 @@ flowchart LR
 2. **Activar cifrado en reposo (*EncryptionConfiguration*) en `etcd`:** Sin ello, cualquiera con copia de `etcd` lee los secretos.
 3. **Montar secretos como archivos de solo lectura cuando sea posible:** Reduce exposición frente a volcados de `env`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Secret`:** Recurso de Kubernetes destinado a datos confidenciales (tokens, contraseñas, certificados TLS).
 - **External Secrets Operator:** Controlador estándar que sincroniza secretos desde Vault/AWS/GCP hacia Secrets nativos de Kubernetes sin guardarlos en Git.
 
@@ -125,8 +114,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/gestion-secretos-k8s.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/04-configmap.yaml` · Comando para probarlo: `test -f docs/gestion-secretos-k8s.md && echo "Guia Secrets K8s lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/gestion-secretos-k8s.md`:
 
@@ -145,18 +132,15 @@ test -f docs/gestion-secretos-k8s.md && echo "Guia Secrets K8s lista"
 
 Aplicar External Secrets + RBAC estricto es el estándar de auditoría en empresas reales.
 
-> **Salida esperada:**
-> ```text
-> Guia Secrets K8s lista
-> ```
+**Salida esperada:**
+```text
+Guia Secrets K8s lista
+```
 
 > **Trampa común:** Dar permiso `get/list secrets` a nivel de clúster (`ClusterRole`) a un ServiceAccount de aplicación.
 
-> **Si algo falla:**
-> - **Crear un Secret temporal en local sin guardarlo en archivo:** `kubectl -n aurora create secret generic db-creds --from-literal=password=...`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo inyecto secretos sin crear un Secret K8s?* Con el **Secrets Store CSI Driver**, montándolos directo en RAM (`tmpfs`) del Pod.
+**Si algo falla:**
+- **Crear un Secret temporal en local sin guardarlo en archivo:** `kubectl -n aurora create secret generic db-creds --from-literal=password=...`.
 
 #### Ejercicio verificable 2
 ¿Por qué NUNCA debes subir un archivo YAML `kind: Secret` real a Git aunque sus valores aparezcan codificados en `base64`?
@@ -176,11 +160,9 @@ Al terminar este tema sabrás:
 - usar `optional: false` (por defecto) para fallar rápido si falta el configmap: Evita arrancar con configuración incompleta
 - usar `subpath` con cuidado: Recuerda que `volumeMounts` con `subPath` NO recibe actualizaciones automáticas de ConfigMap
 
-> **Antes de empezar:** Conectamos `aurora-config` a nuestro Deployment de forma limpia y declarativa.
+**Problema real:** Mezclar 25 variables sueltas copiadas y pegadas en cada Deployment dificulta mantener consistencia.
 
-> **Problema real:** Mezclar 25 variables sueltas copiadas y pegadas en cada Deployment dificulta mantener consistencia.
-
-> **Modelo mental:** `envFrom: [{ configMapRef: { name: aurora-config } }]` conecta todo el diccionario de configuración en 3 líneas legibles.
+**Modelo mental:** `envFrom: [{ configMapRef: { name: aurora-config } }]` conecta todo el diccionario de configuración en 3 líneas legibles.
 
 #### Cómo funciona
 
@@ -194,7 +176,7 @@ flowchart LR
 2. **Usar `optional: false` (por defecto) para fallar rápido si falta el ConfigMap:** Evita arrancar con configuración incompleta.
 3. **Usar `subPath` con cuidado:** Recuerda que `volumeMounts` con `subPath` NO recibe actualizaciones automáticas de ConfigMap.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`configMapRef`:** Referencia declarativa desde un Pod hacia un ConfigMap existente.
 - **`subPath`:** Monta un único archivo de un volumen sin ocultar el directorio completo, pero desactiva actualizaciones automáticas.
 
@@ -204,8 +186,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/subpath-y-envfrom.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/04-configmap.yaml` · Comando para probarlo: `test -f docs/subpath-y-envfrom.md && echo "Guia envFrom lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/subpath-y-envfrom.md`:
 
@@ -224,18 +204,15 @@ test -f docs/subpath-y-envfrom.md && echo "Guia envFrom lista"
 
 Conocer esa trampa de `subPath` ahorra horas de depuración cuando cambias un archivo de configuración en Kubernetes.
 
-> **Salida esperada:**
-> ```text
-> Guia envFrom lista
-> ```
+**Salida esperada:**
+```text
+Guia envFrom lista
+```
 
-> **Trampa común:** Esperar recarga en caliente de un archivo montado con `subPath` tras editar el ConfigMap.
+**Trampa común:** Esperar recarga en caliente de un archivo montado con `subPath` tras editar el ConfigMap.
 
-> **Si algo falla:**
-> - **Solución:** Monta el directorio completo (ej. `/etc/aurora/config/`) sin `subPath` o usa `rollout restart`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo paso un único valor del ConfigMap con otro nombre de variable?* Con `env: - name: MI_VAR valueFrom: configMapKeyRef: ...`.
+**Si algo falla:**
+- **Solución:** Monta el directorio completo (ej. `/etc/aurora/config/`) sin `subPath` o usa `rollout restart`.
 
 #### Ejercicio verificable 3
 ¿Qué limitación tiene montar un archivo de ConfigMap usando `subPath` respecto a montarlo como directorio normal?
@@ -244,4 +221,40 @@ Conocer esa trampa de `subPath` ahorra horas de depuración cuando cambias un ar
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *ConfigMap manifests/04-configmap.yaml y estrategia segura de Secrets en aurora-k8s* dentro de `~/labs/kubernetes/aurora-k8s`. En el [Módulo 4: Probes y Recursos](/curso/kubernetes/4) continuaremos sobre estos mismos archivos para avanzar a **Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **ConfigMaps, Secrets y configuración desacoplada de la imagen** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **ConfigMaps, Secrets y configuración desacoplada de la imagen** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **ConfigMaps, Secrets y configuración desacoplada de la imagen** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

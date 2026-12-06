@@ -1,7 +1,5 @@
 # Módulo 7: Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem
 
-> **De dónde venimos:** En el [Módulo 6: Contratos y Schemas](/curso/mensajeria/6) dejaste listo en `~/labs/mensajeria/aurora-msg`: *Validador de contratos de eventos y prueba de compatibilidad hacia atrás en src/12_contratos.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/mensajeria/aurora-msg`** de **Tienda Aurora Mensajería (aurora-msg)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem**.
-
 ## Aprende construyendo
 
 ### Tema 1: El problema del Dual-Write: por qué «guardar en BD y luego publicar» falla · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - guardar el evento en una tabla `outbox` **dentro de la misma transacción sql** que guarda el pedido: O se guardan ambos, o no se guarda ninguno (atomicidad ACID)
 - dejar que un proceso separado (**relay** o **debezium cdc**) publique los registros de `outbox` al broker: Garantiza entrega *at-least-once* sin pérdida
 
-> **Antes de empezar:** Supón que tu código hace: 1) `INSERT INTO pedidos` (éxito) y 2) `broker.publish("pedido.creado")` (falla la red o el contenedor se cae justo entre ambas líneas).
+**Problema real:** El pedido quedó cobrado en la base de datos, pero nunca se publicó el evento: ¡el cliente pagó y jamás le enviaron el producto!
 
-> **Problema real:** El pedido quedó cobrado en la base de datos, pero nunca se publicó el evento: ¡el cliente pagó y jamás le enviaron el producto!
-
-> **Modelo mental:** No existe una transacción mágica rápida que abarque PostgreSQL y Kafka al mismo tiempo (evita 2PC/XA distribuidos por ser lentos y frágiles). La solución industrial estándar es el **Transactional Outbox**.
+**Modelo mental:** No existe una transacción mágica rápida que abarque PostgreSQL y Kafka al mismo tiempo (evita 2PC/XA distribuidos por ser lentos y frágiles). La solución industrial estándar es el **Transactional Outbox**.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Guardar el evento en una tabla `outbox` **dentro de la misma transacción SQL** que guarda el pedido:** O se guardan ambos, o no se guarda ninguno (atomicidad ACID).
 3. **Dejar que un proceso separado (**Relay** o **Debezium CDC**) publique los registros de `outbox` al broker:** Garantiza entrega *at-least-once* sin pérdida.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Dual-Write Problem:** Inconsistencia causada al actualizar dos sistemas independientes (como una BD y un broker) sin transacción atómica compartida, donde uno tiene éxito y el otro falla.
 - **Transactional Outbox:** Patrón que guarda los eventos pendientes en una tabla de la misma base de datos dentro de la transacción de negocio, para que un publicador asíncrono los envíe al broker con garantía.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/13_outbox.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/08_consumidor_idempotente.mjs` · Comando para probarlo: `node src/13_outbox.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/13_outbox.mjs`:
 
@@ -78,18 +72,15 @@ node src/13_outbox.mjs
 
 Si el broker estuviera caído, el registro seguiría seguro en `tablaOutbox` (`publicado: false`) hasta el siguiente ciclo del Relay.
 
-> **Salida esperada:**
-> ```text
-> Pedidos: 1 | Publicados en broker: 1 | Pendientes outbox: 0
-> ```
+**Salida esperada:**
+```text
+Pedidos: 1 | Publicados en broker: 1 | Pendientes outbox: 0
+```
 
 > **Trampa común:** Olvidar que el Outbox Relay puede publicar un mensaje 2 veces si cae justo después de enviar al broker y antes de marcar `publicado = true`: tus consumidores SIEMPRE deben ser idempotentes.
 
-> **Si algo falla:**
-> - **Recuerda:** Transactional Outbox (emisor) + Idempotent Consumer / Inbox (receptor) = consistencia de extremo a extremo a prueba de balas.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito que dos instancias del Relay lean la misma fila del Outbox?* En PostgreSQL usa `SELECT ... FROM outbox WHERE publicado = false ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED`.
+**Si algo falla:**
+- **Recuerda:** Transactional Outbox (emisor) + Idempotent Consumer / Inbox (receptor) = consistencia de extremo a extremo a prueba de balas.
 
 #### Ejercicio verificable 1
 ¿Por qué el patrón *Transactional Outbox* garantiza que nunca se pierda un evento cuando el broker está temporalmente caído?
@@ -109,11 +100,9 @@ Al terminar este tema sabrás:
 - adoptar **debezium + outbox event router** cuando necesitas latencia de milisegundos y alto caudal: Estándar de la industria con PostgreSQL/MySQL + Kafka
 - mantener la tabla `outbox` pequeña limpiando/particionando filas ya publicadas: Evita bloat en PostgreSQL
 
-> **Antes de empezar:** Hay dos formas de sacar los eventos desde tu tabla `outbox` hacia Kafka/RabbitMQ: consultar la tabla periódicamente (**Polling**) o leer directamente el log de transacciones de la BD (**CDC**).
+**Problema real:** Un polling agresivo cada 10 ms con 20 instancias carga innecesariamente la CPU de PostgreSQL.
 
-> **Problema real:** Un polling agresivo cada 10 ms con 20 instancias carga innecesariamente la CPU de PostgreSQL.
-
-> **Modelo mental:** **Polling Publisher** (`FOR UPDATE SKIP LOCKED` cada 500 ms) es facilísimo de empezar sin nueva infraestructura. **CDC con Debezium** lee el WAL de PostgreSQL (o binlog de MySQL) en milisegundos con casi cero impacto en consultas SQL y sin escribir código de polling.
+**Modelo mental:** **Polling Publisher** (`FOR UPDATE SKIP LOCKED` cada 500 ms) es facilísimo de empezar sin nueva infraestructura. **CDC con Debezium** lee el WAL de PostgreSQL (o binlog de MySQL) en milisegundos con casi cero impacto en consultas SQL y sin escribir código de polling.
 
 #### Cómo funciona
 
@@ -126,7 +115,7 @@ flowchart LR
 2. **Adoptar **Debezium + Outbox Event Router** cuando necesitas latencia de milisegundos y alto caudal:** Estándar de la industria con PostgreSQL/MySQL + Kafka.
 3. **Mantener la tabla `outbox` pequeña limpiando/particionando filas ya publicadas:** Evita bloat en PostgreSQL.
 
-#### Glosario del tema
+#### Conceptos clave
 - **CDC (Change Data Capture):** Técnica que captura cambios en tiempo real leyendo el log de transacciones interno de la base de datos (como el WAL de PostgreSQL) sin consultar tablas con `SELECT`.
 
 </details>
@@ -135,8 +124,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/outbox-polling-vs-cdc.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/13_outbox.mjs` · Comando para probarlo: `test -f docs/outbox-polling-vs-cdc.md && echo "Comparativa Outbox CDC lista"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/outbox-polling-vs-cdc.md`:
 
@@ -154,18 +141,15 @@ test -f docs/outbox-polling-vs-cdc.md && echo "Comparativa Outbox CDC lista"
 
 Tienes criterio claro para elegir entre polling simple o Debezium según tu escala.
 
-> **Salida esperada:**
-> ```text
-> Comparativa Outbox CDC lista
-> ```
+**Salida esperada:**
+```text
+Comparativa Outbox CDC lista
+```
 
 > **Trampa común:** Usar CDC directamente sobre tus tablas internas de negocio (sin tabla `outbox`) y exponer cada columna interna a otros equipos: acopla tu esquema SQL a toda la empresa.
 
-> **Si algo falla:**
-> - **Combinación ideal:** Tabla `outbox` con contrato limpio + Debezium leyendo **únicamente** la tabla `outbox`.
-
-> **Dudas frecuentes:**
-> - *¿Qué significa `FOR UPDATE SKIP LOCKED`?* Permite a varios workers leer lotes distintos de la tabla `outbox` en paralelo sin bloquearse entre sí ni tomar las mismas filas.
+**Si algo falla:**
+- **Combinación ideal:** Tabla `outbox` con contrato limpio + Debezium leyendo **únicamente** la tabla `outbox`.
 
 #### Ejercicio verificable 2
 ¿Por qué es mejor apuntar Debezium CDC a una tabla `outbox` dedicada en lugar de publicar directamente los cambios de tus tablas internas de negocio?
@@ -185,11 +169,9 @@ Al terminar este tema sabrás:
 - purgar filas publicadas tras una ventana de auditoría corta (ej. 7 días): Mantiene el disco limpio
 - medir la edad del evento pendiente más antiguo (`outbox_lag_seconds`): Detecta en segundos si el Relay se detuvo
 
-> **Antes de empezar:** Si tu tabla `outbox` crece a 50 millones de filas porque nadie borra los eventos ya publicados, el Relay empieza a tardar segundos y los backups se duplican.
+**Problema real:** La tabla `outbox` acumula 40 GB de eventos ya enviados de hace 2 años y degrada PostgreSQL.
 
-> **Problema real:** La tabla `outbox` acumula 40 GB de eventos ya enviados de hace 2 años y degrada PostgreSQL.
-
-> **Modelo mental:** Define un índice parcial solo sobre pendientes (`WHERE publicado = false`), borra o archiva filas publicadas con más de 7 días (o usa particiones diarias con `DROP TABLE`) y alerta si `outbox_pending_age > 30s`.
+**Modelo mental:** Define un índice parcial solo sobre pendientes (`WHERE publicado = false`), borra o archiva filas publicadas con más de 7 días (o usa particiones diarias con `DROP TABLE`) y alerta si `outbox_pending_age > 30s`.
 
 #### Cómo funciona
 
@@ -203,7 +185,7 @@ flowchart LR
 2. **Purgar filas publicadas tras una ventana de auditoría corta (ej. 7 días):** Mantiene el disco limpio.
 3. **Medir la edad del evento pendiente más antiguo (`outbox_lag_seconds`):** Detecta en segundos si el Relay se detuvo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Índice parcial:** Índice SQL que solo indexa las filas que cumplen una condición (como `WHERE publicado = false`), ocupando una fracción mínima de espacio.
 
 </details>
@@ -212,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/operacion-outbox.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `docs/outbox-polling-vs-cdc.md` · Comando para probarlo: `test -f docs/operacion-outbox.md && echo "Checklist Outbox listo"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/operacion-outbox.md`:
 
@@ -232,18 +212,15 @@ test -f docs/operacion-outbox.md && echo "Checklist Outbox listo"
 
 Tu Outbox funcionará rápido el día 1 y el día 1000.
 
-> **Salida esperada:**
-> ```text
-> Checklist Outbox listo
-> ```
+**Salida esperada:**
+```text
+Checklist Outbox listo
+```
 
-> **Trampa común:** Hacer `DELETE FROM outbox WHERE publicado = true` de 10 millones de filas en una sola transacción gigante: bloquea la BD; borra siempre en lotes pequeños o con particiones.
+**Trampa común:** Hacer `DELETE FROM outbox WHERE publicado = true` de 10 millones de filas en una sola transacción gigante: bloquea la BD; borra siempre en lotes pequeños o con particiones.
 
-> **Si algo falla:**
-> - **Nota:** Con Debezium en PostgreSQL incluso puedes hacer `INSERT` y `DELETE` inmediato en la misma transacción: el evento queda grabado en el WAL para Debezium y la tabla `outbox` permanece con 0 filas en disco!
-
-> **Dudas frecuentes:**
-> - *¿En serio funciona INSERT + DELETE inmediato con Debezium?* Sí: el WAL registra el `INSERT` antes del `DELETE`, y el *Outbox Event Router* de Debezium ignora los eventos de borrado.
+**Si algo falla:**
+- **Nota:** Con Debezium en PostgreSQL incluso puedes hacer `INSERT` y `DELETE` inmediato en la misma transacción: el evento queda grabado en el WAL para Debezium y la tabla `outbox` permanece con 0 filas en disco!
 
 #### Ejercicio verificable 3
 ¿Qué métrica te avisa de inmediato si el Relay de tu tabla `outbox` dejó de publicar eventos al broker?
@@ -252,4 +229,40 @@ Tu Outbox funcionará rápido el día 1 y el día 1000.
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Simulador ejecutable del Transactional Outbox + Relay en src/13_outbox.mjs* dentro de `~/labs/mensajeria/aurora-msg`. En el [Módulo 8: Sagas, EDA y CQRS](/curso/mensajeria/8) continuaremos sobre estos mismos archivos para avanzar a **Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

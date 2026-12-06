@@ -1,7 +1,5 @@
 # Módulo 7: Escaneo de puertos y enumeración de servicios con Nmap
 
-> **De dónde venimos:** Tienes el inventario inicial del reconocimiento. Ahora responderás en orden las cuatro preguntas clave sobre cada host autorizado.
-
 ## Objetivos de aprendizaje
 - Aplicar las cuatro preguntas del escaneo profesional: ¿está vivo?, ¿qué puertos escucha?, ¿qué versión corre?, ¿qué expone cada servicio?
 - Dominar los flags esenciales de Nmap (`-sS`, `-sV`, `-sC`, `-p-`, `-oA`) y leer salidas reales.
@@ -14,9 +12,9 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** Ejecutar `nmap` sin método o sin guardar salida obliga a repetir escaneos lentos y deja puertos altos (`>1024`) sin descubrir.
+**Problema real:** Ejecutar `nmap` sin método o sin guardar salida obliga a repetir escaneos lentos y deja puertos altos (`>1024`) sin descubrir.
 
-> **Modelo mental:** Escanea en dos pasadas como un médico: primero un chequeo rápido de signos vitales (puertos comunes), y luego un examen detallado (`-sV -sC`) solo sobre los puertos que respondieron.
+**Modelo mental:** Escanea en dos pasadas como un médico: primero un chequeo rápido de signos vitales (puertos comunes), y luego un examen detallado (`-sV -sC`) solo sobre los puertos que respondieron.
 
 #### Cómo funciona
 
@@ -40,19 +38,9 @@ flowchart LR
 
 [Laboratorio visual interactivo: Simulador Nmap y Hardening de Puertos](/visuals/temas/ciberseguridad/pentest-soc-lab.html)
 
-> **En 60 segundos:** Responde en orden: vivo → puertos → versiones (`-sV`) → enumeración (`-sC`). Guarda siempre las salidas con `-oN`/`-oA`.
-
-> **Sí vs No:**
-> - **Sí:** Escanear primero `127.0.0.1` o `scanme.nmap.org` guardando la salida en `salidas/`.
-> - **No:** Lanzar `-T5` (insane) contra entornos sensibles ni olvidar guardar la salida en disco.
-
-> **Predice antes de ejecutar:** Si `nmap -sV 127.0.0.1` reporta `3306/tcp open mysql 8.0.36` en un servidor web público, ¿por qué es un hallazgo grave incluso con contraseña fuerte?
->
-> **Respuesta:** Porque una base de datos nunca debe exponerse a toda la red: aumenta innecesariamente la superficie de fuerza bruta y CVEs de red; debe escuchar solo en `127.0.0.1` o red privada.
-
 > **Trampa común:** Confiar solo en los 1000 puertos por defecto: muchos paneles de administración y APIs viven en puertos altos como `8085`, `9000` o `9200`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Banner grabbing:** Lectura del texto o firma inicial que devuelve un servicio al conectarse, revelando nombre y versión.
 - **NSE (Nmap Scripting Engine):** Colección de scripts de Nmap para enumeración y validación segura de servicios.
 
@@ -62,8 +50,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que creas ahora: `salidas/scan_local.nmap` · Comando de verificación: `nmap -sV -p 80,443,8085 127.0.0.1 -oN salidas/scan_local.nmap`.
 
 **Paso 1 — Ejecuta un escaneo controlado sobre tu propio equipo `127.0.0.1` y guarda la evidencia:**
 ```bash
@@ -80,64 +66,43 @@ Revisa `salidas/scan_local.nmap`. ¿Qué bandera de Nmap añade detección de ve
 
 </details>
 
+### Tema 2: Ejercicios prácticos Red Team / Blue Team · Aplicación · 25 min
 
-### Tema 2: Taller guiado Red Team vs Blue Team y verificación rápida · Aplicación · 25 min
+#### Ejercicio 1 (Nivel 1 · Diagnóstico defensivo)
+En el contexto de **Escaneo de puertos y enumeración de servicios con Nmap**, identifica qué vector de exposición aparece si un servicio local se enlaza a `0.0.0.0` en lugar de `127.0.0.1` sin reglas de firewall y cómo verificarlo con un comando estándar de red.
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary>Ver solución paso a paso</summary>
 
-> **Problema real:** Entender la teoría de *Escaneo de puertos y enumeración de servicios con Nmap* sin cruzar la vista del atacante (Red Team) con la del defensor (Blue Team) deja puntos ciegos al operar en entornos reales.
-
-> **Modelo mental:** Todo control de seguridad tiene dos caras de la misma moneda: cómo un atacante intenta aprovechar una mala configuración y qué telemetría o regla defensiva cierra esa puerta de raíz.
-
-#### Cómo funciona
-
-En este taller de refuerzo contrastas los pasos ofensivos de auditoría de **Escaneo de puertos y enumeración de servicios con Nmap** con las contramedidas verificables de Blue Team. Cada comprobación deja una evidencia reproducible dentro de `~/labs/ciberseguridad/aurora-cyber`.
-
-| Perspectiva | Qué busca o valida | Evidencia o control resultante |
-|---|---|---|
-| **Red Team (Auditoría)** | Comprueba exposición real y reproducibilidad dentro del alcance autorizado | Salida guardada de `nmap -sV -p 80,443,8085 127.0.0.1 -oN salidas/scan_local.nmap` |
-| **Blue Team (Defensa)** | Reduce superficie de ataque, endurece permisos y genera alerta en logs | Regla verificable y configuración en `salidas/scan_local.nmap` |
-| **Purple Team (Cierre)** | Repite la prueba tras aplicar el parche (retest) para confirmar mitigación | Checklist firmado en bitácora del laboratorio |
-
-> **En 60 segundos:** Nunca cierres un tema solo leyendo: reproduce la prueba en tu laboratorio local, anota el resultado real y confirma qué defensa lo bloquea.
-
-> **Sí vs No:**
-> - **Sí:** Guardar la salida exacta de tus comandos en `evidencias/` o `docs/` para poder auditar el antes y el después.
-> - **No:** Dar por seguro un sistema sin repetir la prueba de verificación tras cambiar una configuración.
-
-> **Trampa común:** Asumir que un control funciona porque "se cambió el archivo de configuración", sin reiniciar el servicio ni re-ejecutar la prueba verificable.
-
-#### Glosario del tema
-- **Retest de verificación:** Repetición controlada de la prueba técnica después de aplicar una corrección para confirmar que el riesgo quedó cerrado.
-- **Evidencia reproducible:** Comando exacto, fecha UTC y salida capturada que permite a cualquier compañero obtener el mismo resultado.
+1. **Riesgo (Red Team):** Enlazar a `0.0.0.0` expone el puerto en todas las interfaces de red (no solo en el equipo local), permitiendo escaneos o acceso lateral desde otros hosts de la subred.
+2. **Verificación:** Ejecuta `ss -tulnp` (Linux) o `lsof -iTCP -sTCP:LISTEN -P -n` (macOS) para comprobar la dirección exacta en la que escucha cada proceso.
+3. **Mitigación (Blue Team):** Restringe el servicio a `127.0.0.1` o detrás de un proxy inverso con TLS y reglas de firewall explícitas (`ufw default deny incoming`).
 
 </details>
 
+#### Ejercicio 2 (Nivel 2 · Retest y verificación reproducible)
+Describe el ciclo mínimo **Auditar → Mitigar → Retest** aplicado a **Escaneo de puertos y enumeración de servicios con Nmap** y por qué nunca debe cerrarse un hallazgo sin repetir exactamente la prueba original.
+
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
+1. **Auditar (antes):** Ejecuta la prueba controlada en tu laboratorio local (`~/labs/ciberseguridad/aurora-cyber`) y observa el fallo o exposición exacta.
+2. **Mitigar:** Aplica la corrección (validación de entrada, permisos mínimos, cifrado o regla defensiva) y reinicia el servicio si aplica.
+3. **Retest (después):** Vuelve a correr exactamente la misma prueba y confirma que el comportamiento inseguro dejó de reproducirse y que el evento quedó registrado en logs.
 
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que actualizas ahora: `docs/bitacora-progreso.md` · Comando de verificación: `tail -n 6 docs/bitacora-progreso.md`.
+</details>
 
-**Paso 1 — Registra la evidencia verificable de este módulo en tu bitácora viva:**
-```bash
-cd ~/labs/ciberseguridad/aurora-cyber
-printf -- "- [Módulo 7] %s | Artefacto: salidas/scan_local.nmap | Verificado OK\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> docs/bitacora-progreso.md
-tail -n 6 docs/bitacora-progreso.md
-```
+#### Ejercicio 3 (Nivel 3 · Criterio de defensa en profundidad)
+Para **Escaneo de puertos y enumeración de servicios con Nmap**, propón dos capas independientes de control (una preventiva y una detectiva) que eviten un punto único de fallo.
 
-#### Ejercicio verificable 2
+<details>
+<summary>Ver solución paso a paso</summary>
 
-Explica en dos líneas en tu bitácora qué señal concreta en logs o configuración demuestra que el control principal del **Módulo 7** está activo y funcionando.
-
-**Respuesta esperada:** Una entrada fechada en UTC dentro de `docs/bitacora-progreso.md` vinculada al artefacto `salidas/scan_local.nmap` y a la comprobación reproducible `nmap -sV -p 80,443,8085 127.0.0.1 -oN salidas/scan_local.nmap`.
+1. **Capa preventiva:** Principio de mínimo privilegio + validación estricta de entradas/configuraciones para impedir la explotación inicial.
+2. **Capa detectiva:** Registro estructurado de eventos de seguridad (autenticaciones fallidas, cambios de permisos o respuestas HTTP 401/403/500 anómalas) con alertas ante umbrales inusuales.
 
 </details>
 
 ## Bibliografía recomendada para profundizar
 - **Kali Linux para hackers** — Cap. 4 (Escaneo de redes y enumeración avanzada con Nmap).
 - **Hacking ético de redes y comunicaciones** — Cap. 4 (Descubrimiento de hosts y fingerprinting).
-
-> **Hacia dónde vamos:** Ya sabes exactamente qué programas y versiones corren en cada puerto. En el [Módulo 8: Análisis de vulnerabilidades (CVE y CVSS)](/curso/ciberseguridad/8) cruzarás esas versiones contra vulnerabilidades conocidas.

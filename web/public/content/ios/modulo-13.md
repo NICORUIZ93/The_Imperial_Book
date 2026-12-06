@@ -15,8 +15,6 @@ módulo cubre las tres, con pruebas.
 **Esquema del módulo:** Tema 1 (animaciones: resortes y fotogramas clave) → Tema 2 (un `Layout` propio) → Tema 3
 (`UIViewRepresentable` con coordinador) → Tema 4 (UIKit y SwiftUI en las dos direcciones) → Proyecto 51.
 
-> **De dónde venimos:** En el [Módulo 12: Producción](/curso/ios/12) cerraste *Práctica verificable de Producción*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-13`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **SwiftUI Master: pruebas, animación e interoperabilidad**.
-
 ## Aprende construyendo
 
 ### Tema 1: Animaciones: resortes, fotogramas clave y cómo probarlas · Avanzado · 45 min
@@ -42,42 +40,11 @@ recorrido y vuelve. Nadie puede revisar una animación en una prueba… si se la
 Este tema usa **`@State` y los cambios de estado** (Módulo 2), **`Task.sleep`** (Módulo 4) y **las capturas con una
 ventana de la app** (Módulo 9).
 
-#### Glosario del tema
-
-**animación explícita**
-- **Definición técnica:** `withAnimation(_:_:)` envuelve un cambio de estado; SwiftUI anima todas las propiedades animables de las vistas que dependen de ese estado, con la curva indicada.
-- **En palabras sencillas:** «cambia esto, y que se note el camino».
+#### Conceptos clave
+- **animación explícita:** `withAnimation(_:_:)` envuelve un cambio de estado; SwiftUI anima todas las propiedades animables de las vistas que dependen de ese estado, con la curva indicada.
 - **Dónde se rompe la comparación:** solo se anima lo que cambió **dentro** del bloque; un cambio fuera salta sin animación.
-- **Ejemplo:** `withAnimation(.spring(duration: 3, bounce: 0.3)) { progreso = 1 }`.
-- **Error típico:** poner `.animation(.default)` sin `value:` en una vista grande: anima cambios que no querías.
-
-**resorte (duración y rebote)**
-- **Definición técnica:** `Spring(duration:bounce:)` describe un oscilador amortiguado con masa 1, rigidez (2π / duración)² y razón de amortiguamiento 1 − rebote; `value(target:time:)` da su posición en un instante.
-- **En palabras sencillas:** un muelle: con rebote 0 llega sin pasarse; con rebote, se pasa y vuelve.
+- **resorte (duración y rebote):** `Spring(duration:bounce:)` describe un oscilador amortiguado con masa 1, rigidez (2π / duración)² y razón de amortiguamiento 1 − rebote; `value(target:time:)` da su posición en un instante.
 - **Dónde se rompe la comparación:** la duración es «perceptiva»: con rebote alto el movimiento sigue después de la duración.
-- **Ejemplo:** con duración 0,5 y rebote 0,7, a 0,5 s todavía está en 0,868 y el máximo es 1,372.
-- **Error típico:** usar `.spring(response:dampingFraction:)` y `.spring(duration:bounce:)` mezclados sin saber que describen lo mismo con otros números.
-
-**fotograma clave**
-- **Definición técnica:** un valor que una propiedad debe alcanzar en un momento, con la curva para llegar (`LinearKeyframe`, `CubicKeyframe`, `SpringKeyframe`); una `KeyframeTrack` agrupa los de una propiedad y una `KeyframeTimeline` reúne las pistas de un tipo de valores.
-- **En palabras sencillas:** el guion de la animación: «a los 0,25 s, escala 1,3; a los 0,45 s, escala 1».
-- **Dónde se rompe la comparación:** cada pista corre en paralelo con su propio tiempo; la duración total es la de la pista más larga.
-- **Ejemplo:** `MarcaEntregada.lineaDeTiempo()`: escala y giro.
-- **Error típico:** encadenar `DispatchQueue.main.asyncAfter` con varias animaciones en lugar de una línea de tiempo.
-
-**`TimelineView`**
-- **Definición técnica:** una vista que se vuelve a dibujar según un horario (`.animation` es cada cuadro de pantalla) y da la fecha de cada redibujo a su contenido.
-- **En palabras sencillas:** un metrónomo para dibujar.
-- **Dónde se rompe la comparación:** dibuja en cada cuadro aunque nada cambie; se pausa con `paused:`.
-- **Ejemplo:** la marca toma `lineaDeTiempo().value(time: t)` con `t` desde que empezó.
-- **Error típico:** dejarla sin pausar en una pantalla quieta: gasta batería.
-
-**tira de fotogramas**
-- **Definición técnica:** una imagen con la vista dibujada en varios instantes de la animación, calculando el valor de la curva en cada instante en lugar de esperar a que pase el tiempo.
-- **En palabras sencillas:** la animación en viñetas, como un cómic.
-- **Dónde se rompe la comparación:** muestra los valores, no la animación real de SwiftUI en pantalla (que depende de la frecuencia de cuadros y del sistema).
-- **Ejemplo:** `ios14-tira-resorte.png`, de 0 a 0,6 s cada 0,1 s.
-- **Error típico:** «probar» una animación con `sleep` y un pantallazo: el instante exacto nunca es el mismo.
 
 #### CÓMO FUNCIONA
 
@@ -581,18 +548,18 @@ después del primero), recortados a la parte de arriba y puestos uno al lado del
   pasado (el rebote 0,3 de un resorte de 3 s es lento y se ve), y desde el quinto está quieto con la marca. Los
   instantes son aproximados, pero el orden coincide con la tira calculada.
 
-> **Error común.** Cambiar el estado fuera de `withAnimation` y esperar que se anime. Solo los cambios dentro del
-> bloque usan esa curva; el resto salta. Si un cambio llega de un `Task`, envuélvelo ahí mismo.
+**Error común.** Cambiar el estado fuera de `withAnimation` y esperar que se anime. Solo los cambios dentro del
+bloque usan esa curva; el resto salta. Si un cambio llega de un `Task`, envuélvelo ahí mismo.
 
-> **Error común.** Confiar en que la «duración» de un resorte es cuánto tarda en detenerse. Con rebote 0,7 y
-> duración 0,5, la tabla mostró que sigue moviéndose a 1,1 s. Si otra acción espera al final de la animación, usa el
-> *callback* de finalización de `withAnimation` (iOS 17) o calcula el asentamiento.
+**Error común.** Confiar en que la «duración» de un resorte es cuánto tarda en detenerse. Con rebote 0,7 y
+duración 0,5, la tabla mostró que sigue moviéndose a 1,1 s. Si otra acción espera al final de la animación, usa el
+*callback* de finalización de `withAnimation` (iOS 17) o calcula el asentamiento.
 
-> **Buena práctica.** Separa la vista que se dibuja (`MarcaEntregada(valores:)`) de lo que la anima. Así la misma
-> vista sirve para la app, para la vista previa y para una tira de fotogramas en una prueba.
+**Buena práctica.** Separa la vista que se dibuja (`MarcaEntregada(valores:)`) de lo que la anima. Así la misma
+vista sirve para la app, para la vista previa y para una tira de fotogramas en una prueba.
 
-> **Prevenir errores.** Ten una tira de fotogramas de cada animación importante como captura comparada (Módulo 9).
-> Un cambio de rebote o de duración cambia la imagen y se revisa en el *pull request*.
+**Prevenir errores.** Ten una tira de fotogramas de cada animación importante como captura comparada (Módulo 9).
+Un cambio de rebote o de duración cambia la imagen y se revisa en el *pull request*.
 
 #### Checkpoint 1.1
 Con `Spring(duration: 0.5, bounce: 0)`, ¿en qué posición está el camión a los 0,25 s? ¿Y con rebote 0,7?
@@ -603,8 +570,6 @@ Respuesta: 0,821 y 1,368 (ya pasado del destino), según la tabla de `fotogramas
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -684,42 +649,11 @@ y pasar a la siguiente.
 
 Este tema usa **cómo SwiftUI propone tamaños a las vistas** (Módulo 1) y **las pruebas parametrizadas** (Módulo 9).
 
-#### Glosario del tema
-
-**protocolo `Layout`**
-- **Definición técnica:** protocolo de SwiftUI (iOS 16+) para escribir un contenedor propio con dos métodos: `sizeThatFits(proposal:subviews:cache:)` y `placeSubviews(in:proposal:subviews:cache:)`; se usa como un stack: `FlujoEtiquetas { … }`.
-- **En palabras sencillas:** tu propio `HStack`, con tus reglas.
+#### Conceptos clave
+- **protocolo `Layout`:** protocolo de SwiftUI (iOS 16+) para escribir un contenedor propio con dos métodos: `sizeThatFits(proposal:subviews:cache:)` y `placeSubviews(in:proposal:subviews:cache:)`; se usa como un stack: `FlujoEtiquetas { … }`.
 - **Dónde se rompe la comparación:** no dibuja nada ni tiene estado; solo mide y coloca.
-- **Ejemplo:** `struct FlujoEtiquetas: Layout`.
-- **Error típico:** usar `GeometryReader` y `offset` para colocar vistas a mano: rompe la medición del contenedor.
-
-**propuesta de tamaño**
-- **Definición técnica:** `ProposedViewSize`: el ancho y el alto que el padre ofrece; cada uno puede ser un número, `nil` (sin especificar: «el que quieras», «tu tamaño ideal»), 0 o infinito.
-- **En palabras sencillas:** «tienes este espacio», o «dime cuánto necesitas».
+- **propuesta de tamaño:** `ProposedViewSize`: el ancho y el alto que el padre ofrece; cada uno puede ser un número, `nil` (sin especificar: «el que quieras», «tu tamaño ideal»), 0 o infinito.
 - **Dónde se rompe la comparación:** el padre puede preguntar varias veces con propuestas distintas antes de decidir.
-- **Ejemplo:** un `ScrollView(.horizontal)` propone ancho `nil` a su contenido.
-- **Error típico:** suponer que el ancho siempre es un número.
-
-**`sizeThatFits`**
-- **Definición técnica:** el método que responde cuánto mide el contenedor para una propuesta; aquí pregunta a cada hijo su tamaño ideal (`sizeThatFits(.unspecified)`) y reparte en filas.
-- **En palabras sencillas:** «con este ancho, necesito esta altura».
-- **Dónde se rompe la comparación:** debe ser rápido y sin efectos: se llama muchas veces.
-- **Ejemplo:** con 220 pt de ancho, dos filas de etiquetas.
-- **Error típico:** devolver el tamaño propuesto en lugar del que realmente se ocupa.
-
-**`placeSubviews` y `bounds`**
-- **Definición técnica:** el método que coloca cada hijo con `place(at:anchor:proposal:)` dentro de `bounds`, el rectángulo que el padre asignó; `bounds.origin` casi nunca es (0, 0).
-- **En palabras sencillas:** poner cada etiqueta en su sitio, contando desde la esquina de **tu** espacio.
-- **Dónde se rompe la comparación:** las coordenadas son las del padre, no las tuyas.
-- **Ejemplo:** `CGPoint(x: origen.x + punto.x, y: origen.y + punto.y)`.
-- **Error típico:** colocar en `punto` sin sumar `bounds.origin` (la variante `.sinOrigen`).
-
-**`replacingUnspecifiedDimensions`**
-- **Definición técnica:** método de `ProposedViewSize` que cambia cada dimensión `nil` por un valor por defecto, que es 10 si no se indica otro.
-- **En palabras sencillas:** «si no me dicen el ancho, supongo 10».
-- **Dónde se rompe la comparación:** para un contenedor que reparte en filas, 10 de ancho significa una etiqueta por fila.
-- **Ejemplo:** la variante `.anchoPorDefecto` dentro de un `ScrollView(.horizontal)`.
-- **Error típico:** usarlo «para no lidiar con opcionales».
 
 #### CÓMO FUNCIONA
 
@@ -1176,18 +1110,18 @@ ancho propuesto inf → 696 × 90 pt
   desplazar. Con `replacingUnspecifiedDimensions`, el mismo `ScrollView` muestra una columna de seis etiquetas: el
   contenedor creyó tener 10 puntos.
 
-> **Error común.** Colocar las vistas en las posiciones calculadas sin sumar `bounds.origin`. Si el contenedor está
-> dentro de un relleno o debajo de un título, las etiquetas aparecen desplazadas, encima de otras vistas.
+**Error común.** Colocar las vistas en las posiciones calculadas sin sumar `bounds.origin`. Si el contenedor está
+dentro de un relleno o debajo de un título, las etiquetas aparecen desplazadas, encima de otras vistas.
 
-> **Error común.** `proposal.replacingUnspecifiedDimensions()` para «quitarse el opcional». Cuando el padre propone
-> ancho `nil` (un `ScrollView` horizontal, una medición de tamaño ideal), el contenedor cree que tiene 10 puntos y
-> pone una etiqueta por fila.
+**Error común.** `proposal.replacingUnspecifiedDimensions()` para «quitarse el opcional». Cuando el padre propone
+ancho `nil` (un `ScrollView` horizontal, una medición de tamaño ideal), el contenedor cree que tiene 10 puntos y
+pone una etiqueta por fila.
 
-> **Buena práctica.** Pon el cálculo en una función pura con tipos propios y pruébala con una tabla de anchos,
-> incluidos `nil`, 0, menos que un elemento y lista vacía. El `Layout` queda en diez líneas de traducción.
+**Buena práctica.** Pon el cálculo en una función pura con tipos propios y pruébala con una tabla de anchos,
+incluidos `nil`, 0, menos que un elemento y lista vacía. El `Layout` queda en diez líneas de traducción.
 
-> **Prevenir errores.** Captura el contenedor dentro de un `VStack` con relleno, dentro de un `ScrollView`
-> horizontal y con texto grande. Son las tres situaciones donde fallan los `Layout` propios.
+**Prevenir errores.** Captura el contenedor dentro de un `VStack` con relleno, dentro de un `ScrollView`
+horizontal y con texto grande. Son las tres situaciones donde fallan los `Layout` propios.
 
 #### Checkpoint 2.1
 Con etiquetas de 80, 120, 60 y 100 pt y espacio 8, ¿cuántas filas hay con 300 pt? ¿Qué ancho total ocupa?
@@ -1198,8 +1132,6 @@ Respuesta: dos filas: 80 + 8 + 120 + 8 + 60 = 276 en la primera y 100 en la segu
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El cálculo
 Crea `DistribucionFlujo.swift` y sus pruebas. Ejecuta `swift test --filter Flujo`.
@@ -1271,42 +1203,11 @@ siempre aparece en la vista, y nadie sabe si reescribir el texto en cada actuali
 Este tema usa **`@Binding` y `@Bindable`** (Módulo 2), **`@MainActor`** (Módulo 4) y **las pruebas alojadas y
 XCUITest** (Módulo 9).
 
-#### Glosario del tema
-
-**`UIViewRepresentable`**
-- **Definición técnica:** protocolo de SwiftUI para usar una `UIView` como vista de SwiftUI: `makeUIView(context:)` la crea, `updateUIView(_:context:)` la actualiza cuando cambian los datos de SwiftUI, y opcionalmente `makeCoordinator()`, `sizeThatFits(_:uiView:context:)` y `dismantleUIView`.
-- **En palabras sencillas:** un adaptador de enchufe entre UIKit y SwiftUI.
+#### Conceptos clave
+- **`UIViewRepresentable`:** protocolo de SwiftUI para usar una `UIView` como vista de SwiftUI: `makeUIView(context:)` la crea, `updateUIView(_:context:)` la actualiza cuando cambian los datos de SwiftUI, y opcionalmente `makeCoordinator()`, `sizeThatFits(_:uiView:context:)` y `dismantleUIView`.
 - **Dónde se rompe la comparación:** SwiftUI decide cuándo crear y actualizar; tú no guardas la vista.
-- **Ejemplo:** `struct CampoObservaciones: UIViewRepresentable`.
-- **Error típico:** crear la `UIView` en `updateUIView` o guardarla en una propiedad del `struct`.
-
-**ciclo `make`/`update`**
-- **Definición técnica:** `makeUIView` se llama una vez por identidad de la vista; `updateUIView`, cada vez que cambia algo de lo que depende el `struct` (sus propiedades, el entorno, un `Binding` leído).
-- **En palabras sencillas:** se arma una vez y se ajusta muchas.
+- **ciclo `make`/`update`:** `makeUIView` se llama una vez por identidad de la vista; `updateUIView`, cada vez que cambia algo de lo que depende el `struct` (sus propiedades, el entorno, un `Binding` leído).
 - **Dónde se rompe la comparación:** `updateUIView` también se llama por cambios que vienen **de la propia vista** (cuando el delegado actualiza el `Binding`).
-- **Ejemplo:** `if vista.text != texto { vista.text = texto }`.
-- **Error típico:** escribir siempre en la vista en `updateUIView`: si el texto que vuelve de SwiftUI es distinto del que hay en la vista, lo reemplaza, con lo que la persona acababa de escribir.
-
-**coordinador**
-- **Definición técnica:** un objeto que crea `makeCoordinator()`, que vive tanto como la vista de UIKit y que llega en `context.coordinator`; se usa como delegado u objetivo de acciones.
-- **En palabras sencillas:** el intérprete que traduce los avisos de UIKit a SwiftUI.
-- **Dónde se rompe la comparación:** guarda una copia del `struct`; hay que actualizarla en `updateUIView` (`context.coordinator.padre = self`) para que no use un `Binding` viejo.
-- **Ejemplo:** `final class Coordinador: NSObject, UITextViewDelegate`.
-- **Error típico:** que el `struct` sea el delegado: es un valor, UIKit necesita un objeto que viva.
-
-**delegado**
-- **Definición técnica:** el patrón de UIKit en que una vista pregunta («¿acepto este cambio?», `shouldChangeTextIn`) y avisa («cambió», `textViewDidChange`) a otro objeto que cumple su protocolo.
-- **En palabras sencillas:** la vista llama por teléfono a quien la maneja.
-- **Dónde se rompe la comparación:** UIKit guarda al delegado con referencia débil: si nadie más lo retiene, desaparece y deja de recibir avisos.
-- **Ejemplo:** `vista.delegate = context.coordinator`.
-- **Error típico:** crear el delegado como una variable local en `makeUIView`.
-
-**`sizeThatFits` de un representable**
-- **Definición técnica:** método opcional (iOS 16+) que recibe la propuesta de SwiftUI y devuelve el tamaño de la vista de UIKit; devolver `nil` usa el comportamiento por defecto.
-- **En palabras sencillas:** decirle a SwiftUI cuánto alto necesita el texto con este ancho.
-- **Dónde se rompe la comparación:** la vista de UIKit tiene que poder medirse (`isScrollEnabled = false` en un `UITextView`).
-- **Ejemplo:** `vista.sizeThatFits(CGSize(width: ancho, height: .greatestFiniteMagnitude))`.
-- **Error típico:** fijar un alto con `.frame(height:)` y que el texto largo quede escondido.
 
 #### CÓMO FUNCIONA
 
@@ -1944,18 +1845,18 @@ reescribirSiempre = true: cursor en 4 de 9; updateUIView llamado 1 veces al escr
 - XCUITest escribió de verdad con el teclado del simulador: `testEscribirObservacionesConLimite` pasó en 14 s, con el
   contador en «10/140» y en «140/140» después de intentar 150 caracteres. El delegado rechazó los 10 sobrantes.
 
-> **Error común.** Probar un representable montado solo y concluir que «SwiftUI no actualiza la vista de UIKit».
-> En la primera ronda pasó eso; con un padre que lee el estado, como la pantalla real, la actualización llegó.
-> Prueba el representable dentro de la vista donde se usa.
+**Error común.** Probar un representable montado solo y concluir que «SwiftUI no actualiza la vista de UIKit».
+En la primera ronda pasó eso; con un padre que lee el estado, como la pantalla real, la actualización llegó.
+Prueba el representable dentro de la vista donde se usa.
 
-> **Error común.** Olvidar `context.coordinator.padre = self` en `updateUIView`. El coordinador sigue usando el
-> `struct` del primer `makeCoordinator`, con un `Binding` o un límite viejos.
+**Error común.** Olvidar `context.coordinator.padre = self` en `updateUIView`. El coordinador sigue usando el
+`struct` del primer `makeCoordinator`, con un `Binding` o un límite viejos.
 
-> **Buena práctica.** Deja en el coordinador solo la traducción (pregunta y aviso) y pon las reglas en funciones
-> puras (`LimiteTexto`). Así la regla se prueba sin UIKit y el coordinador queda en pocas líneas.
+**Buena práctica.** Deja en el coordinador solo la traducción (pregunta y aviso) y pon las reglas en funciones
+puras (`LimiteTexto`). Así la regla se prueba sin UIKit y el coordinador queda en pocas líneas.
 
-> **Prevenir errores.** Prueba el representable de las dos formas: en una ventana de la app llamando al delegado
-> (rápido, exacto) y con XCUITest escribiendo de verdad (lento, pero usa el teclado y la selección reales).
+**Prevenir errores.** Prueba el representable de las dos formas: en una ventana de la app llamando al delegado
+(rápido, exacto) y con XCUITest escribiendo de verdad (lento, pero usa el teclado y la selección reales).
 
 #### Checkpoint 3.1
 ¿Por qué el coordinador es una clase y no el propio `struct` del representable?
@@ -1967,8 +1868,6 @@ como la vista; el `struct` es un valor que SwiftUI copia y descarta en cada actu
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La regla
 Crea `LimiteTexto.swift` y sus pruebas, y ejecuta `swift test --filter Limite`.
@@ -2039,42 +1938,11 @@ selección viaje entre las dos.
 
 Este tema usa **el Tema 3** (representables y coordinador) y **`@Bindable`** (Módulo 2).
 
-#### Glosario del tema
-
-**`UIHostingConfiguration`**
-- **Definición técnica:** configuración de contenido (iOS 16+) que dibuja una vista de SwiftUI dentro de una celda de `UICollectionView` o `UITableView`: `celda.contentConfiguration = UIHostingConfiguration { … }`.
-- **En palabras sencillas:** una celda de UIKit con relleno de SwiftUI.
+#### Conceptos clave
+- **`UIHostingConfiguration`:** configuración de contenido (iOS 16+) que dibuja una vista de SwiftUI dentro de una celda de `UICollectionView` o `UITableView`: `celda.contentConfiguration = UIHostingConfiguration { … }`.
 - **Dónde se rompe la comparación:** la celda sigue siendo de UIKit (selección, accesorios, reutilización); SwiftUI solo pinta el contenido.
-- **Ejemplo:** `UIHostingConfiguration { TarjetaCompacta(entrega: entrega) }`.
-- **Error típico:** poner un `UIHostingController` completo en cada celda: más pesado y con problemas de tamaño.
-
-**`UIViewControllerRepresentable`**
-- **Definición técnica:** como `UIViewRepresentable`, pero para un `UIViewController`: `makeUIViewController`, `updateUIViewController` y coordinador.
-- **En palabras sencillas:** una pantalla de UIKit puesta como vista de SwiftUI.
+- **`UIViewControllerRepresentable`:** como `UIViewRepresentable`, pero para un `UIViewController`: `makeUIViewController`, `updateUIViewController` y coordinador.
 - **Dónde se rompe la comparación:** el controlador entra como hijo del controlador de SwiftUI; su ciclo de vida (`viewDidLoad`, `viewWillAppear`) lo maneja UIKit.
-- **Ejemplo:** `struct ListaUIKit: UIViewControllerRepresentable`.
-- **Error típico:** crear el controlador en `updateUIViewController`.
-
-**`UIHostingController`**
-- **Definición técnica:** un `UIViewController` cuyo contenido es una vista de SwiftUI; se usa para mostrar SwiftUI en una pantalla o un contenedor de UIKit.
-- **En palabras sencillas:** la caja de UIKit con SwiftUI adentro.
-- **Dónde se rompe la comparación:** para tamaños automáticos en un contenedor de UIKit hace falta `sizingOptions = .intrinsicContentSize` (iOS 16+).
-- **Ejemplo:** `Montaje` en las pruebas y `capturar` del Módulo 9 lo usan para poner vistas en una ventana.
-- **Error típico:** agregar su vista sin `addChild` y `didMove(toParent:)`.
-
-**celda de lista con registro**
-- **Definición técnica:** `UICollectionView.CellRegistration` define cómo configurar una celda para un dato; `dequeueConfiguredReusableCell(using:for:item:)` la reutiliza y la configura.
-- **En palabras sencillas:** el molde de la celda, que se usa una y otra vez.
-- **Dónde se rompe la comparación:** el registro debe crearse una sola vez (aquí, `private let`, creado junto con el controlador), no en cada `cellForItemAt`.
-- **Ejemplo:** `registro` en `ListaEntregasViewController`.
-- **Error típico:** crear el registro dentro de `cellForItemAt`, también sin querer, con un `lazy var`: UIKit lanza `NSInternalInconsistencyException` y la app se cierra.
-
-**recarga de datos**
-- **Definición técnica:** `reloadData()` (o un *diffable data source*) hace que la lista vuelva a pedir sus celdas; desde SwiftUI se llama en `updateUIViewController` solo si los datos cambiaron.
-- **En palabras sencillas:** refrescar la lista solo cuando hay algo nuevo.
-- **Dónde se rompe la comparación:** `updateUIViewController` se llama también cuando cambia la selección, que no es un cambio de datos.
-- **Ejemplo:** `if controlador.entregas != entregas { … reloadData() }`.
-- **Error típico:** recargar siempre: se pierde el desplazamiento y la animación de selección.
 
 #### CÓMO FUNCIONA
 
@@ -2395,24 +2263,24 @@ $ xcodebuild build-for-testing -scheme RutaAvanzada -destination "$DESTINO"
 - En la captura, las celdas son de UIKit (agrupadas, con el indicador de flecha que pone `accessories`) y su
   contenido es SwiftUI (`TarjetaCompacta`, con el peso formateado en `es_CO`).
 
-> **Error común.** Declarar el registro de celdas como `lazy var`. Parece lo mismo que crearlo una vez, pero se crea
-> al pedir la primera celda, dentro de `cellForItemAt`, y UIKit cierra la app con `NSInternalInconsistencyException`.
-> Créalo con el controlador (`let`) o en `viewDidLoad`.
+**Error común.** Declarar el registro de celdas como `lazy var`. Parece lo mismo que crearlo una vez, pero se crea
+al pedir la primera celda, dentro de `cellForItemAt`, y UIKit cierra la app con `NSInternalInconsistencyException`.
+Créalo con el controlador (`let`) o en `viewDidLoad`.
 
-> **Error común.** Llamar a `reloadData()` en cada `updateUIViewController`. Al tocar una celda, la selección cambia
-> el estado, SwiftUI actualiza el representable y la lista se recarga: se pierde la animación de selección y el
-> desplazamiento. Compara los datos antes de recargar.
+**Error común.** Llamar a `reloadData()` en cada `updateUIViewController`. Al tocar una celda, la selección cambia
+el estado, SwiftUI actualiza el representable y la lista se recarga: se pierde la animación de selección y el
+desplazamiento. Compara los datos antes de recargar.
 
-> **Error común.** Guardar el `Binding` en el controlador de UIKit. El controlador vive más que el `struct`, y el
-> `Binding` que guardó puede apuntar a un estado viejo. Que el controlador avise con un *closure* y que el
-> coordinador, actualizado en cada `update`, escriba en el `Binding`.
+**Error común.** Guardar el `Binding` en el controlador de UIKit. El controlador vive más que el `struct`, y el
+`Binding` que guardó puede apuntar a un estado viejo. Que el controlador avise con un *closure* y que el
+coordinador, actualizado en cada `update`, escriba en el `Binding`.
 
-> **Buena práctica.** Migra de UIKit a SwiftUI por dentro: primero el contenido de las celdas con
-> `UIHostingConfiguration`, después pantallas enteras con `UIHostingController`. La navegación y las listas grandes
-> pueden quedarse en UIKit todo lo que haga falta.
+**Buena práctica.** Migra de UIKit a SwiftUI por dentro: primero el contenido de las celdas con
+`UIHostingConfiguration`, después pantallas enteras con `UIHostingController`. La navegación y las listas grandes
+pueden quedarse en UIKit todo lo que haga falta.
 
-> **Prevenir errores.** Prueba la integración en los dos sentidos: los datos de SwiftUI llegan a UIKit (número de
-> celdas) y la acción de UIKit llega a SwiftUI (selección en el estado). Son las dos uniones que se rompen.
+**Prevenir errores.** Prueba la integración en los dos sentidos: los datos de SwiftUI llegan a UIKit (número de
+celdas) y la acción de UIKit llega a SwiftUI (selección en el estado). Son las dos uniones que se rompen.
 
 #### Checkpoint 4.1
 Si el estado cambia solo en `seleccionada`, ¿se llama `updateUIViewController`? ¿Se recarga la lista?
@@ -2424,8 +2292,6 @@ entregas no cambiaron y la comparación lo evita.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La lista de UIKit
 Crea `ListaEntregasViewController` y `TarjetaCompacta`. Ábrela con `-escena uikit`.
@@ -2513,4 +2379,40 @@ cuáles de SwiftUI y cómo viajan los datos entre ellas.
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 14: Proyecto final](/curso/ios/14) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Proyecto integrador: app SwiftUI completa**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

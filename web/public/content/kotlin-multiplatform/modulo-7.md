@@ -1,7 +1,5 @@
 # Módulo 7: CI/CD para KMP
 
-> **De dónde venimos:** En el [Módulo 6: Testing](/curso/kotlin-multiplatform/6) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **CI/CD para KMP**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
-
 ## Aprende construyendo
 
 ### Tema 1: Pipeline Gradle multiplataforma en CI · Avanzado · 45 min
@@ -16,9 +14,9 @@ Al finalizar este tema podrás:
 - Asignar runners adecuados a cada target (`ubuntu-latest` para JVM/Android y `macos-latest` para compilar y probar Kotlin/Native de iOS).
 - Verificar qué tareas ejecuta `:shared:allTests` en Linux frente a las tareas explícitas requeridas en macOS (`iosSimulatorArm64Test` y `linkDebugFrameworkIosArm64`).
 
-> **Problema real:** Un equipo configura únicamente `./gradlew :shared:allTests` en un runner `ubuntu-latest` creyendo que protege ambas plataformas. Durante semanas los PRs pasan en verde en Linux, pero un `actual` roto en `iosMain` nunca se compila hasta que un desarrollador intenta abrir Xcode antes del release, bloqueando la entrega.
+**Problema real:** Un equipo configura únicamente `./gradlew :shared:allTests` en un runner `ubuntu-latest` creyendo que protege ambas plataformas. Durante semanas los PRs pasan en verde en Linux, pero un `actual` roto en `iosMain` nunca se compila hasta que un desarrollador intenta abrir Xcode antes del release, bloqueando la entrega.
 
-> **Modelo mental:** En CI para KMP, el sistema operativo del runner determina qué targets se pueden compilar y ejecutar: Linux es económico y rápido para `commonTest` sobre JVM y para `androidApp`, pero compilar binarios Apple (`iosArm64`, `iosSimulatorArm64`) exige el toolchain de Xcode en un runner macOS. Encadenar los jobs con `needs: test-common` evita gastar minutos caros de macOS si la lógica compartida ya falló en Linux.
+**Modelo mental:** En CI para KMP, el sistema operativo del runner determina qué targets se pueden compilar y ejecutar: Linux es económico y rápido para `commonTest` sobre JVM y para `androidApp`, pero compilar binarios Apple (`iosArm64`, `iosSimulatorArm64`) exige el toolchain de Xcode en un runner macOS. Encadenar los jobs con `needs: test-common` evita gastar minutos caros de macOS si la lógica compartida ya falló en Linux.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -34,8 +32,7 @@ flowchart TD
 2. **Compilación paralela condicionada por `needs`:** Solo cuando `test-common` pasa, se desbloquean en paralelo `build-android` (`assembleDebug`, viable en Linux) y `build-ios` sobre `macos-latest` (obligatorio porque los binarios Apple requieren Xcode y macOS).
 3. **Cierre conjunto del pipeline:** El pipeline únicamente queda en verde si ambos targets producen sus artefactos sin error, evitando que un `actual` roto en `iosMain` pase desapercibido en un CI solo Linux.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Runner macOS (`macos-latest`):** Agente de CI con macOS y Xcode preinstalados, indispensable para compilar y enlazar targets Apple de Kotlin/Native y ejecutar tests en simulador iOS.
 - **Dependencia de jobs (`needs`):** Directiva de GitHub Actions que bloquea la ejecución de jobs dependientes (`build-android`, `build-ios`) hasta que el job previo (`test-common`) termine con éxito.
 - **Pinning por SHA de Actions:** Práctica de fijar cada Action a un commit SHA inmutable (por ejemplo, `@3d3c42...`) para evitar cambios inesperados o ataques de cadena de suministro en CI.
@@ -46,8 +43,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```yaml
 name: CI
@@ -116,9 +111,9 @@ Al finalizar este tema podrás:
 - Distinguir cada etapa de entrega continua en iOS (`increment_build_number`, `build_app`, `upload_to_testflight`).
 - Integrar la verificación previa del módulo compartido (`./gradlew :shared:allTests`) antes de disparar una distribución beta.
 
-> **Problema real:** Antes de cada cierre de sprint, un desarrollador archiva la app manualmente en Xcode, elige el perfil de firma equivocado o olvida incrementar `CFBundleVersion`, y App Store Connect rechaza el binario tras 20 minutos de subida con un error de versión duplicada.
+**Problema real:** Antes de cada cierre de sprint, un desarrollador archiva la app manualmente en Xcode, elige el perfil de firma equivocado o olvida incrementar `CFBundleVersion`, y App Store Connect rechaza el binario tras 20 minutos de subida con un error de versión duplicada.
 
-> **Modelo mental:** Fastlane codifica la receta exacta de empaquetado y entrega en un archivo versionado (`Fastfile`), eliminando pasos manuales en la interfaz de Xcode. Cada acción del *lane* (`increment_build_number` -> `build_app` -> `upload_to_testflight`) transforma un estado en el siguiente de forma repetible tanto en la máquina local como en un runner macOS de CI.
+**Modelo mental:** Fastlane codifica la receta exacta de empaquetado y entrega en un archivo versionado (`Fastfile`), eliminando pasos manuales en la interfaz de Xcode. Cada acción del *lane* (`increment_build_number` -> `build_app` -> `upload_to_testflight`) transforma un estado en el siguiente de forma repetible tanto en la máquina local como en un runner macOS de CI.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -137,8 +132,7 @@ sequenceDiagram
 2. **Compilación y firma reproducibles:** A continuación `build_app` compila el esquema `MiApp` con los perfiles de firma configurados y genera el paquete `MiApp.ipa` sin intervención manual en la UI de Xcode.
 3. **Distribución directa a pruebas:** Finalmente `upload_to_testflight` sube el `.ipa` firmado a TestFlight y deja la compilación disponible para testers con la misma receta en local y en CI.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`Fastfile`:** Archivo de configuración en Ruby dentro de `fastlane/` que define los flujos automatizados (*lanes*) de compilación, firma y despliegue.
 - **Lane (`lane :beta`):** Secuencia nombrada de acciones de Fastlane invocable desde terminal o CI con `fastlane beta`.
 - **`CFBundleVersion` (build number):** Identificador incremental de compilación exigido por App Store Connect/TestFlight para aceptar una nueva subida dentro de la misma versión comercial.
@@ -149,8 +143,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ruby
 # fastlane/Fastfile
@@ -194,13 +186,11 @@ Al finalizar este tema podrás:
 - Leer dinámicamente `sharedVersion` desde `shared/build.gradle.kts` para eliminar versiones duplicadas y desincronizadas.
 - Trazar con exactitud qué versión del núcleo KMP corre en cada release de Android e iOS ante un incidente en producción.
 
-> **Problema real:** Soporte reporta un error de cálculo en iOS `2.3.0`, pero en Android `2.3.0` el fallo no se reproduce. Tras revisar los repositorios, el equipo descubre que cada app declaraba a mano su propia versión de `shared` y que iOS seguía compilando contra una copia antigua del núcleo compartido sin que ningún archivo central lo evidenciara.
+**Problema real:** Soporte reporta un error de cálculo en iOS `2.3.0`, pero en Android `2.3.0` el fallo no se reproduce. Tras revisar los repositorios, el equipo descubre que cada app declaraba a mano su propia versión de `shared` y que iOS seguía compilando contra una copia antigua del núcleo compartido sin que ningún archivo central lo evidenciara.
 
-> **Modelo mental:** Un archivo único de versión (`version.properties`) actúa como la fuente única de verdad (*single source of truth*) para el artefacto compartido. Tanto Gradle en Android como el pipeline que genera el framework de iOS leen ese mismo valor, garantizando trazabilidad inequívoca entre la versión reportada por la app y el código de `commonMain` empaquetado dentro.
+**Modelo mental:** Un archivo único de versión (`version.properties`) actúa como la fuente única de verdad (*single source of truth*) para el artefacto compartido. Tanto Gradle en Android como el pipeline que genera el framework de iOS leen ese mismo valor, garantizando trazabilidad inequívoca entre la versión reportada por la app y el código de `commonMain` empaquetado dentro.
 
-#### Glosario del tema
-
-- **Fuente única de verdad (*Single Source of Truth*):** Archivo central (`version.properties`) donde se declara una sola vez la versión del módulo compartido para que todos los pipelines la lean sin duplicarla.
+#### Conceptos clave
 - **Trazabilidad de artefacto:** Capacidad de relacionar un crash o reporte de producción en Android o iOS con el commit y la versión exacta de `shared` compilada en ese binario.
 - **Versionado semántico (`MAJOR.MINOR.PATCH`):** Convención numérica (como `2.3.1`) que comunica si un cambio en `shared` corrige errores, añade funcionalidad compatible o rompe contratos.
 
@@ -210,8 +200,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 Archivo de versión compartido → leído por el pipeline de build de Android y de iOS
@@ -234,7 +222,7 @@ val sharedVersion = file("../version.properties").readLines()
 version = sharedVersion
 ```
 
-> **Trampa común:** Dejar espacios en blanco al final de `sharedVersion=2.3.1 ` en `version.properties` y no aplicar `.trim()` al leerlo en Gradle, o mantener todavía una cadena de versión hardcodeada en el `Info.plist` de iOS o en el `build.gradle.kts` de `androidApp` que ignora el archivo central.
+**Trampa común:** Dejar espacios en blanco al final de `sharedVersion=2.3.1 ` en `version.properties` y no aplicar `.trim()` al leerlo en Gradle, o mantener todavía una cadena de versión hardcodeada en el `Info.plist` de iOS o en el `build.gradle.kts` de `androidApp` que ignora el archivo central.
 
 #### Ejercicio verificable 3
 Si actualizas `version.properties` de `sharedVersion=2.3.1` a `sharedVersion=2.4.0`, ¿en qué archivo de Gradle se refleja automáticamente ese cambio según la configuración anterior y qué pregunta operativa resuelve?
@@ -243,4 +231,40 @@ Si actualizas `version.properties` de `sharedVersion=2.3.1` a `sharedVersion=2.4
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 8: Producción KMP](/curso/kotlin-multiplatform/8) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **KMP en producción — fronteras, compatibilidad y observabilidad**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **CI/CD para KMP** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **CI/CD para KMP** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **CI/CD para KMP** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

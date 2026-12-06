@@ -18,8 +18,6 @@ Al terminar este módulo podrás:
 5. Problemas intratables: P, NP y heurísticas.
 6. Proyecto 12: planificador de entregas de RutaFlow.
 
-> **De dónde venimos:** En el [Módulo 3: Web y redes](/curso/foundations/3) cerraste *Práctica verificable de Web y redes*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Algoritmos clásicos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
-
 ## Aprende construyendo
 
 ### Tema 1: Ordenamientos: insertion, merge y quick sort · Intermedio · 60 min
@@ -45,49 +43,9 @@ cambian de lugar entre ejecuciones. ¿Qué hace quick sort por dentro y cuándo 
 El **ordenamiento por inserción** y el **ordenamiento por mezcla** ya están explicados e implementados en el
 Módulo 2, Tema 4 (Problema resuelto 4.4), junto con la **recursión** y la **notación O grande**. Aquí se reúsan.
 
-#### Glosario del tema
-
-**divide y vencerás**
-- **Definición técnica:** estrategia que parte un problema en subproblemas independientes del mismo tipo, los resuelve con recursión y combina sus resultados.
-- **En palabras sencillas:** repartir una pila grande de guías en montones pequeños, resolver cada montón y juntar.
-- **Dónde se rompe la comparación:** en la vida real repartes entre personas en paralelo; aquí una sola función resuelve un montón después de otro.
-- **Ejemplo:** la mezcla parte la lista por la mitad; quick sort la parte alrededor de un pivote.
-- **Error típico:** partir en pedazos que no se achican, como una mitad vacía y otra de `n - 1`: la recursión se alarga.
-
-**quick sort**
-- **Definición técnica:** ordenamiento de divide y vencerás que elige un pivote, deja a su izquierda los menores y a su derecha los demás, y ordena cada lado recursivamente.
-- **En palabras sencillas:** escoger una parada de referencia y separar las más cercanas de las más lejanas; repetir en cada grupo.
-- **Dónde se rompe la comparación:** el trabajo duro está **antes** de la recursión (partir); en la mezcla está **después** (combinar).
-- **Ejemplo:** con `[7, 2, 9, 4, 3, 8, 5]` y pivote `5`, la primera partición deja `[2, 4, 3, 5, 9, 8, 7]`.
-- **Error típico:** usar siempre el último elemento como pivote con datos ya ordenados: cae en `O(n²)` y en `StackOverflowError`.
-
-**pivote**
-- **Definición técnica:** elemento elegido en cada llamada de quick sort; al terminar la partición queda en su posición final definitiva.
-- **En palabras sencillas:** la parada que sirve de línea divisoria: «más cerca que esta» o «más lejos que esta».
-- **Dónde se rompe la comparación:** una línea divisoria mala no se nota en el resultado, solo en el tiempo.
-- **Ejemplo:** el pivote `5` termina en la posición 3, que es justo su lugar en la lista ordenada.
-- **Error típico:** creer que el pivote debe ser la mediana exacta; basta con que no sea casi siempre el mínimo o el máximo.
-
-**partición**
-- **Definición técnica:** recorrido que reordena un tramo de la lista para que los menores que el pivote queden antes de él y los demás después; cuesta `O(n)`.
-- **En palabras sencillas:** pasar una vez por las paradas y mandar cada una a «antes» o «después» del pivote.
-- **Dónde se rompe la comparación:** cada lado queda separado, pero **no** ordenado por dentro.
-- **Ejemplo:** el esquema de Lomuto usa un índice `frontera`: todo lo que está antes de él ya es menor que el pivote.
-- **Error típico:** recorrer hasta `fin` incluido y comparar el pivote consigo mismo; el bucle va hasta `fin - 1`.
-
-**ordenamiento in situ**
-- **Definición técnica:** ordenamiento que reorganiza los elementos dentro de la misma lista, con memoria extra `O(1)` o `O(log n)` (*in-place*).
-- **En palabras sencillas:** ordenar las cajas en el mismo estante, sin bajar todo a un estante auxiliar.
-- **Dónde se rompe la comparación:** la recursión sí usa memoria en la pila de llamadas, aunque no copie la lista.
-- **Ejemplo:** `particionar` mueve elementos con `intercambiar(datos, a, b)`, dentro del mismo arreglo; la mezcla, en cambio, crea arreglos nuevos.
-- **Error típico:** esperar que la lista original quede intacta después de un ordenamiento in situ.
-
-**ordenamiento estable**
-- **Definición técnica:** ordenamiento que conserva el orden relativo original de los elementos con la misma clave.
-- **En palabras sencillas:** si dos paradas están a la misma distancia, siguen en el orden en que se registraron.
-- **Dónde se rompe la comparación:** la estabilidad solo se ve cuando ordenas por una parte del dato y el resto es distinto.
-- **Ejemplo:** `lista.sort(Comparator.comparingInt(Parada::km))` es estable; la mezcla con `<=` también; quick sort con Lomuto no.
-- **Error típico:** ordenar por distancia con un método inestable y luego culpar a los datos porque las guías «se desordenan».
+#### Conceptos clave
+- **divide y vencerás:** estrategia que parte un problema en subproblemas independientes del mismo tipo, los resuelve con recursión y combina sus resultados.
+- **quick sort:** ordenamiento de divide y vencerás que elige un pivote, deja a su izquierda los menores y a su derecha los demás, y ordena cada lado recursivamente.
 
 #### CÓMO FUNCIONA
 **Paso 1: partir alrededor de un pivote.** Toma las distancias `[7, 2, 9, 4, 3, 8, 5]` y el último valor, `5`,
@@ -231,10 +189,10 @@ ordenada: [2, 3, 4, 5, 7, 8, 9]
 - Líneas 30–31: las dos llamadas recursivas; el pivote ya no se toca.
 - Salida: el tramo `[0..2]` y el `[4..6]` se ordenan por separado. El `[4..4]` no aparece: es un caso base.
 
-> **Error común.** Usar el último elemento como pivote con una lista ya ordenada. Cada partición deja un lado
-> vacío y la recursión baja un nivel por elemento. Con 3000 paradas Java todavía termina, aunque hace 4,5 millones de
-> comparaciones; con 30 000 el programa se cae con `StackOverflowError`: la pila de llamadas de Java tiene un tamaño
-> fijo (Módulo 6, Tema 2). El programa siguiente lo reproduce; de la salida se muestran las tres primeras líneas.
+**Error común.** Usar el último elemento como pivote con una lista ya ordenada. Cada partición deja un lado
+vacío y la recursión baja un nivel por elemento. Con 3000 paradas Java todavía termina, aunque hace 4,5 millones de
+comparaciones; con 30 000 el programa se cae con `StackOverflowError`: la pila de llamadas de Java tiene un tamaño
+fijo (Módulo 6, Tema 2). El programa siguiente lo reproduce; de la salida se muestran las tres primeras líneas.
 
 ```java
 // PivoteFijo.java — quick sort con el último elemento como pivote y una lista ya ordenada
@@ -271,8 +229,8 @@ Exception in thread "main" java.lang.StackOverflowError
 	... (cientos de líneas iguales omitidas aquí)
 ```
 
-> **Prevenir errores.** Prueba todo ordenamiento con cuatro entradas: vacía, de un elemento, ya ordenada y en
-> orden inverso. Las dos últimas son justamente las que derriban a un quick sort con pivote fijo.
+**Prevenir errores.** Prueba todo ordenamiento con cuatro entradas: vacía, de un elemento, ya ordenada y en
+orden inverso. Las dos últimas son justamente las que derriban a un quick sort con pivote fijo.
 
 #### Problema resuelto 1.2
 Cuenta las comparaciones de inserción, mezcla y quick sort con 100, 1000 y 3000 distancias al azar. Después,
@@ -407,13 +365,13 @@ rápido, pivote al azar, misma lista:       9,800
 - Los tiempos no siguen la misma proporción que los conteos: la primera medición incluye el trabajo del compilador
   JIT. Para comparar algoritmos, fíate de los conteos; para medir tiempos, calienta antes (Módulo 6, Tema 4).
 
-> **Rendimiento.** Con 3000 datos, `n · log2(n)` vale cerca de 34 650. Mezcla hizo 30 911 comparaciones y quick
-> sort 39 017: el mismo orden de magnitud. Inserción hizo 2,2 millones, que es del orden de `n²/4`.
+**Rendimiento.** Con 3000 datos, `n · log2(n)` vale cerca de 34 650. Mezcla hizo 30 911 comparaciones y quick
+sort 39 017: el mismo orden de magnitud. Inserción hizo 2,2 millones, que es del orden de `n²/4`.
 
-> **Buena práctica.** En producción usa `Arrays.sort` o `List.sort`. Para objetos usan Timsort: `O(n log n)` en el
-> peor caso, estable y rápido con datos casi ordenados. Para arreglos de `int`, `Arrays.sort` usa un quick sort de
-> doble pivote, que no necesita estabilidad porque dos `int` iguales son indistinguibles. Escribe quick sort para
-> entender y para entrevistas.
+**Buena práctica.** En producción usa `Arrays.sort` o `List.sort`. Para objetos usan Timsort: `O(n log n)` en el
+peor caso, estable y rápido con datos casi ordenados. Para arreglos de `int`, `Arrays.sort` usa un quick sort de
+doble pivote, que no necesita estabilidad porque dos `int` iguales son indistinguibles. Escribe quick sort para
+entender y para entrevistas.
 
 #### Problema resuelto 1.3
 Ordena seis paradas por distancia y comprueba qué métodos conservan el orden de registro de los empates.
@@ -512,8 +470,6 @@ comparaciones suman `n(n-1)/2`. Se evita eligiendo el pivote al azar o con la me
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/algoritmos` y entra con `cd ~/labs/algoritmos`. Todos los archivos del módulo van ahí.
 
@@ -592,56 +548,9 @@ directo o pasando por otras. ¿Qué enlaces instalar para conectar todo con el m
 Un **algoritmo voraz** (o codicioso) toma en cada paso la opción que parece mejor y no la reconsidera. Su ficha
 está en el Módulo 2, Tema 8. **Grafo**, **vértice** y **arista** están en el Módulo 2, Tema 7.
 
-#### Glosario del tema
-
-**grafo ponderado**
-- **Definición técnica:** grafo en el que cada arista tiene un número asociado, su peso, que representa un costo, una distancia o un tiempo.
-- **En palabras sencillas:** un mapa de carreteras donde cada carretera tiene escrito su precio o sus minutos.
-- **Dónde se rompe la comparación:** un peso no tiene que ser una distancia física; puede ser dinero, riesgo o incluso negativo.
-- **Ejemplo:** `new Enlace(4, "Usaquen", "Chapinero")`: el enlace entre esas bodegas cuesta 4 millones.
-- **Error típico:** usar BFS del Módulo 2 en un grafo ponderado: BFS minimiza tramos, no la suma de pesos.
-
-**contraejemplo**
-- **Definición técnica:** entrada concreta para la que un algoritmo produce un resultado incorrecto; basta uno para refutar que el algoritmo es correcto en general.
-- **En palabras sencillas:** un solo caso en que la regla falla demuestra que la regla no sirve siempre.
-- **Dónde se rompe la comparación:** mil casos que funcionan no demuestran que la regla sea correcta; uno que falla sí demuestra que no lo es.
-- **Ejemplo:** pagar 6 con fichas de 4, 3 y 1: la regla codiciosa usa `[4, 1, 1]`; lo óptimo es `[3, 3]`.
-- **Error típico:** probar solo con monedas colombianas, donde la regla codiciosa sí acierta, y concluir que siempre acierta.
-
-**propiedad de elección codiciosa**
-- **Definición técnica:** propiedad de un problema según la cual existe una solución óptima que contiene la elección localmente mejor; el resto se resuelve igual sobre lo que queda.
-- **En palabras sencillas:** tomar lo mejor ahora nunca te cierra el camino a la mejor solución final.
-- **Dónde se rompe la comparación:** «parece obvio que conviene» no es una demostración; la propiedad se prueba para cada problema.
-- **Ejemplo:** en un árbol de expansión mínima, la arista más barata que cruza entre dos grupos siempre puede formar parte de la solución.
-- **Error típico:** suponer la propiedad sin buscar un contraejemplo, como en el cambio con fichas de 4, 3 y 1.
-
-**árbol de expansión mínima**
-- **Definición técnica:** subconjunto de aristas de un grafo conexo, no dirigido y ponderado que une todos los vértices, no forma ciclos y tiene la menor suma de pesos posible (*minimum spanning tree*, MST).
-- **En palabras sencillas:** la red más barata de cables que deja a todas las bodegas comunicadas.
-- **Dónde se rompe la comparación:** no da la ruta más corta entre dos bodegas; minimiza el costo **total** de la red.
-- **Ejemplo:** con 6 bodegas el árbol tiene 5 enlaces; en este tema cuesta 17 millones.
-- **Error típico:** confundirlo con los caminos de Dijkstra (Tema 3), que minimizan la distancia desde un origen.
-
-**algoritmo de Kruskal**
-- **Definición técnica:** algoritmo codicioso que ordena las aristas de menor a mayor peso y acepta cada una si no forma un ciclo con las ya aceptadas.
-- **En palabras sencillas:** recorrer la lista de enlaces del más barato al más caro e instalar cada uno solo si une dos grupos aún separados.
-- **Dónde se rompe la comparación:** «formar un ciclo» no se ve mirando un enlace aislado; hay que saber a qué grupo pertenece cada bodega.
-- **Ejemplo:** `Suba-Chapinero (5)` se descarta porque Suba y Chapinero ya estaban unidas a través de Usaquén.
-- **Error típico:** aceptar la arista más barata sin comprobar ciclos: el resultado deja de ser un árbol y cuesta más.
-
-**conjuntos disjuntos**
-- **Definición técnica:** estructura de datos que mantiene grupos sin elementos en común y ofrece dos operaciones: encontrar el representante (raíz) de un elemento y unir dos grupos (*union-find*).
-- **En palabras sencillas:** cada bodega apunta a un «jefe de grupo»; dos bodegas están conectadas si tienen el mismo jefe.
-- **Dónde se rompe la comparación:** el jefe no es especial: es solo la bodega en la que termina la cadena de apuntadores.
-- **Ejemplo:** `for (String n : nodos) padre.put(n, n);`: al inicio cada bodega es su propio jefe.
-- **Error típico:** unir `padre.put(a, b)` en vez de unir las raíces: grupos que ya estaban unidos se separan.
-
-**algoritmo de Prim**
-- **Definición técnica:** algoritmo codicioso que hace crecer un solo árbol desde un vértice inicial; en cada paso agrega la arista más barata que conecta un vértice del árbol con uno de fuera.
-- **En palabras sencillas:** empezar en una bodega y, en cada paso, instalar el enlace más barato que suma una bodega nueva a la red.
-- **Dónde se rompe la comparación:** el orden de los enlaces cambia según la bodega inicial, pero el costo total mínimo es el mismo.
-- **Ejemplo:** desde Chapinero agrega Usaquén (4), Suba (3), Engativá (5), Kennedy (2) y Bosa (3): total 17.
-- **Error típico:** aplicarlo a un grafo no conexo: no hay arista que cruce y `min` no tiene qué devolver.
+#### Conceptos clave
+- **grafo ponderado:** grafo en el que cada arista tiene un número asociado, su peso, que representa un costo, una distancia o un tiempo.
+- **contraejemplo:** entrada concreta para la que un algoritmo produce un resultado incorrecto; basta uno para refutar que el algoritmo es correcto en general.
 
 #### CÓMO FUNCIONA
 **Paso 1: refutar con un contraejemplo.** La regla «usa siempre la moneda más grande» paga 1700 pesos con
@@ -860,16 +769,16 @@ costo total Kruskal: 17 | Prim: 17
 - Línea 46: `min(MAS_BARATO)` elige el cruce más barato; devuelve un `Optional` y `orElseThrow` lo abre.
 - Salida: Kruskal y Prim instalan los mismos cinco enlaces en distinto orden; ambos cuestan 17.
 
-> **Error común.** Aplicar Prim a un grafo que no es conexo. Si agregas `"Soacha"` a `bodegas` sin ningún
-> enlace, después de conectar las otras seis no queda arista que cruce: `min` devuelve un `Optional` vacío y el
-> programa termina con `java.util.NoSuchElementException: No value present`, en `RedMinima.prim(RedMinima.java:46)`.
-> Kruskal no falla, pero devuelve solo 5 enlaces para 7 bodegas.
+**Error común.** Aplicar Prim a un grafo que no es conexo. Si agregas `"Soacha"` a `bodegas` sin ningún
+enlace, después de conectar las otras seis no queda arista que cruce: `min` devuelve un `Optional` vacío y el
+programa termina con `java.util.NoSuchElementException: No value present`, en `RedMinima.prim(RedMinima.java:46)`.
+Kruskal no falla, pero devuelve solo 5 enlaces para 7 bodegas.
 
-> **Prevenir errores.** Después de Kruskal, comprueba `arbol.size() == nodos.size() - 1`. Si no se cumple, el grafo
-> no es conexo y alguna bodega quedó aislada.
+**Prevenir errores.** Después de Kruskal, comprueba `arbol.size() == nodos.size() - 1`. Si no se cumple, el grafo
+no es conexo y alguna bodega quedó aislada.
 
-> **Ingeniería de software.** Tanto Kruskal como Prim dan **un** árbol mínimo. Si hay empates de costo pueden dar
-> árboles distintos con el mismo total. No escribas pruebas que exijan un árbol concreto; prueba el costo y la cantidad de enlaces.
+**Ingeniería de software.** Tanto Kruskal como Prim dan **un** árbol mínimo. Si hay empates de costo pueden dar
+árboles distintos con el mismo total. No escribas pruebas que exijan un árbol concreto; prueba el costo y la cantidad de enlaces.
 
 #### Checkpoint 2.1
 Si el enlace Suba–Chapinero bajara de 5 a 2 millones, ¿cuánto costaría la nueva red mínima?
@@ -887,8 +796,6 @@ incluye la mejor elección local) y subestructura óptima. Se demuestra para cad
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Refuta la regla
 En `~/labs/algoritmos` escribe `Codiciosos.java`, ejecútalo y busca a mano otro monto que falle con fichas de 4, 3 y 1.
@@ -958,49 +865,9 @@ depósito a cada barrio y la ruta exacta para el conductor. ¿Cómo se calcula e
 La **cola** FIFO es del Módulo 2, Tema 2; el **árbol** y la **raíz**, del Módulo 2, Tema 5; **BFS** y **camino más
 corto** en tramos, del Módulo 2, Tema 7.
 
-#### Glosario del tema
-
-**cola de prioridad**
-- **Definición técnica:** tipo abstracto de datos que guarda elementos con una prioridad y siempre entrega primero el de prioridad mínima (o máxima), sin importar el orden de llegada.
-- **En palabras sencillas:** la fila de urgencias: pasa primero el más grave, no el que llegó primero.
-- **Dónde se rompe la comparación:** en urgencias alguien decide la gravedad; aquí la prioridad es un número que tú pones al insertar.
-- **Ejemplo:** la parada con plazo de 5 minutos sale antes que la de 40, aunque haya llegado después.
-- **Error típico:** usar una lista y buscar el mínimo cada vez: sacarlo cuesta `O(n)` en lugar de `O(log n)`.
-
-**montículo binario**
-- **Definición técnica:** árbol binario completo guardado en un arreglo, en el que cada padre es menor o igual que sus hijos; el hijo de la posición `i` está en `2i + 1` y `2i + 2` (*binary heap*).
-- **En palabras sencillas:** una pirámide de números donde cada uno es menor que los dos que tiene debajo; el menor de todos queda arriba.
-- **Dónde se rompe la comparación:** la pirámide no está ordenada por pisos: dos hermanos pueden estar en cualquier orden.
-- **Ejemplo:** `[5, 15, 30, 40, 20]` es un montículo válido aunque el arreglo no esté ordenado.
-- **Error típico:** creer que recorrer la cola con un `for` o imprimirla da los elementos en orden; solo `peek()` (la raíz) tiene garantía.
-
-**relajación**
-- **Definición técnica:** operación que, para una arista `u → v` con peso `p`, actualiza `distancia[v] = distancia[u] + p` si ese valor es menor que el actual.
-- **En palabras sencillas:** «si llegar a Kennedy pasando por Chapinero es más rápido que lo que ya sabía, me quedo con eso».
-- **Dónde se rompe la comparación:** «relajar» no significa aflojar; es un nombre histórico para «mejorar una cota».
-- **Ejemplo:** Kennedy tenía 25; por Chapinero da `15 + 5 = 20`, así que pasa a 20.
-- **Error típico:** actualizar la distancia y olvidar actualizar `anterior`: el tiempo sale bien y la ruta sale mal.
-
-**algoritmo de Dijkstra**
-- **Definición técnica:** algoritmo que calcula los caminos de peso mínimo desde un origen en un grafo con pesos no negativos; extrae de una cola de prioridad el vértice pendiente más cercano, lo da por definitivo y relaja sus aristas.
-- **En palabras sencillas:** un BFS que, en vez de avanzar por niveles, avanza siempre hacia el barrio que está a menos minutos.
-- **Dónde se rompe la comparación:** BFS usa una cola FIFO; Dijkstra necesita una cola de prioridad porque los tramos pesan distinto.
-- **Ejemplo:** desde el depósito, Bosa queda a 30 minutos por `Deposito -> Chapinero -> Kennedy -> Bosa`.
-- **Error típico:** usarlo con pesos negativos: da una respuesta incorrecta sin ningún error.
-
-**ciclo negativo**
-- **Definición técnica:** ciclo de un grafo dirigido cuya suma de pesos es menor que cero; si es alcanzable, no existe camino mínimo, porque cada vuelta baja el costo.
-- **En palabras sencillas:** una vuelta que te paga por darla; podrías dar vueltas para siempre y «ganar».
-- **Dónde se rompe la comparación:** en minutos de viaje no existe; aparece en costos con reembolsos o en tasas de cambio.
-- **Ejemplo:** `Kennedy -> Chapinero` con `-4` y `Chapinero -> Kennedy` con `1` suman `-3` por vuelta.
-- **Error típico:** buscar un camino mínimo sin comprobar antes que no haya ciclos negativos.
-
-**algoritmo de Bellman-Ford**
-- **Definición técnica:** algoritmo de caminos mínimos que relaja todas las aristas `V - 1` veces; admite pesos negativos y detecta ciclos negativos con una ronda extra.
-- **En palabras sencillas:** repasar todos los tramos una y otra vez hasta que nada mejore; si después de tantas rondas algo sigue mejorando, hay un ciclo que paga.
-- **Dónde se rompe la comparación:** no elige el más cercano como Dijkstra; repasa todo, por eso es más lento.
-- **Ejemplo:** con el reembolso de 4, encuentra que Chapinero cuesta 1 por `Deposito -> Kennedy -> Chapinero`.
-- **Error típico:** hacer solo `V - 2` rondas: un camino de `V - 1` tramos queda sin terminar de mejorar.
+#### Conceptos clave
+- **cola de prioridad:** tipo abstracto de datos que guarda elementos con una prioridad y siempre entrega primero el de prioridad mínima (o máxima), sin importar el orden de llegada.
+- **montículo binario:** árbol binario completo guardado en un arreglo, en el que cada padre es menor o igual que sus hijos; el hijo de la posición `i` está en `2i + 1` y `2i + 2` (*binary heap*).
 
 #### CÓMO FUNCIONA
 **Paso 1: la cola de prioridad.** `PriorityQueue` guarda el montículo en un arreglo interno. `add` agrega al final
@@ -1106,10 +973,10 @@ pop  (40, RF-11)  quedan=[]
 - Líneas 20–23: el iterador de `PriorityQueue` recorre el arreglo interno tal como está, sin ordenarlo.
 - Salida: el arreglo interno nunca está ordenado, pero los `poll` salen en orden 5, 15, 20, 30, 40.
 
-> **Error común.** Crear la cola sin `Comparator` para un tipo que no sabe compararse: `new PriorityQueue<>()` con
-> records `Pendiente`. Compila, pero el primer `add` que necesita comparar termina con
-> `java.lang.ClassCastException: class ColaPrioridad$Pendiente cannot be cast to class java.lang.Comparable`. La cola
-> no sabe cuál es menor. Pásale un `Comparator`, como en la línea 8, o haz que el record implemente `Comparable`.
+**Error común.** Crear la cola sin `Comparator` para un tipo que no sabe compararse: `new PriorityQueue<>()` con
+records `Pendiente`. Compila, pero el primer `add` que necesita comparar termina con
+`java.lang.ClassCastException: class ColaPrioridad$Pendiente cannot be cast to class java.lang.Comparable`. La cola
+no sabe cuál es menor. Pásale un `Comparator`, como en la línea 8, o haz que el record implemente `Comparable`.
 
 #### Problema resuelto 3.2
 Calcula los minutos mínimos desde el depósito a cada barrio y reconstruye la ruta de cada uno.
@@ -1229,11 +1096,11 @@ Bosa       30 min  ruta: Deposito -> Chapinero -> Kennedy -> Bosa
 - Líneas 60–66: `camino` sigue `anterior` hacia atrás; el origen no tiene anterior y detiene el bucle. `reversed()` la invierte.
 - Salida: Kennedy queda en 20, no en 25: el tramo directo pierde contra `15 + 5`.
 
-> **Error común.** Olvidar un barrio sin salidas como clave del mapa. Si borras la línea `mapa.put("Bosa", tramos());`,
-> Bosa no recibe distancia inicial y la relajación desde Kennedy termina con
-> `java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of
-> "java.util.Map.get(Object)" is null`. El mensaje dice que `distancia.get(...)` devolvió `null`. Todo vértice debe
-> ser clave, aunque su mapa de vecinos esté vacío.
+**Error común.** Olvidar un barrio sin salidas como clave del mapa. Si borras la línea `mapa.put("Bosa", tramos());`,
+Bosa no recibe distancia inicial y la relajación desde Kennedy termina con
+`java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of
+"java.util.Map.get(Object)" is null`. El mensaje dice que `distancia.get(...)` devolvió `null`. Todo vértice debe
+ser clave, aunque su mapa de vecinos esté vacío.
 
 #### Problema resuelto 3.3
 Un tramo con reembolso tiene peso negativo. Muestra que Dijkstra da una respuesta incorrecta, que Bellman-Ford
@@ -1362,8 +1229,8 @@ Bellman-Ford: ciclo negativo alcanzable: el tramo Kennedy -> Chapinero sigue baj
 - Línea 69: se agrega el tramo de vuelta y aparece el ciclo `Kennedy -> Chapinero -> Kennedy`.
 - Salida: Dijkstra dice 2 y 3; los valores correctos son 1 y 2. Sin el `try`, la `IllegalStateException` detendría el programa.
 
-> **Buena práctica.** Antes de elegir algoritmo, valida los datos: si algún peso es negativo, usa Bellman-Ford o
-> lanza un error explícito. Dijkstra con pesos negativos no avisa: entrega números equivocados.
+**Buena práctica.** Antes de elegir algoritmo, valida los datos: si algún peso es negativo, usa Bellman-Ford o
+lanza un error explícito. Dijkstra con pesos negativos no avisa: entrega números equivocados.
 
 #### Checkpoint 3.1
 Si el tramo `Chapinero -> Kennedy` pasara de 5 a 12 minutos, ¿cuánto tardaría llegar a Bosa y por qué ruta?
@@ -1380,8 +1247,6 @@ ningún desvío posterior puede bajarla, y un peso negativo sí la baja.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Observa el montículo
 En `~/labs/algoritmos` escribe `ColaPrioridad.java`. Antes de ejecutar, dibuja la pirámide después de cada `push`.
@@ -1453,49 +1318,9 @@ que ya revisaste?
 Las cadenas (`String`), `charAt` y `substring` son del Módulo 1. La **búsqueda lineal** y la **notación O
 grande** están en el Módulo 2, Temas 3 y 4.
 
-#### Glosario del tema
-
-**patrón**
-- **Definición técnica:** cadena de longitud `m` cuyas apariciones se buscan dentro de un texto de longitud `n`.
-- **En palabras sencillas:** la palabra que buscas con Ctrl+F.
-- **Dónde se rompe la comparación:** Ctrl+F suele ignorar mayúsculas; el algoritmo compara caracteres exactos.
-- **Ejemplo:** buscar `"RF-1"` en `"RF-10RF-10RF-1"` da las posiciones 0, 5 y 10.
-- **Error típico:** buscar un patrón vacío: no tiene sentido y algunas implementaciones fallan con `StringIndexOutOfBoundsException`.
-
-**búsqueda ingenua**
-- **Definición técnica:** algoritmo que prueba cada posición inicial `i` del texto y compara el patrón carácter por carácter hasta la primera diferencia; cuesta `O(n · m)` en el peor caso (fuerza bruta).
-- **En palabras sencillas:** poner la palabra debajo del texto, comparar, correrla un espacio y volver a empezar.
-- **Dónde se rompe la comparación:** con textos normales suele cortar en el primer carácter y parece rápida; el peor caso se esconde.
-- **Ejemplo:** con 20 001 caracteres y un patrón de 51, hace 1 017 501 comparaciones.
-- **Error típico:** recorrer `i < texto.length()` en vez de `i < texto.length() - patron.length() + 1`: `texto.charAt(i + j)` se sale del texto y puede producir `StringIndexOutOfBoundsException`.
-
-**caso adversario**
-- **Definición técnica:** entrada construida a propósito para provocar el peor caso de un algoritmo.
-- **En palabras sencillas:** el examen diseñado para que el método falle o se demore lo máximo.
-- **Dónde se rompe la comparación:** no hace falta un atacante; registros con muchos caracteres repetidos aparecen solos.
-- **Ejemplo:** texto `"AAA…AB"` y patrón `"AA…AB"`: en cada posición casi todo coincide hasta el último carácter.
-- **Error típico:** medir solo con texto al azar y concluir que la búsqueda ingenua siempre basta.
-
-**borde**
-- **Definición técnica:** cadena que es a la vez prefijo propio y sufijo propio de otra; «propio» significa que no es la cadena completa.
-- **En palabras sencillas:** un pedazo con el que la palabra empieza y también termina.
-- **Dónde se rompe la comparación:** el prefijo y el sufijo pueden solaparse: en `"AAA"` el borde más largo es `"AA"`.
-- **Ejemplo:** en `"ABAB"` el borde más largo es `"AB"`, de largo 2.
-- **Error típico:** contar la cadena completa como borde de sí misma; entonces la tabla nunca avanza.
-
-**tabla de fallos**
-- **Definición técnica:** arreglo `fallo` del mismo largo que el patrón, donde `fallo[i]` es el largo del borde más largo de los primeros `i + 1` caracteres; se construye en `O(m)`.
-- **En palabras sencillas:** una chuleta que dice «si fallas aquí, ya tienes estas letras ganadas; sigue desde ahí».
-- **Dónde se rompe la comparación:** depende solo del patrón, nunca del texto; se calcula una vez y sirve para cualquier texto.
-- **Ejemplo:** para `"ABABC"` es `[0, 0, 1, 2, 0]`.
-- **Error típico:** usar `fallo[k]` en lugar de `fallo[k - 1]` al fallar: se desplaza una posición y salta coincidencias.
-
-**algoritmo KMP**
-- **Definición técnica:** algoritmo de Knuth, Morris y Pratt que recorre el texto una sola vez; ante una diferencia, usa la tabla de fallos para decidir cuánto del patrón ya coincide, sin retroceder en el texto. Cuesta `O(n + m)`.
-- **En palabras sencillas:** buscar sin volver atrás en el texto, recordando cuántas letras del patrón ya llevas.
-- **Dónde se rompe la comparación:** en textos comunes no gana mucho; su ventaja aparece con repeticiones.
-- **Ejemplo:** en el caso adversario hace 39 951 comparaciones contra 1 017 501 de la ingenua.
-- **Error típico:** reiniciar `k = 0` tras encontrar una aparición: se pierden apariciones solapadas.
+#### Conceptos clave
+- **patrón:** cadena de longitud `m` cuyas apariciones se buscan dentro de un texto de longitud `n`.
+- **búsqueda ingenua:** algoritmo que prueba cada posición inicial `i` del texto y compara el patrón carácter por carácter hasta la primera diferencia; cuesta `O(n · m)` en el peor caso (fuerza bruta).
 
 #### CÓMO FUNCIONA
 **Paso 1: el costo de la fuerza bruta.** Hay `n - m + 1` posiciones de inicio. En el caso adversario cada una
@@ -1650,15 +1475,15 @@ indexOf: 19950
 - Líneas 48–51: al completar el patrón, registra la posición y sigue con `fallo[k - 1]`, lo que permite apariciones solapadas.
 - Salida: la traza coincide con la tabla del Paso 3. En el caso adversario, KMP hace 25 veces menos comparaciones.
 
-> **Error común.** Buscar un patrón vacío con KMP. `kmp("RF-100", "", false)` termina con
-> `java.lang.StringIndexOutOfBoundsException: Index 0 out of bounds for length 0`, porque `patron.charAt(0)` no
-> existe. Valida al inicio: `if (patron.isEmpty()) throw new IllegalArgumentException("el patrón no puede estar vacío");`.
+**Error común.** Buscar un patrón vacío con KMP. `kmp("RF-100", "", false)` termina con
+`java.lang.StringIndexOutOfBoundsException: Index 0 out of bounds for length 0`, porque `patron.charAt(0)` no
+existe. Valida al inicio: `if (patron.isEmpty()) throw new IllegalArgumentException("el patrón no puede estar vacío");`.
 
-> **Buena práctica.** En código real usa `texto.indexOf(patron)`, `texto.contains(patron)` o `java.util.regex`.
-> Están optimizados para casos comunes. Implementa KMP para entender la idea de no repetir trabajo.
+**Buena práctica.** En código real usa `texto.indexOf(patron)`, `texto.contains(patron)` o `java.util.regex`.
+Están optimizados para casos comunes. Implementa KMP para entender la idea de no repetir trabajo.
 
-> **Rendimiento.** La búsqueda ingenua es `O(n · m)` solo en casos como este. Con texto al azar suele cortar en el
-> primer carácter y se comporta casi como `O(n)`. Mide con tus datos reales antes de cambiar de algoritmo.
+**Rendimiento.** La búsqueda ingenua es `O(n · m)` solo en casos como este. Con texto al azar suele cortar en el
+primer carácter y se comporta casi como `O(n)`. Mide con tus datos reales antes de cambiar de algoritmo.
 
 #### Checkpoint 4.1
 ¿Cuál es la tabla de fallos de `"AAAA"`?
@@ -1669,8 +1494,6 @@ Respuesta: `[0, 1, 2, 3]`. Cada prefijo de largo `i + 1` tiene como borde más l
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Construye la tabla a mano
 En papel, llena la tabla del Paso 2 para `"ABAAB"`. Después compárala con `tablaFallos("ABAAB")`.
@@ -1744,63 +1567,9 @@ de calcular a tiempo?
 El **algoritmo voraz** y la **programación dinámica** son del Módulo 2, Tema 8; la **notación O grande**, del
 Módulo 2, Tema 4. La **matriz de distancias** es una lista de listas: `d[a][b]` son los km de `a` a `b`.
 
-#### Glosario del tema
-
-**problema de decisión**
-- **Definición técnica:** problema cuya respuesta es solo sí o no; las clases P y NP se definen sobre este tipo de problemas.
-- **En palabras sencillas:** una pregunta de sí o no, como «¿hay una ruta de 22 km o menos?».
-- **Dónde se rompe la comparación:** a RutaFlow le interesa la mejor ruta, no un sí o un no; pero si sabes responder la pregunta para cada límite, encuentras el óptimo.
-- **Ejemplo:** «¿existe una ruta que visite las 4 paradas y vuelva con 22 km o menos?» → sí.
-- **Error típico:** comparar la dificultad de un problema de optimización con uno de decisión sin convertirlos al mismo formato.
-
-**clase P**
-- **Definición técnica:** conjunto de problemas de decisión que un algoritmo resuelve en tiempo polinomial, `O(n^k)` para alguna constante `k`.
-- **En palabras sencillas:** problemas que se resuelven rápido incluso con muchos datos.
-- **Dónde se rompe la comparación:** un `O(n^10)` está en P y en la práctica es lentísimo; «polinomial» es una frontera teórica.
-- **Ejemplo:** «¿hay ruta de Deposito a Bosa en 30 minutos o menos?» se responde con Dijkstra en `O((V + A) log V)`.
-- **Error típico:** creer que P significa «problemas pequeños»; significa que el tiempo crece como un polinomio.
-
-**certificado**
-- **Definición técnica:** dato que acompaña a una respuesta «sí» y permite comprobarla en tiempo polinomial.
-- **En palabras sencillas:** la prueba que te muestran: no tienes que encontrarla, solo revisarla.
-- **Dónde se rompe la comparación:** un certificado prueba el «sí», pero no existe uno corto que pruebe en general el «no».
-- **Ejemplo:** la ruta `Deposito -> Kennedy -> Bosa -> Usaquen -> Chapinero -> Deposito` prueba que existe una de 22 km.
-- **Error típico:** confundir verificar con encontrar: revisar la ruta es `O(n)`, encontrarla puede ser exponencial.
-
-**clase NP**
-- **Definición técnica:** conjunto de problemas de decisión cuyas respuestas «sí» tienen un certificado verificable en tiempo polinomial (*nondeterministic polynomial*).
-- **En palabras sencillas:** problemas donde comprobar una solución que te dan es fácil, aunque encontrarla pueda ser difícil.
-- **Dónde se rompe la comparación:** NP **no** significa «no polinomial»; todo problema de P también está en NP.
-- **Ejemplo:** la pregunta del viajante con un límite está en NP: `verificar` revisa la ruta en `O(n)`.
-- **Error típico:** decir «este problema es NP» como sinónimo de «es imposible»; muchos problemas de NP son fáciles.
-
-**NP-completo**
-- **Definición técnica:** problema que está en NP y al que se puede reducir en tiempo polinomial cualquier otro problema de NP; si uno se resolviera en tiempo polinomial, todos los de NP también.
-- **En palabras sencillas:** los más difíciles de NP: resolver rápido uno de ellos sería resolver rápido todos.
-- **Dónde se rompe la comparación:** nadie ha demostrado que sean imposibles de resolver rápido; es la pregunta abierta «¿P = NP?».
-- **Ejemplo:** el viajante en versión de decisión, SAT y la mochila en versión de decisión son NP-completos.
-- **Error típico:** concluir «no hay nada que hacer»: se resuelven casos pequeños exactos y casos grandes con heurísticas.
-
-**problema del viajante**
-- **Definición técnica:** dado un conjunto de ciudades y sus distancias, encontrar el recorrido de menor longitud que visita cada ciudad una vez y vuelve al inicio (*traveling salesman problem*, TSP).
-- **En palabras sencillas:** el orden de entregas que hace recorrer menos kilómetros al conductor.
-- **Dónde se rompe la comparación:** en la calle hay ventanas horarias, capacidad del vehículo y tráfico; el TSP básico no las incluye.
-- **Ejemplo:** con 10 paradas y el depósito fijo hay `9! = 362 880` órdenes posibles.
-- **Error típico:** confundirlo con Dijkstra: Dijkstra va de un punto a otro; el viajante debe pasar por **todos**.
-
-**heurística**
-- **Definición técnica:** método que encuentra una solución buena en tiempo razonable, sin garantizar que sea óptima.
-- **En palabras sencillas:** una regla práctica que casi siempre funciona bien, como «ve siempre a la parada más cercana».
-- **Dónde se rompe la comparación:** «buena» se mide: sin comparar contra el óptimo o contra una cota, no sabes cuánto pierdes.
-- **Ejemplo:** el vecino más cercano da 24 km donde el óptimo es 22 km: 9 % más.
-- **Error típico:** presentar el resultado de una heurística como «la ruta óptima».
-
-**2-opt**
-- **Definición técnica:** heurística de búsqueda local para el viajante que elige dos tramos de la ruta, invierte el segmento entre ellos y acepta el cambio si la longitud baja; repite hasta que ninguna inversión mejore.
-- **En palabras sencillas:** buscar en la ruta dos tramos que se cruzan y «desenredarlos».
-- **Dónde se rompe la comparación:** al terminar, ninguna inversión mejora, pero puede existir una ruta mejor que requiera cambios más grandes: es un óptimo local.
-- **Ejemplo:** invertir las posiciones 3 y 4 cambia `… Chapinero -> Usaquen …` por `… Usaquen -> Chapinero …` y baja de 24 a 22 km.
-- **Error típico:** invertir un segmento que incluye el depósito: la ruta deja de empezar y terminar en él.
+#### Conceptos clave
+- **problema de decisión:** problema cuya respuesta es solo sí o no; las clases P y NP se definen sobre este tipo de problemas.
+- **clase P:** conjunto de problemas de decisión que un algoritmo resuelve en tiempo polinomial, `O(n^k)` para alguna constante `k`.
 
 #### CÓMO FUNCIONA
 **Paso 1: contar los órdenes.** Con el depósito fijo y `n - 1` paradas, hay `(n - 1)!` órdenes. Cada uno se suma
@@ -2110,16 +1879,16 @@ estimado exacta n=20: 144,934.0 días
 - Salida: el vecino más cercano quedó entre 8 % y 25 % por encima del óptimo. 2-opt alcanzó el óptimo con 10
   puntos, pero no con 6 ni con 8: se quedó en un óptimo local, 8 % y 6 % por encima.
 
-> **Error común.** Generar las paradas con `IntStream.range(1, n + 1)` en la línea 38. La última no existe en la
-> matriz y, ya con `n = 6`, el programa termina con
-> `java.lang.ArrayIndexOutOfBoundsException: Index 6 out of bounds for length 6`, en `costo`. Si `d` tiene `n` filas,
-> los puntos van de `0` a `n - 1`.
+**Error común.** Generar las paradas con `IntStream.range(1, n + 1)` en la línea 38. La última no existe en la
+matriz y, ya con `n = 6`, el programa termina con
+`java.lang.ArrayIndexOutOfBoundsException: Index 6 out of bounds for length 6`, en `costo`. Si `d` tiene `n` filas,
+los puntos van de `0` a `n - 1`.
 
-> **Rendimiento.** Ninguna máquina más rápida salva la búsqueda exacta. Una 1000 veces más veloz divide la
-> estimación de `n = 20` entre 1000 y sigue tardando años. El crecimiento factorial le gana a cualquier mejora constante.
+**Rendimiento.** Ninguna máquina más rápida salva la búsqueda exacta. Una 1000 veces más veloz divide la
+estimación de `n = 20` entre 1000 y sigue tardando años. El crecimiento factorial le gana a cualquier mejora constante.
 
-> **Ingeniería de software.** Cuando uses una heurística, documenta qué garantiza y qué no. Incluye una prueba que la
-> compare con la solución exacta en casos pequeños y reporte el porcentaje de diferencia.
+**Ingeniería de software.** Cuando uses una heurística, documenta qué garantiza y qué no. Incluye una prueba que la
+compare con la solución exacta en casos pequeños y reporte el porcentaje de diferencia.
 
 #### Checkpoint 5.1
 ¿Cuántos órdenes revisa la búsqueda exacta con 12 puntos y cuántas veces más que con 10?
@@ -2136,8 +1905,6 @@ Si alguien lo resolviera en tiempo polinomial, resolvería así todos los de NP.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Traza la heurística a mano
 Con la matriz de `Heuristica.java`, llena en papel la tabla del Paso 3. Luego escribe el archivo y compara.
@@ -2374,11 +2141,11 @@ orden de carga (entra primero lo que se entrega de último):
 - Línea 122: `reversed()` invierte el comparador, pero `List.sort` sigue siendo estable: `RF-502` queda antes que `RF-504`.
 - Salida: las dos rutas son distintas y miden lo mismo, 119 minutos; con empates hay más de una ruta óptima.
 
-> **Prevenir errores.** Si agregas la parada `new Parada("RF-507", "Soacha")` y Soacha no aparece en `tramos`, la
-> primera línea ya muestra `Soacha=null` y luego el programa termina con
-> `java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of
-> "java.util.Map.get(Object)" is null`, en `Planificador.costo`. Valida al inicio que cada barrio de `paradas` sea
-> clave de `mapa` y reporta las guías inválidas.
+**Prevenir errores.** Si agregas la parada `new Parada("RF-507", "Soacha")` y Soacha no aparece en `tramos`, la
+primera línea ya muestra `Soacha=null` y luego el programa termina con
+`java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of
+"java.util.Map.get(Object)" is null`, en `Planificador.costo`. Valida al inicio que cada barrio de `paradas` sea
+clave de `mapa` y reporta las guías inválidas.
 
 #### Entregables
 1. **Programa.** `Planificador.java` con las tres salidas, ejecutable con `java Planificador.java`.
@@ -2395,4 +2162,40 @@ README explica con números por qué la ruta exacta deja de usarse a partir de c
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 5: Calidad y colaboración](/curso/foundations/5) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing, depuración, Git y CI**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Algoritmos clásicos** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Algoritmos clásicos** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Algoritmos clásicos** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 12: Contenedores multi-stage, Kubernetes, Helm y Canary
 
-> **De dónde venimos:** En el [Módulo 11: Sagas y contratos](/curso/spring-microservices/11) dejaste listo en `~/labs/spring-microservices/aurora-spring-ms`: *Máquina de estados de Saga Pedido -> Stock -> Pago con compensación automática ante rechazo de pago*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-microservices/aurora-spring-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Contenedores multi-stage, Kubernetes, Helm y Canary**.
-
 ## Aprende construyendo
 
 ### Tema 1: Manifiesto Kubernetes completo para un microservicio Spring Boot · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - configurar `resources.requests` y `limits` coherentes con `-XX:MaxRAMPercentage=75.0`
 - endurecer el pod con `runAsNonRoot: true` y `readOnlyRootFilesystem: true`
 
-> **Antes de empezar:** Kubernetes gestiona el ciclo de vida de cada microservicio basándose en lo que declares en el YAML: si faltan probes, envía tráfico a un pod Spring Boot que aún está arrancando.
+**Problema real:** Al desplegar una nueva versión de `pedidos-service`, durante 15 segundos los usuarios reciben `502 Bad Gateway` porque Kubernetes envió tráfico antes de que Tomcat terminara de arrancar.
 
-> **Problema real:** Al desplegar una nueva versión de `pedidos-service`, durante 15 segundos los usuarios reciben `502 Bad Gateway` porque Kubernetes envió tráfico antes de que Tomcat terminara de arrancar.
-
-> **Modelo mental:** `startupProbe` espera pacientemente a que Spring Boot arranque; `readinessProbe` avisa cuándo abrir la puerta al tráfico; y `livenessProbe` detecta si el proceso se quedó congelado y necesita reinicio.
+**Modelo mental:** `startupProbe` espera pacientemente a que Spring Boot arranque; `readinessProbe` avisa cuándo abrir la puerta al tráfico; y `livenessProbe` detecta si el proceso se quedó congelado y necesita reinicio.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Igualar `requests` y `limits` de memoria:** Otorga calidad de servicio predecible y evita expulsiones inesperadas (`OOMKilled`).
 3. **Añadir `preStop` breve + `graceful shutdown`:** Da tiempo a `kube-proxy`/Ingress a sacar el pod de la rotación antes de cerrar conexiones.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`startupProbe`:** Sonda inicial que desactiva `liveness` y `readiness` hasta confirmar que el contenedor arrancó por primera vez.
 - **`OOMKilled` (código 137):** Terminación forzada por el kernel cuando el contenedor supera su `limits.memory`.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `k8s/pedidos-deployment.yaml` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `kubectl apply --dry-run=client -f k8s/pedidos-deployment.yaml`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -102,18 +96,15 @@ kubectl apply --dry-run=client -f k8s/pedidos-deployment.yaml
 
 Fíjate en la coherencia: `memory: 512Mi` + `MaxRAMPercentage=75.0` deja ~384 MiB para Heap y ~128 MiB para Metaspace/Stacks, evitando `OOMKilled`; `terminationGracePeriodSeconds: 35` cubre holgadamente el `graceful shutdown` de 30 s.
 
-> **Salida esperada:**
-> ```text
-> deployment.apps/pedidos-service configured (dry run)
-> ```
+**Salida esperada:**
+```text
+deployment.apps/pedidos-service configured (dry run)
+```
 
 > **Trampa común:** Poner `image: aurora-pedidos:latest` en Kubernetes: hace imposible saber qué versión corre o hacer un rollback fiable.
 
-> **Si algo falla:**
-> - **Pod entra en `CrashLoopBackOff` por `OOMKilled`:** Sube `limits.memory` o baja `-XX:MaxRAMPercentage` (por ejemplo a `70.0`).
-
-> **Dudas frecuentes:**
-> - *¿Por qué `replicas: 2` y un `PodDisruptionBudget` (`minAvailable: 1`)?* Para que un mantenimiento de nodos en Kubernetes nunca tumbe la última réplica viva.
+**Si algo falla:**
+- **Pod entra en `CrashLoopBackOff` por `OOMKilled`:** Sube `limits.memory` o baja `-XX:MaxRAMPercentage` (por ejemplo a `70.0`).
 
 #### Ejercicio verificable 1
 ¿Por qué es importante incluir `startupProbe` en un `Deployment` de Spring Boot en Kubernetes?
@@ -133,11 +124,9 @@ Al terminar este tema sabrás:
 - separar `values.yaml` base de `values-prod.yaml` (réplicas, recursos, hosts)
 - validar el YAML generado antes de aplicar con `helm template` y `helm upgrade --atomic`
 
-> **Antes de empezar:** Mantener 12 archivos YAML casi idénticos por cada microservicio y entorno acaba provocando que un cambio de seguridad en `staging` nunca llegue a `prod`.
+**Problema real:** Un ingeniero copia el `Deployment` de `dev` a `prod` y olvida cambiar `replicas: 1` y el nivel de log `DEBUG`.
 
-> **Problema real:** Un ingeniero copia el `Deployment` de `dev` a `prod` y olvida cambiar `replicas: 1` y el nivel de log `DEBUG`.
-
-> **Modelo mental:** Un **Helm Chart** es una plantilla de microservicio (`templates/`) combinada con un archivo corto de parámetros por entorno (`values-prod.yaml`): un solo molde para toda la flota.
+**Modelo mental:** Un **Helm Chart** es una plantilla de microservicio (`templates/`) combinada con un archivo corto de parámetros por entorno (`values-prod.yaml`): un solo molde para toda la flota.
 
 #### Cómo funciona
 
@@ -152,7 +141,7 @@ flowchart LR
 2. **Usar `helm upgrade --install --atomic`:** Si los nuevos pods no pasan `readinessProbe`, Helm hace rollback automático a la versión anterior sana.
 3. **Auditar con `helm template` en CI:** Permite pasar linters como `kubeconform` o `conftest` antes de tocar el clúster.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Helm Chart:** Paquete de plantillas Kubernetes parametrizables con historial de releases y rollback integrado.
 - **`helm upgrade --atomic`:** Despliegue Helm que revierte automáticamente a la release previa si la actualización no llega a estado saludable dentro del timeout.
 
@@ -162,8 +151,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `helm/pedidos/values-prod.yaml` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat helm/pedidos/values-prod.yaml`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -196,18 +183,15 @@ cat helm/pedidos/values-prod.yaml
 
 Todas las diferencias de producción (3 réplicas mínimas, HPA hasta 10, tag inmutable `1.0.0`) viven en 12 líneas limpias.
 
-> **Salida esperada:**
-> ```text
-> Archivo values-prod.yaml parametrizado y listo para helm upgrade --atomic
-> ```
+**Salida esperada:**
+```text
+Archivo values-prod.yaml parametrizado y listo para helm upgrade --atomic
+```
 
 > **Trampa común:** Guardar contraseñas reales en texto plano dentro de `values-prod.yaml` en Git: inyecta referencias a External Secrets Operator / Vault.
 
-> **Si algo falla:**
-> - **`helm upgrade` se queda bloqueado:** Usa `--timeout 3m --atomic` y revisa `kubectl describe pod` para ver por qué no pasó `readinessProbe`.
-
-> **Dudas frecuentes:**
-> - *¿Helm o Kustomize?* Helm brilla cuando empaquetas muchos microservicios con la misma plantilla; Kustomize brilla cuando prefieres parches YAML puros sin sintaxis Go template.
+**Si algo falla:**
+- **`helm upgrade` se queda bloqueado:** Usa `--timeout 3m --atomic` y revisa `kubectl describe pod` para ver por qué no pasó `readinessProbe`.
 
 #### Ejercicio verificable 2
 ¿Qué efecto tiene pasar la bandera `--atomic` a `helm upgrade` cuando la nueva versión falla su `readinessProbe`?
@@ -227,11 +211,9 @@ Al terminar este tema sabrás:
 - reducir el radio de impacto de un bug liberando la v2 primero al 10 % del tráfico (Canary)
 - automatizar el rollback si la tasa de errores `5xx` del Canary supera el umbral SLO
 
-> **Antes de empezar:** En un Rolling Update estándar, si v2 tiene un bug sutil de lógica que pasa `readiness`, llega al 100 % de los clientes en un minuto.
+**Problema real:** Se despliega v2 de `pedidos-service` con un bug en descuentos de cupones y afecta al 100 % de las ventas antes de que nadie reaccione.
 
-> **Problema real:** Se despliega v2 de `pedidos-service` con un bug en descuentos de cupones y afecta al 100 % de las ventas antes de que nadie reaccione.
-
-> **Modelo mental:** Un despliegue **Canary** prueba la v2 primero con el 10 % del tráfico durante 5 minutos mirando Prometheus (`5xx` y `p99`): si todo va bien sube a 50 % y 100 %; si suben errores, regresa a 0 % automáticamente.
+**Modelo mental:** Un despliegue **Canary** prueba la v2 primero con el 10 % del tráfico durante 5 minutos mirando Prometheus (`5xx` y `p99`): si todo va bien sube a 50 % y 100 %; si suben errores, regresa a 0 % automáticamente.
 
 #### Cómo funciona
 
@@ -248,7 +230,7 @@ flowchart LR
 2. **Separar métricas por versión (`version=v1|v2`):** Permite comparar `5xx` y latencia del Canary frente a la versión estable.
 3. **Automatizar promoción/rollback:** Herramientas como Argo Rollouts o Flagger evalúan PromQL automáticamente en cada etapa (10 % -> 30 % -> 100 %).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Canary Deployment:** Estrategia de entrega progresiva que desvía un pequeño porcentaje inicial de tráfico a la nueva versión antes de promoverla al 100 %.
 - **HPA (HorizontalPodAutoscaler):** Controlador de Kubernetes que ajusta automáticamente el número de réplicas según CPU, memoria o métricas personalizadas.
 
@@ -258,8 +240,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `k8s/pedidos-hpa.yaml` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `kubectl apply --dry-run=client -f k8s/pedidos-hpa.yaml`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -298,18 +278,15 @@ kubectl apply --dry-run=client -f k8s/pedidos-hpa.yaml
 
 Cuando el consumo medio de CPU supera el 70 % de los `250m` solicitados en `requests`, Kubernetes añade réplicas hasta un techo seguro de `8`.
 
-> **Salida esperada:**
-> ```text
-> horizontalpodautoscaler.autoscaling/pedidos-service-hpa configured (dry run)
-> ```
+**Salida esperada:**
+```text
+horizontalpodautoscaler.autoscaling/pedidos-service-hpa configured (dry run)
+```
 
-> **Trampa común:** Olvidar que el Canary requiere migraciones de base de datos compatibles con v1 y v2 simultáneamente (*Expand & Contract* del Módulo 22).
+**Trampa común:** Olvidar que el Canary requiere migraciones de base de datos compatibles con v1 y v2 simultáneamente (*Expand & Contract* del Módulo 22).
 
-> **Si algo falla:**
-> - **HPA muestra `<unknown>/70%`:** Verifica que el `Deployment` tiene `resources.requests.cpu` definido y que `metrics-server` está instalado en el clúster.
-
-> **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre Blue-Green y Canary?* Blue-Green mantiene dos entornos completos al 100 % y cambia el tráfico de golpe; Canary mueve el tráfico gradualmente (10 % -> 50 % -> 100 %) con menos coste de infraestructura.
+**Si algo falla:**
+- **HPA muestra `<unknown>/70%`:** Verifica que el `Deployment` tiene `resources.requests.cpu` definido y que `metrics-server` está instalado en el clúster.
 
 #### Ejercicio verificable 3
 ¿Por qué un `HorizontalPodAutoscaler` basado en CPU no puede funcionar si el `Deployment` omite `resources.requests.cpu`?
@@ -318,4 +295,40 @@ Cuando el consumo medio de CPU supera el 70 % de los `250m` solicitados en `requ
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Manifiestos Kubernetes completos para pedidos-service con probes Actuator, PDB y estrategia Canary* dentro de `~/labs/spring-microservices/aurora-spring-ms`. En el [Módulo 13: Gobernanza y FinOps](/curso/spring-microservices/13) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Contenedores multi-stage, Kubernetes, Helm y Canary** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Contenedores multi-stage, Kubernetes, Helm y Canary** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Contenedores multi-stage, Kubernetes, Helm y Canary** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

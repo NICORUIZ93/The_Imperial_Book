@@ -1,7 +1,5 @@
 # Módulo 15: APIs flexibles con Spring for GraphQL y DataLoader
 
-> **De dónde venimos:** En el [Módulo 14: Spring WebFlux](/curso/spring-boot/14) dejaste listo en `~/labs/spring-boot/aurora-api`: *Endpoints reactivos con Mono/Flux, Server-Sent Events (SSE) y pruebas con StepVerifier*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-boot/aurora-api`** de **Tienda Aurora API (aurora-api)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **APIs flexibles con Spring for GraphQL y DataLoader**.
-
 ## Aprende construyendo
 
 ### Tema 1: Esquema tipado (.graphqls), @QueryMapping y @MutationMapping · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - enlazar resolvers Java limpios con `@QueryMapping` y `@MutationMapping`
 - decidir cuándo GraphQL aporta valor real (múltiples clientes móviles/web con vistas distintas) frente a REST
 
-> **Antes de empezar:** En REST cada endpoint devuelve un JSON fijo; en GraphQL el cliente pide exactamente los campos que necesita (`{ sku nombre }`) sobre un único endpoint `/graphql` validado contra un esquema estricto.
+**Problema real:** La app móvil de Tienda Aurora solo necesita `sku` y `precio`, pero el endpoint REST devuelve 35 campos de inventario y reseñas desperdiciando batería y datos móviles (*over-fetching*).
 
-> **Problema real:** La app móvil de Tienda Aurora solo necesita `sku` y `precio`, pero el endpoint REST devuelve 35 campos de inventario y reseñas desperdiciando batería y datos móviles (*over-fetching*).
-
-> **Modelo mental:** El archivo `schema.graphqls` es el contrato tipado del restaurante: el cliente marca exactamente qué campos quiere en su pedido y Spring for GraphQL llama solo a los `@QueryMapping` necesarios.
+**Modelo mental:** El archivo `schema.graphqls` es el contrato tipado del restaurante: el cliente marca exactamente qué campos quiere en su pedido y Spring for GraphQL llama solo a los `@QueryMapping` necesarios.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Usar `!` para campos no nulos:** `sku: ID!` garantiza en contrato que jamás llegará `null`.
 3. **Separar lecturas (`Query`) de escrituras (`Mutation`):** Mantiene clara la semántica de consultas frente a comandos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Over-fetching:** Recibir muchos más campos de los que la pantalla realmente necesita.
 - **`@QueryMapping`:** Anotación de Spring for GraphQL que vincula un método Java a un campo del tipo raíz `Query` del esquema.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/resources/graphql/schema.graphqls` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -76,18 +70,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 `[Producto!]!` significa «lista no nula cuyos elementos tampoco pueden ser nulos», ofreciendo contratos precisos para clientes Android, iOS y Web.
 
-> **Salida esperada:**
-> ```text
-> Esquema GraphQL cargado automáticamente al arrancar
-> ```
+**Salida esperada:**
+```text
+Esquema GraphQL cargado automáticamente al arrancar
+```
 
 > **Trampa común:** Hacer que una `Query` modifique estado en base de datos: las modificaciones deben ir siempre bajo `type Mutation`.
 
-> **Si algo falla:**
-> - **`No matching schema found`:** Confirma que el archivo termina en `.graphqls` y está dentro de `src/main/resources/graphql/`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo exploro mi esquema en local?* Activa `spring.graphql.graphiql.enabled: true` solo en perfil `dev` y abre `http://localhost:8080/graphiql`.
+**Si algo falla:**
+- **`No matching schema found`:** Confirma que el archivo termina en `.graphqls` y está dentro de `src/main/resources/graphql/`.
 
 #### Ejercicio verificable 1
 ¿Qué diferencia a `type Query` de `type Mutation` en un esquema GraphQL?
@@ -107,11 +98,9 @@ Al terminar este tema sabrás:
 - agrupar todas las claves en una sola consulta usando `@BatchMapping` de Spring for GraphQL
 - proteger el endpoint GraphQL limitando profundidad máxima de consultas anidadas
 
-> **Antes de empezar:** Si un cliente pide `{ pedidos { codigo cliente { nombre } } }` sobre 50 pedidos, un `@SchemaMapping` ingenuo llama a `clienteRepo.findById` **50 veces**.
+**Problema real:** Una consulta GraphQL aparentemente inocente de 100 pedidos con cliente y dirección dispara 201 consultas SQL y tumba PostgreSQL.
 
-> **Problema real:** Una consulta GraphQL aparentemente inocente de 100 pedidos con cliente y dirección dispara 201 consultas SQL y tumba PostgreSQL.
-
-> **Modelo mental:** `@BatchMapping` reúne los 50 pedidos de la respuesta en una sola lista `List<Pedido>`, pide los 50 clientes en **una sola query `WHERE id IN (...)`** y devuelve un `Map<Pedido, Cliente>`.
+**Modelo mental:** `@BatchMapping` reúne los 50 pedidos de la respuesta en una sola lista `List<Pedido>`, pide los 50 clientes en **una sola query `WHERE id IN (...)`** y devuelve un `Map<Pedido, Cliente>`.
 
 #### Cómo funciona
 
@@ -125,7 +114,7 @@ flowchart LR
 2. **Devolver `Map<Padre, Hijo>` completo:** Asegura correspondencia exacta para cada elemento del lote.
 3. **Limitar profundidad y complejidad:** Configura `MaxQueryDepthInstrumentation` para evitar ataques de consultas anidadas infinitas (`pedido { cliente { pedidos { cliente ... } } }`).
 
-#### Glosario del tema
+#### Conceptos clave
 - **`@BatchMapping`:** Anotación de Spring for GraphQL que agrupa resoluciones de un campo hijo en una sola llamada por lote (patrón DataLoader).
 - **Query Depth Attack:** Ataque DoS en GraphQL que anida relaciones cíclicas decenas de niveles para agotar CPU y BD.
 
@@ -135,8 +124,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/graphql/ProductoGraphQlController.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -182,18 +169,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 Observa que en GraphQL se usa `@Controller` (no `@RestController`) y `@Argument` para extraer argumentos declarados en el esquema.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** Devolver un `Map` en `@BatchMapping` al que le falte alguna clave si la relación es obligatoria (`!`): provoca error de resolución en GraphQL.
 
-> **Si algo falla:**
-> - **El campo devuelve `null` inesperadamente:** Confirma que el nombre del método Java (`productos`) o el atributo `field` coincide exactamente con `schema.graphqls`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo manejo errores de negocio en GraphQL?* Mediante un `@Component` que extienda `DataFetcherExceptionResolverAdapter` devolviendo `GraphqlErrorBuilder` con `ErrorType.NOT_FOUND` o `BAD_REQUEST` sin exponer stack traces.
+**Si algo falla:**
+- **El campo devuelve `null` inesperadamente:** Confirma que el nombre del método Java (`productos`) o el atributo `field` coincide exactamente con `schema.graphqls`.
 
 #### Ejercicio verificable 2
 ¿Qué anotación de Spring for GraphQL agrupa la carga de una relación para múltiples padres en una sola consulta (evitando N+1)?
@@ -213,11 +197,9 @@ Al terminar este tema sabrás:
 - probar resolvers sin levantar Tomcat usando `@GraphQlTest` y `GraphQlTester`
 - entender por qué en GraphQL HTTP suele devolver `200 OK` incluso cuando hay errores en el arreglo `errors`
 
-> **Antes de empezar:** Como todo GraphQL entra por una sola URL (`POST /graphql`), las reglas de seguridad por ruta de URL ya no bastan: la autorización vive en cada resolver (`@PreAuthorize`).
+**Problema real:** Un equipo protege solo `/api/admin/**` en `SecurityFilterChain`, olvidando que la mutación `eliminarProducto` entra por `POST /graphql` accesible para cualquier usuario autenticado.
 
-> **Problema real:** Un equipo protege solo `/api/admin/**` en `SecurityFilterChain`, olvidando que la mutación `eliminarProducto` entra por `POST /graphql` accesible para cualquier usuario autenticado.
-
-> **Modelo mental:** En REST proteges puertas distintas (`/api/admin`, `/api/pedidos`); en GraphQL todos entran por la misma puerta (`/graphql`), así que colocas cerraduras (`@PreAuthorize`) en cada operación interna.
+**Modelo mental:** En REST proteges puertas distintas (`/api/admin`, `/api/pedidos`); en GraphQL todos entran por la misma puerta (`/graphql`), así que colocas cerraduras (`@PreAuthorize`) en cada operación interna.
 
 #### Cómo funciona
 
@@ -232,7 +214,7 @@ flowchart LR
 2. **Testear con `@GraphQlTest`:** `graphQlTester.document("{ productos { sku } }").execute().path("productos[0].sku").entity(String.class).isEqualTo("CAF-001");`
 3. **Ocultar introspección en producción si aplica:** Evalúa restringir la introspección GraphQL si tu API es privada.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`@GraphQlTest`:** Slice test de Spring Boot que carga solo controladores GraphQL y el esquema `.graphqls` para probar con `GraphQlTester`.
 - **`GraphQlTester`:** Cliente fluido de pruebas para ejecutar documentos GraphQL y validar rutas JSON y errores.
 
@@ -242,8 +224,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/test/java/com/aurora/api/graphql/ProductoGraphQlTest.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew test --tests com.aurora.api.graphql.ProductoGraphQlTest`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -283,18 +263,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 `@GraphQlTest` valida el esquema `.graphqls`, ejecuta el resolver `productos()` y confirma que el primer elemento tiene `sku == "CAF-001"`.
 
-> **Salida esperada:**
-> ```text
-> ProductoGraphQlTest > consultaListaDeProductosSolicitandoSoloSku() PASSED
-> ```
+**Salida esperada:**
+```text
+ProductoGraphQlTest > consultaListaDeProductosSolicitandoSoloSku() PASSED
+```
 
-> **Trampa común:** Asumir que porque `/graphql` devuelve HTTP `200`, no hubo errores: siempre debes inspeccionar el campo `errors` de la respuesta GraphQL.
+**Trampa común:** Asumir que porque `/graphql` devuelve HTTP `200`, no hubo errores: siempre debes inspeccionar el campo `errors` de la respuesta GraphQL.
 
-> **Si algo falla:**
-> - **`GraphQlTester` no disponible:** Añade `testImplementation("org.springframework.graphql:spring-graphql-test")` en `build.gradle.kts`.
-
-> **Dudas frecuentes:**
-> - *¿Pueden convivir REST y GraphQL en la misma app Spring Boot?* Sí: puedes exponer REST en `/api/**` y GraphQL en `/graphql` compartiendo los mismos `@Service`.
+**Si algo falla:**
+- **`GraphQlTester` no disponible:** Añade `testImplementation("org.springframework.graphql:spring-graphql-test")` en `build.gradle.kts`.
 
 #### Ejercicio verificable 3
 ¿Por qué la seguridad en GraphQL se aplica con `@PreAuthorize` por método/resolver y no solo por URL en `SecurityFilterChain`?
@@ -303,4 +280,40 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Esquema schema.graphqls de Tienda Aurora con @QueryMapping, @BatchMapping sin N+1 y GraphQlTester* dentro de `~/labs/spring-boot/aurora-api`. En el [Módulo 16: Spring Security II](/curso/spring-boot/16) continuaremos sobre estos mismos archivos para avanzar a **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **APIs flexibles con Spring for GraphQL y DataLoader** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **APIs flexibles con Spring for GraphQL y DataLoader** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **APIs flexibles con Spring for GraphQL y DataLoader** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

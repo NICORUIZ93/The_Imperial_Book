@@ -9,8 +9,6 @@ Los polos no son solo números: su posición en el plano \(s\) dice cómo respon
 - Dibujar la zona del plano \(s\) que cumple varias especificaciones.
 - Decidir si un par de polos candidatos es aceptable.
 
-> **De dónde venimos:** En el [Módulo 15: Routh-Hurwitz](/curso/control-1/15) cerraste *Práctica verificable de Routh-Hurwitz*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Plano s, estabilidad y zona de diseño**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
-
 ## Aprende construyendo
 
 ### Tema 1: Geometría de un polo en el plano s · Integración · 45 min
@@ -35,63 +33,11 @@ La geometría del plano \(s\) responde esas preguntas de un vistazo. La distanci
 
 Ese cambio de representación es la base del diseño. En lugar de probar polos al azar, se dibuja la región donde se cumplen las especificaciones y se busca un controlador que lleve los polos allí.
 
-#### Glosario del tema
-
-**plano \(s\)**
-- **Definición técnica:** plano complejo donde se representan los valores de \(s=\sigma+j\omega\).
-- **En palabras sencillas:** el mapa donde se ubican los polos y ceros.
+#### Conceptos clave
+- **plano \(s\):** plano complejo donde se representan los valores de \(s=\sigma+j\omega\).
 - **Dónde se rompe la comparación:** no es un plano físico; cada punto es una coordenada matemática.
-- **Ejemplo:** el polo \(-3+4j\) se ubica a la izquierda y arriba del origen.
-- **Error típico:** leer la parte imaginaria como una frecuencia en hercios sin convertir.
-
-**parte real**
-- **Definición técnica:** coordenada \(\sigma\) de \(s\); fija la tasa de decaimiento o crecimiento.
-- **En palabras sencillas:** cuánto se apaga o crece el modo con el tiempo.
+- **parte real:** coordenada \(\sigma\) de \(s\); fija la tasa de decaimiento o crecimiento.
 - **Dónde se rompe la comparación:** no es la velocidad de la respuesta completa; es la de un modo.
-- **Ejemplo:** \(\sigma=-3\) produce una envolvente \(e^{-3t}\).
-- **Error típico:** confundir el signo: \(\sigma\) negativo decae, positivo crece.
-
-**parte imaginaria**
-- **Definición técnica:** coordenada \(\omega\) de \(s\); fija la frecuencia de oscilación del modo.
-- **En palabras sencillas:** cuánto oscila el sistema mientras decae.
-- **Dónde se rompe la comparación:** no es la frecuencia natural; es la frecuencia amortiguada.
-- **Ejemplo:** \(\omega=4\) rad/s produce oscilaciones cada \(2\pi/4\approx1{,}57\) s.
-- **Error típico:** usar \(\omega\) en lugar de \(\omega_n\) en las fórmulas de sobrepico.
-
-**frecuencia natural**
-- **Definición técnica:** \(\omega_n=|s|=\sqrt{\sigma^2+\omega^2}\), distancia del polo al origen.
-- **En palabras sencillas:** la rapidez con la que el sistema quiere oscilar sin amortiguamiento.
-- **Dónde se rompe la comparación:** no es la frecuencia observada si hay amortiguamiento.
-- **Ejemplo:** el polo \(-3+4j\) tiene \(\omega_n=5\) rad/s.
-- **Error típico:** calcularla solo con la parte imaginaria.
-
-**frecuencia amortiguada**
-- **Definición técnica:** \(\omega_d=\omega_n\sqrt{1-\zeta^2}\), parte imaginaria del polo.
-- **En palabras sencillas:** la frecuencia real de las oscilaciones que se ven.
-- **Dónde se rompe la comparación:** solo existe si \(\zeta<1\); en un sistema sobreamortiguado no hay oscilación.
-- **Ejemplo:** para \(-3+4j\), \(\omega_d=4\) rad/s.
-- **Error típico:** confundirla con \(\omega_n\) y sobreestimar la velocidad.
-
-**ángulo del polo**
-- **Definición técnica:** ángulo \(\theta\) medido desde el eje real negativo hacia el polo, con \(\cos\theta=\zeta\).
-- **En palabras sencillas:** la inclinación del polo respecto al eje horizontal.
-- **Dónde se rompe la comparación:** el ángulo no es el amortiguamiento; su coseno sí.
-- **Ejemplo:** \(-3+4j\) tiene \(\theta=\arccos(0{,}6)\approx53{,}1^\circ\).
-- **Error típico:** usar \(\sin\theta\) en lugar de \(\cos\theta\).
-
-**factor de amortiguamiento**
-- **Definición técnica:** \(\zeta=-\sigma/\omega_n\), cociente entre la parte real negativa y la distancia al origen.
-- **En palabras sencillas:** cuánto frena la oscilación.
-- **Dónde se rompe la comparación:** \(\zeta=1\) no garantiza ausencia de sobrepico si hay ceros.
-- **Ejemplo:** para \(-3+4j\), \(\zeta=3/5=0{,}6\).
-- **Error típico:** calcularlo con la parte imaginaria.
-
-**constante de tiempo**
-- **Definición técnica:** \(\tau=-1/\sigma\), inverso de la parte real negativa.
-- **En palabras sencillas:** cuánto tarda la envolvente en caer al \(37\) %.
-- **Dónde se rompe la comparación:** el tiempo de establecimiento es aproximadamente \(4\tau\), no \(\tau\).
-- **Ejemplo:** para \(\sigma=-3\), \(\tau=0{,}333\) s y \(t_s\approx1{,}33\) s.
-- **Error típico:** reportar \(\tau\) como tiempo de establecimiento.
 
 #### CÓMO FUNCIONA
 
@@ -217,11 +163,11 @@ cumple ts: True
 - El tiempo de establecimiento depende de la parte real, no de la frecuencia.
 - El sistema cumple ambas especificaciones: el sobrepico queda casi tres puntos por debajo del \(12\) % y el establecimiento, por debajo de \(1{,}5\) s.
 
-> **Error común.** Calcular \(\zeta\) como \(|\omega_d|/\omega_n\). Es al revés: \(\zeta=|\sigma|/\omega_n\). Con el cociente equivocado, \(-3+4j\) daría \(\zeta=0{,}8\) y un sobrepico mucho menor.
+**Error común.** Calcular \(\zeta\) como \(|\omega_d|/\omega_n\). Es al revés: \(\zeta=|\sigma|/\omega_n\). Con el cociente equivocado, \(-3+4j\) daría \(\zeta=0{,}8\) y un sobrepico mucho menor.
 
-> **Error común.** Usar \(t_s=1/\sigma\) en vez de \(4/\sigma\). El primero es la constante de tiempo; el segundo, la estimación al \(2\) %.
+**Error común.** Usar \(t_s=1/\sigma\) en vez de \(4/\sigma\). El primero es la constante de tiempo; el segundo, la estimación al \(2\) %.
 
-> **Buena práctica.** Comprueba siempre que \(\sigma^2+\omega_d^2=\omega_n^2\) y que \(\zeta<1\) antes de aplicar las fórmulas de sobrepico.
+**Buena práctica.** Comprueba siempre que \(\sigma^2+\omega_d^2=\omega_n^2\) y que \(\zeta<1\) antes de aplicar las fórmulas de sobrepico.
 
 #### Checkpoint 16.1
 Dos sistemas tienen polos \(-2\pm2j\) y \(-4\pm4j\). ¿Cuál es más rápido y cuál se pasa más?
@@ -232,8 +178,6 @@ Respuesta: ambos tienen \(\zeta=0{,}707\), así que se pasan lo mismo (\(4{,}3\)
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Leer un polo en sus tres coordenadas
 Escribe el polo, calcula su módulo, su ángulo y su parte real. Con esos tres números ya tienes \(\omega_n\), \(\zeta\) y \(t_s\). No hace falta simular para una primera evaluación.
@@ -315,63 +259,11 @@ También hay una diferencia entre estabilidad y desempeño. Un sistema muy amort
 
 El criterio de Routh permite decidir la estabilidad sin calcular las raíces. Es útil en diseño, cuando se quiere saber para qué rango de ganancia el lazo sigue siendo estable.
 
-#### Glosario del tema
-
-**estabilidad asintótica**
-- **Definición técnica:** propiedad de un sistema cuyos polos tienen todos parte real estrictamente negativa.
-- **En palabras sencillas:** el sistema vuelve al reposo si lo perturbas.
+#### Conceptos clave
+- **estabilidad asintótica:** propiedad de un sistema cuyos polos tienen todos parte real estrictamente negativa.
 - **Dónde se rompe la comparación:** no dice qué tan rápido vuelve ni cuánto se pasa.
-- **Ejemplo:** \(1/(s+2)\) y \(1/(s^2+2s+5)\) son asintóticamente estables.
-- **Error típico:** llamar estable a un sistema que solo está acotado.
-
-**estabilidad marginal**
-- **Definición técnica:** sistema con polos en el eje imaginario y ninguno en el semiplano derecho, sin polos múltiples en el eje.
-- **En palabras sencillas:** el sistema oscila o se queda en un valor sin crecer ni desaparecer.
+- **estabilidad marginal:** sistema con polos en el eje imaginario y ninguno en el semiplano derecho, sin polos múltiples en el eje.
 - **Dónde se rompe la comparación:** no es robusta; una perturbación o un cambio de ganancia puede volverlo inestable.
-- **Ejemplo:** \(1/(s^2+1)\) oscila indefinidamente.
-- **Error típico:** tratarla como estabilidad asintótica y esperar que la salida se asiente.
-
-**inestabilidad**
-- **Definición técnica:** presencia de al menos un polo con parte real positiva.
-- **En palabras sencillas:** la respuesta crece sin límite.
-- **Dónde se rompe la comparación:** el crecimiento puede ser lento al principio y parecer acotado en una simulación corta.
-- **Ejemplo:** \(1/(s-1)\) diverge como \(e^t\).
-- **Error típico:** concluir estabilidad por una simulación de pocos segundos.
-
-**semiplano izquierdo**
-- **Definición técnica:** región \(\operatorname{Re}(s)<0\) del plano complejo.
-- **En palabras sencillas:** la mitad izquierda del mapa, donde los modos decaen.
-- **Dónde se rompe la comparación:** un polo muy cercano al eje está a la izquierda pero decae lentamente.
-- **Ejemplo:** \(-0{,}01\) es estable, pero tarda cientos de segundos en extinguirse.
-- **Error típico:** confundir «a la izquierda» con «suficientemente rápido».
-
-**eje imaginario**
-- **Definición técnica:** recta \(\operatorname{Re}(s)=0\), frontera entre decaimiento y crecimiento.
-- **En palabras sencillas:** la línea divisoria entre estabilidad y divergencia.
-- **Dónde se rompe la comparación:** un polo simple en el eje no crece, pero uno doble sí.
-- **Ejemplo:** \(\pm2j\) produce oscilación sostenida; \(0\) doble produce una rampa.
-- **Error típico:** tratar todos los polos del eje como marginales.
-
-**polo múltiple**
-- **Definición técnica:** polo con multiplicidad mayor que uno en el denominador.
-- **En palabras sencillas:** dos o más modos iguales apilados en el mismo punto.
-- **Dónde se rompe la comparación:** en el eje imaginario, la multiplicidad cambia la forma de crecimiento.
-- **Ejemplo:** \(1/s^2\) tiene un polo doble en el origen y su respuesta al impulso es \(t\).
-- **Error típico:** contar un polo doble como dos simples independientes.
-
-**criterio de Routh**
-- **Definición técnica:** procedimiento que cuenta los cambios de signo de la primera columna del arreglo de Routh para determinar cuántos polos hay en el semiplano derecho.
-- **En palabras sencillas:** una tabla que dice si hay polos inestables sin calcularlos.
-- **Dónde se rompe la comparación:** no da la posición exacta ni distingue un polo simple de uno múltiple en el eje.
-- **Ejemplo:** para \(s^3+6s^2+5s+K\), la estabilidad exige \(K<30\).
-- **Error típico:** aplicarlo con coeficientes mal ordenados.
-
-**estabilidad interna**
-- **Definición técnica:** propiedad de todas las variables de estado de un sistema, no solo de la salida.
-- **En palabras sencillas:** el sistema completo vuelve al reposo, aunque la salida no lo muestre.
-- **Dónde se rompe la comparación:** una función de transferencia simplificada puede ocultar un modo interno inestable.
-- **Ejemplo:** un modo inestable no observable no aparece en \(G(s)\).
-- **Error típico:** confundir estabilidad entrada-salida con estabilidad interna.
 
 #### CÓMO FUNCIONA
 
@@ -475,11 +367,11 @@ doble en 0 1/s^2: y(10)=1.000e+01 max|y|=1.000e+01
 - El inestable crece exponencialmente hasta \(22026\).
 - El polo doble en el origen crece linealmente hasta \(10\), sin ningún polo a la derecha.
 
-> **Error común.** Mirar solo el valor en \(t=10\) y no la tendencia. Una simulación corta puede hacer parecer acotado un sistema que crece lentamente.
+**Error común.** Mirar solo el valor en \(t=10\) y no la tendencia. Una simulación corta puede hacer parecer acotado un sistema que crece lentamente.
 
-> **Error común.** Clasificar \(1/s^2\) como marginal porque el polo está en el eje. La multiplicidad lo vuelve inestable.
+**Error común.** Clasificar \(1/s^2\) como marginal porque el polo está en el eje. La multiplicidad lo vuelve inestable.
 
-> **Buena práctica.** Combina la clasificación analítica con una simulación de tiempo suficiente. Si el máximo crece al duplicar el horizonte, hay un modo inestable o marginal no identificado.
+**Buena práctica.** Combina la clasificación analítica con una simulación de tiempo suficiente. Si el máximo crece al duplicar el horizonte, hay un modo inestable o marginal no identificado.
 
 #### Checkpoint 16.2
 ¿Es estable un sistema con polos en \(-1\), \(-1\) y \(+0{,}1\)? ¿Y uno con polos en \(-2\) y \(\pm3j\)?
@@ -490,8 +382,6 @@ Respuesta: el primero es inestable por el polo \(+0{,}1\), aunque los otros dos 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Aplicar Routh a un lazo cerrado
 Para \(1+G(s)=0\) con \(G=K/(s(s+5)(s+1))\), el polinomio es \(s^3+6s^2+5s+K\). El arreglo de Routh empieza:
@@ -579,56 +469,11 @@ El problema es que las fronteras pueden no intersectarse. Si se pide un sobrepic
 
 La zona también ayuda a elegir entre candidatos. Dos pares de polos pueden cumplir el sobrepico y diferir en rapidez; la zona muestra cuál está más cerca del centro y cuál del borde.
 
-#### Glosario del tema
-
-**zona de diseño**
-- **Definición técnica:** región del plano \(s\) donde los polos dominantes cumplen todas las especificaciones.
-- **En palabras sencillas:** el mapa de los polos aceptables.
+#### Conceptos clave
+- **zona de diseño:** región del plano \(s\) donde los polos dominantes cumplen todas las especificaciones.
 - **Dónde se rompe la comparación:** no es una garantía para sistemas de orden alto con ceros; es una condición sobre los polos dominantes.
-- **Ejemplo:** sector de \(\pm53{,}8^\circ\) a la izquierda de \(\sigma=-4\).
-- **Error típico:** olvidar que un cero puede arruinar el cumplimiento aunque los polos estén en la zona.
-
-**sector de amortiguamiento**
-- **Definición técnica:** conjunto de puntos con \(\zeta\ge\zeta_{\min}\), delimitado por dos rayos desde el origen.
-- **En palabras sencillas:** el cono donde el sistema no se pasa demasiado.
+- **sector de amortiguamiento:** conjunto de puntos con \(\zeta\ge\zeta_{\min}\), delimitado por dos rayos desde el origen.
 - **Dónde se rompe la comparación:** el sector no dice nada sobre la rapidez; solo sobre el sobrepico.
-- **Ejemplo:** \(M_p\le10\) % exige \(\zeta\ge0{,}591\), es decir, un ángulo menor o igual a \(53{,}8^\circ\).
-- **Error típico:** dibujar el sector desde el eje positivo y obtener el ángulo complementario.
-
-**frontera de velocidad**
-- **Definición técnica:** recta vertical \(\sigma=-4/t_{s,\max}\) que limita el tiempo de establecimiento.
-- **En palabras sencillas:** la línea a la izquierda de la cual el sistema es suficientemente rápido.
-- **Dónde se rompe la comparación:** usa la aproximación \(t_s\approx4/|\sigma|\), válida para segundo orden.
-- **Ejemplo:** \(t_s\le1\) s exige \(\sigma\le-4\).
-- **Error típico:** usar \(1/\sigma\) y pedir una velocidad cuatro veces mayor.
-
-**frontera de frecuencia**
-- **Definición técnica:** recta horizontal \(\omega_d=\pi/t_{p,\max}\) que limita el tiempo de pico.
-- **En palabras sencillas:** la línea por encima de la cual el sistema oscila lo bastante rápido.
-- **Dónde se rompe la comparación:** solo tiene sentido si hay oscilación; en un sistema sobreamortiguado no hay pico.
-- **Ejemplo:** \(t_p\le0{,}8\) s exige \(\omega_d\ge3{,}93\) rad/s.
-- **Error típico:** imponer un \(t_p\) a un sistema que se especifica sobreamortiguado.
-
-**factibilidad**
-- **Definición técnica:** existencia de al menos un punto que cumpla todas las restricciones de la zona.
-- **En palabras sencillas:** que el pliego se pueda cumplir con un segundo orden.
-- **Dónde se rompe la comparación:** un pliego factible para segundo orden puede no serlo con un controlador concreto.
-- **Ejemplo:** \(M_p\le1\) % y \(t_s\le0{,}01\) s exigen una ganancia enorme y probablemente saturación.
-- **Error típico:** declarar imposible un pliego sin revisar la intersección.
-
-**polos dominantes**
-- **Definición técnica:** polos más cercanos al eje que gobiernan la respuesta.
-- **En palabras sencillas:** los que deciden si el sistema cumple o no.
-- **Dónde se rompe la comparación:** un polo lejano con residuo grande puede afectar el pico.
-- **Ejemplo:** un par \(-4\pm4j\) con un polo en \(-40\).
-- **Error típico:** diseñar la zona solo para el par y olvidar el polo adicional.
-
-**especificación de diseño**
-- **Definición técnica:** requisito cuantitativo de desempeño, como \(M_p\le10\) % o \(t_s\le1\) s.
-- **En palabras sencillas:** lo que el cliente pide que haga el sistema.
-- **Dónde se rompe la comparación:** no siempre se traduce en una sola frontera; algunas especificaciones son combinadas.
-- **Ejemplo:** sobrepico máximo y tiempo de establecimiento máximo.
-- **Error típico:** confundir una especificación con una preferencia y relajarla sin justificar.
 
 #### CÓMO FUNCIONA
 
@@ -761,11 +606,11 @@ wd_min = 3.927
 - \(-3+4j\) cumple sobrepico y tiempo de pico, pero falla el establecimiento.
 - \(-4+4j\) está justo en el borde del tiempo de establecimiento; cualquier error lo saca.
 
-> **Error común.** Usar \(t_s=3/|\sigma|\) o \(5/|\sigma|\) sin aclarar la banda. La zona cambia según el criterio; hay que fijarlo antes de dibujar.
+**Error común.** Usar \(t_s=3/|\sigma|\) o \(5/|\sigma|\) sin aclarar la banda. La zona cambia según el criterio; hay que fijarlo antes de dibujar.
 
-> **Error común.** Medir el ángulo desde el eje positivo. El sector de \(\pm53{,}8^\circ\) se abre hacia la izquierda, no hacia la derecha.
+**Error común.** Medir el ángulo desde el eje positivo. El sector de \(\pm53{,}8^\circ\) se abre hacia la izquierda, no hacia la derecha.
 
-> **Buena práctica.** Deja margen respecto a las fronteras. Un polo exactamente en el borde cumple en el papel y falla con la más pequeña incertidumbre.
+**Buena práctica.** Deja margen respecto a las fronteras. Un polo exactamente en el borde cumple en el papel y falla con la más pequeña incertidumbre.
 
 #### Checkpoint 16.3
 ¿Qué significa que la zona de diseño sea vacía?
@@ -776,8 +621,6 @@ Respuesta: que ningún segundo orden sin ceros cumple todas las especificaciones
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Dibujar las tres fronteras
 Convierte cada especificación en una línea o curva. El sector se dibuja con dos rayos desde el origen; la velocidad, con una vertical; la frecuencia, con una horizontal. La zona es la intersección hacia la izquierda.
@@ -838,4 +681,40 @@ También guía la sintonización. Un controlador que coloca los polos en el cent
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 17: Lugar de raíces](/curso/control-1/17) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Lugar geométrico de las raíces**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Plano s, estabilidad y zona de diseño** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Plano s, estabilidad y zona de diseño** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Plano s, estabilidad y zona de diseño** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

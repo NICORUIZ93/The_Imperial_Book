@@ -1,7 +1,5 @@
 # Módulo 10: Seguridad en Node
 
-> **De dónde venimos:** En el [Módulo 9: Observabilidad](/curso/node/9) cerraste *Práctica verificable de Observabilidad*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Seguridad en Node**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
-
 ## Aprende construyendo
 
 ### Tema 1: Cabeceras seguras con helmet · Avanzado · 45 min
@@ -15,9 +13,9 @@ Al finalizar este tema podrás:
 - Personalizar una política `Content-Security-Policy` restrictiva para reducir la superficie de ataques XSS e inyección de recursos.
 - Verificar en terminal con `curl -i` las cabeceras efectivamente emitidas por la API (y la eliminación de `X-Powered-By`).
 
-> **Problema real:** Una aplicación Express por defecto expone `X-Powered-By: Express` y omite cabeceras de defensa en navegador (`Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`), facilitando clickjacking, MIME sniffing y ejecución de scripts inyectados.
+**Problema real:** Una aplicación Express por defecto expone `X-Powered-By: Express` y omite cabeceras de defensa en navegador (`Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`), facilitando clickjacking, MIME sniffing y ejecución de scripts inyectados.
 
-> **Modelo mental:** `helmet` es un conjunto de middlewares de defensa en profundidad que instruyen al navegador sobre qué puede ejecutar, embeber o inferir de tus respuestas HTTP; no reemplaza la validación en servidor, pero corta vectores enteros de explotación en el cliente.
+**Modelo mental:** `helmet` es un conjunto de middlewares de defensa en profundidad que instruyen al navegador sobre qué puede ejecutar, embeber o inferir de tus respuestas HTTP; no reemplaza la validación en servidor, pero corta vectores enteros de explotación en el cliente.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -32,28 +30,12 @@ flowchart LR
 2. **Reducción de superficie de ataque:** `helmet` elimina `X-Powered-By` (evitando anunciar la tecnología exacta) y añade `Content-Security-Policy` (limita orígenes de scripts), `X-Content-Type-Options: nosniff` (frena *MIME sniffing*) y `Strict-Transport-Security` (fuerza HTTPS).
 3. **Efecto en el navegador:** El navegador recibe una respuesta endurecida y bloquea automáticamente scripts inyectados o degradaciones de protocolo antes de que se ejecuten en el cliente.
 
-#### Glosario del tema
-
-- **Content-Security-Policy (CSP)**
-  - **Definición técnica:** Cabecera HTTP que define una lista blanca de orígenes permitidos para scripts, estilos, objetos y marcos ejecutables por el navegador.
-  - **En palabras sencillas:** Reglas que le dicen al navegador "no ejecutes ningún script ni plugin que no venga de donde yo autoricé".
-  - **Ejemplo:** `defaultSrc: ["'self'"], scriptSrc: ["'none'"], objectSrc: ["'none'"]` para una API JSON que no debe ejecutar scripts.
-  - **Error típico:** Añadir `'unsafe-inline'` y `'unsafe-eval'` para "quitar errores rápido", anulando gran parte de la protección contra XSS.
-
-- **MIME Sniffing (`X-Content-Type-Options: nosniff`)**
-  - **Definición técnica:** Comportamiento de navegadores que intentan adivinar el tipo real de un archivo ignorando `Content-Type`; la cabecera `nosniff` lo desactiva.
-  - **En palabras sencillas:** Evitar que el navegador trate un archivo subido como texto o imagen cual si fuera código JavaScript ejecutable.
-  - **Ejemplo:** `helmet()` añade automáticamente `X-Content-Type-Options: nosniff` en todas las respuestas.
-  - **Error típico:** Desactivar cabeceras de `helmet` globalmente sin documentar qué vector se reabre.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-cabeceras
@@ -123,9 +105,9 @@ Al finalizar este tema podrás:
 - Configurar ventanas de tiempo (`windowMs`), cupos (`limit`) y cabeceras estándar (`RateLimit-*`) diferenciando rutas protegidas de rutas públicas.
 - Verificar el rechazo `429 Too Many Requests` y las cabeceras de cupo restante con `curl -i`.
 
-> **Problema real:** Un atacante lanza miles de intentos de contraseña por segundo contra `/acceso` o inunda un endpoint costoso hasta agotar conexiones a base de datos y dejar fuera de servicio a los usuarios legítimos.
+**Problema real:** Un atacante lanza miles de intentos de contraseña por segundo contra `/acceso` o inunda un endpoint costoso hasta agotar conexiones a base de datos y dejar fuera de servicio a los usuarios legítimos.
 
-> **Modelo mental:** El *rate limiting* impone un presupuesto de peticiones por cliente y ventana de tiempo antes de llegar a la lógica costosa; las rutas de autenticación llevan límites mucho más estrictos que los endpoints de lectura pública, y en despliegues con varias réplicas el contador debe vivir en un store compartido como Redis.
+**Modelo mental:** El *rate limiting* impone un presupuesto de peticiones por cliente y ventana de tiempo antes de llegar a la lógica costosa; las rutas de autenticación llevan límites mucho más estrictos que los endpoints de lectura pública, y en despliegues con varias réplicas el contador debe vivir en un store compartido como Redis.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -139,28 +121,12 @@ flowchart LR
 2. **Paso normal con transparencia:** Mientras no supere el límite, el middleware deja pasar la petición al controlador (`204 No Content`) y añade la cabecera `RateLimit-Remaining` para que clientes legítimos sepan cuánta cuota les queda.
 3. **Freno contra fuerza bruta:** En la cuarta petición dentro de la misma ventana, el limitador corta antes de ejecutar la lógica costosa y responde `429 Too Many Requests` junto con `Retry-After`, protegiendo CPU y credenciales frente a ataques automatizados.
 
-#### Glosario del tema
-
-- **Ventana de tasa (`windowMs` y `limit`)**
-  - **Definición técnica:** Parámetros que acotan cuántas solicitudes (`limit`) puede realizar una misma clave (por defecto la IP) dentro de un intervalo en milisegundos (`windowMs`).
-  - **En palabras sencillas:** Cuántas veces te dejo tocar la puerta cada 30 segundos antes de pedirte que esperes.
-  - **Ejemplo:** `windowMs: 30_000, limit: 3` permite 3 intentos en 30 segundos y responde `429` al cuarto.
-  - **Error típico:** Aplicar el mismo límite laxo a `/auth/login` que a `/publico`, dejando abierta la puerta a ataques de fuerza bruta.
-
-- **Proxy de confianza (`trust proxy`)**
-  - **Definición técnica:** Configuración de Express (`app.set("trust proxy", 1)`) necesaria cuando la API corre detrás de Nginx o un balanceador para que `req.ip` lea la IP real del cliente en lugar de la IP del proxy.
-  - **En palabras sencillas:** Indicarle a Express cuántos proxies hay delante para no contar a todos los usuarios del mundo como si vinieran de la misma IP.
-  - **Ejemplo:** Sin `trust proxy` detrás de Nginx, el primer usuario que dispare `429` bloquea a todos los demás usuarios simultáneamente.
-  - **Error típico:** Activar `app.set("trust proxy", true)` indiscriminadamente cuando no hay proxy o sin restringir saltos, permitiendo que un atacante falsifique `X-Forwarded-For` y evada el rate limit.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-limite
@@ -230,9 +196,9 @@ Al finalizar este tema podrás:
 - Escapar texto controlado por el usuario antes de renderizarlo en contexto HTML con `escape-html` para neutralizar XSS.
 - Distinguir la validación de entrada (regla de dominio) de la codificación contextual de salida (SQL vs HTML).
 
-> **Problema real:** Concatenar parámetros del usuario dentro de una cadena SQL permite exfiltrar o borrar tablas enteras con una sola petición, e insertar texto de usuario sin escapar en una plantilla HTML permite ejecutar JavaScript arbitrario en el navegador de las víctimas (XSS).
+**Problema real:** Concatenar parámetros del usuario dentro de una cadena SQL permite exfiltrar o borrar tablas enteras con una sola petición, e insertar texto de usuario sin escapar en una plantilla HTML permite ejecutar JavaScript arbitrario en el navegador de las víctimas (XSS).
 
-> **Modelo mental:** Nunca mezcles datos con código: en SQL el driver separa el texto de la consulta (`$1`) de los valores (`[codigo]`), y en HTML el escapado convierte caracteres con significado sintáctico (`<`, `>`, `"`, `&`) en entidades literales inofensivas justo en la frontera de salida.
+**Modelo mental:** Nunca mezcles datos con código: en SQL el driver separa el texto de la consulta (`$1`) de los valores (`[codigo]`), y en HTML el escapado convierte caracteres con significado sintáctico (`<`, `>`, `"`, `&`) en entidades literales inofensivas justo en la frontera de salida.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -248,28 +214,12 @@ flowchart LR
 2. **Escape contextual de salida (XSS):** Cuando un texto suministrado por el usuario va a renderizarse dentro de HTML, `escapeHtml(texto)` transforma caracteres especiales (`<`, `>`, `&`, `"`) en entidades inocuas.
 3. **Resultado en el cliente:** El navegador muestra el texto literal en pantalla sin interpretar etiquetas `<script>` ni atributos de eventos maliciosos.
 
-#### Glosario del tema
-
-- **Consulta parametrizada (Prepared / Parameterized query)**
-  - **Definición técnica:** Invocación SQL donde la estructura de la sentencia y los valores de usuario viajan separados (`$1`, `$2`), de modo que el motor nunca interpreta los datos como sintaxis SQL.
-  - **En palabras sencillas:** Dejar huecos numerados en la consulta y pasar los datos aparte para que un usuario nunca pueda alterar el comando SQL.
-  - **Ejemplo:** `pool.query("SELECT id, codigo FROM paquetes WHERE codigo = $1", [codigo])`.
-  - **Error típico:** Usar template literals de JavaScript (`SELECT ... WHERE codigo = '${codigo}'`) creyendo que con validar comillas simples basta.
-
-- **Cross-Site Scripting (XSS) y Escapado HTML**
-  - **Definición técnica:** Vulnerabilidad que permite inyectar y ejecutar scripts en el navegador de otro usuario; se mitiga codificando los caracteres especiales según el contexto de salida (`&lt;`, `&gt;`, `&quot;`, `&#39;`, `&amp;`).
-  - **En palabras sencillas:** Convertir `<script>` o `<img onerror=...>` en texto visible inofensivo para que el navegador no lo ejecute como código.
-  - **Ejemplo:** `escapeHtml('<img src=x onerror="alert(1)">')` devuelve `&lt;img src=x onerror=&quot;alert(1)&quot;&gt;`.
-  - **Error típico:** Escapar HTML antes de guardar en base de datos en lugar de hacerlo al renderizar; eso corrompe los datos para otros consumidores (JSON, CSV, móvil) y puede provocar doble escapado.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-datos-salida
@@ -322,7 +272,7 @@ try {
 }
 ```
 
-> **Trampa común:** Pensar que las consultas parametrizadas protegen también nombres de columnas o tablas dinámicas en `ORDER BY ${columna}`. Los parámetros `$1` solo sirven para valores; cualquier identificador dinámico (`ORDER BY`, nombres de columna) debe pasar por una lista blanca estricta de valores permitidos.
+**Trampa común:** Pensar que las consultas parametrizadas protegen también nombres de columnas o tablas dinámicas en `ORDER BY ${columna}`. Los parámetros `$1` solo sirven para valores; cualquier identificador dinámico (`ORDER BY`, nombres de columna) debe pasar por una lista blanca estricta de valores permitidos.
 
 #### Ejercicio verificable 3
 Al ejecutar `npm start` en `practica-datos-salida`, ¿qué imprime `paraTextoHtml('<img src=x onerror="alert(1)">')` y por qué `buscarPorCodigo(poolDePrueba, "RF-x")` nunca llega a invocar `pool.query`?
@@ -349,9 +299,9 @@ Al finalizar este tema podrás:
 - Evitar exposición excesiva de propiedades internas (API3) usando DTOs de salida explícitos (`vistaEntrega`).
 - Evaluar controles clave de OWASP API Security Top 10 y auditar dependencias con `npm audit`.
 
-> **Problema real:** Una API autentica correctamente el JWT del usuario, pero al consultar `GET /entregas/E-1` olvida comprobar si `E-1` pertenece a ese usuario (BOLA) y además serializa toda la fila de la base de datos incluyendo campos internos o metadatos sensibles.
+**Problema real:** Una API autentica correctamente el JWT del usuario, pero al consultar `GET /entregas/E-1` olvida comprobar si `E-1` pertenece a ese usuario (BOLA) y además serializa toda la fila de la base de datos incluyendo campos internos o metadatos sensibles.
 
-> **Modelo mental:** Autenticación responde "¿quién eres?", pero autorización por objeto responde "¿tienes permiso sobre ESTE registro concreto?". Combina comprobación explícita de ownership, proyección de salida (DTO) y revisión periódica de amenazas OWASP y dependencias con `npm audit`.
+**Modelo mental:** Autenticación responde "¿quién eres?", pero autorización por objeto responde "¿tienes permiso sobre ESTE registro concreto?". Combina comprobación explícita de ownership, proyección de salida (DTO) y revisión periódica de amenazas OWASP y dependencias con `npm audit`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -366,28 +316,12 @@ flowchart LR
 2. **Proyección explícita con DTO:** Superada la comprobación de pertenencia, `vistaEntrega(entrega)` construye una salida con solo `id` y `codigo` en lugar de serializar el objeto crudo de la base de datos.
 3. **Prevención de fuga de propiedades:** Este filtro impide que campos internos (costos, notas privadas, hashes o metadatos de auditoría) se filtren accidentalmente en la respuesta JSON.
 
-#### Glosario del tema
-
-- **BOLA (Broken Object Level Authorization — OWASP API1)**
-  - **Definición técnica:** Vulnerabilidad donde un endpoint recibe un identificador de recurso y no verifica que el actor autenticado tenga autorización sobre ese objeto específico.
-  - **En palabras sencillas:** Poder ver o modificar los pedidos de otro usuario simplemente cambiando el ID en la URL.
-  - **Ejemplo:** `puedeConsultar({ id: "cliente-2" }, { id: "E-1", propietarioId: "cliente-1" })` devuelve `false`.
-  - **Error típico:** Comprobar solo que el usuario tiene un JWT válido sin filtrar la consulta o validar el `propietarioId` del recurso.
-
-- **DTO de salida (Data Transfer Object)**
-  - **Definición técnica:** Función o estructura que proyecta explícitamente los campos públicos permitidos de una entidad antes de serializarla en la respuesta HTTP.
-  - **En palabras sencillas:** Elegir a mano exactamente qué campos viajan en el JSON de respuesta en vez de devolver el objeto entero de la base de datos.
-  - **Ejemplo:** `export function vistaEntrega(entrega) { return { id: entrega.id, codigo: entrega.codigo }; }`.
-  - **Error típico:** Devolver `res.json(usuario)` o `res.json(entrega)` directamente desde el ORM, filtrando `passwordHash`, flags internos o costos privados.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-owasp-auditoria
@@ -450,7 +384,7 @@ export function vistaEntrega(entrega) {
 }
 ```
 
-> **Trampa común:** Escribir pruebas solo para el "camino feliz" (el propietario consulta su propia entrega). Un fallo BOLA únicamente sale a la luz cuando incluyes pruebas negativas donde otra identidad válida (`cliente-2`) o un actor ausente (`null`) intentan acceder al recurso y reciben rechazo.
+**Trampa común:** Escribir pruebas solo para el "camino feliz" (el propietario consulta su propia entrega). Un fallo BOLA únicamente sale a la luz cuando incluyes pruebas negativas donde otra identidad válida (`cliente-2`) o un actor ausente (`null`) intentan acceder al recurso y reciben rechazo.
 
 #### Ejercicio verificable 4
 Si `entrega` en base de datos tiene `{ id: "E-1", codigo: "RF-9", propietarioId: "cliente-1", costoInterno: 3500 }`, ¿qué riesgo de OWASP API Security Top 10 mitiga `puedeConsultar` y cuál mitiga `vistaEntrega`?
@@ -477,9 +411,9 @@ Al finalizar este tema podrás:
 - Parsear la salida JSON de `npm audit --json` con un script propio que aplique políticas de severidad por rama (`AUDIT_MIN_SEVERITY`).
 - Integrar una puerta de auditoría automatizada en GitHub Actions con permisos mínimos (`contents: read`).
 
-> **Problema real:** Un proyecto instala dependencias transitivas con vulnerabilidades conocidas de severidad `high` o `critical` y nadie se entera hasta un incidente, o bien el equipo ejecuta `npm audit fix --force` a ciegas rompiendo versiones mayores en producción.
+**Problema real:** Un proyecto instala dependencias transitivas con vulnerabilidades conocidas de severidad `high` o `critical` y nadie se entera hasta un incidente, o bien el equipo ejecuta `npm audit fix --force` a ciegas rompiendo versiones mayores en producción.
 
-> **Modelo mental:** Un **CVE** identifica el fallo específico en una versión de un paquete (por ejemplo en `lodash@4.17.20`), mientras que un **CWE** clasifica la causa raíz (como *Prototype Pollution*). Tu pipeline debe convertir `npm audit --json` en una compuerta objetiva por umbral de severidad en vez de depender de revisiones manuales.
+**Modelo mental:** Un **CVE** identifica el fallo específico en una versión de un paquete (por ejemplo en `lodash@4.17.20`), mientras que un **CWE** clasifica la causa raíz (como *Prototype Pollution*). Tu pipeline debe convertir `npm audit --json` en una compuerta objetiva por umbral de severidad en vez de depender de revisiones manuales.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -495,28 +429,12 @@ flowchart LR
 2. **Enriquecimiento de hallazgos:** El script extrae paquete afectado, severidad, código CWE y enlace al aviso de seguridad para que el equipo entienda qué vulnerabilidad concreta existe y por qué importa.
 3. **Puerta de calidad automatizada:** Si algún hallazgo iguala o supera `AUDIT_MIN_SEVERITY`, el proceso sale con `process.exitCode = 1` y bloquea el merge o despliegue; si todos quedan por debajo del umbral, sale con `0` y el pipeline continúa.
 
-#### Glosario del tema
-
-- **CVE (Common Vulnerabilities and Exposures)**
-  - **Definición técnica:** Identificador público único (p. ej. `CVE-2021-23337`) asignado a una vulnerabilidad concreta divulgada en un producto o versión específica.
-  - **En palabras sencillas:** La matrícula oficial de un fallo de seguridad concreto en una librería.
-  - **Ejemplo:** Los avisos reportados al instalar `lodash@4.17.20` y correr `npm audit`.
-  - **Error típico:** Ignorar avisos en dependencias transitivas pensando que solo importan las dependencias directas listadas en `package.json`.
-
-- **CWE (Common Weakness Enumeration)**
-  - **Definición técnica:** Catálogo estándar de clases de debilidades de software (como `CWE-1321` para Prototype Pollution o `CWE-89` para SQL Injection) que explica el patrón del fallo.
-  - **En palabras sencillas:** El tipo de enfermedad o categoría del bug, más allá del paquete afectado.
-  - **Ejemplo:** `aviso.cwe.join(", ")` impreso en `console.table(filas)` por `auditar.js`.
-  - **Error típico:** Confundir CWE con CVE o usar `npm audit fix --force` sin leer breaking changes ni correr la suite de tests.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir auditoria-pipeline
@@ -640,7 +558,7 @@ jobs:
       - run: node auditar.js
 ```
 
-> **Trampa común:** Tratar cualquier código de salida distinto de `0` de `npm audit` como error de ejecución del comando. `npm audit` devuelve `0` cuando no hay vulnerabilidades y `1` cuando sí encuentra alguna, pero devuelve otros códigos (o JSON inválido) si falla la red o el registry; por eso `auditar.js` valida explícitamente `[0, 1]` y diferencia error técnico (exit `2`) de hallazgo sobre umbral (exit `1`).
+**Trampa común:** Tratar cualquier código de salida distinto de `0` de `npm audit` como error de ejecución del comando. `npm audit` devuelve `0` cuando no hay vulnerabilidades y `1` cuando sí encuentra alguna, pero devuelve otros códigos (o JSON inválido) si falla la red o el registry; por eso `auditar.js` valida explícitamente `[0, 1]` y diferencia error técnico (exit `2`) de hallazgo sobre umbral (exit `1`).
 
 #### Ejercicio verificable 5
 En el workflow YAML del tema, ¿qué valor toma `AUDIT_MIN_SEVERITY` en un push a la rama `main` frente a una rama de feature, y qué código de salida devuelve `auditar.js` si `AUDIT_MIN_SEVERITY` recibe un valor inválido como `"super"`?
@@ -667,9 +585,9 @@ Al finalizar este tema podrás:
 - Consultar permisos activos en tiempo de ejecución mediante `process.permission.has(...)`.
 - Comprobar cómo Node bloquea accesos no autorizados al sistema de archivos y a `child_process` lanzando `ERR_ACCESS_DENIED`.
 
-> **Problema real:** Por defecto, cualquier dependencia comprometida en `node_modules` que se ejecute dentro de tu proceso Node puede leer archivos sensibles del servidor (`/etc/hostname`, claves SSH, `.env`), escribir binarios o lanzar comandos arbitrarios con `child_process`.
+**Problema real:** Por defecto, cualquier dependencia comprometida en `node_modules` que se ejecute dentro de tu proceso Node puede leer archivos sensibles del servidor (`/etc/hostname`, claves SSH, `.env`), escribir binarios o lanzar comandos arbitrarios con `child_process`.
 
-> **Modelo mental:** El Permission Model de Node.js invierte la confianza por defecto: al arrancar con `--permission`, todo acceso al sistema de archivos, procesos hijos y workers queda denegado salvo lo que concedas explícitamente mediante flags de arranque (`--allow-fs-read`, `--allow-fs-write`, `--allow-child-process`, `--allow-worker`).
+**Modelo mental:** El Permission Model de Node.js invierte la confianza por defecto: al arrancar con `--permission`, todo acceso al sistema de archivos, procesos hijos y workers queda denegado salvo lo que concedas explícitamente mediante flags de arranque (`--allow-fs-read`, `--allow-fs-write`, `--allow-child-process`, `--allow-worker`).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -685,28 +603,12 @@ flowchart LR
 2. **Lectura acotada frente a intento indebido:** Leer dentro de `datos/` funciona porque coincide con `--allow-fs-read`, pero intentar leer `/etc/hostname` dispara inmediatamente `ERR_ACCESS_DENIED` antes de abrir el descriptor en el SO.
 3. **Control separado de escritura:** Escribir en `datos/` vuelve a evaluarse contra `--allow-fs-write`; si no se concedió, Node bloquea la operación, conteniendo el impacto de una dependencia comprometida.
 
-#### Glosario del tema
-
-- **Principio de mínimo privilegio (`--permission`)**
-  - **Definición técnica:** Modo de ejecución de Node.js que restringe el acceso a recursos del sistema operativo (FS, subprocesos, workers) a una lista blanca declarada en la línea de comandos.
-  - **En palabras sencillas:** Darle al proceso Node únicamente la llave de las carpetas que necesita y cerrarle todas las demás puertas.
-  - **Ejemplo:** `node --permission --allow-fs-read=./datos/ --allow-fs-read=./leer-envios.mjs leer-envios.mjs`.
-  - **Error típico:** Conceder `--allow-fs-read=* --allow-fs-write=*` por comodidad, anulando por completo la contención del modelo de permisos.
-
-- **`ERR_ACCESS_DENIED`**
-  - **Definición técnica:** Código de error estándar lanzado por Node.js cuando el código (o una dependencia) intenta invocar una API restringida sin el permiso correspondiente.
-  - **En palabras sencillas:** El bloqueo inmediato que salta cuando el script intenta leer o escribir fuera de su zona autorizada.
-  - **Ejemplo:** `await readFile('/etc/hostname', 'utf8')` falla con `error.code === 'ERR_ACCESS_DENIED'`.
-  - **Error típico:** Olvidar incluir el propio archivo de entrada o sus módulos en `--allow-fs-read`, impidiendo que el script siquiera arranque.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -766,7 +668,7 @@ npm pkg set type=module scripts.start="node src/server.js"
 mkdir src
 ```
 
-> **Trampa común:** Creer que `--permission` sustituye el aislamiento de contenedores, usuarios no-root o firewalls. El modelo de permisos reduce el radio de impacto de código o dependencias dentro de Node.js, pero sigue siendo una capa complementaria junto a `USER node`, contenedores y controles de red.
+**Trampa común:** Creer que `--permission` sustituye el aislamiento de contenedores, usuarios no-root o firewalls. El modelo de permisos reduce el radio de impacto de código o dependencias dentro de Node.js, pero sigue siendo una capa complementaria junto a `USER node`, contenedores y controles de red.
 
 #### Ejercicio verificable 6
 En la primera ejecución de `leer-envios.mjs` (solo con `--allow-fs-read`), ¿qué resultado imprimen los tres accesos (`datos/envios.csv`, `/etc/hostname`, `datos/reporte.txt`) y `process.permission.has('child')`?
@@ -785,4 +687,40 @@ En la primera ejecución de `leer-envios.mjs` (solo con `--allow-fs-read`), ¿qu
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 11: Despliegue](/curso/node/11) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Despliegue y contenedores**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Seguridad en Node** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Seguridad en Node** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Seguridad en Node** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

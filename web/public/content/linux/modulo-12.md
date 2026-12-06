@@ -1,7 +1,5 @@
 # Módulo 12: Proyecto final master Linux: suite operativa completa de administración de servidor
 
-> **De dónde venimos:** En el [Módulo 11: Hardening y firewall](/curso/linux/11) dejaste listo en `~/labs/linux/aurora-sys`: *Checklist y script de auditoría de permisos y exposición de puertos en aurora-sys*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final master Linux: suite operativa completa de administración de servidor**.
-
 ## Aprende construyendo
 
 ### Tema 1: Construir el tablero operativo maestro scripts/23_ops_master.sh · Avanzado · 60 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - generar un resumen claro listo para cron o `systemd timer`: Salida estructurada y fácil de leer
 - ejecutar y comprobar código de salida `0`: Verificación end-to-end real
 
-> **Antes de empezar:** Integramos en un único script maestro con `set -euo pipefail` todo lo que construiste en `~/labs/linux/aurora-sys`: conteo de errores en logs, valor del inventario, backup con checksum y auditoría de permisos.
+**Problema real:** Tener 15 comandos sueltos en notas personales hace que las comprobaciones diarias no se ejecuten de forma consistente.
 
-> **Problema real:** Tener 15 comandos sueltos en notas personales hace que las comprobaciones diarias no se ejecuten de forma consistente.
-
-> **Modelo mental:** Tu script maestro ejecuta las 4 puertas operativas en cadena y devuelve `0` únicamente si todo el sistema está sano.
+**Modelo mental:** Tu script maestro ejecuta las 4 puertas operativas en cadena y devuelve `0` únicamente si todo el sistema está sano.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Generar un resumen claro listo para cron o `systemd timer`:** Salida estructurada y fácil de leer.
 3. **Ejecutar y comprobar código de salida `0`:** Verificación end-to-end real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Orquestación operativa:** Script maestro que encadena validaciones, reportes y respaldos fallando rápido si alguna etapa se rompe.
 - **Idempotencia operativa:** Propiedad de un script que puede ejecutarse repetidamente sin corromper datos ni duplicar efectos.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/23_ops_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/07_awk_inventario.sh`, `scripts/13_backup_checksum.sh`, `scripts/22_auditoria_permisos.sh` · Comando para probarlo: `bash scripts/23_ops_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/23_ops_master.sh`:
 
@@ -66,23 +60,20 @@ bash scripts/23_ops_master.sh
 
 Cada línea invoca herramientas reales que construiste paso a paso en tu carpeta viva `~/labs/linux/aurora-sys`.
 
-> **Salida esperada:**
-> ```text
-> === AUDITORIA OPERATIVA TIENDA AURORA SYS ===
-> Unidades: 85 | Valor total: $2522.70
-> Errores en logs: 2
-> backups/aurora.tar.gz: OK
-> Permisos de secretos auditados: OK
-> === ESTADO FINAL: TODO EN VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== AUDITORIA OPERATIVA TIENDA AURORA SYS ===
+Unidades: 85 | Valor total: $2522.70
+Errores en logs: 2
+backups/aurora.tar.gz: OK
+Permisos de secretos auditados: OK
+=== ESTADO FINAL: TODO EN VERDE ===
+```
 
 > **Trampa común:** Tragarse errores con `|| true` en pasos críticos como el backup o la auditoría de permisos.
 
-> **Si algo falla:**
-> - **Si falla un paso:** Gracias a `set -euo pipefail`, el script se detiene inmediatamente y devuelve código distinto de `0` para que tu alerta te avise.
-
-> **Dudas frecuentes:**
-> - *¿Cómo programo este script maestro en producción?* Como el `ExecStart` de tu `systemd/aurora-backup.timer`.
+**Si algo falla:**
+- **Si falla un paso:** Gracias a `set -euo pipefail`, el script se detiene inmediatamente y devuelve código distinto de `0` para que tu alerta te avise.
 
 #### Ejercicio verificable 1
 ¿Por qué `scripts/23_ops_master.sh` usa `|| true` al contar errores con `grep -c`, pero NO lo usa en el paso del backup ni en la auditoría de permisos?
@@ -102,11 +93,9 @@ Al terminar este tema sabrás:
 - incluir el comando de verificación única (`bash scripts/23_ops_master.sh`): Reproducible al instante
 - revisar el árbol completo con `find . -maxdepth 2 | sort`: Confirmas que todo está ordenado y limpio
 
-> **Antes de empezar:** En operación profesional de Linux, la automatización sin un Runbook claro no es transferible a otro compañero a las 3 AM.
+**Problema real:** Solo una persona sabe cómo operar el servidor y el equipo se paraliza cuando no está disponible.
 
-> **Problema real:** Solo una persona sabe cómo operar el servidor y el equipo se paraliza cuando no está disponible.
-
-> **Modelo mental:** El `README.md` de `aurora-sys` documenta la estructura de carpetas, los servicios `systemd`, el firewall y el comando único de auditoría.
+**Modelo mental:** El `README.md` de `aurora-sys` documenta la estructura de carpetas, los servicios `systemd`, el firewall y el comando único de auditoría.
 
 #### Cómo funciona
 
@@ -119,7 +108,7 @@ flowchart LR
 2. **Incluir el comando de verificación única (`bash scripts/23_ops_master.sh`):** Reproducible al instante.
 3. **Revisar el árbol completo con `find . -maxdepth 2 | sort`:** Confirmas que todo está ordenado y limpio.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Runbook:** Manual operativo corto y ejecutable para tareas rutinarias y respuesta a incidentes.
 - **Mantenibilidad operativa:** Capacidad de cualquier miembro del equipo para diagnosticar y operar un servidor sin conocimiento tribal oculto.
 
@@ -129,8 +118,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/23_ops_master.sh`, `systemd/aurora-backup.timer` · Comando para probarlo: `test -f README.md && bash scripts/23_ops_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `README.md`:
 
@@ -149,18 +136,15 @@ test -f README.md && bash scripts/23_ops_master.sh
 
 Cierras el curso con un proyecto operativo real, probado y 100 % reproducible.
 
-> **Salida esperada:**
-> ```text
-> === ESTADO FINAL: TODO EN VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== ESTADO FINAL: TODO EN VERDE ===
+```
 
 > **Trampa común:** Dejar secretos reales (`datos/secreto.env`) si subes este proyecto a un repositorio público: exclúyelo siempre en `.gitignore`.
 
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Docker](/curso/docker/0), [Kubernetes](/curso/kubernetes/0) y [Seguridad](/curso/seguridad/0).
-
-> **Dudas frecuentes:**
-> - *¿Lo aprendido aquí sirve en servidores cloud AWS/GCP/Azure?* Al 100 %: más del 95 % de la nube corre sobre Linux.
+**Si algo falla:**
+- **Siguientes cursos recomendados:** [Docker](/curso/docker/0), [Kubernetes](/curso/kubernetes/0) y [Seguridad](/curso/seguridad/0).
 
 #### Ejercicio verificable 2
 ¿Qué elementos clave debe incluir un Runbook operativo profesional de Linux?
@@ -180,11 +164,9 @@ Al terminar este tema sabrás:
 - ejecutar un resumen rápido de estado de `aurora-sys`: Verificación final limpia
 - celebrar el salto real de principiante absoluto a administrador linux completo: Listo para producción
 
-> **Antes de empezar:** Cierra practicando el flujo mental exacto de un ingeniero SRE/Linux ante una alerta real: síntomas -> logs -> recursos -> red -> verificación.
+**Problema real:** Ante un incidente, el nerviosismo lleva a reiniciar el servidor a ciegas destruyendo la evidencia del problema.
 
-> **Problema real:** Ante un incidente, el nerviosismo lleva a reiniciar el servidor a ciegas destruyendo la evidencia del problema.
-
-> **Modelo mental:** Antes de reiniciar, recolecta en 30 segundos: estado del servicio (`systemctl status`), últimos errores (`journalctl -n 50`), disco/RAM (`df -h`, `free -h`) y puertos (`ss -tulpn`).
+**Modelo mental:** Antes de reiniciar, recolecta en 30 segundos: estado del servicio (`systemctl status`), últimos errores (`journalctl -n 50`), disco/RAM (`df -h`, `free -h`) y puertos (`ss -tulpn`).
 
 #### Cómo funciona
 
@@ -197,7 +179,7 @@ flowchart LR
 2. **Ejecutar un resumen rápido de estado de `aurora-sys`:** Verificación final limpia.
 3. **Celebrar el salto real de principiante absoluto a administrador Linux completo:** Listo para producción.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Triaje (Triage):** Evaluación rápida y ordenada de síntomas para aislar la causa de un incidente y priorizar la mitigación.
 - **Causa raíz:** Origen subyacente real de un fallo que debe corregirse para evitar que vuelva a ocurrir.
 
@@ -207,8 +189,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/24_triaje_rapido.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/23_ops_master.sh` · Comando para probarlo: `bash scripts/24_triaje_rapido.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/24_triaje_rapido.sh`:
 
@@ -228,18 +208,15 @@ bash scripts/24_triaje_rapido.sh
 
 En menos de 1 segundo obtienes los 3 datos críticos de cualquier incidente en un servidor Linux.
 
-> **Salida esperada:**
-> ```text
-> 1) Ultimos errores + 2) Disco disponible + 3) Carga del sistema
-> ```
+**Salida esperada:**
+```text
+1) Ultimos errores + 2) Disco disponible + 3) Carga del sistema
+```
 
-> **Trampa común:** Reiniciar el servidor de inmediato ante un fallo sin mirar ni guardar antes los logs y métricas: el problema volverá a pasar sin que sepas por qué.
+**Trampa común:** Reiniciar el servidor de inmediato ante un fallo sin mirar ni guardar antes los logs y métricas: el problema volverá a pasar sin que sepas por qué.
 
-> **Si algo falla:**
-> - **Nota:** Si el incidente impacta usuarios gravemente, captura un volcado rápido de logs (5 segundos) y luego mitiga/reinicia para restaurar servicio cuanto antes.
-
-> **Dudas frecuentes:**
-> - *¿Cómo continúo practicando Linux cada día?* Usa tu terminal para Git, Docker, SQL y automatiza tus tareas repetitivas con pequeños scripts Bash.
+**Si algo falla:**
+- **Nota:** Si el incidente impacta usuarios gravemente, captura un volcado rápido de logs (5 segundos) y luego mitiga/reinicia para restaurar servicio cuanto antes.
 
 #### Ejercicio verificable 3
 ¿Por qué no conviene reiniciar un servidor a ciegas antes de capturar logs y revisar disco/RAM/kernel (`dmesg`)?
@@ -248,4 +225,40 @@ En menos de 1 segundo obtienes los 3 datos críticos de cualquier incidente en u
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Servidor Tienda Aurora Sys (aurora-sys)** dentro de `~/labs/linux/aurora-sys` con *Suite maestra scripts/23_ops_master.sh ejecutando diagnóstico, reporte, backup y auditoría* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final master Linux: suite operativa completa de administración de servidor** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final master Linux: suite operativa completa de administración de servidor** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto final master Linux: suite operativa completa de administración de servidor** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

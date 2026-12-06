@@ -2,8 +2,6 @@
 
 Este módulo reúne cuatro técnicas que no aparecen antes en el curso, cada una verificada con la herramienta real (Vitest, Playwright, transiciones CSS con `prefers-reduced-motion` y `TransferState`). `TestBed` y `ComponentFixture` se enseñan en el Módulo 10, Tema 1; SSR, hidratación e `isPlatformBrowser`, en el Módulo 11, Temas 1 y 2.
 
-> **De dónde venimos:** En el [Módulo 13: Producción frontend](/curso/angular/13) cerraste *Práctica verificable de Producción frontend*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Pruebas de signals, E2E, animación y TransferState**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: Pruebas de Signals · Avanzado · 45 min
@@ -19,13 +17,11 @@ Al finalizar este tema podrás:
 - Verificar que `computed()` solo recalcula de forma perezosa cuando una dependencia real cambia y vuelve a ser leída.
 - Probar un `effect()` fuera de un componente usando `TestBed.runInInjectionContext()` y `TestBed.tick()` para vaciar la cola de efectos.
 
-> **Problema real:** Un test unitario de un servicio con `effect()` falla con `NG0203` al llamarlo sin contexto de inyección, o pasa en falso porque el desarrollador modifica un `signal` y hace el `expect(...)` sin llamar antes a `TestBed.tick()`, leyendo un array vacío antes de que el efecto se ejecute.
+**Problema real:** Un test unitario de un servicio con `effect()` falla con `NG0203` al llamarlo sin contexto de inyección, o pasa en falso porque el desarrollador modifica un `signal` y hace el `expect(...)` sin llamar antes a `TestBed.tick()`, leyendo un array vacío antes de que el efecto se ejecute.
 
-> **Modelo mental:** Los signals de Angular son *pull-based* para `computed()` (solo recalculan cuando alguien los lee y alguna dependencia fue marcada como sucia) y *scheduled* para `effect()` (se registran en un contexto de inyección y se ejecutan cuando Angular vacía los efectos con `TestBed.tick()` o detección de cambios).
+**Modelo mental:** Los signals de Angular son *pull-based* para `computed()` (solo recalculan cuando alguien los lee y alguna dependencia fue marcada como sucia) y *scheduled* para `effect()` (se registran en un contexto de inyección y se ejecutan cuando Angular vacía los efectos con `TestBed.tick()` o detección de cambios).
 
-#### Glosario del tema
-
-- **Evaluación perezosa (*lazy*) y memoización:** Estrategia de `computed()` por la cual solo ejecuta su cálculo al ser leído y reutiliza el resultado cacheado hasta que cambie alguna señal leída en su interior.
+#### Conceptos clave
 - **`TestBed.tick()`:** Método de testing de Angular que ejecuta la detección de cambios pendiente y vacía la cola de `effect()` registrados en el entorno de pruebas.
 - **Espía (`vi.fn`):** Función instrumentada de Vitest que registra cuántas veces y con qué argumentos fue invocada una función real.
 
@@ -59,8 +55,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -145,14 +139,12 @@ Al finalizar este tema podrás:
 - Localizar elementos mediante roles accesibles (`getByRole('button', { name: ... })` y `getByRole('status')`) en lugar de selectores CSS frágiles.
 - Aprovechar el *auto-waiting* integrado de las aserciones web-first (`await expect(boton).toBeVisible()`) para evitar `sleep` arbitrarios y tests inestables.
 
-> **Problema real:** Una suite E2E se rompe en cada sprint porque los tests buscan `.btn-confirm-3 > span` y usan `waitForTimeout(2000)`; en cuanto diseño cambia una clase CSS o el servidor tarda 2.1 segundos en CI, decenas de pruebas fallan aunque la funcionalidad siga intacta para el usuario.
+**Problema real:** Una suite E2E se rompe en cada sprint porque los tests buscan `.btn-confirm-3 > span` y usan `waitForTimeout(2000)`; en cuanto diseño cambia una clase CSS o el servidor tarda 2.1 segundos en CI, decenas de pruebas fallan aunque la funcionalidad siga intacta para el usuario.
 
-> **Modelo mental:** Un test E2E de Playwright interactúa con la aplicación desde el mismo contrato que un usuario real y un lector de pantalla: roles ARIA y nombres accesibles. Además, cada locator y aserción `await expect(...)` reintenta automáticamente hasta que el DOM alcanza el estado esperado o expira el timeout, eliminando condiciones de carrera.
+**Modelo mental:** Un test E2E de Playwright interactúa con la aplicación desde el mismo contrato que un usuario real y un lector de pantalla: roles ARIA y nombres accesibles. Además, cada locator y aserción `await expect(...)` reintenta automáticamente hasta que el DOM alcanza el estado esperado o expira el timeout, eliminando condiciones de carrera.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Locator por rol (`getByRole`):** Estrategia de búsqueda de Playwright basada en el rol ARIA y nombre accesible del elemento, resistente a refactors de CSS y validación implícita de accesibilidad.
-- ***Auto-waiting*:** Mecanismo de Playwright que espera automáticamente a que un elemento esté visible, estable y habilitado antes de hacer clic o evaluar aserciones.
 - **Región de estado (`role="status"`):** Contenedor semántico con `aria-live="polite"` usado para anunciar confirmaciones («Entrega confirmada») sin robar el foco del usuario.
 
 </details>
@@ -161,8 +153,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Selector CSS frágil ────────────┐  .btn-confirm-3 — se rompe con refactors de estilo
@@ -225,12 +215,11 @@ Al finalizar este tema podrás:
 - Derivar la duración de una transición CSS mediante un `computed()` que reduce la duración a `1` ms cuando el usuario prefiere movimiento reducido.
 - Testear ambas ramas de la preferencia del sistema operativo sin depender de la configuración real del navegador en CI.
 
-> **Problema real:** Una notificación deslizante con `transition-duration: 300ms` ignora la preferencia de accesibilidad del sistema operativo (causando mareo a usuarios con sensibilidad vestibular) o lanza `ReferenceError: window is not defined` durante el renderizado en servidor (SSR) al acceder directamente a `window.matchMedia`.
+**Problema real:** Una notificación deslizante con `transition-duration: 300ms` ignora la preferencia de accesibilidad del sistema operativo (causando mareo a usuarios con sensibilidad vestibular) o lanza `ReferenceError: window is not defined` durante el renderizado en servidor (SSR) al acceder directamente a `window.matchMedia`.
 
-> **Modelo mental:** La preferencia `prefers-reduced-motion: reduce` es una señal del entorno del usuario que debe alimentar el estado reactivo de la animación. Al leerla detrás de una guarda de entorno (`typeof window !== 'undefined'`) y derivar `duracionMs` con `computed()`, el componente degrada con gracia en SSR, respeta la accesibilidad en el navegador y sigue siendo 100 % determinista en tests unitarios.
+**Modelo mental:** La preferencia `prefers-reduced-motion: reduce` es una señal del entorno del usuario que debe alimentar el estado reactivo de la animación. Al leerla detrás de una guarda de entorno (`typeof window !== 'undefined'`) y derivar `duracionMs` con `computed()`, el componente degrada con gracia en SSR, respeta la accesibilidad en el navegador y sigue siendo 100 % determinista en tests unitarios.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`prefers-reduced-motion: reduce`:** Media query estándar del sistema operativo y navegador que indica que el usuario solicita minimizar animaciones y transiciones.
 - **`window.matchMedia`:** API del DOM que evalúa una media query CSS desde JavaScript y devuelve un `MediaQueryList` con la propiedad booleana `.matches`.
 - **Guarda SSR (`typeof window !== 'undefined'`):** Comprobación defensiva que evita fallos al ejecutar código que toca APIs exclusivas del navegador en entornos de servidor Node.js.
@@ -253,8 +242,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -321,7 +308,7 @@ npx ng test --watch=false
 window.matchMedia('____').matches
 ```
 
-> **Trampa común:** Usar `0ms` en lugar de `1ms` cuando tu código depende del evento `transitionend` para desmontar un elemento del DOM: con `0ms` el navegador no dispara `transitionend` y el nodo puede quedar huérfano; usar `1ms` elimina el movimiento perceptible manteniendo intacto el ciclo de eventos CSS.
+**Trampa común:** Usar `0ms` en lugar de `1ms` cuando tu código depende del evento `transitionend` para desmontar un elemento del DOM: con `0ms` el navegador no dispara `transitionend` y el nodo puede quedar huérfano; usar `1ms` elimina el movimiento perceptible manteniendo intacto el ciclo de eventos CSS.
 
 #### Ejercicio verificable 3
 
@@ -344,12 +331,11 @@ Al finalizar este tema podrás:
 - Leer datos transferidos mediante `TransferState.get(key, defaultValue)` y comprobar su presencia con `hasKey(key)` sin repetir la petición HTTP en el cliente.
 - Verificar en tests unitarios tanto la recuperación de un valor transferido como el retorno seguro del valor por defecto cuando la clave no existe.
 
-> **Problema real:** Una página SSR consulta la lista de entregas en el servidor y envía el HTML ya renderizado, pero al hidratarse en el navegador el servicio vuelve a ejecutar la misma petición HTTP, provocando un parpadeo de carga innecesario y duplicando el tráfico hacia el backend.
+**Problema real:** Una página SSR consulta la lista de entregas en el servidor y envía el HTML ya renderizado, pero al hidratarse en el navegador el servicio vuelve a ejecutar la misma petición HTTP, provocando un parpadeo de carga innecesario y duplicando el tráfico hacia el backend.
 
-> **Modelo mental:** `TransferState` es un mapa clave-valor compartido entre servidor y cliente a través de una etiqueta `<script id="ng-state" type="application/json">` incrustada en el HTML. Lo que el servidor guarda con `state.set(KEY, datos)` viaja serializado junto al documento y queda disponible de inmediato para `state.get(KEY, default)` durante la hidratación.
+**Modelo mental:** `TransferState` es un mapa clave-valor compartido entre servidor y cliente a través de una etiqueta `<script id="ng-state" type="application/json">` incrustada en el HTML. Lo que el servidor guarda con `state.set(KEY, datos)` viaja serializado junto al documento y queda disponible de inmediato para `state.get(KEY, default)` durante la hidratación.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`TransferState`:** Servicio de `@angular/core` que transfiere datos serializables en JSON desde el renderizado en servidor (SSR) hacia la aplicación hidratada en el cliente.
 - **`makeStateKey<T>`:** Función fábrica que crea una clave tipada única para leer y escribir entradas en `TransferState` con seguridad de tipos.
 - **Doble fetch en hidratación:** Antipatron en SSR donde el cliente repite al arrancar una petición HTTP que el servidor ya había resuelto segundos antes.
@@ -376,8 +362,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -425,7 +409,7 @@ npx ng test --watch=false
 const entregas = state.____(ENTREGAS_KEY, [] as string[]);
 ```
 
-> **Trampa común:** Guardar en `TransferState` objetos no serializables en JSON (como instancias de `Date`, `Map`, `Set` o funciones) o olvidar limpiar la clave con `state.remove(ENTREGAS_KEY)` cuando el usuario navega a otra vista que sí debe refrescar los datos: los tipos no JSON se corrompen al serializar y una clave vieja puede servir datos desactualizados en navegaciones posteriores.
+**Trampa común:** Guardar en `TransferState` objetos no serializables en JSON (como instancias de `Date`, `Map`, `Set` o funciones) o olvidar limpiar la clave con `state.remove(ENTREGAS_KEY)` cuando el usuario navega a otra vista que sí debe refrescar los datos: los tipos no JSON se corrompen al serializar y una clave vieja puede servir datos desactualizados en navegaciones posteriores.
 
 #### Ejercicio verificable 4
 
@@ -435,4 +419,40 @@ En `entregas-transfer-state.spec.ts`, ¿qué método completa `state.____(ENTREG
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 15: Angular Native (opcional)](/curso/angular/15) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Opcional: Angular Native, componentes Angular como vistas nativas reales**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Pruebas de signals, E2E, animación y TransferState** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Pruebas de signals, E2E, animación y TransferState** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Pruebas de signals, E2E, animación y TransferState** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

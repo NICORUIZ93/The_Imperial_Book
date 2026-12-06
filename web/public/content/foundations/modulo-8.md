@@ -17,8 +17,6 @@ shell, argumento y código de salida (Módulo 0, Tema 4); entrada y salida está
 métodos, clases y records (Módulo 1); puerto, localhost, cliente y servidor y `jwebserver` (Módulo 3, Tema 1); JDBC
 con H2 y registro con `java.util.logging` (Módulo 4).
 
-> **De dónde venimos:** En el [Módulo 7: Patrones de diseño](/curso/foundations/7) cerraste *Práctica verificable de Patrones de diseño*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Sistemas operativos, concurrencia, Linux y contenedores**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
-
 ## Aprende construyendo
 
 ### Tema 1: El sistema operativo como administrador y frontera · Avanzado · 60 min
@@ -44,56 +42,9 @@ Este tema usa lo que ya conoces: **sistema operativo**, **proceso**, **PID** y *
 Módulo 0, Tema 1; **shell** y **código de salida**, en el Módulo 0, Tema 4; **entrada estándar y salida estándar**,
 en el Módulo 0, Tema 5. Aquí no se redefinen.
 
-#### Glosario del tema
-
-**núcleo (kernel)**
-- **Definición técnica:** parte del sistema operativo que se ejecuta con privilegio máximo; controla CPU, memoria y dispositivos y atiende las peticiones de los procesos.
-- **En palabras sencillas:** el único empleado con llave de todas las salas; los demás le piden lo que necesitan.
-- **Dónde se rompe la comparación:** no aparece en `ps` como un proceso más; trabaja por debajo de todos ellos.
-- **Ejemplo:** `uname -r` muestra su versión; en el equipo de referencia, `6.18.44-fc-v819`.
-- **Error típico:** creer que Java escribe directamente en el disco; la JVM siempre se lo pide al núcleo.
-
-**llamada al sistema**
-- **Definición técnica:** petición formal que un proceso hace al núcleo para usar un recurso protegido: abrir un archivo (`openat`), escribir (`write`), cerrar (`close`) o crear procesos.
-- **En palabras sencillas:** un trámite en ventanilla: el proceso no entra al archivero; pide y el núcleo responde.
-- **Dónde se rompe la comparación:** un trámite tarda minutos; una llamada tarda microsegundos, aunque cuesta más que una suma.
-- **Ejemplo:** `IO.println("registro guardado")` terminó en `write(1</dev/pts/0>, "registro guardado\n", 18) = 18` (Problema resuelto 1.2).
-- **Error típico:** buscar el fallo en Java cuando lo rechazó el núcleo: `AccessDeniedException` es la respuesta del núcleo, traducida por Java.
-
-**descriptor de archivo**
-- **Definición técnica:** número entero que el núcleo entrega a un proceso al abrir un archivo, una terminal o una conexión; el proceso lo usa en las llamadas siguientes.
-- **En palabras sencillas:** la ficha del guardarropa: entregas la ficha 3 y te devuelven tu abrigo.
-- **Dónde se rompe la comparación:** cada proceso tiene su propia numeración; el 3 de un proceso no es el 3 de otro.
-- **Ejemplo:** todo proceso nace con 0 (entrada estándar), 1 (salida estándar) y 2 (salida de errores, *stderr*); el siguiente archivo abierto recibe el menor número libre. La JVM ya ocupa el 3 con sus propios módulos.
-- **Error típico:** abrir archivos sin cerrarlos; al llegar al límite aparece `FileSystemException: a.txt: Too many open files`. Usa `try (...)` para cerrarlos siempre.
-
-**redirección**
-- **Definición técnica:** instrucción del shell que conecta un descriptor del proceso con un archivo antes de ejecutarlo: `>` redirige el 1, `2>` el 2 y `2>&1` envía el 2 adonde ya apunta el 1.
-- **En palabras sencillas:** cambiar la dirección del correo: lo que iba a la terminal llega a un archivo.
-- **Dónde se rompe la comparación:** el programa no se entera del cambio; sigue escribiendo en su descriptor 1.
-- **Ejemplo:** con `java Lento.java > proceso.log 2>&1 &`, los descriptores 1 y 2 apuntan a `proceso.log`.
-- **Error típico:** invertir el orden (`2>&1 > proceso.log`): los errores siguen saliendo por la terminal.
-
-**proceso en segundo plano**
-- **Definición técnica:** proceso lanzado con `&` al final del comando; el shell no espera a que termine y devuelve el control de inmediato. La variable `$!` guarda su PID.
-- **En palabras sencillas:** dejar la lavadora funcionando mientras haces otra cosa en la casa.
-- **Dónde se rompe la comparación:** si cierras la terminal, el shell suele terminar también sus procesos en segundo plano.
-- **Ejemplo:** al lanzar `Lento.java`, bash respondió `[1] 7629`: trabajo número 1, PID 7629.
-- **Error típico:** escribir con un `BufferedWriter` sin `flush()` ni `close()` y ver el log vacío: el texto se queda en memoria hasta acumular suficiente.
-
-**señal**
-- **Definición técnica:** notificación asíncrona que el núcleo entrega a un proceso. Cada una tiene nombre y número: `SIGINT` (2) es Ctrl+C, `SIGKILL` (9) obliga a terminar y `SIGTERM` (15) lo pide.
-- **En palabras sencillas:** un timbre: `SIGTERM` dice «por favor, cierra»; `SIGKILL` es cortar la luz.
-- **Dónde se rompe la comparación:** `SIGKILL` no se puede atender ni ignorar; el proceso no alcanza a guardar nada.
-- **Ejemplo:** tras `kill -TERM`, `echo $?` mostró `143`, es decir 128 + 15.
-- **Error típico:** usar `kill -9` como primera opción: el proceso muere sin cerrar archivos ni terminar el envío en curso.
-
-**ps y kill**
-- **Definición técnica:** `ps` lista procesos con las columnas que pides (`-o pid,ppid,stat,etime,command`); `kill` envía una señal a un PID, por defecto `SIGTERM`.
-- **En palabras sencillas:** `ps` es la lista de asistencia; `kill` es el timbre de una puerta concreta.
-- **Dónde se rompe la comparación:** pese al nombre, `kill` solo entrega la señal; el proceso decide qué hacer, salvo con `SIGKILL`.
-- **Ejemplo:** `ps -o pid,ppid,stat,etime,command -p "$PID"` mostró el estado `Sl` (dormido, con varios hilos) y como padre el PID de la terminal.
-- **Error típico:** usar un PID viejo: `kill -TERM 999999` responde `bash: kill: (999999) - No such process`.
+#### Conceptos clave
+- **núcleo (kernel):** parte del sistema operativo que se ejecuta con privilegio máximo; controla CPU, memoria y dispositivos y atiende las peticiones de los procesos.
+- **llamada al sistema:** petición formal que un proceso hace al núcleo para usar un recurso protegido: abrir un archivo (`openat`), escribir (`write`), cerrar (`close`) o crear procesos.
 
 #### CÓMO FUNCIONA
 El sistema operativo tiene dos zonas. En la zona de usuario viven los procesos: tu programa, la terminal, el shell.
@@ -203,12 +154,12 @@ $ echo $?
 - `/proc/7629/fd` muestra los descriptores: el 0 sigue en la terminal (`/dev/pts/0`), el 1 y el 2 van al log y el 3 es el archivo de módulos del JDK, que la JVM abre al arrancar.
 - `wait` espera al hijo y deja su código en `$?`: `143` significa «terminó por la señal 15». Bash escribe `Exit 143` y no `Terminated` porque la JVM atendió la señal y salió por su cuenta con ese código.
 
-> **Error común.** Enviar una señal a un proceso ajeno. `kill -TERM 1` responde
-> `bash: kill: (1) - Operation not permitted`. El PID existe, pero pertenece a otro usuario y el núcleo rechaza la
-> petición. Si el mensaje es `No such process`, el problema es otro: ese PID ya no existe.
+**Error común.** Enviar una señal a un proceso ajeno. `kill -TERM 1` responde
+`bash: kill: (1) - Operation not permitted`. El PID existe, pero pertenece a otro usuario y el núcleo rechaza la
+petición. Si el mensaje es `No such process`, el problema es otro: ese PID ya no existe.
 
-> **Prevenir errores.** Guarda el PID con `PID=$!` justo después del `&`. Copiar el número a mano es la forma más
-> común de detener el proceso equivocado.
+**Prevenir errores.** Guarda el PID con `PID=$!` justo después del `&`. Copiar el número a mano es la forma más
+común de detener el proceso equivocado.
 
 #### Problema resuelto 1.2
 Comprueba con evidencia que Java no escribe directamente en el disco ni en la terminal: le pide al núcleo.
@@ -250,8 +201,8 @@ $ grep -c 'openat' traza.txt
 - El número al inicio de cada línea (`7688`) es el hilo que hizo la llamada; con `-f`, `strace` los distingue así.
 - `wc -l` cuenta 270 líneas y 134 son `openat`: casi todas son la JVM abriendo sus propias bibliotecas y compilando el archivo.
 
-> **Buena práctica.** Cuando un programa «no encuentra» un archivo que sí existe, mira la llamada `openat` en la
-> traza. Muestra la ruta exacta que pidió y la respuesta del núcleo, sin suposiciones.
+**Buena práctica.** Cuando un programa «no encuentra» un archivo que sí existe, mira la llamada `openat` en la
+traza. Muestra la ruta exacta que pidió y la respuesta del núcleo, sin suposiciones.
 
 #### Problema resuelto 1.3
 Haz que el procesador de envíos atienda `SIGTERM`: debe terminar el envío en curso, informar y salir ordenadamente.
@@ -325,11 +276,11 @@ $ echo $?
 - `Exit 143`: aunque el cierre fue ordenado, la JVM sale con 128 + 15 para avisar que la detuvo una señal. Docker y los orquestadores tratan 143 como un apagado normal.
 - `Killed` y `137` (128 + 9): esta vez lo terminó el núcleo, sin ejecutar nada del programa.
 
-> **Error común.** Esperar que `SIGKILL` ejecute el hook. Bash informa `Killed` y el código es `137`; la línea
-> «apagado limpio» nunca se escribe. Ningún programa puede atender `SIGKILL`.
+**Error común.** Esperar que `SIGKILL` ejecute el hook. Bash informa `Killed` y el código es `137`; la línea
+«apagado limpio» nunca se escribe. Ningún programa puede atender `SIGKILL`.
 
-> **Buena práctica.** Detén servicios con `SIGTERM`, espera unos segundos y usa `SIGKILL` solo si no responde.
-> Docker y los orquestadores siguen la misma secuencia al apagar un contenedor.
+**Buena práctica.** Detén servicios con `SIGTERM`, espera unos segundos y usa `SIGKILL` solo si no responde.
+Docker y los orquestadores siguen la misma secuencia al apagar un contenedor.
 
 #### Checkpoint 1.1
 Un proceso de RutaFlow termina y `echo $?` muestra `137`. ¿Qué señal recibió y quién pudo enviarla?
@@ -341,8 +292,6 @@ un límite de memoria (lo verás en el Tema 4).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Ejecuta `mkdir -p ~/labs/m8 && cd ~/labs/m8`. Crea `Ruta.java` y `Lento.java` con el código del Problema resuelto 1.1.
@@ -425,63 +374,9 @@ sistema dice que quedan 9. Nadie cambió el código: solo llegaron todos a la ve
 Este tema usa **proceso** y **PID** (Módulo 0, Tema 1), **método** (Módulo 1, Tema 4), **`System.nanoTime`** para
 medir (Módulo 2, Tema 4) y el ***shutdown hook*** con `volatile` del Tema 1. Aquí no se redefinen.
 
-#### Glosario del tema
-
-**hilo**
-- **Definición técnica:** secuencia de ejecución dentro de un proceso; todos los hilos de un proceso comparten su memoria y sus descriptores, pero cada uno tiene su propia pila de llamadas.
-- **En palabras sencillas:** varios cocineros en la misma cocina, usando la misma despensa.
-- **Dónde se rompe la comparación:** los cocineros se ven y se avisan; los hilos no saben nada del otro salvo que tú los coordines.
-- **Ejemplo:** `new Thread(() -> registrar("RF-1"))` crea un hilo que ejecuta `registrar("RF-1")` al llamar a `start()`.
-- **Error típico:** olvidar `join()`: el programa principal imprime el resultado antes de que los hilos terminen.
-
-**memoria compartida**
-- **Definición técnica:** región de memoria que varios flujos de ejecución pueden leer y escribir; los hilos de un proceso la comparten por defecto, los procesos no.
-- **En palabras sencillas:** una pizarra en la pared de la cocina: lo que uno escribe, los demás lo ven.
-- **Dónde se rompe la comparación:** en una pizarra ves a alguien escribiendo; en memoria, dos escrituras pueden pisarse sin rastro.
-- **Ejemplo:** en `Memoria.java`, el hilo agrega `RF-1` y el principal lo ve; el proceso hijo agrega `RF-2` y el principal no.
-- **Error típico:** esperar que un proceso hijo modifique una lista del padre: trabaja en su propia memoria.
-
-**concurrencia**
-- **Definición técnica:** propiedad de un programa con varias tareas en curso cuyos pasos pueden intercalarse en cualquier orden, avancen o no al mismo instante.
-- **En palabras sencillas:** un cocinero que alterna entre tres ollas: todas avanzan, pero atiende una a la vez.
-- **Dónde se rompe la comparación:** el cocinero elige cuándo cambiar de olla; el planificador del sistema decide por ti.
-- **Ejemplo:** diez hilos que reservan un lugar son concurrentes aunque el equipo tenga un solo núcleo: sus pasos se intercalan.
-- **Error típico:** creer que más hilos siempre terminan antes.
-
-**paralelismo**
-- **Definición técnica:** ejecución simultánea de varias tareas en distintos núcleos de CPU en el mismo instante.
-- **En palabras sencillas:** dos cocineros con dos estufas: cada uno cocina su olla al mismo tiempo.
-- **Dónde se rompe la comparación:** repartir y juntar el trabajo cuesta tiempo; dos núcleos casi nunca dan la mitad exacta.
-- **Ejemplo:** en `Paralelo.java`, dos hilos hicieron en 1.57 s lo que en secuencia tardó 3.40 s.
-- **Error típico:** esperar paralelismo de una tarea que espera disco o red; ahí la CPU no es el límite.
-
-**visibilidad y atomicidad**
-- **Definición técnica:** dos garantías distintas entre hilos. **Visibilidad**: que un hilo vea el valor que otro escribió (`volatile` la da). **Atomicidad**: que una operación de varios pasos, como `total++` (leer, sumar, escribir), ocurra entera sin que otro hilo se meta en medio (`AtomicInteger` o un cerrojo la dan).
-- **En palabras sencillas:** visibilidad es que todos lean la misma pizarra; atomicidad es que nadie escriba en ella mientras tú borras y reescribes.
-- **Dónde se rompe la comparación:** en la pizarra ambas cosas vienen juntas; en Java son independientes y una no trae la otra.
-- **Ejemplo:** con `volatile int total`, cuatro hilos que hacen `total++` un millón de veces cada uno dieron `2,472,248`, no `4,000,000`.
-- **Error típico:** creer que `volatile` hace segura una suma compartida; solo garantiza ver el último valor, no que el `++` sea indivisible.
-
-**condición de carrera**
-- **Definición técnica:** defecto en el que el resultado depende del orden en que se intercalan operaciones concurrentes sobre un dato compartido.
-- **En palabras sencillas:** dos personas leen «quedan 10», cada una escribe «quedan 9», y una reserva desaparece.
-- **Dónde se rompe la comparación:** entre personas se nota; en un programa el error aparece a veces y casi nunca en tu equipo.
-- **Ejemplo:** `java Carrera.java 1` mostró `lugares disponibles: 9 (esperado: 0)` en una de sus ejecuciones.
-- **Error típico:** dar por correcto un programa porque pasó tres ejecuciones seguidas.
-
-**sección crítica**
-- **Definición técnica:** fragmento de código que accede a un dato compartido y debe ejecutarse por un solo hilo a la vez para mantener el dato válido.
-- **En palabras sencillas:** el baño con una sola llave: mientras alguien está adentro, los demás esperan.
-- **Dónde se rompe la comparación:** la sección debe incluir lectura y escritura juntas; proteger solo una no sirve.
-- **Ejemplo:** en `CarreraLock.java`, las líneas 11–13 (leer, pausar, escribir) forman la sección crítica.
-- **Error típico:** hacerla enorme: si incluye trabajo que no toca el dato, los hilos esperan sin necesidad.
-
-**cerrojo (lock)**
-- **Definición técnica:** objeto de sincronización (`ReentrantLock`) con dos operaciones: `lock` lo toma o espera hasta que esté libre, y `unlock` lo libera. Java también tiene la forma corta `synchronized (objeto) { ... }`, que toma y libera el cerrojo propio de un objeto.
-- **En palabras sencillas:** la llave del baño: quien la tiene entra; los demás hacen fila.
-- **Dónde se rompe la comparación:** solo quien tomó la llave puede devolverla; si otro hilo lo intenta, Java lo trata como error.
-- **Ejemplo:** `candado.lock()` con `unlock()` en un `finally` deja `lugares disponibles: 0 (esperado: 0)` en `CarreraLock.java`.
-- **Error típico:** liberar un cerrojo que el hilo no tiene: `unlock()` lanza `IllegalMonitorStateException`.
+#### Conceptos clave
+- **hilo:** secuencia de ejecución dentro de un proceso; todos los hilos de un proceso comparten su memoria y sus descriptores, pero cada uno tiene su propia pila de llamadas.
+- **memoria compartida:** región de memoria que varios flujos de ejecución pueden leer y escribir; los hilos de un proceso la comparten por defecto, los procesos no.
 
 #### CÓMO FUNCIONA
 Restar un lugar parece una sola operación, pero son tres: **leer** el valor, **calcular** el nuevo y **escribirlo**.
@@ -627,9 +522,9 @@ dos procesos: 3.19 s
 - Dos hilos tardan menos de la mitad de la secuencia: los hilos de Java son paralelos de verdad y cada uno usó un núcleo.
 - Dos procesos casi no mejoran: cada JVM nueva tiene que arrancar, compilar el archivo y calentar su JIT desde cero, y eso cuesta más de un segundo.
 
-> **Rendimiento.** En Java, para trabajo de CPU dentro de un programa, usa hilos (o un `ExecutorService`, que
-> los reparte por ti). Los procesos separados convienen cuando necesitas aislamiento: que el fallo de uno no tumbe
-> al otro, o límites de memoria distintos.
+**Rendimiento.** En Java, para trabajo de CPU dentro de un programa, usa hilos (o un `ExecutorService`, que
+los reparte por ti). Los procesos separados convienen cuando necesitas aislamiento: que el fallo de uno no tumbe
+al otro, o límites de memoria distintos.
 
 #### Problema resuelto 2.3
 Reproduce la reserva simultánea del vehículo y obtén un resultado incorrecto con hilos reales de Java.
@@ -715,13 +610,13 @@ total = 3,986,507 (esperado: 4,000,000)
 - Con pausa `1`, varios hilos leen el mismo valor antes de que otro escriba. El resultado varía según cuánto tardó en arrancar cada hilo.
 - `Contador.java` perdió unas 10 000 sumas cada vez, sin ninguna pausa: `total++` son tres pasos y los hilos corren a la vez en los dos núcleos.
 
-> **Error común.** Marcar el contador como `volatile` y creer que con eso basta. Con `volatile int total`, el mismo
-> `Contador.java` dio `total = 2,472,248 (esperado: 4,000,000)`: `volatile` asegura que cada hilo lea el último valor,
-> pero no que leer, sumar y escribir ocurran juntos. Para un contador usa `AtomicInteger` y `incrementAndGet()`, que
-> da `4,000,000` siempre.
+**Error común.** Marcar el contador como `volatile` y creer que con eso basta. Con `volatile int total`, el mismo
+`Contador.java` dio `total = 2,472,248 (esperado: 4,000,000)`: `volatile` asegura que cada hilo lea el último valor,
+pero no que leer, sumar y escribir ocurran juntos. Para un contador usa `AtomicInteger` y `incrementAndGet()`, que
+da `4,000,000` siempre.
 
-> **Prevenir errores.** Para probar código concurrente, agranda la ventana a propósito con una pausa entre leer y
-> escribir, y repite la prueba muchas veces. Un error que aparece «a veces» en producción aparece siempre así.
+**Prevenir errores.** Para probar código concurrente, agranda la ventana a propósito con una pausa entre leer y
+escribir, y repite la prueba muchas veces. Un error que aparece «a veces» en producción aparece siempre así.
 
 #### Problema resuelto 2.4
 Corrige `Carrera.java` para que cualquier pausa deje 0 lugares, y mide el costo de la corrección.
@@ -789,9 +684,9 @@ tiempo: 0.014 s
 - Líneas 14–16: `unlock()` va en `finally`, así se libera aunque el código de adentro lance una excepción.
 - El tiempo, unos 0.014 s, se acerca a 10 × 0.001 s: la corrección convierte la concurrencia en una fila.
 
-> **Buena práctica.** Escribe siempre `candado.lock();` seguido de `try { ... } finally { candado.unlock(); }`. Si
-> el código de adentro lanza una excepción y el `unlock` no está en `finally`, el cerrojo queda tomado para siempre y
-> los demás hilos esperan sin fin. La forma `synchronized (candado) { ... }` libera sola.
+**Buena práctica.** Escribe siempre `candado.lock();` seguido de `try { ... } finally { candado.unlock(); }`. Si
+el código de adentro lanza una excepción y el `unlock` no está en `finally`, el cerrojo queda tomado para siempre y
+los demás hilos esperan sin fin. La forma `synchronized (candado) { ... }` libera sola.
 
 #### Problema resuelto 2.5
 El inventario guarda el stock en una base H2, como en el Módulo 4. Doce pedidos retiran una unidad de un producto
@@ -888,8 +783,6 @@ pausas ocurren a la vez fuera de la sección crítica. Con `10` ms, el equipo de
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Paso 1 · Comparte y separa memoria
 En `~/labs/m8`, crea `Memoria.java` y ejecútalo. Comprueba que el hilo informa el mismo PID que el principal.
 
@@ -965,63 +858,9 @@ con un token de mapas quedó legible para todos. Necesitas evidencia para cada s
 Este tema usa **proceso** y **PID** (Módulo 0, Tema 1), **ruta** (Módulo 0, Tema 3), **puerto**, **localhost** y
 **curl** (Módulo 3, Tema 1), **registro** (Módulo 5, Tema 1) y las **señales** del Tema 1 de este módulo.
 
-#### Glosario del tema
-
-**usuario y grupo**
-- **Definición técnica:** un usuario es una identidad numérica (UID) con la que el núcleo decide qué puede hacer cada proceso; un grupo (GID) reúne usuarios para darles permisos en común.
-- **En palabras sencillas:** el carné de cada empleado y el área a la que pertenece.
-- **Dónde se rompe la comparación:** el núcleo no lee nombres, solo números; el nombre es una traducción guardada en `/etc/passwd`.
-- **Ejemplo:** `id` mostró `uid=30033(estudiante) gid=30033(estudiante) groups=30033(estudiante),996(docker)`.
-- **Error típico:** trabajar siempre como `root` (UID 0): el núcleo no le niega nada y un error borra lo que sea.
-
-**permisos**
-- **Definición técnica:** nueve bits por archivo, en tres grupos de lectura (`r`), escritura (`w`) y ejecución (`x`): para el dueño, para su grupo y para los demás.
-- **En palabras sencillas:** tres listas de quién puede leer, cambiar o usar algo: tú, tu área y el resto.
-- **Dónde se rompe la comparación:** en una carpeta, `x` no significa ejecutar, sino poder entrar a ella.
-- **Ejemplo:** `-rwxr--r--` en `estado.sh`: el dueño lee, escribe y ejecuta; grupo y demás solo leen.
-- **Error típico:** ejecutar un script sin `x`: `bash: ./estado.sh: Permission denied`.
-
-**chmod**
-- **Definición técnica:** comando que cambia los bits de permiso; acepta forma simbólica (`u+x`) u octal (`600`), donde cada cifra suma 4 (r), 2 (w) y 1 (x).
-- **En palabras sencillas:** el candado con tres diales: uno para ti, uno para tu área y uno para el resto.
-- **Dónde se rompe la comparación:** solo el dueño (o `root`) puede girar los diales de un archivo.
-- **Ejemplo:** `chmod 600 secreto.env` deja `-rw-------`: solo el dueño lee y escribe.
-- **Error típico:** «arreglar» todo con `chmod 777`: cualquier usuario del equipo puede cambiar el archivo.
-
-**sistema de archivos**
-- **Definición técnica:** estructura con la que el núcleo organiza datos en un dispositivo como un árbol de carpetas y archivos, con dueño, permisos y fechas. Cada uno se monta en una carpeta del árbol.
-- **En palabras sencillas:** el sistema de estanterías y etiquetas de una bodega.
-- **Dónde se rompe la comparación:** algunos no guardan nada en disco: `/proc` los inventa el núcleo cuando los lees.
-- **Ejemplo:** `df -hT /home /proc` mostró `ext4` montado en `/` y `proc` montado en `/proc`.
-- **Error típico:** buscar en el disco un archivo de `/proc`: desaparece en cuanto termina el proceso.
-
-**`/proc`**
-- **Definición técnica:** sistema de archivos virtual de Linux que expone como texto el estado del núcleo y de cada proceso, en `/proc/PID/`.
-- **En palabras sencillas:** una ventana a la oficina del núcleo, con una carpeta por proceso.
-- **Dónde se rompe la comparación:** la ventana muestra el instante actual; si vuelves a leer, los números cambian.
-- **Ejemplo:** `grep -E 'State|VmRSS|Threads' /proc/$PID/status` mostró `State: S (sleeping)`.
-- **Error típico:** buscarlo en macOS; allí no existe y se usan `ps` y `lsof`.
-
-**RSS (memoria residente)**
-- **Definición técnica:** *Resident Set Size*; cantidad de memoria RAM física que ocupa un proceso en este momento, en kilobytes.
-- **En palabras sencillas:** cuánto espacio de la mesa de trabajo está usando ese proceso ahora.
-- **Dónde se rompe la comparación:** la memoria compartida con otros procesos se cuenta en cada uno; la suma de RSS exagera.
-- **Ejemplo:** el servidor de prueba tenía `RSS 19912` en `ps` y `VmRSS: 19912 kB` en `/proc`.
-- **Error típico:** confundir RSS con `VIRT` de `top`: la memoria virtual reservada casi nunca está toda en uso.
-
-**top y free**
-- **Definición técnica:** `top` muestra carga, tareas, CPU y memoria del sistema y la lista de procesos; con `-b -n1` imprime una sola vez. `free -h` resume la RAM total, usada y disponible.
-- **En palabras sencillas:** el tablero de control del equipo: cuánto trabaja y cuánta mesa queda libre.
-- **Dónde se rompe la comparación:** `free` baja aunque nada falle: Linux usa la RAM libre como caché y la devuelve al pedirla.
-- **Ejemplo:** `free -h` mostró `available 7.3Gi`; esa columna, no `free`, dice cuánta memoria pueden pedir los procesos.
-- **Error típico:** leer `load average: 0.46` como porcentaje; es el promedio de procesos listos o en ejecución.
-
-**lsof**
-- **Definición técnica:** *list open files*; lista descriptores abiertos de los procesos, incluidos los sockets de red. Con `-iTCP:PUERTO -sTCP:LISTEN` muestra quién escucha en un puerto.
-- **En palabras sencillas:** preguntar quién tiene la llave del apartamento 8765.
-- **Dónde se rompe la comparación:** solo ve los procesos de tu usuario, salvo que lo ejecutes como `root`.
-- **Ejemplo:** `lsof -nP -iTCP:8765 -sTCP:LISTEN` mostró `jwebserve 9027 estudiante ... TCP 127.0.0.1:8765 (LISTEN)`.
-- **Error típico:** arrancar un segundo servidor en un puerto ocupado: `java.net.BindException: Address already in use`.
+#### Conceptos clave
+- **usuario y grupo:** un usuario es una identidad numérica (UID) con la que el núcleo decide qué puede hacer cada proceso; un grupo (GID) reúne usuarios para darles permisos en común.
+- **permisos:** nueve bits por archivo, en tres grupos de lectura (`r`), escritura (`w`) y ejecución (`x`): para el dueño, para su grupo y para los demás.
 
 #### CÓMO FUNCIONA
 Cada vez que un proceso toca un archivo, el núcleo compara el UID del proceso con el dueño del archivo. Si coinciden,
@@ -1100,12 +939,12 @@ bash: ~/labs/foundations/aurora-base Permission denied
 - `repartidor` cae en «demás»: con `600` no lee el secreto; con `r--` lee el script, pero no puede escribirlo.
 - El grupo `docker` de `id` permite usar Docker en el Tema 4.
 
-> **Error común.** Corregir `Permission denied` con `sudo`. Si `./estado.sh` falla, el problema es el bit `x`, no
-> tus privilegios; con `sudo` el script corre como `root` y oculta el error real.
+**Error común.** Corregir `Permission denied` con `sudo`. Si `./estado.sh` falla, el problema es el bit `x`, no
+tus privilegios; con `sudo` el script corre como `root` y oculta el error real.
 
-> **Buena práctica.** Los archivos con secretos (`.env`, claves) van con `600` y fuera del repositorio. Revísalo con
-> `stat -c "%A %a %U %G %n" secreto.env`, que mostró
-> `-rw------- 600 estudiante estudiante secreto.env`.
+**Buena práctica.** Los archivos con secretos (`.env`, claves) van con `600` y fuera del repositorio. Revísalo con
+`stat -c "%A %a %U %G %n" secreto.env`, que mostró
+`-rw------- 600 estudiante estudiante secreto.env`.
 
 #### Problema resuelto 3.2
 Diagnostica el servicio de seguimiento de principio a fin: arráncalo, comprueba que responde y ubica su proceso,
@@ -1162,9 +1001,9 @@ servicio caído
 - El segundo servidor falla al pedir el puerto: el núcleo ya se lo había dado al PID 9027.
 - `Exit 143`: igual que en el Tema 1, la JVM atendió `SIGTERM` y salió con 128 + 15.
 
-> **Error común.** Reiniciar un servicio sin detener el anterior. El nuevo termina con
-> `Error: server config failed: java.net.BindException: Address already in use`. Busca al dueño del puerto con `lsof -nP -iTCP:8765 -sTCP:LISTEN`
-> y detenlo con `SIGTERM` antes de arrancar otra vez.
+**Error común.** Reiniciar un servicio sin detener el anterior. El nuevo termina con
+`Error: server config failed: java.net.BindException: Address already in use`. Busca al dueño del puerto con `lsof -nP -iTCP:8765 -sTCP:LISTEN`
+y detenlo con `SIGTERM` antes de arrancar otra vez.
 
 #### Problema resuelto 3.3
 Antes de culpar al servicio, comprueba si el servidor completo tiene problemas de memoria, de carga o de disco.
@@ -1201,8 +1040,8 @@ $ cat /proc/loadavg
 - `df`: `/home` vive en el sistema `ext4` montado en `/`; `/proc` mide 0 porque no ocupa disco.
 - `/proc/loadavg`: además de las tres cargas, `1/132` son procesos en ejecución sobre el total y `5195` el último PID creado.
 
-> **Prevenir errores.** Guarda estas cinco salidas cuando abras un incidente. Comparar con la foto de un día normal
-> vale más que cualquier umbral memorizado.
+**Prevenir errores.** Guarda estas cinco salidas cuando abras un incidente. Comparar con la foto de un día normal
+vale más que cualquier umbral memorizado.
 
 #### Checkpoint 3.1
 `ls -l reporte.csv` muestra `-rw-r-----`, con dueño `estudiante` y grupo `rutaflow`. ¿Puede leerlo `repartidor`,
@@ -1214,8 +1053,6 @@ Respuesta: puede leerlo, porque el grupo tiene `r--`. No puede modificarlo: el g
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta del servicio
 Ejecuta `mkdir -p ~/labs/m8/servicio && cd ~/labs/m8/servicio`. Crea `estado.sh` y un `secreto.env` con una línea
@@ -1290,63 +1127,9 @@ RutaFlow necesita empaquetarlo con todo lo que requiere, ejecutarlo sin `root`, 
 Este tema usa **núcleo**, **señal** y el código de salida 128 + N (Tema 1), y **usuario**, **permisos** y
 **sistema de archivos** (Tema 3) de este módulo.
 
-#### Glosario del tema
-
-**contenedor**
-- **Definición técnica:** proceso del equipo al que el núcleo le da una vista aislada de procesos, red, nombre de equipo y sistema de archivos, y unos límites de recursos.
-- **En palabras sencillas:** un proceso dentro de una habitación con paredes: cree que la casa entera es esa habitación.
-- **Dónde se rompe la comparación:** no es una máquina virtual; comparte el núcleo del equipo con todos los demás procesos.
-- **Ejemplo:** dentro del contenedor el programa informa `pid=1`; desde el equipo, `ps` lo ve como el PID 14598.
-- **Error típico:** guardar datos dentro del contenedor y borrarlo con `--rm`: los datos se van con él.
-
-**imagen**
-- **Definición técnica:** paquete de solo lectura con un sistema de archivos (programas, bibliotecas, tu código) y la configuración de arranque; cada contenedor se crea a partir de una imagen.
-- **En palabras sencillas:** el molde; los contenedores son las piezas que salen de él.
-- **Dónde se rompe la comparación:** de un molde salen piezas iguales; cada contenedor puede escribir cambios propios que el molde nunca ve.
-- **Ejemplo:** `docker build -t rutaflow-app:2 .` crea la imagen `rutaflow-app` con la etiqueta `2`.
-- **Error típico:** cambiar `App.java` y ejecutar el contenedor sin reconstruir: corre el código viejo copiado en la imagen.
-
-**Dockerfile**
-- **Definición técnica:** archivo de texto con las instrucciones para construir una imagen: `FROM` (imagen base), `WORKDIR`, `COPY`, `RUN`, `USER`, `ENV` y `CMD`, entre otras.
-- **En palabras sencillas:** la receta del molde, paso por paso.
-- **Dónde se rompe la comparación:** `RUN` se ejecuta al construir, una vez; `CMD` se ejecuta cada vez que arranca un contenedor.
-- **Ejemplo:** `USER 10001:10001` hace que todo lo que sigue, y el contenedor, corra con UID 10001.
-- **Error típico:** olvidar `USER`: el proceso corre como `root` dentro del contenedor.
-
-**capa**
-- **Definición técnica:** conjunto de cambios de archivos que produce una instrucción del Dockerfile; la imagen es la pila de capas, y Docker reutiliza las que no cambiaron.
-- **En palabras sencillas:** hojas transparentes apiladas: cada una agrega o tapa algo de las de abajo.
-- **Dónde se rompe la comparación:** borrar un archivo en una capa superior no lo quita de la de abajo; la imagen sigue pesando lo mismo.
-- **Ejemplo:** `docker history rutaflow-app:2` mostró `COPY Ruta.java App.java ./` con `16.4kB` y `USER 10001:10001` con `0B`.
-- **Error típico:** copiar un secreto en una capa y borrarlo en la siguiente: sigue dentro de la imagen.
-
-**variable de entorno**
-- **Definición técnica:** par nombre-valor de texto que el sistema operativo entrega a un proceso al crearlo; Java lo lee con `System.getenv`.
-- **En palabras sencillas:** una nota pegada en la puerta que el programa lee al entrar.
-- **Dónde se rompe la comparación:** la nota se copia al crear el proceso; cambiarla después no afecta a los que ya corren.
-- **Ejemplo:** `ENV RUTAS_ARCHIVO=/data/calculos.txt` en el Dockerfile; `System.getenv().getOrDefault("RUTAS_ARCHIVO", "calculos.txt")` la lee en `App.java`.
-- **Error típico:** leerla con `System.getenv("RUTAS_ARCHIVO")` cuando puede faltar: devuelve `null` y `Path.of(null)` termina con `NullPointerException`.
-
-**volumen**
-- **Definición técnica:** almacenamiento administrado por Docker que se monta en una carpeta del contenedor y existe aparte de él; sobrevive cuando el contenedor se borra.
-- **En palabras sencillas:** un disco externo que conectas a cada pieza nueva que sale del molde.
-- **Dónde se rompe la comparación:** dos contenedores pueden conectar el mismo volumen a la vez; un disco físico, no.
-- **Ejemplo:** con `-v rutas-datos:/data`, el contador pasó de 1 a 2 aunque cada contenedor era nuevo.
-- **Error típico:** montar un volumen en una carpeta que el usuario del contenedor no puede escribir: `java.nio.file.AccessDeniedException: /data/calculos.txt`.
-
-**namespace**
-- **Definición técnica:** mecanismo del núcleo Linux que da a un grupo de procesos su propia vista de un recurso: PID, red, nombre de equipo, puntos de montaje o usuarios.
-- **En palabras sencillas:** las paredes de la habitación: desde adentro no ves a los vecinos.
-- **Dónde se rompe la comparación:** las paredes son de vidrio por un lado: desde el equipo sí ves todo lo de adentro.
-- **Ejemplo:** dentro, `/proc` lista solo `[1, 24]`; afuera, `ps` muestra el mismo proceso con PID 14598.
-- **Error típico:** creer que el aislamiento es total: un fallo del núcleo afecta a todos los contenedores.
-
-**cgroup**
-- **Definición técnica:** *control group*; mecanismo del núcleo que limita y mide los recursos (memoria, CPU, procesos) de un grupo de procesos.
-- **En palabras sencillas:** el contador de luz con interruptor automático de cada apartamento.
-- **Dónde se rompe la comparación:** al superar el límite de memoria no se corta solo un aparato: el núcleo termina el proceso.
-- **Ejemplo:** con `--memory 64m` y `-Xmx300m`, reservar 100 MB terminó con código `137` y `OOMKilled=true`.
-- **Error típico:** poner un límite menor que lo que la aplicación necesita para arrancar y ver reinicios sin mensaje de error.
+#### Conceptos clave
+- **contenedor:** proceso del equipo al que el núcleo le da una vista aislada de procesos, red, nombre de equipo y sistema de archivos, y unos límites de recursos.
+- **imagen:** paquete de solo lectura con un sistema de archivos (programas, bibliotecas, tu código) y la configuración de arranque; cada contenedor se crea a partir de una imagen.
 
 #### CÓMO FUNCIONA
 Docker no inventa un sistema operativo nuevo. Pide al núcleo del equipo tres cosas para un proceso normal.
@@ -1435,9 +1218,9 @@ Exception in thread "main" java.nio.file.AccessDeniedException: /data/calculos.t
 - Línea 4: el usuario 10001 no necesita existir en `/etc/passwd`; el núcleo solo usa el número.
 - Primer error: `/data` no existe en la imagen (`NoSuchFileException`). Segundo error: Docker crea `/data` para el volumen, pero con dueño `root`, y UID 10001 no puede escribir ahí (`AccessDeniedException`).
 
-> **Error común.** Montar un volumen en una carpeta que el usuario del contenedor no puede escribir. Java responde
-> `java.nio.file.AccessDeniedException: /data/calculos.txt`: el núcleo rechazó a UID 10001 al crear el archivo en
-> `/data`, que pertenece a `root`.
+**Error común.** Montar un volumen en una carpeta que el usuario del contenedor no puede escribir. Java responde
+`java.nio.file.AccessDeniedException: /data/calculos.txt`: el núcleo rechazó a UID 10001 al crear el archivo en
+`/data`, que pertenece a `root`.
 
 #### Problema resuelto 4.2
 Crea `/data` en la imagen con dueño 10001 y comprueba que los datos sobreviven a borrar y recrear el contenedor.
@@ -1498,11 +1281,11 @@ WORKDIR /app | 8.19kB
 - `pid=1`: dentro de su namespace, la JVM de `App.java` es el primer proceso. `uid=10001`: no corre como `root`.
 - `docker history` lista las capas de arriba abajo; `USER`, `ENV` y `CMD` solo cambian configuración y pesan `0B`.
 
-> **Buena práctica.** Declara un UID numérico fijo con `USER` y dale a ese UID solo las carpetas que debe escribir.
-> Si alguien compromete la aplicación, queda sin privilegios dentro del contenedor.
+**Buena práctica.** Declara un UID numérico fijo con `USER` y dale a ese UID solo las carpetas que debe escribir.
+Si alguien compromete la aplicación, queda sin privilegios dentro del contenedor.
 
-> **Prevenir errores.** Prueba el programa fuera del contenedor antes de construir la imagen. Si `java App.java`
-> falla en tu equipo, el problema no es Docker.
+**Prevenir errores.** Prueba el programa fuera del contenedor antes de construir la imagen. Si `java App.java`
+falla en tu equipo, el problema no es Docker.
 
 #### Problema resuelto 4.3
 Demuestra qué aísla el contenedor y qué comparte con el equipo: procesos, usuario y núcleo.
@@ -1561,9 +1344,9 @@ ruta-lenta
 - La versión del núcleo es idéntica adentro y afuera: el contenedor no trae núcleo propio. `System.getProperty("os.version")` la lee del núcleo.
 - `docker rm -f` envía la señal de parada y borra el contenedor.
 
-> **Error común.** Usar Docker con un usuario que no tiene acceso al servicio. La respuesta es
-> `permission denied while trying to connect to the docker API at unix:///var/run/docker.sock`. Pertenecer al grupo
-> `docker` lo resuelve, pero equivale a tener privilegios de `root` en el equipo: dalo solo a quien lo necesite.
+**Error común.** Usar Docker con un usuario que no tiene acceso al servicio. La respuesta es
+`permission denied while trying to connect to the docker API at unix:///var/run/docker.sock`. Pertenecer al grupo
+`docker` lo resuelve, pero equivale a tener privilegios de `root` en el equipo: dalo solo a quien lo necesite.
 
 #### Problema resuelto 4.4
 Limita el contenedor a 64 MB de memoria y comprueba qué pasa cuando el programa pide más.
@@ -1608,8 +1391,8 @@ sin-memoria
 - `OOMKilled=true` confirma la causa: el cgroup superó su límite (*out of memory*).
 - Nunca fijes `-Xmx` por encima del límite del contenedor; deja que la JVM lo calcule o usa `-XX:MaxRAMPercentage`.
 
-> **Rendimiento.** Un límite de memoria convierte un problema de todo el servidor en un problema de un contenedor.
-> Mide primero cuánto usa tu servicio (RSS, Tema 3) y deja un margen sobre esa cifra.
+**Rendimiento.** Un límite de memoria convierte un problema de todo el servidor en un problema de un contenedor.
+Mide primero cuánto usa tu servicio (RSS, Tema 3) y deja un margen sobre esa cifra.
 
 #### Checkpoint 4.1
 Ejecutas `docker run --rm rutaflow-app:2` tres veces **sin** `-v`. ¿Qué número de cálculos guardados muestra la
@@ -1622,8 +1405,6 @@ Cada contenedor nuevo parte de la imagen, donde `/data` está vacía.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Ejecuta `mkdir -p ~/labs/m8/contenedor && cd ~/labs/m8/contenedor`. Copia `Ruta.java` del Tema 1 y crea `App.java`.
@@ -1710,49 +1491,9 @@ muchos sin que un cambio a medias se vea?
 Este tema usa **hilo**, **cerrojo**, **sección crítica** y **condición de carrera** del Tema 2 de este módulo, y el
 **código de salida** (Módulo 0, Tema 4).
 
-#### Glosario del tema
-
-**interbloqueo (deadlock)**
-- **Definición técnica:** situación en la que un grupo de hilos o procesos espera indefinidamente, porque cada uno retiene un recurso que otro del grupo necesita.
-- **En palabras sencillas:** cuatro carros en un cruce, cada uno esperando a que pase el de su derecha.
-- **Dónde se rompe la comparación:** en el cruce alguien termina cediendo; los hilos nunca ceden por su cuenta.
-- **Ejemplo:** `FilosofosBloqueo.java` termina con `rondas=[0, 0, 0, 0, 0] hilos bloqueados=5`.
-- **Error típico:** buscar un mensaje de error: un interbloqueo no imprime nada; el programa simplemente deja de avanzar. En Java, `jcmd PID Thread.print` sí lo detecta y lo describe.
-
-**espera circular**
-- **Definición técnica:** cadena cerrada de esperas: A espera un recurso de B, B uno de C… y el último, uno de A. Es una de las cuatro condiciones necesarias del interbloqueo, junto con exclusión mutua, retener y esperar, y no expropiación.
-- **En palabras sencillas:** una ronda en la que cada persona mira la mano de la siguiente.
-- **Dónde se rompe la comparación:** basta con que una persona mire en otra dirección para que la ronda se rompa.
-- **Ejemplo:** mensajero 0 retiene la radio 0 y espera la 1; el 4 retiene la 4 y espera la 0.
-- **Error típico:** agregar más cerrojos para «proteger mejor»: cada lock nuevo es otra oportunidad de cerrar un círculo.
-
-**orden global de recursos**
-- **Definición técnica:** regla que numera los recursos y obliga a todo hilo a adquirirlos en orden creciente; con ella no puede formarse una espera circular.
-- **En palabras sencillas:** todos toman primero la radio con el número menor; nadie puede quedar mirando hacia atrás.
-- **Dónde se rompe la comparación:** solo funciona si **todos** los hilos respetan el orden; uno que no lo haga rompe la garantía.
-- **Ejemplo:** `int primero = Math.min(izquierda, derecha), segundo = Math.max(izquierda, derecha);` dio `rondas por mensajero=[50, 50, 50, 50, 50]`.
-- **Error típico:** ordenar por nombre en un módulo y por número en otro: dos órdenes distintos vuelven a permitir el círculo.
-
-**hilo daemon**
-- **Definición técnica:** hilo marcado con `setDaemon(true)` antes de arrancarlo; la JVM no espera a que termine para cerrar el programa.
-- **En palabras sencillas:** un ayudante que se va a casa cuando cierra la tienda, haya terminado o no.
-- **Dónde se rompe la comparación:** el ayudante recoge sus cosas; un hilo daemon se corta sin limpiar nada.
-- **Ejemplo:** en `FilosofosBloqueo.java`, los hilos bloqueados son daemon y el programa termina con código 0.
-- **Error típico:** usar hilos daemon para escribir archivos: el programa puede cerrar a mitad de una escritura.
-
-**lectores-escritores**
-- **Definición técnica:** problema clásico de sincronización: muchos lectores pueden acceder a la vez a un dato, pero un escritor necesita acceso exclusivo, sin lectores ni otros escritores.
-- **En palabras sencillas:** muchos pueden mirar el tablero a la vez; para cambiarlo, el tablero debe quedar solo.
-- **Dónde se rompe la comparación:** en la vida real alguien avisa «voy a escribir»; aquí debes programar ese aviso.
-- **Ejemplo:** el `Tablero` de `ConcurrenciaClasica.java` alcanzó `Lectores simultáneos máximos: 8`.
-- **Error típico:** proteger cada lectura con el mismo cerrojo del escritor: es correcto, pero los lectores hacen fila sin necesidad.
-
-**inanición (starvation)**
-- **Definición técnica:** situación en la que un hilo listo para avanzar nunca obtiene el recurso, porque otros lo obtienen siempre antes que él.
-- **En palabras sencillas:** quedarte en la fila mientras otros se cuelan una y otra vez.
-- **Dónde se rompe la comparación:** a diferencia del interbloqueo, el sistema sí avanza; solo uno se queda atrás.
-- **Ejemplo:** en `Inanicion.java`, el escritor esperó `0.95 s`, casi todo el tiempo que hubo lectores.
-- **Error típico:** confundirla con lentitud general: el resto del sistema responde bien y solo una operación tarda.
+#### Conceptos clave
+- **interbloqueo (deadlock):** situación en la que un grupo de hilos o procesos espera indefinidamente, porque cada uno retiene un recurso que otro del grupo necesita.
+- **espera circular:** cadena cerrada de esperas: A espera un recurso de B, B uno de C… y el último, uno de A. Es una de las cuatro condiciones necesarias del interbloqueo, junto con exclusión mutua, retener y esperar, y no expropiación.
 
 #### CÓMO FUNCIONA
 Un interbloqueo necesita cuatro condiciones a la vez: exclusión mutua (un cerrojo lo tiene uno solo), retener y
@@ -1874,12 +1615,12 @@ $ kill -KILL "$PID"
 - `124` es el código que usa `timeout` para decir «lo detuve yo».
 - `jcmd PID Thread.print` imprime la pila de cada hilo y, al final, el análisis de la JVM: `Found one Java-level deadlock`, con quién espera a quién. La salida sigue con los mensajeros 3 y 4 y cierra el círculo.
 
-> **Error común.** Esperar una traza de pila de un interbloqueo. No hay ninguna: la terminal queda quieta y `echo $?`
-> no se puede consultar hasta que alguien detiene el proceso. Si un programa concurrente deja de imprimir sin
-> error, sospecha primero un interbloqueo.
+**Error común.** Esperar una traza de pila de un interbloqueo. No hay ninguna: la terminal queda quieta y `echo $?`
+no se puede consultar hasta que alguien detiene el proceso. Si un programa concurrente deja de imprimir sin
+error, sospecha primero un interbloqueo.
 
-> **Prevenir errores.** En pruebas de código concurrente, usa siempre `join(milisegundos)` y verifica `isAlive()`.
-> Una prueba que se cuelga no informa nada; una que falla por tiempo te dice dónde mirar.
+**Prevenir errores.** En pruebas de código concurrente, usa siempre `join(milisegundos)` y verifica `isAlive()`.
+Una prueba que se cuelga no informa nada; una que falla por tiempo te dice dónde mirar.
 
 #### Problema resuelto 5.2
 Elimina el interbloqueo con un orden global de recursos y permite que muchos lean el tablero de estados a la vez,
@@ -2021,10 +1762,10 @@ Lectores simultáneos máximos: 8, estado final: entregado
 - Líneas 25–31: el último lector en salir devuelve el permiso. Ocho lectores estuvieron adentro a la vez.
 - `ConcurrenciaClasica.java`, línea 61: el escritor cambia el estado cuando ya no hay lectores; la lectura final ve `entregado`.
 
-> **Error común.** Usar un `ReentrantLock` para `escritura`. El último lector suele ser otro hilo, y al llamar
-> `unlock()` Java responde `Exception in thread "Thread-12" java.lang.IllegalMonitorStateException`. Ese hilo muere,
-> el cerrojo queda tomado y el escritor espera para siempre: el programa se cuelga. Cuando quien toma y quien suelta
-> pueden ser hilos distintos, usa un `Semaphore`.
+**Error común.** Usar un `ReentrantLock` para `escritura`. El último lector suele ser otro hilo, y al llamar
+`unlock()` Java responde `Exception in thread "Thread-12" java.lang.IllegalMonitorStateException`. Ese hilo muere,
+el cerrojo queda tomado y el escritor espera para siempre: el programa se cuelga. Cuando quien toma y quien suelta
+pueden ser hilos distintos, usa un `Semaphore`.
 
 #### Problema resuelto 5.3
 Mide cuánto espera un escritor cuando llegan lectores sin pausa durante un segundo.
@@ -2072,9 +1813,9 @@ el escritor esperó 0.95 s
 - `0.95 s` es prácticamente el segundo completo menos los 0.05 s iniciales: el escritor solo entró cuando los lectores pararon.
 - A diferencia de otros lenguajes, usar `Tablero` desde otro archivo no ejecuta la demostración de `ConcurrenciaClasica.java`: cada archivo tiene su propio `main`.
 
-> **Ingeniería de software.** Esta versión prioriza a los lectores. Si las escrituras son urgentes (un envío
-> marcado como entregado), usa una variante con prioridad de escritor: cuando un escritor espera, los lectores
-> nuevos hacen fila detrás de él. Java ya la trae: `ReentrantReadWriteLock` (Ejercicio verificable 3).
+**Ingeniería de software.** Esta versión prioriza a los lectores. Si las escrituras son urgentes (un envío
+marcado como entregado), usa una variante con prioridad de escritor: cuando un escritor espera, los lectores
+nuevos hacen fila detrás de él. Java ya la trae: `ReentrantReadWriteLock` (Ejercicio verificable 3).
 
 #### Checkpoint 5.1
 En `FilosofosBloqueo.java` cambias solo el mensajero 4 para que tome primero la radio 0 y luego la 4. Los demás
@@ -2087,8 +1828,6 @@ retener la radio 4 y esperar la 0, así que la espera circular no puede cerrarse
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Ejecuta `mkdir -p ~/labs/m8/concurrencia && cd ~/labs/m8/concurrencia`.
@@ -2210,4 +1949,40 @@ será 143: es lo normal en Java tras `SIGTERM`.
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 9: Razonamiento cuantitativo](/curso/foundations/9) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Matemáticas discretas, lógica y probabilidad para software**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Sistemas operativos, concurrencia, Linux y contenedores** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Sistemas operativos, concurrencia, Linux y contenedores** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Sistemas operativos, concurrencia, Linux y contenedores** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

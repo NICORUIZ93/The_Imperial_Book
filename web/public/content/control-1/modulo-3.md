@@ -1,8 +1,6 @@
 # Módulo 3: Transformada inversa
 
-> Para saber cómo se comporta la salida en el tiempo hay que volver de \(Y(s)\) a \(y(t)\). Casi siempre \(Y(s)\) no viene lista en la tabla: necesitas descomponerla en fracciones parciales según si sus polos son reales distintos, repetidos o complejos conjugados.
-
-> **De dónde venimos:** En el [Módulo 2: Laplace](/curso/control-1/2) cerraste *Práctica verificable de Laplace*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Transformada inversa**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
+Para saber cómo se comporta la salida en el tiempo hay que volver de \(Y(s)\) a \(y(t)\). Casi siempre \(Y(s)\) no viene lista en la tabla: necesitas descomponerla en fracciones parciales según si sus polos son reales distintos, repetidos o complejos conjugados.
 
 ## Aprende construyendo
 
@@ -19,18 +17,13 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `fracciones parciales`, `residuos`, `Heaviside`, `polos simples`
 
-> **Problema real:** Tienes la respuesta al escalón \(Y(s) = \frac{6}{s(s+3)}\) de un motor y necesitas saber el valor exacto \(y(t)\) en el tiempo, pero las tablas directas de Laplace solo tienen \(\frac{1}{s}\) y \(\frac{1}{s+3}\) por separado.
+**Problema real:** Tienes la respuesta al escalón \(Y(s) = \frac{6}{s(s+3)}\) de un motor y necesitas saber el valor exacto \(y(t)\) en el tiempo, pero las tablas directas de Laplace solo tienen \(\frac{1}{s}\) y \(\frac{1}{s+3}\) por separado.
 
-> **Modelo mental:** Descomponer en fracciones parciales es desarmar un acorde musical en notas puras: cada polo en el denominador es un instrumento independiente, y calcular su residuo te dice con qué volumen suena esa exponencial dentro de la respuesta total.
+**Modelo mental:** Descomponer en fracciones parciales es desarmar un acorde musical en notas puras: cada polo en el denominador es un instrumento independiente, y calcular su residuo te dice con qué volumen suena esa exponencial dentro de la respuesta total.
 
-#### Glosario del tema
-
-**fracciones parciales**
-- **Definición técnica:** Descomposición algebraica de una función racional propia \(N(s)/D(s)\) en suma de fracciones simples asociadas a cada factor de \(D(s)\).
-- **En palabras sencillas:** Partir una fracción complicada con muchos factores abajo en una suma de fracciones pequeñas que sí están en la tabla de Laplace.
+#### Conceptos clave
+- **fracciones parciales:** Descomposición algebraica de una función racional propia \(N(s)/D(s)\) en suma de fracciones simples asociadas a cada factor de \(D(s)\).
 - **Dónde se rompe la comparación:** Solo funciona directamente cuando el grado del numerador es **estrictamente menor** que el del denominador; si son iguales o mayores, primero haz división polinómica.
-- **Ejemplo:** \(\frac{6}{s(s+3)} = \frac{2}{s} - \frac{2}{s+3} \implies y(t) = (2 - 2e^{-3t})u(t)\).
-- **Error típico:** Aplicar fracciones parciales cuando grado(N) ≥ grado(D) sin dividir primero.
 
 #### CÓMO FUNCIONA
 
@@ -49,8 +42,6 @@ Respuesta: \(y(t) = 2 - 2e^{-3t}\) (porque \(A = 6/3 = 2\) y \(B = 6/(-3) = -2\)
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -93,9 +84,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `multiplicidad`, `polos repetidos`, `t·e^(-at)`
 
-> **Problema real:** Un estudiante aplica una rampa \(1/s^2\) a un integrador puro o encuentra un polo doble \((s+1)^2\) y solo escribe \(\frac{A}{s+1}\) en su planteamiento: el sistema de ecuaciones nunca cuadra.
+**Problema real:** Un estudiante aplica una rampa \(1/s^2\) a un integrador puro o encuentra un polo doble \((s+1)^2\) y solo escribe \(\frac{A}{s+1}\) en su planteamiento: el sistema de ecuaciones nunca cuadra.
 
-> **Modelo mental:** Un polo doble en \((s+1)^2\) necesita dos escalones en la descomposición — uno para \((s+1)^1\) y otro para \((s+1)^2\) — igual que una escalera de dos pisos no puede saltarse el primer peldaño.
+**Modelo mental:** Un polo doble en \((s+1)^2\) necesita dos escalones en la descomposición — uno para \((s+1)^1\) y otro para \((s+1)^2\) — igual que una escalera de dos pisos no puede saltarse el primer peldaño.
 
 #### CÓMO FUNCIONA
 
@@ -117,8 +108,6 @@ Respuesta: \(t e^{-2t}\).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -161,9 +150,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `completar el cuadrado`, `seno amortiguado`, `coseno amortiguado`
 
-> **Problema real:** Te aparece \(\frac{s+5}{s^2+2s+37}\) tras sacar el escalón y quieres la expresión real con senos y cosenos amortiguados sin pelear con exponenciales imaginarias.
+**Problema real:** Te aparece \(\frac{s+5}{s^2+2s+37}\) tras sacar el escalón y quieres la expresión real con senos y cosenos amortiguados sin pelear con exponenciales imaginarias.
 
-> **Modelo mental:** Completar el cuadrado centra la parábola en \(-\sigma\) para que el desplazamiento en frecuencia \(s \to s+\sigma\) corresponda exactamente a multiplicar por \(e^{-\sigma t}\) en el tiempo.
+**Modelo mental:** Completar el cuadrado centra la parábola en \(-\sigma\) para que el desplazamiento en frecuencia \(s \to s+\sigma\) corresponda exactamente a multiplicar por \(e^{-\sigma t}\) en el tiempo.
 
 #### CÓMO FUNCIONA
 
@@ -171,7 +160,7 @@ Al terminar este tema podrás:
 2. Ajusta el numerador alrededor de \((s + 1)\): \(s + 5 = (s + 1) + 4 = (s + 1) + \frac{4}{6}\cdot 6\).
 3. Antitransforma directo: \(e^{-t}\cos(6t) + \frac{2}{3}e^{-t}\operatorname{sen}(6t)\).
 
-> **Trampa común:** Olvidar multiplicar y dividir por \(\omega_d\) en la parte de \(\operatorname{sen}(\omega_d t)\), cambiando la amplitud del seno por un factor de \(\omega_d\).
+**Trampa común:** Olvidar multiplicar y dividir por \(\omega_d\) en la parte de \(\operatorname{sen}(\omega_d t)\), cambiando la amplitud del seno por un factor de \(\omega_d\).
 
 #### Checkpoint 3.1
 Al completar el cuadrado en \(s^2 + 4s + 13\), ¿cuáles son \(\sigma\) y \(\omega_d\)?
@@ -182,8 +171,6 @@ Respuesta: \(\sigma = 2\) y \(\omega_d = 3\), porque \(s^2 + 4s + 13 = (s+2)^2 +
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -226,16 +213,16 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `EDO`, `condiciones iniciales`, `respuesta libre`, `respuesta forzada`
 
-> **Problema real:** Un circuito RC tiene voltaje inicial de \(3\text{ V}\) en el capacitor antes de conectar una fuente escalón; si asumes condiciones iniciales cero obtienes una curva falsa.
+**Problema real:** Un circuito RC tiene voltaje inicial de \(3\text{ V}\) en el capacitor antes de conectar una fuente escalón; si asumes condiciones iniciales cero obtienes una curva falsa.
 
-> **Modelo mental:** En Laplace, la derivada \(\dot{y}(t)\) aporta \(-y(0^-)\) al numerador como una inyección inicial de energía que se suma naturalmente a la entrada externa.
+**Modelo mental:** En Laplace, la derivada \(\dot{y}(t)\) aporta \(-y(0^-)\) al numerador como una inyección inicial de energía que se suma naturalmente a la entrada externa.
 
 #### CÓMO FUNCIONA
 
 Para \(\dot{y}(t) + 2y(t) = 4\) con \(y(0)=0\):
 \[sY(s) - y(0) + 2Y(s) = \frac{4}{s} \implies Y(s) = \frac{4}{s(s+2)} = \frac{2}{s} - \frac{2}{s+2} \implies y(t) = 2(1 - e^{-2t})\]
 
-> **Trampa común:** Usar función de transferencia directa \(G(s)U(s)\) cuando \(y(0) \neq 0\); las condiciones iniciales deben aplicarse término a término sobre cada derivada.
+**Trampa común:** Usar función de transferencia directa \(G(s)U(s)\) cuando \(y(0) \neq 0\); las condiciones iniciales deben aplicarse término a término sobre cada derivada.
 
 #### Checkpoint 4.1
 ¿Qué valor alcanza \(y(t) = 2(1 - e^{-2t})\) en estado estacionario (\(t \to \infty\))?
@@ -246,8 +233,6 @@ Respuesta: \(y(\infty) = 2\).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -283,4 +268,40 @@ En equilibrio \(\dot{y} = 0\), luego \(2y(\infty) = 4 \implies y(\infty) = 2\).
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 4: Ecuaciones y G(s)](/curso/control-1/4) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Ecuaciones diferenciales y función de transferencia**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Transformada inversa** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Transformada inversa** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Transformada inversa** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

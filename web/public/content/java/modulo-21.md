@@ -1,7 +1,5 @@
 # Módulo 21: Empaquetado para producción: jlink, CDS/AOT y diagnóstico
 
-> **De dónde venimos:** En el [Módulo 20: JMM y benchmarking JMH](/curso/java/20) dejaste listo en `~/labs/java/tienda-aurora`: *Demostración de visibilidad con volatile, contador atómico libre de carreras y guía de microbenchmarks con JMH*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Empaquetado para producción: jlink, CDS/AOT y diagnóstico**.
-
 ## Aprende construyendo
 
 ### Tema 1: Crear runtimes mínimos con jdeps y jlink para contenedores ligeros · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - ensamblar un runtime a medida con `jlink` reduciendo de ~300 MB a ~45 MB
 - integrar `jlink` en una etapa multi-stage de Docker
 
-> **Antes de empezar:** Un JDK completo incluye compilador, Swing, sonido, fuentes y decenas de módulos que un servicio backend jamás utiliza.
+**Problema real:** Tu imagen Docker de Java pesa 480 MB porque copia todo el JDK entero, ralentizando despliegues y ampliando la superficie de vulnerabilidades CVE.
 
-> **Problema real:** Tu imagen Docker de Java pesa 480 MB porque copia todo el JDK entero, ralentizando despliegues y ampliando la superficie de vulnerabilidades CVE.
-
-> **Modelo mental:** `jdeps` lee la lista exacta de ingredientes que tu app necesita del JDK (`java.base`, `java.sql`, `java.net.http`) y `jlink` fabrica una caja con únicamente esos módulos.
+**Modelo mental:** `jdeps` lee la lista exacta de ingredientes que tu app necesita del JDK (`java.base`, `java.sql`, `java.net.http`) y `jlink` fabrica una caja con únicamente esos módulos.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Construir el runtime con `jlink`:** `jlink --add-modules java.base --strip-debug --no-man-pages --no-header-files --output runtime-min`
 3. **Ejecutar con tu runtime propio:** `./runtime-min/bin/java -version` corre completamente independiente del JDK instalado.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`jlink`:** Herramienta del JDK que ensambla un runtime Java personalizado conteniendo solo los módulos necesarios.
 - **`jdeps`:** Analizador estático de dependencias de clases y módulos sobre archivos `.class` y `.jar`.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `crear-runtime.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `rm -rf runtime-min && jlink --add-modules java.base --strip-debug --no-man-pages --no-header-files --output runtime-min && ./runtime-min/bin/java -version && du -sh runtime-min`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y En `~/labs/java/tienda-aurora`, genera un runtime mínimo funcional solo con `java.base` usando `jlink` y mide su tamaño:
 
@@ -63,19 +57,16 @@ rm -rf runtime-min && jlink --add-modules java.base --strip-debug --no-man-pages
 
 `--strip-debug --no-man-pages --no-header-files` elimina documentación y símbolos de depuración, dejando un runtime completo y portable de unas pocas decenas de megabytes.
 
-> **Salida esperada:**
-> ```text
-> openjdk version "21..." / "25..."
-> ~45M    runtime-min
-> ```
+**Salida esperada:**
+```text
+openjdk version "21..." / "25..."
+~45M    runtime-min
+```
 
 > **Trampa común:** Olvidar incluir `jdk.crypto.ec` cuando tu app hace llamadas HTTPS/TLS con `HttpClient`: las conexiones TLS fallan por falta de algoritmos elípticos.
 
-> **Si algo falla:**
-> - **`Error: directory already exists: runtime-min`:** Borra la carpeta destino (`rm -rf runtime-min`) antes de volver a correr `jlink`.
-
-> **Dudas frecuentes:**
-> - *¿Debo incluir `java.sql` o `java.net.http` en producción?* Añade siempre todo lo que reporte `jdeps` más `jdk.crypto.ec` si usas HTTPS.
+**Si algo falla:**
+- **`Error: directory already exists: runtime-min`:** Borra la carpeta destino (`rm -rf runtime-min`) antes de volver a correr `jlink`.
 
 #### Ejercicio verificable 1
 ¿Qué herramienta del JDK analiza un JAR para indicarte exactamente qué módulos pasar a `jlink`?
@@ -95,11 +86,9 @@ Al terminar este tema sabrás:
 - generar un archivo compartido `.jsa` con `-XX:ArchiveClassesAtExit`
 - arrancar más rápido y compartir memoria entre réplicas con `-XX:SharedArchiveFile`
 
-> **Antes de empezar:** Cada vez que arranca la JVM, lee archivos `.jar`, parsea bytecode y construye metadatos en Metaspace. **AppCDS** guarda esos metadatos preprocesados en un archivo `.jsa` mapeable directamente a memoria.
+**Problema real:** Un microservicio autoescalado en Kubernetes tarda 6 segundos en levantar nuevas réplicas bajo un pico de tráfico.
 
-> **Problema real:** Un microservicio autoescalado en Kubernetes tarda 6 segundos en levantar nuevas réplicas bajo un pico de tráfico.
-
-> **Modelo mental:** Arrancar sin CDS es desempacar todas las cajas de una mudanza cada mañana; con **AppCDS** dejas los muebles ya armados en una foto de memoria lista para mapear al instante.
+**Modelo mental:** Arrancar sin CDS es desempacar todas las cajas de una mudanza cada mañana; con **AppCDS** dejas los muebles ya armados en una foto de memoria lista para mapear al instante.
 
 #### Cómo funciona
 
@@ -113,7 +102,7 @@ flowchart LR
 2. **Generar el archivo `.jsa` en el build:** Corres un entrenamiento rápido con `-XX:ArchiveClassesAtExit=aurora.jsa`.
 3. **Activar en producción:** Arrancas con `java -XX:SharedArchiveFile=aurora.jsa -jar aurora.jar` usando el mismo JDK exacto.
 
-#### Glosario del tema
+#### Conceptos clave
 - **AppCDS (Application Class-Data Sharing):** Tecnología del JDK que preprocesa metadatos de clases en un archivo `.jsa` para reducir tiempo de arranque y consumo de RAM.
 - **AOT Cache (Project Leyden / JDK 24+):** Evolución moderna de CDS que además pre-cachea perfiles y enlaces para arranques aún más veloces.
 
@@ -123,8 +112,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoCds.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoCds.java && jar cfe demo-cds.jar DemoCds DemoCds.class && java -XX:ArchiveClassesAtExit=demo.jsa -jar demo-cds.jar && java -XX:SharedArchiveFile=demo.jsa -jar demo-cds.jar`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoCds.java`, empaquétalo en `demo-cds.jar` y genera su archivo AppCDS `demo.jsa`:
 
@@ -144,19 +131,16 @@ javac DemoCds.java && jar cfe demo-cds.jar DemoCds DemoCds.class && java -XX:Arc
 
 La primera ejecución genera `demo.jsa` al salir; la segunda lo carga directamente desde disco mapeado en memoria sin volver a parsear las clases archivadas.
 
-> **Salida esperada:**
-> ```text
-> Aurora arrancado con AppCDS listo.
-> Aurora arrancado con AppCDS listo.
-> ```
+**Salida esperada:**
+```text
+Aurora arrancado con AppCDS listo.
+Aurora arrancado con AppCDS listo.
+```
 
 > **Trampa común:** Generar el `.jsa` con un JDK (ej. macOS arm64) e intentar cargarlo dentro de un contenedor Linux x86_64: el archivo `.jsa` debe crearse dentro del mismo `Dockerfile` y con el mismo JDK exacto del runtime.
 
-> **Si algo falla:**
-> - **`Unable to use shared archive`:** Confirma que tanto el entrenamiento como la ejecución usan exactamente la misma versión de Java y el mismo `-cp`/`-jar`.
-
-> **Dudas frecuentes:**
-> - *¿En qué se diferencia AppCDS de GraalVM Native Image?* AppCDS conserva toda la JVM (JIT pico, JFR, reflexión completa) sin restricciones; GraalVM compila a binario nativo AOT con arranque de milisegundos pero mayor complejidad de build.
+**Si algo falla:**
+- **`Unable to use shared archive`:** Confirma que tanto el entrenamiento como la ejecución usan exactamente la misma versión de Java y el mismo `-cp`/`-jar`.
 
 #### Ejercicio verificable 2
 ¿Por qué el archivo `.jsa` de AppCDS debe generarse en la misma imagen/arquitectura donde correrá producción?
@@ -176,11 +160,9 @@ Al terminar este tema sabrás:
 - registrar un `ShutdownHook` para cerrar recursos ordenadamente ante `SIGTERM`
 - aplicar un checklist sistemático ante CPU al 100 % o latencia degradada
 
-> **Antes de empezar:** En producción rara vez tienes un depurador conectado. Saber leer un *thread dump* y manejar `SIGTERM` distingue a un ingeniero senior.
+**Problema real:** Kubernetes reinicia un pod enviando `SIGTERM`; la app muere en seco a mitad de un pago porque no registró cierre ordenado.
 
-> **Problema real:** Kubernetes reinicia un pod enviando `SIGTERM`; la app muere en seco a mitad de un pago porque no registró cierre ordenado.
-
-> **Modelo mental:** Un `ShutdownHook` es la señal de «último pedido, cerramos en 5 minutos»: detiene entradas nuevas, deja terminar los pedidos en curso y cierra conexiones limpiamente antes de apagar las luces.
+**Modelo mental:** Un `ShutdownHook` es la señal de «último pedido, cerramos en 5 minutos»: detiene entradas nuevas, deja terminar los pedidos en curso y cierra conexiones limpiamente antes de apagar las luces.
 
 #### Cómo funciona
 
@@ -195,7 +177,7 @@ flowchart LR
 2. **Inspeccionar hilos vivos con `jcmd`:** `jcmd <pid> Thread.print` muestra el estado (`RUNNABLE`, `BLOCKED`, `WAITING`) y stack trace de cada hilo.
 3. **Correlacionar CPU con hilos:** Identifica el hilo en `RUNNABLE` consumiendo CPU o el candado que mantiene a otros en `BLOCKED`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Thread dump:** Fotografía instantánea del estado y pila de llamadas de todos los hilos vivos dentro de la JVM.
 - **Shutdown Hook:** Hilo registrado con `Runtime.getRuntime().addShutdownHook` que la JVM ejecuta al recibir una señal de apagado limpio (`SIGTERM`).
 
@@ -205,8 +187,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ApagadoOrdenado.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac ApagadoOrdenado.java && java ApagadoOrdenado`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ApagadoOrdenado.java` demostrando cómo capturar un cierre limpio con `ShutdownHook`:
 
@@ -229,19 +209,16 @@ javac ApagadoOrdenado.java && java ApagadoOrdenado
 
 Al terminar `main` (o al recibir `SIGTERM` / `Ctrl+C`), la JVM dispara automáticamente el `ShutdownHook` antes de salir.
 
-> **Salida esperada:**
-> ```text
-> Servicio Aurora operativo (finalizando demo limpiamente).
-> [SHUTDOWN] Cerrando pools y guardando estado pendiente...
-> ```
+**Salida esperada:**
+```text
+Servicio Aurora operativo (finalizando demo limpiamente).
+[SHUTDOWN] Cerrando pools y guardando estado pendiente...
+```
 
-> **Trampa común:** Llamar a `Runtime.getRuntime().halt(1)` o enviar `kill -9` (`SIGKILL`): salta todos los shutdown hooks dejando recursos y archivos a medias.
+**Trampa común:** Llamar a `Runtime.getRuntime().halt(1)` o enviar `kill -9` (`SIGKILL`): salta todos los shutdown hooks dejando recursos y archivos a medias.
 
-> **Si algo falla:**
-> - **El hook no se ejecuta en `kill -9`:** Es el comportamiento del sistema operativo (`SIGKILL` no se puede interceptar); usa siempre `kill -15` (`SIGTERM`).
-
-> **Dudas frecuentes:**
-> - *¿Cómo sé el PID de mis procesos Java locales?* Ejecuta `jps -l` o `jcmd` sin argumentos para listar todos los procesos JVM activos.
+**Si algo falla:**
+- **El hook no se ejecuta en `kill -9`:** Es el comportamiento del sistema operativo (`SIGKILL` no se puede interceptar); usa siempre `kill -15` (`SIGTERM`).
 
 #### Ejercicio verificable 3
 ¿Qué comando del JDK imprime la pila de llamadas de todos los hilos de un proceso Java activo dado su PID?
@@ -250,4 +227,40 @@ Al terminar `main` (o al recibir `SIGTERM` / `Ctrl+C`), la JVM dispara automáti
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Runtime Java mínimo generado con jlink y archivo AppCDS verificado para arranque rápido* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 22: Proyecto final](/curso/java/22) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final integrador: motor aurora-java de cero a producción**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Empaquetado para producción: jlink, CDS/AOT y diagnóstico** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Empaquetado para producción: jlink, CDS/AOT y diagnóstico** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Empaquetado para producción: jlink, CDS/AOT y diagnóstico** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

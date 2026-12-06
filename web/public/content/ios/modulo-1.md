@@ -15,8 +15,6 @@ comprueba con pantallazos y medidas tomadas en el simulador, incluidos errores d
 Tema 3 (pilas, `Spacer`, `frame` y `padding`) → Tema 4 (`ScrollView`, pilas perezosas, `LazyVGrid` y vistas previas)
 → Proyecto 38.
 
-> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/ios/0) cerraste *Práctica verificable de Fundamentos*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-1`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **SwiftUI: vistas y layout declarativo**.
-
 ## Aprende construyendo
 
 ### Tema 1: El protocolo View y la composición · Básico · 45 min
@@ -42,42 +40,11 @@ que agrega un `if` dentro de `body` recibe un error que no entiende.
 Este tema usa **`struct` y valores** (Módulo 0, Tema 2), **protocolos con tipo asociado** (Módulo 0, Tema 3) y
 **closures y genéricos** (Módulo 0, Tema 4).
 
-#### Glosario del tema
-
-**protocolo `View`**
-- **Definición técnica:** protocolo de SwiftUI con un tipo asociado `Body: View` y un requisito, `var body: Body`; las vistas primitivas (`Text`, `Image`) tienen `Body == Never` y SwiftUI las dibuja directamente.
-- **En palabras sencillas:** el contrato «sé describir cómo me veo usando otras vistas».
+#### Conceptos clave
+- **protocolo `View`:** protocolo de SwiftUI con un tipo asociado `Body: View` y un requisito, `var body: Body`; las vistas primitivas (`Text`, `Image`) tienen `Body == Never` y SwiftUI las dibuja directamente.
 - **Dónde se rompe la comparación:** una vista no es lo que ves en pantalla: es una descripción barata que SwiftUI crea y descarta muchas veces; lo que se dibuja lo administra SwiftUI aparte.
-- **Ejemplo:** `struct InsigniaEstado: View { let estado: EstadoEnvio; var body: some View { Label(…) } }`.
-- **Error típico:** guardar en la vista cosas que deben durar (una conexión, un contador) en propiedades normales: el `struct` se vuelve a crear y se pierden.
-
-**`body`**
-- **Definición técnica:** propiedad calculada que devuelve la descripción de la vista; SwiftUI la evalúa cuando necesita saber qué dibujar y su `getter` lleva implícito `@ViewBuilder`.
-- **En palabras sencillas:** la receta que SwiftUI lee cada vez que necesita.
+- **`body`:** propiedad calculada que devuelve la descripción de la vista; SwiftUI la evalúa cuando necesita saber qué dibujar y su `getter` lleva implícito `@ViewBuilder`.
 - **Dónde se rompe la comparación:** no es una función que «dibuja»: no puedes llamarla para refrescar la pantalla, ni conviene hacer trabajo pesado ahí.
-- **Ejemplo:** el `body` de `TarjetaEnvio` es un `VStack` con una fila, tres textos, un `padding` y un fondo.
-- **Error típico:** poner `print(…)` u otra instrucción suelta dentro: no es una vista y no compila (lo verás en este tema).
-
-**tipo opaco (`some View`)**
-- **Definición técnica:** `some View` declara que `body` devuelve **un** tipo concreto que cumple `View`, sin escribirlo; el compilador lo conoce exacto y el que llama solo ve el protocolo.
-- **En palabras sencillas:** «devuelvo una vista concreta; no te digo cuál porque el nombre es larguísimo».
-- **Dónde se rompe la comparación:** a diferencia de `any View`, no permite devolver tipos distintos según una condición: el tipo es uno solo y fijo.
-- **Ejemplo:** el tipo real del `body` de `InsigniaEstado` es una cadena de `ModifiedContent<…>` que ocupa varias líneas.
-- **Error típico:** devolver `Image` en un `if` y `Text` en el `else` desde una propiedad `some View` sin `@ViewBuilder`.
-
-**`@ViewBuilder`**
-- **Definición técnica:** *result builder* que convierte las líneas de un closure en un solo valor: varias vistas seguidas en un `TupleView`, un `if`/`else` en un `_ConditionalContent` con las dos ramas en el tipo.
-- **En palabras sencillas:** el que junta varias vistas sueltas en un paquete con un tipo exacto.
-- **Dónde se rompe la comparación:** solo acepta lo que sabe convertir: vistas, `if`, `switch`, `for` no (para eso está `ForEach`), declaraciones `let` sí.
-- **Ejemplo:** en el juguete de Linux, `Pila { Texto; Texto; InsigniaEstado }` se vuelve `Pila<TuplaDe3<Texto, Texto, InsigniaEstado>>`.
-- **Error típico:** extraer parte de un `body` a otra propiedad y olvidar ponerle `@ViewBuilder`.
-
-**composición**
-- **Definición técnica:** construir una vista a partir de otras más pequeñas, cada una con sus datos de entrada (`let`) y su propio `body`.
-- **En palabras sencillas:** armar la pantalla con fichas de LEGO que tú mismo fabricaste.
-- **Dónde se rompe la comparación:** partir en vistas pequeñas no cuesta rendimiento en SwiftUI; al contrario, ayuda a que redibuje menos (Módulo 2).
-- **Ejemplo:** `TarjetaEnvio` usa `InsigniaEstado`, y `ListaTarjetas` usa `TarjetaEnvio`.
-- **Error típico:** copiar y pegar el mismo trozo de interfaz en vez de extraerlo a una vista con parámetros.
 
 #### CÓMO FUNCIONA
 
@@ -598,19 +565,19 @@ linux/sin-swiftui.swift:2:8: error: no such module 'SwiftUI'
 [código de salida: 1]
 ```
 
-> **Error común.** Extraer un trozo del `body` a una propiedad y olvidar `@ViewBuilder`. Sin el constructor, el
-> compilador trata el `if`/`else` como una expresión de Swift, cuyas dos ramas deben ser del mismo tipo. Ponle
-> `@ViewBuilder` a la propiedad o conviértela en otra vista.
+**Error común.** Extraer un trozo del `body` a una propiedad y olvidar `@ViewBuilder`. Sin el constructor, el
+compilador trata el `if`/`else` como una expresión de Swift, cuyas dos ramas deben ser del mismo tipo. Ponle
+`@ViewBuilder` a la propiedad o conviértela en otra vista.
 
-> **Error común.** Meter una instrucción que no es una vista dentro de `body`, como un `print`. Si de verdad
-> necesitas una traza, la forma que acepta el constructor es una declaración: `let _ = print(…)`.
+**Error común.** Meter una instrucción que no es una vista dentro de `body`, como un `print`. Si de verdad
+necesitas una traza, la forma que acepta el constructor es una declaración: `let _ = print(…)`.
 
-> **Buena práctica.** Una vista pequeña recibe solo lo que dibuja (`let estado: EstadoEnvio`, no el envío entero ni
-> el modelo de la pantalla). Así sirve en varios lugares y, como verás en el Módulo 2, SwiftUI la redibuja menos.
+**Buena práctica.** Una vista pequeña recibe solo lo que dibuja (`let estado: EstadoEnvio`, no el envío entero ni
+el modelo de la pantalla). Así sirve en varios lugares y, como verás en el Módulo 2, SwiftUI la redibuja menos.
 
-> **Prevenir errores.** Pon en el núcleo, sin `import SwiftUI`, todo lo que no sea dibujo: textos, formatos y
-> cálculos. Ese código se prueba en segundos en cualquier sistema, también en Linux, donde SwiftUI no existe (el
-> `no such module 'SwiftUI'` de arriba).
+**Prevenir errores.** Pon en el núcleo, sin `import SwiftUI`, todo lo que no sea dibujo: textos, formatos y
+cálculos. Ese código se prueba en segundos en cualquier sistema, también en Linux, donde SwiftUI no existe (el
+`no such module 'SwiftUI'` de arriba).
 
 #### Checkpoint 1.1
 En el juguete, ¿qué tipo tendría el cuerpo de una `Pila` con dos `Texto` y una `Imagen` dentro de un `if` sin
@@ -624,8 +591,6 @@ queda `Optional<Image>` dentro del `TupleView`.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -705,42 +670,11 @@ alguien mueve `.resizable()` al final.
 
 Este tema usa **el `body` y la composición** (Tema 1) y **los genéricos** (Módulo 0, Tema 4).
 
-#### Glosario del tema
-
-**modificador**
-- **Definición técnica:** método de `View` (`padding`, `background`, `frame`…) que devuelve **otra** vista que contiene a la original; no cambia la vista sobre la que se llama.
-- **En palabras sencillas:** una capa que se pone encima: papel de regalo sobre la caja.
+#### Conceptos clave
+- **modificador:** método de `View` (`padding`, `background`, `frame`…) que devuelve **otra** vista que contiene a la original; no cambia la vista sobre la que se llama.
 - **Dónde se rompe la comparación:** algunas capas afectan al tamaño (`padding`, `frame`) y otras solo al dibujo (`offset`, `foregroundStyle`); hay que saber de cuál es cada una.
-- **Ejemplo:** `Text("EN-4471").padding()` es un texto envuelto en una capa de relleno.
-- **Error típico:** pensar que el orden no importa porque «son propiedades de la vista».
-
-**`ModifiedContent`**
-- **Definición técnica:** el tipo genérico `ModifiedContent<Contenido, Modificador>` que SwiftUI usa para representar «esta vista con esta capa»; una cadena de modificadores es una cadena de `ModifiedContent` anidados.
-- **En palabras sencillas:** la etiqueta que dice qué capa va sobre qué.
+- **`ModifiedContent`:** el tipo genérico `ModifiedContent<Contenido, Modificador>` que SwiftUI usa para representar «esta vista con esta capa»; una cadena de modificadores es una cadena de `ModifiedContent` anidados.
 - **Dónde se rompe la comparación:** algunos métodos de un tipo concreto (`Text.bold()`, `Image.resizable()`) devuelven el mismo tipo y no un `ModifiedContent`.
-- **Ejemplo:** el tipo de `A` y el de `B` que imprime la prueba de este tema.
-- **Error típico:** llamar `resizable()` después de `frame`, cuando ya no hay una `Image` sino un `ModifiedContent`.
-
-**propuesta de tamaño**
-- **Definición técnica:** el padre ofrece un tamaño a su hija, la hija elige el suyo y el padre la coloca; cada modificador de tamaño participa: `padding` ofrece menos y devuelve más, `frame` ofrece el suyo.
-- **En palabras sencillas:** «tienes este espacio, ¿cuánto vas a usar?».
-- **Dónde se rompe la comparación:** la hija decide: un texto de una palabra puede no ocupar todo lo ofrecido, y uno largo puede no caber.
-- **Ejemplo:** `frame(width: 200)` ofrece 200 al texto; el texto usa menos y queda centrado en los 200.
-- **Error típico:** creer que `frame` estira a la vista de dentro.
-
-**marco**
-- **Definición técnica:** el rectángulo final que ocupa una vista en su padre (posición y tamaño), que se lee con `GeometryProxy.frame(in:)`; en este laboratorio lo anota `.medir("nombre")`.
-- **En palabras sencillas:** la caja que de verdad ocupa la vista.
-- **Dónde se rompe la comparación:** el dibujo puede salirse del marco (sombras, `offset`) sin que el marco cambie.
-- **Ejemplo:** el borde rojo de cada fila del catálogo marca el marco de la cadena completa.
-- **Error típico:** confiar en lo que «parece» en la pantalla en vez de medirlo.
-
-**`offset`**
-- **Definición técnica:** modificador que desplaza el dibujo de la vista sin cambiar su marco ni el espacio que reserva en el padre.
-- **En palabras sencillas:** mover la calcomanía sin mover la caja.
-- **Dónde se rompe la comparación:** los vecinos no se enteran: si quieres que se aparten, usa `padding` o un `Spacer`.
-- **Ejemplo:** en la fila F, el fondo amarillo de EN-4471 se monta sobre EN-4472.
-- **Error típico:** usar `offset` para maquetar y descubrir que se encima con otras vistas en pantallas más angostas.
 
 #### CÓMO FUNCIONA
 
@@ -993,18 +927,18 @@ errores/t2-resizable.swift:8:14: error: value of type 'some View' has no member 
 
 El compilador lo dice sin rodeos: `value of type 'some View' has no member 'resizable'`.
 
-> **Error común.** Poner `.background` antes de `.padding` cuando quieres el fondo con aire. El relleno queda fuera
-> del fondo, como en B. Lee la cadena de izquierda a derecha: «el texto, con relleno, con fondo».
+**Error común.** Poner `.background` antes de `.padding` cuando quieres el fondo con aire. El relleno queda fuera
+del fondo, como en B. Lee la cadena de izquierda a derecha: «el texto, con relleno, con fondo».
 
-> **Error común.** Llamar un método propio de `Image` después de un modificador general: `.frame` devuelve un
-> `some View`, que ya no tiene `resizable()` (el error está justo arriba). Los métodos de `Image` (`resizable`,
-> `renderingMode`) van primero.
+**Error común.** Llamar un método propio de `Image` después de un modificador general: `.frame` devuelve un
+`some View`, que ya no tiene `resizable()` (el error está justo arriba). Los métodos de `Image` (`resizable`,
+`renderingMode`) van primero.
 
-> **Buena práctica.** Cuando un diseño no cuadra, ponle `.border(Color.red)` a la vista sospechosa: verás su marco
-> real. Quítalo antes de entregar.
+**Buena práctica.** Cuando un diseño no cuadra, ponle `.border(Color.red)` a la vista sospechosa: verás su marco
+real. Quítalo antes de entregar.
 
-> **Prevenir errores.** Para maquetar, usa `padding`, `frame` y `Spacer`, que reservan espacio. Deja `offset` para
-> animaciones y ajustes visuales que no deban empujar a nadie.
+**Prevenir errores.** Para maquetar, usa `padding`, `frame` y `Spacer`, que reservan espacio. Deja `offset` para
+animaciones y ajustes visuales que no deban empujar a nadie.
 
 #### Checkpoint 2.1
 ¿Cuánto mide `Text("EN-4471").padding(8).padding(8)` comparado con `.padding(16)`, y se ven distintos?
@@ -1016,8 +950,6 @@ pones un fondo entre ellos, como en C, sí se distinguen.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea el medidor
 Crea `Medidor.swift`. `medir(_:)` es un modificador propio: una extensión de `View` que aplica `onGeometryChange`.
@@ -1089,42 +1021,11 @@ tiene `.frame(width: 70)`.
 
 Este tema usa **el orden de los modificadores y el marco** (Tema 2) y **la insignia y la tarjeta** (Tema 1).
 
-#### Glosario del tema
-
-**`HStack` y `VStack`**
-- **Definición técnica:** contenedores que colocan a sus hijas en fila o en columna, con `alignment` (en el otro eje) y `spacing`; reparten el espacio ofreciéndolo primero a las hijas menos flexibles.
-- **En palabras sencillas:** una repisa horizontal o una vertical.
+#### Conceptos clave
+- **`HStack` y `VStack`:** contenedores que colocan a sus hijas en fila o en columna, con `alignment` (en el otro eje) y `spacing`; reparten el espacio ofreciéndolo primero a las hijas menos flexibles.
 - **Dónde se rompe la comparación:** no estiran a sus hijas: cada una decide su tamaño; para que una ocupe lo que sobra, se lo pides con `Spacer` o `frame(maxWidth: .infinity)`.
-- **Ejemplo:** la fila de la parada: guía, nombre e insignia en un `HStack(spacing: 8)`.
-- **Error típico:** meter demasiadas cosas en un `HStack` sin pensar en un iPhone angosto ni en texto grande.
-
-**`Spacer`**
-- **Definición técnica:** vista flexible que ocupa el espacio sobrante en el eje de la pila que la contiene (con un mínimo, `minLength`).
-- **En palabras sencillas:** un resorte que empuja a los vecinos.
+- **`Spacer`:** vista flexible que ocupa el espacio sobrante en el eje de la pila que la contiene (con un mínimo, `minLength`).
 - **Dónde se rompe la comparación:** solo empuja si hay espacio que sobre; dentro de un `ScrollView` vertical el alto es ilimitado y el resorte no tiene contra qué empujar.
-- **Ejemplo:** el `Spacer` entre la tarjeta y el botón en `ConfirmarEntrega`.
-- **Error típico:** esperar que un `Spacer` dentro de un `ScrollView` baje el botón.
-
-**`frame(maxWidth:alignment:)`**
-- **Definición técnica:** modificador que acepta cualquier ancho hasta el máximo dado y coloca el contenido según `alignment`; con `.infinity` ocupa todo lo que le ofrezcan.
-- **En palabras sencillas:** «toma todo el ancho que haya y pon el contenido a la izquierda».
-- **Dónde se rompe la comparación:** `frame(width: 70)` es otra cosa: un ancho fijo, haya o no haya espacio.
-- **Ejemplo:** el nombre del destinatario con `.frame(maxWidth: .infinity, alignment: .leading)` empuja la insignia a la derecha.
-- **Error típico:** usar anchos fijos para «alinear» columnas de texto.
-
-**Dynamic Type**
-- **Definición técnica:** tamaño de texto que elige la persona en Ajustes (de `xSmall` a `accessibility5`); los estilos de fuente (`.body`, `.headline`) escalan con él y SwiftUI lo expone en `\.dynamicTypeSize`.
-- **En palabras sencillas:** la letra grande del teléfono, que tu app debe respetar.
-- **Dónde se rompe la comparación:** los tamaños de accesibilidad son mucho más grandes que los normales: una fila que cabe en `large` puede necesitar el triple de ancho.
-- **Ejemplo:** `.dynamicTypeSize(.accessibility3)` en la prueba simula la elección de la persona.
-- **Error típico:** probar solo con el tamaño por defecto.
-
-**`AnyLayout` y `safeAreaInset`**
-- **Definición técnica:** `AnyLayout` envuelve un `Layout` (`HStackLayout`, `VStackLayout`) para cambiar de disposición sin cambiar la identidad de las hijas; `safeAreaInset(edge:)` coloca una vista en un borde y reduce el área segura del contenido para que no quede tapado.
-- **En palabras sencillas:** una fila que sabe volverse columna; una franja fija abajo que el contenido respeta.
-- **Dónde se rompe la comparación:** `AnyLayout` no decide solo: tú le dices cuándo cambiar (aquí, `isAccessibilitySize`).
-- **Ejemplo:** `adaptable && tamanoTexto.isAccessibilitySize ? AnyLayout(VStackLayout…) : AnyLayout(HStackLayout…)`.
-- **Error típico:** escribir un `if` con un `HStack` y un `VStack` con el mismo contenido duplicado.
 
 #### CÓMO FUNCIONA
 
@@ -1439,19 +1340,19 @@ Y la app real a pantalla completa en el iPhone 17, antes y después del arreglo 
   margen = 844); con `ScrollView` y `Spacer`, en y = 247,3, pegado a la tarjeta. Lo mismo se ve en la app real a
   pantalla completa. El `Spacer` dentro del `ScrollView` no empujó nada porque el alto disponible es ilimitado.
 
-> **Error común.** Dar anchos fijos a vistas con texto para «alinearlas». En otro idioma, con otra fuente o con texto
-> grande, el texto no cabe. Deja que el texto decida su ancho y alinea con pilas, `Spacer` y `frame(maxWidth:)`.
+**Error común.** Dar anchos fijos a vistas con texto para «alinearlas». En otro idioma, con otra fuente o con texto
+grande, el texto no cabe. Deja que el texto decida su ancho y alinea con pilas, `Spacer` y `frame(maxWidth:)`.
 
-> **Error común.** Un `Spacer` dentro de un `ScrollView` para empujar un botón al fondo. No hay fondo: el alto es
-> ilimitado y el resorte mide su mínimo. Usa `safeAreaInset(edge: .bottom)` para el botón y deja que el contenido se
-> desplace.
+**Error común.** Un `Spacer` dentro de un `ScrollView` para empujar un botón al fondo. No hay fondo: el alto es
+ilimitado y el resorte mide su mínimo. Usa `safeAreaInset(edge: .bottom)` para el botón y deja que el contenido se
+desplace.
 
-> **Buena práctica.** Para que un botón ocupe todo el ancho, el `frame(maxWidth: .infinity)` va **dentro** de la
-> etiqueta del botón (`label: { Text(…).frame(maxWidth: .infinity) }`), no después de `.buttonStyle`: así crece el
-> área que se toca y el fondo del botón, no un marco vacío alrededor.
+**Buena práctica.** Para que un botón ocupe todo el ancho, el `frame(maxWidth: .infinity)` va **dentro** de la
+etiqueta del botón (`label: { Text(…).frame(maxWidth: .infinity) }`), no después de `.buttonStyle`: así crece el
+área que se toca y el fondo del botón, no un marco vacío alrededor.
 
-> **Prevenir errores.** Ten una vista previa o una prueba con `.dynamicTypeSize(.accessibility3)` para cada fila y
-> cada pantalla importante, y otra con el texto más largo de tus datos de muestra (aquí, EN-4474).
+**Prevenir errores.** Ten una vista previa o una prueba con `.dynamicTypeSize(.accessibility3)` para cada fila y
+cada pantalla importante, y otra con el texto más largo de tus datos de muestra (aquí, EN-4474).
 
 #### Checkpoint 3.1
 En la fila, ¿qué pasaría si quitas `lineLimit(1)` del nombre?
@@ -1463,8 +1364,6 @@ largo la fila se vería desigual con las demás, pero nada se saldría de la pan
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Maqueta la fila
 Crea `T3Stacks.swift`. Abre las vistas previas «Paradas» y «Paradas con texto AX3».
@@ -1539,42 +1438,11 @@ navegar hasta la pantalla y esperar.
 
 Este tema usa **la tarjeta** (Tema 1), **el medidor** (Tema 2) y **las pilas y el marco** (Tema 3).
 
-#### Glosario del tema
-
-**`ScrollView`**
-- **Definición técnica:** contenedor que deja desplazar su contenido en un eje; ofrece a su contenido un alto (o ancho) ilimitado en ese eje.
-- **En palabras sencillas:** una hoja larga que se mueve detrás de una ventana.
+#### Conceptos clave
+- **`ScrollView`:** contenedor que deja desplazar su contenido en un eje; ofrece a su contenido un alto (o ancho) ilimitado en ese eje.
 - **Dónde se rompe la comparación:** no crea filas a demanda por sí mismo: eso depende de la pila que tenga dentro.
-- **Ejemplo:** `ScrollView { LazyVStack { ForEach(envios) { … } } }`.
-- **Error típico:** meter un `VStack` con cientos de filas y sorprenderse de que todas se creen al abrir.
-
-**`LazyVStack`**
-- **Definición técnica:** pila vertical que crea y evalúa a sus hijas solo cuando están por aparecer en pantalla, y no antes.
-- **En palabras sencillas:** una fila de cajas que se arman cuando llega su turno.
+- **`LazyVStack`:** pila vertical que crea y evalúa a sus hijas solo cuando están por aparecer en pantalla, y no antes.
 - **Dónde se rompe la comparación:** crear a demanda no es gratis: al desplazar, las filas nuevas se evalúan mientras la persona mira; la prueba cuenta cuántas.
-- **Ejemplo:** la prueba `t4PerezosaContraNormal` cuenta cuántas tarjetas se evaluaron con cada pila.
-- **Error típico:** usar `LazyVStack` para cinco filas fijas: no gana nada y complica la medición.
-
-**`LazyVGrid`**
-- **Definición técnica:** cuadrícula vertical perezosa cuyas columnas se describen con un arreglo de `GridItem`.
-- **En palabras sencillas:** una tabla que llena filas de izquierda a derecha.
-- **Dónde se rompe la comparación:** las columnas las describes tú; las filas salen solas según cuántos elementos haya.
-- **Ejemplo:** el tablero de métricas de la ruta.
-- **Error típico:** fijar dos columnas `.flexible()` y que en el iPad queden dos tarjetas enormes.
-
-**`GridItem(.adaptive(minimum:))`**
-- **Definición técnica:** un `GridItem` que se convierte en **tantas columnas como quepan** con ese ancho mínimo (y el `spacing` dado), repartiendo el ancho sobrante.
-- **En palabras sencillas:** «pon todas las columnas de al menos 150 puntos que entren».
-- **Dónde se rompe la comparación:** el modelo de este tema (`Cuadricula.adaptativa`) es una predicción; la verdad es la medida en el simulador.
-- **Ejemplo:** 358 puntos de contenido → el modelo predice 2 columnas de 173.
-- **Error típico:** confundirlo con `.flexible(minimum:)`, que es **una** columna.
-
-**`#Preview`**
-- **Definición técnica:** macro que registra una vista previa para el lienzo de Xcode, con nombre opcional y rasgos (`traits: .sizeThatFitsLayout`, orientación); el código se compila con la app.
-- **En palabras sencillas:** una foto en vivo de la vista mientras la escribes.
-- **Dónde se rompe la comparación:** el lienzo es para iterar; no reemplaza las pruebas ni las capturas que se guardan.
-- **Ejemplo:** `#Preview("Ruta de hoy · oscuro") { RutaDeHoy(…).preferredColorScheme(.dark) }`.
-- **Error típico:** vistas previas que dependen de la red o de una base de datos real y nunca cargan.
 
 #### CÓMO FUNCIONA
 
@@ -2169,20 +2037,20 @@ accessibility-extra-large
 
 ![La pantalla Ruta de hoy capturada desde una prueba con estilo oscuro, a 390 por 844 puntos: fondo negro, título blanco, el tablero de cuatro celdas gris oscuro en dos columnas y las tarjetas de EN-4471 y EN-4472 con sus insignias verde y azul, igual que en el simulador en modo oscuro](content/figures/ios/ios1-t4-oscuro.png)
 
-> **Error común.** Un `VStack` con cientos de filas dentro de un `ScrollView`. Todas se crean al abrir la pantalla,
-> aunque solo se vean unas pocas. Con listas que crecen con los datos, usa `LazyVStack` o `List`.
+**Error común.** Un `VStack` con cientos de filas dentro de un `ScrollView`. Todas se crean al abrir la pantalla,
+aunque solo se vean unas pocas. Con listas que crecen con los datos, usa `LazyVStack` o `List`.
 
-> **Error común.** Dar por hecho cuántas columnas pone una cuadrícula adaptativa. Depende del ancho disponible
-> (ventana menos márgenes) y del `spacing`; mídelo en los anchos reales donde corre la app, como en este tema.
+**Error común.** Dar por hecho cuántas columnas pone una cuadrícula adaptativa. Depende del ancho disponible
+(ventana menos márgenes) y del `spacing`; mídelo en los anchos reales donde corre la app, como en este tema.
 
-> **Buena práctica.** Cada vista importante tiene vistas previas con nombre y datos de muestra: el caso típico, el
-> texto más largo, modo oscuro y texto grande. Son la primera revisión visual, y los mismos datos sirven para las
-> capturas de las pruebas.
+**Buena práctica.** Cada vista importante tiene vistas previas con nombre y datos de muestra: el caso típico, el
+texto más largo, modo oscuro y texto grande. Son la primera revisión visual, y los mismos datos sirven para las
+capturas de las pruebas.
 
-> **Prevenir errores.** Antes de cambiar una pila por perezosa (o al revés), cuenta, como en
-> `t4PerezosaContraNormal`. Con pocas filas fijas no hay nada que ahorrar, y una medida vale más que una regla.
-> Y empieza cada archivo de pruebas nuevo con `@testable import` del módulo de la app: sin él, el error
-> (`cannot find 'Medidor' in scope`) parece de nombres y no de módulos.
+**Prevenir errores.** Antes de cambiar una pila por perezosa (o al revés), cuenta, como en
+`t4PerezosaContraNormal`. Con pocas filas fijas no hay nada que ahorrar, y una medida vale más que una regla.
+Y empieza cada archivo de pruebas nuevo con `@testable import` del módulo de la app: sin él, el error
+(`cannot find 'Medidor' in scope`) parece de nombres y no de módulos.
 
 #### Checkpoint 4.1
 Con `GridItem(.adaptive(minimum: 150), spacing: 12)` y 320 puntos de pantalla con 16 de margen por lado, ¿cuántas
@@ -2195,8 +2063,6 @@ pruebas del núcleo).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el núcleo del tablero
 Crea `Cuadricula.swift`, `Metrica.swift` y `Formato.swift` y sus pruebas; ejecuta `swift test` en `nucleo/`.
@@ -2342,4 +2208,40 @@ antes, la del después y una línea con la causa.
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 2: Estado](/curso/ios/2) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Estado y data flow**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **SwiftUI: vistas y diseño declarativo** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **SwiftUI: vistas y diseño declarativo** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **SwiftUI: vistas y diseño declarativo** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

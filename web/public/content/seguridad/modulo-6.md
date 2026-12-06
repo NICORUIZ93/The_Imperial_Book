@@ -1,7 +1,5 @@
 # Módulo 6: Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)
 
-> **De dónde venimos:** En el [Módulo 5: Seguridad Web](/curso/seguridad/5) dejaste listo en `~/labs/seguridad/aurora-sec`: *Escape XSS, políticas CSP y módulo de cabeceras de seguridad en src/12_seguridad_web.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/seguridad/aurora-sec`** de **Tienda Aurora Seguridad (aurora-sec)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)**.
-
 ## Aprende construyendo
 
 ### Tema 1: OWASP API Top 10: Mass Assignment, exposición excesiva y Rate Limiting · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - proyectar explícitamente los campos devueltos en respuestas json: Nunca expongas `passwordHash` ni banderas internas
 - aplicar rate limiting por ip/usuario y límites de paginación (`limit <= 100`): Previene raspado masivo y DoS
 
-> **Antes de empezar:** En APIs REST/GraphQL los errores más frecuentes son aceptar campos de más en el `POST`/`PATCH` (*Mass Assignment*) y devolver campos de más en la respuesta (*Excessive Data Exposure*).
+**Problema real:** Un usuario envía `{"nombre":"Ana","esAdmin":true}` al editar su perfil y el backend copia `req.body` directo a la BD convirtiéndola en administradora.
 
-> **Problema real:** Un usuario envía `{"nombre":"Ana","esAdmin":true}` al editar su perfil y el backend copia `req.body` directo a la BD convirtiéndola en administradora.
-
-> **Modelo mental:** Usa siempre **DTOs explícitos** de entrada (solo `nombre`) y **DTOs explícitos** de salida (nunca serialices la entidad `Usuario` completa con `passwordHash` ni campos internos).
+**Modelo mental:** Usa siempre **DTOs explícitos** de entrada (solo `nombre`) y **DTOs explícitos** de salida (nunca serialices la entidad `Usuario` completa con `passwordHash` ni campos internos).
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Proyectar explícitamente los campos devueltos en respuestas JSON:** Nunca expongas `passwordHash` ni banderas internas.
 3. **Aplicar Rate Limiting por IP/usuario y límites de paginación (`limit <= 100`):** Previene raspado masivo y DoS.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Mass Assignment (BOPLA):** Vulnerabilidad donde el cliente logra modificar propiedades internas protegidas (como `rol`, `saldo`, `verificado`) enviándolas en el JSON.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/14_anti_mass_assignment.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/14_anti_mass_assignment.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/14_anti_mass_assignment.mjs`:
 
@@ -63,18 +57,15 @@ node src/14_anti_mass_assignment.mjs
 
 Aunque el atacante inyecte `esAdmin: true` y `saldo: 999999`, la función los ignora por completo devolviendo solo `{ nombre: "Ana" }`.
 
-> **Salida esperada:**
-> ```text
-> { nombre: 'Ana' }
-> ```
+**Salida esperada:**
+```text
+{ nombre: 'Ana' }
+```
 
 > **Trampa común:** Hacer `await db.users.update({ where: { id }, data: req.body })` sin proyectar campos permitidos.
 
-> **Si algo falla:**
-> - **En GraphQL:** Además limita profundidad máxima de consulta (*query depth*) y complejidad para evitar consultas anidadas infinitas.
-
-> **Dudas frecuentes:**
-> - *¿Qué es un límite de paginación seguro?* Fija un techo duro en servidor (ej. `Math.min(limit, 100)`) para impedir `?limit=10000000`.
+**Si algo falla:**
+- **En GraphQL:** Además limita profundidad máxima de consulta (*query depth*) y complejidad para evitar consultas anidadas infinitas.
 
 #### Ejercicio verificable 1
 ¿Cómo se elimina de raíz la vulnerabilidad de *Mass Assignment* al recibir un JSON de actualización de perfil?
@@ -94,11 +85,9 @@ Al terminar este tema sabrás:
 - habilitar auditoría de acceso a secretos: Sabes qué servicio leyó qué secreto y cuándo
 - practicar la rotación antes de necesitarla en una emergencia: Músculo operativo probado
 
-> **Antes de empezar:** Los secretos viven en 3 sitios prohibidos frecuentes: código fuente, variables `ENV` de Dockerfile y tickets/chats.
+**Problema real:** Un secreto compartido por 5 servicios nunca se rota en 4 años por miedo a tumbar producción.
 
-> **Problema real:** Un secreto compartido por 5 servicios nunca se rota en 4 años por miedo a tumbar producción.
-
-> **Modelo mental:** Usa un gestor dedicado (AWS Secrets Manager, GCP Secret Manager, Vault) + **rotación en dos pasos (dual-key)**: aceptas temporalmente clave vieja y nueva (o JWKS), rotas emisores y retiras la vieja sin 1 segundo de corte.
+**Modelo mental:** Usa un gestor dedicado (AWS Secrets Manager, GCP Secret Manager, Vault) + **rotación en dos pasos (dual-key)**: aceptas temporalmente clave vieja y nueva (o JWKS), rotas emisores y retiras la vieja sin 1 segundo de corte.
 
 #### Cómo funciona
 
@@ -111,7 +100,7 @@ flowchart LR
 2. **Habilitar auditoría de acceso a secretos:** Sabes qué servicio leyó qué secreto y cuándo.
 3. **Practicar la rotación antes de necesitarla en una emergencia:** Músculo operativo probado.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Rotación dual-key:** Patrón de rotación sin downtime donde durante una ventana corta se aceptan tanto la clave saliente como la entrante antes de revocar la antigua.
 
 </details>
@@ -120,8 +109,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/gestion-secretos.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/` · Comando para probarlo: `test -f docs/gestion-secretos.md && echo "Ciclo secretos listo"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/gestion-secretos.md`:
 
@@ -140,18 +127,15 @@ test -f docs/gestion-secretos.md && echo "Ciclo secretos listo"
 
 Con rotación dual-key cambiar una llave comprometida deja de ser una operación traumática.
 
-> **Salida esperada:**
-> ```text
-> Ciclo secretos listo
-> ```
+**Salida esperada:**
+```text
+Ciclo secretos listo
+```
 
 > **Trampa común:** Compartir el mismo token de pasarela de pago entre desarrolladores y producción.
 
-> **Si algo falla:**
-> - **Si se filtra un secreto:** Revoca primero, investiga después.
-
-> **Dudas frecuentes:**
-> - *¿Qué es un secreto dinámico en Vault?* Credenciales SQL creadas al vuelo con vida de 1 hora que expiran solas automáticamente.
+**Si algo falla:**
+- **Si se filtra un secreto:** Revoca primero, investiga después.
 
 #### Ejercicio verificable 2
 ¿Cómo permite la estrategia *dual-key* (o JWKS con múltiples claves) rotar una clave de firma sin causar caídas ni desconectar usuarios?
@@ -171,11 +155,9 @@ Al terminar este tema sabrás:
 - evitar instalar paquetes de 10 líneas con 30 dependencias transitivas: Menos dependencias = menor riesgo
 - conocer `--ignore-scripts` en entornos sensibles: Bloquea ejecución automática de scripts `postinstall` maliciosos
 
-> **Antes de empezar:** Hoy muchos ataques no buscan un fallo en tu código: publican un paquete malicioso en npm/PyPI con nombre casi igual al real (*typosquatting*) o secuestran una librería popular.
+**Problema real:** Un desarrollador escribe `npm install reqeusts` (errata) e instala malware que roba sus variables de entorno en `postinstall`.
 
-> **Problema real:** Un desarrollador escribe `npm install reqeusts` (errata) e instala malware que roba sus variables de entorno en `postinstall`.
-
-> **Modelo mental:** Defiende tu cadena de suministro con 4 hábitos: instalar siempre con lockfile (`npm ci`), revisar paquetes nuevos (descargas, mantenedores, scripts `postinstall`), generar SBOM + escaneo Trivy en CI y reducir dependencias innecesarias.
+**Modelo mental:** Defiende tu cadena de suministro con 4 hábitos: instalar siempre con lockfile (`npm ci`), revisar paquetes nuevos (descargas, mantenedores, scripts `postinstall`), generar SBOM + escaneo Trivy en CI y reducir dependencias innecesarias.
 
 #### Cómo funciona
 
@@ -188,7 +170,7 @@ flowchart LR
 2. **Evitar instalar paquetes de 10 líneas con 30 dependencias transitivas:** Menos dependencias = menor riesgo.
 3. **Conocer `--ignore-scripts` en entornos sensibles:** Bloquea ejecución automática de scripts `postinstall` maliciosos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Typosquatting:** Ataque que publica paquetes maliciosos con nombres casi idénticos a librerías populares aprovechando errores al teclear.
 
 </details>
@@ -197,8 +179,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/supply-chain.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/gestion-secretos.md` · Comando para probarlo: `test -f docs/supply-chain.md && echo "Guia supply chain lista"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/supply-chain.md`:
 
@@ -217,18 +197,15 @@ test -f docs/supply-chain.md && echo "Guia supply chain lista"
 
 Minimizar y auditar dependencias reduce drásticamente el riesgo de ataques de cadena de suministro.
 
-> **Salida esperada:**
-> ```text
-> Guia supply chain lista
-> ```
+**Salida esperada:**
+```text
+Guia supply chain lista
+```
 
-> **Trampa común:** Dejar 150 librerías obsoletas sin actualizar durante 3 años acumulando decenas de CVEs públicos explotables.
+**Trampa común:** Dejar 150 librerías obsoletas sin actualizar durante 3 años acumulando decenas de CVEs públicos explotables.
 
-> **Si algo falla:**
-> - **Nota:** En ecosistemas modernos también existe **SLSA** (proveniencia verificable de builds) y firma con **Sigstore/Cosign**.
-
-> **Dudas frecuentes:**
-> - *¿Qué herramienta revisa dependencias en muchos lenguajes a la vez?* Trivy y OSV-Scanner (de Google).
+**Si algo falla:**
+- **Nota:** En ecosistemas modernos también existe **SLSA** (proveniencia verificable de builds) y firma con **Sigstore/Cosign**.
 
 #### Ejercicio verificable 3
 ¿Qué es un ataque de *typosquatting* en gestores de paquetes como npm o PyPI?
@@ -237,4 +214,40 @@ Minimizar y auditar dependencias reduce drásticamente el riesgo de ataques de c
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Guías operativas y defensas contra Mass Assignment y abuso en APIs* dentro de `~/labs/seguridad/aurora-sec`. En el [Módulo 7: Cloud y Zero Trust](/curso/seguridad/7) continuaremos sobre estos mismos archivos para avanzar a **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

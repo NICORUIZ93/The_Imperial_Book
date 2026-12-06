@@ -1,7 +1,5 @@
 # Módulo 1: Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT
 
-> **De dónde venimos:** En el [Módulo 0: Primeros pasos SQL](/curso/sql/0) dejaste listo en `~/labs/sql/tienda-aurora`: *Base de datos aurora.db creada en ~/labs/sql/tienda-aurora con la tabla productos y tus primeros registros*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT**.
-
 ## Aprende construyendo
 
 ### Tema 1: Condiciones con WHERE, AND, OR y paréntesis obligatorios · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - aplicar `between`, `in` y `like`: Simplifican rangos, listas y patrones de texto
 - comprobar sobre `aurora.db`: Verifica con los 5 productos que insertaste en el Módulo 0
 
-> **Antes de empezar:** Una tienda puede tener 50 000 productos. `WHERE` actúa como un colador que deja pasar solo las filas que cumplen tus reglas.
-
-> **Problema real:** Mezclar `AND` y `OR` sin paréntesis produce resultados inesperados porque `AND` se evalúa antes que `OR`.
-
-> **En palabras sencillas:** Piensa en `WHERE` como las preguntas de un filtro de tienda online: «muéstrame solo Tecnología con precio entre 30 y 100 dólares».
+**Problema real:** Mezclar `AND` y `OR` sin paréntesis produce resultados inesperados porque `AND` se evalúa antes que `OR`.
 
 #### Cómo funciona
 
@@ -33,7 +27,7 @@ flowchart LR
 2. **Aplicar `BETWEEN`, `IN` y `LIKE`:** Simplifican rangos, listas y patrones de texto.
 3. **Comprobar sobre `aurora.db`:** Verifica con los 5 productos que insertaste en el Módulo 0.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`BETWEEN a AND b`:** Operador inclusivo que equivale a `>= a AND <= b`.
 - **Comodín `%` en `LIKE`:** Representa cualquier cantidad de caracteres (0 o más).
 
@@ -43,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `04_filtros_where.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 04_filtros_where.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `04_filtros_where.sql`:
 
@@ -64,18 +56,15 @@ sqlite3 -header -column aurora.db < 04_filtros_where.sql
 
 La expresión `AS precio_usd` crea un alias legible solo para mostrar, mientras la ordenación sigue usando `precio_centavos` entero exacto.
 
-> **Salida esperada:**
-> ```text
-> Lista ordenada de mayor a menor precio: Monitor, Teclado, Raton, Cafe Origen
-> ```
+**Salida esperada:**
+```text
+Lista ordenada de mayor a menor precio: Monitor, Teclado, Raton, Cafe Origen
+```
 
 > **Trampa común:** Poner un `%` al inicio en `LIKE "%cafe%"` sobre tablas de millones de filas: impide usar índices normales B-Tree.
 
-> **Si algo falla:**
-> - **`LIKE` en PostgreSQL distingue mayúsculas:** En PostgreSQL usa `ILIKE` cuando quieras ignorar mayúsculas.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar el alias `precio_usd` dentro del `WHERE`?* No en SQL estándar, porque `WHERE` se evalúa antes que `SELECT`.
+**Si algo falla:**
+- **`LIKE` en PostgreSQL distingue mayúsculas:** En PostgreSQL usa `ILIKE` cuando quieras ignorar mayúsculas.
 
 #### Ejercicio verificable 1
 En SQL, ¿qué operador tiene mayor precedencia si mezclas `AND` y `OR` sin paréntesis?
@@ -95,11 +84,7 @@ Al terminar este tema sabrás:
 - añadir siempre `id asc` como último desempate: Garantiza paginación determinista
 - conocer el costo de `offset` alto: En producción para listas gigantes se usa *keyset pagination* (`WHERE id > ultimo_id LIMIT 20`)
 
-> **Antes de empezar:** Cuando dos productos tienen el mismo precio o categoría, definir un segundo criterio de desempate hace el orden 100 % estable.
-
-> **Problema real:** Una página web muestra resultados que cambian de lugar aleatoriamente entre página 1 y página 2 por no tener un criterio de desempate único (`id`).
-
-> **En palabras sencillas:** `ORDER BY categoria ASC, precio_centavos DESC, id ASC` es como ordenar libros primero por tema, luego por grosor y finalmente por número de serie.
+**Problema real:** Una página web muestra resultados que cambian de lugar aleatoriamente entre página 1 y página 2 por no tener un criterio de desempate único (`id`).
 
 #### Cómo funciona
 
@@ -112,7 +97,7 @@ flowchart LR
 2. **Añadir siempre `id ASC` como último desempate:** Garantiza paginación determinista.
 3. **Conocer el costo de `OFFSET` alto:** En producción para listas gigantes se usa *keyset pagination* (`WHERE id > ultimo_id LIMIT 20`).
 
-#### Glosario del tema
+#### Conceptos clave
 - **`LIMIT` / `OFFSET`:** Restringen cuántas filas devolver y cuántas saltar desde el inicio.
 
 </details>
@@ -121,8 +106,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `05_orden_paginacion.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 05_orden_paginacion.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `05_orden_paginacion.sql`:
 
@@ -141,18 +124,15 @@ sqlite3 -header -column aurora.db < 05_orden_paginacion.sql
 
 Obtienes exactamente los 3 productos más caros de Tienda Aurora en orden determinista.
 
-> **Salida esperada:**
-> ```text
-> Monitor 27 pulgadas, Teclado Mecanico, Raton Inalambrico
-> ```
+**Salida esperada:**
+```text
+Monitor 27 pulgadas, Teclado Mecanico, Raton Inalambrico
+```
 
 > **Trampa común:** Usar `LIMIT` sin `ORDER BY`: SQL no garantiza ningún orden fijo sin `ORDER BY`.
 
-> **Si algo falla:**
-> - **Paginación lenta en página 5000:** Sustituye `OFFSET 100000` por `WHERE id > 100000 ORDER BY id LIMIT 20`.
-
-> **Dudas frecuentes:**
-> - *¿Cuál es el orden por defecto de `ORDER BY`?* Ascendente (`ASC`, de menor a mayor).
+**Si algo falla:**
+- **Paginación lenta en página 5000:** Sustituye `OFFSET 100000` por `WHERE id > 100000 ORDER BY id LIMIT 20`.
 
 #### Ejercicio verificable 2
 ¿Por qué conviene incluir la clave primaria (`id ASC`) como último criterio en `ORDER BY` al paginar?
@@ -172,11 +152,7 @@ Al terminar este tema sabrás:
 - recordar que `where` corre antes que `select`: Por eso los alias de `SELECT` se usan en `ORDER BY`, no en `WHERE`
 - ejecutar sobre `aurora.db`: Confirma las 3 categorías existentes (`Bebidas`, `Hogar`, `Tecnologia`)
 
-> **Antes de empezar:** Aunque escribes `SELECT` al principio de la consulta, el motor SQL lo ejecuta casi al final. Entender el orden real te quita el 80 % de los errores de sintaxis.
-
-> **Problema real:** Un estudiante intenta filtrar en `WHERE` por un alias creado en `SELECT` y no entiende por qué SQL dice `no such column`.
-
-> **En palabras sencillas:** El orden real en que piensa la base de datos es: `1. FROM` -> `2. WHERE` -> `3. GROUP BY` -> `4. HAVING` -> `5. SELECT` -> `6. DISTINCT` -> `7. ORDER BY` -> `8. LIMIT`.
+**Problema real:** Un estudiante intenta filtrar en `WHERE` por un alias creado en `SELECT` y no entiende por qué SQL dice `no such column`.
 
 #### Cómo funciona
 
@@ -189,7 +165,7 @@ flowchart LR
 2. **Recordar que `WHERE` corre antes que `SELECT`:** Por eso los alias de `SELECT` se usan en `ORDER BY`, no en `WHERE`.
 3. **Ejecutar sobre `aurora.db`:** Confirma las 3 categorías existentes (`Bebidas`, `Hogar`, `Tecnologia`).
 
-#### Glosario del tema
+#### Conceptos clave
 - **`DISTINCT`:** Elimina filas completamente duplicadas del conjunto de resultados proyectado.
 
 </details>
@@ -198,8 +174,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `06_distinct_categorias.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 06_distinct_categorias.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `06_distinct_categorias.sql`:
 
@@ -217,21 +191,18 @@ sqlite3 -header -column aurora.db < 06_distinct_categorias.sql
 
 En lugar de repetir `Tecnologia` 3 veces, `DISTINCT` entrega las 3 categorías ordenadas alfabéticamente.
 
-> **Salida esperada:**
-> ```text
-> categoria
-> Bebidas
-> Hogar
-> Tecnologia
-> ```
+**Salida esperada:**
+```text
+categoria
+Bebidas
+Hogar
+Tecnologia
+```
 
-> **Trampa común:** Usar `SELECT DISTINCT` para «tapar» filas duplicadas causadas por un `JOIN` mal escrito: es más lento y oculta el error real.
+**Trampa común:** Usar `SELECT DISTINCT` para «tapar» filas duplicadas causadas por un `JOIN` mal escrito: es más lento y oculta el error real.
 
-> **Si algo falla:**
-> - **¿Puedo contar categorías únicas?** Sí: `SELECT COUNT(DISTINCT categoria) FROM productos;`.
-
-> **Dudas frecuentes:**
-> - *¿`DISTINCT` aplica a una columna o a toda la fila seleccionada?* Aplica a la combinación completa de todas las columnas listadas en el `SELECT`.
+**Si algo falla:**
+- **¿Puedo contar categorías únicas?** Sí: `SELECT COUNT(DISTINCT categoria) FROM productos;`.
 
 #### Ejercicio verificable 3
 En el orden lógico de ejecución de SQL, ¿qué cláusula se evalúa primero: `SELECT` o `WHERE`?
@@ -240,4 +211,40 @@ En el orden lógico de ejecución de SQL, ¿qué cláusula se evalúa primero: `
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Consultas de catálogo filtrado, buscado y paginado sobre aurora.db* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 2: NULL, funciones y CASE](/curso/sql/2) continuaremos sobre estos mismos archivos para avanzar a **El misterio de NULL, funciones de texto/fecha y lógica con CASE**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

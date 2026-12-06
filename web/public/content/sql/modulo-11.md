@@ -1,7 +1,5 @@
 # Módulo 11: Datos semiestructurados (JSON/JSONB), búsqueda de texto completo (FTS5) y particionamiento
 
-> **De dónde venimos:** En el [Módulo 10: Vistas y Triggers](/curso/sql/10) dejaste listo en `~/labs/sql/tienda-aurora`: *Vista ejecutiva v_resumen_pedidos y trigger de auditoría automática de cambios de precio en aurora.db*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Datos semiestructurados (JSON/JSONB), búsqueda de texto completo (FTS5) y particionamiento**.
-
 ## Aprende construyendo
 
 ### Tema 1: Columnas JSON / JSONB para atributos variables de productos · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - extraer campos con `json_extract(col, "$.origen")` (o `->>` en sqlite/postgresql): Filtra y proyecta valores internos
 - en postgresql indexar jsonb con índices gin: Permite búsquedas `@>` ultrarrápidas
 
-> **Antes de empezar:** Un café tiene `origen` y `tueste`; un monitor tiene `pulgadas` y `hz`. Crear 80 columnas llenas de `NULL` es incómodo; guardar atributos extra en una columna JSON es ideal.
+**Problema real:** Un equipo guarda TODO el pedido dentro de un solo blob JSON perdiendo claves foráneas, tipos y velocidad en joins.
 
-> **Problema real:** Un equipo guarda TODO el pedido dentro de un solo blob JSON perdiendo claves foráneas, tipos y velocidad en joins.
-
-> **Modelo mental:** La regla híbrida master: columnas relacionales normales para lo fijo y relacional (`id`, `sku`, `precio_centavos`, `cliente_id`) + una columna `atributos_json` (`JSONB` en PostgreSQL) solo para propiedades variables por categoría.
+**Modelo mental:** La regla híbrida master: columnas relacionales normales para lo fijo y relacional (`id`, `sku`, `precio_centavos`, `cliente_id`) + una columna `atributos_json` (`JSONB` en PostgreSQL) solo para propiedades variables por categoría.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Extraer campos con `json_extract(col, "$.origen")` (o `->>` en SQLite/PostgreSQL):** Filtra y proyecta valores internos.
 3. **En PostgreSQL indexar JSONB con índices GIN:** Permite búsquedas `@>` ultrarrápidas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`JSONB` / JSON1:** Soporte nativo para almacenar y consultar documentos JSON estructurados dentro de SQL.
 
 </details>
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `34_json_atributos.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 34_json_atributos.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `34_json_atributos.sql`:
 
@@ -71,18 +65,15 @@ sqlite3 -header -column aurora.db < 34_json_atributos.sql
 
 La restricción `CHECK (json_valid(atributos))` blinda la columna para que jamás entre JSON roto.
 
-> **Salida esperada:**
-> ```text
-> CAF-001 (origen=Colombia) | MON-005 (hz=144)
-> ```
+**Salida esperada:**
+```text
+CAF-001 (origen=Colombia) | MON-005 (hz=144)
+```
 
 > **Trampa común:** Meter claves foráneas o montos financieros dentro de JSON: pierdes integridad referencial y agregaciones rápidas.
 
-> **Si algo falla:**
-> - **Atajo moderno:** SQLite 3.38+ y PostgreSQL soportan `atributos ->> "$.origen"` (en PostgreSQL `atributos ->> "origen"`).
-
-> **Dudas frecuentes:**
-> - *¿JSON o JSONB en PostgreSQL?* Siempre `JSONB`: se guarda en formato binario ya parseado y admite índices GIN.
+**Si algo falla:**
+- **Atajo moderno:** SQLite 3.38+ y PostgreSQL soportan `atributos ->> "$.origen"` (en PostgreSQL `atributos ->> "origen"`).
 
 #### Ejercicio verificable 1
 ¿Cuándo conviene usar una columna JSON/JSONB en lugar de columnas SQL tradicionales?
@@ -102,11 +93,9 @@ Al terminar este tema sabrás:
 - poblar desde `productos`: Indexa SKU, nombre y categoría
 - buscar con `match` y ordenar por `rank`: Respuesta en milisegundos con soporte de prefijos (`tecl*`)
 
-> **Antes de empezar:** Usar `WHERE nombre LIKE "%cafe%"` sobre 1 millón de productos escanea toda la tabla y ni siquiera ordena por relevancia.
+**Problema real:** El buscador de la tienda tarda 3 segundos por tecla y no encuentra «teclados» cuando el cliente escribe «teclado».
 
-> **Problema real:** El buscador de la tienda tarda 3 segundos por tecla y no encuentra «teclados» cuando el cliente escribe «teclado».
-
-> **Modelo mental:** Un índice **Full-Text** (`FTS5` en SQLite, `tsvector + GIN` en PostgreSQL) funciona como un motor de búsqueda interno: tokeniza palabras en un índice invertido y rankea coincidencias por relevancia (`bm25`).
+**Modelo mental:** Un índice **Full-Text** (`FTS5` en SQLite, `tsvector + GIN` en PostgreSQL) funciona como un motor de búsqueda interno: tokeniza palabras en un índice invertido y rankea coincidencias por relevancia (`bm25`).
 
 #### Cómo funciona
 
@@ -119,7 +108,7 @@ flowchart LR
 2. **Poblar desde `productos`:** Indexa SKU, nombre y categoría.
 3. **Buscar con `MATCH` y ordenar por `rank`:** Respuesta en milisegundos con soporte de prefijos (`tecl*`).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Índice invertido (Full-Text):** Mapa de cada palabra hacia los documentos que la contienen para búsquedas textuales instantáneas.
 
 </details>
@@ -128,8 +117,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `35_busqueda_fts5.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 35_busqueda_fts5.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `35_busqueda_fts5.sql`:
 
@@ -153,18 +140,15 @@ sqlite3 -header -column aurora.db < 35_busqueda_fts5.sql
 
 Encuentra tanto `Teclado Mecanico` (por prefijo `tecl*`) como `Cafe Origen` instantáneamente ordenados por relevancia.
 
-> **Salida esperada:**
-> ```text
-> CAF-001 Cafe Origen 250g | TEC-003 Teclado Mecanico
-> ```
+**Salida esperada:**
+```text
+CAF-001 Cafe Origen 250g | TEC-003 Teclado Mecanico
+```
 
 > **Trampa común:** Olvidar sincronizar `productos_fts` cuando se inserta o actualiza `productos` (usa triggers o tabla de contenido externo).
 
-> **Si algo falla:**
-> - **Equivalente en PostgreSQL:** `CREATE INDEX idx_fts ON productos USING GIN (to_tsvector("spanish", nombre));`.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo saltar de SQL FTS a Elasticsearch/Meilisearch?* Cuando necesites tolerancia avanzada a faltas de ortografía (*fuzzy*), sinónimos complejos o facetas masivas multi-idioma.
+**Si algo falla:**
+- **Equivalente en PostgreSQL:** `CREATE INDEX idx_fts ON productos USING GIN (to_tsvector("spanish", nombre));`.
 
 #### Ejercicio verificable 2
 ¿Por qué un índice Full-Text (`FTS5` o `GIN tsvector`) supera a `LIKE "%palabra%"` en buscadores de catálogo?
@@ -184,11 +168,9 @@ Al terminar este tema sabrás:
 - incluir siempre la clave de partición (`creado_en`) en el `where`: Activa *partition pruning* para ignorar particiones irrelevantes
 - eliminar datos antiguos con `detach` / `drop` de partición en vez de `delete` masivo: Cero fragmentación y milisegundos de ejecución
 
-> **Antes de empezar:** Cuando `pedidos` o `eventos_auditoria` supera 100 millones de filas, incluso los índices dejan de caber en RAM y borrar datos viejos con `DELETE` bloquea el disco.
+**Problema real:** Un `DELETE FROM auditoria WHERE creado_en < "2024-01-01"` bloquea la tabla durante 20 minutos y genera gigabytes de bloat.
 
-> **Problema real:** Un `DELETE FROM auditoria WHERE creado_en < "2024-01-01"` bloquea la tabla durante 20 minutos y genera gigabytes de bloat.
-
-> **Modelo mental:** El **particionamiento por rango de fechas** divide físicamente una tabla lógica (`pedidos`) en carpetas mensuales (`pedidos_2026_01`, `pedidos_2026_02`): consultar febrero solo abre esa carpeta (*partition pruning*) y archivar 2024 es un `DROP TABLE` instantáneo.
+**Modelo mental:** El **particionamiento por rango de fechas** divide físicamente una tabla lógica (`pedidos`) en carpetas mensuales (`pedidos_2026_01`, `pedidos_2026_02`): consultar febrero solo abre esa carpeta (*partition pruning*) y archivar 2024 es un `DROP TABLE` instantáneo.
 
 #### Cómo funciona
 
@@ -203,7 +185,7 @@ flowchart LR
 2. **Incluir siempre la clave de partición (`creado_en`) en el `WHERE`:** Activa *partition pruning* para ignorar particiones irrelevantes.
 3. **Eliminar datos antiguos con `DETACH` / `DROP` de partición en vez de `DELETE` masivo:** Cero fragmentación y milisegundos de ejecución.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Partition Pruning:** Optimización donde el motor descarta automáticamente las particiones que no coinciden con el rango de fechas de la consulta.
 
 </details>
@@ -212,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `36_particionamiento_diseno.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 36_particionamiento_diseno.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `36_particionamiento_diseno.sql`:
 
@@ -235,18 +215,15 @@ sqlite3 -header -column aurora.db < 36_particionamiento_diseno.sql
 
 Esta agrupación mensual muestra cómo se distribuyen tus pedidos por partición de mes (`2026-01`, `2026-02`, `2026-03`).
 
-> **Salida esperada:**
-> ```text
-> 2026-01: 1 | 2026-02: 2 | 2026-03: 1
-> ```
+**Salida esperada:**
+```text
+2026-01: 1 | 2026-02: 2 | 2026-03: 1
+```
 
-> **Trampa común:** Particionar por `creado_en` pero consultar siempre por `id` sin fecha: el motor tendrá que abrir TODAS las particiones empeorando el rendimiento.
+**Trampa común:** Particionar por `creado_en` pero consultar siempre por `id` sin fecha: el motor tendrá que abrir TODAS las particiones empeorando el rendimiento.
 
-> **Si algo falla:**
-> - **Regla de PostgreSQL:** Cualquier `PRIMARY KEY` o `UNIQUE` en una tabla particionada debe incluir la columna de partición.
-
-> **Dudas frecuentes:**
-> - *¿SQLite tiene particionamiento nativo?* No; en SQLite se archiva por bases adjuntas (`ATTACH DATABASE`), mientras el particionamiento declarativo nativo es clave en PostgreSQL/MySQL.
+**Si algo falla:**
+- **Regla de PostgreSQL:** Cualquier `PRIMARY KEY` o `UNIQUE` en una tabla particionada debe incluir la columna de partición.
 
 #### Ejercicio verificable 3
 ¿Qué ventaja operativa ofrece eliminar datos históricos mediante `DROP` de una partición mensual frente a un `DELETE` masivo?
@@ -255,4 +232,40 @@ Esta agrupación mensual muestra cómo se distribuyen tus pedidos por partición
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Atributos JSON consultables e índice de búsqueda Full-Text FTS5 en aurora.db* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 12: Seguridad, backups y migraciones](/curso/sql/12) continuaremos sobre estos mismos archivos para avanzar a **Seguridad SQL, backups verificados y migraciones sin caídas (Expand & Contract)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Datos semiestructurados (JSON/JSONB), búsqueda de texto completo (FTS5) y particionamiento** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Datos semiestructurados (JSON/JSONB), búsqueda de texto completo (FTS5) y particionamiento** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Datos semiestructurados (JSON/JSONB), búsqueda de texto completo (FTS5) y particionamiento** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,14 +1,10 @@
 # Módulo 0: Cómo funciona tu entorno de desarrollo
 
-> **En palabras sencillas (desde cero absoluto):** Si nunca has abierto una terminal ni escrito una línea de código, estás exactamente en el lugar correcto. Imagina tu computador como una cocina ordenada: el **disco** es la despensa donde guardas recetas (archivos), la **RAM** es la mesa donde trabajas ahora mismo (procesos) y la **terminal** es el cuaderno donde escribes órdenes directas y claras paso a paso.
-
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **JDK 25** (Eclipse Temurin LTS en `adoptium.net`) y **Visual Studio Code** con la extensión *Extension Pack for Java*.
 - Abre una terminal (**Terminal → New Terminal** en VS Code, Terminal en macOS/Linux o PowerShell en Windows).
 - No necesitas crear ninguna carpeta todavía: en la Capa 2 del Tema 1 crearemos juntos `~/labs/foundations/aurora-base` y comprobaremos tu instalación.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** dentro de una única carpeta viva: `~/labs/foundations/aurora-base`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -23,11 +19,9 @@ Al finalizar este tema podrás:
 - identificar el papel del sistema operativo asignando CPU, RAM y un identificador (`PID`);
 - localizar y verificar el proceso activo de tu propia sesión en la terminal.
 
-> **Antes de seguir:** La **RAM** es memoria rápida temporal (se borra al apagar); el **disco** (SSD) guarda archivos de forma permanente.
+**Problema real:** Guardas un archivo corregido, ves que la app sigue mostrando el error anterior y piensas que el editor no guardó; en realidad un **proceso** viejo con la versión anterior seguía corriendo en memoria sin reiniciarse.
 
-> **Problema real:** Guardas un archivo corregido, ves que la app sigue mostrando el error anterior y piensas que el editor no guardó; en realidad un **proceso** viejo con la versión anterior seguía corriendo en memoria sin reiniciarse.
-
-> **Modelo mental:** Un programa en disco es una **receta impresa en papel**; un proceso es el **cocinero ejecutando esa receta en este instante**. Puedes abrir diez ventanas del navegador desde una sola app instalada: un programa, diez procesos independientes en RAM.
+**Modelo mental:** Un programa en disco es una **receta impresa en papel**; un proceso es el **cocinero ejecutando esa receta en este instante**. Puedes abrir diez ventanas del navegador desde una sola app instalada: un programa, diez procesos independientes en RAM.
 
 #### Cómo funciona
 
@@ -41,32 +35,56 @@ flowchart LR
 2. **Instanciación por el SO:** Al lanzar un comando, el sistema operativo crea un espacio aislado en RAM, le asigna un número identificador (`PID`) y le da turnos de CPU.
 3. **Finalización medible:** Cuando el proceso acaba, libera la RAM y devuelve un número (`exit code`): `0` si todo salió bien, distinto de `0` si algo falló.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Programa:** Conjunto de instrucciones almacenadas en un archivo en disco de forma pasiva.
 - **Proceso:** Instancia activa de un programa ejecutándose en memoria RAM con su propio `PID`.
 - **PID (Process ID):** Número entero único que el sistema operativo asigna a cada proceso mientras vive.
 
+#### Vista previa visual: Programa en disco vs Procesos activos en RAM
 
-> **En 60 segundos:** **Qué resuelve:** entender cómo piensa un computador (archivos, procesos, algoritmos y redes) antes de pelearte con un framework. **Úsalo** como cimiento universal. **Evita** memorizar comandos sin comprender qué entra y qué sale.
+Un mismo archivo guardado en disco puede lanzarse varias veces; cada ejecución crea un **proceso independiente en RAM** con su propio `PID`. Haz clic en **Ejecutar programa** para verlo:
 
-> **Sí vs No:**
-> - Sí — Verifica primero tu carpeta actual (`pwd`) y entiende el error exacto que imprime la terminal antes de cambiar código al azar.
-> - No — Copiar y pegar soluciones de foros sin leer el mensaje de error ni reproducir el fallo paso a paso.
-
-> **Predice antes de ejecutar:** Si ejecutas un programa en terminal y devuelve código de salida `0`, ¿significa que imprimió texto vacío o que terminó sin errores?
->
-> Respuesta: Significa que terminó **sin errores** (en Unix/Linux/macOS/Windows, `0` = éxito y cualquier número distinto de `0` = fallo), sin importar cuánto texto imprimió.
-
-> **Consejo de comunidad y producción:** En comunidades como `r/learnprogramming` y canales como **MoureDev** y **HolaMundo**, el consejo #1 para principiantes es salir rápido del *Tutorial Hell*: después de cada lección, cierra la guía y escribe una variación mínima desde cero aunque te equivoques; depurar tus propios errores es donde realmente se fija el aprendizaje. Referentes recomendados en YouTube: [MoureDev](https://www.youtube.com/@mouredev) · [HolaMundo](https://www.youtube.com/@HolaMundoDev).
+```preview
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; }
+  .box { border: 1px solid var(--border); background: var(--card); border-radius: 10px; padding: 12px; }
+  .title { font-weight: 700; font-size: 13px; margin: 0 0 8px; }
+  .file { font-family: monospace; font-size: 12px; padding: 8px; border: 1px dashed var(--accent); border-radius: 6px; margin-bottom: 10px; }
+  .btn { background: var(--accent); color: #fff; border: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; }
+  .proc { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; font-size: 12px; }
+  .kill { background: transparent; color: #ef4444; border: 1px solid #ef4444; border-radius: 4px; padding: 2px 6px; cursor: pointer; font-size: 11px; }
+</style>
+<div class="grid">
+  <div class="box">
+    <p class="title">Disco (pasivo)</p>
+    <div class="file">Entorno.java (1 archivo)</div>
+    <button class="btn" id="run">▶ Ejecutar programa</button>
+  </div>
+  <div class="box">
+    <p class="title">Memoria RAM (procesos vivos)</p>
+    <div id="ram"></div>
+  </div>
+</div>
+<script>
+  const ram = document.getElementById('ram');
+  let nextPid = 48210;
+  function spawn() {
+    const pid = nextPid;
+    nextPid += Math.floor(Math.random() * 19) + 3;
+    const row = document.createElement('div');
+    row.className = 'proc';
+    row.innerHTML = '<span><strong>PID ' + pid + '</strong> · Entorno.java (activo)</span><button class="kill">Finalizar (exit 0)</button>';
+    row.querySelector('.kill').onclick = () => row.remove();
+    ram.appendChild(row);
+  }
+  document.getElementById('run').onclick = spawn;
+  spawn();
+</script>
+```
 
 [Laboratorio visual interactivo: Comparador de Complejidad Big-O en vivo](/visuals/temas/foundations/cpu-memoria-complejidad-lab.html)
 
 [Laboratorio visual interactivo: Maquetación CSS (Box Model, Flexbox y CSS Grid)](/visuals/temas/frontend/maquetacion-css-lab.html)
-
-#### Método de estudio activo y productividad desde el día 1
-- **Método Shadow Study + Bitácora de errores:** estudia en bloques cortos de 45–50 minutos construyendo código real; cuando un comando o prueba falle, anota el error y su causa raíz en tu bitácora y repite el ejercicio en 48 horas.
-- **Atajos esenciales de VS Code:** `Ctrl/Cmd+P` (abrir archivo), `Ctrl/Cmd+Shift+P` (paleta de comandos), `Ctrl/Cmd+` ` (terminal integrada) y `F2` (renombrar símbolo de forma segura).
-- **Práctica abierta complementaria:** refuerza ejercicios cortos en [Exercism](https://exercism.org/), consulta sintaxis rápida en [QuickRef.me](https://quickref.me/) y prueba APIs sin nube usando [Bruno](https://www.usebruno.com/).
 
 </details>
 
@@ -74,8 +92,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
 #### Paso 0 — Prepara tu carpeta viva (solo la primera vez)
 
@@ -85,7 +101,7 @@ mkdir -p ~/labs/foundations/aurora-base && cd ~/labs/foundations/aurora-base
 pwd
 ```
 
-> **Verificación:** Debes ver `openjdk 25` (o superior) y la ruta terminada en `labs/foundations/aurora-base`. Si `java` dice *command not found*, cierra y reabre la terminal tras instalar JDK 25.
+**Verificación:** Debes ver `openjdk 25` (o superior) y la ruta terminada en `labs/foundations/aurora-base`. Si `java` dice *command not found*, cierra y reabre la terminal tras instalar JDK 25.
 
 Crea una carpeta de trabajo y ejecuta un pequeño programa Java que imprima su propio PID y la ruta de trabajo:
 
@@ -100,21 +116,18 @@ EOF
 java Entorno.java
 ```
 
-> **Salida esperada:**
-> ```text
-> PID actual: 48210
-> Carpeta: .../primera-sesion
-> ```
-> (El número `PID` cambia en cada ejecución porque el SO crea un proceso nuevo cada vez.)
+**Salida esperada:**
+```text
+PID actual: 48210
+Carpeta: .../primera-sesion
+```
+(El número `PID` cambia en cada ejecución porque el SO crea un proceso nuevo cada vez.)
 
 > **Trampa común:** Editar el código fuente en VS Code y esperar que un proceso ya abierto en otra pestaña refleje el cambio sin volver a ejecutarlo. Modificar el disco no actualiza un proceso que ya está corriendo en RAM.
 
-> **Si algo falla:**
-> - **`error: class Entorno is public...` o fallo al compilar `IO.println`:** Confirma con `java --version` que tienes **JDK 25+** (Java 21 no incluye `IO.println` directo sin clase).
-> - **La terminal dice `file not found: Entorno.java`:** Ejecuta `pwd` y `ls` para verificar que estás dentro de `primera-sesion` donde creaste el archivo.
-
-> **Dudas frecuentes:**
-> - *¿Puedo tener dos veces abierto VS Code o Chrome?* Sí: el sistema operativo crea procesos hijos o separados con distinto PID compartiendo el mismo archivo ejecutable del disco.
+**Si algo falla:**
+- **`error: class Entorno is public...` o fallo al compilar `IO.println`:** Confirma con `java --version` que tienes **JDK 25+** (Java 21 no incluye `IO.println` directo sin clase).
+- **La terminal dice `file not found: Entorno.java`:** Ejecuta `pwd` y `ls` para verificar que estás dentro de `primera-sesion` donde creaste el archivo.
 
 #### Ejercicio verificable 1
 Si ejecutas `java Entorno.java` dos veces seguidas, ¿el número de `PID actual` impreso en pantalla será idéntico o distinto?
@@ -133,11 +146,9 @@ Al finalizar este tema podrás:
 - recordar por qué olvidar **guardar** hace que Java ejecute la versión anterior;
 - leer el número de línea en un error de compilación y corregirlo rápido.
 
-> **Antes de seguir:** Llamamos **código fuente** al texto legible por humanos que escribes tú (`.java`), y **compilar** al paso automático que verifica la sintaxis antes de ejecutarlo.
+**Problema real:** Cambias un texto en `Saludo.java`, corres `java Saludo.java` y sigue imprimiendo la frase vieja; miras el archivo, juras que "ya lo cambiaste", pero el punto blanco de la pestaña en VS Code indica que **no estaba guardado en disco**.
 
-> **Problema real:** Cambias un texto en `Saludo.java`, corres `java Saludo.java` y sigue imprimiendo la frase vieja; miras el archivo, juras que "ya lo cambiaste", pero el punto blanco de la pestaña en VS Code indica que **no estaba guardado en disco**.
-
-> **Modelo mental:** La terminal jamás lee lo que flota sin guardar en tu editor: lee únicamente los bytes grabados en el disco. Y Java primero revisa la gramática completa del archivo (compilación) antes de ejecutar la primera línea. Si la gramática falla en la línea 3, **nada** del programa llega a ejecutarse.
+**Modelo mental:** La terminal jamás lee lo que flota sin guardar en tu editor: lee únicamente los bytes grabados en el disco. Y Java primero revisa la gramática completa del archivo (compilación) antes de ejecutar la primera línea. Si la gramática falla en la línea 3, **nada** del programa llega a ejecutarse.
 
 #### Cómo funciona
 
@@ -152,7 +163,7 @@ flowchart LR
 2. **Compilación rápida:** `java Saludo.java` detecta que es un archivo `.java`, revisa llaves, puntos y comas y tipos en memoria y lo traduce a *bytecode*.
 3. **Ejecución aislada:** Si no hubo errores de sintaxis, la JVM (Máquina Virtual de Java) arranca el programa desde `main`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Código fuente:** Archivo de texto editable (`.java`) pensado para que lo lea y mantenga el programador.
 - **Error de compilación:** Fallo detectado antes de ejecutar (como olvidar un `;` o cerrar unas comillas); el programa no arranca hasta corregirlo.
 
@@ -162,8 +173,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Crea `Saludo.java`, ejecútalo y luego provoca a propósito un error olvidando cerrar un paréntesis o punto y coma:
 
@@ -176,20 +185,17 @@ EOF
 java Saludo.java
 ```
 
-> **Salida esperada:**
-> ```text
-> Primera corrida limpia
-> ```
+**Salida esperada:**
+```text
+Primera corrida limpia
+```
 
 Ahora quita temporalmente el `;` final de la línea 2, guarda y vuelve a ejecutar `java Saludo.java` para ver el formato del mensaje de error (`Saludo.java:2: error: ';' expected`), corrígelo y vuelve a correr.
 
 > **Trampa común:** Compilar dos veces seguidas asumiendo que "algo cambió" cuando en VS Code aparece un punto sólido en la pestaña del archivo (cambios sin guardar). Activa **File → Auto Save** para evitar ese error para siempre.
 
-> **Si algo falla:**
-> - **Java apunta a la línea siguiente al olvido:** Un `;` faltante en la línea 2 suele reportarse en la línea 2 o al comienzo de la línea 3; revisa siempre la línea señalada y la anterior.
-
-> **Dudas frecuentes:**
-> - *¿Si uso `java Saludo.java` crea archivos `.class` basura en mi carpeta?* No; el lanzador de archivo único de Java compila en memoria sin llenar tu carpeta de `.class`.
+**Si algo falla:**
+- **Java apunta a la línea siguiente al olvido:** Un `;` faltante en la línea 2 suele reportarse en la línea 2 o al comienzo de la línea 3; revisa siempre la línea señalada y la anterior.
 
 #### Ejercicio verificable 2
 Si te falta un punto y coma (`;`) en la línea 5, pero la línea 2 tiene `IO.println("Inicio");`, ¿se imprime `"Inicio"` antes de detenerse?
@@ -208,11 +214,9 @@ Al finalizar este tema podrás:
 - navegar sin perderte usando `pwd`, `ls`, `cd ..` y `cd ~`;
 - entender por qué el mismo comando relativo funciona desde una carpeta y falla desde otra.
 
-> **Antes de seguir:** Tu terminal siempre está "parada" en exactamente **una carpeta actual** (*working directory*). Puedes ver cuál es en cualquier instante escribiendo `pwd`.
+**Problema real:** Ejecutas `java Saludo.java` y recibes `error: file not found: Saludo.java` aunque estás viendo el archivo abierto frente a ti en el editor; la terminal quedó parada en tu carpeta personal en lugar de entrar dentro de `primera-sesion`.
 
-> **Problema real:** Ejecutas `java Saludo.java` y recibes `error: file not found: Saludo.java` aunque estás viendo el archivo abierto frente a ti en el editor; la terminal quedó parada en tu carpeta personal en lugar de entrar dentro de `primera-sesion`.
-
-> **Modelo mental:** Una **ruta absoluta** es una dirección postal completa (`Calle Mayor 10, Madrid` — funciona estés donde estés). Una **ruta relativa** es una indicación relativa (`gira a la derecha aquí` — depende por completo de dónde estés parado al decirla). `.` significa "aquí", `..` significa "la carpeta padre arriba" y `~` significa "tu carpeta personal".
+**Modelo mental:** Una **ruta absoluta** es una dirección postal completa (`Calle Mayor 10, Madrid` — funciona estés donde estés). Una **ruta relativa** es una indicación relativa (`gira a la derecha aquí` — depende por completo de dónde estés parado al decirla). `.` significa "aquí", `..` significa "la carpeta padre arriba" y `~` significa "tu carpeta personal".
 
 #### Cómo funciona
 
@@ -228,7 +232,7 @@ flowchart LR
 2. **Navegación explícita:** `cd subcarpeta` baja un nivel; `cd ..` sube un nivel hacia la carpeta madre; `cd` sin argumentos vuelve a tu carpeta personal (`~`).
 3. **Inspección rápida (`ls`):** Antes de ejecutar o borrar nada, lista los archivos presentes en tu ubicación real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Working directory (`pwd`):** Carpeta en la que está situada tu terminal en un momento dado y desde donde se resuelven las rutas relativas.
 - **Ruta relativa vs absoluta:** La absoluta empieza desde la raíz del sistema (`/`); la relativa depende de `pwd`.
 
@@ -238,8 +242,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Prueba cómo cambia el alcance de un archivo relativo al subir y volver a entrar de carpeta:
 
@@ -252,15 +254,12 @@ cd ..
 ls
 ```
 
-> **Salida esperada:** `pwd` muestra primero `.../primera-sesion`, luego `.../primera-sesion/subcarpeta`, y tras `cd ..` vuelves al directorio original donde `ls` lista `Entorno.java`, `Saludo.java` y `subcarpeta`.
+**Salida esperada:** `pwd` muestra primero `.../primera-sesion`, luego `.../primera-sesion/subcarpeta`, y tras `cd ..` vuelves al directorio original donde `ls` lista `Entorno.java`, `Saludo.java` y `subcarpeta`.
 
-> **Trampa común:** Poner espacios o acentos raros en nombres de carpetas de proyectos (`Mi Proyecto Nuevo/`) y luego olvidarlos sin comillas en terminal, provocando que Bash busque tres carpetas distintas (`Mi`, `Proyecto`, `Nuevo/`). Usa minúsculas y guiones (`mi-proyecto`).
+**Trampa común:** Poner espacios o acentos raros en nombres de carpetas de proyectos (`Mi Proyecto Nuevo/`) y luego olvidarlos sin comillas en terminal, provocando que Bash busque tres carpetas distintas (`Mi`, `Proyecto`, `Nuevo/`). Usa minúsculas y guiones (`mi-proyecto`).
 
-> **Si algo falla:**
-> - **`cd: no such file or directory`:** Comprueba mayúsculas/minúsculas con `ls` (en Linux/Docker `Saludo.java` y `saludo.java` son archivos distintos).
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito escribir mal nombres largos de carpetas o archivos?* Escribe las 2 o 3 primeras letras y pulsa la tecla `Tab` para que la terminal lo autocomplete exacto.
+**Si algo falla:**
+- **`cd: no such file or directory`:** Comprueba mayúsculas/minúsculas con `ls` (en Linux/Docker `Saludo.java` y `saludo.java` son archivos distintos).
 
 #### Ejercicio verificable 3
 Si estás en `/home/ana/proyectos/web`, ¿a qué ruta exacta apunta el comando `cd ..`?
@@ -279,11 +278,9 @@ Al finalizar este tema podrás:
 - consultar el código de salida de un comando con `$?` en Bash/Zsh (`$LASTEXITCODE` en PowerShell);
 - entender por qué nunca debes copiar comandos de internet sin identificar primero sus flags peligrosos.
 
-> **Antes de seguir:** La terminal divide lo que escribes usando los **espacios**: la primera palabra es siempre qué programa quieres arrancar; todo lo demás son datos u opciones que recibe ese programa.
+**Problema real:** Un alumno pega `rm -rf build /` con un espacio accidental antes de `/` o ejecuta un comando destructivo pensando que `-r` significaba "reporte", cuando en realidad activa el modo recursivo sin confirmación.
 
-> **Problema real:** Un alumno pega `rm -rf build /` con un espacio accidental antes de `/` o ejecuta un comando destructivo pensando que `-r` significaba "reporte", cuando en realidad activa el modo recursivo sin confirmación.
-
-> **Modelo mental:** Un comando funciona igual que llamar a una función por teclado: `[nombre del programa] [-banderas de comportamiento] [archivos o datos objetivo]`. Cuando termina, el programa devuelve silenciosamente un **código de salida** (`0` = éxito; distinto de `0` = falló y por qué).
+**Modelo mental:** Un comando funciona igual que llamar a una función por teclado: `[nombre del programa] [-banderas de comportamiento] [archivos o datos objetivo]`. Cuando termina, el programa devuelve silenciosamente un **código de salida** (`0` = éxito; distinto de `0` = falló y por qué).
 
 #### Cómo funciona
 
@@ -299,7 +296,7 @@ flowchart LR
 2. **Flags (`-l`, `--version`, `--help`):** Suelen empezar por `-` (una letra) o `--` (palabra completa) y alteran *cómo* trabaja el programa.
 3. **Argumentos y `$?`:** Indican los archivos o valores de entrada; al terminar, `echo $?` revela si tuvo éxito (`0`) o falló (`!= 0`).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Flag (bandera u opción):** Parámetro precedido por `-` o `--` que activa un comportamiento específico (ej. `-p` en `mkdir -p` crea carpetas intermedias sin fallar si ya existen).
 - **Código de salida (exit code):** Entero entre `0` y `255` devuelto al terminar un comando; los pipelines de CI detienen un despliegue apenas ven un valor distinto de `0`.
 
@@ -310,8 +307,6 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 Comprueba la diferencia entre una ejecución exitosa (`0`) y una fallida mirando `$?`:
 
 ```bash
@@ -320,21 +315,18 @@ echo "Salida comando válido: $?"
 ls no-existe.txt 2>/dev/null || echo "Salida tras error: $?"
 ```
 
-> **Salida esperada:**
-> ```text
-> Saludo.java
-> Salida comando válido: 0
-> Salida tras error: 1
-> ```
-> (En macOS/BSD `ls` devuelve `1`; en GNU/Linux devuelve `2`: en ambos casos es distinto de cero.)
+**Salida esperada:**
+```text
+Saludo.java
+Salida comando válido: 0
+Salida tras error: 1
+```
+(En macOS/BSD `ls` devuelve `1`; en GNU/Linux devuelve `2`: en ambos casos es distinto de cero.)
 
-> **Trampa común:** Ejecutar `mkdir carpeta` dentro de un script cuando la carpeta madre aún no existe o cuando la carpeta ya fue creada, haciendo que el script aborte con error. Usa `mkdir -p ruta/anidada` para hacerlo seguro e idempotente.
+**Trampa común:** Ejecutar `mkdir carpeta` dentro de un script cuando la carpeta madre aún no existe o cuando la carpeta ya fue creada, haciendo que el script aborte con error. Usa `mkdir -p ruta/anidada` para hacerlo seguro e idempotente.
 
-> **Si algo falla:**
-> - **No sabes qué hace una bandera:** Ejecuta `<programa> --help | head -n 20` antes de correr el comando real sobre tus archivos.
-
-> **Dudas frecuentes:**
-> - *¿Por qué un comando exitoso a veces no imprime absolutamente nada?* En la cultura UNIX ("ninguna noticia es buena noticia"), si un comando como `mkdir` o `cp` no reporta error, tuvo éxito (`$? = 0`).
+**Si algo falla:**
+- **No sabes qué hace una bandera:** Ejecuta `<programa> --help | head -n 20` antes de correr el comando real sobre tus archivos.
 
 #### Ejercicio verificable 4
 Por convención universal en terminales UNIX, Linux, macOS y pipelines CI/CD, ¿qué número exacto de código de salida (`$?`) indica que un comando terminó **sin errores**?
@@ -353,11 +345,9 @@ Al finalizar este tema podrás:
 - distinguir un error de **compilación** de una **excepción en ejecución** (como `NumberFormatException` o división por cero);
 - redactar un `README.md` corto con comando, salida observada y error diagnosticado como evidencia reproducible.
 
-> **Antes de seguir:** `IO.println(...)` escribe texto en pantalla; `IO.readln("Mensaje: ")` espera a que escribas una línea por teclado y te la devuelve como texto (`String`). Para hacer cuentas con un texto numérico primero lo conviertes con `Integer.parseInt(texto)`.
+**Problema real:** Pides la edad o cantidad de unidades por consola, un usuario pulsa Enter vacío o escribe `"abc"`, y la aplicación explota con una traza gigante roja llamada *stack trace*; un principiante entra en pánico y cierra todo en vez de leer la primera línea de la excepción.
 
-> **Problema real:** Pides la edad o cantidad de unidades por consola, un usuario pulsa Enter vacío o escribe `"abc"`, y la aplicación explota con una traza gigante roja llamada *stack trace*; un principiante entra en pánico y cierra todo en vez de leer la primera línea de la excepción.
-
-> **Modelo mental:** Todo programa útil tiene entrada → transformación → salida. Un error en ejecución ocurre cuando tu sintaxis era válida pero los **datos** rompieron una suposición (por ejemplo intentar convertir `"hola"` a entero). Un buen programador lee dos cosas del *stack trace*: el nombre del error (arriba) y el archivo con línea exacta donde nació en **tu** código.
+**Modelo mental:** Todo programa útil tiene entrada → transformación → salida. Un error en ejecución ocurre cuando tu sintaxis era válida pero los **datos** rompieron una suposición (por ejemplo intentar convertir `"hola"` a entero). Un buen programador lee dos cosas del *stack trace*: el nombre del error (arriba) y el archivo con línea exacta donde nació en **tu** código.
 
 #### Cómo funciona
 
@@ -372,7 +362,7 @@ flowchart LR
 2. **Validación de frontera:** Convertir texto externo a número es una frontera peligrosa; si no es dígito válido, Java lanza `NumberFormatException`.
 3. **Lectura del fallo y evidencia:** Anotas qué entrada causó qué error y qué línea señaló el *stack trace*, convirtiendo cada fallo en diagnóstico reutilizable.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Stack trace:** Informe ordenado que imprime la JVM cuando ocurre un error en ejecución, mostrando el tipo de fallo y la pila exacta de líneas por donde pasó.
 - **Evidencia reproducible:** Registro mínimo (comando ejecutado + entrada + salida obtenida) que permite a otra persona ver exactamente lo mismo que viste tú.
 
@@ -382,8 +372,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Escribe `Registro.java`, ejecútalo primero con un número válido y luego escribe `"abc"` cuando pida unidades para leer el stack trace real:
 
@@ -399,19 +387,16 @@ EOF
 printf "Teclado\n3\n" | java Registro.java
 ```
 
-> **Salida esperada:**
-> ```text
-> Producto: Unidades: Registrado: Teclado x3
-> ```
-> Si envías `"abc"`, verás: `Exception in thread "main" java.lang.NumberFormatException: For input string: "abc" at Registro.main(Registro.java:4)`.
+**Salida esperada:**
+```text
+Producto: Unidades: Registrado: Teclado x3
+```
+Si envías `"abc"`, verás: `Exception in thread "main" java.lang.NumberFormatException: For input string: "abc" at Registro.main(Registro.java:4)`.
 
-> **Trampa común:** Copiar solo la frase *"no me funcionó"* cuando pides ayuda o reportas un bug. Sin incluir el comando exacto, la entrada y las 3 primeras líneas del error nadie puede reproducir ni ayudarte a la primera.
+**Trampa común:** Copiar solo la frase *"no me funcionó"* cuando pides ayuda o reportas un bug. Sin incluir el comando exacto, la entrada y las 3 primeras líneas del error nadie puede reproducir ni ayudarte a la primera.
 
-> **Si algo falla:**
-> - **El programa se queda "colgado" sin hacer nada:** Está esperando a que escribas algo tras `IO.readln` y pulses Enter.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `printf "Teclado\n3\n" | java Registro.java`?* Simula que escribiste `Teclado`, Enter, `3`, Enter sin tener que teclearlo a mano en cada prueba.
+**Si algo falla:**
+- **El programa se queda "colgado" sin hacer nada:** Está esperando a que escribas algo tras `IO.readln` y pulses Enter.
 
 #### Ejercicio verificable 5
 Al pasar `"abc"` a `Integer.parseInt("abc")`, ¿qué nombre exacto de excepción lanza Java en ejecución?
@@ -430,11 +415,9 @@ Al finalizar este tema podrás:
 - activar el guardado automático (`files.autoSave = afterDelay`) en `.vscode/settings.json`;
 - evitar la desincronización clásica entre lo que ves en pantalla y lo que hay realmente en disco.
 
-> **Antes de seguir:** VS Code guarda tus preferencias del proyecto en una carpeta oculta llamada `.vscode/settings.json` en formato JSON (pares `"clave": valor`).
+**Problema real:** Compartes proyecto con otro compañero; tú usas tabuladores y no guardas automático, él usa espacios y Auto Save, y la mitad de sus cambios se ven distintos o compilas versiones desfasadas sin darte cuenta.
 
-> **Problema real:** Compartes proyecto con otro compañero; tú usas tabuladores y no guardas automático, él usa espacios y Auto Save, y la mitad de sus cambios se ven distintos o compilas versiones desfasadas sin darte cuenta.
-
-> **Modelo mental:** La **Paleta de Comandos** (`Cmd/Ctrl+Shift+P`) es el equivalente de una terminal dentro del editor: en vez de memorizar diez menús ocultos, escribes la acción que quieres (`Toggle Terminal`, `Format Document`) y ves su atajo real al lado. Y `.vscode/settings.json` convierte el comportamiento del editor en archivo reproducible para todo tu equipo.
+**Modelo mental:** La **Paleta de Comandos** (`Cmd/Ctrl+Shift+P`) es el equivalente de una terminal dentro del editor: en vez de memorizar diez menús ocultos, escribes la acción que quieres (`Toggle Terminal`, `Format Document`) y ves su atajo real al lado. Y `.vscode/settings.json` convierte el comportamiento del editor en archivo reproducible para todo tu equipo.
 
 #### Cómo funciona
 
@@ -448,7 +431,7 @@ flowchart LR
 2. **Guardado automático:** `afterDelay` escribe tus cambios al disco tras `500 ms` de pausa sin esperar a que pulses `Ctrl+S`.
 3. **Diagnóstico editor vs disco:** Si alguna vez dudas si un cambio se guardó, `cat Archivo.java` en terminal muestra la verdad absoluta del disco.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Paleta de Comandos:** Buscador global de acciones en VS Code accesible con `Cmd+Shift+P` (macOS) o `Ctrl+Shift+P` (Windows/Linux).
 - **Buffer vs disco:** El *buffer* es lo que editas en pantalla en RAM; el archivo en *disco* es lo único que leen `java`, `git` y la terminal.
 
@@ -458,8 +441,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Crea una configuración mínima `.vscode/settings.json` para tu carpeta de trabajo y verifícala desde terminal:
 
@@ -474,15 +455,12 @@ EOF
 cat .vscode/settings.json
 ```
 
-> **Salida esperada:** Muestra el objeto JSON con `files.autoSave` en `"afterDelay"` y `files.autoSaveDelay` en `500`.
+**Salida esperada:** Muestra el objeto JSON con `files.autoSave` en `"afterDelay"` y `files.autoSaveDelay` en `500`.
 
-> **Trampa común:** Editar un archivo en una carpeta y abrir una terminal apuntando a otra copia distinta del proyecto con el mismo nombre; revisas `Entorno.java` arriba, corres `java Entorno.java` abajo y cambias horas el archivo equivocado. Confirma siempre la ruta con `pwd` dentro de la terminal integrada.
+**Trampa común:** Editar un archivo en una carpeta y abrir una terminal apuntando a otra copia distinta del proyecto con el mismo nombre; revisas `Entorno.java` arriba, corres `java Entorno.java` abajo y cambias horas el archivo equivocado. Confirma siempre la ruta con `pwd` dentro de la terminal integrada.
 
-> **Si algo falla:**
-> - **VS Code marca llaves rojas en `settings.json`:** Verifica comillas dobles `"` en claves y valores de texto y que no falte ninguna coma separando propiedades.
-
-> **Dudas frecuentes:**
-> - *¿`.vscode/settings.json` sirve solo en mi máquina o se puede subir a Git?* Compartirlo en Git asegura que todo el equipo use el mismo formato y guardado automático sin discutir estilo.
+**Si algo falla:**
+- **VS Code marca llaves rojas en `settings.json`:** Verifica comillas dobles `"` en claves y valores de texto y que no falte ninguna coma separando propiedades.
 
 #### Ejercicio verificable 6
 En VS Code, ¿qué valor de la propiedad `"files.autoSave"` guarda tus cambios automáticamente tras unos milisegundos sin tener que pulsar `Ctrl+S` / `Cmd+S`?
@@ -499,4 +477,40 @@ Cierra tu primera carpeta `primera-sesion` verificando que puedes demostrar por 
 2. Provocar un error de compilación y un `NumberFormatException` leyendo en ambos qué línea exacta señaló Java.
 3. Escribir un `README.md` de 5 líneas con el comando que corriste, su salida real y la corrección del error provocado.
 
-> **Hacia dónde vamos:** En el [Módulo 1: Lógica y programación](/curso/foundations/1) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Pensamiento computacional y programación**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Cómo funciona tu entorno de desarrollo** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Cómo funciona tu entorno de desarrollo** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Cómo funciona tu entorno de desarrollo** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

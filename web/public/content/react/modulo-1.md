@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 0: JSX y componentes](/curso/react/0) cerraste *Práctica verificable de JSX y componentes*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Estado local y el ciclo de render**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: useState y actualizaciones funcionales · Básico · 45 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Evitar pérdidas de incrementos cuando un mismo manejador de eventos encola varias actualizaciones consecutivas sobre el mismo estado en `FormularioConfirmacion`.
 - Explicar cómo React procesa la cola de actualizadores funcionales antes de calcular el siguiente render.
 
-> **Problema real:** Un botón de reintento en `FormularioConfirmacion` llama dos veces a `setIntentos(intentos + 1)` dentro del mismo manejador (por ejemplo, al combinar un intento automático y uno manual). Aunque el usuario espera que el contador suba en 2, solo sube en 1 porque ambas llamadas leen el mismo valor congelado de `intentos` del render actual.
+**Problema real:** Un botón de reintento en `FormularioConfirmacion` llama dos veces a `setIntentos(intentos + 1)` dentro del mismo manejador (por ejemplo, al combinar un intento automático y uno manual). Aunque el usuario espera que el contador suba en 2, solo sube en 1 porque ambas llamadas leen el mismo valor congelado de `intentos` del render actual.
 
-> **Modelo mental:** Cada llamada a `setState` no muta la variable de estado inmediatamente, sino que encola una actualización para el próximo render. Si pasas un valor (`intentos + 1`), reemplazas la cola con ese número calculado ahora; si pasas una función (`i => i + 1`), React la ejecuta en orden pasándole el resultado de la actualización anterior en la cola.
+**Modelo mental:** Cada llamada a `setState` no muta la variable de estado inmediatamente, sino que encola una actualización para el próximo render. Si pasas un valor (`intentos + 1`), reemplazas la cola con ese número calculado ahora; si pasas una función (`i => i + 1`), React la ejecuta en orden pasándole el resultado de la actualización anterior en la cola.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Actualización funcional:** Forma de invocar el setter de `useState` pasando un callback `(prev => next)` que recibe el último estado pendiente en la cola.
 - **Cola de actualizaciones:** Lista interna en la que React acumula todas las llamadas a `setState` disparadas antes del siguiente ciclo de render.
 - **Clausura de render (stale closure):** Captura del valor de una variable de estado perteneciente al render en que se creó el manejador, que no cambia aunque llames al setter dentro del mismo evento.
@@ -51,15 +48,44 @@ graph TD
 2. **Encadenamiento sobre el estado pendiente en la forma funcional:** Al pasar `setIntentos(i => i + 1)` dos veces, React encola dos funciones actualizadoras; al procesar la cola, la primera recibe `0` y devuelve `1`, y la segunda recibe ese `1` pendiente y devuelve `2`.
 3. **Regla práctica:** Siempre que el nuevo valor dependa del valor anterior (contadores, toggles, listas), usa la forma funcional `prev => ...` para evitar sobrescrituras por estado obsoleto.
 
-
 [Laboratorio visual interactivo: Simula setState estático vs funcional y bailout](/visuals/temas/react/ciclo-render-estado.html)
+
+#### Vista previa visual: Actualización funcional `setCount(c => c + 1)` e Input Controlado
+
+Compara pulsar **+3 con valor capturado** (se queda en `+1` por instantánea de render) frente a **+3 con actualización funcional** (`c => c + 1`):
+
+```preview
+<style>
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .num { font-size: 22px; font-weight: 800; color: var(--accent); min-width: 36px; text-align: center; }
+  button { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; font-size: 12px; }
+  input { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); width: 200px; }
+</style>
+<div class="row">
+  <span class="num" id="n">0</span>
+  <button id="bug">+3 (instantánea: count + 1)</button>
+  <button id="ok">+3 (funcional: c => c + 1)</button>
+  <button id="rst">Reset</button>
+</div>
+<div class="row">
+  <input id="inp" placeholder="Input controlado..." />
+  <span style="font-size:13px">Vista en vivo: <strong id="mirror">(vacío)</strong></span>
+</div>
+<script>
+  let count = 0;
+  const n = document.getElementById('n');
+  const paint = () => { n.textContent = count; };
+  document.getElementById('bug').onclick = () => { const snap = count; count = snap + 1; count = snap + 1; count = snap + 1; paint(); };
+  document.getElementById('ok').onclick = () => { [1,2,3].forEach(() => { count = count + 1; }); paint(); };
+  document.getElementById('rst').onclick = () => { count = 0; paint(); };
+  document.getElementById('inp').oninput = (e) => { document.getElementById('mirror').textContent = e.target.value || '(vacío)'; };
+</script>
+```
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Objetivo observable
 Al finalizar vas a construir un contador de "intentos de confirmación" en `FormularioConfirmacion` que se incremente correctamente cuando un mismo manejador lo actualiza dos veces. Prerrequisitos: Módulo 0 completo.
@@ -87,12 +113,11 @@ Al finalizar este tema podrás:
 - Verificar con trazas en consola y DevTools que una ejecución de `FormularioConfirmacion` no implica necesariamente mutaciones en el DOM.
 - Comprender por qué React puede invocar la función de render más de una vez (por ejemplo en `StrictMode`) sin duplicar cambios en pantalla.
 
-> **Problema real:** Un desarrollador coloca una llamada a `analytics.track('vista')` directamente en el cuerpo de `FormularioConfirmacion` pensando que el componente solo se ejecuta cuando cambia lo que ve el usuario. En producción, cada re-render del padre o doble render de desarrollo dispara eventos duplicados aunque el DOM del formulario no haya cambiado ni un píxel.
+**Problema real:** Un desarrollador coloca una llamada a `analytics.track('vista')` directamente en el cuerpo de `FormularioConfirmacion` pensando que el componente solo se ejecuta cuando cambia lo que ve el usuario. En producción, cada re-render del padre o doble render de desarrollo dispara eventos duplicados aunque el DOM del formulario no haya cambiado ni un píxel.
 
-> **Modelo mental:** Renderizar en React es calcular una descripción en memoria del árbol de UI llamando a tu función; hacer commit es el paso posterior donde React aplica al DOM solo los parches estrictamente necesarios. Si el árbol calculado coincide con el anterior, el commit no toca el DOM.
+**Modelo mental:** Renderizar en React es calcular una descripción en memoria del árbol de UI llamando a tu función; hacer commit es el paso posterior donde React aplica al DOM solo los parches estrictamente necesarios. Si el árbol calculado coincide con el anterior, el commit no toca el DOM.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Fase de render:** Ejecución de las funciones de los componentes para generar un nuevo árbol de elementos React en memoria; debe ser pura y sin efectos secundarios.
 - **Fase de commit:** Momento en el que React sincroniza las diferencias detectadas durante la reconciliación con el DOM real del navegador.
 - **Bailout de render:** Optimización interna por la cual React evita trabajo adicional cuando un cambio de estado devuelve exactamente el mismo valor (`Object.is`) o no produce cambios en el DOM.
@@ -138,8 +163,6 @@ El render puede ejecutarse (y tu `console.log` puede correr, incluso varias vece
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Objetivo observable
 Al finalizar vas a demostrar con un `console.log` dentro de `FormularioConfirmacion` que ejecutar la función del componente (render) no siempre produce un cambio visible en el DOM (commit). Prerrequisitos: Tema 1 de este módulo.
 
@@ -166,12 +189,11 @@ Al finalizar este tema podrás:
 - Entender cómo el batching automático de React 18+ abarca también callbacks asíncronos (`setTimeout`, `Promise`, eventos nativos).
 - Evitar estados intermedios inconsistentes en pantalla al actualizar varias variables relacionadas (`enviando`, `intentos`, `error`) juntas.
 
-> **Problema real:** En `FormularioConfirmacion`, al pulsar Enviar se ejecutan `setEnviando(true)`, `setIntentos(i => i + 1)` y `setError(null)`. Sin batching, el usuario vería parpadeos intermedios con el botón cargando mientras aún aparece el mensaje de error anterior, además de pagar tres renders en lugar de uno.
+**Problema real:** En `FormularioConfirmacion`, al pulsar Enviar se ejecutan `setEnviando(true)`, `setIntentos(i => i + 1)` y `setError(null)`. Sin batching, el usuario vería parpadeos intermedios con el botón cargando mientras aún aparece el mensaje de error anterior, además de pagar tres renders en lugar de uno.
 
-> **Modelo mental:** React actúa como un camarero que anota todo tu pedido antes de ir a la cocina: espera a que termine el manejador actual (o la microtarea asíncrona en React 18+) para procesar juntas todas las actualizaciones pendientes y producir un único render consistente.
+**Modelo mental:** React actúa como un camarero que anota todo tu pedido antes de ir a la cocina: espera a que termine el manejador actual (o la microtarea asíncrona en React 18+) para procesar juntas todas las actualizaciones pendientes y producir un único render consistente.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Batching automático:** Agrupación de múltiples actualizaciones de estado en un solo re-render para mejorar el rendimiento y evitar estados visuales a medio actualizar.
 - **Estado intermedio (tearing):** Situación en la que la UI mostraría una combinación inconsistente de dos variables de estado si una se renderizara antes que la otra.
 - **flushSync:** Utilidad de escape de `react-dom` (rara vez necesaria) que fuerza a React a aplicar un `setState` de forma síncrona saltándose el batching.
@@ -205,12 +227,10 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Objetivo observable
 Al finalizar vas a confirmar con un `console.log` que tres llamadas a `setState` dentro del mismo manejador de `FormularioConfirmacion` producen un único render, no tres. Prerrequisitos: Tema 2 de este módulo.
 
-> **Trampa común:** Agrupar artificialmente estados no relacionados en un único objeto grande por miedo a que llamar a tres setters separados cause tres renders; en React 18+ el batching automático ya los consolida en un solo render.
+**Trampa común:** Agrupar artificialmente estados no relacionados en un único objeto grande por miedo a que llamar a tres setters separados cause tres renders; en React 18+ el batching automático ya los consolida en un solo render.
 
 #### Ejercicio verificable 3
 
@@ -233,12 +253,11 @@ Al finalizar este tema podrás:
 - Validar, transformar o restringir la entrada del usuario en tiempo real (como limitar el campo de PIN en `FormularioConfirmacion`).
 - Evitar la transición accidental de un input no controlado a controlado inicializando correctamente el estado.
 
-> **Problema real:** Un desarrollador inicializa `const [pin, setPin] = useState()` (sin cadena vacía) y lo pasa a `<input value={pin} onChange={...} />`. Al escribir la primera tecla, `pin` pasa de `undefined` a `'5'`, y React lanza una advertencia en consola porque el input cambió de no controlado a controlado a mitad de su vida útil.
+**Problema real:** Un desarrollador inicializa `const [pin, setPin] = useState()` (sin cadena vacía) y lo pasa a `<input value={pin} onChange={...} />`. Al escribir la primera tecla, `pin` pasa de `undefined` a `'5'`, y React lanza una advertencia en consola porque el input cambió de no controlado a controlado a mitad de su vida útil.
 
-> **Modelo mental:** En un componente controlado, el `<input>` del DOM deja de ser el dueño de su propio texto: solo refleja el `value` que React le pasa en cada render, y cada pulsación notifica a `onChange` para que React decida si actualiza el estado y vuelve a renderizar el nuevo valor.
+**Modelo mental:** En un componente controlado, el `<input>` del DOM deja de ser el dueño de su propio texto: solo refleja el `value` que React le pasa en cada render, y cada pulsación notifica a `onChange` para que React decida si actualiza el estado y vuelve a renderizar el nuevo valor.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Componente controlado:** Elemento de formulario cuyo valor actual está gobernado por el estado de React mediante las props `value` (o `checked`) y `onChange`.
 - **Componente no controlado:** Elemento de formulario cuyo valor lo gestiona internamente el DOM y se lee solo cuando se necesita (por ejemplo, con `FormData` o `useRef`).
 - **Única fuente de verdad:** Principio por el cual un dato vive en un solo lugar (el estado de React) y la UI siempre deriva de él sin copias desincronizadas.
@@ -277,12 +296,10 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Objetivo observable
 Al finalizar vas a convertir el campo de PIN de `FormularioConfirmacion` en un componente controlado, con `value` y `onChange` gobernados completamente por `useState`. Prerrequisitos: Tema 1 de este módulo.
 
-> **Trampa común:** Pasar `value={pin}` sin prop `onChange` (o sin llamar a `setPin` dentro de `onChange`), lo que deja el campo bloqueado e imposible de editar para el usuario.
+**Trampa común:** Pasar `value={pin}` sin prop `onChange` (o sin llamar a `setPin` dentro de `onChange`), lo que deja el campo bloqueado e imposible de editar para el usuario.
 
 #### Ejercicio verificable 4
 
@@ -305,12 +322,11 @@ Al finalizar este tema podrás:
 - Demostrar con `Contador` que el estado de un render es una instantánea fija: incluso tras llamar a `setParadas`, `paradas` conserva su valor anterior dentro del mismo evento.
 - Usar actualizadores funcionales (`p => p + 1`) cuando necesitas acumular múltiples cambios sobre la misma instantánea.
 
-> **Problema real:** Un componente hace `registro.push(paradas)` directamente en su cuerpo de render para llevar un historial. Con `<StrictMode>` activo en desarrollo, React ejecuta el render dos veces para detectar impurezas y cada cambio de estado duplica las entradas en `registro`, revelando un bug que también rompería el renderizado concurrente.
+**Problema real:** Un componente hace `registro.push(paradas)` directamente en su cuerpo de render para llevar un historial. Con `<StrictMode>` activo en desarrollo, React ejecuta el render dos veces para detectar impurezas y cada cambio de estado duplica las entradas en `registro`, revelando un bug que también rompería el renderizado concurrente.
 
-> **Modelo mental:** Cada render de un componente es una fotografía inmutable con sus propias `props`, estado y manejadores de eventos. Llamar a `setParadas` solicita una nueva fotografía para el futuro, pero nunca reescribe las variables de la fotografía que se está ejecutando ahora.
+**Modelo mental:** Cada render de un componente es una fotografía inmutable con sus propias `props`, estado y manejadores de eventos. Llamar a `setParadas` solicita una nueva fotografía para el futuro, pero nunca reescribe las variables de la fotografía que se está ejecutando ahora.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Componente puro:** Función de componente que, dadas las mismas props y estado, siempre devuelve el mismo JSX sin modificar variables u objetos existentes antes del render.
 - **Instantánea de estado (snapshot):** Valor inmutable que tiene cada variable de estado dentro de una ejecución concreta del render y de los manejadores creados en él.
 - **StrictMode:** Envoltorio de desarrollo de React que invoca doblemente funciones puras (renders, inicializadores y actualizadores) para exponer efectos secundarios ocultos.
@@ -339,8 +355,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useState } from 'react';
@@ -387,7 +401,7 @@ Clic en «Sumar 3 (mal)» desde 0: la pantalla muestra «Paradas: 1» y la conso
 Clic en «Sumar 3 (bien)» después: la pantalla muestra «Paradas: 4».
 ```
 
-> **Trampa común:** Desactivar `<StrictMode>` al notar que una mutación en el render se ejecuta dos veces, en lugar de corregir la impureza moviendo el efecto secundario a un manejador de eventos o a un `useEffect`.
+**Trampa común:** Desactivar `<StrictMode>` al notar que una mutación en el render se ejecuta dos veces, en lugar de corregir la impureza moviendo el efecto secundario a un manejador de eventos o a un `useEffect`.
 
 #### Ejercicio verificable 5
 
@@ -410,12 +424,11 @@ Al finalizar este tema podrás:
 - Calcular datos derivados (`visibles`) directamente durante el render en lugar de duplicarlos en otro `useState`.
 - Verificar con pruebas de React Testing Library que los hijos permanecen sincronizados y que dos instancias independientes de `PanelEnvios` conservan estados aislados.
 
-> **Problema real:** Un desarrollador mantiene `zona` en `PanelEnvios` pero en `Resumen` escribe `const [zonaCopia] = useState(zona)`. Al cambiar el `<select>` a «Norte», la lista se filtra correctamente a 2 envíos, pero `Resumen` se queda congelado mostrando «todas las zonas» porque `useState(zona)` solo lee la prop inicial en el primer montaje.
+**Problema real:** Un desarrollador mantiene `zona` en `PanelEnvios` pero en `Resumen` escribe `const [zonaCopia] = useState(zona)`. Al cambiar el `<select>` a «Norte», la lista se filtra correctamente a 2 envíos, pero `Resumen` se queda congelado mostrando «todas las zonas» porque `useState(zona)` solo lee la prop inicial en el primer montaje.
 
-> **Modelo mental:** En React los datos fluyen en una sola dirección: de padres a hijos por props, y las intenciones de cambio suben mediante callbacks (`onCambiarZona`). Cuando dos hermanos necesitan reflejar el mismo dato, ese dato debe vivir en su padre común y cualquier valor calculable a partir de él se deriva al vuelo en el render.
+**Modelo mental:** En React los datos fluyen en una sola dirección: de padres a hijos por props, y las intenciones de cambio suben mediante callbacks (`onCambiarZona`). Cuando dos hermanos necesitan reflejar el mismo dato, ese dato debe vivir en su padre común y cualquier valor calculable a partir de él se deriva al vuelo en el render.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Levantar el estado (lifting state up):** Refactorización que traslada un `useState` al ancestro común más cercano de los componentes que necesitan leerlo o modificarlo.
 - **Estado derivado:** Valor que puede calcularse de forma determinista a partir de props o estado existente durante el render (como `visibles` filtrado por `zona`), sin necesidad de almacenarlo en otro `useState`.
 - **Aislamiento de instancias:** Propiedad de React por la cual cada montaje de `<PanelEnvios />` mantiene su propia copia independiente de estado local.
@@ -426,8 +439,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useState } from 'react';
@@ -562,7 +573,7 @@ it('dos paneles no comparten la zona', async () => {
 });
 ```
 
-> **Trampa común:** Copiar una prop recibida en un `useState` local dentro del hijo (`const [zonaCopia] = useState(zona)`): esa copia ignora futuros cambios de la prop y rompe la sincronización con el padre.
+**Trampa común:** Copiar una prop recibida en un `useState` local dentro del hijo (`const [zonaCopia] = useState(zona)`): esa copia ignora futuros cambios de la prop y rompe la sincronización con el padre.
 
 #### Ejercicio verificable 6
 
@@ -572,4 +583,40 @@ En el `PanelEnvios` refactorizado, ¿por qué `visibles` se calcula con `const v
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 2: Hooks](/curso/react/2) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Hooks esenciales**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Estado local y el ciclo de render** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Estado local y el ciclo de render** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Estado local y el ciclo de render** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

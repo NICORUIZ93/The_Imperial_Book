@@ -1,7 +1,5 @@
 # Módulo 3: Servidores HTTP nativos
 
-> **De dónde venimos:** En el [Módulo 2: FS y streams](/curso/node/2) cerraste *Práctica verificable de FS y streams*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Servidores HTTP nativos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
-
 ## Aprende construyendo
 
 ### Tema 1: El modelo request/response · Intermedio · 45 min
@@ -16,31 +14,13 @@ Al finalizar este tema podrás:
 - Enviar códigos de estado, cabeceras `Content-Type` explícitas y cuerpos serializados cerrando correctamente la respuesta con `res.end()`.
 - Diagnosticar respuestas HTTP crudas (línea de estado, cabeceras y cuerpo) usando `curl -i`.
 
-> **Problema real:** Un desarrollador usa un framework HTTP como caja negra y no entiende por qué una petición queda colgada eternamente (faltó `res.end()`), o por qué el servidor lanza `ERR_HTTP_HEADERS_SENT` al olvidar un `return` después de enviar una respuesta temprana.
+**Problema real:** Un desarrollador usa un framework HTTP como caja negra y no entiende por qué una petición queda colgada eternamente (faltó `res.end()`), o por qué el servidor lanza `ERR_HTTP_HEADERS_SENT` al olvidar un `return` después de enviar una respuesta temprana.
 
-> **Modelo mental:** En `node:http`, cada petición HTTP que llega dispara tu callback con dos streams complementarios: `req` es un `Readable` con el método, la URL, cabeceras y cuerpo entrante; `res` es un `Writable` donde primero fijas estado y cabeceras (`writeHead`) y finalmente cierras el envío (`end`).
+**Modelo mental:** En `node:http`, cada petición HTTP que llega dispara tu callback con dos streams complementarios: `req` es un `Readable` con el método, la URL, cabeceras y cuerpo entrante; `res` es un `Writable` donde primero fijas estado y cabeceras (`writeHead`) y finalmente cierras el envío (`end`).
 
 #### CÓMO FUNCIONA
 
 `createServer((req, res) => ...)` escucha sobre un socket TCP en `127.0.0.1:3000`. Cuando llega una petición, evalúas `req.method` y `req.url`, escribes las cabeceras de respuesta con `res.writeHead(codigo, headers)` y envías el cuerpo con `res.end(...)`. Si omites el `return` tras responder, el código continúa intentando escribir de nuevo sobre una respuesta ya cerrada.
-
-#### Glosario del tema
-
-- **`IncomingMessage` (`req`)**
-  - **Definición técnica:** Objeto de `node:http` que implementa `Readable` y expone `method`, `url`, `headers` y el flujo de bytes del cuerpo de la petición HTTP.
-  - **En palabras sencillas:** El sobre abierto con la solicitud del cliente: trae el verbo (`GET`), la ruta (`/`), las etiquetas (`headers`) y, si hay cuerpo, los datos por fragmentos.
-  - **Ejemplo:** `req.method === "GET" && req.url === "/"`.
-  - **Error típico:** Asumir que `req.body` existe en `node:http` nativo; `req.body` no existe hasta que lees el stream o usas un middleware de parseo.
-- **`ServerResponse` (`res`)**
-  - **Definición técnica:** Objeto `Writable` de `node:http` encargado de escribir la línea de estado HTTP, las cabeceras y el cuerpo de vuelta al cliente.
-  - **En palabras sencillas:** El sobre de respuesta que llenas y sellas con `res.end()`.
-  - **Ejemplo:** `res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" }); res.end(respuesta);`.
-  - **Error típico:** Llamar `res.writeHead()` o `res.end()` dos veces en la misma petición por olvidar `return`, disparando `ERR_HTTP_HEADERS_SENT`.
-- **Bind en `127.0.0.1`**
-  - **Definición técnica:** Enlace del socket del servidor únicamente a la interfaz *loopback* local, restringiendo conexiones a la propia máquina.
-  - **En palabras sencillas:** Abrir la puerta solo para tu propia computadora durante desarrollo local, sin exponer el puerto a toda la red Wi-Fi.
-  - **Ejemplo:** `servidor.listen(3000, "127.0.0.1", ...)`.
-  - **Error típico:** Usar `127.0.0.1` dentro de un contenedor Docker en producción cuando el proxy externo necesita alcanzar el servicio por `0.0.0.0`.
 
 </details>
 
@@ -48,8 +28,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-http-basico
@@ -115,31 +93,13 @@ Al finalizar este tema podrás:
 - Leer el cuerpo de una petición HTTP como stream asíncrono con `for await (const chunk of req)` y convertirlo con `Buffer.concat`.
 - Manejar JSON malformado y campos obligatorios vacíos devolviendo `400 Bad Request` y `201 Created` según el resultado.
 
-> **Problema real:** Una API ligera sin dependencias externas falla silenciosamente o lanza excepciones no capturadas en producción cuando un cliente envía un `POST` con JSON truncado o con `titulo` vacío, dejando al cliente colgado hasta el timeout.
+**Problema real:** Una API ligera sin dependencias externas falla silenciosamente o lanza excepciones no capturadas en producción cuando un cliente envía un `POST` con JSON truncado o con `titulo` vacío, dejando al cliente colgado hasta el timeout.
 
-> **Modelo mental:** Un router HTTP no es magia de framework: es un despachador que cruza `(req.method, pathname)` contra manejadores específicos, donde los métodos con cuerpo (`POST`/`PUT`/`PATCH`) deben consumir el stream `req` y validar la entrada antes de mutar estado.
+**Modelo mental:** Un router HTTP no es magia de framework: es un despachador que cruza `(req.method, pathname)` contra manejadores específicos, donde los métodos con cuerpo (`POST`/`PUT`/`PATCH`) deben consumir el stream `req` y validar la entrada antes de mutar estado.
 
 #### CÓMO FUNCIONA
 
 `leerJson(req)` itera asincrónicamente sobre los chunks binarios de `req` (`for await (const chunk of req)`), los une en un único `Buffer` con `Buffer.concat(chunks)` y parsea la cadena UTF-8 resultante. Si el JSON es inválido, `JSON.parse` lanza `SyntaxError`, que el bloque `try/catch` traduce a un `400 Bad Request` controlado.
-
-#### Glosario del tema
-
-- **Iteración asíncrona de streams (`for await ... of req`)**
-  - **Definición técnica:** Sintaxis de ECMAScript que consume un `AsyncIterable` (como `IncomingMessage`) esperando cada chunk emitido hasta el evento `"end"` o lanzando si ocurre `"error"`.
-  - **En palabras sencillas:** Un bucle `for` que va recogiendo los pedazos del cuerpo HTTP conforme llegan por la red sin escribir callbacks manuales de `"data"` y `"end"`.
-  - **Ejemplo:** `for await (const chunk of req) chunks.push(chunk);`.
-  - **Error típico:** Concatenar chunks directamente con `texto += chunk.toString()` en lugar de `Buffer.concat(chunks).toString("utf8")`, lo que puede romper caracteres multibyte UTF-8 partidos entre dos paquetes TCP.
-- **Idempotencia y verbos HTTP (`GET` vs `POST`)**
-  - **Definición técnica:** Semántica del protocolo HTTP donde `GET` es seguro y solo lee recursos (`200`), mientras `POST` crea nuevos recursos devolviendo típicamente `201 Created`.
-  - **En palabras sencillas:** `GET` pregunta sin cambiar nada; `POST` crea algo nuevo y avisa con `201`.
-  - **Ejemplo:** `GET /tareas` devuelve `200` con la lista; `POST /tareas` agrega una tarea y devuelve `201`.
-  - **Error típico:** Devolver siempre `200 OK` incluso cuando hubo error de validación (`{ ok: false }`) o cuando se creó un recurso nuevo.
-- **Query string en `req.url`**
-  - **Definición técnica:** Cadena que incluye tanto el `pathname` como los parámetros `?clave=valor` en `req.url` (por ejemplo `/tareas?completada=true`).
-  - **En palabras sencillas:** `req.url` trae toda la dirección con signos `?` incluidos, no solo el nombre de la ruta.
-  - **Ejemplo:** Comparar `req.url === "/tareas"` falla si el cliente pide `/tareas?limit=10`; en producción se extrae `new URL(req.url, "http://localhost").pathname`.
-  - **Error típico:** Hacer `req.url === "/tareas"` cuando la API empieza a aceptar query params y devolver `404` por sorpresa.
 
 </details>
 
@@ -147,8 +107,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-routing-manual
@@ -239,31 +197,13 @@ Al finalizar este tema podrás:
 - Imponer un límite estricto de bytes acumulados durante la lectura del stream `req` para cortar payloads abusivos con `413 Payload Too Large`.
 - Traducir distintos errores de entrada (`415`, `413`, `400`) en códigos HTTP semánticos y consistentes.
 
-> **Problema real:** Un atacante o un cliente con un bug envía un cuerpo JSON de 500 MB a un endpoint sin límite de tamaño; el servidor acumula todos los chunks en `chunks.push(chunk)` hasta agotar la memoria del proceso (ataque DoS por agotamiento de RAM).
+**Problema real:** Un atacante o un cliente con un bug envía un cuerpo JSON de 500 MB a un endpoint sin límite de tamaño; el servidor acumula todos los chunks en `chunks.push(chunk)` hasta agotar la memoria del proceso (ataque DoS por agotamiento de RAM).
 
-> **Modelo mental:** Nunca confíes en lo que llega por la red: la lectura del body debe actuar como un filtro en tres compuertas secuenciales — primero tipo de medio (`415`), segundo tamaño máximo byte a byte mientras llega el stream (`413`), y tercero sintaxis JSON (`400`).
+**Modelo mental:** Nunca confíes en lo que llega por la red: la lectura del body debe actuar como un filtro en tres compuertas secuenciales — primero tipo de medio (`415`), segundo tamaño máximo byte a byte mientras llega el stream (`413`), y tercero sintaxis JSON (`400`).
 
 #### CÓMO FUNCIONA
 
 Node normaliza todas las claves de `req.headers` a minúsculas (`req.headers["content-type"]`). Antes de acumular bytes, se comprueba que incluya `"application/json"`; luego, en cada iteración de `for await (const chunk of req)`, se suma `chunk.length` y se aborta inmediatamente si `total > LIMITE_BYTES`, impidiendo que un payload gigante se almacene en RAM.
-
-#### Glosario del tema
-
-- **`415 Unsupported Media Type`**
-  - **Definición técnica:** Código de estado HTTP que indica que el servidor rechaza la petición porque el formato declarado en `Content-Type` no es soportado por el endpoint.
-  - **En palabras sencillas:** "Me enviaste texto plano o XML cuando esta ruta solo acepta JSON."
-  - **Ejemplo:** Enviar un `POST /eco` sin cabecera `Content-Type: application/json` devuelve `415`.
-  - **Error típico:** Comparar `req.headers["content-type"] === "application/json"` con igualdad exacta y rechazar peticiones válidas que incluyen charset (`application/json; charset=utf-8`).
-- **`413 Payload Too Large`**
-  - **Definición técnica:** Código de estado HTTP que indica que el cuerpo de la petición excede el tamaño máximo permitido por el servidor.
-  - **En palabras sencillas:** "El paquete que intentas subir supera el peso máximo permitido."
-  - **Ejemplo:** Enviar más de `1_024` bytes a `POST /eco` lanza el error con `status: 413`.
-  - **Error típico:** Confiar únicamente en la cabecera `Content-Length` enviada por el cliente (que puede faltar con `Transfer-Encoding: chunked` o mentir) en lugar de contar los bytes reales recibidos en el stream.
-- **Normalización de `req.headers`**
-  - **Definición técnica:** Regla de `node:http` que convierte todos los nombres de cabeceras entrantes a minúsculas independientemente de cómo los envió el cliente.
-  - **En palabras sencillas:** Aunque el cliente mande `Content-Type`, en Node siempre lo lees como `req.headers["content-type"]`.
-  - **Ejemplo:** `req.headers["content-type"]?.includes("application/json")`.
-  - **Error típico:** Leer `req.headers["Content-Type"]` en mayúsculas y obtener siempre `undefined`.
 
 </details>
 
@@ -271,8 +211,6 @@ Node normaliza todas las claves de `req.headers` a minúsculas (`req.headers["co
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-body-headers
@@ -335,7 +273,7 @@ node src/server.js
 curl -i -X POST http://127.0.0.1:3002/eco -H "Content-Type: application/json" -d '{"nombre":"Ana"}'
 ```
 
-> **Trampa común:** Verificar el límite de tamaño recién después de terminar `for await (const chunk of req)` y llamar `Buffer.concat(chunks)`; para ese momento el atacante ya logró cargar el payload completo en la memoria del servidor.
+**Trampa común:** Verificar el límite de tamaño recién después de terminar `for await (const chunk of req)` y llamar `Buffer.concat(chunks)`; para ese momento el atacante ya logró cargar el payload completo en la memoria del servidor.
 
 #### Ejercicio verificable 3
 
@@ -364,31 +302,13 @@ Al finalizar este tema podrás:
 - Incluir la cabecera `Vary: Accept` en las respuestas negociadas para evitar envenenamiento de caché en proxies y CDNs.
 - Distinguir cuándo usar `404` (recurso inexistente) frente a `406` (recurso existe pero no en el formato solicitado).
 
-> **Problema real:** Un mismo endpoint devuelve JSON a la app web y texto plano a terminales antiguas según `Accept`, pero el servidor olvidó enviar `Vary: Accept`; el CDN cachea la primera respuesta `text/plain` y se la sirve a la app web, rompiendo todo el frontend.
+**Problema real:** Un mismo endpoint devuelve JSON a la app web y texto plano a terminales antiguas según `Accept`, pero el servidor olvidó enviar `Vary: Accept`; el CDN cachea la primera respuesta `text/plain` y se la sirve a la app web, rompiendo todo el frontend.
 
-> **Modelo mental:** Un recurso HTTP (como `/producto`) puede tener múltiples *representaciones* (JSON, texto, CSV). El cliente declara qué formatos entiende mediante `Accept`, el servidor elige la mejor coincidencia (o responde `406`) y avisa a cualquier caché intermedio con `Vary: Accept` que la respuesta depende de esa cabecera.
+**Modelo mental:** Un recurso HTTP (como `/producto`) puede tener múltiples *representaciones* (JSON, texto, CSV). El cliente declara qué formatos entiende mediante `Accept`, el servidor elige la mejor coincidencia (o responde `406`) y avisa a cualquier caché intermedio con `Vary: Accept` que la respuesta depende de esa cabecera.
 
 #### CÓMO FUNCIONA
 
 `responderProducto` inspecciona `req.headers.accept ?? "*/*"`: si el cliente acepta JSON o cualquier formato (`*/*`), serializa el objeto con `Content-Type: application/json`; si pide `text/plain`, entrega texto legible; y si exige un formato no soportado (como `application/xml`), responde `406 Not Acceptable`. En todos los casos añade `Vary: Accept`.
-
-#### Glosario del tema
-
-- **Content Negotiation (Negociación de contenido)**
-  - **Definición técnica:** Mecanismo del protocolo HTTP donde cliente y servidor acuerdan la representación de un recurso mediante cabeceras como `Accept`, `Accept-Language` o `Accept-Encoding`.
-  - **En palabras sencillas:** El cliente dice "prefiero recibirlo en JSON o en texto" y el servidor le sirve la versión adecuada del mismo dato.
-  - **Ejemplo:** `curl -H "Accept: text/plain" http://127.0.0.1:3003/producto` recibe `Cuaderno: $12000`.
-  - **Error típico:** Crear rutas distintas como `/producto.json` y `/producto.txt` cuando el estándar HTTP ya ofrece `Accept` (o ignorar `Accept` y responder siempre JSON aunque pidan `application/xml`).
-- **Cabecera `Vary: Accept`**
-  - **Definición técnica:** Cabecera de respuesta que indica a cachés HTTP y CDNs que deben almacenar entradas de caché separadas según el valor de la cabecera `Accept` de la petición.
-  - **En palabras sencillas:** Una nota para los proxies que dice: "no le des la copia en texto plano a alguien que pidió JSON".
-  - **Ejemplo:** `{ "Content-Type": "application/json; charset=utf-8", Vary: "Accept" }`.
-  - **Error típico:** Omitir `Vary: Accept` en endpoints negociados detrás de Cloudflare, Nginx o Varnish, mezclando representaciones entre clientes distintos.
-- **`406 Not Acceptable`**
-  - **Definición técnica:** Código de estado HTTP que informa al cliente que el recurso solicitado existe, pero el servidor no puede producir una representación compatible con las cabeceras `Accept*` enviadas.
-  - **En palabras sencillas:** "El producto sí existe, pero no lo tengo en el formato que me pediste."
-  - **Ejemplo:** Solicitar `Accept: application/xml` a `/producto` devuelve `406`.
-  - **Error típico:** Devolver `415` en lugar de `406`; `415` refiere al formato que el cliente *envió* (`Content-Type`), mientras `406` refiere al formato que el cliente *pidió recibir* (`Accept`).
 
 </details>
 
@@ -396,8 +316,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-content-negotiation
@@ -445,7 +363,7 @@ curl -i -H "Accept: application/json" http://127.0.0.1:3003/producto
 curl -i -H "Accept: text/plain" http://127.0.0.1:3003/producto
 ```
 
-> **Trampa común:** Usar `acepta.includes("text/plain")` sin considerar factores de calidad (`q=0` como `text/plain;q=0` o prioridades `text/plain;q=0.5, application/json;q=0.9`) en APIs complejas; para negociación completa según RFC 9110 conviene ordenar por `q-value` o usar una librería como `negotiator`.
+**Trampa común:** Usar `acepta.includes("text/plain")` sin considerar factores de calidad (`q=0` como `text/plain;q=0` o prioridades `text/plain;q=0.5, application/json;q=0.9`) en APIs complejas; para negociación completa según RFC 9110 conviene ordenar por `q-value` o usar una librería como `negotiator`.
 
 #### Ejercicio verificable 4
 
@@ -474,31 +392,13 @@ Al finalizar este tema podrás:
 - Validar límites seguros de entrada (`after >= 0`, `1 <= size <= 100`, enteros seguros) lanzando `RangeError` ante valores fuera de rango.
 - Verificar el contrato de paginación y casos límite con pruebas unitarias automatizadas usando `node:test` y `node:assert/strict`.
 
-> **Problema real:** Una API de envíos usa paginación `OFFSET 100000 LIMIT 50` sin tope máximo en `size`; un cliente pide `size=1000000` tumbando la base de datos, y cuando entran nuevos envíos mientras el operador pagina, aparecen registros duplicados o saltados entre páginas.
+**Problema real:** Una API de envíos usa paginación `OFFSET 100000 LIMIT 50` sin tope máximo en `size`; un cliente pide `size=1000000` tumbando la base de datos, y cuando entran nuevos envíos mientras el operador pagina, aparecen registros duplicados o saltados entre páginas.
 
-> **Modelo mental:** En lugar de decir "sáltate las primeras 500 filas" (`OFFSET`), la paginación por cursor dice "dame las siguientes `size` filas con `id > after`": es rápida con índice, estable ante inserciones y pide `size + 1` filas para saber con certeza si hay más páginas (`next`) o si llegó al final (`null`).
+**Modelo mental:** En lugar de decir "sáltate las primeras 500 filas" (`OFFSET`), la paginación por cursor dice "dame las siguientes `size` filas con `id > after`": es rápida con índice, estable ante inserciones y pide `size + 1` filas para saber con certeza si hay más páginas (`next`) o si llegó al final (`null`).
 
 #### CÓMO FUNCIONA
 
 `pagina(rows, after, size)` primero valida que `after` y `size` sean enteros seguros dentro del rango permitido (`size` entre `1` y `100`). Luego filtra `row.id > after`, ordena ascendentemente y toma `size + 1` elementos: devuelve los primeros `size` en `items`, y solo si obtuvo un elemento extra (`selected.length > size`) asigna `next` al último `id` de `items`; de lo contrario devuelve `next: null`.
-
-#### Glosario del tema
-
-- **Paginación por cursor (Keyset / Seek pagination)**
-  - **Definición técnica:** Estrategia de paginación basada en un marcador ordenado y único (`id > after`) en lugar de un desplazamiento numérico (`OFFSET`).
-  - **En palabras sencillas:** Usar un separador de libro ("sígueme mostrando después del envío #42") en vez de contar desde la página 1 cada vez.
-  - **Ejemplo:** `pagina(rows, first.next)` retoma exactamente después del último `id` entregado.
-  - **Error típico:** Usar un campo no único (como `created_at` sin desempate por `id`) como cursor, provocando que se omitan filas con la misma marca de tiempo.
-- **Técnica `size + 1`**
-  - **Definición técnica:** Solicitar un registro adicional al límite pedido para determinar en una sola consulta si existen más resultados (`hasMore` / `next`), descartando ese registro extra antes de responder.
-  - **En palabras sencillas:** Pedir 11 platos para servir 10 y saber de inmediato si todavía queda comida en la olla sin tener que contar todo lo que hay en la cocina.
-  - **Ejemplo:** `.slice(0, size + 1)` seguido de `next: selected.length > size ? items.at(-1).id : null`.
-  - **Error típico:** Devolver `next` siempre que `items.length === size`, lo que obliga al cliente a hacer una última petición innecesaria que regresa vacía cuando el total era múltiplo exacto de `size`.
-- **`node:test` y `node:assert/strict`**
-  - **Definición técnica:** Corredor de pruebas y biblioteca de aserciones integrados en el runtime de Node.js sin dependencias externas.
-  - **En palabras sencillas:** Las herramientas oficiales de Node para escribir y correr tests con `node --test`.
-  - **Ejemplo:** `assert.throws(() => pagina(rows, 0, 1000), RangeError);`.
-  - **Error típico:** Usar `node:assert` no estricto donde `assert.equal(1, "1")` pasa por coerción débil; usar siempre `node:assert/strict`.
 
 </details>
 
@@ -506,8 +406,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir cursor-envios
@@ -552,7 +450,7 @@ test("rechaza límites y cursor inválidos", () => {
 node --test pagina.test.mjs
 ```
 
-> **Trampa común:** Permitir que `size` venga directamente del query string (`Number(url.searchParams.get("size"))`) sin techo máximo ni `Number.isSafeInteger`; un valor `NaN`, `Infinity` o `1000000` puede deshabilitar el límite y exponer toda la tabla en una sola respuesta.
+**Trampa común:** Permitir que `size` venga directamente del query string (`Number(url.searchParams.get("size"))`) sin techo máximo ni `Number.isSafeInteger`; un valor `NaN`, `Infinity` o `1000000` puede deshabilitar el límite y exponer toda la tabla en una sola respuesta.
 
 #### Ejercicio verificable 5
 
@@ -581,9 +479,9 @@ Al finalizar este tema podrás:
 - Crear un servidor y cliente TCP (orientado a conexión, ordenado y confiable) frente a un socket UDP (datagramas sin conexión).
 - Usar puerto `0` en `listen(0)` y `bind(0)` para que el sistema operativo asigne puertos efímeros libres en pruebas locales sin colisiones.
 
-> **Problema real:** Un servicio backend sufre timeouts misteriosos al conectarse a PostgreSQL o a otra API porque el desarrollador desconoce la diferencia entre un fallo de resolución DNS (`ENOTFOUND`), un rechazo TCP (`ECONNREFUSED`) o el comportamiento de streams TCP frente a paquetes UDP.
+**Problema real:** Un servicio backend sufre timeouts misteriosos al conectarse a PostgreSQL o a otra API porque el desarrollador desconoce la diferencia entre un fallo de resolución DNS (`ENOTFOUND`), un rechazo TCP (`ECONNREFUSED`) o el comportamiento de streams TCP frente a paquetes UDP.
 
-> **Modelo mental:** HTTP no viaja por arte de magia: primero DNS traduce el nombre a IP, y luego los datos viajan por TCP (una tubería bidireccional fiable y ordenada donde los bytes llegan como stream continuo) o por UDP (postales sueltas sin saludo previo ni garantía de llegada).
+**Modelo mental:** HTTP no viaja por arte de magia: primero DNS traduce el nombre a IP, y luego los datos viajan por TCP (una tubería bidireccional fiable y ordenada donde los bytes llegan como stream continuo) o por UDP (postales sueltas sin saludo previo ni garantía de llegada).
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -599,32 +497,12 @@ flowchart LR
 2. **Transporte fiable con TCP (`net`):** Sobre esa IP, TCP establece una conexión previa, numera paquetes, garantiza entrega ordenada y retransmite pérdidas; por eso sostiene protocolos que no toleran corrupción como HTTP, WebSocket y bases de datos.
 3. **Transporte ligero con UDP (`dgram`):** En contraste, UDP dispara datagramas sueltos sin apretón de manos ni reintentos; es ideal para telemetría de posiciones GPS, video en vivo o consultas DNS donde un paquete viejo ya no sirve.
 
-#### Glosario del tema
-
-- **TCP (`node:net`)**
-  - **Definición técnica:** Protocolo de transporte orientado a conexión que garantiza entrega ordenada, retransmisión ante pérdidas y control de flujo como un stream continuo de bytes.
-  - **En palabras sencillas:** Una llamada telefónica fiable donde todo lo que dices llega en el mismo orden, base de HTTP y PostgreSQL.
-  - **Ejemplo:** `createServer((socket) => ...)` y `connect(port, address, ...)` en `redes.mjs`.
-  - **Error típico:** Asumir que un `socket.write("hola")` siempre llega en un único evento `'data'` en el otro extremo; TCP es un flujo de bytes y puede fragmentar o fusionar mensajes, por lo que requiere delimitadores (`\n`) o cabeceras de longitud.
-- **UDP (`node:dgram`)**
-  - **Definición técnica:** Protocolo de transporte sin conexión basado en datagramas independientes, con mínima latencia pero sin garantía de entrega, orden ni control de duplicados.
-  - **En palabras sencillas:** Enviar postales por correo: rápidas y ligeras, ideales para telemetría GPS o video en vivo donde un dato viejo no sirve retransmitirlo.
-  - **Ejemplo:** `clienteUdp.send('posicion 4.65,-74.05', port, address)`.
-  - **Error típico:** Usar UDP para datos financieros o pedidos críticos sin implementar confirmación y retransmisión en la capa de aplicación.
-- **`dns.lookup` vs `dns.resolve`**
-  - **Definición técnica:** `dns.lookup` usa el resolver del sistema operativo (respetando `/etc/hosts` y ejecutándose en el *thread pool* de `libuv`), mientras `dns.resolve*` realiza consultas DNS directas por red de forma asíncrona.
-  - **En palabras sencillas:** `lookup` le pregunta al sistema operativo igual que `ping` o el navegador; `resolve` consulta directo al servidor DNS.
-  - **Ejemplo:** `await lookup('localhost', { family: 4 })` devuelve `127.0.0.1`.
-  - **Error típico:** Saturar el *thread pool* por defecto de `libuv` (4 hilos) con miles de llamadas concurrentes a `dns.lookup` cuando un servicio hace mucho tráfico saliente sin caché DNS.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { createServer, connect } from 'node:net';
@@ -670,7 +548,7 @@ TCP: recibido ENV-42
 UDP: posicion 4.65,-74.05
 ```
 
-> **Trampa común:** Olvidar cerrar los servidores y sockets (`servidorTcp.close()`, `clienteUdp.close()`, `servidorUdp.close()`) al final de un script o test; mientras haya un socket escuchando, el Event Loop mantiene el proceso vivo indefinidamente.
+**Trampa común:** Olvidar cerrar los servidores y sockets (`servidorTcp.close()`, `clienteUdp.close()`, `servidorUdp.close()`) al final de un script o test; mientras haya un socket escuchando, el Event Loop mantiene el proceso vivo indefinidamente.
 
 #### Ejercicio verificable 6
 
@@ -699,9 +577,9 @@ Al finalizar este tema podrás:
 - Explicar cómo ALPN negocia el protocolo (`h2` frente a `http/1.1`) durante el saludo TLS y cómo HTTP/2 multiplexa múltiples streams sobre una única conexión TCP.
 - Verificar la identidad del servidor TLS configurando un certificado de confianza explícito (`ca: cert`) en el cliente sin desactivar la validación de certificados.
 
-> **Problema real:** Un equipo desactiva la verificación TLS (`rejectUnauthorized: false`) en pruebas locales y ese ajuste se filtra a producción, dejando el tráfico vulnerable a ataques *Man-in-the-Middle*, o bien abre docenas de conexiones TCP repetidas cuando HTTP/2 permite multiplexarlas en una sola sesión.
+**Problema real:** Un equipo desactiva la verificación TLS (`rejectUnauthorized: false`) en pruebas locales y ese ajuste se filtra a producción, dejando el tráfico vulnerable a ataques *Man-in-the-Middle*, o bien abre docenas de conexiones TCP repetidas cuando HTTP/2 permite multiplexarlas en una sola sesión.
 
-> **Modelo mental:** TLS cifra el túnel y autentica al servidor con su certificado; durante ese mismo saludo, ALPN acuerda hablar HTTP/2 (`h2`), que convierte una sola conexión TCP en una autopista con múltiples carriles independientes (*streams* 1, 3, 5...) donde varias peticiones viajan en paralelo sin bloquearse entre sí.
+**Modelo mental:** TLS cifra el túnel y autentica al servidor con su certificado; durante ese mismo saludo, ALPN acuerda hablar HTTP/2 (`h2`), que convierte una sola conexión TCP en una autopista con múltiples carriles independientes (*streams* 1, 3, 5...) donde varias peticiones viajan en paralelo sin bloquearse entre sí.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -720,32 +598,12 @@ sequenceDiagram
 2. **Multiplexación de streams en paralelo:** Sobre esa única conexión TCP cifrada, el cliente envía simultáneamente `GET /rutas` en el stream 1 y `GET /paradas` en el stream 3, evitando el bloqueo en cabecera (*head-of-line*) a nivel HTTP.
 3. **Respuestas independientes:** El servidor Node devuelve cada `200` etiquetado con su identificador de stream tan pronto está listo, mejorando la latencia cuando una página o app solicita varios recursos a la vez.
 
-#### Glosario del tema
-
-- **TLS (Transport Layer Security)**
-  - **Definición técnica:** Protocolo criptográfico que proporciona confidencialidad (cifrado), integridad y autenticación del servidor mediante certificados X.509 sobre TCP.
-  - **En palabras sencillas:** El candado cifrado que impide que terceros lean o alteren los datos que viajan entre cliente y servidor.
-  - **Ejemplo:** `req.socket.getProtocol()` devuelve `TLSv1.3` en `servidor-h2.mjs`.
-  - **Error típico:** Usar `NODE_TLS_REJECT_UNAUTHORIZED=0` para evitar errores de certificado autofirmado en vez de pasar `{ ca: cert }` explícitamente al cliente de pruebas.
-- **ALPN (Application-Layer Protocol Negotiation)**
-  - **Definición técnica:** Extensión de TLS que permite a cliente y servidor negociar el protocolo de aplicación (`h2` o `http/1.1`) dentro del mismo *handshake* TLS sin viajes de red extra.
-  - **En palabras sencillas:** El acuerdo rápido al saludar donde ambos confirman "hablamos HTTP/2".
-  - **Ejemplo:** `sesion.alpnProtocol` imprime `h2`.
-  - **Error típico:** Olvidar `allowHTTP1: true` cuando existen clientes o *health checks* heredados que solo hablan HTTP/1.1.
-- **Multiplexación en HTTP/2 (Streams)**
-  - **Definición técnica:** Capacidad de HTTP/2 para intercalar tramas binarias de múltiples peticiones y respuestas simultáneas (identificadas por un `stream.id` impar iniciado por el cliente: `1`, `3`, `5`...) sobre una sola conexión TCP.
-  - **En palabras sencillas:** Mandar varios pedidos al mismo tiempo por un único tubo sin tener que esperar a que termine el primero para enviar el segundo.
-  - **Ejemplo:** `Promise.all([pedir('/rutas'), pedir('/paradas')])` viaja en `stream 1` y `stream 3` sobre la misma `sesion`.
-  - **Error típico:** Abrir y cerrar una sesión `http2.connect()` nueva para cada petición individual, perdiendo el beneficio de reutilización y multiplexación de HTTP/2.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -798,7 +656,7 @@ ALPN negociado: h2
 respuesta: HTTP/2.0 sobre TLSv1.3
 ```
 
-> **Trampa común:** Generar un certificado local solo con `-subj "/CN=localhost"` omitiendo `-addext "subjectAltName=DNS:localhost"`; las versiones modernas de OpenSSL y Node.js exigen la extensión SAN (*Subject Alternative Name*) y rechazan certificados que solo definen `CN`.
+**Trampa común:** Generar un certificado local solo con `-subj "/CN=localhost"` omitiendo `-addext "subjectAltName=DNS:localhost"`; las versiones modernas de OpenSSL y Node.js exigen la extensión SAN (*Subject Alternative Name*) y rechazan certificados que solo definen `CN`.
 
 #### Ejercicio verificable 7
 
@@ -824,4 +682,40 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/tareas
 curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"Revisar manifiesto"}' http://127.0.0.1:3000/tareas
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 4: Express/Fastify](/curso/node/4) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Express/Fastify — routing y middleware**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Servidores HTTP nativos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Servidores HTTP nativos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Servidores HTTP nativos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

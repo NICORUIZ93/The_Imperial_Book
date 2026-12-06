@@ -1,7 +1,5 @@
 # Módulo 6: Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático
 
-> **De dónde venimos:** En el [Módulo 5: Entornos y OIDC](/curso/cicd/5) dejaste listo en `~/labs/cicd/aurora-ci`: *Workflow .github/workflows/cd.yml con staging, aprobación de producción y OIDC*. Seguimos trabajando dentro de **la misma carpeta `~/labs/cicd/aurora-ci`** de **Pipeline Tienda Aurora (aurora-ci)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático**.
-
 ## Aprende construyendo
 
 ### Tema 1: Comparativa práctica: Recreate, Rolling, Blue-Green y Canary · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - adoptar canary en servicios críticos de pagos/checkout: Limita el impacto de un bug inesperado al 5 % de tráfico
 - practicar el rollback periódicamente en staging: Un rollback nunca probado falla el día del incidente
 
-> **Antes de empezar:** Cada estrategia intercambia coste temporal, complejidad y velocidad de rollback.
+**Problema real:** Usar *Recreate* (apagar todo y encender lo nuevo) provoca 2 minutos de caída en cada despliegue.
 
-> **Problema real:** Usar *Recreate* (apagar todo y encender lo nuevo) provoca 2 minutos de caída en cada despliegue.
-
-> **Modelo mental:** **Rolling** reemplaza instancias gradualmente (bajo coste); **Blue-Green** mantiene 2 entornos completos (rollback en 1 s); **Canary** prueba la versión nueva con 5 % del tráfico real antes de subir al 100 %.
+**Modelo mental:** **Rolling** reemplaza instancias gradualmente (bajo coste); **Blue-Green** mantiene 2 entornos completos (rollback en 1 s); **Canary** prueba la versión nueva con 5 % del tráfico real antes de subir al 100 %.
 
 #### Cómo funciona
 
@@ -33,17 +29,12 @@ flowchart LR
 2. **Adoptar Canary en servicios críticos de pagos/checkout:** Limita el impacto de un bug inesperado al 5 % de tráfico.
 3. **Practicar el rollback periódicamente en staging:** Un rollback nunca probado falla el día del incidente.
 
-#### Glosario del tema
-- **Radio de impacto (*Blast Radius*):** Porcentaje de usuarios o sistemas afectados si un despliegue contiene un defecto.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/estrategias-cd.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `.github/workflows/cd.yml` · Comando para probarlo: `test -f docs/estrategias-cd.md && echo "Matriz estrategias CD lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/estrategias-cd.md`:
 
@@ -62,18 +53,15 @@ test -f docs/estrategias-cd.md && echo "Matriz estrategias CD lista"
 
 Elegir la estrategia por criticidad del servicio evita tanto sobre-ingeniería como riesgos innecesarios.
 
-> **Salida esperada:**
-> ```text
-> Matriz estrategias CD lista
-> ```
+**Salida esperada:**
+```text
+Matriz estrategias CD lista
+```
 
 > **Trampa común:** Hacer Canary sin métricas automáticas ni logs etiquetados por versión (`app_version=v2`): no podrás distinguir si los errores vienen de v1 o de v2.
 
-> **Si algo falla:**
-> - **Imprescindible para Canary:** Incluye siempre la etiqueta `version` en tus métricas y logs.
-
-> **Dudas frecuentes:**
-> - *¿Qué es Shadow Traffic (Dark Launch)?* Duplicar tráfico real de forma asíncrona hacia v2 sin devolver su respuesta al cliente, para probar rendimiento con carga real sin riesgo.
+**Si algo falla:**
+- **Imprescindible para Canary:** Incluye siempre la etiqueta `version` en tus métricas y logs.
 
 #### Ejercicio verificable 1
 ¿Qué dato indispensable deben incluir tus métricas y logs para que un despliegue Canary pueda evaluar si la versión nueva está fallando?
@@ -93,11 +81,9 @@ Al terminar este tema sabrás:
 - combinar con verificación de métricas durante 5–10 minutos en canary: Detecta fugas o errores lentos
 - escribir `scripts/smoke_deploy.sh` reutilizable: Verifica código de negocio y formato de salida
 
-> **Antes de empezar:** El despliegue NO termina cuando el comando `deploy` responde OK: termina cuando verificas que el entorno real responde sano a tráfico sintético.
+**Problema real:** Un despliegue termina «en verde» pero la página principal devuelve `500` por una variable de entorno mal escrita.
 
-> **Problema real:** Un despliegue termina «en verde» pero la página principal devuelve `500` por una variable de entorno mal escrita.
-
-> **Modelo mental:** Tras desplegar, el pipeline corre un **smoke test** rápido (3–5 comprobaciones contra `/health` y una lectura real); si falla, dispara automáticamente el rollback a la revisión previa.
+**Modelo mental:** Tras desplegar, el pipeline corre un **smoke test** rápido (3–5 comprobaciones contra `/health` y una lectura real); si falla, dispara automáticamente el rollback a la revisión previa.
 
 #### Cómo funciona
 
@@ -112,7 +98,7 @@ flowchart LR
 2. **Combinar con verificación de métricas durante 5–10 minutos en Canary:** Detecta fugas o errores lentos.
 3. **Escribir `scripts/smoke_deploy.sh` reutilizable:** Verifica código de negocio y formato de salida.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Smoke test post-deploy:** Conjunto mínimo de comprobaciones ejecutadas inmediatamente tras desplegar para confirmar que el servicio responde correctamente.
 
 </details>
@@ -121,8 +107,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/smoke_deploy.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `app/precio.mjs`, `scripts/` · Comando para probarlo: `bash scripts/smoke_deploy.sh`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `scripts/smoke_deploy.sh`:
 
@@ -140,18 +124,15 @@ bash scripts/smoke_deploy.sh
 
 Verifica en 1 segundo el comportamiento real del módulo desplegado con salida `0` o fallo inmediato.
 
-> **Salida esperada:**
-> ```text
-> Smoke post-deploy OK
-> ```
+**Salida esperada:**
+```text
+Smoke post-deploy OK
+```
 
 > **Trampa común:** Hacer smoke tests que crean pedidos falsos en producción sin limpiarlos ni aislarlos.
 
-> **Si algo falla:**
-> - **Nota:** En HTTP real usa `curl -sfS --max-time 5 https://api.aurora.com/health`.
-
-> **Dudas frecuentes:**
-> - *¿Qué pasa si el rollback también falla?* Por eso mantienes siempre compatibilidad de base de datos (Expand & Contract) entre la versión N y N-1.
+**Si algo falla:**
+- **Nota:** En HTTP real usa `curl -sfS --max-time 5 https://api.aurora.com/health`.
 
 #### Ejercicio verificable 2
 ¿Qué característica deben cumplir los smoke tests ejecutados contra producción justo después de un despliegue?
@@ -171,11 +152,9 @@ Al terminar este tema sabrás:
 - desplegar código nuevo detrás de un feature flag por defecto apagado: Permite rollback instantáneo en 1 clic sin redesplegar
 - agendar limpieza del feature flag y fase contract una vez estabilizado: Mantiene limpio el código y el esquema
 
-> **Antes de empezar:** El mayor obstáculo para desplegar continuamente son las migraciones de base de datos y las funcionalidades grandes a medio construir.
+**Problema real:** Un equipo bloquea despliegues durante 2 semanas esperando a terminar una pantalla nueva o haciendo una ventana de mantenimiento nocturna por un cambio SQL.
 
-> **Problema real:** Un equipo bloquea despliegues durante 2 semanas esperando a terminar una pantalla nueva o haciendo una ventana de mantenimiento nocturna por un cambio SQL.
-
-> **Modelo mental:** Combina **Feature Flags** (el código se despliega apagado hoy y se enciende cuando negocio decida) con **Expand & Contract** en SQL (nunca borres ni renombres una columna que aún usa la versión anterior).
+**Modelo mental:** Combina **Feature Flags** (el código se despliega apagado hoy y se enciende cuando negocio decida) con **Expand & Contract** en SQL (nunca borres ni renombres una columna que aún usa la versión anterior).
 
 #### Cómo funciona
 
@@ -188,7 +167,7 @@ flowchart LR
 2. **Desplegar código nuevo detrás de un Feature Flag por defecto apagado:** Permite rollback instantáneo en 1 clic sin redesplegar.
 3. **Agendar limpieza del Feature Flag y fase Contract una vez estabilizado:** Mantiene limpio el código y el esquema.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Desacoplar despliegue de lanzamiento:** Subir código a producción sin exponer todavía la nueva funcionalidad al usuario final hasta activar su Feature Flag.
 
 </details>
@@ -197,8 +176,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/migraciones-y-flags.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/estrategias-cd.md` · Comando para probarlo: `test -f docs/migraciones-y-flags.md && echo "Guia migraciones CD lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/migraciones-y-flags.md`:
 
@@ -218,18 +195,15 @@ test -f docs/migraciones-y-flags.md && echo "Guia migraciones CD lista"
 
 Dominar esta secuencia elimina para siempre las «ventanas de mantenimiento de domingo a las 2 AM».
 
-> **Salida esperada:**
-> ```text
-> Guia migraciones CD lista
-> ```
+**Salida esperada:**
+```text
+Guia migraciones CD lista
+```
 
-> **Trampa común:** Hacer `DROP COLUMN` o `RENAME COLUMN` en el mismo despliegue donde cambia el código de la aplicación.
+**Trampa común:** Hacer `DROP COLUMN` o `RENAME COLUMN` en el mismo despliegue donde cambia el código de la aplicación.
 
-> **Si algo falla:**
-> - **Nota:** Si necesitas hacer rollback de v2 a v1, gracias a la fase Expand la base de datos sigue siendo 100 % compatible con v1.
-
-> **Dudas frecuentes:**
-> - *¿Debo hacer rollback de migraciones SQL destructivas?* Rara vez es seguro; es mucho mejor avanzar con migraciones forward-only compatibles hacia atrás.
+**Si algo falla:**
+- **Nota:** Si necesitas hacer rollback de v2 a v1, gracias a la fase Expand la base de datos sigue siendo 100 % compatible con v1.
 
 #### Ejercicio verificable 3
 ¿Por qué las migraciones de base de datos en entrega continua deben aplicarse antes que el código nuevo y ser compatibles hacia atrás con la versión anterior?
@@ -238,4 +212,40 @@ Dominar esta secuencia elimina para siempre las «ventanas de mantenimiento de d
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Diseño y verificación de humo post-despliegue con rollback automático* dentro de `~/labs/cicd/aurora-ci`. En el [Módulo 7: Escala en CI/CD](/curso/cicd/7) continuaremos sobre estos mismos archivos para avanzar a **Workflows reutilizables, runners seguros y CI en monorepos**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

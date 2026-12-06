@@ -1,7 +1,5 @@
 # Módulo 7: Mensajería asíncrona con SQS
 
-> **De dónde venimos:** En el [Módulo 6: DynamoDB](/curso/cloud/6) cerraste *Práctica verificable de DynamoDB*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Mensajería asíncrona con SQS**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Colas, productores y consumidores · Intermedio · 40 min
@@ -12,9 +10,9 @@
 #### Objetivos
 Al finalizar este tema podrás: explicar el desacople entre productores y consumidores mediante colas SQS, crear una cola estándar, enviar un mensaje JSON y recibirlo desde la CLI. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).
 
-> **Problema real:** Si una API HTTP procesa síncronamente tareas pesadas (como generar PDFs o confirmar entregas en varios servicios) durante la petición del cliente, un pico de tráfico o la caída de un servicio interno satura hilos y provoca errores `504 Gateway Timeout` en cascada.
+**Problema real:** Si una API HTTP procesa síncronamente tareas pesadas (como generar PDFs o confirmar entregas en varios servicios) durante la petición del cliente, un pico de tráfico o la caída de un servicio interno satura hilos y provoca errores `504 Gateway Timeout` en cascada.
 
-> **Modelo mental:** SQS actúa como un búfer duradero e intermediario: el productor entrega el mensaje a la cola y continúa de inmediato sin conocer quién lo procesará; el consumidor extrae mensajes a su propio ritmo mediante *polling*, absorbiendo picos de carga.
+**Modelo mental:** SQS actúa como un búfer duradero e intermediario: el productor entrega el mensaje a la cola y continúa de inmediato sin conocer quién lo procesará; el consumidor extrae mensajes a su propio ritmo mediante *polling*, absorbiendo picos de carga.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -27,7 +25,7 @@ flowchart LR
 2. **Persistencia duradera en la cola:** SQS almacena el mensaje de forma redundante hasta que un consumidor lo procese y lo borre, absorbiendo picos de tráfico incluso si el consumidor está lento o temporalmente caído.
 3. **Lectura autónoma por el consumidor:** Una Lambda o worker consulta la cola a su propio ritmo (`receive-message`), procesando cada tarea sin acoplar su disponibilidad ni su escala a la del productor.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Productor:** Servicio o función que publica mensajes en la cola mediante `SendMessage` sin esperar el resultado del procesamiento posterior.
 - **Consumidor:** Worker o función que consulta (`ReceiveMessage`) la cola, ejecuta la lógica de negocio y confirma el borrado del mensaje.
 - **Cola Standard:** Tipo de cola SQS con altísimo rendimiento y entrega *al menos una vez* (at-least-once) donde el orden es de mejor esfuerzo.
@@ -38,8 +36,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar el nombre de la cola en lugar de su `QueueUrl` completa al invocar `send-message` o `receive-message`, o asumir que `receive-message` borra automáticamente el mensaje de la cola tras leerlo.
 
@@ -64,9 +60,9 @@ Crea una segunda cola llamada `notificaciones-envio`, envía el mensaje `{"shipm
 #### Objetivos
 Al finalizar este tema podrás: controlar el ciclo de vida de un mensaje SQS entendiendo el `VisibilityTimeout` y eliminando explícitamente el mensaje con su `ReceiptHandle` para evitar reprocesamientos duplicados. Prerrequisitos: Tema 1 completo (cola `delivery-commands` con al menos un mensaje).
 
-> **Problema real:** Si un consumidor tarda 45 segundos en procesar una orden pero el `VisibilityTimeout` de la cola es de 30 segundos, SQS vuelve a hacer visible el mensaje antes de terminar y un segundo worker cobra o procesa la misma entrega dos veces.
+**Problema real:** Si un consumidor tarda 45 segundos en procesar una orden pero el `VisibilityTimeout` de la cola es de 30 segundos, SQS vuelve a hacer visible el mensaje antes de terminar y un segundo worker cobra o procesa la misma entrega dos veces.
 
-> **Modelo mental:** Leer un mensaje en SQS equivale a pedirlo prestado con un temporizador (`VisibilityTimeout`): mientras corre el reloj, otros consumidores no lo ven; si completas el trabajo y llamas a `delete-message` con el `ReceiptHandle` vigente, desaparece para siempre; si el reloj expira, regresa a la cola.
+**Modelo mental:** Leer un mensaje en SQS equivale a pedirlo prestado con un temporizador (`VisibilityTimeout`): mientras corre el reloj, otros consumidores no lo ven; si completas el trabajo y llamas a `delete-message` con el `ReceiptHandle` vigente, desaparece para siempre; si el reloj expira, regresa a la cola.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -84,7 +80,7 @@ flowchart TD
 2. **Camino exitoso (`delete-message`):** Si el consumidor termina el trabajo antes de que venza ese plazo y llama a `delete-message` con el `ReceiptHandle`, SQS elimina el mensaje definitivamente.
 3. **Camino de fallo o lentitud (timeout):** Si el proceso cae o tarda más que el *visibility timeout*, el mensaje reaparece como visible y otro consumidor lo procesará, razón por la cual tus consumidores deben ser idempotentes frente a entregas duplicadas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`VisibilityTimeout`:** Ventana de tiempo (por defecto 30 s) durante la cual SQS oculta un mensaje recién recibido para que otros consumidores no lo tomen en paralelo.
 - **`ReceiptHandle`:** Token temporal único generado cada vez que se recibe un mensaje; es obligatorio enviarlo a `delete-message` para confirmar su borrado.
 - **Idempotencia:** Propiedad del consumidor que garantiza que procesar el mismo mensaje más de una vez produce exactamente el mismo estado final sin efectos duplicados.
@@ -95,8 +91,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Reutilizar un `ReceiptHandle` viejo después de que expiró el `VisibilityTimeout` o confundir `MessageId` con `ReceiptHandle`; `delete-message` falla o no borra el intento actual si no usas el `ReceiptHandle` de la recepción más reciente.
 
@@ -127,9 +121,9 @@ Envía un mensaje a `delivery-commands`, recíbelo pasando `--visibility-timeout
 #### Objetivos
 Al finalizar este tema podrás: configurar una Dead Letter Queue (DLQ) mediante `RedrivePolicy` y comprobar cómo un mensaje que falla repetidamente se aísla automáticamente tras superar `maxReceiveCount`. Prerrequisitos: Tema 2 completo.
 
-> **Problema real:** Un mensaje con JSON corrupto ("poison pill") que hace fallar siempre al consumidor entra en un bucle infinito de reintentos, consumiendo CPU, generando miles de logs de error y retrasando el procesamiento de todos los mensajes válidos detrás de él.
+**Problema real:** Un mensaje con JSON corrupto ("poison pill") que hace fallar siempre al consumidor entra en un bucle infinito de reintentos, consumiendo CPU, generando miles de logs de error y retrasando el procesamiento de todos los mensajes válidos detrás de él.
 
-> **Modelo mental:** La DLQ funciona como una zona de cuarentena conectada por una regla `RedrivePolicy`: SQS cuenta cuántas veces fue entregado un mensaje sin ser borrado (`ApproximateReceiveCount`); al alcanzar `maxReceiveCount`, lo mueve fuera de la cola principal para análisis manual o reproceso posterior.
+**Modelo mental:** La DLQ funciona como una zona de cuarentena conectada por una regla `RedrivePolicy`: SQS cuenta cuántas veces fue entregado un mensaje sin ser borrado (`ApproximateReceiveCount`); al alcanzar `maxReceiveCount`, lo mueve fuera de la cola principal para análisis manual o reproceso posterior.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -144,10 +138,9 @@ flowchart TD
 2. **Evaluación de `maxReceiveCount`:** Si todavía no alcanza el límite configurado, el mensaje se reintenta normalmente para superar fallos transitorios (como un microcorte de red).
 3. **Aislamiento en la Dead Letter Queue:** Al alcanzar `maxReceiveCount`, SQS mueve automáticamente el mensaje venenoso a la DLQ, evitando que bloquee infinitamente a los workers y conservando su carga intacta para inspección manual y reprocesamiento.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Dead Letter Queue (DLQ):** Cola secundaria destinada exclusivamente a recibir mensajes que no pudieron procesarse con éxito tras el número máximo de intentos.
 - **`RedrivePolicy`:** Atributo JSON de la cola origen que define el ARN de destino (`deadLetterTargetArn`) y el umbral de reintentos (`maxReceiveCount`).
-- **Mensaje tóxico (*Poison Pill*):** Mensaje malformado o inconsistente que provoca fallos deterministas en cada intento de consumo y debe aislarse para proteger el flujo normal.
 
 </details>
 
@@ -156,9 +149,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Intentar conectar una cola Standard como DLQ de una cola FIFO (o viceversa); en AWS SQS tanto la cola principal como su DLQ deben ser exactamente del mismo tipo (ambas Standard o ambas `.fifo`).
+**Trampa común:** Intentar conectar una cola Standard como DLQ de una cola FIFO (o viceversa); en AWS SQS tanto la cola principal como su DLQ deben ser exactamente del mismo tipo (ambas Standard o ambas `.fifo`).
 
 ```bash
 DLQ_URL=$(aws sqs create-queue --queue-name delivery-commands-dlq --query QueueUrl --output text)
@@ -186,9 +177,9 @@ Configura `VisibilityTimeout=1` en `$QUEUE_URL`, recibe el mensaje fallido dos v
 #### Objetivos
 Al finalizar este tema podrás: comparar colas Standard y FIFO, decidir cuándo una carga requiere orden estricto y probar una cola `.fifo` con `MessageGroupId` y deduplicación en Floci. Prerrequisitos: Tema 1 completo.
 
-> **Problema real:** Si los eventos de estado de un envío (`creado`, `asignado`, `entregado`) viajan por una cola Standard, un reordenamiento de red puede procesar `entregado` antes que `asignado` y dejar la base de datos en un estado inconsistente.
+**Problema real:** Si los eventos de estado de un envío (`creado`, `asignado`, `entregado`) viajan por una cola Standard, un reordenamiento de red puede procesar `entregado` antes que `asignado` y dejar la base de datos en un estado inconsistente.
 
-> **Modelo mental:** Una cola Standard maximiza el paralelismo aceptando reordenamientos y posibles duplicados ocasionales; una cola FIFO serializa estrictamente la entrega por `MessageGroupId` (carriles independientes ordenados) y descarta duplicados dentro de una ventana de 5 minutos usando `MessageDeduplicationId`.
+**Modelo mental:** Una cola Standard maximiza el paralelismo aceptando reordenamientos y posibles duplicados ocasionales; una cola FIFO serializa estrictamente la entrega por `MessageGroupId` (carriles independientes ordenados) y descarta duplicados dentro de una ventana de 5 minutos usando `MessageDeduplicationId`.
 
 #### LA ANALOGÍA
 FIFO es una fila única con turnos; Standard prioriza velocidad y no promete orden.
@@ -243,7 +234,7 @@ una futura cola de eventos de estado de ese mismo sistema debería declararse `.
 2. **Cola FIFO particionada por `MessageGroupId`:** Garantiza entrega exactamente una vez y orden estricto dentro de cada grupo (`Msg 1 → Msg 2 → Msg 3` en el grupo A, y lo mismo en el grupo B), impidiendo que un estado `entregado` se procese antes de `creado`.
 3. **Paralelismo entre grupos distintos:** Mientras los mensajes de un mismo envío (`grupo A`) esperan en fila ordenada, otro envío (`grupo B`) avanza en paralelo, combinando consistencia de estado con escalabilidad horizontal.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Sufijo `.fifo`:** Terminación obligatoria en el nombre de toda cola FIFO al momento de crearla (no se puede convertir una cola Standard existente a FIFO).
 - **`MessageGroupId`:** Etiqueta que agrupa mensajes que deben respetarse en orden estricto entre sí; grupos diferentes se procesan en paralelo.
 - **`MessageDeduplicationId`:** Clave (explícita o derivada del contenido vía `ContentBasedDeduplication`) que evita duplicar un mismo mensaje enviado dos veces en 5 minutos.
@@ -255,9 +246,7 @@ una futura cola de eventos de estado de ese mismo sistema debería declararse `.
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Usar un único `MessageGroupId` estático (como `"default"`) para todos los mensajes de la aplicación, lo que elimina todo el paralelismo de la cola FIFO; además, omitir `--message-deduplication-id` cuando `ContentBasedDeduplication` no está activado provoca un error de validación.
+**Trampa común:** Usar un único `MessageGroupId` estático (como `"default"`) para todos los mensajes de la aplicación, lo que elimina todo el paralelismo de la cola FIFO; además, omitir `--message-deduplication-id` cuando `ContentBasedDeduplication` no está activado provoca un error de validación.
 
 ```bash
 FIFO_URL=$(aws sqs create-queue --queue-name shipment-events.fifo --attributes FifoQueue=true --query QueueUrl --output text)
@@ -303,4 +292,40 @@ aws sqs send-message --queue-url "$FIFO_URL" --message-group-id "ruta-norte" --m
 aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 2
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 8: SNS / EventBridge](/curso/cloud/8) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Mensajería asíncrona con SQS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Mensajería asíncrona con SQS** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Mensajería asíncrona con SQS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

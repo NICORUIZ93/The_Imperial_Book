@@ -1,7 +1,5 @@
 # Módulo 6: RxJS esencial para Angular
 
-> **De dónde venimos:** En el [Módulo 5: Formularios](/curso/angular/5) cerraste *Práctica verificable de Formularios*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **RxJS esencial para Angular**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: Observable frente a Promise · Intermedio · 45 min
@@ -15,23 +13,13 @@ Al finalizar este tema podrás:
 - comprobar con espías y temporizadores simulados cómo `unsubscribe()` cancela recursos en curso y ejecuta la función de limpieza;
 - elegir con criterio cuándo usar `Promise`/`async-await` y cuándo un `Observable` en Angular.
 
-> **Problema real:** Un servicio dispara un polling o una carga pesada con `new Promise(...)` al entrar a una ruta de detalle; cuando el usuario navega atrás medio segundo después, la promesa no se puede cancelar, sigue consumiendo red o temporizadores y termina escribiendo estado sobre una vista ya destruida.
+**Problema real:** Un servicio dispara un polling o una carga pesada con `new Promise(...)` al entrar a una ruta de detalle; cuando el usuario navega atrás medio segundo después, la promesa no se puede cancelar, sigue consumiendo red o temporizadores y termina escribiendo estado sobre una vista ya destruida.
 
-> **Modelo mental:** Una `Promise` es un pedido ya enviado a cocina en cuanto lo instancias: entregará un único plato y no puedes anularlo a mitad de cocción. Un `Observable` es una receta declarativa bajo demanda: no enciende la cocina hasta que alguien se sienta a la mesa (`subscribe()`), puede servir varios platos en el tiempo y, si el comensal se levanta (`unsubscribe()`), apaga el fuego de inmediato mediante su función *teardown*.
+**Modelo mental:** Una `Promise` es un pedido ya enviado a cocina en cuanto lo instancias: entregará un único plato y no puedes anularlo a mitad de cocción. Un `Observable` es una receta declarativa bajo demanda: no enciende la cocina hasta que alguien se sienta a la mesa (`subscribe()`), puede servir varios platos en el tiempo y, si el comensal se levanta (`unsubscribe()`), apaga el fuego de inmediato mediante su función *teardown*.
 
-#### Glosario del tema
-
-**Evaluación perezosa (Lazy)**
-- **Definición técnica:** Propiedad de los `Observable` fríos por la cual la función productora pasada a `new Observable(...)` no se invoca hasta que ocurre una suscripción activa.
-- **En palabras sencillas:** Definir el flujo no hace trabajo todavía; solo empieza cuando alguien se suscribe para escuchar los valores.
-- **Ejemplo:** `crearObservableCancelable(alProducir, alLimpiar)` no llama a `alProducir()` hasta invocar `.subscribe(...)`.
-- **Error típico:** Crear un `Observable` de petición HTTP (`this.http.get(...)`) sin suscribirse ni conectarlo a `toSignal()` o `async` pipe, esperando que la llamada salga por red por sí sola.
-
-**Teardown (función de limpieza)**
-- **Definición técnica:** Función opcional devuelta por el callback productor de `new Observable(subscriber => () => ...)` que RxJS ejecuta automáticamente al desuscribirse, completarse o fallar el flujo.
-- **En palabras sencillas:** El cierre de seguridad que libera temporizadores, sockets o `AbortController` cuando ya nadie escucha.
-- **Ejemplo:** `return () => { clearTimeout(id); alLimpiar(); };` dentro de `new Observable(...)`.
-- **Error típico:** Abrir `setInterval`, listeners del DOM o `AbortController` dentro de `new Observable` sin devolver la función de limpieza, provocando fugas al desuscribirse.
+#### Conceptos clave
+- **Evaluación perezosa (Lazy):** Propiedad de los `Observable` fríos por la cual la función productora pasada a `new Observable(...)` no se invoca hasta que ocurre una suscripción activa.
+- **Teardown (función de limpieza):** Función opcional devuelta por el callback productor de `new Observable(subscriber => () => ...)` que RxJS ejecuta automáticamente al desuscribirse, completarse o fallar el flujo.
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con espías reales (vi.fn()) y el reloj simulado de Vitest (vi.useFakeTimers()), dos propiedades de los Observables que las Promesas nativas NO tienen: evaluación perezosa (no producen nada hasta que alguien se suscribe) y cancelación real (desuscribirse detiene efectivamente la operación en curso).**
@@ -45,8 +33,6 @@ Si la operación produce un único valor y no necesitas cancelarla a medias, una
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -152,29 +138,14 @@ Al finalizar este tema podrás:
 - demostrar con `Subject` y temporizadores simulados cómo `switchMap` cancela el `Observable` interno previo para eliminar condiciones de carrera;
 - combinar múltiples criterios reactivos independientes con `combineLatest`.
 
-> **Problema real:** Un buscador en vivo lanza una petición HTTP en cada pulsación de tecla: el usuario escribe `"ta"` (servidor lento, tarda 900 ms) y enseguida `"tarea"` (servidor rápido, tarda 150 ms). Sin cancelación de la petición previa, la respuesta de `"ta"` llega al final y sobrescribe en pantalla los resultados correctos de `"tarea"`.
+**Problema real:** Un buscador en vivo lanza una petición HTTP en cada pulsación de tecla: el usuario escribe `"ta"` (servidor lento, tarda 900 ms) y enseguida `"tarea"` (servidor rápido, tarda 150 ms). Sin cancelación de la petición previa, la respuesta de `"ta"` llega al final y sobrescribe en pantalla los resultados correctos de `"tarea"`.
 
-> **Modelo mental:** Un `pipe` de búsqueda funciona como una cadena de filtros en serie: `debounceTime` retiene el sobre hasta que el usuario deja de teclear un instante, `distinctUntilChanged` descarta sobres idénticos al último enviado, y `switchMap` reemplaza cualquier consulta anterior que siga en vuelo por la más reciente. Cuando varias fuentes independientes alimentan una misma vista (como filtro y orden), `combineLatest` mantiene la última lectura de cada una y recalcula el conjunto cuando cualquiera cambia.
+**Modelo mental:** Un `pipe` de búsqueda funciona como una cadena de filtros en serie: `debounceTime` retiene el sobre hasta que el usuario deja de teclear un instante, `distinctUntilChanged` descarta sobres idénticos al último enviado, y `switchMap` reemplaza cualquier consulta anterior que siga en vuelo por la más reciente. Cuando varias fuentes independientes alimentan una misma vista (como filtro y orden), `combineLatest` mantiene la última lectura de cada una y recalcula el conjunto cuando cualquiera cambia.
 
-#### Glosario del tema
-
-**switchMap**
-- **Definición técnica:** Operador de transformación de orden superior que proyecta cada valor externo en un `Observable` interno y se desuscribe automáticamente del interno anterior si llega un nuevo valor externo antes de que complete.
-- **En palabras sencillas:** Lanza la nueva petición y cancela la anterior si aún no había terminado, asegurando que solo gane la más reciente.
-- **Ejemplo:** `entrada$.pipe(switchMap(texto => api.buscar(texto)))`.
-- **Error típico:** Usar `mergeMap` o `subscribe()` anidados dentro de otro `subscribe()` en un buscador en vivo, permitiendo que respuestas viejas y lentas pisen resultados más nuevos.
-
-**debounceTime y distinctUntilChanged**
-- **Definición técnica:** `debounceTime(ms)` pospone la emisión hasta que transcurre la ventana especificada sin nuevas emisiones; `distinctUntilChanged()` omite valores estrictamente iguales (`===`) al emitido inmediatamente antes.
-- **En palabras sencillas:** Esperar una breve pausa tras la última tecla y no repetir búsquedas si el texto neto no cambió.
-- **Ejemplo:** `this.busqueda.valueChanges.pipe(debounceTime(300), distinctUntilChanged())`.
-- **Error típico:** Colocar `distinctUntilChanged()` antes de `debounceTime(300)` cuando además hay normalización con `map(t => t.trim())` después, perdiendo el filtrado de espacios repetidos.
-
-**combineLatest**
-- **Definición técnica:** Función de creación que toma un arreglo o diccionario de `Observable`s y emite una tupla o mapa con el último valor de cada fuente cada vez que cualquiera de ellas emite, una vez todas han emitido al menos una vez.
-- **En palabras sencillas:** Junta el estado actual de varios flujos independientes y vuelve a emitir cuando cambia cualquiera de ellos.
-- **Ejemplo:** `combineLatest([filtro$, orden$])`.
-- **Error típico:** Usarlo con un `Subject` que aún no ha emitido ningún valor inicial; `combineLatest` permanecerá en silencio hasta que todas las fuentes emitan su primer valor.
+#### Conceptos clave
+- **switchMap:** Operador de transformación de orden superior que proyecta cada valor externo en un `Observable` interno y se desuscribe automáticamente del interno anterior si llega un nuevo valor externo antes de que complete.
+- **debounceTime y distinctUntilChanged:** `debounceTime(ms)` pospone la emisión hasta que transcurre la ventana especificada sin nuevas emisiones; `distinctUntilChanged()` omite valores estrictamente iguales (`===`) al emitido inmediatamente antes.
+- **combineLatest:** Función de creación que toma un arreglo o diccionario de `Observable`s y emite una tupla o mapa con el último valor de cada fuente cada vez que cualquiera de ellas emite, una vez todas han emitido al menos una vez.
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con el reloj simulado de Vitest (vi.useFakeTimers()) sobre un Subject real, que switchMap cancela efectivamente el Observable interno anterior cuando llega un nuevo valor antes de que ese interno complete — la garantía exacta que resuelve condiciones de carrera en un buscador en vivo.**
@@ -223,8 +194,6 @@ resultados = toSignal(
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌───────────┐      ┌────────────────┐
@@ -327,23 +296,13 @@ Al finalizar este tema podrás:
 - usar `takeUntilDestroyed()` en un contexto de inyección de Angular para completar automáticamente una suscripción al destruirse el componente;
 - distinguir cuándo evitar la suscripción manual por completo usando `async` pipe o `toSignal()`.
 
-> **Problema real:** Un componente de seguimiento de envíos se suscribe en el constructor a un `Subject` global de notificaciones WebSocket (`notificaciones$.subscribe(...)`) sin limpiar la suscripción. Cada vez que el usuario entra y sale de la pantalla diez veces, quedan diez oyentes vivos acumulando memoria y ejecutando lógica obsoleta.
+**Problema real:** Un componente de seguimiento de envíos se suscribe en el constructor a un `Subject` global de notificaciones WebSocket (`notificaciones$.subscribe(...)`) sin limpiar la suscripción. Cada vez que el usuario entra y sale de la pantalla diez veces, quedan diez oyentes vivos acumulando memoria y ejecutando lógica obsoleta.
 
-> **Modelo mental:** En Angular, una suscripción manual a un flujo que no completa por sí solo es un cable conectado a una toma general: destruir la vista no desconecta el cable automáticamente. Puedes dejar que el template gestione el cable (`async` pipe), convertir el flujo en un `signal` vinculado al ciclo de vida (`toSignal`), o instalar un disyuntor conectado al `DestroyRef` del componente (`takeUntilDestroyed()`).
+**Modelo mental:** En Angular, una suscripción manual a un flujo que no completa por sí solo es un cable conectado a una toma general: destruir la vista no desconecta el cable automáticamente. Puedes dejar que el template gestione el cable (`async` pipe), convertir el flujo en un `signal` vinculado al ciclo de vida (`toSignal`), o instalar un disyuntor conectado al `DestroyRef` del componente (`takeUntilDestroyed()`).
 
-#### Glosario del tema
-
-**takeUntilDestroyed**
-- **Definición técnica:** Operador de `@angular/core/rxjs-interop` que obtiene el `DestroyRef` del inyector activo (o uno pasado por argumento) y completa el `Observable` cuando Angular destruye ese contexto.
-- **En palabras sencillas:** Corta automáticamente la suscripción en cuanto el componente o servicio con ámbito propio se destruye, sin escribir `ngOnDestroy`.
-- **Ejemplo:** `this.eventos$.pipe(takeUntilDestroyed()).subscribe(e => this.procesar(e));`.
-- **Error típico:** Invocar `takeUntilDestroyed()` sin pasar `DestroyRef` fuera del contexto de inyección (por ejemplo, dentro de un método clic o `ngOnInit`), lo que lanza el error de runtime `NG0203`.
-
-**DestroyRef**
-- **Definición técnica:** Token de inyección de `@angular/core` que representa el ciclo de destrucción del inyector actual (componente, directiva, ruta o aplicación) y expone `onDestroy(callback)`.
-- **En palabras sencillas:** El gancho oficial de Angular para enterarse de cuándo muere un componente sin depender de implementar la interfaz `OnDestroy`.
-- **Ejemplo:** `private readonly destroyRef = inject(DestroyRef);` combinado con `takeUntilDestroyed(this.destroyRef)` dentro de un handler de eventos.
-- **Error típico:** Confundir el `DestroyRef` de un componente con el de un servicio `providedIn: 'root'`, cuya vida dura tanto como toda la aplicación.
+#### Conceptos clave
+- **takeUntilDestroyed:** Operador de `@angular/core/rxjs-interop` que obtiene el `DestroyRef` del inyector activo (o uno pasado por argumento) y completa el `Observable` cuando Angular destruye ese contexto.
+- **DestroyRef:** Token de inyección de `@angular/core` que representa el ciclo de destrucción del inyector actual (componente, directiva, ruta o aplicación) y expone `onDestroy(callback)`.
 
 #### CÓMO FUNCIONA
 
@@ -355,8 +314,6 @@ Cuando llamas a `takeUntilDestroyed()` dentro del constructor o como inicializad
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌────────────────┐  componente vivo  ┌─────────────────┐
@@ -422,7 +379,7 @@ describe('takeUntilDestroyed completa la suscripcion al destruir el componente',
 });
 ```
 
-> **Trampa común:** Llamar `takeUntilDestroyed()` sin argumentos dentro de `ngOnInit()` o de un manejador `(click)` falla con `NG0203` porque ya estás fuera del contexto de inyección; para suscripciones iniciadas en un método, inyecta `private readonly destroyRef = inject(DestroyRef)` como campo de clase y pasa `takeUntilDestroyed(this.destroyRef)`.
+**Trampa común:** Llamar `takeUntilDestroyed()` sin argumentos dentro de `ngOnInit()` o de un manejador `(click)` falla con `NG0203` porque ya estás fuera del contexto de inyección; para suscripciones iniciadas en un método, inyecta `private readonly destroyRef = inject(DestroyRef)` como campo de clase y pasa `takeUntilDestroyed(this.destroyRef)`.
 
 #### Ejercicio verificable 3
 Intermedio. ¿Qué token debes inyectar como campo del componente y pasar como argumento a `takeUntilDestroyed(...)` cuando necesitas crear una suscripción dentro de un método como `ngOnInit()` o un evento de clic?
@@ -449,29 +406,14 @@ Al finalizar este tema podrás:
 - seleccionar con precisión entre `switchMap`, `mergeMap`, `concatMap` y `exhaustMap` según la semántica de concurrencia requerida;
 - comprobar con `vi.useFakeTimers()` y un espía que `exhaustMap` descarta clics duplicados mientras una operación sigue en vuelo.
 
-> **Problema real:** Un usuario impaciente hace doble clic en el botón "Confirmar pago" mientras la primera petición POST tarda 600 ms en responder. Si el flujo usa `mergeMap` o un `.subscribe()` directo en el clic, salen dos cobros duplicados hacia el backend.
+**Problema real:** Un usuario impaciente hace doble clic en el botón "Confirmar pago" mientras la primera petición POST tarda 600 ms en responder. Si el flujo usa `mergeMap` o un `.subscribe()` directo en el clic, salen dos cobros duplicados hacia el backend.
 
-> **Modelo mental:** Los cuatro operadores de aplanamiento responden a una sola pregunta: «¿qué hago si llega una nueva orden mientras la anterior aún no termina?». `switchMap` cancela la anterior (búsquedas), `mergeMap` las ejecuta todas a la vez (notificaciones independientes), `concatMap` las forma en cola una tras otra (escrituras cuyo orden importa) y `exhaustMap` cierra la puerta hasta que termine la actual (envíos de formulario o pagos).
+**Modelo mental:** Los cuatro operadores de aplanamiento responden a una sola pregunta: «¿qué hago si llega una nueva orden mientras la anterior aún no termina?». `switchMap` cancela la anterior (búsquedas), `mergeMap` las ejecuta todas a la vez (notificaciones independientes), `concatMap` las forma en cola una tras otra (escrituras cuyo orden importa) y `exhaustMap` cierra la puerta hasta que termine la actual (envíos de formulario o pagos).
 
-#### Glosario del tema
-
-**exhaustMap**
-- **Definición técnica:** Operador de aplanamiento de orden superior que ignora cualquier nueva emisión de la fuente externa mientras el `Observable` interno activo no haya completado o fallado.
-- **En palabras sencillas:** Bloquea nuevos disparos mientras la operación actual sigue en curso.
-- **Ejemplo:** `click$.pipe(exhaustMap(() => api.enviar()))`.
-- **Error típico:** Usarlo en un campo de búsqueda esperando que actualice con lo último tecleado; como ignora teclas nuevas mientras busca la primera, la UI queda desactualizada respecto al input.
-
-**concatMap vs mergeMap**
-- **Definición técnica:** `concatMap` encola los `Observable`s internos y espera a que cada uno complete antes de suscribirse al siguiente; `mergeMap` se suscribe a todos inmediatamente en paralelo.
-- **En palabras sencillas:** `concatMap` es una fila india estricta (importa el orden); `mergeMap` son carriles paralelos simultáneos (importa la velocidad).
-- **Ejemplo:** Guardar pasos ordenados de un asistente con `concatMap`, frente a descargar miniaturas independientes con `mergeMap`.
-- **Error típico:** Usar `mergeMap` para operaciones secuenciales (como actualizar y luego leer el mismo registro), exponiéndose a que el segundo paso termine antes que el primero.
-
-**Subject**
-- **Definición técnica:** Clase de RxJS que implementa simultáneamente `Observable` y `Observer`, permitiendo emitir valores manualmente mediante `.next()` hacia múltiples suscriptores compartidos (multicast).
-- **En palabras sencillas:** Un megáfono reactivo al que puedes empujarle eventos desde código imperativo (como clics) y conectarlo a operadores `pipe()`.
-- **Ejemplo:** `const click$ = new Subject<void>(); click$.next();`.
-- **Error típico:** Exponer un `Subject` como propiedad pública en un servicio permitiendo que cualquier componente llame `.next()`; expón `subject.asObservable()` y deja la escritura en métodos dedicados.
+#### Conceptos clave
+- **exhaustMap:** Operador de aplanamiento de orden superior que ignora cualquier nueva emisión de la fuente externa mientras el `Observable` interno activo no haya completado o fallado.
+- **concatMap vs mergeMap:** `concatMap` encola los `Observable`s internos y espera a que cada uno complete antes de suscribirse al siguiente; `mergeMap` se suscribe a todos inmediatamente en paralelo.
+- **Subject:** Clase de RxJS que implementa simultáneamente `Observable` y `Observer`, permitiendo emitir valores manualmente mediante `.next()` hacia múltiples suscriptores compartidos (multicast).
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con el reloj simulado de Vitest (vi.useFakeTimers()) y un espía real sobre la función de envío, que exhaustMap ignora efectivamente un segundo clic de envío mientras el primero sigue en curso — la técnica real para prevenir el doble envío accidental de un formulario.**
@@ -482,8 +424,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌───────────┬──────────────────────────────────────────────┐
@@ -549,7 +489,7 @@ npx ng test --watch=false
 click$.pipe(____(() => api.enviar()))
 ```
 
-> **Trampa común:** Olvidar capturar errores dentro del `Observable` interno de `exhaustMap` (por ejemplo sin `catchError` dentro del `pipe` de `api.enviar()`): si la petición falla con un error HTTP no manejado, el flujo externo completo termina con error y el botón deja de responder a futuros clics para siempre.
+**Trampa común:** Olvidar capturar errores dentro del `Observable` interno de `exhaustMap` (por ejemplo sin `catchError` dentro del `pipe` de `api.enviar()`): si la petición falla con un error HTTP no manejado, el flujo externo completo termina con error y el botón deja de responder a futuros clics para siempre.
 
 #### Ejercicio verificable 4
 Intermedio. En el fragmento de relleno anterior (`click$.pipe(____(() => api.enviar()))`), ¿qué operador de aplanamiento garantiza que se descarten nuevos clics mientras el envío anterior sigue activo?
@@ -565,4 +505,40 @@ Intermedio. En el fragmento de relleno anterior (`click$.pipe(____(() => api.env
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 7: HttpClient](/curso/angular/7) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **HttpClient e interceptores**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **RxJS esencial para Angular** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **RxJS esencial para Angular** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **RxJS esencial para Angular** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

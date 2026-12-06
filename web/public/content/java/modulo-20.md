@@ -1,7 +1,5 @@
 # Módulo 20: Java Memory Model (JMM), sincronización y benchmarking con JMH
 
-> **De dónde venimos:** En el [Módulo 19: JVM interna y profiling](/curso/java/19) dejaste listo en `~/labs/java/tienda-aurora`: *Grabación JFR analizada con jfr summary y reporte de memoria/asignaciones de un proceso Java real*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Java Memory Model (JMM), sincronización y benchmarking con JMH**.
-
 ## Aprende construyendo
 
 ### Tema 1: Visibilidad entre hilos: volatile y relación happens-before · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - garantizar visibilidad inmediata usando `volatile`
 - distinguir visibilidad (`volatile`) de atomicidad compuesta (`contador++`)
 
-> **Antes de empezar:** Cada núcleo de CPU tiene su propia caché L1/L2 y el compilador JIT puede cachear una variable no sincronizada en un registro: sin una barrera de memoria, el hilo B nunca se entera de que el hilo A cambió `activo = false`.
+**Problema real:** Un worker en segundo plano comprueba `while (activo) { ... }`; el hilo principal pone `activo = false` para apagarlo, pero el worker se queda girando en bucle infinito.
 
-> **Problema real:** Un worker en segundo plano comprueba `while (activo) { ... }`; el hilo principal pone `activo = false` para apagarlo, pero el worker se queda girando en bucle infinito.
-
-> **Modelo mental:** `volatile` es un tablón público central: obliga a que toda escritura se publique inmediatamente en memoria principal y toda lectura mire el tablón real en lugar de una nota vieja en el bolsillo del hilo.
+**Modelo mental:** `volatile` es un tablón público central: obliga a que toda escritura se publique inmediatamente en memoria principal y toda lectura mire el tablón real en lugar de una nota vieja en el bolsillo del hilo.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Recordar el límite de `volatile`:** `volatile int n; n++;` NO es atómico porque son tres pasos (leer, sumar, escribir); para contadores usa `AtomicInteger` o `LongAdder`.
 3. **Preferir objetos inmutables:** Los campos `final` correctamente construidos se publican de forma segura sin `volatile`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Java Memory Model (JMM):** Especificación que define cuándo las escrituras de un hilo son visibles para otros hilos mediante reglas *happens-before*.
 - **`volatile`:** Modificador que garantiza visibilidad inmediata entre hilos y prohíbe reordenamientos peligrosos alrededor de esa variable.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `VisibilidadVolatile.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac VisibilidadVolatile.java && java VisibilidadVolatile`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `VisibilidadVolatile.java` en `~/labs/java/tienda-aurora` comprobando parada limpia entre hilos con `volatile`:
 
@@ -77,19 +71,16 @@ javac VisibilidadVolatile.java && java VisibilidadVolatile
 
 Gracias a `volatile`, la escritura `detener = true` en `main` establece una relación *happens-before* con la lectura `!detener` en `worker`, terminando de inmediato.
 
-> **Salida esperada:**
-> ```text
-> Worker detenido limpiamente tras vueltas=...
-> ¿Worker terminó?: true
-> ```
+**Salida esperada:**
+```text
+Worker detenido limpiamente tras vueltas=...
+¿Worker terminó?: true
+```
 
 > **Trampa común:** Creer que marcar un contador `volatile long total` hace seguro `total++` desde 10 hilos: perderás incrementos por condición de carrera.
 
-> **Si algo falla:**
-> - **Un hilo no sale de `sleep` o bloqueo al cambiar `detener`:** Además de la bandera, invoca `worker.interrupt()` para despertar hilos dormidos.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo usar `LongAdder` en vez de `AtomicLong`?* Cuando muchos hilos incrementan un contador de métricas simultáneamente con alta contención: `LongAdder` reparte celdas y evita choques de caché.
+**Si algo falla:**
+- **Un hilo no sale de `sleep` o bloqueo al cambiar `detener`:** Además de la bandera, invoca `worker.interrupt()` para despertar hilos dormidos.
 
 #### Ejercicio verificable 1
 ¿Por qué `volatile int contador` NO evita pérdidas de datos cuando varios hilos ejecutan `contador++` simultáneamente?
@@ -109,11 +100,9 @@ Al terminar este tema sabrás:
 - usar operaciones compuestas atómicas como `map.merge(...)` y `computeIfAbsent(...)`
 - evitar deadlocks bloqueando siempre recursos en un orden determinista
 
-> **Antes de empezar:** Usar `HashMap` normal desde varios hilos puede corromper su estructura interna; incluso con `ConcurrentHashMap`, hacer `get()` seguido de `put()` fuera de una operación atómica sigue teniendo carrera.
+**Problema real:** Dos hilos ejecutan `int actual = stock.get(sku); stock.put(sku, actual - 1);` al mismo tiempo sobre stock `1` y ambos venden el último producto dejando `-1`.
 
-> **Problema real:** Dos hilos ejecutan `int actual = stock.get(sku); stock.put(sku, actual - 1);` al mismo tiempo sobre stock `1` y ambos venden el último producto dejando `-1`.
-
-> **Modelo mental:** `ConcurrentHashMap.compute(sku, (k, v) -> ...)` bloquea únicamente la cubeta de ese SKU el microsegundo exacto de leer-validar-actualizar, sin frenar a otros clientes comprando otros productos.
+**Modelo mental:** `ConcurrentHashMap.compute(sku, (k, v) -> ...)` bloquea únicamente la cubeta de ese SKU el microsegundo exacto de leer-validar-actualizar, sin frenar a otros clientes comprando otros productos.
 
 #### Cómo funciona
 
@@ -128,18 +117,12 @@ flowchart LR
 2. **Evitar `check-then-act` manual:** Nunca escribas `if (!map.containsKey(k)) map.put(k, v)` en mapas concurrentes; usa `putIfAbsent` o `computeIfAbsent`.
 3. **Prevenir deadlocks:** Si alguna vez tomas dos `ReentrantLock`, adquiérelos siempre en el mismo orden (ej. por ID ascendente) y libéralos en `finally`.
 
-#### Glosario del tema
-- **Condición de carrera (*race condition*):** Error donde el resultado depende del orden impredecible en que el planificador intercala dos hilos.
-- **CAS (*Compare-And-Swap*):** Instrucción atómica de CPU usada por `AtomicInteger`/`AtomicLong` para actualizar valores sin locks pesados.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `StockConcurrente.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac StockConcurrente.java && java StockConcurrente`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `StockConcurrente.java` probando 100 compras concurrentes sobre 10 unidades reales de stock sin sobreventa:
 
@@ -178,18 +161,15 @@ javac StockConcurrente.java && java StockConcurrente
 
 Aunque 100 hilos compiten por el mismo SKU, `stock.compute(...)` serializa únicamente las operaciones sobre `"CAF-001"`, vendiendo exactamente `10` unidades y dejando `0` en stock.
 
-> **Salida esperada:**
-> ```text
-> Unidades vendidas: 10 | Stock final: 0
-> ```
+**Salida esperada:**
+```text
+Unidades vendidas: 10 | Stock final: 0
+```
 
 > **Trampa común:** Hacer llamadas HTTP o lentas dentro de la lambda de `ConcurrentHashMap.compute`: mantienes bloqueada esa cubeta del mapa impidiendo que otros hilos accedan.
 
-> **Si algo falla:**
-> - **Stock negativo o mayor a 10 vendidos:** Revisa que tanto la lectura (`disp > 0`) como la resta (`disp - 1`) ocurran dentro de la misma llamada `.compute(...)`.
-
-> **Dudas frecuentes:**
-> - *¿Y en sistemas con varios servidores?* Un `ConcurrentHashMap` solo coordina hilos dentro de la misma JVM; entre varios servidores necesitas transacciones SQL (`SELECT ... FOR UPDATE`) o locks distribuidos.
+**Si algo falla:**
+- **Stock negativo o mayor a 10 vendidos:** Revisa que tanto la lectura (`disp > 0`) como la resta (`disp - 1`) ocurran dentro de la misma llamada `.compute(...)`.
 
 #### Ejercicio verificable 2
 ¿Qué método de `ConcurrentHashMap` permite leer, validar y actualizar el valor de una clave de forma atómica?
@@ -209,11 +189,9 @@ Al terminar este tema sabrás:
 - conocer las anotaciones base de JMH (`@Benchmark`, `@Warmup`, `@Measurement`, `Blackhole`)
 - aplicar la regla de medir en condiciones realistas antes de concluir que una variante es más rápida
 
-> **Antes de empezar:** Si escribes un bucle `for` en `main` con `System.nanoTime()` para comparar dos algoritmos, el compilador JIT puede detectar que nunca usas el resultado y **borrar tu bucle entero**, dándote un tiempo falso de `0 ns`.
+**Problema real:** Un equipo sustituye Streams por código ilegible tras un benchmark casero que midió en frío (sin warmup JIT) y en producción no mejoró ni un 1 %.
 
-> **Problema real:** Un equipo sustituye Streams por código ilegible tras un benchmark casero que midió en frío (sin warmup JIT) y en producción no mejoró ni un 1 %.
-
-> **Modelo mental:** Medir con `System.nanoTime()` en frío es cronometrar a un corredor mientras todavía se está atando los cordones; **JMH** calienta primero el JIT en una JVM aislada (`@Fork`), consume cada resultado con `Blackhole` y entrega promedios estadísticos reales.
+**Modelo mental:** Medir con `System.nanoTime()` en frío es cronometrar a un corredor mientras todavía se está atando los cordones; **JMH** calienta primero el JIT en una JVM aislada (`@Fork`), consume cada resultado con `Blackhole` y entrega promedios estadísticos reales.
 
 #### Cómo funciona
 
@@ -228,7 +206,7 @@ flowchart LR
 2. **Separar warmup de medición:** `@Warmup(iterations = 3)` deja al JIT estabilizarse antes de `@Measurement(iterations = 5)`.
 3. **Evitar constantes fijas:** Guarda las entradas en un `@State(Scope.Thread)` para evitar que el JIT precalcule el resultado en compilación (*constant folding*).
 
-#### Glosario del tema
+#### Conceptos clave
 - **JMH (Java Microbenchmark Harness):** Herramienta oficial de OpenJDK para construir y ejecutar microbenchmarks fiables en la JVM.
 - **Dead-code elimination (DCE):** Optimización del JIT que elimina cálculos cuyo resultado nunca se observa, invalidando benchmarks ingenuos.
 
@@ -238,8 +216,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `BenchmarkGuiaJmh.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac BenchmarkGuiaJmh.java && java BenchmarkGuiaJmh`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `BenchmarkGuiaJmh.java` demostrando la diferencia medible entre ejecución en frío (intérprete) y tras warmup JIT (paso conceptual previo a usar JMH en Gradle):
 
@@ -277,18 +253,15 @@ javac BenchmarkGuiaJmh.java && java BenchmarkGuiaJmh
 
 Al imprimir el checksum evitamos que el JIT descarte el cálculo, y verás cómo la ejecución caliente tras warmup corre varias veces más rápido que la fría. Para decisiones reales de ingeniería usa el plugin Gradle de JMH.
 
-> **Salida esperada:**
-> ```text
-> Checksum=... | Frío: ... us | Caliente: ... us (significativamente menor tras JIT)
-> ```
+**Salida esperada:**
+```text
+Checksum=... | Frío: ... us | Caliente: ... us (significativamente menor tras JIT)
+```
 
-> **Trampa común:** Sacar conclusiones de rendimiento midiendo una única corrida fría sin warmup ni `Blackhole`.
+**Trampa común:** Sacar conclusiones de rendimiento midiendo una única corrida fría sin warmup ni `Blackhole`.
 
-> **Si algo falla:**
-> - **Resultados muy variables entre corridas:** Cierra aplicaciones pesadas, usa `JMH` con `@Fork(2)` y mide varias iteraciones.
-
-> **Dudas frecuentes:**
-> - *¿Cómo agrego JMH a un proyecto Gradle?* Con el plugin `id("me.champeau.jmh")` y tus clases en `src/jmh/java`.
+**Si algo falla:**
+- **Resultados muy variables entre corridas:** Cierra aplicaciones pesadas, usa `JMH` con `@Fork(2)` y mide varias iteraciones.
 
 #### Ejercicio verificable 3
 ¿Qué optimización del compilador JIT puede borrar un cálculo entero en un microbenchmark si el resultado nunca se devuelve ni se consume?
@@ -297,4 +270,40 @@ Al imprimir el checksum evitamos que el JIT descarte el cálculo, y verás cómo
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Demostración de visibilidad con volatile, contador atómico libre de carreras y guía de microbenchmarks con JMH* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 21: Producción y tuning JVM](/curso/java/21) continuaremos sobre estos mismos archivos para avanzar a **Empaquetado para producción: jlink, CDS/AOT y diagnóstico**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Java Memory Model (JMM), sincronización y benchmarking con JMH** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Java Memory Model (JMM), sincronización y benchmarking con JMH** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Java Memory Model (JMM), sincronización y benchmarking con JMH** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

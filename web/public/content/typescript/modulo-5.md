@@ -1,7 +1,5 @@
 # Módulo 5: Tipos condicionales, infer y Template Literal Types
 
-> **De dónde venimos:** En el [Módulo 4: Utility y Mapped Types](/curso/typescript/4) dejaste listo en `~/labs/typescript/aurora-ts`: *DTOs derivados automáticamente de Producto sin duplicación en src/13_utility_types.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Tipos condicionales, infer y Template Literal Types**.
-
 ## Aprende construyendo
 
 ### Tema 1: Tipos condicionales y extracción de tipos internos con infer · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - entender distribución sobre uniones (`t extends u ? ...`): Se aplica a cada miembro de la unión automáticamente
 - probar en `src/16_tipos_avanzados.ts`: Verificado por `tsc`
 
-> **Antes de empezar:** Los tipos condicionales son el `if / else` del sistema de tipos (`T extends U ? A : B`), y `infer R` te permite «atrapar» un tipo interno sin repetirlo.
+**Problema real:** Quieres extraer el tipo de elemento dentro de cualquier arreglo o promesa sin escribir casts manuales.
 
-> **Problema real:** Quieres extraer el tipo de elemento dentro de cualquier arreglo o promesa sin escribir casts manuales.
-
-> **Modelo mental:** `type ElementoDe<T> = T extends readonly (infer E)[] ? E : T` pregunta: «¿`T` es un arreglo de algo `E`? Entonces devuelvo `E`; si no, devuelvo `T` tal cual».
+**Modelo mental:** `type ElementoDe<T> = T extends readonly (infer E)[] ? E : T` pregunta: «¿`T` es un arreglo de algo `E`? Entonces devuelvo `E`; si no, devuelvo `T` tal cual».
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Entender distribución sobre uniones (`T extends U ? ...`):** Se aplica a cada miembro de la unión automáticamente.
 3. **Probar en `src/16_tipos_avanzados.ts`:** Verificado por `tsc`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Tipo condicional:** Expresión de tipo `T extends U ? X : Y` que elige entre dos tipos según una relación de asignabilidad.
 - **`infer`:** Palabra clave dentro de la cláusula `extends` de un tipo condicional para declarar y capturar una variable de tipo inferida.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/16_tipos_avanzados.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/16_tipos_avanzados.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/16_tipos_avanzados.ts`:
 
@@ -63,18 +57,15 @@ npx tsc --noEmit && node src/16_tipos_avanzados.ts
 
 Con solo 1 línea entiendes la base de toda librería moderna tipada (Zod, tRPC, Prisma, TanStack Query).
 
-> **Salida esperada:**
-> ```text
-> Tipo inferido correctamente: CAF-001
-> ```
+**Salida esperada:**
+```text
+Tipo inferido correctamente: CAF-001
+```
 
 > **Trampa común:** Construir tipos condicionales de 40 líneas para un caso que se resolvía con una interfaz simple: prioriza siempre la claridad y velocidad del editor.
 
-> **Si algo falla:**
-> - **Evitar distribución sobre uniones cuando no la quieres:** Envuelve ambos lados en tuplas: `[T] extends [U] ? X : Y`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo funciona `ReturnType<T>` internamente?* `type ReturnType<T> = T extends (...args: any) => infer R ? R : any`.
+**Si algo falla:**
+- **Evitar distribución sobre uniones cuando no la quieres:** Envuelve ambos lados en tuplas: `[T] extends [U] ? X : Y`.
 
 #### Ejercicio verificable 1
 ¿Qué papel cumple la palabra clave `infer E` dentro de `T extends (infer E)[] ? E : T`?
@@ -94,11 +85,9 @@ Al terminar este tema sabrás:
 - combinar con utilidades intrínsecas (`uppercase`, `lowercase`, `capitalize`): Transformación de texto a nivel de tipos
 - validar rutas prefijadas (`` `/api/v1/${string}` ``): Impide olvidar el prefijo de versión
 
-> **Antes de empezar:** TypeScript permite construir tipos de cadenas combinando uniones dentro de comillas invertidas: `` `pedido:${"creado" | "pagado" | "enviado"}` ``.
+**Problema real:** Un desarrollador escribe `emitir("pedido:pagdo")` con una errata y el listener nunca se entera.
 
-> **Problema real:** Un desarrollador escribe `emitir("pedido:pagdo")` con una errata y el listener nunca se entera.
-
-> **Modelo mental:** Los **Template Literal Types** generan todas las combinaciones válidas automáticamente: si escribes `"pedido:pagdo"`, el compilador lo bloquea al instante.
+**Modelo mental:** Los **Template Literal Types** generan todas las combinaciones válidas automáticamente: si escribes `"pedido:pagdo"`, el compilador lo bloquea al instante.
 
 #### Cómo funciona
 
@@ -112,7 +101,7 @@ flowchart LR
 2. **Combinar con utilidades intrínsecas (`Uppercase`, `Lowercase`, `Capitalize`):** Transformación de texto a nivel de tipos.
 3. **Validar rutas prefijadas (`` `/api/v1/${string}` ``):** Impide olvidar el prefijo de versión.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Template Literal Type:** Tipo de cadena construido interpolando uniones de tipos literales con sintaxis `` `${A}:${B}` ``.
 - **Explosión combinatoria:** Riesgo de cruzar 5 uniones grandes generando miles de combinaciones que ralentizan al compilador.
 
@@ -122,8 +111,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/17_template_literals.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/17_template_literals.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/17_template_literals.ts`:
 
@@ -148,18 +135,15 @@ npx tsc --noEmit && node src/17_template_literals.ts
 
 Si intentas pasar `"pedido:borrado"` o `"/pedidos"` sin `/api/v1/`, TypeScript marca error inmediatamente.
 
-> **Salida esperada:**
-> ```text
-> [pedido:creado] -> /api/v1/pedidos
-> ```
+**Salida esperada:**
+```text
+[pedido:creado] -> /api/v1/pedidos
+```
 
 > **Trampa común:** Cruzar 4 uniones de 20 elementos (`20^4 = 160 000` tipos): puede congelar el servidor de tipos del editor.
 
-> **Si algo falla:**
-> - **Nota:** Mantén las uniones en Template Literal Types pequeñas y concretas.
-
-> **Dudas frecuentes:**
-> - *¿Dónde brillan en frameworks reales?* En rutas tipadas de APIs, eventos de EventEmitter y tokens de diseño CSS.
+**Si algo falla:**
+- **Nota:** Mantén las uniones en Template Literal Types pequeñas y concretas.
 
 #### Ejercicio verificable 2
 Dado `type E = "a" | "b"` y `type N = 1 | 2`, ¿qué 4 literales produce `` `${E}-${N}` ``?
@@ -179,11 +163,9 @@ Al terminar este tema sabrás:
 - crear funciones constructoras (`crearsku`) que validan y etiquetan en un solo punto: Frontera de confianza limpia
 - probar que los tipos ya no se pueden invertir: Protección de grado financiero
 
-> **Antes de empezar:** Como TypeScript usa tipado estructural, `type Sku = string` y `type ClienteId = string` son intercambiables. Con un **Branded Type** los haces incompatibles por accidente.
+**Problema real:** Llamas `crearPedido(sku, clienteId)` con los dos `string` al revés y todo compila perfecto aunque los datos queden cruzados.
 
-> **Problema real:** Llamas `crearPedido(sku, clienteId)` con los dos `string` al revés y todo compila perfecto aunque los datos queden cruzados.
-
-> **Modelo mental:** Añadir una marca fantasma `readonly __brand: "Sku"` que solo existe en compilación impide mezclar un `Sku` con un `ClienteId` con cero costo en runtime.
+**Modelo mental:** Añadir una marca fantasma `readonly __brand: "Sku"` que solo existe en compilación impide mezclar un `Sku` con un `ClienteId` con cero costo en runtime.
 
 #### Cómo funciona
 
@@ -197,7 +179,7 @@ flowchart LR
 2. **Crear funciones constructoras (`crearSku`) que validan y etiquetan en un solo punto:** Frontera de confianza limpia.
 3. **Probar que los tipos ya no se pueden invertir:** Protección de grado financiero.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Branded Type (Opaque Type):** Patrón de intersección `T & { readonly __brand: B }` que simula tipado nominal en TypeScript.
 - **Tipado nominal vs estructural:** Nominal compara nombres/marcas de tipo; estructural compara solo la forma de los datos.
 
@@ -207,8 +189,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/18_branded_types.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/18_branded_types.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/18_branded_types.ts`:
 
@@ -236,18 +216,15 @@ npx tsc --noEmit && node src/18_branded_types.ts
 
 Usar `unique symbol` garantiza que la marca nunca choque con ninguna propiedad real del objeto en JavaScript.
 
-> **Salida esperada:**
-> ```text
-> SKU validado y marcado: CAF-001
-> ```
+**Salida esperada:**
+```text
+SKU validado y marcado: CAF-001
+```
 
-> **Trampa común:** Hacer `"cualquier-cosa" as Sku` por todo el código saltándose `crearSku(...)`: rompe toda la garantía de validación.
+**Trampa común:** Hacer `"cualquier-cosa" as Sku` por todo el código saltándose `crearSku(...)`: rompe toda la garantía de validación.
 
-> **Si algo falla:**
-> - **Nota:** Centraliza el único cast `as Sku` dentro de la función constructora `crearSku` validada.
-
-> **Dudas frecuentes:**
-> - *¿Tiene algún peso en memoria en JS?* Cero absoluto: `sku` sigue siendo un simple `string` en ejecución.
+**Si algo falla:**
+- **Nota:** Centraliza el único cast `as Sku` dentro de la función constructora `crearSku` validada.
 
 #### Ejercicio verificable 3
 ¿Qué bug clásico previenen los *Branded Types* (como `Sku` vs `ClienteId`) en TypeScript?
@@ -256,4 +233,40 @@ Usar `unique symbol` garantiza que la marca nunca choque con ninguna propiedad r
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Tipos de eventos de dominio y extractores con infer en src/16_tipos_avanzados.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 6: tsconfig y validación runtime](/curso/typescript/6) continuaremos sobre estos mismos archivos para avanzar a **Configuración estricta (tsconfig.json) y validación en runtime en fronteras**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Tipos condicionales, infer y Template Literal Types** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Tipos condicionales, infer y Template Literal Types** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Tipos condicionales, infer y Template Literal Types** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

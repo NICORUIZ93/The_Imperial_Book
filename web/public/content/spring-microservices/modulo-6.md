@@ -1,7 +1,5 @@
 # Módulo 6: Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker
 
-> **De dónde venimos:** En el [Módulo 5: Discovery y Config](/curso/spring-microservices/5) dejaste listo en `~/labs/spring-microservices/aurora-spring-ms`: *Configuración externalizada centralizada por perfil y resolución lógica de catalogo-service sin IPs fijas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-microservices/aurora-spring-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker**.
-
 ## Aprende construyendo
 
 ### Tema 1: Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - entender la máquina de estados `CLOSED -> OPEN -> HALF_OPEN` y cuándo abre el circuito
 - evitar que un `catalogo-service` lento agote todos los hilos de `pedidos-service`
 
-> **Antes de empezar:** Si `catalogo-service` tarda 10 segundos en responder o devuelve 80 % de errores `500`, seguir golpeándolo empeora su recuperación y paraliza también a `pedidos-service`.
+**Problema real:** Una degradación en `catalogo-service` provoca un efecto dominó que tumba `pedidos-service` y `gateway-service` en menos de 60 segundos.
 
-> **Problema real:** Una degradación en `catalogo-service` provoca un efecto dominó que tumba `pedidos-service` y `gateway-service` en menos de 60 segundos.
-
-> **Modelo mental:** Un **Circuit Breaker** es el taco eléctrico de tu casa: mientras todo va bien está cerrado (`CLOSED`); si detecta cortocircuito (>50 % de fallos), se abre (`OPEN`) y corta el paso de inmediato (fail-fast en 1 ms) protegiendo la casa; tras 15 s deja pasar unas pocas pruebas (`HALF_OPEN`) para ver si ya se reparó.
+**Modelo mental:** Un **Circuit Breaker** es el taco eléctrico de tu casa: mientras todo va bien está cerrado (`CLOSED`); si detecta cortocircuito (>50 % de fallos), se abre (`OPEN`) y corta el paso de inmediato (fail-fast en 1 ms) protegiendo la casa; tras 15 s deja pasar unas pocas pruebas (`HALF_OPEN`) para ver si ya se reparó.
 
 #### Cómo funciona
 
@@ -36,7 +32,7 @@ stateDiagram-v2
 2. **Configurar ventana deslizante en `application.yml`:** `slidingWindowSize: 10`, `failureRateThreshold: 50`, `waitDurationInOpenState: 15s`.
 3. **Ignorar errores `4xx` de negocio:** Un `404` porque el cliente escribió mal un SKU NO significa que `catalogo-service` esté caído; exclúyelo con `ignoreExceptions`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Circuit Breaker:** Patrón de resiliencia que detiene temporalmente llamadas hacia una dependencia degradada para fallar rápido y darle respiro para recuperarse.
 - **Fallo en cascada:** Propagación de la lentitud o caída de un servicio hacia todos los servicios que dependen de él.
 
@@ -46,8 +42,6 @@ stateDiagram-v2
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoResilienteService.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -94,18 +88,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 El método `fallbackProducto` recibe exactamente los mismos parámetros que `obtenerSeguro` más `Throwable` al final, permitiendo degradar limpiamente cuando el circuito está `OPEN`.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
 > **Trampa común:** Contabilizar errores `400 Bad Request` o `404 Not Found` como fallos del Circuit Breaker: un cliente enviando SKUs inválidos abriría el circuito bloqueando a todos los usuarios sanos.
 
-> **Si algo falla:**
-> - **`NoSuchMethodException` en `fallbackMethod`:** El fallback debe devolver exactamente el mismo tipo (`Optional<ProductoCatalogo>`) y aceptar los mismos parámetros + `Throwable`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo veo el estado actual del Circuit Breaker en vivo?* En `/actuator/circuitbreakers` y en métricas Micrometer `resilience4j_circuitbreaker_state`.
+**Si algo falla:**
+- **`NoSuchMethodException` en `fallbackMethod`:** El fallback debe devolver exactamente el mismo tipo (`Optional<ProductoCatalogo>`) y aceptar los mismos parámetros + `Throwable`.
 
 #### Ejercicio verificable 1
 ¿Por qué debemos excluir excepciones de negocio (`404 Not Found` / `400 Bad Request`) del conteo de fallos de un Circuit Breaker?
@@ -125,11 +116,9 @@ Al terminar este tema sabrás:
 - respetar el orden correcto de decoradores Resilience4j (`Retry` envuelve a `CircuitBreaker` o viceversa según estrategia)
 - evitar amplificación de reintentos multiplicando `3 x 3 x 3 = 27` llamadas en cascada
 
-> **Antes de empezar:** Si `gateway` tiene timeout de `2 s` y `pedidos` configura timeout de `5 s` con `3` reintentos, el usuario ya vio error hace 13 segundos mientras el backend sigue malgastando CPU.
+**Problema real:** Cada capa de 3 microservicios configura 3 reintentos sin límite: un pequeño fallo en la capa 3 genera `3 * 3 * 3 = 27x` tráfico simultáneo rematando el servicio.
 
-> **Problema real:** Cada capa de 3 microservicios configura 3 reintentos sin límite: un pequeño fallo en la capa 3 genera `3 * 3 * 3 = 27x` tráfico simultáneo rematando el servicio.
-
-> **Modelo mental:** El **Timeout Budget** es un reloj de ajedrez compartido: el tiempo del servicio externo (`Gateway: 3 s`) siempre debe ser MAYOR que la suma de intentos internos (`Pedidos -> Catalogo: 800 ms x 2 intentos`).
+**Modelo mental:** El **Timeout Budget** es un reloj de ajedrez compartido: el tiempo del servicio externo (`Gateway: 3 s`) siempre debe ser MAYOR que la suma de intentos internos (`Pedidos -> Catalogo: 800 ms x 2 intentos`).
 
 #### Cómo funciona
 
@@ -143,7 +132,7 @@ flowchart LR
 2. **Reintentar solo en el borde más cercano al fallo:** Nunca apiles reintentos automáticos en todas las capas de una cadena.
 3. **Exigir backoff + jitter:** `enableExponentialBackoff: true` + `enableRandomizedWait: true` en `resilience4j.retry`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Timeout Budget:** Asignación decreciente de tiempos máximos a lo largo de una cadena de llamadas para no desperdiciar trabajo después de que el cliente ya canceló.
 - **Retry Storm:** Amplificación exponencial de tráfico producida cuando múltiples capas reintentan simultáneamente contra un servicio degradado.
 
@@ -153,8 +142,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/resources/application-resiliencia.yml` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat pedidos-service/src/main/resources/application-resiliencia.yml`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -190,18 +177,15 @@ cat pedidos-service/src/main/resources/application-resiliencia.yml
 
 Limitar `maxAttempts: 2` (1 llamada + 1 reintento con jitter) sobre `GET` idempotente recupera microcortes sin multiplicar el tráfico.
 
-> **Salida esperada:**
-> ```text
-> Configuración Resilience4j acotada con backoff y jitter
-> ```
+**Salida esperada:**
+```text
+Configuración Resilience4j acotada con backoff y jitter
+```
 
 > **Trampa común:** Poner `maxAttempts: 5` con `waitDuration: 3s` en un endpoint síncrono: el usuario espera 15 segundos congelado antes de recibir respuesta.
 
-> **Si algo falla:**
-> - **El orden de `Retry` y `CircuitBreaker` importa:** Por defecto en Resilience4j `Retry` es externo a `CircuitBreaker`, pero si abres el circuito quieres fallar rápido sin reintentar sobre `CallNotPermittedException` (configura `ignoreExceptions: [io.github.resilience4j.circuitbreaker.CallNotPermittedException]`).
-
-> **Dudas frecuentes:**
-> - *¿Debo poner `@Retry` sobre un `POST` sin idempotencia?* Nunca: solo sobre lecturas o mutaciones con `Idempotency-Key`.
+**Si algo falla:**
+- **El orden de `Retry` y `CircuitBreaker` importa:** Por defecto en Resilience4j `Retry` es externo a `CircuitBreaker`, pero si abres el circuito quieres fallar rápido sin reintentar sobre `CallNotPermittedException` (configura `ignoreExceptions: [io.github.resilience4j.circuitbreaker.CallNotPermittedException]`).
 
 #### Ejercicio verificable 2
 Si `Gateway` tiene un timeout de 2 segundos y `Pedidos -> Catalogo` tiene 3 intentos de 2 segundos cada uno, ¿qué problema ocurre?
@@ -221,11 +205,9 @@ Al terminar este tema sabrás:
 - clasificar los 4 fallbacks válidos: caché degradada, valor por defecto seguro, encolado diferido o error rápido `503`
 - saber cuándo NO inventar un fallback falso (nunca inventar un precio ni aprobar un pago a ciegas)
 
-> **Antes de empezar:** Si `pedidos-service` tiene un endpoint de reportes que llama a un proveedor lento, ese proveedor podría consumir todos los hilos disponibles impidiendo crear pedidos normales.
+**Problema real:** Un servicio secundario de recomendaciones se vuelve lento y deja sin hilos al endpoint principal de checkout.
 
-> **Problema real:** Un servicio secundario de recomendaciones se vuelve lento y deja sin hilos al endpoint principal de checkout.
-
-> **Modelo mental:** Un **Bulkhead** es como los compartimentos estancos de un barco: si entra agua en el compartimento de «recomendaciones» (límite máximo `10` llamadas concurrentes), el resto del barco («checkout y pedidos») sigue navegando intacto.
+**Modelo mental:** Un **Bulkhead** es como los compartimentos estancos de un barco: si entra agua en el compartimento de «recomendaciones» (límite máximo `10` llamadas concurrentes), el resto del barco («checkout y pedidos») sigue navegando intacto.
 
 #### Cómo funciona
 
@@ -239,7 +221,7 @@ flowchart LR
 2. **Elegir fallback honesto según criticidad:** Recomendaciones caídas -> lista vacía `[]`. Precio de pago caído -> fallar rápido con `503` (jamás inventar un precio `$0`).
 3. **Emitir métrica cuando se activa un fallback:** Si un fallback es silencioso, puedes pasar días degradado sin enterarte.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Bulkhead:** Patrón que limita la concurrencia o hilos dedicados a una dependencia para contener fallos en un solo compartimento.
 - **Degradación silenciosa:** Error operativo de devolver un fallback sin emitir métricas ni alertas visibles.
 
@@ -249,8 +231,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/RecomendacionesClient.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -289,18 +269,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 Si el servicio de recomendaciones se satura, el Bulkhead rechaza el exceso y devuelve `List.of()` sin afectar jamás la creación de pedidos.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
-> **Trampa común:** Devolver un fallback que aprueba una operación crítica (como un pago o validación de fraude) cuando el servicio remoto no respondió.
+**Trampa común:** Devolver un fallback que aprueba una operación crítica (como un pago o validación de fraude) cuando el servicio remoto no respondió.
 
-> **Si algo falla:**
-> - **`BulkheadFullException` en carga normal:** Mide la concurrencia p95 real antes de ajustar `maxConcurrentCalls`.
-
-> **Dudas frecuentes:**
-> - *¿Semaphore Bulkhead o ThreadPool Bulkhead?* Con Spring MVC + Virtual Threads, `SemaphoreBulkhead` (por defecto en `@Bulkhead`) es liviano y suficiente.
+**Si algo falla:**
+- **`BulkheadFullException` en carga normal:** Mide la concurrencia p95 real antes de ajustar `maxConcurrentCalls`.
 
 #### Ejercicio verificable 3
 ¿Por qué devolver lista vacía `[]` es un buen fallback para recomendaciones, pero devolver `true` sería un error crítico para una verificación antifraude?
@@ -309,4 +286,40 @@ Si el servicio de recomendaciones se satura, el Bulkhead rechaza el exceso y dev
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Llamada pedidos -> catalogo protegida con Circuit Breaker, Bulkhead, Timeout Budget y fallback controlado* dentro de `~/labs/spring-microservices/aurora-spring-ms`. En el [Módulo 7: Seguridad](/curso/spring-microservices/7) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Seguridad en microservicios: JWT, JWKS, BOLA y mTLS**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

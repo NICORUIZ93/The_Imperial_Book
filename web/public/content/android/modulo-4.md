@@ -1,18 +1,12 @@
 # Módulo 4: Networking con Retrofit/Ktor
 
-> **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`:
->
-> 
->
-> En el `build.gradle.kts` de la raíz, `alias(libs.plugins.kotlin.serialization) apply false` (si no está). En `app/src/main/AndroidManifest.xml`, antes de `<application>`, declara `<uses-permission android:name="android.permission.INTERNET" />`. Como el servidor de prueba usa `http://` sin TLS y desde Android 9 el tráfico en texto plano está bloqueado por defecto, permítelo **solo en depuración** creando `app/src/debug/AndroidManifest.xml`:
->
-> 
->
-> Pulsa **Sync Now**. Sin estas dependencias, `import retrofit2.http.GET` no compila.
->
-> **`jwebserver` y `curl` en este módulo prueban el servidor, no tu app.** La evidencia de que Retrofit funciona es la **Verificación real en Android** del Tema 1: la app en el emulador llama al servidor y `logcat` muestra el resultado. Desde el emulador, tu ordenador no es `localhost` sino `10.0.2.2`.
+**Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`:
 
-> **De dónde venimos:** En el [Módulo 3: Gestión de estado](/curso/android/3) cerraste *Práctica verificable de Gestión de estado*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Networking con Retrofit/Ktor**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+En el `build.gradle.kts` de la raíz, `alias(libs.plugins.kotlin.serialization) apply false` (si no está). En `app/src/main/AndroidManifest.xml`, antes de `<application>`, declara `<uses-permission android:name="android.permission.INTERNET" />`. Como el servidor de prueba usa `http://` sin TLS y desde Android 9 el tráfico en texto plano está bloqueado por defecto, permítelo **solo en depuración** creando `app/src/debug/AndroidManifest.xml`:
+
+Pulsa **Sync Now**. Sin estas dependencias, `import retrofit2.http.GET` no compila.
+
+**`jwebserver` y `curl` en este módulo prueban el servidor, no tu app.** La evidencia de que Retrofit funciona es la **Verificación real en Android** del Tema 1: la app en el emulador llama al servidor y `logcat` muestra el resultado. Desde el emulador, tu ordenador no es `localhost` sino `10.0.2.2`.
 
 ## Aprende construyendo
 
@@ -27,27 +21,9 @@ Al finalizar este tema podrás:
 - Configurar una instancia de `Retrofit` con convertidor JSON y dirección `10.0.2.2` para consumir un servidor local desde el emulador Android.
 - Explicar por qué las funciones `suspend` eliminan el anidamiento de callbacks (`Call<T>.enqueue`) sin bloquear el hilo principal.
 
-> **Problema real:** En el Android clásico, encadenar dos llamadas HTTP con `Call<T>.enqueue` producía callbacks anidados difíciles de leer, cancelar y testear; además, ejecutar red en el hilo principal lanza `NetworkOnMainThreadException`. Retrofit con coroutines permite escribir código secuencial limpio que suspende la corrutina mientras espera la red y se cancela automáticamente con `viewModelScope`.
+**Problema real:** En el Android clásico, encadenar dos llamadas HTTP con `Call<T>.enqueue` producía callbacks anidados difíciles de leer, cancelar y testear; además, ejecutar red en el hilo principal lanza `NetworkOnMainThreadException`. Retrofit con coroutines permite escribir código secuencial limpio que suspende la corrutina mientras espera la red y se cancela automáticamente con `viewModelScope`.
 
-> **Modelo mental:** Tu `interface ApiService` es un contrato declarativo: tú solo describes el verbo HTTP (`@GET("tareas")`) y el tipo de retorno (`List<TareaDTO>`). En tiempo de ejecución, Retrofit genera la implementación concreta, delega el transporte de bytes a OkHttp en un hilo de red y usa el convertidor (`kotlinx.serialization`) para transformar el JSON en objetos Kotlin.
-
-#### Glosario del tema
-
-- **DTO (`@Serializable data class`)**:
-  - **Definición técnica:** *Data Transfer Object*, clase de datos que refleja el contrato JSON de la API externa y se deserializa mediante `kotlinx.serialization`.
-  - **En palabras sencillas:** El molde Kotlin que coincide con la forma del JSON que envía el servidor.
-  - **Ejemplo:** `@Serializable data class TareaDTO(val id: String, val titulo: String)`.
-  - **Error típico:** Usar el mismo DTO directamente como `@Entity` de Room y modelo de UI, acoplando tu base de datos y tus pantallas a cualquier cambio de nombres en el backend.
-- **Función `suspend` en Retrofit**:
-  - **Definición técnica:** Declaración de endpoint en una interfaz Retrofit soportada nativamente desde Retrofit 2.6+ que ejecuta la petición de forma asíncrona sobre OkHttp y reanuda la corrutina con el cuerpo deserializado.
-  - **En palabras sencillas:** Una llamada a internet que se escribe como una línea normal de código pero no congela la pantalla.
-  - **Ejemplo:** `@GET("tareas") suspend fun obtenerTareas(): List<TareaDTO>`.
-  - **Error típico:** Envolver una llamada `suspend` de Retrofit dentro de `withContext(Dispatchers.IO)` creyendo que es obligatorio; Retrofit ya despacha la operación de red fuera del hilo principal de forma interna.
-- **`10.0.2.2` en el emulador Android**:
-  - **Definición técnica:** Alias de red especial del router virtual del Android Emulator que redirige el tráfico hacia la interfaz loopback (`127.0.0.1`) de la máquina anfitriona.
-  - **En palabras sencillas:** La IP mágica que usa el emulador para hablar con el servidor que corre en tu computadora.
-  - **Ejemplo:** `baseUrl = "http://10.0.2.2:8000/"`.
-  - **Error típico:** Configurar `baseUrl("http://localhost:8000/")` en la app del emulador: `localhost` apunta al propio emulador, no a tu ordenador, causando `ConnectException`.
+**Modelo mental:** Tu `interface ApiService` es un contrato declarativo: tú solo describes el verbo HTTP (`@GET("tareas")`) y el tipo de retorno (`List<TareaDTO>`). En tiempo de ejecución, Retrofit genera la implementación concreta, delega el transporte de bytes a OkHttp en un hilo de red y usa el convertidor (`kotlinx.serialization`) para transformar el JSON en objetos Kotlin.
 
 </details>
 
@@ -55,8 +31,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -188,27 +162,9 @@ Al finalizar este tema podrás:
 - Mapear cada tipo de error en el `ViewModel` hacia un `EstadoUI.Error` con mensajes claros y accionables para el usuario.
 - Verificar ambos escenarios (respuesta HTTP frente a servidor caído) de forma reproducible en local.
 
-> **Problema real:** Mostrar un genérico `"Ocurrió un error"` ante cualquier fallo impide que el usuario sepa si debe revisar su Wi-Fi, iniciar sesión de nuevo (401) o esperar a que el servidor se recupere (500). Además, atrapar `Exception` indiscriminadamente puede ocultar bugs de serialización o tragar `CancellationException`.
+**Problema real:** Mostrar un genérico `"Ocurrió un error"` ante cualquier fallo impide que el usuario sepa si debe revisar su Wi-Fi, iniciar sesión de nuevo (401) o esperar a que el servidor se recupere (500). Además, atrapar `Exception` indiscriminadamente puede ocultar bugs de serialización o tragar `CancellationException`.
 
-> **Modelo mental:** Una llamada HTTP puede fallar en dos fronteras distintas: *antes de hablar con el servidor* (`IOException`: sin señal, DNS caído, timeout, servidor apagado) o *después de que el servidor contestó* (`HttpException`: la red funcionó, pero el servidor respondió 401, 404 o 500). Cada frontera exige una reacción distinta en la UI.
-
-#### Glosario del tema
-
-- **`HttpException`**:
-  - **Definición técnica:** Excepción de `retrofit2` lanzada cuando una función `suspend` que devuelve `T` directamente (no `Response<T>`) recibe un código HTTP fuera del rango `200..299`.
-  - **En palabras sencillas:** El servidor sí te escuchó y respondió, pero te dijo que algo salió mal (por ejemplo, 404 No encontrado o 500 Error interno).
-  - **Ejemplo:** `catch (e: HttpException) { EstadoUI.Error("Error ${e.code()}") }`.
-  - **Error típico:** Confundir un `404` con falta de conexión a internet, llevando al usuario a reiniciar su Wi-Fi cuando el problema es la ruta o el servidor.
-- **`IOException`**:
-  - **Definición técnica:** Excepción base de `java.io` (incluye `UnknownHostException`, `SocketTimeoutException`, `ConnectException`) lanzada por OkHttp cuando no se pudo completar el intercambio de red.
-  - **En palabras sencillas:** Tu mensaje nunca logró ir y volver del servidor porque no había red, se agotó el tiempo o el servidor está apagado.
-  - **Ejemplo:** `catch (e: IOException) { EstadoUI.Error("Sin conexión") }`.
-  - **Error típico:** No capturar `IOException` en el `ViewModel`, haciendo que una pérdida momentánea de señal crashee toda la aplicación.
-- **`SerializationException`**:
-  - **Definición técnica:** Excepción de `kotlinx.serialization` lanzada cuando el servidor devuelve `200 OK` pero el cuerpo JSON no coincide con los campos o tipos esperados por el DTO.
-  - **En palabras sencillas:** El servidor respondió bien, pero en un formato distinto al que tu app sabía leer.
-  - **Ejemplo:** El backend envía `"id": null` cuando `TareaDTO` espera `val id: String` no nulo.
-  - **Error típico:** Asumir que solo existen `HttpException` e `IOException`, dejando sin diagnóstico los errores de contrato JSON.
+**Modelo mental:** Una llamada HTTP puede fallar en dos fronteras distintas: *antes de hablar con el servidor* (`IOException`: sin señal, DNS caído, timeout, servidor apagado) o *después de que el servidor contestó* (`HttpException`: la red funcionó, pero el servidor respondió 401, 404 o 500). Cada frontera exige una reacción distinta en la UI.
 
 </details>
 
@@ -216,8 +172,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Petición HTTP ──────────────────────────────────┐
@@ -302,27 +256,9 @@ Al finalizar este tema podrás:
 - Explicar por qué el orden en que registras cada `addInterceptor(...)` determina qué cabeceras y cuerpos ve el interceptor siguiente.
 - Aplicar prácticas seguras para evitar exponer tokens o cuerpos sensibles en logs de producción (`Level.BODY` solo en `debug`).
 
-> **Problema real:** Agregar `@Header("Authorization")` manualmente en 40 métodos de `ApiService` duplica código y abre la puerta a olvidar el token en algún endpoint. Los interceptores de OkHttp centralizan la autenticación, el logging y cabeceras comunes en una tubería única por la que pasan todas las peticiones.
+**Problema real:** Agregar `@Header("Authorization")` manualmente en 40 métodos de `ApiService` duplica código y abre la puerta a olvidar el token en algún endpoint. Los interceptores de OkHttp centralizan la autenticación, el logging y cabeceras comunes en una tubería única por la que pasan todas las peticiones.
 
-> **Modelo mental:** La cadena de interceptores (`Interceptor.Chain`) funciona como controles de seguridad en fila dentro de un aeropuerto: cada control recibe la petición, puede inspeccionarla o modificarla (creando una copia con `newBuilder()`) y llama a `chain.proceed(request)` para pasarla al siguiente control. El orden en la fila decide qué ve cada control.
-
-#### Glosario del tema
-
-- **Interceptor de aplicación (`addInterceptor`)**:
-  - **Definición técnica:** Componente de OkHttp que intercepta cada llamada HTTP una sola vez a nivel de aplicación antes de que OkHttp gestione caché o redirecciones.
-  - **En palabras sencillas:** Un filtro por el que pasa toda petición antes de salir y toda respuesta antes de volver a Retrofit.
-  - **Ejemplo:** `val authInterceptor = okhttp3.Interceptor { chain -> chain.proceed(chain.request().newBuilder().addHeader("Authorization", "Bearer $token").build()) }`.
-  - **Error típico:** Olvidar llamar a `chain.proceed(...)` o mutar cabeceras sin reconstruir la `Request` mediante `newBuilder().build()`.
-- **`HttpLoggingInterceptor`**:
-  - **Definición técnica:** Interceptor oficial de OkHttp que imprime en Logcat las líneas de petición/respuesta con niveles configurables (`NONE`, `BASIC`, `HEADERS`, `BODY`).
-  - **En palabras sencillas:** La cámara de depuración que te muestra exactamente qué JSON y qué cabeceras viajaron por la red.
-  - **Ejemplo:** `HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }`.
-  - **Error típico:** Dejar `Level.BODY` habilitado en builds de `release`, filtrando tokens `Authorization`, contraseñas y datos personales en Logcat, además de degradar el rendimiento en respuestas grandes.
-- **Orden de registro en `OkHttpClient.Builder`**:
-  - **Definición técnica:** Secuencia FIFO en que se ejecutan los interceptores en el viaje de ida (request) y orden inverso LIFO en el viaje de vuelta (response).
-  - **En palabras sencillas:** Quien entra primero a la fila modifica la petición antes de que la vea el siguiente.
-  - **Ejemplo:** `.addInterceptor(authInterceptor).addInterceptor(loggingInterceptor)` para que el log incluya el header `Authorization`.
-  - **Error típico:** Registrar `loggingInterceptor` antes de `authInterceptor` y perder horas depurando por qué "el token no se está enviando", cuando sí se enviaba pero aún no existía al momento del log.
+**Modelo mental:** La cadena de interceptores (`Interceptor.Chain`) funciona como controles de seguridad en fila dentro de un aeropuerto: cada control recibe la petición, puede inspeccionarla o modificarla (creando una copia con `newBuilder()`) y llama a `chain.proceed(request)` para pasarla al siguiente control. El orden en la fila decide qué ve cada control.
 
 </details>
 
@@ -330,8 +266,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── addInterceptor(auth) PRIMERO ────────────────┐
@@ -387,7 +321,7 @@ Con la app apuntando al servidor, `logcat` muestra en la línea `--> GET` el enc
 el orden de los dos `addInterceptor`, la petición sigue llevando el token, pero el log ya no lo muestra: el logging
 corrió antes de que se agregara.
 
-> **Trampa común:** Dejar `HttpLoggingInterceptor.Level.BODY` activo en builds de producción sin condicionarlo a `BuildConfig.DEBUG` (o sin usar `redactHeader("Authorization")`). Esto expone credenciales de usuarios en Logcat y puede causar `OutOfMemoryError` al descargar archivos grandes porque `Level.BODY` lee todo el cuerpo en memoria.
+**Trampa común:** Dejar `HttpLoggingInterceptor.Level.BODY` activo en builds de producción sin condicionarlo a `BuildConfig.DEBUG` (o sin usar `redactHeader("Authorization")`). Esto expone credenciales de usuarios en Logcat y puede causar `OutOfMemoryError` al descargar archivos grandes porque `Level.BODY` lee todo el cuerpo en memoria.
 
 #### Ejercicio verificable 3
 Si registras primero `loggingInterceptor` y después `authInterceptor` en `crearClienteHttp`, ¿recibe el servidor el encabezado `Authorization: Bearer ...`? ¿Y aparece ese encabezado en Logcat?
@@ -403,4 +337,40 @@ El servidor **sí** recibe el encabezado `Authorization` porque `authInterceptor
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 5: Room](/curso/android/5) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Persistencia local con Room**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Networking con Retrofit/Ktor** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Networking con Retrofit/Ktor** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Networking con Retrofit/Ktor** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 22: APIs GraphQL con AppSync y correo transaccional con SES
 
-> **De dónde venimos:** En el [Módulo 21: Firehose y Pipes](/curso/cloud/21) cerraste *Práctica verificable de Firehose y Pipes*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **APIs GraphQL con AppSync y correo transaccional con SES**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: AppSync — APIs GraphQL gestionadas · Avanzado · 45 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: definir, publicar y verificar por introspección una API GraphQL gestionada en AWS AppSync desde cero. Prerrequisitos: Node.js y Docker; verifica `node --version`.
 
-> **Problema real:** En aplicaciones web y móviles donde distintas pantallas requieren combinaciones específicas de campos sin over-fetching ni múltiples llamadas REST encadenadas, operar un servidor GraphQL propio obliga a mantener escalado, autenticación, validación de esquemas y caché por cuenta propia.
+**Problema real:** En aplicaciones web y móviles donde distintas pantallas requieren combinaciones específicas de campos sin over-fetching ni múltiples llamadas REST encadenadas, operar un servidor GraphQL propio obliga a mantener escalado, autenticación, validación de esquemas y caché por cuenta propia.
 
-> **Modelo mental:** AWS AppSync desacopla el **contrato tipado (Schema SDL)** de la **autenticación** (`API_KEY`, Cognito, IAM, OIDC) y de los **resolvers por campo**: primero registras la API y luego publicas el esquema de forma asíncrona esperando a que su estado pase a `SUCCESS` antes de exponer consultas.
+**Modelo mental:** AWS AppSync desacopla el **contrato tipado (Schema SDL)** de la **autenticación** (`API_KEY`, Cognito, IAM, OIDC) y de los **resolvers por campo**: primero registras la API y luego publicas el esquema de forma asíncrona esperando a que su estado pase a `SUCCESS` antes de exponer consultas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Schema SDL (Schema Definition Language):** Lenguaje declarativo de GraphQL usado para definir tipos, `Query`, `Mutation` y argumentos aceptados por la API.
 - **API_KEY Authentication:** Modo de autenticación de AppSync basado en claves con fecha de expiración explícita, útil para pruebas locales y APIs públicas controladas.
 - **Introspection:** Capacidad nativa de GraphQL (y comando `get-introspection-schema`) para consultar el esquema publicado directamente desde la API viva.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: definir, publicar y verificar por introspección
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar comandos de creación de resolvers inmediatamente después de `start-schema-creation` sin validar que `get-schema-creation-status` haya alcanzado `SUCCESS`, o usar `file://` en lugar de `fileb://` en `--definition`, lo que falla al enviar el esquema como bytes en AWS CLI.
 ```bash
@@ -81,11 +77,11 @@ grep -o '"estadoEntrega"' introspection.json
 #### Objetivos
 Al finalizar este tema podrás: conectar el campo `estadoEntrega` de `demo-api` (Tema 1) a un data source local de tipo `NONE` mediante un resolver, desacoplando el contrato GraphQL antes de tener lista la tabla DynamoDB real detrás. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Los equipos de frontend suelen quedar bloqueados mientras backend termina las tablas DynamoDB o los microservicios, o acaban filtrando detalles físicos de almacenamiento en la API pública por falta de una capa de resolución intermedia.
+**Problema real:** Los equipos de frontend suelen quedar bloqueados mientras backend termina las tablas DynamoDB o los microservicios, o acaban filtrando detalles físicos de almacenamiento en la API pública por falta de una capa de resolución intermedia.
 
-> **Modelo mental:** En AppSync, cada campo del esquema GraphQL es independiente de su almacenamiento: un **Resolver** enlaza un par `(TypeName, FieldName)` con un **Data Source** (`AMAZON_DYNAMODB`, `AWS_LAMBDA`, `HTTP` o `NONE` para transformaciones y respuestas locales sin origen externo).
+**Modelo mental:** En AppSync, cada campo del esquema GraphQL es independiente de su almacenamiento: un **Resolver** enlaza un par `(TypeName, FieldName)` con un **Data Source** (`AMAZON_DYNAMODB`, `AWS_LAMBDA`, `HTTP` o `NONE` para transformaciones y respuestas locales sin origen externo).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Data Source (`NONE`):** Origen de datos de AppSync que no llama a ningún servicio externo y permite devolver respuestas directas o mocks desde el resolver.
 - **Resolver:** Pieza asociada a un campo (`Query.estadoEntrega`) que traduce la petición GraphQL al formato del data source y formatea la respuesta.
 - **API Key:** Credencial asociada a la API AppSync que debe enviarse en la cabecera `x-api-key` para autorizar consultas en modo `API_KEY`.
@@ -96,8 +92,6 @@ Al finalizar este tema podrás: conectar el campo `estadoEntrega` de `demo-api` 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear el resolver con un `--type-name` o `--field-name` que no respeta exactamente la capitalización del esquema SDL (`Query` / `estadoEntrega`), o reutilizar una API Key vencida (en AWS real caducan a los 7 días por defecto), provocando errores `401 Unauthorized`.
 ```bash
@@ -139,9 +133,9 @@ aws appsync list-api-keys --api-id "$API_ID" --query 'apiKeys[].{Id:id,Desc:desc
 #### Objetivos
 Al finalizar este tema podrás: crear y utilizar la plantilla transaccional real de Amazon SES con la que RutaFlow notifica por correo cuando un paquete se marca entregado. Prerrequisitos: Módulo 20 (ya viste SMS vía Bedrock; esto es el equivalente por correo).
 
-> **Problema real:** Enviar notificaciones transaccionales concatenando cadenas HTML dentro del código de negocio o usando servidores SMTP sin verificación de identidad provoca plantillas inconsistentes, errores de escape, fallos ante cambios de diseño y rechazos por falta de autorización del remitente.
+**Problema real:** Enviar notificaciones transaccionales concatenando cadenas HTML dentro del código de negocio o usando servidores SMTP sin verificación de identidad provoca plantillas inconsistentes, errores de escape, fallos ante cambios de diseño y rechazos por falta de autorización del remitente.
 
-> **Modelo mental:** Amazon SES separa tres responsabilidades independientes: la **identidad verificada** (quién tiene permiso para enviar), la **plantilla almacenada** (estructura con marcadores `{{clave}}` versionada en el servicio) y la **llamada de envío** (`SendEmail` / `SendTemplatedEmail` compartiendo estado entre SES v1 y v2).
+**Modelo mental:** Amazon SES separa tres responsabilidades independientes: la **identidad verificada** (quién tiene permiso para enviar), la **plantilla almacenada** (estructura con marcadores `{{clave}}` versionada en el servicio) y la **llamada de envío** (`SendEmail` / `SendTemplatedEmail` compartiendo estado entre SES v1 y v2).
 
 #### LA ANALOGÍA
 Verificar una identidad es registrar quién puede enviar en nombre de ese remitente; una plantilla es un formato reutilizable con marcadores, no un string armado a mano en cada envío.
@@ -180,7 +174,7 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara una plantilla de aviso de entrega con datos de prueba. Verifica identidad remitente, destinatario y escape de variables antes de habilitar envíos desde el flujo operativo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Identidad verificada:** Dirección de correo o dominio validado en SES (vía enlace o DNS en AWS; inmediato en Floci) autorizado como remitente (`Source` / `From`).
 - **Plantilla SES (`CreateTemplate`):** Recurso reutilizable con `SubjectPart`, `TextPart` y `HtmlPart` parametrizados mediante llaves dobles `{{variable}}`.
 - **SES v1 vs v2:** Dos superficies de API (Query XML v1 y REST JSON v2) que operan sobre el mismo estado interno de identidades, plantillas y mensajes.
@@ -192,9 +186,8 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Intentar enviar un correo desde una dirección `--source` que no ha sido verificada previamente con `verify-email-identity` (rechazado con `MessageRejected`), u omitir alguna clave referenciada como `{{variable}}` dentro de `--template-data`, lo que en AWS SES genera un fallo silencioso de renderizado (`Rendering Failure`) sin entregar el mensaje.
 
-> **Trampa común:** Intentar enviar un correo desde una dirección `--source` que no ha sido verificada previamente con `verify-email-identity` (rechazado con `MessageRejected`), u omitir alguna clave referenciada como `{{variable}}` dentro de `--template-data`, lo que en AWS SES genera un fallo silencioso de renderizado (`Rendering Failure`) sin entregar el mensaje.
 ```bash
 # archivo: src/labs/modulo-27/tema-3-ses-plantilla.sh — ejecutar con: bash tema-3-ses-plantilla.sh
 aws ses verify-email-identity --email-address notificaciones@demo.example.com
@@ -235,11 +228,11 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 #### Objetivos
 Al finalizar este tema podrás: provocar a propósito un rebote de correo controlado usando el simulador oficial de buzones de SES y comprobar el evento capturado en el punto de inspección local de Floci para probar el manejador de rebotes de RutaFlow. Prerrequisitos: Tema 3 de este módulo.
 
-> **Problema real:** Probar manejadores de rebotes (`bounce`) y quejas (`complaint`) enviando correos de prueba a direcciones inventadas (`falso@gmail.com`) genera rebotes reales hacia dominios externos, deteriora la reputación de envío y puede provocar la suspensión de la cuenta SES si la tasa de rebote supera el 5 %.
+**Problema real:** Probar manejadores de rebotes (`bounce`) y quejas (`complaint`) enviando correos de prueba a direcciones inventadas (`falso@gmail.com`) genera rebotes reales hacia dominios externos, deteriora la reputación de envío y puede provocar la suspensión de la cuenta SES si la tasa de rebote supera el 5 %.
 
-> **Modelo mental:** SES ofrece direcciones reservadas del **Mailbox Simulator** (`success@`, `bounce@`, `complaint@simulator.amazonses.com`) que simulan comportamientos de entrega sin dañar métricas ni enviar tráfico real, mientras que Floci expone el buzón de inspección local en `http://localhost:4566/_aws/ses` para verificar remitentes, destinatarios y cuerpos renderizados en pruebas.
+**Modelo mental:** SES ofrece direcciones reservadas del **Mailbox Simulator** (`success@`, `bounce@`, `complaint@simulator.amazonses.com`) que simulan comportamientos de entrega sin dañar métricas ni enviar tráfico real, mientras que Floci expone el buzón de inspección local en `http://localhost:4566/_aws/ses` para verificar remitentes, destinatarios y cuerpos renderizados en pruebas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Mailbox Simulator:** Conjunto de direcciones reservadas de Amazon SES (`@simulator.amazonses.com`) destinadas a probar entregas exitosas, rebotes duros, listas de supresión y quejas sin penalización de reputación.
 - **Bounce (Rebote):** Fallo de entrega devuelto por el servidor receptor; un hard bounce exige suprimir esa dirección para no seguir intentando envíos futuros.
 - **Endpoint de inspección (`_aws/ses`):** Ruta HTTP local de Floci (`http://localhost:4566/_aws/ses`) que expone en JSON todos los correos capturados para verificación en tests.
@@ -251,9 +244,8 @@ Al finalizar este tema podrás: provocar a propósito un rebote de correo contro
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Probar alertas de rebote con direcciones reales inexistentes en lugar de `bounce@simulator.amazonses.com` (poniendo en riesgo la cuota y reputación de producción), o consultar `http://localhost:4566/_aws/ses` esperando ver correos enviados sin haber verificado antes el remitente `--from`.
 
-> **Trampa común:** Probar alertas de rebote con direcciones reales inexistentes en lugar de `bounce@simulator.amazonses.com` (poniendo en riesgo la cuota y reputación de producción), o consultar `http://localhost:4566/_aws/ses` esperando ver correos enviados sin haber verificado antes el remitente `--from`.
 ```bash
 # archivo: src/labs/modulo-27/tema-4-simulador.sh — ejecutar con: bash tema-4-simulador.sh
 aws ses send-email --from notificaciones@demo.example.com \
@@ -299,4 +291,40 @@ aws sesv2 send-email --from-email-address avisos@rutaflow.local \
   --content '{"Simple":{"Subject":{"Data":"Prueba rebote"},"Body":{"Text":{"Data":"Verificación de cola de rebotes"}}}}'
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 23: Athena / BigQuery](/curso/cloud/23) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **Analítica de datos con Athena y Glue**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **APIs GraphQL con AppSync y correo transaccional con SES** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **APIs GraphQL con AppSync y correo transaccional con SES** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **APIs GraphQL con AppSync y correo transaccional con SES** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

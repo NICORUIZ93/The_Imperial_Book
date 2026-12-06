@@ -16,8 +16,6 @@ capa de red pequeña que trata cada uno de esos casos de forma explícita, y la 
 → Tema 3 (tiempo de espera, reintentos y cancelación) → Tema 4 (la pantalla con estados, en el simulador) →
 Proyecto 42.
 
-> **De dónde venimos:** En el [Módulo 4: Concurrencia](/curso/ios/4) cerraste *Práctica verificable de Concurrencia*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-5`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Networking con URLSession**.
-
 ## Aprende construyendo
 
 ### Tema 1: Una petición GET con async/await y Codable · Intermedio · 45 min
@@ -42,49 +40,11 @@ convierte en un `nil` silencioso o en un cierre de la app.
 
 Este tema usa **`async/await`** (Módulo 4, Tema 1) y **los enums con valor bruto** (Módulo 0, Tema 3).
 
-#### Glosario del tema
-
-**`URLSession`**
-- **Definición técnica:** la clase de Foundation que ejecuta peticiones HTTP; `data(for:)` es un método `async` que devuelve `(Data, URLResponse)` cuando llega la respuesta completa.
-- **En palabras sencillas:** el mensajero que lleva la carta y trae la respuesta.
+#### Conceptos clave
+- **`URLSession`:** la clase de Foundation que ejecuta peticiones HTTP; `data(for:)` es un método `async` que devuelve `(Data, URLResponse)` cuando llega la respuesta completa.
 - **Dónde se rompe la comparación:** el mensajero no lee la respuesta: un 500 también es «una respuesta que llegó».
-- **Ejemplo:** `let (datos, respuesta) = try await sesion.data(for: peticion)`.
-- **Error típico:** crear una `URLSession` nueva en cada petición; se crea una por cliente y se reutiliza.
-
-**`URLRequest`**
-- **Definición técnica:** valor que describe una petición: URL, método, cabeceras, cuerpo y tiempo de espera.
-- **En palabras sencillas:** el sobre con la dirección y lo que va adentro.
+- **`URLRequest`:** valor que describe una petición: URL, método, cabeceras, cuerpo y tiempo de espera.
 - **Dónde se rompe la comparación:** algunos campos del sobre dependen de la sesión; en Linux, por ejemplo, el tiempo de espera de la petición se ignora (Tema 3).
-- **Ejemplo:** `URLRequest(url: base.appending(path: "envios"), timeoutInterval: 10)`.
-- **Error típico:** armar la URL concatenando textos (`"\(base)/envios"`) y duplicar o perder barras.
-
-**`async/await`**
-- **Definición técnica:** `async` marca una función que puede suspenderse; `await` marca cada punto donde la llamada puede esperar sin bloquear el hilo (Módulo 4, Tema 1). `URLSession.data(for:)` es una de esas funciones.
-- **En palabras sencillas:** pedir los datos al servidor y seguir atendiendo la pantalla hasta que lleguen.
-- **Dónde se rompe la comparación:** `await` no hace la petición más rápida: solo libera el hilo mientras se espera.
-- **Ejemplo:** `let (datos, respuesta) = try await URLSession.shared.data(for: peticion)`.
-- **Error típico:** olvidar `await` en esa línea: el compilador responde `expression is 'async' but is not marked with 'await'`.
-
-**`Codable`**
-- **Definición técnica:** la unión de los protocolos `Encodable` y `Decodable`; el compilador genera la conversión desde y hacia JSON a partir de las propiedades del tipo.
-- **En palabras sencillas:** un molde: si el JSON encaja, sale el objeto; si no, sale un error que dice dónde no encajó.
-- **Dónde se rompe la comparación:** el molde es estricto con los tipos, pero ignora los campos que sobran en el JSON.
-- **Ejemplo:** `struct Envio: Codable { let guia: String; let ventanaInicio: Date }`.
-- **Error típico:** declarar todo como opcional para «evitar errores»; los datos malos pasan y fallan más tarde.
-
-**`JSONDecoder` y estrategias de decodificación**
-- **Definición técnica:** `JSONDecoder` convierte los bytes de un JSON en un tipo `Decodable`; sus estrategias cambian cómo lee claves y fechas: `keyDecodingStrategy = .convertFromSnakeCase` y `dateDecodingStrategy = .iso8601`.
-- **En palabras sencillas:** el traductor de convenciones entre el servidor y Swift.
-- **Dónde se rompe la comparación:** solo traduce nombres de claves, no valores: `"en_ruta"` sigue necesitando su `case enRuta = "en_ruta"`.
-- **Ejemplo:** `ventana_inicio` → `ventanaInicio`.
-- **Error típico:** usar `JSONDecoder()` sin estrategias y escribir `CodingKeys` a mano para cada tipo.
-
-**`DecodingError`**
-- **Definición técnica:** el error de `JSONDecoder` con cuatro casos (`keyNotFound`, `typeMismatch`, `valueNotFound`, `dataCorrupted`) y un contexto con la ruta (`codingPath`) del valor que falló.
-- **En palabras sencillas:** el informe que dice qué pieza no encajó y en qué lugar.
-- **Dónde se rompe la comparación:** la ruta usa los nombres de Swift (`ventanaInicio`), no los del JSON.
-- **Ejemplo:** `[1].estado: Cannot initialize EstadoEnvio from invalid String value devuelto`.
-- **Error típico:** `try?` al decodificar: el motivo se pierde y la pantalla queda vacía.
 
 #### CÓMO FUNCIONA
 
@@ -836,20 +796,20 @@ ejemplos_que_fallan/SinFoundationNetworking.swift:6:45: error: value of type 'HT
 - Con `JSONDecoder()` sin estrategias, el error es `keyNotFound` de `ventanaInicio` en `[0]`: el decodificador buscó
   la clave con el nombre de Swift y el JSON la trae como `ventana_inicio`.
 
-> **Error común.** Decodificar con `JSONDecoder()` sin estrategias cuando el servidor usa *snake_case*. Falla con
-> `keyNotFound` en el primer campo compuesto (`ventanaInicio`), y la tentación es volver opcional ese campo, con lo
-> que el error se esconde en vez de corregirse.
+**Error común.** Decodificar con `JSONDecoder()` sin estrategias cuando el servidor usa *snake_case*. Falla con
+`keyNotFound` en el primer campo compuesto (`ventanaInicio`), y la tentación es volver opcional ese campo, con lo
+que el error se esconde en vez de corregirse.
 
-> **Error común.** En Linux, olvidar `import FoundationNetworking`. `URLSession` vive en ese módulo aparte y el
-> mensaje no lo dice (salida de `SinFoundationNetworking.swift`, arriba): el `(aka 'AnyObject')` es la pista de que
-> el compilador no encontró el tipo. En iOS y macOS no hace falta ese `import`; por eso el código lo pone dentro de
-> `#if canImport(FoundationNetworking)`.
+**Error común.** En Linux, olvidar `import FoundationNetworking`. `URLSession` vive en ese módulo aparte y el
+mensaje no lo dice (salida de `SinFoundationNetworking.swift`, arriba): el `(aka 'AnyObject')` es la pista de que
+el compilador no encontró el tipo. En iOS y macOS no hace falta ese `import`; por eso el código lo pone dentro de
+`#if canImport(FoundationNetworking)`.
 
-> **Buena práctica.** Un decodificador configurado en un solo lugar (`JSONDecoder.api`). Si el servidor cambia el
-> formato de fechas, se cambia una línea y todas las peticiones lo heredan.
+**Buena práctica.** Un decodificador configurado en un solo lugar (`JSONDecoder.api`). Si el servidor cambia el
+formato de fechas, se cambia una línea y todas las peticiones lo heredan.
 
-> **Prevenir errores.** No declares opcional un campo que el servidor siempre envía. Si un día no llega, es mejor un
-> `datosInvalidos` con su ruta en las pruebas que una fila sin hora en la pantalla de alguien que está repartiendo.
+**Prevenir errores.** No declares opcional un campo que el servidor siempre envía. Si un día no llega, es mejor un
+`datosInvalidos` con su ruta en las pruebas que una fila sin hora en la pantalla de alguien que está repartiendo.
 
 #### Checkpoint 1.1
 El servidor agrega un campo nuevo, `"peso_kg": 2.5`, a cada envío. ¿Falla la decodificación?
@@ -861,8 +821,6 @@ Respuesta: no. `Codable` ignora las claves del JSON que no están en el tipo. So
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -985,42 +943,11 @@ entrega con un PIN mal escrito, el repartidor ve «Error 422», sin saber qué c
 Este tema usa **los enums con valores asociados** (Módulo 0, Tema 3) y **el manejo de errores con `throws`**
 (Módulo 0).
 
-#### Glosario del tema
-
-**código de estado HTTP y `HTTPURLResponse`**
-- **Definición técnica:** el número de tres cifras de la primera línea de la respuesta: 2xx éxito, 4xx error del cliente (la petición está mal), 5xx error del servidor; en Swift se lee en `statusCode` tras convertir la `URLResponse` en `HTTPURLResponse`.
-- **En palabras sencillas:** el sello de la respuesta: «recibido», «está mal tu carta» o «aquí tuvimos un problema».
+#### Conceptos clave
+- **código de estado HTTP y `HTTPURLResponse`:** el número de tres cifras de la primera línea de la respuesta: 2xx éxito, 4xx error del cliente (la petición está mal), 5xx error del servidor; en Swift se lee en `statusCode` tras convertir la `URLResponse` en `HTTPURLResponse`.
 - **Dónde se rompe la comparación:** el cuerpo puede traer un JSON igual de bien formado con un 200 o con un 500; el sello es lo que decide.
-- **Ejemplo:** `422 Unprocessable Content` cuando el PIN no tiene 6 dígitos.
-- **Error típico:** decodificar el cuerpo sin mirar el código.
-
-**`URLError`**
-- **Definición técnica:** el error que lanza `URLSession` cuando no hay respuesta HTTP: sin conexión, servidor inalcanzable, tiempo agotado, cancelación, seguridad; su `code` es un valor como `.cannotConnectToHost` (−1004).
-- **En palabras sencillas:** el mensajero vuelve sin respuesta y dice por qué.
+- **`URLError`:** el error que lanza `URLSession` cuando no hay respuesta HTTP: sin conexión, servidor inalcanzable, tiempo agotado, cancelación, seguridad; su `code` es un valor como `.cannotConnectToHost` (−1004).
 - **Dónde se rompe la comparación:** un 500 **no** es un `URLError`: ahí sí hubo respuesta.
-- **Ejemplo:** `URLError(.timedOut)`, código −1001.
-- **Error típico:** mostrar `error.localizedDescription` de un `URLError` a la persona usuaria.
-
-**error tipado (`throws(ErrorRed)`)**
-- **Definición técnica:** desde Swift 6, una función puede declarar el tipo exacto que lanza; en el `catch`, `error` ya es de ese tipo y el `switch` sobre él puede ser exhaustivo.
-- **En palabras sencillas:** la etiqueta de la caja dice qué puede venir adentro.
-- **Dónde se rompe la comparación:** dentro de la función hay que traducir a mano los errores de otros (`URLError`, `DecodingError`), porque solo puede salir `ErrorRed`.
-- **Ejemplo:** `func pendientes() async throws(ErrorRed) -> [Envio]`.
-- **Error típico:** un `catch { throw error }` genérico que deja escapar un `URLError` sin traducir (con `throws(ErrorRed)` no compila, y eso es bueno).
-
-**error transitorio**
-- **Definición técnica:** un fallo que puede desaparecer sin cambiar la petición: sin conexión, tiempo agotado, 429, 502, 503 y 504; los demás (400, 404, 422, datos inválidos) se repiten igual.
-- **En palabras sencillas:** «ahora no se puede», frente a «así no se puede».
-- **Dónde se rompe la comparación:** un 500 a veces es transitorio y a veces no; aquí se decide no reintentarlo.
-- **Ejemplo:** `ErrorRed.http(codigo: 503, …).esTransitorio == true`.
-- **Error típico:** reintentar un 422: el PIN seguirá siendo inválido.
-
-**mensaje para la persona usuaria**
-- **Definición técnica:** el texto que se muestra en la interfaz para cada caso del error; se escribe una vez, junto al tipo, y no contiene códigos internos salvo cuando ayudan al soporte.
-- **En palabras sencillas:** lo que le dirías por teléfono a quien está en la calle con el paquete.
-- **Dónde se rompe la comparación:** a veces el mejor texto lo tiene el servidor (el 422 dice qué campo está mal), y se usa ese.
-- **Ejemplo:** «Sin conexión. Revisa los datos móviles o el wifi.».
-- **Error típico:** «The operation couldn't be completed.».
 
 #### CÓMO FUNCIONA
 
@@ -1332,18 +1259,18 @@ Connection: close
   con `typeMismatch`, «Expected to decode Array<Any> but found a dictionary instead.», porque el cuerpo era el objeto
   de error. Ese mensaje no dice nada del servidor caído.
 
-> **Error común.** Creer que `URLSession` lanza un error cuando el servidor responde 404 o 500. No lo hace: la
-> petición funcionó. Si no se revisa `statusCode`, el fallo aparece como un error de decodificación que despista,
-> como en la prueba `sinRevisarElCodigo`.
+**Error común.** Creer que `URLSession` lanza un error cuando el servidor responde 404 o 500. No lo hace: la
+petición funcionó. Si no se revisa `statusCode`, el fallo aparece como un error de decodificación que despista,
+como en la prueba `sinRevisarElCodigo`.
 
-> **Error común.** Tratar «sin conexión» y «el servidor respondió 503» igual, con un único `catch` que muestra «Error
-> de red». La persona no sabe si debe buscar señal o esperar, y la app no puede decidir si reintenta.
+**Error común.** Tratar «sin conexión» y «el servidor respondió 503» igual, con un único `catch` que muestra «Error
+de red». La persona no sabe si debe buscar señal o esperar, y la app no puede decidir si reintenta.
 
-> **Buena práctica.** Un solo método (`enviar`) habla con `URLSession` y traduce los errores. Las operaciones
-> (`pendientes`, `confirmarEntrega`) solo arman la petición y decodifican; así un error nuevo se trata en un lugar.
+**Buena práctica.** Un solo método (`enviar`) habla con `URLSession` y traduce los errores. Las operaciones
+(`pendientes`, `confirmarEntrega`) solo arman la petición y decodifican; así un error nuevo se trata en un lugar.
 
-> **Prevenir errores.** Declara la capa de red con `throws(ErrorRed)`. Si alguien agrega una llamada que lanza otro
-> tipo de error y no lo traduce, el código no compila.
+**Prevenir errores.** Declara la capa de red con `throws(ErrorRed)`. Si alguien agrega una llamada que lanza otro
+tipo de error y no lo traduce, el código no compila.
 
 #### Checkpoint 2.1
 El servidor responde 204 (sin contenido) a una confirmación. ¿Qué devuelve `confirmarEntrega` tal como está?
@@ -1356,8 +1283,6 @@ espera cuerpo (por ejemplo, devolver `Void`) en lugar de decodificar.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el tipo de error
 Crea `ErrorRed.swift` con los casos, la traducción de `URLError`, `esTransitorio` y `mensajeParaPersona`.
@@ -1430,42 +1355,11 @@ pantalla, la petición sigue y, al llegar tarde, la app intenta mostrar una list
 Este tema usa **la cancelación cooperativa** (Módulo 4, Tema 2) y **`Sendable` y los closures `@Sendable`** (Módulo
 4, Tema 4).
 
-#### Glosario del tema
-
-**`timeoutInterval` y `timeoutIntervalForRequest`**
-- **Definición técnica:** en `URLSessionConfiguration`, `timeoutIntervalForRequest` es el máximo que una petición puede pasar sin recibir datos (se reinicia cada vez que llegan bytes); `timeoutIntervalForResource` es el máximo total. `URLRequest.timeoutInterval` fija el primero para una sola petición en las plataformas de Apple.
-- **En palabras sencillas:** cuánto aguantas en la línea sin que nadie diga nada antes de colgar.
+#### Conceptos clave
+- **`timeoutInterval` y `timeoutIntervalForRequest`:** en `URLSessionConfiguration`, `timeoutIntervalForRequest` es el máximo que una petición puede pasar sin recibir datos (se reinicia cada vez que llegan bytes); `timeoutIntervalForResource` es el máximo total. `URLRequest.timeoutInterval` fija el primero para una sola petición en las plataformas de Apple.
 - **Dónde se rompe la comparación:** una descarga lenta pero constante no se corta: siempre está llegando algo.
-- **Ejemplo:** `configuracion.timeoutIntervalForRequest = 1` → `URLError(.timedOut)` al segundo.
-- **Error típico:** confiar en el valor por defecto (60 s) para una pantalla que alguien está mirando.
-
-**reintento con espera exponencial**
-- **Definición técnica:** repetir una operación fallida tras esperas que crecen de forma geométrica (200 ms, 400 ms, 800 ms…) hasta un máximo de intentos, para dar tiempo a que el problema pase sin saturar al servidor.
-- **En palabras sencillas:** volver a llamar, cada vez dejando pasar un poco más de tiempo.
+- **reintento con espera exponencial:** repetir una operación fallida tras esperas que crecen de forma geométrica (200 ms, 400 ms, 800 ms…) hasta un máximo de intentos, para dar tiempo a que el problema pase sin saturar al servidor.
 - **Dónde se rompe la comparación:** si mil teléfonos reintentan con las mismas esperas, llegan juntos; en producción se suma un azar pequeño (*jitter*).
-- **Ejemplo:** `PoliticaReintentos()` = 3 intentos, 200 ms, factor 2.
-- **Error típico:** reintentar en un bucle sin espera ni límite.
-
-**idempotencia**
-- **Definición técnica:** una operación es idempotente si repetirla deja el mismo resultado que hacerla una vez; en HTTP, `GET`, `PUT` y `DELETE` lo son por definición, `POST` no.
-- **En palabras sencillas:** apretar dos veces el botón del ascensor no trae dos ascensores.
-- **Dónde se rompe la comparación:** que un método «deba» ser idempotente no garantiza que el servidor lo implemente así.
-- **Ejemplo:** reintentar `GET /envios` es seguro; reintentar un `POST` de confirmación podría registrar dos entregas si el servidor no lo evita.
-- **Error típico:** envolver cualquier petición en reintentos.
-
-**cancelación cooperativa**
-- **Definición técnica:** `Task.cancel()` solo marca la tarea; el código que corre en ella debe revisarlo. `URLSession.data(for:)` y `Task.sleep` lo revisan y terminan lanzando (`URLError(.cancelled)` y `CancellationError`).
-- **En palabras sencillas:** avisar «ya no hace falta» a quien está haciendo el trámite.
-- **Dónde se rompe la comparación:** si el código no escucha el aviso, sigue hasta el final.
-- **Ejemplo:** cancelar a los 300 ms una petición de 3 s termina a los 0,3 s con `.cancelado`.
-- **Error típico:** tratar la cancelación como un error y mostrar «Se canceló la carga» a alguien que ya se fue de la pantalla.
-
-**`Task.sleep(for:)`**
-- **Definición técnica:** suspende la tarea durante una `Duration` sin bloquear el hilo; si la tarea se cancela durante la espera, lanza `CancellationError` de inmediato.
-- **En palabras sencillas:** un temporizador que se puede interrumpir.
-- **Dónde se rompe la comparación:** `Thread.sleep` también espera, pero bloquea el hilo y no se entera de la cancelación.
-- **Ejemplo:** `try await Task.sleep(for: .milliseconds(400))`.
-- **Error típico:** `try? await Task.sleep(...)`: se traga la cancelación y el bucle sigue reintentando.
 
 #### CÓMO FUNCIONA
 
@@ -1917,22 +1811,22 @@ Note: Some test targets reported failures:
   cancelada y lanza al instante. La que falla es `cancelarConUnaOperacionQueNoRevisa`: `sinConexion` en lugar de
   `cancelado`, y 3 llamadas en lugar de 1, todo en 0,5 s porque cada espera se interrumpe al instante.
 
-> **Error común.** Contar los intentos con una variable capturada en el closure `alFallar`. Como el closure es
-> `@Sendable`, Swift 6 no deja modificarla («mutation of captured var 'intentos' in concurrently-executing code»,
-> arriba), y tiene razón: nada impide que `conReintentos` llame al closure desde otra tarea. El contador va en un
-> `Mutex`, que sí es `Sendable`.
+**Error común.** Contar los intentos con una variable capturada en el closure `alFallar`. Como el closure es
+`@Sendable`, Swift 6 no deja modificarla («mutation of captured var 'intentos' in concurrently-executing code»,
+arriba), y tiene razón: nada impide que `conReintentos` llame al closure desde otra tarea. El contador va en un
+`Mutex`, que sí es `Sendable`.
 
-> **Error común.** Escribir `try? await Task.sleep(for:)` en el bucle de reintentos. Al cancelar, el `sleep` lanza,
-> el `try?` lo descarta y el bucle sigue. Con la red el fallo queda escondido (`URLSession` lanza al empezar el
-> intento siguiente); con una operación que no revisa la cancelación, el bucle hace todos los intentos y termina
-> con el error equivocado, como mostró la salida de arriba.
+**Error común.** Escribir `try? await Task.sleep(for:)` en el bucle de reintentos. Al cancelar, el `sleep` lanza,
+el `try?` lo descarta y el bucle sigue. Con la red el fallo queda escondido (`URLSession` lanza al empezar el
+intento siguiente); con una operación que no revisa la cancelación, el bucle hace todos los intentos y termina
+con el error equivocado, como mostró la salida de arriba.
 
-> **Buena práctica.** Reintenta solo operaciones idempotentes (`GET`), o un `POST` cuando el servidor acepta una
-> clave de idempotencia que le permite reconocer el duplicado. La confirmación de entrega de este módulo no se
-> reintenta sola: la persona vuelve a tocar «Confirmar» cuando ve el error.
+**Buena práctica.** Reintenta solo operaciones idempotentes (`GET`), o un `POST` cuando el servidor acepta una
+clave de idempotencia que le permite reconocer el duplicado. La confirmación de entrega de este módulo no se
+reintenta sola: la persona vuelve a tocar «Confirmar» cuando ve el error.
 
-> **Prevenir errores.** Mide. Una prueba que imprime «0,6 s» y el registro del servidor dice más sobre los
-> reintentos que cualquier diagrama; si alguien cambia la política, las pruebas muestran el nuevo tiempo.
+**Prevenir errores.** Mide. Una prueba que imprime «0,6 s» y el registro del servidor dice más sobre los
+reintentos que cualquier diagrama; si alguien cambia la política, las pruebas muestran el nuevo tiempo.
 
 #### Checkpoint 3.1
 Con la política por defecto, ¿cuánto tarda como mínimo en fallar `conReintentos` contra `/caido`, y cuántas
@@ -1945,8 +1839,6 @@ Respuesta: unos 0,6 s (200 ms + 400 ms de espera, más lo que tarde cada respues
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Pon el tiempo de espera en la sesión
 Agrega `configuracion(tiempoEspera:)` a `ClienteEnvios` y crea la sesión con ella.
@@ -2020,42 +1912,11 @@ la vez. Además, la red solo se probó en Linux: falta saber si iOS se comporta 
 
 Este tema usa **`@State`** (Módulo 2, Tema 1), **`List` y `NavigationStack`** (Módulo 1) y **`.task` y su cancelación** (Módulo 4, Tema 2).
 
-#### Glosario del tema
-
-**estado de pantalla**
-- **Definición técnica:** un enum con un caso por situación visible (`cargando`, `lista([Envio])`, `vacia`, `error(ErrorRed)`); la vista hace un `switch` y cada caso lleva solo los datos que necesita.
-- **En palabras sencillas:** el semáforo de la pantalla: está en un color a la vez.
+#### Conceptos clave
+- **estado de pantalla:** un enum con un caso por situación visible (`cargando`, `lista([Envio])`, `vacia`, `error(ErrorRed)`); la vista hace un `switch` y cada caso lleva solo los datos que necesita.
 - **Dónde se rompe la comparación:** a veces se quiere mostrar la lista vieja **y** un aviso de error; entonces el caso lo dice (`lista(envios, aviso:)`).
-- **Ejemplo:** `case error(ErrorRed)`.
-- **Error típico:** varias variables booleanas (`cargando`, `hayError`) que pueden contradecirse.
-
-**`.task`**
-- **Definición técnica:** modificador de SwiftUI que inicia una tarea asíncrona cuando la vista aparece y la cancela cuando desaparece.
-- **En palabras sencillas:** el trámite que empieza al entrar a la oficina y se anula al salir.
+- **`.task`:** modificador de SwiftUI que inicia una tarea asíncrona cuando la vista aparece y la cancela cuando desaparece.
 - **Dónde se rompe la comparación:** la cancelación es cooperativa: si el código ignora el aviso, sigue (Tema 3).
-- **Ejemplo:** `.task { await cargar() }`.
-- **Error típico:** `onAppear { Task { … } }`: esa tarea no se cancela al salir.
-
-**`.refreshable`**
-- **Definición técnica:** modificador que agrega «deslizar para actualizar» a una `List` y espera la función `async` mientras muestra el indicador.
-- **En palabras sencillas:** el gesto de «dame lo último».
-- **Dónde se rompe la comparación:** solo aparece en vistas que se desplazan; en un estado de error sin lista hace falta un botón.
-- **Ejemplo:** `.refreshable { await cargar() }`.
-- **Error típico:** iniciar otra `Task` dentro: el indicador desaparece antes de que termine.
-
-**`ContentUnavailableView`**
-- **Definición técnica:** vista de SwiftUI (iOS 17+) para estados sin contenido, con título, símbolo, descripción y acciones.
-- **En palabras sencillas:** el cartel de «no hay nada aquí, y esto es lo que puedes hacer».
-- **Dónde se rompe la comparación:** no decide nada: el texto y el botón los pone tu código.
-- **Ejemplo:** «Sin envíos hoy» con el símbolo `shippingbox`.
-- **Error típico:** una pantalla en blanco cuando la lista está vacía.
-
-**App Transport Security (ATS)**
-- **Definición técnica:** la política de iOS que exige HTTPS con TLS moderno a las conexiones de `URLSession`; las excepciones se declaran en el `Info.plist`.
-- **En palabras sencillas:** el guardia que no deja salir cartas sin sobre sellado.
-- **Dónde se rompe la comparación:** hay destinos locales que no revisa; lo que hace con `127.0.0.1` y con un dominio de internet se comprueba abajo.
-- **Ejemplo:** `http://example.com` desde el simulador → `URLError` −1022: «The resource could not be loaded because the App Transport Security policy requires the use of a secure connection.»
-- **Error típico:** desactivar ATS para toda la app (`NSAllowsArbitraryLoads`) para que funcione un servidor de pruebas.
 
 #### CÓMO FUNCIONA
 
@@ -2660,19 +2521,19 @@ GET /vacio/envios → 200
   como anfitriona de las pruebas, y esa app sin `-escena` pidió `GET /envios` por su cuenta. En el modo sin
   servidor no hay líneas, porque nadie escuchaba.
 
-> **Error común.** Modelar la pantalla con varios `@State` booleanos. Con `cargando = true` y `hayError = true` a la
-> vez, la vista dibuja lo que encuentra primero en sus `if`, y el error queda oculto detrás de una rueda que no para.
+**Error común.** Modelar la pantalla con varios `@State` booleanos. Con `cargando = true` y `hayError = true` a la
+vez, la vista dibuja lo que encuentra primero en sus `if`, y el error queda oculto detrás de una rueda que no para.
 
-> **Error común.** Desactivar App Transport Security para toda la app con `NSAllowsArbitraryLoads` porque «el
-> servidor de pruebas es HTTP». El servidor de desarrollo en `127.0.0.1` no lo necesitó (la app real cargó sus tres
-> entregas sin ninguna clave en el `Info.plist`); `http://example.com`, en cambio, dio −1022. Para un dominio de
-> internet, lo correcto es HTTPS.
+**Error común.** Desactivar App Transport Security para toda la app con `NSAllowsArbitraryLoads` porque «el
+servidor de pruebas es HTTP». El servidor de desarrollo en `127.0.0.1` no lo necesitó (la app real cargó sus tres
+entregas sin ninguna clave en el `Info.plist`); `http://example.com`, en cambio, dio −1022. Para un dominio de
+internet, lo correcto es HTTPS.
 
-> **Buena práctica.** Inicia la carga con `.task`, no con `onAppear { Task { … } }`. La tarea de `.task` se cancela
-> sola al salir de la pantalla, y la capa de red ya sabe terminar en `.cancelado` (Tema 3).
+**Buena práctica.** Inicia la carga con `.task`, no con `onAppear { Task { … } }`. La tarea de `.task` se cancela
+sola al salir de la pantalla, y la capa de red ya sabe terminar en `.cancelado` (Tema 3).
 
-> **Prevenir errores.** Captura cada estado, no solo el feliz. Los estados de error y vacío son los que ve la gente
-> con mala señal, y son los que nadie mira en el simulador del escritorio.
+**Prevenir errores.** Captura cada estado, no solo el feliz. Los estados de error y vacío son los que ve la gente
+con mala señal, y son los que nadie mira en el simulador del escritorio.
 
 #### Checkpoint 4.1
 Mientras la pantalla está en `cargando` contra `/lento`, el repartidor vuelve atrás. ¿Qué pasa con la petición y con
@@ -2685,8 +2546,6 @@ convierte en `.cancelado`; `cargar()` sale sin cambiar el estado. No se muestra 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la app
 En Xcode, crea `RedApp` (iOS 18, SwiftUI, Swift Testing) y agrega una copia de `nucleo/Sources/Red` en `Nucleo/`.
@@ -2778,4 +2637,40 @@ la tabla de errores (caso, ¿se reintenta?, mensaje para la persona, ¿se regist
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 6: SwiftData](/curso/ios/6) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Persistencia con SwiftData**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Red con URLSession** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Red con URLSession** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Red con URLSession** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 6: Compose avanzado: healthchecks, profiles, secretos y desarrollo ágil
 
-> **De dónde venimos:** En el [Módulo 5: Docker Compose básico](/curso/docker/5) dejaste listo en `~/labs/docker/aurora-ops`: *Archivo compose.yaml operativo levantando aurora-api y PostgreSQL en ~/labs/docker/aurora-ops*. Seguimos trabajando dentro de **la misma carpeta `~/labs/docker/aurora-ops`** de **Tienda Aurora Ops (aurora-ops)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Compose avanzado: healthchecks, profiles, secretos y desarrollo ágil**.
-
 ## Aprende construyendo
 
 ### Tema 1: HEALTHCHECK propio en tu aplicación y reinicios seguros · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - configurar `start_period` para apps lentas al arrancar (como java/spring): Evita falsos positivos durante el arranque
 - observar el estado `(healthy)` en `docker compose ps`: Estado real de salud visible al instante
 
-> **Antes de empezar:** Un contenedor puede tener su proceso vivo (`Up`), pero bloqueado en un deadlock sin responder HTTP. Un `healthcheck` detecta exactamente eso.
+**Problema real:** El balanceador sigue enviando tráfico a un contenedor congelado porque Docker solo veía que el PID 1 no había terminado.
 
-> **Problema real:** El balanceador sigue enviando tráfico a un contenedor congelado porque Docker solo veía que el PID 1 no había terminado.
-
-> **Modelo mental:** `healthcheck` es tomarle el pulso a tu API cada 10 segundos llamando a `/health`: si falla 3 veces seguidas, Docker lo marca `unhealthy`.
+**Modelo mental:** `healthcheck` es tomarle el pulso a tu API cada 10 segundos llamando a `/health`: si falla 3 veces seguidas, Docker lo marca `unhealthy`.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Configurar `start_period` para apps lentas al arrancar (como Java/Spring):** Evita falsos positivos durante el arranque.
 3. **Observar el estado `(healthy)` en `docker compose ps`:** Estado real de salud visible al instante.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`start_period`:** Tiempo de gracia inicial tras arrancar el contenedor durante el cual los fallos de healthcheck no cuentan como fallo definitivo.
 
 </details>
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.avanzado.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.multistage` · Comando para probarlo: `docker compose -f compose.avanzado.yaml config --quiet && echo "Healthcheck y profiles validos"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `compose.avanzado.yaml`:
 
@@ -73,18 +67,15 @@ docker compose -f compose.avanzado.yaml config --quiet && echo "Healthcheck y pr
 
 Usar `fetch` nativo de Node 22 dentro del `healthcheck` evita tener que instalar `curl` en la imagen mínima.
 
-> **Salida esperada:**
-> ```text
-> Healthcheck y profiles validos
-> ```
+**Salida esperada:**
+```text
+Healthcheck y profiles validos
+```
 
 > **Trampa común:** Hacer un healthcheck que consulte a 4 APIs externas de internet: un fallo externo marcará tu propia API como caída.
 
-> **Si algo falla:**
-> - **`adminer` no arranca con `up` normal:** Es intencional gracias a `profiles: ["tools"]`; arráncalo solo cuando lo necesites con `--profile tools`.
-
-> **Dudas frecuentes:**
-> - *¿Docker reinicia solo un contenedor `unhealthy`?* Docker Compose lo reporta `unhealthy`; orquestadores como Kubernetes o Swarm son quienes lo reemplazan automáticamente.
+**Si algo falla:**
+- **`adminer` no arranca con `up` normal:** Es intencional gracias a `profiles: ["tools"]`; arráncalo solo cuando lo necesites con `--profile tools`.
 
 #### Ejercicio verificable 1
 ¿Para qué sirve asignar `profiles: ["tools"]` a un servicio auxiliar como Adminer o Mailhog en Compose?
@@ -104,11 +95,9 @@ Al terminar este tema sabrás:
 - declarar `secrets:` en compose: Docker monta el archivo dentro de `/run/secrets/`
 - soportar `*_file` (como hace la imagen oficial de postgresql con `postgres_password_file`): Estándar de la industria en contenedores
 
-> **Antes de empezar:** Pasar contraseñas por `environment:` las deja visibles en `docker inspect` y en volcados de entorno. Los secretos de Compose se montan como archivos de solo lectura en `/run/secrets/`.
+**Problema real:** Un reporte automático de diagnóstico imprime `process.env` y expone todas las contraseñas en un ticket de soporte.
 
-> **Problema real:** Un reporte automático de diagnóstico imprime `process.env` y expone todas las contraseñas en un ticket de soporte.
-
-> **Modelo mental:** Un secreto montado en `/run/secrets/db_password` es una carta en caja fuerte: tu código la lee del archivo solo cuando la necesita y nunca viaja en `docker inspect`.
+**Modelo mental:** Un secreto montado en `/run/secrets/db_password` es una carta en caja fuerte: tu código la lee del archivo solo cuando la necesita y nunca viaja en `docker inspect`.
 
 #### Cómo funciona
 
@@ -121,7 +110,7 @@ flowchart LR
 2. **Declarar `secrets:` en Compose:** Docker monta el archivo dentro de `/run/secrets/`.
 3. **Soportar `*_FILE` (como hace la imagen oficial de PostgreSQL con `POSTGRES_PASSWORD_FILE`):** Estándar de la industria en contenedores.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`/run/secrets/`:** Ruta estándar en contenedores donde Docker monta secretos en memoria/solo lectura.
 
 </details>
@@ -130,8 +119,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.secrets.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `compose.yaml` · Comando para probarlo: `mkdir -p secrets && echo "clave-demo-local" > secrets/db_password.txt && docker compose -f compose.secrets.yaml config --quiet && echo "Secretos configurados"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `compose.secrets.yaml`:
 
@@ -157,18 +144,15 @@ mkdir -p secrets && echo "clave-demo-local" > secrets/db_password.txt && docker 
 
 La imagen oficial de PostgreSQL detecta automáticamente `POSTGRES_PASSWORD_FILE` y lee la clave del archivo seguro.
 
-> **Salida esperada:**
-> ```text
-> Secretos configurados
-> ```
+**Salida esperada:**
+```text
+Secretos configurados
+```
 
 > **Trampa común:** Olvidar añadir `secrets/` a `.gitignore` y subir `db_password.txt` a GitHub.
 
-> **Si algo falla:**
-> - **Salto de línea extra al final del secreto:** Al leer el archivo en Node/Java aplica siempre `.trim()`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo funciona esto en Kubernetes?* Exactamente igual montando un objeto `Secret` como volumen de solo lectura.
+**Si algo falla:**
+- **Salto de línea extra al final del secreto:** Al leer el archivo en Node/Java aplica siempre `.trim()`.
 
 #### Ejercicio verificable 2
 ¿Qué variable soporta la imagen oficial de PostgreSQL para leer la contraseña desde un archivo montado en lugar de una variable de entorno plana?
@@ -188,11 +172,9 @@ Al terminar este tema sabrás:
 - usar `sync+restart` para archivos de servidor node/python: Reinicia el proceso automáticamente
 - usar `rebuild` para manifiestos de dependencias: Reconstruye solo cuando hace falta
 
-> **Antes de empezar:** En proyectos reales quieres que al guardar un archivo se sincronice al instante y si editas `package.json` se reconstruya automáticamente.
+**Problema real:** Desarrolladores se quejan de que usar Docker en local es lento porque reconstruyen a mano tras cada edición.
 
-> **Problema real:** Desarrolladores se quejan de que usar Docker en local es lento porque reconstruyen a mano tras cada edición.
-
-> **Modelo mental:** `develop.watch` en Compose observa tus archivos y decide automáticamente: si cambió código hace `sync`, si cambió `package.json` hace `rebuild`.
+**Modelo mental:** `develop.watch` en Compose observa tus archivos y decide automáticamente: si cambió código hace `sync`, si cambió `package.json` hace `rebuild`.
 
 #### Cómo funciona
 
@@ -206,7 +188,7 @@ flowchart LR
 2. **Usar `sync+restart` para archivos de servidor Node/Python:** Reinicia el proceso automáticamente.
 3. **Usar `rebuild` para manifiestos de dependencias:** Reconstruye solo cuando hace falta.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`docker compose watch`:** Modo de desarrollo integrado en Compose v2.22+ que sincroniza o reconstruye servicios al guardar cambios.
 
 </details>
@@ -215,8 +197,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.dev.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/server.mjs`, `app/package.json` · Comando para probarlo: `docker compose -f compose.dev.yaml config --quiet && echo "Compose watch valido"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `compose.dev.yaml`:
 
@@ -241,18 +221,15 @@ docker compose -f compose.dev.yaml config --quiet && echo "Compose watch valido"
 
 Con `docker compose -f compose.dev.yaml watch` obtienes recarga fluida conservando el mismo entorno Linux de producción.
 
-> **Salida esperada:**
-> ```text
-> Compose watch valido
-> ```
+**Salida esperada:**
+```text
+Compose watch valido
+```
 
-> **Trampa común:** Usar `compose.dev.yaml` en servidores de producción: mantenlo separado del manifiesto productivo.
+**Trampa común:** Usar `compose.dev.yaml` en servidores de producción: mantenlo separado del manifiesto productivo.
 
-> **Si algo falla:**
-> - **Compose indica que `watch` no existe:** Actualiza Docker Desktop / `docker-compose-plugin` a v2.22 o superior.
-
-> **Dudas frecuentes:**
-> - *¿Sirve para Flutter/Angular/React también?* Sí: con `action: sync` los dev servers con HMR recargan al instante en el navegador.
+**Si algo falla:**
+- **Compose indica que `watch` no existe:** Actualiza Docker Desktop / `docker-compose-plugin` a v2.22 o superior.
 
 #### Ejercicio verificable 3
 En `develop.watch` de Docker Compose, ¿qué acción conviene usar cuando cambia `package.json` frente a cuando cambia un archivo fuente?
@@ -261,4 +238,40 @@ En `develop.watch` de Docker Compose, ¿qué acción conviene usar cuando cambia
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Archivo compose.avanzado.yaml con healthcheck propio, perfil de herramientas y secretos montados* dentro de `~/labs/docker/aurora-ops`. En el [Módulo 7: Depuración y recursos](/curso/docker/7) continuaremos sobre estos mismos archivos para avanzar a **Depuración, logs estructurados, límites de CPU/RAM y cgroups**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Compose avanzado: healthchecks, profiles, secretos y desarrollo ágil** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Compose avanzado: healthchecks, profiles, secretos y desarrollo ágil** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Compose avanzado: healthchecks, profiles, secretos y desarrollo ágil** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

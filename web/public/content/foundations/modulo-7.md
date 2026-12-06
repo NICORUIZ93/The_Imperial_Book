@@ -11,8 +11,6 @@ Al terminar este módulo podrás:
 
 **Esquema del módulo:** Decorator (Tema 1), State (Tema 2), Template Method (Tema 3), Chain of Responsibility (Tema 4), Mediator (Tema 5), Memento (Tema 6), Visitor (Tema 7) y Flyweight (Tema 8). Cierra con el Proyecto 13, que los une en un núcleo de envíos.
 
-> **De dónde venimos:** En el [Módulo 6: Código limpio](/curso/foundations/6) cerraste *Práctica verificable de Código limpio*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Catálogo de patrones de diseño**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
-
 ## Aprende construyendo
 
 ### Tema 1: Decorator: agregar comportamiento sin heredar · Avanzado · 60 min
@@ -37,42 +35,9 @@ RutaFlow avisa a sus clientes cuándo sale cada paquete. Unos clientes quieren e
 otros recortado para SMS, y algunos todo a la vez. Si cada combinación es una subclase, cada extra nuevo duplica el
 número de clases. ¿Cómo agregas comportamiento a un objeto, en cualquier combinación, sin crear una clase por mezcla?
 
-#### Glosario del tema
-
-**patrón de diseño**
-- **Definición técnica:** solución con nombre a un problema de diseño que se repite, descrita por su estructura de clases, sus colaboraciones y sus consecuencias.
-- **En palabras sencillas:** una receta probada para organizar clases cuando aparece un problema conocido; el nombre permite hablar de ella en una frase.
-- **Dónde se rompe la comparación:** una receta se sigue al pie de la letra; un patrón se adapta al lenguaje y al problema, y a veces la mejor decisión es no usarlo.
-- **Ejemplo:** «usa un Decorator para la firma» le dice a otra persona qué clases esperar sin dibujarlas.
-- **Error típico:** buscar dónde meter un patrón antes de tener el problema que resuelve.
-
-**Decorator**
-- **Definición técnica:** patrón estructural en el que un objeto envoltorio implementa la misma interfaz que el objeto que envuelve, le delega la llamada y agrega trabajo antes o después.
-- **En palabras sencillas:** como meter un regalo en varias bolsas: cada bolsa agrega algo, pero por fuera sigue siendo «algo que se entrega».
-- **Dónde se rompe la comparación:** las bolsas no cambian el regalo; un decorador sí puede cambiar los datos que pasan, como el mensaje en mayúsculas.
-- **Ejemplo:** `new ConFirma(new EnMayusculas(new Basico()))` responde a `enviar` igual que cualquier `Notificador`.
-- **Error típico:** olvidar delegar: si `ConFirma.enviar` no llama a `envuelto.enviar`, el aviso original se pierde.
-
-**envoltura de función**
-- **Definición técnica:** método que recibe una función (por ejemplo, un `IntUnaryOperator`) y devuelve otra función del mismo tipo que llama a la original y agrega trabajo antes o después.
-- **En palabras sencillas:** un envoltorio para funciones: la llamas igual que antes y por dentro hace algo extra, como medir el tiempo.
-- **Dónde se rompe la comparación:** es la misma idea del patrón Decorator, pero sobre una sola función y no sobre un objeto con varios métodos.
-- **Ejemplo:** `cronometrado("calcularTarifa", this::calcularTarifa)` devuelve una función que calcula la tarifa e imprime cuánto tardó.
-- **Error típico:** olvidar el `return resultado` dentro de la lambda de la envoltura: el programa no compila.
-
-**interfaz funcional**
-- **Definición técnica:** interfaz con un solo método abstracto; una lambda o una referencia a método (`this::calcularTarifa`) puede ocupar su lugar. `IntUnaryOperator` recibe un `int` y devuelve un `int` con `applyAsInt`.
-- **En palabras sencillas:** el «enchufe» que dice qué forma debe tener una función para conectarse ahí.
-- **Dónde se rompe la comparación:** un enchufe acepta cualquier aparato; aquí el compilador revisa que los tipos de entrada y salida coincidan.
-- **Ejemplo:** `cronometrado` recibe un `IntUnaryOperator` y devuelve otro: por eso las envolturas se pueden apilar.
-- **Error típico:** escribir una envoltura para cada firma posible; antes revisa si alguna interfaz de `java.util.function` ya sirve.
-
-**nombre de una lambda**
-- **Definición técnica:** una lambda no tiene nombre propio; su `toString()` muestra el nombre de una clase que genera la JVM, como `Cronometro$$Lambda/0x000000004715d800@1e802ef9`.
-- **En palabras sencillas:** la envoltura no trae etiqueta; si quieres saber qué función es, tienes que ponérsela tú.
-- **Dónde se rompe la comparación:** la etiqueta que le pongas (un `String` o un record) es solo información; no cambia lo que hace la función.
-- **Ejemplo:** el record `Operacion(String nombre, IntUnaryOperator funcion)` guarda la función junto a su nombre.
-- **Error típico:** imprimir la lambda en un registro esperando ver el nombre del método: sale un texto que nadie entiende.
+#### Conceptos clave
+- **patrón de diseño:** solución con nombre a un problema de diseño que se repite, descrita por su estructura de clases, sus colaboraciones y sus consecuencias.
+- **Decorator:** patrón estructural en el que un objeto envoltorio implementa la misma interfaz que el objeto que envuelve, le delega la llamada y agrega trabajo antes o después.
 
 #### CÓMO FUNCIONA
 Cada decorador **tiene** un objeto con el mismo método `enviar` y lo guarda en el campo `envuelto`: es composición. Al
@@ -324,7 +289,7 @@ Con record: calcularTarifa
   `@` cambian en tu equipo.
 - Líneas 34–35: el record `Operacion` guarda la función junto a su nombre: así no se pierde quién es.
 
-> **Error común.** Olvidar `return resultado;` dentro de la lambda de la envoltura. Java no compila:
+**Error común.** Olvidar `return resultado;` dentro de la lambda de la envoltura. Java no compila:
 
 ```java
 {rd('SinReturn.java')}```
@@ -333,14 +298,14 @@ Con record: calcularTarifa
 $ java SinReturn.java
 {run('SinReturn.java')}```
 
-> El compilador dice que la lambda debía devolver un `int` («missing return value»). El error aparece antes de
-> ejecutar, en la línea de la envoltura, no donde se llama.
+El compilador dice que la lambda debía devolver un `int` («missing return value»). El error aparece antes de
+ejecutar, en la línea de la envoltura, no donde se llama.
 
-> **Buena práctica.** Cuando una envoltura escriba registros, pásale el nombre de la operación (o un record como
-> `Operacion`). Los registros y los mensajes de error deben decir qué falló, no `Lambda/0x…`.
+**Buena práctica.** Cuando una envoltura escriba registros, pásale el nombre de la operación (o un record como
+`Operacion`). Los registros y los mensajes de error deben decir qué falló, no `Lambda/0x…`.
 
-> **Ingeniería de software.** El orden de los envoltorios es una decisión de negocio. Escribe en un solo lugar cómo
-> se arma cada notificador (por ejemplo, una función `notificador_para(cliente)`), para que nadie apile capas al revés.
+**Ingeniería de software.** El orden de los envoltorios es una decisión de negocio. Escribe en un solo lugar cómo
+se arma cada notificador (por ejemplo, una función `notificador_para(cliente)`), para que nadie apile capas al revés.
 
 #### Cuándo no usarlo
 - Si solo existe una combinación, un método con un parámetro (`enviar(guia, mensaje, boolean firmado)`) es más corto y más claro.
@@ -358,8 +323,6 @@ dentro, en `ConFirma`, después de recibir el mensaje ya convertido. La firma no
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -439,35 +402,9 @@ Un envío de RutaFlow pasa por estados: registrado, en ruta, entregado o cancela
 todos los estados: un envío entregado no se cancela. Hoy esas reglas viven en un `if/else` largo, y una condición
 olvidada deja pasar una acción prohibida sin ningún error. ¿Cómo haces que cada estado decida qué acciones admite?
 
-#### Glosario del tema
-
-**máquina de estados**
-- **Definición técnica:** modelo con un conjunto finito de estados, un estado inicial y reglas que dicen a qué estado se pasa con cada acción.
-- **En palabras sencillas:** el mapa de los caminos posibles de un envío: desde dónde se puede ir a dónde, y nada más.
-- **Dónde se rompe la comparación:** en un mapa real puedes salir del camino; en una máquina de estados bien hecha, lo que no está dibujado no se puede hacer.
-- **Ejemplo:** registrado → en ruta → entregado; registrado → cancelado.
-- **Error típico:** dibujar solo el camino feliz y olvidar decidir qué pasa con las acciones inválidas.
-
-**transición**
-- **Definición técnica:** cambio de un estado a otro provocado por una acción; cada transición tiene un estado de origen, una acción y un estado de destino.
-- **En palabras sencillas:** una flecha del mapa: «si estás aquí y haces esto, llegas allá».
-- **Dónde se rompe la comparación:** una flecha no dice qué pasa si intentas una acción sin flecha; el programa sí debe decirlo, normalmente con un error.
-- **Ejemplo:** en ruta + entregar = entregado.
-- **Error típico:** permitir una transición por omisión, como cancelar sin preguntar el estado actual.
-
-**State**
-- **Definición técnica:** patrón de comportamiento en el que un objeto delega sus acciones en un objeto estado; cada clase de estado implementa solo las acciones que admite y la transición se hace cambiando ese objeto.
-- **En palabras sencillas:** el envío no se pregunta «¿en qué estado estoy?»; le pasa la acción a su estado y el estado sabe qué hacer.
-- **Dónde se rompe la comparación:** parece que el envío cambia de clase; en realidad sigue siendo el mismo objeto `Envio` y solo cambia lo que guarda en su campo `estado`.
-- **Ejemplo:** `new Estado.Registrado().despachar(envio)` cambia `envio.estado` a un objeto `EnRuta`.
-- **Error típico:** crear las clases de estado pero dejar el `if` en `Envio`: el patrón queda a medias y las reglas, duplicadas.
-
-**`enum` y `valueOf`**
-- **Definición técnica:** un `enum` es un tipo con una lista fija de valores con nombre; `valueOf("DESPACHAR")` devuelve el valor cuyo nombre coincide exactamente con el texto y lanza `IllegalArgumentException` si no existe.
-- **En palabras sencillas:** la lista cerrada de acciones válidas, y la forma de pasar del texto de una petición a una de ellas.
-- **Dónde se rompe la comparación:** el texto se comprueba al ejecutar; en el código, en cambio, escribir `Accion.DESPACAR` ni compila.
-- **Ejemplo:** `Accion.desde("despachar")` devuelve `Accion.DESPACHAR`.
-- **Error típico:** pasar un nombre que no existe: `IllegalArgumentException: No enum constant Accion.DESPACAR`.
+#### Conceptos clave
+- **máquina de estados:** modelo con un conjunto finito de estados, un estado inicial y reglas que dicen a qué estado se pasa con cada acción.
+- **transición:** cambio de un estado a otro provocado por una acción; cada transición tiene un estado de origen, una acción y un estado de destino.
 
 #### CÓMO FUNCIONA
 Primero el mapa. Las flechas son las únicas transiciones permitidas:
@@ -724,9 +661,9 @@ cancelado  + cancelar  = rechazada
 
 Tres combinaciones aceptadas, las mismas tres flechas del diagrama. Las nueve restantes se rechazan.
 
-> **Error común.** Escribir mal el nombre de la acción. Como el texto se convierte con `valueOf`, el error aparece
-> al ejecutar: `IllegalArgumentException: No enum constant Accion.DESPACAR`. No es una transición inválida (eso
-> sería `IllegalStateException`), es una acción que no existe.
+**Error común.** Escribir mal el nombre de la acción. Como el texto se convierte con `valueOf`, el error aparece
+al ejecutar: `IllegalArgumentException: No enum constant Accion.DESPACAR`. No es una transición inválida (eso
+sería `IllegalStateException`), es una acción que no existe.
 
 ```java
 // EstadoTypo.java — una acción mal escrita
@@ -746,11 +683,11 @@ Exception in thread "main" java.lang.IllegalArgumentException: No enum constant 
 	at EstadoTypo.main(EstadoTypo.java:4)
 ```
 
-> **Prevenir errores.** Guarda la tabla de `Transiciones.java` como prueba: cada estado nuevo debe pasarla. Así una
-> flecha olvidada o sobrante aparece en la prueba, no en producción.
+**Prevenir errores.** Guarda la tabla de `Transiciones.java` como prueba: cada estado nuevo debe pasarla. Así una
+flecha olvidada o sobrante aparece en la prueba, no en producción.
 
-> **Buena práctica.** Haz que la clase base rechace todo y que cada estado permita lo suyo. Al revés (permitir todo
-> y prohibir caso por caso) repite el defecto del `if/else`.
+**Buena práctica.** Haz que la clase base rechace todo y que cada estado permita lo suyo. Al revés (permitir todo
+y prohibir caso por caso) repite el defecto del `if/else`.
 
 #### Cuándo no usarlo
 - Con dos o tres estados y una regla simple, un mapa de transiciones permitidas es más corto: `Map.of("registrado", Set.of("despachar", "cancelar"), ...)`.
@@ -767,8 +704,6 @@ otros estados y `Envio` no cambian.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Reproduce el defecto
 Escribe `EstadoConIf.java` y ejecútalo. Comprueba que la última línea dice `cancelar  -> cancelado` aunque el envío
@@ -843,21 +778,9 @@ para el equipo de reclamos. Los dos siguen los mismos pasos: encabezado, filtrar
 Hoy son dos métodos copiados, y la copia del pie quedó mal. ¿Cómo fijas el orden de los pasos una sola vez y dejas
 variar solo lo que cambia?
 
-#### Glosario del tema
-
-**Template Method y método plantilla**
-- **Definición técnica:** patrón de comportamiento en el que una clase base define un método, el método plantilla, que ejecuta un algoritmo en un orden fijo llamando a otros métodos que las subclases implementan o sobrescriben.
-- **En palabras sencillas:** un formulario con casillas en orden fijo; cada reporte llena las casillas a su manera, pero nadie cambia el orden.
-- **Dónde se rompe la comparación:** en un formulario las casillas son independientes; aquí un paso recibe el resultado del anterior, como el formato que recibe los datos ya filtrados.
-- **Ejemplo:** `ReporteDiario.generar` llama a `incluir`, `formatear`, `encabezado` y `pie`, siempre en ese orden.
-- **Error típico:** sobrescribir el método plantilla en una subclase: se rompe el orden que el patrón debía proteger. Por eso en Java se declara `final`.
-
-**gancho**
-- **Definición técnica:** método de la clase base con una implementación por defecto, a menudo vacía o trivial, que el método plantilla llama y que una subclase puede sobrescribir si lo necesita (en inglés, *hook*).
-- **En palabras sencillas:** una casilla que ya viene llena con un valor normal; la cambias solo si tu reporte lo necesita.
-- **Dónde se rompe la comparación:** a diferencia de un paso abstracto, nadie te obliga a sobrescribirlo; si te equivocas en el nombre y no escribiste `@Override`, Java no avisa y se usa el valor por defecto.
-- **Ejemplo:** `incluir` devuelve `true` para todo; `ReporteFallidas` lo sobrescribe para quedarse solo con las fallidas.
-- **Error típico:** escribir `boolean incluye(Entrega entrega)` en la subclase sin `@Override`: es un método nuevo, no sobrescribe el gancho y el reporte incluye todo.
+#### Conceptos clave
+- **Template Method y método plantilla:** patrón de comportamiento en el que una clase base define un método, el método plantilla, que ejecuta un algoritmo en un orden fijo llamando a otros métodos que las subclases implementan o sobrescriben.
+- **gancho:** método de la clase base con una implementación por defecto, a menudo vacía o trivial, que el método plantilla llama y que una subclase puede sobrescribir si lo necesita (en inglés, *hook*).
 
 #### CÓMO FUNCIONA
 La clase base es abstracta y tiene el método plantilla `generar`, declarado `final`. Ese método nunca cambia: llama a los pasos en
@@ -1048,8 +971,8 @@ Total: 2
   `@Override`.
 - Salida: el reporte de fallidas termina en `Total: 2`.
 
-> **Error común.** Crear una subclase sin el paso abstracto. Java no compila el programa: el mensaje nombra la
-> clase incompleta y el método que falta.
+**Error común.** Crear una subclase sin el paso abstracto. Java no compila el programa: el mensaje nombra la
+clase incompleta y el método que falta.
 
 ```java
 // ReporteIncompleto.java — una subclase que olvida el paso obligatorio
@@ -1074,8 +997,8 @@ static class ReporteJSON extends ReporteDiario {
 error: compilation failed
 ```
 
-> **Prevenir errores.** Un gancho mal escrito no da error por sí solo: es un método nuevo que nadie llama. Si lo
-> marcas con `@Override`, el compilador lo detecta:
+**Prevenir errores.** Un gancho mal escrito no da error por sí solo: es un método nuevo que nadie llama. Si lo
+marcas con `@Override`, el compilador lo detecta:
 
 ```java
 // GanchoMalEscrito.java — un gancho con el nombre equivocado
@@ -1105,12 +1028,12 @@ GanchoMalEscrito.java:3: error: method does not override or implement a method f
 error: compilation failed
 ```
 
-> Sin el `@Override` de la línea 3, el programa compila y el reporte de fallidas incluye `- G-1`, una entrega
-> exitosa, y termina en `Total: 1`. Pon `@Override` en cada sobrescritura y prueba cada subclase con datos donde el
-> gancho importe.
+Sin el `@Override` de la línea 3, el programa compila y el reporte de fallidas incluye `- G-1`, una entrega
+exitosa, y termina en `Total: 1`. Pon `@Override` en cada sobrescritura y prueba cada subclase con datos donde el
+gancho importe.
 
-> **Buena práctica.** Deja pocos pasos abstractos y pocos ganchos. Si la clase base tiene ocho ganchos, cada
-> subclase nueva obliga a leerlos todos para saber cuáles tocar.
+**Buena práctica.** Deja pocos pasos abstractos y pocos ganchos. Si la clase base tiene ocho ganchos, cada
+subclase nueva obliga a leerlos todos para saber cuáles tocar.
 
 #### Cuándo no usarlo
 - Si solo cambia un paso, pasa ese paso como función o como objeto (Strategy): `generar(entregas, this::aCsv)`. No necesitas herencia.
@@ -1127,8 +1050,6 @@ Hereda el formato de `ReporteCSV` y el filtro y el pie de `ReporteDiario`.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Encuentra la copia
 Escribe `ReportesCopiados.java` y ejecútalo. Marca en el código qué líneas se repiten y cuáles cambian entre los dos
@@ -1206,28 +1127,9 @@ Antes de aceptar un pedido, RutaFlow revisa tres reglas: que tenga dirección, q
 ciudad tenga cobertura. Hoy son tres `if` anidados en un método. Ahora llegan los puntos de recogida, que no piden
 dirección pero sí las otras reglas. ¿Cómo combinas reglas distintas para casos distintos sin copiar el método?
 
-#### Glosario del tema
-
-**Chain of Responsibility**
-- **Definición técnica:** patrón de comportamiento que pasa una petición por una secuencia de objetos manejadores; cada uno decide si la atiende, la corta o la entrega al siguiente.
-- **En palabras sencillas:** una fila de revisores en una oficina: cada uno mira una cosa y, si está bien, pasa el papel al siguiente.
-- **Dónde se rompe la comparación:** en una oficina el último revisor sabe que es el último; aquí un eslabón no sabe cuántos vienen después, solo si tiene siguiente o no.
-- **Ejemplo:** `new Direccion(new Peso(new Cobertura()))` revisa dirección, luego peso, luego cobertura.
-- **Error típico:** armar la cadena por partes y dejar un eslabón sin enlazar: la regla existe en el código, pero nunca se ejecuta.
-
-**manejador**
-- **Definición técnica:** cada objeto de la cadena; expone un método común (aquí `manejar`) y contiene una sola regla (aquí `revisar`).
-- **En palabras sencillas:** un revisor que sabe revisar una sola cosa.
-- **Dónde se rompe la comparación:** un revisor humano puede notar otros problemas; un manejador solo ve lo que su `revisar` mira.
-- **Ejemplo:** `Peso` rechaza un pedido de 45 kg con `45 kg fuera de rango`.
-- **Error típico:** meter dos reglas en el mismo manejador: ya no se pueden usar por separado.
-
-**sucesor**
-- **Definición técnica:** el manejador siguiente al que se entrega la petición; cada manejador guarda una referencia a él, o `null` si es el último.
-- **En palabras sencillas:** a quién le pasa el papel cada revisor.
-- **Dónde se rompe la comparación:** si un revisor no tiene a quién pasarlo, en esta cadena eso significa «aprobado», no «perdido».
-- **Ejemplo:** en `new Direccion(new Peso())`, el sucesor de `Direccion` es el objeto `Peso` y el de `Peso` es `null`.
-- **Error típico:** asumir que la cadena tiene un eslabón porque creaste el objeto: si no está como sucesor de nadie, no participa.
+#### Conceptos clave
+- **Chain of Responsibility:** patrón de comportamiento que pasa una petición por una secuencia de objetos manejadores; cada uno decide si la atiende, la corta o la entrega al siguiente.
+- **manejador:** cada objeto de la cadena; expone un método común (aquí `manejar`) y contiene una sola regla (aquí `revisar`).
 
 #### CÓMO FUNCIONA
 Cada validador recibe su sucesor al crearse. `manejar` llama a `revisar`; si hay error, responde y la cadena se
@@ -1466,16 +1368,16 @@ Exception in thread "main" java.lang.AssertionError: la cadena no tiene los tres
   programa llega a `fin del programa`: Java **ignora** los `assert` salvo que ejecutes con `-ea` (*enable
   assertions*). Con `java -ea` aparece el `AssertionError` con su mensaje.
 
-> **Error común.** Dejar un eslabón suelto. El programa no falla: acepta pedidos que debía rechazar. El único
-> mensaje que verás es el de tu propia comprobación, y solo si la activas:
-> `java.lang.AssertionError: la cadena no tiene los tres validadores`. Para una comprobación que debe correr
-> siempre, usa un `if` que lance una excepción, o una prueba JUnit (Módulo 4), que sí falla sin `-ea`.
+**Error común.** Dejar un eslabón suelto. El programa no falla: acepta pedidos que debía rechazar. El único
+mensaje que verás es el de tu propia comprobación, y solo si la activas:
+`java.lang.AssertionError: la cadena no tiene los tres validadores`. Para una comprobación que debe correr
+siempre, usa un `if` que lance una excepción, o una prueba JUnit (Módulo 4), que sí falla sin `-ea`.
 
-> **Prevenir errores.** Arma cada cadena en un solo método con nombre (`cadenaDomicilio()`,
-> `cadenaRecogida()`) y prueba su lista de eslabones. Así el orden y los eslabones quedan escritos en un solo lugar.
+**Prevenir errores.** Arma cada cadena en un solo método con nombre (`cadenaDomicilio()`,
+`cadenaRecogida()`) y prueba su lista de eslabones. Así el orden y los eslabones quedan escritos en un solo lugar.
 
-> **Ingeniería de software.** El orden es una decisión: pon primero las reglas baratas y las que más rechazan. Si una
-> regla consulta un servicio externo (por ejemplo, la cobertura), que vaya al final para no llamarla de más.
+**Ingeniería de software.** El orden es una decisión: pon primero las reglas baratas y las que más rechazan. Si una
+regla consulta un servicio externo (por ejemplo, la cobertura), que vaya al final para no llamarla de más.
 
 #### Cuándo no usarlo
 - Si las reglas son pocas y siempre las mismas, una lista de funciones (`List<Function<Pedido, String>>`) recorrida con `for` hace lo mismo con menos clases.
@@ -1492,8 +1394,6 @@ Respuesta: `rechazado por Direccion: falta la dirección`. La cadena corta en el
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Copia y rompe
 Escribe `Pedido.java` y `ValidarTodo.java`, y ejecuta `java ValidarTodo.java`. Comprueba que el punto de recogida acepta 45 kg.
@@ -1572,28 +1472,9 @@ guarda la lista de todos los demás y decide a quién pasarlo. Al entrar un mens
 de todos, y basta olvidar una para que un paquete quede sin dueño. ¿Cómo coordinas a varios objetos sin que cada
 uno conozca a todos?
 
-#### Glosario del tema
-
-**acoplamiento**
-- **Definición técnica:** grado en que un módulo o clase depende de los detalles de otros; con acoplamiento alto, un cambio en uno obliga a cambiar los demás.
-- **En palabras sencillas:** cuántos hilos te atan a otras piezas; con muchos hilos, mover una pieza mueve todas.
-- **Dónde se rompe la comparación:** algunos hilos son necesarios; el objetivo no es cero acoplamiento sino depender de pocas piezas y estables.
-- **Ejemplo:** con 4 mensajeros que se conocen entre todos hay 4 × 3 = 12 referencias; con una central, 4.
-- **Error típico:** medir el acoplamiento por número de archivos y no por número de dependencias entre objetos.
-
-**Mediator**
-- **Definición técnica:** patrón de comportamiento que encapsula en un objeto mediador cómo interactúa un grupo de objetos; los objetos se comunican solo con el mediador, que decide a quién avisar.
-- **En palabras sencillas:** la central de despacho: los mensajeros llaman a la central, y la central reparte; ningún mensajero necesita el teléfono de otro.
-- **Dónde se rompe la comparación:** una central humana tiene juicio; el mediador solo aplica las reglas que escribiste, y si acumula demasiadas se vuelve difícil de cambiar.
-- **Ejemplo:** `central.notificar(emisor, "averia", guia)` busca un mensajero libre y le asigna la guía.
-- **Error típico:** dejar que el mediador crezca hasta tener la lógica de todo el sistema: el acoplamiento no desaparece, se concentra.
-
-**colega**
-- **Definición técnica:** cada objeto coordinado por un mediador; guarda una referencia al mediador y le notifica sus eventos, sin referencias a otros colegas.
-- **En palabras sencillas:** cada mensajero: sabe hablar con la central y nada más.
-- **Dónde se rompe la comparación:** un colega sin central no puede hacer nada coordinado; uno que no se registró falla al primer aviso.
-- **Ejemplo:** `Mensajero.reportarAveria` llama a `central.notificar(...)`.
-- **Error típico:** usar un colega antes de registrarlo: su campo `central` vale `null` y aparece una `NullPointerException`.
+#### Conceptos clave
+- **acoplamiento:** grado en que un módulo o clase depende de los detalles de otros; con acoplamiento alto, un cambio en uno obliga a cambiar los demás.
+- **Mediator:** patrón de comportamiento que encapsula en un objeto mediador cómo interactúa un grupo de objetos; los objetos se comunican solo con el mediador, que decide a quién avisar.
 
 #### CÓMO FUNCIONA
 Cada mensajero se registra una vez en la central, que lo guarda en un mapa y le deja una referencia a sí
@@ -1783,9 +1664,9 @@ Eventos registrados: 3
 - `Mediator.java`, líneas 6–8: los cuatro mensajeros entran con el mismo `for`. Un mensajero nuevo es una línea más.
 - Salida: Dani recibe la guía de Caro. Cuando ya no hay libres, la central lo dice y el evento queda registrado.
 
-> **Error común.** Usar un mensajero que no se registró. Su campo `central` sigue en `null` y la primera avería
-> termina con una `NullPointerException`. Java dice exactamente qué era `null`: `"this.central"`. La línea señalada
-> es la llamada a la central, pero la causa está antes: falta `central.registrar(eva)`.
+**Error común.** Usar un mensajero que no se registró. Su campo `central` sigue en `null` y la primera avería
+termina con una `NullPointerException`. Java dice exactamente qué era `null`: `"this.central"`. La línea señalada
+es la llamada a la central, pero la causa está antes: falta `central.registrar(eva)`.
 
 ```java
 // SinRegistrar.java — un mensajero que nunca se registró en la central
@@ -1804,11 +1685,11 @@ Exception in thread "main" java.lang.NullPointerException: Cannot invoke "Centra
 	at SinRegistrar.main(SinRegistrar.java:5)
 ```
 
-> **Buena práctica.** Deja que el mediador registre lo que coordina (aquí, `registro`). Cuando un paquete se
-> pierde, ese registro dice quién avisó, qué evento y cuándo.
+**Buena práctica.** Deja que el mediador registre lo que coordina (aquí, `registro`). Cuando un paquete se
+pierde, ese registro dice quién avisó, qué evento y cuándo.
 
-> **Ingeniería de software.** Vigila el tamaño del mediador. Si `notificar` acumula diez tipos de evento con reglas
-> distintas, divídelo: una central de averías, otra de turnos. El patrón concentra el acoplamiento; no lo elimina.
+**Ingeniería de software.** Vigila el tamaño del mediador. Si `notificar` acumula diez tipos de evento con reglas
+distintas, divídelo: una central de averías, otra de turnos. El patrón concentra el acoplamiento; no lo elimina.
 
 #### Cuándo no usarlo
 - Con dos objetos que se hablan en un solo sentido, una referencia directa es más clara que un intermediario.
@@ -1825,8 +1706,6 @@ cuatro listas de los demás: cinco listas que mantener, y cualquier olvido repit
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Cuenta los hilos
 Escribe `MensajerosAcoplados.java` y ejecútalo. Comprueba que Caro dice `nadie libre` y que hay 11 referencias.
@@ -1899,42 +1778,9 @@ El planificador de RutaFlow arma la ruta del día agregando paradas. Cuando se e
 rehacer lo que deshizo. Guardar «la ruta de antes» parece fácil, pero si guardas la misma lista o una copia a medias,
 el cambio de ahora también modifica la versión guardada. ¿Cómo guardas una foto del estado que nadie pueda alterar?
 
-#### Glosario del tema
-
-**Memento**
-- **Definición técnica:** patrón de comportamiento que captura el estado interno de un objeto en un objeto aparte, la instantánea o memento, para restaurarlo después sin exponer cómo está construido por dentro.
-- **En palabras sencillas:** una foto de la ruta en un momento; para deshacer, vuelves a poner la ruta como sale en la foto.
-- **Dónde se rompe la comparación:** una foto de papel no cambia sola; un memento sí puede cambiar si guarda objetos mutables compartidos con el original.
-- **Ejemplo:** `ruta.guardar()` devuelve un `Ruta.Memento` con las paradas de ese instante.
-- **Error típico:** guardar la lista original en vez de una copia: la «foto» se mueve con cada cambio.
-
-**originador**
-- **Definición técnica:** el objeto cuyo estado se guarda; es el único que crea sus mementos y el único que sabe leerlos para restaurarse.
-- **En palabras sencillas:** la ruta: se toma la foto a sí misma y sabe volver a ser como en la foto.
-- **Dónde se rompe la comparación:** aquí otras clases de la carpeta pueden leer el memento con `paradas()`; la separación es una convención que el diseño respeta (con módulos y paquetes Java puede volverse una regla).
-- **Ejemplo:** `Ruta.guardar` y `Ruta.restaurar`.
-- **Error típico:** dejar que el historial arme las instantáneas leyendo los atributos internos de la ruta.
-
-**cuidador**
-- **Definición técnica:** el objeto que pide mementos al originador, los guarda y decide cuándo devolver uno, sin mirar ni modificar su contenido.
-- **En palabras sencillas:** el álbum de fotos: guarda las fotos en orden y las entrega cuando se las piden.
-- **Dónde se rompe la comparación:** el álbum no entiende las fotos; si una foto se daña por dentro, el cuidador no lo nota.
-- **Ejemplo:** `Historial` guarda mementos en dos `ArrayDeque`: `pila` y `rehechos`.
-- **Error típico:** olvidar vaciar la pila de rehacer al hacer un cambio nuevo: rehacer aplicaría un estado de otra historia.
-
-**copia superficial**
-- **Definición técnica:** copia que crea un contenedor nuevo pero conserva las mismas referencias a los elementos; `new ArrayList<>(lista)` y `List.copyOf(lista)` son copias superficiales.
-- **En palabras sencillas:** fotocopiar el índice de una carpeta, no las hojas: la carpeta nueva señala las mismas hojas.
-- **Dónde se rompe la comparación:** si los elementos son inmutables, como `String` o records de campos inmutables, la copia superficial basta, porque nadie puede cambiar las hojas.
-- **Ejemplo:** tras `superficial = new ArrayList<>(ruta)`, `superficial.getFirst() == ruta.getFirst()` da `true`.
-- **Error típico:** copiar una lista de mapas con `new ArrayList<>(...)` y luego editar un mapa: el cambio aparece en las dos.
-
-**record y `List.copyOf`**
-- **Definición técnica:** los campos de un record son privados y `final`, así que no se pueden reasignar; `List.copyOf` crea una lista inmutable: `add`, `remove` y `set` lanzan `UnsupportedOperationException`.
-- **En palabras sencillas:** una ficha que se llena una vez al crearla y después queda plastificada, dentro de una carpeta sellada.
-- **Dónde se rompe la comparación:** el plástico protege el campo, no lo que hay dentro de él: si un campo de un record guarda una lista mutable, esa lista sí se puede cambiar. Por eso el memento copia con `List.copyOf`.
-- **Ejemplo:** `record Parada(String nombre, String hora)` y `Memento` con `paradas = List.copyOf(paradas)`.
-- **Error típico:** asignar un campo: `error: hora has private access in Parada`. El compilador no deja ni intentarlo.
+#### Conceptos clave
+- **Memento:** patrón de comportamiento que captura el estado interno de un objeto en un objeto aparte, la instantánea o memento, para restaurarlo después sin exponer cómo está construido por dentro.
+- **originador:** el objeto cuyo estado se guarda; es el único que crea sus mementos y el único que sabe leerlos para restaurarse.
 
 #### CÓMO FUNCIONA
 Antes de cada cambio, el historial le pide a la ruta una instantánea y la apila. Para deshacer, desapila la última y
@@ -2122,9 +1968,9 @@ Rehacer:  Depósito 08:00 -> Chapinero 08:40
 - Líneas 20–32: deshacer y rehacer son simétricos: guardan la foto actual en una pila y restauran la otra.
 - Salida: dos deshacer quitan Suba y Chapinero; rehacer devuelve Chapinero con su hora original.
 
-> **Error común.** Intentar corregir una parada guardada editándola. Como `Parada` es un record, Java no compila la
-> asignación. Y si alguien intenta modificar la lista de un memento, la lista inmutable lo rechaza al ejecutar. Para
-> cambiar la hora, crea una `Parada` nueva y regístrala con `historial.cambiar`, así el cambio también se puede deshacer.
+**Error común.** Intentar corregir una parada guardada editándola. Como `Parada` es un record, Java no compila la
+asignación. Y si alguien intenta modificar la lista de un memento, la lista inmutable lo rechaza al ejecutar. Para
+cambiar la hora, crea una `Parada` nueva y regístrala con `historial.cambiar`, así el cambio también se puede deshacer.
 
 ```java
 // EditarParada.java — intentar cambiar por dentro una parada guardada
@@ -2161,11 +2007,11 @@ Exception in thread "main" java.lang.UnsupportedOperationException
 	at MementoAlterado.main(MementoAlterado.java:6)
 ```
 
-> **Prevenir errores.** Antes de confiar en un historial, prueba lo que hizo fallar a `DeshacerRoto.java`: guarda,
-> modifica un elemento **existente** y compara. Agregar elementos no basta para detectar una copia superficial.
+**Prevenir errores.** Antes de confiar en un historial, prueba lo que hizo fallar a `DeshacerRoto.java`: guarda,
+modifica un elemento **existente** y compara. Agregar elementos no basta para detectar una copia superficial.
 
-> **Rendimiento.** Cada memento guarda la ruta completa. Con rutas de miles de paradas y cientos de cambios, limita
-> el historial (por ejemplo, a los últimos 50) o guarda solo el cambio y su inverso.
+**Rendimiento.** Cada memento guarda la ruta completa. Con rutas de miles de paradas y cientos de cambios, limita
+el historial (por ejemplo, a los últimos 50) o guarda solo el cambio y su inverso.
 
 #### Cuándo no usarlo
 - Si el estado es un solo valor inmutable, como un número o un texto, guarda los valores anteriores en una lista: no necesitas clases.
@@ -2182,8 +2028,6 @@ Respuesta: nada. `cambiar` vacía `rehechos` (`Historial.java`, línea 16), así
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Demuestra la foto falsa
 Escribe `DeshacerRoto.java` y ejecútalo. Comprueba que `Superficial` muestra la hora `07:45` aunque se copió antes del cambio.
@@ -2256,21 +2100,9 @@ tarifa, imprimir la etiqueta de bodega y, pronto, calcular el peso total. Hoy ca
 cadena de `instanceof`, y si a una le falta un caso, devuelve `null` sin avisar. ¿Cómo agregas operaciones sin
 repetir la pregunta por el tipo y sin olvidar casos?
 
-#### Glosario del tema
-
-**Visitor**
-- **Definición técnica:** patrón de comportamiento que separa una operación de la jerarquía de clases sobre la que actúa; la operación es un objeto visitante con un método `visitar` por clase, y cada clase tiene un método `aceptar` que llama al que le corresponde.
-- **En palabras sencillas:** un inspector que recorre la bodega con una lista: «si es sobre, haz esto; si es caja, esto otro». Un inspector nuevo trae una lista nueva sin cambiar los paquetes.
-- **Dónde se rompe la comparación:** el inspector no mira el paquete para saber qué es; el paquete le dice «soy una caja» al llamar a `visitar(this)`, donde `this` tiene el tipo `Caja`.
-- **Ejemplo:** `paquete.aceptar(new CalculoTarifa())` devuelve la tarifa de cualquier tipo de paquete.
-- **Error típico:** usar Visitor cuando los tipos cambian a menudo: cada tipo nuevo obliga a editar todos los visitantes.
-
-**doble despacho**
-- **Definición técnica:** mecanismo en el que el método que se ejecuta depende del tipo de dos objetos: primero el del elemento (que elige su `aceptar`) y luego el del visitante (que elige su `visitar`). En Java, dentro de `aceptar`, el compilador elige la sobrecarga de `visitar` por el tipo de `this`.
-- **En palabras sencillas:** dos llamadas en vez de un `if`: el paquete dice qué es, y el visitante dice qué hacer con eso.
-- **Dónde se rompe la comparación:** «doble» no significa que la operación se haga dos veces; son dos pasos para elegir una sola implementación.
-- **Ejemplo:** `Caja.aceptar(v)` llama a `v.visitar(this)` con `this` de tipo `Caja`; si `v` es `CalculoTarifa`, se ejecuta la tarifa de caja.
-- **Error típico:** escribir un solo `aceptar` en una clase base común con `v.visitar(this)`: ahí `this` no es ni `Sobre` ni `Caja`, y el compilador no encuentra la sobrecarga. Cada clase necesita su propio `aceptar`.
+#### Conceptos clave
+- **Visitor:** patrón de comportamiento que separa una operación de la jerarquía de clases sobre la que actúa; la operación es un objeto visitante con un método `visitar` por clase, y cada clase tiene un método `aceptar` que llama al que le corresponde.
+- **doble despacho:** mecanismo en el que el método que se ejecuta depende del tipo de dos objetos: primero el del elemento (que elige su `aceptar`) y luego el del visitante (que elige su `visitar`). En Java, dentro de `aceptar`, el compilador elige la sobrecarga de `visitar` por el tipo de `this`.
 
 #### CÓMO FUNCIONA
 Cada clase de paquete tiene un solo método nuevo, `aceptar`, que llama al método de su tipo en el visitante. Cada
@@ -2453,8 +2285,8 @@ PALLET con 2 cajas     tarifa $97,000
 - `Visitor.java`, línea 6: `%-22s` rellena el texto a 22 caracteres alineado a la izquierda; `%,d` agrega
   separadores de miles.
 
-> **Error común.** Agregar un tipo de paquete sin preparar a los visitantes. Java no compila: no hay ningún
-> `visitar` que acepte una `Bolsa`.
+**Error común.** Agregar un tipo de paquete sin preparar a los visitantes. Java no compila: no hay ningún
+`visitar` que acepte una `Bolsa`.
 
 ```java
 // TipoNuevo.java — llega un tipo de paquete que los visitantes no conocen
@@ -2484,13 +2316,13 @@ TipoNuevo.java:3: error: no suitable method found for visitar(Bolsa)
 error: compilation failed
 ```
 
-> El arreglo no es convertir la bolsa en otra cosa: es agregar `R visitar(Bolsa bolsa);` a `Visitante`. Entonces el
-> compilador señala cada visitante que todavía no la sabe tratar, por ejemplo
-> `EtiquetaBodega is not abstract and does not override abstract method visitar(Bolsa) in Visitante`. Ningún
-> visitante incompleto llega a ejecutarse.
+El arreglo no es convertir la bolsa en otra cosa: es agregar `R visitar(Bolsa bolsa);` a `Visitante`. Entonces el
+compilador señala cada visitante que todavía no la sabe tratar, por ejemplo
+`EtiquetaBodega is not abstract and does not override abstract method visitar(Bolsa) in Visitante`. Ningún
+visitante incompleto llega a ejecutarse.
 
-> **Ingeniería de software.** Visitor intercambia un costo por otro. Operación nueva: una clase, cero cambios en los
-> paquetes. Tipo nuevo: un método en cada visitante. Elígelo cuando los tipos estén quietos y las operaciones crezcan.
+**Ingeniería de software.** Visitor intercambia un costo por otro. Operación nueva: una clase, cero cambios en los
+paquetes. Tipo nuevo: un método en cada visitante. Elígelo cuando los tipos estén quietos y las operaciones crezcan.
 
 #### Cuándo no usarlo
 - Si los tipos cambian más que las operaciones, pon cada operación como método de cada clase (polimorfismo, Módulo 1, Tema 7): un tipo nuevo es una clase completa.
@@ -2510,8 +2342,6 @@ más por cada visitante futuro.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Encuentra el caso olvidado
 Escribe `OperacionesConIf.java` y ejecútalo. Comprueba que la tercera línea empieza con `null`.
@@ -2588,49 +2418,9 @@ su posición y un ícono según el estado: verde para entregado, rojo para falli
 guarda su propia copia del ícono, el mapa ocupa casi 150 MB para mostrar tres dibujos distintos. ¿Cómo compartes lo
 que se repite sin mezclar lo que es de cada uno?
 
-#### Glosario del tema
-
-**Flyweight**
-- **Definición técnica:** patrón estructural que reduce la memoria compartiendo, entre muchos objetos, la parte de su estado que es igual, y dejando en cada objeto solo la parte que lo distingue.
-- **En palabras sencillas:** en vez de imprimir diez mil veces el mismo sello, tienes tres sellos y cada marcador anota cuál usa.
-- **Dónde se rompe la comparación:** si alguien raspa un sello, cambian todos los marcadores que lo usan; por eso lo compartido no se debe modificar.
-- **Ejemplo:** 10 000 marcadores apuntan a solo 3 objetos `TipoMarcador`.
-- **Error típico:** aplicarlo sin medir: con pocos objetos o datos pequeños, el ahorro no compensa la complejidad.
-
-**estado intrínseco y estado extrínseco**
-- **Definición técnica:** el intrínseco es la parte del estado que no depende del contexto y puede compartirse; el extrínseco depende de cada caso y se guarda aparte, en cada objeto o en quien lo usa.
-- **En palabras sencillas:** intrínseco es «cómo se ve un marcador verde»; extrínseco es «dónde está este marcador».
-- **Dónde se rompe la comparación:** la frontera la decides tú según los datos: si cada marcador tuviera su propio color, el color pasaría a ser extrínseco.
-- **Ejemplo:** color e ícono son intrínsecos (`TipoMarcador`); latitud y longitud son extrínsecas (`Marcador`).
-- **Error típico:** meter un dato propio de cada entrega, como la guía, en el objeto compartido.
-
-**fábrica**
-- **Definición técnica:** objeto o método cuya responsabilidad es crear objetos y decidir cómo; en el patrón Flyweight, la fábrica devuelve un objeto ya existente si hay uno con la misma clave.
-- **En palabras sencillas:** la ventanilla donde pides un sello: si ya existe te dan ese, y si no, lo fabrican y lo guardan.
-- **Dónde se rompe la comparación:** la ventanilla no avisa si te dio uno nuevo o uno viejo; para comprobarlo comparas identidades con `==`.
-- **Ejemplo:** `FabricaMarcadores.obtener("verde", "entregado")` devuelve siempre el mismo objeto.
-- **Error típico:** crear `new TipoMarcador(...)` directamente en otra parte del código: ese objeto no se comparte.
-
-**método estático (`static`)**
-- **Definición técnica:** método que pertenece a la clase y no a un objeto; se llama sobre la clase (`FabricaMarcadores.obtener(...)`) y solo ve los campos `static`.
-- **En palabras sencillas:** una acción de la ventanilla, no de un sello concreto.
-- **Dónde se rompe la comparación:** un campo `static` es uno solo para todo el programa; si guarda una caché que nadie vacía, crece mientras el programa corra.
-- **Ejemplo:** `FabricaMarcadores.obtener` usa el mapa `static` `cache`.
-- **Error típico:** quitar `static` del método: entonces hay que crear una fábrica para usarla, y cada fábrica nueva tendría que compartir la misma caché.
-
-**identidad e igualdad**
-- **Definición técnica:** `a == b` compara identidad: si son el mismo objeto en memoria. `a.equals(b)` compara contenido; en un record, campo por campo.
-- **En palabras sencillas:** dos sellos con el mismo dibujo son iguales (`equals`), pero solo uno es *tu* sello (`==`).
-- **Dónde se rompe la comparación:** dos objetos iguales ocupan memoria dos veces; el patrón busca que sean el mismo.
-- **Ejemplo:** un `TipoMarcador` creado con `new` es `equals` al de la fábrica, pero `==` da `false`.
-- **Error típico:** contar objetos distintos con un `HashSet` normal: junta los iguales por contenido y esconde las copias. Para contar identidades se usa un conjunto basado en `IdentityHashMap`.
-
-**memoria usada del heap**
-- **Definición técnica:** la JVM guarda los objetos en el *heap*; `Runtime.getRuntime().totalMemory() - freeMemory()` da los bytes ocupados en ese momento. `System.gc()` pide recoger antes los objetos que ya nadie usa.
-- **En palabras sencillas:** una báscula aproximada para la memoria del programa: vacías la basura, pesas, creas objetos y vuelves a pesar.
-- **Dónde se rompe la comparación:** `System.gc()` es una petición, no una orden, y la JVM reserva memoria por bloques: la medición es aproximada, buena para diferencias grandes, no para contar bytes.
-- **Ejemplo:** `memoriaUsada()` llama tres veces a `System.gc()` y resta `freeMemory()` de `totalMemory()`.
-- **Error típico:** medir sin recoger la basura antes: la resta incluye objetos muertos y puede salir hasta negativa.
+#### Conceptos clave
+- **Flyweight:** patrón estructural que reduce la memoria compartiendo, entre muchos objetos, la parte de su estado que es igual, y dejando en cada objeto solo la parte que lo distingue.
+- **estado intrínseco y estado extrínseco:** el intrínseco es la parte del estado que no depende del contexto y puede compartirse; el extrínseco depende de cada caso y se guarda aparte, en cada objeto o en quien lo usa.
 
 #### CÓMO FUNCIONA
 Cada `Marcador` guarda solo su posición y una referencia a un `TipoMarcador`. La fábrica guarda los tipos en un
@@ -2809,8 +2599,8 @@ Memoria medida: 0.3 MB
 - Línea 19: suma el largo del ícono una vez por marcador, como si cada uno tuviera su copia: 146 millones de caracteres.
 - Salida, última línea: la medición baja de unos 149 MB a 0.3 MB. Tu número puede variar unas décimas.
 
-> **Error común.** Crear un tipo con `new` en vez de pedirlo a la fábrica. No hay mensaje de error: el objeto es
-> igual por contenido, pero no se comparte, y cada uno que se cree así vuelve a ocupar memoria.
+**Error común.** Crear un tipo con `new` en vez de pedirlo a la fábrica. No hay mensaje de error: el objeto es
+igual por contenido, pero no se comparte, y cada uno que se cree así vuelve a ocupar memoria.
 
 ```java
 // SinFabrica.java — un tipo creado con new, sin pasar por la fábrica
@@ -2828,9 +2618,9 @@ $ java SinFabrica.java
 ¿El mismo objeto?       false
 ```
 
-> **Error común.** Modificar el objeto compartido «solo para un marcador». Si el tipo compartido tiene un campo que se
-> puede cambiar, no hay mensaje de error: cambian todos los que lo comparten. La salida `[negro, negro, negro]` es el
-> síntoma.
+**Error común.** Modificar el objeto compartido «solo para un marcador». Si el tipo compartido tiene un campo que se
+puede cambiar, no hay mensaje de error: cambian todos los que lo comparten. La salida `[negro, negro, negro]` es el
+síntoma.
 
 ```java
 // FlyweightMutado.java — cambiar el estado compartido desde un solo marcador
@@ -2858,8 +2648,8 @@ $ java FlyweightMutado.java
 [negro, negro, negro]
 ```
 
-> **Prevenir errores.** Haz inmutable el estado intrínseco, como el record `TipoMarcador` (Tema 6 de este módulo).
-> Así, el mismo intento ni siquiera compila, en vez de pintar de negro todo el mapa:
+**Prevenir errores.** Haz inmutable el estado intrínseco, como el record `TipoMarcador` (Tema 6 de este módulo).
+Así, el mismo intento ni siquiera compila, en vez de pintar de negro todo el mapa:
 
 ```java
 // TipoInmutable.java — el mismo intento contra el TipoMarcador del patrón
@@ -2878,8 +2668,8 @@ TipoInmutable.java:4: error: color has private access in TipoMarcador
 error: compilation failed
 ```
 
-> **Rendimiento.** Mide antes de aplicar el patrón. Aquí el ahorro es enorme porque el dato compartido pesa 18 KB.
-> Si fuera un texto de 5 letras, la fábrica y la indirección costarían más de lo que ahorran.
+**Rendimiento.** Mide antes de aplicar el patrón. Aquí el ahorro es enorme porque el dato compartido pesa 18 KB.
+Si fuera un texto de 5 letras, la fábrica y la indirección costarían más de lo que ahorran.
 
 #### Cuándo no usarlo
 - Con cientos de objetos, o con datos compartidos pequeños, la diferencia de memoria no se nota.
@@ -2897,8 +2687,6 @@ Respuesta: 4 objetos de tipo. La memoria medida casi no cambia, porque solo se a
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Mide el problema
 Escribe `MarcadoresCopiados.java` y ejecútalo. Anota la memoria medida: debe rondar los 149 MB.
@@ -2977,4 +2765,40 @@ una medición de memoria con `Runtime`).
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 8: Ejecución y contenedores](/curso/foundations/8) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Sistemas operativos, concurrencia, Linux y contenedores**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Catálogo de patrones de diseño** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Catálogo de patrones de diseño** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Catálogo de patrones de diseño** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

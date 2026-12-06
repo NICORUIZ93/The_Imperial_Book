@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 4: Context](/curso/react/4) cerraste *Práctica verificable de Context*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **React Router — navegación**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: Rutas anidadas y layouts compartidos · Intermedio · 45 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Insertar `<Outlet />` para renderizar la ruta hija activa manteniendo montado el layout padre y su estado local (`zona`).
 - Leer segmentos dinámicos de la URL en `DetalleEnvio` mediante `useParams()` y navegar sin recargar con `<Link>`.
 
-> **Problema real:** Un equipo repite la barra de filtro de zona dentro de `ListaEnvios` y de `DetalleEnvio` como rutas separadas. Cuando el operador filtra por «Sur» y entra a ver el detalle `/envios/RF-4471`, el componente de la barra se desmonta y remonta, perdiendo el filtro seleccionado y volviendo a «Norte».
+**Problema real:** Un equipo repite la barra de filtro de zona dentro de `ListaEnvios` y de `DetalleEnvio` como rutas separadas. Cuando el operador filtra por «Sur» y entra a ver el detalle `/envios/RF-4471`, el componente de la barra se desmonta y remonta, perdiendo el filtro seleccionado y volviendo a «Norte».
 
-> **Modelo mental:** Las rutas anidadas reflejan la jerarquía visual de la página en el árbol de React: la ruta padre (`/envios`) permanece montada mientras el usuario navega entre sus hijas (`/envios` y `/envios/RF-4471`), y React Router solo intercambia el subárbol que se proyecta dentro de `<Outlet />`.
+**Modelo mental:** Las rutas anidadas reflejan la jerarquía visual de la página en el árbol de React: la ruta padre (`/envios`) permanece montada mientras el usuario navega entre sus hijas (`/envios` y `/envios/RF-4471`), y React Router solo intercambia el subárbol que se proyecta dentro de `<Outlet />`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Outlet:** Marcador de posición en un componente de layout donde React Router renderiza el elemento de la ruta hija coincidente.
 - **Ruta index (`index: true`):** Ruta hija por defecto que se renderiza dentro del `<Outlet />` cuando la URL coincide exactamente con la ruta padre.
 - **Parámetro dinámico (`:id`):** Segmento variable de una ruta accesible dentro del componente mediante el hook `useParams()`.
@@ -62,8 +59,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const router = createBrowserRouter([
@@ -155,12 +150,11 @@ Al finalizar este tema podrás:
 - Consumir los datos precargados en `DetalleEnvio` mediante `useLoaderData()` eliminando el estado manual de carga inicial en `useEffect`.
 - Validar respuestas HTTP y `content-type` dentro del loader para lanzar errores explícitos cuando un recurso no existe.
 
-> **Problema real:** Un componente `DetalleEnvio` hace `fetch` dentro de `useEffect`, pero su padre también hace un `fetch` antes de renderizarlo (waterfall). El usuario ve una secuencia de spinners encadenados y parpadeos de «Cargando…» cada vez que entra a un envío, además de que si pide un ID inexistente Vite devuelve `index.html` y `respuesta.json()` falla con un críptico `Unexpected token '<'`.
+**Problema real:** Un componente `DetalleEnvio` hace `fetch` dentro de `useEffect`, pero su padre también hace un `fetch` antes de renderizarlo (waterfall). El usuario ve una secuencia de spinners encadenados y parpadeos de «Cargando…» cada vez que entra a un envío, además de que si pide un ID inexistente Vite devuelve `index.html` y `respuesta.json()` falla con un críptico `Unexpected token '<'`.
 
-> **Modelo mental:** Con data routers, React Router desacopla la obtención de datos del montaje del componente: al hacer clic en un `<Link>`, el router ejecuta primero el `loader` de la ruta destino con `{ params }` y solo renderiza `DetalleEnvio` cuando los datos ya están listos para `useLoaderData()`.
+**Modelo mental:** Con data routers, React Router desacopla la obtención de datos del montaje del componente: al hacer clic en un `<Link>`, el router ejecuta primero el `loader` de la ruta destino con `{ params }` y solo renderiza `DetalleEnvio` cuando los datos ya están listos para `useLoaderData()`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Loader:** Función asíncrona asociada a una ruta que obtiene los datos necesarios antes de renderizar el componente de esa ruta.
 - **useLoaderData:** Hook de React Router que devuelve el resultado resuelto por el `loader` de la ruta actual.
 - **Waterfall de red:** Cadena secuencial de peticiones en la que un componente hijo no empieza a pedir sus datos hasta que el padre termina los suyos y se monta.
@@ -171,8 +165,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 {
@@ -261,12 +253,11 @@ Al finalizar este tema podrás:
 - Explicar el papel de la prop `replace` en `<Navigate>` para no atrapar al usuario en un bucle al pulsar el botón Atrás del navegador.
 - Distinguir la protección de rutas en el cliente (UX) de la autorización real que debe imponerse siempre en el servidor.
 
-> **Problema real:** Un equipo confía únicamente en `RutaProtegida` en React para restringir `/admin` a supervisores, sin validar el rol en los endpoints del backend. Cualquier usuario con rol `'conductor'` puede abrir la pestaña Network o ejecutar `curl` contra `DELETE /api/conductores/12` con su propio token y ejecutar acciones administrativas sin pasar por la UI.
+**Problema real:** Un equipo confía únicamente en `RutaProtegida` en React para restringir `/admin` a supervisores, sin validar el rol en los endpoints del backend. Cualquier usuario con rol `'conductor'` puede abrir la pestaña Network o ejecutar `curl` contra `DELETE /api/conductores/12` con su propio token y ejecutar acciones administrativas sin pasar por la UI.
 
-> **Modelo mental:** Una ruta protegida en React es un filtro de interfaz: decide si renderizar `children` o devolver `<Navigate to="/" replace />` para ofrecer una experiencia limpia. Como todo el código JavaScript y el estado de React corren en el navegador del usuario, el control de seguridad real pertenece siempre al servidor en cada petición.
+**Modelo mental:** Una ruta protegida en React es un filtro de interfaz: decide si renderizar `children` o devolver `<Navigate to="/" replace />` para ofrecer una experiencia limpia. Como todo el código JavaScript y el estado de React corren en el navegador del usuario, el control de seguridad real pertenece siempre al servidor en cada petición.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Ruta protegida (guard):** Componente envoltorio (o `loader` con `redirect`) que verifica autenticación o rol antes de mostrar una vista privada.
 - **Navigate con `replace`:** Componente de redirección declarativa que sustituye la entrada actual del historial en vez de apilarla, evitando bucles con el botón Atrás.
 - **Autorización en servidor:** Verificación obligatoria en el backend de que el usuario autenticado posee permisos reales para leer o modificar el recurso solicitado.
@@ -299,8 +290,6 @@ graph LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 export default function Admin() {
@@ -364,7 +353,7 @@ npm install react-router@8
 npm run dev
 ```
 
-> **Trampa común:** Omitir `replace` en `<Navigate to="/" />`: si el usuario sin permisos entra a `/admin` y es redirigido a `/`, al pulsar «Atrás» el navegador vuelve a `/admin`, que lo vuelve a redirigir a `/`, dejándolo atrapado en el historial.
+**Trampa común:** Omitir `replace` en `<Navigate to="/" />`: si el usuario sin permisos entra a `/admin` y es redirigido a `/`, al pulsar «Atrás» el navegador vuelve a `/admin`, que lo vuelve a redirigir a `/`, dejándolo atrapado en el historial.
 
 #### Ejercicio verificable 3
 
@@ -374,4 +363,40 @@ En `App`, con `operador = { nombre: 'Ana', rol: 'conductor' }`, ¿qué sucede cu
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 6: Data fetching](/curso/react/6) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Data fetching moderno**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **React Router — navegación** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **React Router — navegación** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **React Router — navegación** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

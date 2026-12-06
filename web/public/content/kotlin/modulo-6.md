@@ -1,7 +1,5 @@
 # Módulo 6: Genéricos, varianza (out/in) y manejo de errores funcional con Result
 
-> **De dónde venimos:** En el [Módulo 5: Extensiones y Scope Functions](/curso/kotlin/5) dejaste listo en `~/labs/kotlin/aurora-kt`: *Utilidades de formato de moneda con extensiones y uso idiomático de Scope Functions*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Genéricos, varianza (out/in) y manejo de errores funcional con Result**.
-
 ## Aprende construyendo
 
 ### Tema 1: Genéricos, restricciones de tipo y funciones inline reified · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - entender `inline fun <reified t>` para inspeccionar `t::class` o filtrar con `is t`: Superpoder exclusivo de Kotlin sobre la JVM
 - probar `pagina<t>` con productos de tienda aurora: Cero casts manuales
 
-> **Antes de empezar:** Los genéricos (`<T>`) te permiten escribir una caja, respuesta paginada o caché que sirve para cualquier tipo (`Producto`, `Pedido`) manteniendo el tipado estricto.
+**Problema real:** Duplicar `PaginaProductos`, `PaginaPedidos` y `PaginaClientes` con exactamente la misma lógica.
 
-> **Problema real:** Duplicar `PaginaProductos`, `PaginaPedidos` y `PaginaClientes` con exactamente la misma lógica.
-
-> **Modelo mental:** Un tipo genérico `Pagina<T>` es un molde universal: le pasas el ingrediente `T` y Kotlin verifica cada tipo. Además, `inline fun <reified T>` conserva el tipo `T` en ejecución venciendo el borrado de tipos (*type erasure*) de la JVM.
+**Modelo mental:** Un tipo genérico `Pagina<T>` es un molde universal: le pasas el ingrediente `T` y Kotlin verifica cada tipo. Además, `inline fun <reified T>` conserva el tipo `T` en ejecución venciendo el borrado de tipos (*type erasure*) de la JVM.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Entender `inline fun <reified T>` para inspeccionar `T::class` o filtrar con `is T`:** Superpoder exclusivo de Kotlin sobre la JVM.
 3. **Probar `Pagina<T>` con productos de Tienda Aurora:** Cero casts manuales.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`reified`:** Modificador en funciones `inline` que preserva el tipo genérico `T` en tiempo de ejecución en la JVM.
 - **Type Erasure:** Borrado de parámetros genéricos en bytecode JVM en clases normales.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Genericos.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Delegados.kt` · Comando para probarlo: `kotlinc Genericos.kt -include-runtime -d genericos.jar && java -jar genericos.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Genericos.kt`:
 
@@ -69,19 +63,16 @@ kotlinc Genericos.kt -include-runtime -d genericos.jar && java -jar genericos.ja
 
 Gracias a `inline` + `reified`, `soloDeTipo<String>()` sabe exactamente qué clase es `T` en ejecución sin pasar `String::class.java`.
 
-> **Salida esperada:**
-> ```text
-> Pagina(items=[CAF-001, TAZ-002], pagina=1, total=2)
-> Solo textos: [CAF-001, TAZ-002]
-> ```
+**Salida esperada:**
+```text
+Pagina(items=[CAF-001, TAZ-002], pagina=1, total=2)
+Solo textos: [CAF-001, TAZ-002]
+```
 
 > **Trampa común:** Hacer `inline` funciones enormes de 100 líneas: duplica bytecode en cada punto de llamada; resérvalo para funciones cortas con lambdas o `reified`.
 
-> **Si algo falla:**
-> - **Nota:** En Kotlin `List<T>` ya tiene `filterIsInstance<String>()` en su librería estándar gracias a `reified`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo limitar `T` para prohibir `null`?* Sí: `<T : Any>` exige un tipo no nulo.
+**Si algo falla:**
+- **Nota:** En Kotlin `List<T>` ya tiene `filterIsInstance<String>()` en su librería estándar gracias a `reified`.
 
 #### Ejercicio verificable 1
 ¿Qué problema de la JVM resuelve declarar una función como `inline fun <reified T>` en Kotlin?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - usar `in t` en comparadores o manejadores de eventos: Un `Consumidor<Any>` puede consumir `String`
 - entender por qué las cajas mutables son invariantes: Si metieras una `Taza` en una `MutableList<Cafe>`, corromperías la lista
 
-> **Antes de empezar:** ¿Por qué en Kotlin una `List<Cafe>` SÍ se puede pasar donde piden `List<Producto>`, pero una `MutableList<Cafe>` NO?
+**Problema real:** Errores crípticos de `Type mismatch: Required Caja<Producto>, Found Caja<Cafe>`.
 
-> **Problema real:** Errores crípticos de `Type mismatch: Required Caja<Producto>, Found Caja<Cafe>`.
-
-> **Modelo mental:** Regla **PECS** en Kotlin: **`out`** solo **produce** (saca `T` hacia afuera, como `List<out E>` -> covariante); **`in`** solo **consume** (recibe `T` hacia adentro, como `Comparable<in T>` -> contravariante).
+**Modelo mental:** Regla **PECS** en Kotlin: **`out`** solo **produce** (saca `T` hacia afuera, como `List<out E>` -> covariante); **`in`** solo **consume** (recibe `T` hacia adentro, como `Comparable<in T>` -> contravariante).
 
 #### Cómo funciona
 
@@ -118,7 +107,7 @@ flowchart LR
 2. **Usar `in T` en comparadores o manejadores de eventos:** Un `Consumidor<Any>` puede consumir `String`.
 3. **Entender por qué las cajas mutables son invariantes:** Si metieras una `Taza` en una `MutableList<Cafe>`, corromperías la lista.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Covarianza (`out`):** Preserva la relación de subtipo (`Productor<Sub>` es subtipo de `Productor<Super>`) porque solo produce `T`.
 - **Contravarianza (`in`):** Invierte la relación (`Consumidor<Super>` es subtipo de `Consumidor<Sub>`) porque solo consume `T`.
 
@@ -128,8 +117,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Varianza.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Genericos.kt` · Comando para probarlo: `kotlinc Varianza.kt -include-runtime -d varianza.jar && java -jar varianza.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Varianza.kt`:
 
@@ -157,18 +144,15 @@ kotlinc Varianza.kt -include-runtime -d varianza.jar && java -jar varianza.jar
 
 Gracias a `<out T>`, `FuenteLectura<String>` encaja limpiamente donde se espera `FuenteLectura<Any>`.
 
-> **Salida esperada:**
-> ```text
-> Leido: CAF-001
-> ```
+**Salida esperada:**
+```text
+Leido: CAF-001
+```
 
 > **Trampa común:** Poner `out T` e intentar declarar un método `fun guardar(item: T)`: el compilador lo bloquea porque `out` solo permite posición de salida.
 
-> **Si algo falla:**
-> - **Proyección estrella `*`:** Cuando no te importa el tipo concreto en lectura, usa `List<*>` (equivalente a `List<?>` de Java).
-
-> **Dudas frecuentes:**
-> - *¿Dónde veo `out` e `in` en la librería estándar?* `List<out E>`, `Flow<out T>`, `Comparator<in T>`.
+**Si algo falla:**
+- **Proyección estrella `*`:** Cuando no te importa el tipo concreto en lectura, usa `List<*>` (equivalente a `List<?>` de Java).
 
 #### Ejercicio verificable 2
 En Kotlin, ¿qué palabra clave de varianza (`out` o `in`) usarías en una interfaz que únicamente devuelve valores de tipo `T`?
@@ -188,11 +172,9 @@ Al terminar este tema sabrás:
 - ¡cuidado crítico en corrutinas!: nunca tragues `cancellationexception` dentro de `runcatching`: Relánzala siempre para respetar la cancelación estructurada
 - para múltiples errores de dominio tipados, preferir una `sealed interface` propia:  Exhaustiva en compilación
 
-> **Antes de empezar:** En Kotlin no existen *checked exceptions* como en Java. Para fallos esperados de negocio (cupón expirado, stock agotado) es más limpio devolver `Result<T>` o una `sealed interface` que lanzar excepciones de control de flujo.
+**Problema real:** Un método lanza una excepción no documentada y nadie en el equipo recuerda atraparla con `try/catch`.
 
-> **Problema real:** Un método lanza una excepción no documentada y nadie en el equipo recuerda atraparla con `try/catch`.
-
-> **Modelo mental:** Devolver `Result<Long>` hace el posible fallo parte visible de la firma de la función: quien llama maneja éxito y error con `.fold(onSuccess = ..., onFailure = ...)`.
+**Modelo mental:** Devolver `Result<Long>` hace el posible fallo parte visible de la firma de la función: quien llama maneja éxito y error con `.fold(onSuccess = ..., onFailure = ...)`.
 
 #### Cómo funciona
 
@@ -207,7 +189,7 @@ flowchart LR
 2. **¡Cuidado crítico en corrutinas!: nunca tragues `CancellationException` dentro de `runCatching`:** Relánzala siempre para respetar la cancelación estructurada.
 3. **Para múltiples errores de dominio tipados, preferir una `sealed interface` propia:**  Exhaustiva en compilación.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Result<T>`:** Tipo estándar en línea de Kotlin que encapsula un resultado exitoso `T` o una excepción `Throwable`.
 - **`fold`:** Método de `Result` que obliga a manejar explícitamente tanto `onSuccess` como `onFailure`.
 
@@ -217,8 +199,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `ErroresResult.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Varianza.kt` · Comando para probarlo: `kotlinc ErroresResult.kt -include-runtime -d errores.jar && java -jar errores.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `ErroresResult.kt`:
 
@@ -244,18 +224,15 @@ kotlinc ErroresResult.kt -include-runtime -d errores.jar && java -jar errores.ja
 
 Sin bloques `try/catch` dispersos, la firma `Result<Long>` obliga a tratar el error con claridad.
 
-> **Salida esperada:**
-> ```text
-> Valido=1490 | Invalido=Error: Precio negativo
-> ```
+**Salida esperada:**
+```text
+Valido=1490 | Invalido=Error: Precio negativo
+```
 
-> **Trampa común:** Usar `runCatching` dentro de una función `suspend` sin comprobar `if (e is CancellationException) throw e`: rompe la cancelación de corrutinas.
+**Trampa común:** Usar `runCatching` dentro de una función `suspend` sin comprobar `if (e is CancellationException) throw e`: rompe la cancelación de corrutinas.
 
-> **Si algo falla:**
-> - **Nota:** Para errores de negocio ricos (`SinStock`, `CuponVencido`, `PagoRechazado`), una `sealed interface ResultadoCompra` es aún mejor que `Result<T>`.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo sí lanzar excepciones?* Para errores de programación/invariantes rotos (`IllegalArgumentException`) o fallos inesperados de infraestructura.
+**Si algo falla:**
+- **Nota:** Para errores de negocio ricos (`SinStock`, `CuponVencido`, `PagoRechazado`), una `sealed interface ResultadoCompra` es aún mejor que `Result<T>`.
 
 #### Ejercicio verificable 3
 ¿Qué precaución crítica debes tener si usas `runCatching` dentro de una función `suspend` con corrutinas?
@@ -264,4 +241,40 @@ Sin bloques `try/catch` dispersos, la firma `Result<Long>` obliga a tratar el er
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Repositorio genérico y manejo de fallos tipado con Result en aurora-kt* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 7: Gradle y Testing Kotlin](/curso/kotlin/7) continuaremos sobre estos mismos archivos para avanzar a **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Genéricos, varianza (out/in) y manejo de errores funcional con Result** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Genéricos, varianza (out/in) y manejo de errores funcional con Result** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Genéricos, varianza (out/in) y manejo de errores funcional con Result** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

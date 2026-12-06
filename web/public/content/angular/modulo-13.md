@@ -4,8 +4,6 @@ El proyecto anterior demuestra integración técnica, pero una aplicación produ
 
 Cada tema verifica su garantía con herramientas reales del ecosistema: `vitest-axe` para accesibilidad automatizada, `DomSanitizer` real de Angular para sanitización, `Intl.PluralRules` real para pluralización correcta, y la API oficial de test de bloques `@defer` para rendimiento diferido.
 
-> **De dónde venimos:** En el [Módulo 12: Migraciones](/curso/angular/12) cerraste *Práctica verificable de Migraciones*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **Angular en producción — accesibilidad, seguridad e internacionalización**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
-
 ## Aprende construyendo
 
 ### Tema 1: Accesibilidad es comportamiento, no una puntuación · Avanzado · 45 min
@@ -21,12 +19,11 @@ Al finalizar este tema podrás:
 - Ejecutar auditorías reales de accesibilidad en tests unitarios con `vitest-axe` verificando `resultados.violations` vacío.
 - Tratar la accesibilidad como comportamiento automatizable en CI y no como una revisión visual puntual.
 
-> **Problema real:** Un formulario marca en rojo un campo obligatorio sin vincular el `<p>` del error con `aria-describedby` ni usar un `<label for="...">`; visualmente parece claro, pero un lector de pantalla solo anuncia «cuadro de texto» sin informar qué campo es ni por qué falló el envío.
+**Problema real:** Un formulario marca en rojo un campo obligatorio sin vincular el `<p>` del error con `aria-describedby` ni usar un `<label for="...">`; visualmente parece claro, pero un lector de pantalla solo anuncia «cuadro de texto» sin informar qué campo es ni por qué falló el envío.
 
-> **Modelo mental:** La accesibilidad vive en el árbol de accesibilidad (*AOM*) que el navegador deriva del DOM semántico y los atributos ARIA. Usar `[attr.aria-describedby]="mostrarError() ? 'destino-error' : null"` garantiza que el atributo solo exista cuando el nodo `#destino-error` realmente está en el DOM, evitando referencias rotas que `axe-core` marca como violaciones.
+**Modelo mental:** La accesibilidad vive en el árbol de accesibilidad (*AOM*) que el navegador deriva del DOM semántico y los atributos ARIA. Usar `[attr.aria-describedby]="mostrarError() ? 'destino-error' : null"` garantiza que el atributo solo exista cuando el nodo `#destino-error` realmente está en el DOM, evitando referencias rotas que `axe-core` marca como violaciones.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`aria-describedby`:** Atributo ARIA que vincula un control interactivo con el `id` del texto descriptivo o mensaje de error que el lector de pantalla debe anunciar.
 - **`vitest-axe` / `axe-core`:** Motor automatizado de reglas WCAG que inspecciona el DOM renderizado en un test y reporta violaciones concretas de accesibilidad.
 - **Atributo condicional (`[attr.x]="cond ? val : null"`):** Sintaxis de Angular que elimina completamente el atributo HTML cuando la expresión evalúa a `null`.
@@ -48,8 +45,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir demo-a11y
@@ -145,12 +140,11 @@ Al finalizar este tema podrás:
 - Distinguir cuándo es legítimo usar `bypassSecurityTrustHtml` frente al riesgo de XSS al aplicarlo sobre datos provenientes de usuarios o APIs externas.
 - Verificar el contraste entre un binding sanitizado automáticamente y un valor marcado explícitamente como `SafeHtml`.
 
-> **Problema real:** Un desarrollador que renderiza notas de entrega en HTML ve que Angular elimina un estilo o atributo y decide envolver el campo del usuario en `sanitizer.bypassSecurityTrustHtml(nota)`; al día siguiente, un comentario con `<img src=x onerror=alert(1)>` ejecuta JavaScript arbitrario en las sesiones de todos los operadores.
+**Problema real:** Un desarrollador que renderiza notas de entrega en HTML ve que Angular elimina un estilo o atributo y decide envolver el campo del usuario en `sanitizer.bypassSecurityTrustHtml(nota)`; al día siguiente, un comentario con `<img src=x onerror=alert(1)>` ejecuta JavaScript arbitrario en las sesiones de todos los operadores.
 
-> **Modelo mental:** El compilador de plantillas de Angular clasifica cada binding según su `SecurityContext` (`HTML`, `STYLE`, `URL`, `RESOURCE_URL`) y pasa cualquier valor no confiable por `DomSanitizer` antes de tocar el DOM. `bypassSecurityTrust*` no limpia el texto: simplemente lo envuelve en una marca interna que le dice a Angular «confía ciegamente en esta cadena y omite la sanitización».
+**Modelo mental:** El compilador de plantillas de Angular clasifica cada binding según su `SecurityContext` (`HTML`, `STYLE`, `URL`, `RESOURCE_URL`) y pasa cualquier valor no confiable por `DomSanitizer` antes de tocar el DOM. `bypassSecurityTrust*` no limpia el texto: simplemente lo envuelve en una marca interna que le dice a Angular «confía ciegamente en esta cadena y omite la sanitización».
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`DomSanitizer`:** Servicio interno de Angular que neutraliza contenido potencialmente peligroso antes de insertarlo en el DOM según su contexto de seguridad.
 - **`SecurityContext`:** Enumeración (`HTML`, `STYLE`, `URL`, `RESOURCE_URL`, `SCRIPT`) que determina qué reglas de sanitización aplica Angular a cada binding.
 - **`bypassSecurityTrustHtml`:** Método de escape que envuelve una cadena como `SafeHtml` para saltarse la sanitización automática; solo es seguro con HTML estático o previamente sanitizado en servidor/librería confiable.
@@ -175,8 +169,6 @@ Angular trata los valores enlazados como no confiables y sanitiza según el cont
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Objetivo observable
 Al finalizar podrás confirmar, con el `DomSanitizer` real de Angular, que un binding `[innerHTML]` normal elimina contenido peligroso (como una etiqueta `<script>`), y contrastarlo con `bypassSecurityTrustHtml`, que deliberadamente desactiva esa protección.
@@ -206,15 +198,13 @@ Al finalizar este tema podrás:
 - Escribir pruebas unitarias que validen el caso borde del `0` en español (`'0 tareas pendientes'`, categoría `'other'`) frente a `1` (`'1 tarea pendiente'`).
 - Evitar concatenaciones frágiles de cadenas (`cantidad === 1 ? ...`) que se rompen al añadir idiomas con múltiples formas plurales.
 
-> **Problema real:** Una interfaz traduce literales concatenando `cantidad + (cantidad === 1 ? ' tarea' : ' tareas')`; al internacionalizar la app a polaco o árabe (que tienen categorías `few`, `many`, `zero` y `two`), las traducciones se vuelven gramaticalmente incorrectas porque el código asumió que todos los idiomas solo tienen dos formas.
+**Problema real:** Una interfaz traduce literales concatenando `cantidad + (cantidad === 1 ? ' tarea' : ' tareas')`; al internacionalizar la app a polaco o árabe (que tienen categorías `few`, `many`, `zero` y `two`), las traducciones se vuelven gramaticalmente incorrectas porque el código asumió que todos los idiomas solo tienen dos formas.
 
-> **Modelo mental:** La pluralización es una función del *locale* y no una simple comparación `n === 1`. `Intl.PluralRules(locale).select(n)` delega al estándar Unicode CLDR del navegador la clasificación de cualquier número en su categoría plural exacta (`zero`, `one`, `two`, `few`, `many`, `other`), desacoplando la lógica numérica de las cadenas traducidas.
+**Modelo mental:** La pluralización es una función del *locale* y no una simple comparación `n === 1`. `Intl.PluralRules(locale).select(n)` delega al estándar Unicode CLDR del navegador la clasificación de cualquier número en su categoría plural exacta (`zero`, `one`, `two`, `few`, `many`, `other`), desacoplando la lógica numérica de las cadenas traducidas.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`Intl.PluralRules`:** API estándar de internacionalización de JavaScript que determina la categoría plural correspondiente a un número para un *locale* dado.
 - **Categorías CLDR:** Conjunto estándar de reglas lingüísticas (`zero`, `one`, `two`, `few`, `many`, `other`) mantenidas por Unicode para pluralizar correctamente todos los idiomas.
-- ***Locale*:** Identificador de idioma y región (como `'es'`, `'es-CO'`, `'en-US'`) que gobierna formatos de fechas, números, monedas y plurales.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -235,8 +225,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir -p src/app
@@ -287,7 +275,7 @@ npx ng test --watch=false
 const categoria = reglasEspanol.____(cantidad);
 ```
 
-> **Trampa común:** Instanciar `new Intl.PluralRules('es')` dentro de un pipe impuro o de un método llamado en cada ciclo de detección de cambios para cientos de filas: crear formateadores `Intl` repetidamente es costoso; instáncialos una vez por *locale* (a nivel de módulo o servicio) y reutilízalos.
+**Trampa común:** Instanciar `new Intl.PluralRules('es')` dentro de un pipe impuro o de un método llamado en cada ciclo de detección de cambios para cientos de filas: crear formateadores `Intl` repetidamente es costoso; instáncialos una vez por *locale* (a nivel de módulo o servicio) y reutilízalos.
 
 #### Ejercicio verificable 3
 
@@ -310,12 +298,11 @@ Al finalizar este tema podrás:
 - Inspeccionar y controlar bloques diferidos en tests unitarios con `fixture.getDeferBlocks()` y `DeferBlockState.Complete`.
 - Verificar que el contenido diferido no existe en el DOM inicial y solo aparece cuando se cumple su disparador.
 
-> **Problema real:** Un dashboard de entregas carga al inicio un panel de métricas con librerías de gráficos que el 80 % de los usuarios nunca abre, disparando el *Total Blocking Time* y degradando el *Interaction to Next Paint* (INP) incluso antes de interactuar con la página.
+**Problema real:** Un dashboard de entregas carga al inicio un panel de métricas con librerías de gráficos que el 80 % de los usuarios nunca abre, disparando el *Total Blocking Time* y degradando el *Interaction to Next Paint* (INP) incluso antes de interactuar con la página.
 
-> **Modelo mental:** `@defer` instruye al compilador de Angular a dividir en un chunk separado los componentes standalone usados exclusivamente dentro del bloque y a retrasar tanto su descarga como su instanciación hasta que el disparador (`on interaction`, `on viewport`, `on idle`) se cumpla, mostrando mientras tanto el `@placeholder` liviano.
+**Modelo mental:** `@defer` instruye al compilador de Angular a dividir en un chunk separado los componentes standalone usados exclusivamente dentro del bloque y a retrasar tanto su descarga como su instanciación hasta que el disparador (`on interaction`, `on viewport`, `on idle`) se cumpla, mostrando mientras tanto el `@placeholder` liviano.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`@defer`:** Bloque de control de plantillas de Angular que habilita *lazy loading* declarativo a nivel de subárbol de plantilla.
 - **`@placeholder`:** Contenido ligero que se renderiza inicialmente en lugar del bloque diferido hasta que el disparador se activa.
 - **`fixture.getDeferBlocks()`:** API de testing de Angular que devuelve manejadores (`DeferBlockFixture`) para transicionar bloques `@defer` a estados como `Placeholder`, `Loading`, `Complete` o `Error`.
@@ -326,8 +313,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Carga inicial ──────────────────┐  contenido crítico + placeholder del @defer
@@ -403,7 +388,7 @@ const [bloqueDeferido] = await fixture.getDeferBlocks();
 await bloqueDeferido.____();
 ```
 
-> **Trampa común:** Referenciar el mismo componente pesado tanto dentro de `@defer` como fuera de él (o en un `@ViewChild` estático del mismo componente): al existir una referencia ansiosa fuera del `@defer`, el bundler no puede extraerlo a un chunk diferido y se descarga igual en la carga inicial.
+**Trampa común:** Referenciar el mismo componente pesado tanto dentro de `@defer` como fuera de él (o en un `@ViewChild` estático del mismo componente): al existir una referencia ansiosa fuera del `@defer`, el bundler no puede extraerlo a un chunk diferido y se descarga igual en la carga inicial.
 
 #### Ejercicio verificable 4
 
@@ -426,13 +411,11 @@ Al finalizar este tema podrás:
 - Reemplazar cálculos costosos invocados desde la plantilla por un `computed()` memoizado que solo se recalcula cuando cambia `filtro()`.
 - Habilitar `enableProfiling()` en el arranque de Angular 20+ para correlacionar eventos del framework directamente en el panel Performance de Chrome.
 
-> **Problema real:** Al escribir una letra en el buscador de `ListaEnvios`, la interfaz se congela cientos de milisegundos porque la plantilla llama a un método `puntaje(envio)` que recorre 500 envíos × 200 paradas con `Math.sqrt` en cada ciclo de detección de cambios, incluso cuando los datos no cambiaron.
+**Problema real:** Al escribir una letra en el buscador de `ListaEnvios`, la interfaz se congela cientos de milisegundos porque la plantilla llama a un método `puntaje(envio)` que recorre 500 envíos × 200 paradas con `Math.sqrt` en cada ciclo de detección de cambios, incluso cuando los datos no cambiaron.
 
-> **Modelo mental:** Cualquier método llamado en una expresión de plantilla se vuelve a ejecutar en cada ciclo de verificación del componente. Al mover el filtrado y el `reduce` a un `computed()`, Angular cachea el array resultante y solo lo recalcula cuando `envios()` o `filtro()` emiten un cambio real, reduciendo drásticamente el ancho de la barra de `ListaEnvios` en el *flame graph*.
+**Modelo mental:** Cualquier método llamado en una expresión de plantilla se vuelve a ejecutar en cada ciclo de verificación del componente. Al mover el filtrado y el `reduce` a un `computed()`, Angular cachea el array resultante y solo lo recalcula cuando `envios()` o `filtro()` emiten un cambio real, reduciendo drásticamente el ancho de la barra de `ListaEnvios` en el *flame graph*.
 
-#### Glosario del tema
-
-- ***Flame graph* (gráfico de llamas):** Visualización del Profiler de Angular DevTools donde el ancho de cada barra representa el tiempo consumido por ese componente durante un ciclo de detección de cambios.
+#### Conceptos clave
 - **`enableProfiling()`:** Función de `@angular/core` (Angular 20+) que emite marcas de rendimiento de Angular visibles en la línea de tiempo del panel Performance de Chrome DevTools.
 - **Memoización con `computed()`:** Almacenamiento automático del resultado derivado de una o más señales hasta que alguna dependencia cambia.
 
@@ -456,8 +439,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```ts
 import { Component, computed, signal } from '@angular/core';
@@ -510,7 +491,7 @@ Antes: el flame graph muestra ListaEnvios como el bloque más ancho de cada cicl
 Después: el ciclo al escribir baja de forma visible y ListaEnvios deja de ser el bloque dominante.
 ```
 
-> **Trampa común:** Optimizar a ciegas basándose en intuiciones o dejar `enableProfiling()` activado sin evaluar su sobrecarga, o intentar abrir el Profiler de Angular DevTools sobre un build de producción (`ng build`), donde las utilidades de depuración están desactivadas. Mide primero en desarrollo, aplica un cambio a la vez y vuelve a grabar para confirmar la mejora.
+**Trampa común:** Optimizar a ciegas basándose en intuiciones o dejar `enableProfiling()` activado sin evaluar su sobrecarga, o intentar abrir el Profiler de Angular DevTools sobre un build de producción (`ng build`), donde las utilidades de depuración están desactivadas. Mide primero en desarrollo, aplica un cambio a la vez y vuelve a grabar para confirmar la mejora.
 
 #### Ejercicio verificable 5
 
@@ -533,12 +514,11 @@ Al finalizar este tema podrás:
 - Configurar `require-trusted-types-for 'script'` junto a las políticas `trusted-types angular angular#unsafe-bypass` para frenar XSS basado en DOM.
 - Verificar en las DevTools (Network y Console) que los scripts legítimos con nonce corren sin errores mientras un `<script>` inyectado sin nonce es bloqueado.
 
-> **Problema real:** Un equipo activa una cabecera CSP genérica con `'unsafe-inline'` para evitar que fallen los estilos de Angular, dejando abierta la puerta a la ejecución de scripts inyectados; o bien reutiliza el mismo `nonce` fijo en todas las respuestas HTML, permitiendo que un atacante lo lea y lo copie en un ataque XSS.
+**Problema real:** Un equipo activa una cabecera CSP genérica con `'unsafe-inline'` para evitar que fallen los estilos de Angular, dejando abierta la puerta a la ejecución de scripts inyectados; o bien reutiliza el mismo `nonce` fijo en todas las respuestas HTML, permitiendo que un atacante lo lea y lo copie en un ataque XSS.
 
-> **Modelo mental:** Una CSP estricta con `nonce` por respuesta funciona como un pase de un solo uso emitido por el servidor: el navegador solo ejecuta scripts y estilos etiquetados con ese valor aleatorio irrepetible. Al pasar el mismo valor mediante `ngCspNonce` en `<app-root>`, Angular lo propaga automáticamente a los estilos en línea que inyecta en tiempo de ejecución, mientras `Trusted Types` obliga a que cualquier escritura en sinks peligrosos del DOM (`innerHTML`) pase por las políticas aprobadas de Angular.
+**Modelo mental:** Una CSP estricta con `nonce` por respuesta funciona como un pase de un solo uso emitido por el servidor: el navegador solo ejecuta scripts y estilos etiquetados con ese valor aleatorio irrepetible. Al pasar el mismo valor mediante `ngCspNonce` en `<app-root>`, Angular lo propaga automáticamente a los estilos en línea que inyecta en tiempo de ejecución, mientras `Trusted Types` obliga a que cualquier escritura en sinks peligrosos del DOM (`innerHTML`) pase por las políticas aprobadas de Angular.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **CSP (`Content-Security-Policy`):** Cabecera HTTP que restringe qué scripts, estilos y recursos puede ejecutar o cargar el navegador en el documento.
 - **`nonce` criptográfico (`ngCspNonce`):** Valor aleatorio de un solo uso generado por petición en el servidor; `ngCspNonce` informa a Angular qué nonce aplicar a sus estilos dinámicos.
 - **Trusted Types:** API de seguridad del navegador que bloquea la asignación de cadenas sin validar a sinks peligrosos del DOM (como `innerHTML`), exigiendo objetos creados por políticas declaradas (`angular`).
@@ -564,8 +544,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```text
 Content-Security-Policy: script-src 'nonce-R4nd0m' 'strict-dynamic'; object-src 'none'; base-uri 'self';
@@ -623,7 +601,7 @@ La aplicación funciona sin errores de CSP en la consola.
 Un <script> inyectado sin nonce aparece en consola como «Refused to execute inline script because it violates the following Content Security Policy directive».
 ```
 
-> **Trampa común:** Reemplazar `RANDOM_NONCE` en el HTML del servidor SSR olvidando eliminar la cabecera `content-length` (`cabeceras.delete('content-length')`) o reutilizando el mismo `nonce` cacheado en una CDN: si `content-length` no coincide con el nuevo tamaño del cuerpo la respuesta se trunca, y si el `nonce` se cachea entre usuarios pierde toda su protección criptográfica.
+**Trampa común:** Reemplazar `RANDOM_NONCE` en el HTML del servidor SSR olvidando eliminar la cabecera `content-length` (`cabeceras.delete('content-length')`) o reutilizando el mismo `nonce` cacheado en una CDN: si `content-length` no coincide con el nuevo tamaño del cuerpo la respuesta se trunca, y si el `nonce` se cachea entre usuarios pierde toda su protección criptográfica.
 
 #### Ejercicio verificable 6
 
@@ -645,4 +623,40 @@ npx ng test --watch=false
 
 3. **Proyecto de ampliación:** añade CSP estricta con `nonce` por petición, cabecera `Trusted-Types: angular` y reporte Core Web Vitals (INP < 200 ms) sobre una ruta pesada cargada con `@defer (on viewport)`.
 
-> **Hacia dónde vamos:** En el [Módulo 14: Pruebas, E2E y TransferState](/curso/angular/14) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Pruebas de signals, E2E, animación y TransferState**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Angular en producción — accesibilidad, seguridad e internacionalización** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Angular en producción — accesibilidad, seguridad e internacionalización** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Angular en producción — accesibilidad, seguridad e internacionalización** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

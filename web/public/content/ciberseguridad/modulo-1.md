@@ -1,7 +1,5 @@
 # Módulo 1: Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS
 
-> **De dónde venimos:** Ya tienes tu laboratorio instalado y entiendes bits, bytes, permisos y el marco legal. Ahora verás cómo se comunican realmente las máquinas en una red.
-
 ## Objetivos de aprendizaje
 - Diferenciar direcciones IP, direcciones MAC, resolución DNS y puertos TCP/UDP.
 - Visualizar el 3-way handshake TCP y cómo viaja una petición HTTPS de extremo a extremo.
@@ -14,9 +12,9 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** Muchos confunden dominio, IP pública, IP privada y dirección MAC, lo que impide diagnosticar firewalls, NAT o ataques en red local.
+**Problema real:** Muchos confunden dominio, IP pública, IP privada y dirección MAC, lo que impide diagnosticar firewalls, NAT o ataques en red local.
 
-> **Modelo mental:** El **DNS** es la agenda telefónica que traduce `example.com` a una **IP** (la dirección postal del edificio). Dentro del edificio (red local), la **MAC** identifica la tarjeta de red exacta de cada equipo.
+**Modelo mental:** El **DNS** es la agenda telefónica que traduce `example.com` a una **IP** (la dirección postal del edificio). Dentro del edificio (red local), la **MAC** identifica la tarjeta de red exacta de cada equipo.
 
 #### Cómo funciona
 
@@ -30,19 +28,9 @@ flowchart LR
   Router --> Server["Servidor destino :443"]
 ```
 
-> **En 60 segundos:** DNS traduce nombres a IPs; la IP enruta entre redes; la MAC entrega tramas dentro del mismo segmento local.
-
-> **Sí vs No:**
-> - **Sí:** Usar `dig +noall +answer dominio A` para verificar a qué IP resuelve un dominio antes de diagnosticar.
-> - **No:** Asumir que una IP privada como `192.168.1.15` es alcanzable directamente desde Internet sin reenvío de puertos.
-
-> **Predice antes de ejecutar:** ¿Por qué `127.0.0.1` (`localhost`) es el lugar más seguro para levantar tus apps vulnerables de práctica?
->
-> **Respuesta:** Porque es la interfaz de **loopback**: el tráfico nunca sale por tu tarjeta Wi-Fi ni Ethernet hacia otros equipos de la red.
-
 > **Trampa común:** Confundir DNS (capa aplicación, puerto 53) con DHCP (asignación automática de IP en la red local).
 
-#### Glosario del tema
+#### Conceptos clave
 - **DNS (Domain Name System):** Sistema jerárquico que traduce nombres de dominio legibles a direcciones IP.
 - **Loopback (127.0.0.1):** Interfaz virtual interna del propio equipo; inaccesible desde otros dispositivos de la red.
 
@@ -52,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que creas ahora: `src/dns_check.py` · Comando de verificación: `python3 src/dns_check.py`.
 
 **Paso 1 — Crea y ejecuta `src/dns_check.py` para resolver nombres de forma reproducible:**
 ```bash
@@ -85,9 +71,9 @@ python3 src/dns_check.py
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** Un mismo servidor corre SSH, HTTP, HTTPS y base de datos al mismo tiempo; sin entender puertos y el handshake TCP es imposible interpretar Nmap o firewalls.
+**Problema real:** Un mismo servidor corre SSH, HTTP, HTTPS y base de datos al mismo tiempo; sin entender puertos y el handshake TCP es imposible interpretar Nmap o firewalls.
 
-> **Modelo mental:** La IP es el **edificio**; el **puerto** (0–65535) es el **número de apartamento**. Cada servicio escucha en su puerta: `22` (SSH), `53` (DNS), `80` (HTTP), `443` (HTTPS), `5432` (PostgreSQL).
+**Modelo mental:** La IP es el **edificio**; el **puerto** (0–65535) es el **número de apartamento**. Cada servicio escucha en su puerta: `22` (SSH), `53` (DNS), `80` (HTTP), `443` (HTTPS), `5432` (PostgreSQL).
 
 #### Cómo funciona
 
@@ -105,19 +91,9 @@ sequenceDiagram
 
 [Laboratorio visual interactivo: DNS, Escáner de Puertos y Firewall UFW](/visuals/temas/ciberseguridad/pentest-soc-lab.html)
 
-> **En 60 segundos:** TCP abre con SYN / SYN-ACK / ACK (fiable); UDP envía sin conexión (veloz). Puerto abierto = servicio escuchando; filtrado = firewall silencioso.
-
-> **Sí vs No:**
-> - **Sí:** Exponer únicamente los puertos estrictamente necesarios y enlazar bases de datos a `127.0.0.1` o red privada.
-> - **No:** Dejar puertos administrativos (22, 3306, 5432, 6379) abiertos a `0.0.0.0/0` sin firewall.
-
-> **Predice antes de ejecutar:** En el laboratorio interactivo superior, tras aplicar el firewall UFW sobre los puertos `21` y `3306`, ¿en qué estado aparecen esos puertos?
->
-> **Respuesta:** En estado **`filtered`**, porque el firewall descarta los paquetes entrantes antes de que alcancen el servicio.
-
 > **Trampa común:** Pensar que cambiar SSH del puerto 22 al 2222 "hace invisible" al servidor: ayuda contra ruido básico, pero nunca sustituye llaves SSH ni Fail2ban.
 
-#### Glosario del tema
+#### Conceptos clave
 - **3-way handshake:** Secuencia SYN, SYN-ACK y ACK con la que TCP establece una conexión fiable.
 - **Puerto filtrado:** Puerto cuyos paquetes de prueba son bloqueados por un firewall sin devolver respuesta.
 
@@ -127,8 +103,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que creas ahora: `src/tcp_banner_local.py` · Comando de verificación: `python3 src/tcp_banner_local.py`.
 
 **Paso 1 — Crea un servidor y cliente TCP local autocontenido en `src/tcp_banner_local.py` (sin depender de internet):**
 ```bash
@@ -171,4 +145,40 @@ Ejecuta `python3 src/tcp_banner_local.py`. ¿Qué banner devuelve el servidor lo
 - **Hacking ético de redes y comunicaciones — Curso práctico** — Cap. 1–2 (Arquitectura TCP/IP, puertos y protocolos).
 - **El Libro Blanco del Hacker (2ª ed.)** — Pablo Gutiérrez Salazar, Cap. 3 (Redes TCP/IP y servicios).
 
-> **Hacia dónde vamos:** Ahora que comprendes cómo llegan los paquetes al puerto correcto, en el [Módulo 2: La web por dentro](/curso/ciberseguridad/2) abrirás el protocolo HTTP crudo, cookies, sesiones y APIs.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

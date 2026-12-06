@@ -1,7 +1,5 @@
 # Módulo 0: Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento
 
-> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/mensajeria/aurora-msg` construyendo paso a paso **Tienda Aurora Mensajería (aurora-msg)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
-
 ## Aprende construyendo
 
 ### Tema 1: Llamada directa (síncrona) vs buzón de mensajes (asíncrono) explicado como a un niño · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - escribir una cola fifo mínima en `src/01_cola_basica.mjs`: Verás exactamente cómo un productor encola y un consumidor procesa
 - ejecutar con `node src/01_cola_basica.mjs`: Sin instalar nada extra todavía: entiendes el concepto puro primero
 
-> **Antes de empezar:** Imagina pedir una pizza por teléfono: si te quedas pegado a la línea 30 minutos esperando mientras la hornean, no puedes hacer nada más y si se corta la llamada pierdes el pedido.
-
-> **Problema real:** Cuando un usuario pulsa «Pagar» y el servidor espera en vivo a generar la factura PDF, enviar correo y avisar a logística, la pantalla se congela 12 segundos y si el correo falla, ¡se cae la compra!
-
-> **En palabras sencillas:** Con **mensajería asíncrona**, el mesero anota tu pedido en un papelito y lo deja en el riel de la cocina (**cola**). A ti te confirma en 50 ms («¡Pedido recibido!») y la cocina (**consumidor**) procesa los papelitos a su ritmo, uno tras otro, sin perder ninguno.
+**Problema real:** Cuando un usuario pulsa «Pagar» y el servidor espera en vivo a generar la factura PDF, enviar correo y avisar a logística, la pantalla se congela 12 segundos y si el correo falla, ¡se cae la compra!
 
 #### Cómo funciona
 
@@ -33,26 +27,10 @@ flowchart LR
 2. **Escribir una cola FIFO mínima en `src/01_cola_basica.mjs`:** Verás exactamente cómo un productor encola y un consumidor procesa.
 3. **Ejecutar con `node src/01_cola_basica.mjs`:** Sin instalar nada extra todavía: entiendes el concepto puro primero.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Productor (Producer):** Aplicación o servicio que crea y envía un mensaje hacia una cola o tópico sin esperar a que termine el trabajo pesado.
 - **Consumidor (Consumer):** Trabajador que lee mensajes de la cola y ejecuta la tarea real (enviar correo, cobrar, despachar).
 - **Cola (Queue):** Lista ordenada de mensajes esperando ser procesados, normalmente primero en entrar, primero en salir (FIFO).
-
-
-[Laboratorio visual interactivo: Particiones Kafka por clave, Offsets y Consumer Groups](/visuals/temas/mensajeria/kafka-particiones-lag.html)
-
-
-> **En 60 segundos:** **Qué resuelve:** desacoplar servicios, absorber picos de tráfico y procesar trabajo asíncrono sin perder pedidos usando colas (RabbitMQ/SQS) o logs de eventos (Kafka). **Úsalo** para trabajos pesados y eventos entre dominios. **Evita** olvidar la idempotencia (en red real los duplicados SIEMPRE ocurren).
-
-> **Sí vs No:**
-> - Sí — Usa `Manual ACK`, consumidores idempotentes (Inbox), backoff exponencial con jitter + DLQ y patrón Transactional Outbox.
-> - No — Hacer `auto-ack` al recibir el mensaje, reencolar infinitamente mensajes corruptos (*Poison Pill*) ni guardar en BD y publicar al broker sin Outbox.
-
-> **Predice antes de ejecutar:** Si tu consumidor procesa un cobro en PostgreSQL y la red se corta justo antes de enviar `ACK` al broker, ¿qué hará el broker?
->
-> Respuesta: Reenviará el mismo mensaje otra vez (*at-least-once*). Si tu consumidor no es **idempotente** (por `messageId`), ¡le cobrarás dos veces al cliente!
-
-> **Consejo de comunidad y producción:** La fórmula más recomendada por arquitectos backend en foros y producción: **Transactional Outbox + Consumidor Idempotente + Alertas en DLQ** resuelve el 95 % de fallos distribuidos.
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -69,7 +47,9 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Docker + Dock
 docker --version && docker compose version
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+[Laboratorio visual interactivo: Particiones Kafka por clave, Offsets y Consumer Groups](/visuals/temas/mensajeria/kafka-particiones-lag.html)
 
 </details>
 
@@ -77,8 +57,6 @@ docker --version && docker compose version
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/01_cola_basica.mjs` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/mensajeria/aurora-msg` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `node src/01_cola_basica.mjs`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -115,21 +93,18 @@ node src/01_cola_basica.mjs
 
 El productor encola los dos pedidos en milisegundos y el consumidor los vacía en orden FIFO.
 
-> **Salida esperada:**
-> ```text
-> [Productor] Encolado: PED-1
-> [Productor] Encolado: PED-2
-> [Consumidor] Enviando correo del pedido: PED-1
-> [Consumidor] Enviando correo del pedido: PED-2
-> ```
+**Salida esperada:**
+```text
+[Productor] Encolado: PED-1
+[Productor] Encolado: PED-2
+[Consumidor] Enviando correo del pedido: PED-1
+[Consumidor] Enviando correo del pedido: PED-2
+```
 
 > **Trampa común:** Usar mensajería asíncrona para algo que el usuario necesita ver instantáneamente en la misma pantalla (como «¿esta contraseña es correcta?»).
 
-> **Si algo falla:**
-> - **Regla simple:** Si necesitas respuesta inmediata para continuar -> HTTP síncrono. Si es trabajo en segundo plano, pico de tráfico o notificación a varios sistemas -> Mensajería.
-
-> **Dudas frecuentes:**
-> - *¿Una cola en un array de JavaScript sirve para producción?* No: si el proceso se reinicia, el array se borra. Para eso existen brokers duraderos como RabbitMQ o Kafka (Módulo 2).
+**Si algo falla:**
+- **Regla simple:** Si necesitas respuesta inmediata para continuar -> HTTP síncrono. Si es trabajo en segundo plano, pico de tráfico o notificación a varios sistemas -> Mensajería.
 
 #### Ejercicio verificable 1
 ¿Cuál es la ventaja principal de poner una cola entre la API de Pedidos y el servicio de envío de correos?
@@ -149,11 +124,7 @@ Al terminar este tema sabrás:
 - versionar explícitamente el tipo de evento (`pedido.creado.v1`): Permite evolucionar campos sin romper consumidores antiguos
 - probar la fábrica de mensajes en `src/02_sobre_mensaje.mjs`: Verás el sobre JSON completo
 
-> **Antes de empezar:** Un buen mensaje no es solo un texto suelto como `"ped-1"`; se parece a un sobre postal con remitente, fecha, número de seguimiento y contenido bien estructurado.
-
-> **Problema real:** Un servicio publica `{"id": 5}` sin fecha, sin versión ni `correlationId`; 3 meses después nadie sabe qué servicio lo envió ni qué formato tiene.
-
-> **En palabras sencillas:** Todo mensaje profesional tiene **envelope (sobre)**: `messageId` único (UUID), `type` (`pedido.creado.v1`), `occurredAt` (ISO-8601), `correlationId` (para seguir la traza), `partitionKey` y `payload` con los datos del negocio.
+**Problema real:** Un servicio publica `{"id": 5}` sin fecha, sin versión ni `correlationId`; 3 meses después nadie sabe qué servicio lo envió ni qué formato tiene.
 
 #### Cómo funciona
 
@@ -166,7 +137,7 @@ flowchart LR
 2. **Versionar explícitamente el tipo de evento (`pedido.creado.v1`):** Permite evolucionar campos sin romper consumidores antiguos.
 3. **Probar la fábrica de mensajes en `src/02_sobre_mensaje.mjs`:** Verás el sobre JSON completo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Payload:** Cuerpo con los datos reales de negocio del mensaje (por ejemplo `pedidoId`, `clienteId`, `total`).
 - **Correlation ID:** Identificador que viaja en la cabecera del mensaje para conectar logs entre el servicio productor y todos los consumidores.
 
@@ -176,8 +147,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/02_sobre_mensaje.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/01_cola_basica.mjs` · Comando para probarlo: `node src/02_sobre_mensaje.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/02_sobre_mensaje.mjs`:
 
@@ -206,18 +175,15 @@ node src/02_sobre_mensaje.mjs
 
 Cada mensaje nace autodescriptivo, trazable y con identificador único listo para deduplicación.
 
-> **Salida esperada:**
-> ```text
-> {"messageId":"...","type":"pedido.creado.v1","key":"PED-10",...}
-> ```
+**Salida esperada:**
+```text
+{"messageId":"...","type":"pedido.creado.v1","key":"PED-10",...}
+```
 
 > **Trampa común:** Meter una imagen de 15 MB o un PDF completo dentro de un mensaje del broker: bloquea la red y satura la RAM del broker.
 
-> **Si algo falla:**
-> - **Patrón Claim Check:** Guarda el archivo grande en S3/GCS y envía en el mensaje únicamente la referencia (`s3://bucket/factura-10.pdf`).
-
-> **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre un Comando y un Evento?* Un **Comando** es una orden en imperativo para un destinatario (`procesar.pago`); un **Evento** es un hecho del pasado anunciado a quien le interese (`pago.aprobado`).
+**Si algo falla:**
+- **Patrón Claim Check:** Guarda el archivo grande en S3/GCS y envía en el mensaje únicamente la referencia (`s3://bucket/factura-10.pdf`).
 
 #### Ejercicio verificable 2
 ¿Por qué no debes enviar archivos pesados (como PDFs o videos de varios megabytes) directamente dentro del payload de un broker de mensajería?
@@ -237,11 +203,7 @@ Al terminar este tema sabrás:
 - simular absorción de pico con `src/03_amortiguador.mjs`: Verás el procesamiento por lotes controlados
 - monitorear siempre la profundidad de cola (*queue depth* / *consumer lag*): Si crece sin parar, escalas más consumidores
 
-> **Antes de empezar:** El día de Black Friday entran 5 000 pedidos por segundo, pero tu base de datos de facturación solo aguanta 200 por segundo.
-
-> **Problema real:** Sin una cola en medio, las 5 000 peticiones golpean juntas a la base de datos y la tumban por completo.
-
-> **En palabras sencillas:** La cola actúa como un **embalse de agua** (*Load Leveling*): absorbe la ola gigante en segundos y deja pasar un chorro constante de 200 mensajes/s hacia los consumidores (*prefetch / concurrency limit*).
+**Problema real:** Sin una cola en medio, las 5 000 peticiones golpean juntas a la base de datos y la tumban por completo.
 
 #### Cómo funciona
 
@@ -254,7 +216,7 @@ flowchart LR
 2. **Simular absorción de pico con `src/03_amortiguador.mjs`:** Verás el procesamiento por lotes controlados.
 3. **Monitorear siempre la profundidad de cola (*queue depth* / *consumer lag*):** Si crece sin parar, escalas más consumidores.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Load Leveling:** Patrón donde una cola absorbe picos bruscos de entrada para que los consumidores procesen a una velocidad segura y constante.
 - **Backpressure (Contrapresión):** Mecanismo por el cual un consumidor limita cuántos mensajes acepta a la vez para no desbordarse.
 
@@ -264,8 +226,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/03_amortiguador.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/02_sobre_mensaje.mjs` · Comando para probarlo: `node src/03_amortiguador.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/03_amortiguador.mjs`:
 
@@ -287,21 +247,18 @@ node src/03_amortiguador.mjs
 
 Aunque llegaron 10 pedidos de golpe, el consumidor toma como máximo 3 a la vez manteniendo la memoria bajo control.
 
-> **Salida esperada:**
-> ```text
-> Lote 1 (max 3): PED-1, PED-2, PED-3
-> Lote 2 (max 3): PED-4, PED-5, PED-6
-> Lote 3 (max 3): PED-7, PED-8, PED-9
-> Lote 4 (max 3): PED-10
-> ```
+**Salida esperada:**
+```text
+Lote 1 (max 3): PED-1, PED-2, PED-3
+Lote 2 (max 3): PED-4, PED-5, PED-6
+Lote 3 (max 3): PED-7, PED-8, PED-9
+Lote 4 (max 3): PED-10
+```
 
-> **Trampa común:** Dejar `prefetch = ilimitado` (el defecto de algunos clientes AMQP): un consumidor recibe miles de mensajes en RAM, muere por OOM y retrasa a los demás.
+**Trampa común:** Dejar `prefetch = ilimitado` (el defecto de algunos clientes AMQP): un consumidor recibe miles de mensajes en RAM, muere por OOM y retrasa a los demás.
 
-> **Si algo falla:**
-> - **Nota:** Empieza con `prefetch` moderado (ej. 10–50) y mide latencia y uso de CPU antes de subirlo.
-
-> **Dudas frecuentes:**
-> - *¿Qué es el Consumer Lag?* Cuántos mensajes hay pendientes en la cola/partición que el consumidor aún no ha alcanzado a procesar.
+**Si algo falla:**
+- **Nota:** Empieza con `prefetch` moderado (ej. 10–50) y mide latencia y uso de CPU antes de subirlo.
 
 #### Ejercicio verificable 3
 ¿Qué problema previene configurar un límite `prefetch` (o `maxInFlight`) en los consumidores de una cola?
@@ -310,4 +267,40 @@ Aunque llegaron 10 pedidos de golpe, el consumidor toma como máximo 3 a la vez 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Carpeta viva ~/labs/mensajeria/aurora-msg con simulador de cola FIFO ejecutable* dentro de `~/labs/mensajeria/aurora-msg`. En el [Módulo 1: Colas vs Pub/Sub](/curso/mensajeria/1) continuaremos sobre estos mismos archivos para avanzar a **Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

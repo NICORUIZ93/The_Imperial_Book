@@ -1,7 +1,5 @@
 # Módulo 3: Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING
 
-> **De dónde venimos:** En el [Módulo 2: NULL, funciones y CASE](/curso/sql/2) dejaste listo en `~/labs/sql/tienda-aurora`: *Columna opcional de descuento en aurora.db y consultas seguras con COALESCE y CASE*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING**.
-
 ## Aprende construyendo
 
 ### Tema 1: Funciones de agregación: COUNT, SUM, AVG, MIN y MAX · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - calcular valor total del inventario `sum(precio_centavos * stock)`: Una sola pasada ultra rápida en el motor SQL
 - ver mínimo y máximo con `min` y `max`: Útiles para rangos de precio y fechas
 
-> **Antes de empezar:** El dueño de Tienda Aurora no quiere leer 10 000 filas; quiere saber en un segundo cuántos productos hay, cuál es el valor total del inventario y cuál es el más caro.
+**Problema real:** Cargar toda la tabla en memoria de Java/JS solo para sumar un total tumba el servidor cuando hay millones de registros.
 
-> **Problema real:** Cargar toda la tabla en memoria de Java/JS solo para sumar un total tumba el servidor cuando hay millones de registros.
-
-> **Modelo mental:** Las funciones de agregación colapsan muchas filas en un solo número resumen.
+**Modelo mental:** Las funciones de agregación colapsan muchas filas en un solo número resumen.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Calcular valor total del inventario `SUM(precio_centavos * stock)`:** Una sola pasada ultra rápida en el motor SQL.
 3. **Ver mínimo y máximo con `MIN` y `MAX`:** Útiles para rangos de precio y fechas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Agregación:** Operación que combina múltiples filas en un único resultado resumido.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `10_agregaciones.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 10_agregaciones.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `10_agregaciones.sql`:
 
@@ -62,18 +56,15 @@ sqlite3 -header -column aurora.db < 10_agregaciones.sql
 
 En una sola consulta obtienes el panorama financiero completo de Tienda Aurora.
 
-> **Salida esperada:**
-> ```text
-> 1 fila con total_productos=5, unidades_totales, valor_inventario_usd y precio_promedio_usd
-> ```
+**Salida esperada:**
+```text
+1 fila con total_productos=5, unidades_totales, valor_inventario_usd y precio_promedio_usd
+```
 
 > **Trampa común:** Mezclar columnas sin agregar (`SELECT nombre, SUM(stock)`) sin `GROUP BY`: en PostgreSQL lanza error inmediato y en SQLite devuelve un `nombre` arbitrario.
 
-> **Si algo falla:**
-> - **Resultado `NULL` en `SUM`:** Si ninguna fila cumple el `WHERE`, `SUM` devuelve `NULL`; envuélvelo en `COALESCE(SUM(...), 0)`.
-
-> **Dudas frecuentes:**
-> - *¿`AVG` cuenta los `NULL` como cero?* No: los ignora al dividir el denominador.
+**Si algo falla:**
+- **Resultado `NULL` en `SUM`:** Si ninguna fila cumple el `WHERE`, `SUM` devuelve `NULL`; envuélvelo en `COALESCE(SUM(...), 0)`.
 
 #### Ejercicio verificable 1
 ¿Qué diferencia existe entre `COUNT(*)` y `COUNT(descuento_pct)`?
@@ -93,11 +84,9 @@ Al terminar este tema sabrás:
 - ordenar grupos por su métrica (`order by valor_usd desc`): Muestra primero las categorías más importantes
 - combinar con `where` previo: Filtra filas individuales antes de armar las cubetas
 
-> **Antes de empezar:** Ahora queremos el resumen separado para cada categoría (`Bebidas`, `Hogar`, `Tecnologia`).
+**Problema real:** Escribir 10 consultas separadas con `WHERE categoria = ...` es repetitivo y se queda obsoleto en cuanto nace una categoría nueva.
 
-> **Problema real:** Escribir 10 consultas separadas con `WHERE categoria = ...` es repetitivo y se queda obsoleto en cuanto nace una categoría nueva.
-
-> **Modelo mental:** `GROUP BY categoria` reparte tus filas en cubetas (una cubeta por categoría) y calcula `COUNT`, `SUM` y `AVG` dentro de cada cubeta por separado.
+**Modelo mental:** `GROUP BY categoria` reparte tus filas en cubetas (una cubeta por categoría) y calcula `COUNT`, `SUM` y `AVG` dentro de cada cubeta por separado.
 
 #### Cómo funciona
 
@@ -112,7 +101,7 @@ flowchart LR
 2. **Ordenar grupos por su métrica (`ORDER BY valor_usd DESC`):** Muestra primero las categorías más importantes.
 3. **Combinar con `WHERE` previo:** Filtra filas individuales antes de armar las cubetas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`GROUP BY`:** Cláusula que particiona filas por valores iguales para calcular agregaciones por grupo.
 
 </details>
@@ -121,8 +110,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `11_group_by.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 11_group_by.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `11_group_by.sql`:
 
@@ -144,18 +131,15 @@ sqlite3 -header -column aurora.db < 11_group_by.sql
 
 Ves exactamente cuánto dinero tiene invertido la tienda en Tecnología, Bebidas y Hogar.
 
-> **Salida esperada:**
-> ```text
-> 3 filas agrupadas: Tecnologia, Bebidas, Hogar ordenadas por valor_usd
-> ```
+**Salida esperada:**
+```text
+3 filas agrupadas: Tecnologia, Bebidas, Hogar ordenadas por valor_usd
+```
 
 > **Trampa común:** Agrupar por `nombre` en vez de `categoria` y esperar totales por categoría.
 
-> **Si algo falla:**
-> - **Error en PostgreSQL `must appear in the GROUP BY clause`:** Añade la columna faltante al `GROUP BY` o agrégala con `MAX`/`MIN`/`SUM`.
-
-> **Dudas frecuentes:**
-> - *¿Se puede agrupar por dos columnas?* Sí: `GROUP BY categoria, anio` crea una cubeta por cada combinación.
+**Si algo falla:**
+- **Error en PostgreSQL `must appear in the GROUP BY clause`:** Añade la columna faltante al `GROUP BY` o agrégala con `MAX`/`MIN`/`SUM`.
 
 #### Ejercicio verificable 2
 ¿Qué regla deben cumplir todas las columnas que aparecen en `SELECT` cuando usas `GROUP BY`?
@@ -175,11 +159,9 @@ Al terminar este tema sabrás:
 - usar `having` solo para condiciones sobre agregaciones (`count`, `sum`, `avg`): Filtra grupos completos
 - combinar ambos en la misma consulta: Muestra categorías activas con más de 1 SKU en inventario
 
-> **Antes de empezar:** ¿Y si solo quieres ver las categorías que tienen más de 1 producto o más de $500 en inventario? Para eso `WHERE` ya no sirve: necesitas `HAVING`.
+**Problema real:** Escribir `WHERE COUNT(*) > 1` da error de sintaxis porque `WHERE` corre antes de agrupar.
 
-> **Problema real:** Escribir `WHERE COUNT(*) > 1` da error de sintaxis porque `WHERE` corre antes de agrupar.
-
-> **Modelo mental:** `WHERE` filtra **productos individuales** antes de meterlos a las cubetas; `HAVING` filtra **cubetas ya armadas** según su total o conteo.
+**Modelo mental:** `WHERE` filtra **productos individuales** antes de meterlos a las cubetas; `HAVING` filtra **cubetas ya armadas** según su total o conteo.
 
 #### Cómo funciona
 
@@ -192,7 +174,7 @@ flowchart LR
 2. **Usar `HAVING` solo para condiciones sobre agregaciones (`COUNT`, `SUM`, `AVG`):** Filtra grupos completos.
 3. **Combinar ambos en la misma consulta:** Muestra categorías activas con más de 1 SKU en inventario.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`HAVING`:** Cláusula que filtra grupos resultantes de `GROUP BY` evaluando expresiones agregadas.
 
 </details>
@@ -201,8 +183,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `12_having.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 12_having.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `12_having.sql`:
 
@@ -222,19 +202,16 @@ sqlite3 -header -column aurora.db < 12_having.sql
 
 Solo `Tecnologia` cumple tener al menos 2 productos con stock positivo.
 
-> **Salida esperada:**
-> ```text
-> categoria   skus  stock_total
-> Tecnologia  3     35
-> ```
+**Salida esperada:**
+```text
+categoria   skus  stock_total
+Tecnologia  3     35
+```
 
-> **Trampa común:** Poner en `HAVING` condiciones de filas normales (como `HAVING categoria = "Hogar"`): funciona a veces pero desperdicia CPU agrupando filas que debían descartarse antes en `WHERE`.
+**Trampa común:** Poner en `HAVING` condiciones de filas normales (como `HAVING categoria = "Hogar"`): funciona a veces pero desperdicia CPU agrupando filas que debían descartarse antes en `WHERE`.
 
-> **Si algo falla:**
-> - **Recuerda el orden:** `SELECT -> FROM -> WHERE -> GROUP BY -> HAVING -> ORDER BY -> LIMIT`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar `HAVING` sin `GROUP BY`?* Técnicamente sí (trata toda la tabla como un solo grupo), pero casi siempre acompaña a `GROUP BY`.
+**Si algo falla:**
+- **Recuerda el orden:** `SELECT -> FROM -> WHERE -> GROUP BY -> HAVING -> ORDER BY -> LIMIT`.
 
 #### Ejercicio verificable 3
 ¿Cuál es la diferencia fundamental entre `WHERE` y `HAVING`?
@@ -243,4 +220,40 @@ Solo `Tecnologia` cumple tener al menos 2 productos con stock positivo.
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Reportes agregados de inventario y valor por categoría sobre aurora.db* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 4: Modelado relacional y FK](/curso/sql/4) continuaremos sobre estos mismos archivos para avanzar a **Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

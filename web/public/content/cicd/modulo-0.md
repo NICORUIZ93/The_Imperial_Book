@@ -1,7 +1,5 @@
 # Módulo 0: Qué es CI/CD explicado simple y tu primer proyecto verificable
 
-> **De dónde venimos:** Empiezas desde cero absoluto: no necesitas haber programado antes ni conocer palabras técnicas. Trabajaremos todo el curso en una sola carpeta viva `~/labs/cicd/aurora-ci` construyendo paso a paso **Pipeline Tienda Aurora (aurora-ci)**, empezando por algo muy pequeño y creciendo poco a poco hasta nivel profesional.
-
 ## Aprende construyendo
 
 ### Tema 1: Qué es CI/CD (la línea de ensamblaje automática de tu software) · Básico · 40 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - crear la carpeta viva `~/labs/cicd/aurora-ci` con `package.json`: Todo el curso automatizará este mismo proyecto real
 - escribir tu primera función real `app/precio.mjs`: Cero archivos fantasma: cada workflow probará este archivo
 
-> **Antes de empezar:** Imagina una panadería que no prueba el horno ni revisa los ingredientes hasta entregar el pastel al cliente. En software, probar todo solo al final produce caos.
-
-> **Problema real:** Un equipo integra código solo los viernes y pasa el fin de semana arreglando errores que pudieron detectarse el lunes en 30 segundos.
-
-> **En palabras sencillas:** **CI** (Integración Continua) es un inspector automático que revisa y prueba cada cambio apenas lo guardas en Git; **CD** (Entrega/Despliegue Continuo) empaqueta y publica ese cambio de forma segura sin pasos manuales repetitivos.
+**Problema real:** Un equipo integra código solo los viernes y pasa el fin de semana arreglando errores que pudieron detectarse el lunes en 30 segundos.
 
 #### Cómo funciona
 
@@ -32,25 +26,9 @@ flowchart LR
 2. **Crear la carpeta viva `~/labs/cicd/aurora-ci` con `package.json`:** Todo el curso automatizará este mismo proyecto real.
 3. **Escribir tu primera función real `app/precio.mjs`:** Cero archivos fantasma: cada workflow probará este archivo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **CI:** Ejecución automática de validaciones y pruebas en cada push o Pull Request.
 - **CD:** Automatización del empaquetado, staging y liberación a producción.
-
-
-[Laboratorio visual interactivo: Cómo el caché de capas acelera tus builds en CI/CD](/visuals/temas/docker/capas-cache-volumenes.html)
-
-
-> **En 60 segundos:** **Qué resuelve:** automatizar compilación, pruebas, escaneos de seguridad y despliegues en cada Pull Request para liberar cambios pequeños y seguros todos los días. **Úsalo** desde el primer repositorio de equipo. **Evita** pipelines lentos de 40 minutos que nadie espera.
-
-> **Sí vs No:**
-> - Sí — Falla rápido (lint + unit tests primero), usa caché de dependencias, despliega el mismo artefacto probado y autentica a Cloud con OIDC sin llaves estáticas.
-> - No — Recompilar una imagen nueva diferente para producción después de probar en staging ni guardar tokens de administrador permanentes en secretos.
-
-> **Predice antes de ejecutar:** ¿Por qué un buen pipeline construye la imagen Docker **una sola vez** y promociona ese mismo digest (`@sha256:...`) de staging a producción?
->
-> Respuesta: Porque garantiza que el binario exacto que pasó todas las pruebas en staging es bit-a-bit idéntico al que llega a producción, evitando sorpresas por cambios en dependencias externas.
-
-> **Consejo de comunidad y producción:** Consejo real de equipos de alto rendimiento (métricas DORA): despliegues frecuentes y pequeños con rollback automatizado fallan mucho menos que mega-despliegues trimestrales manuales.
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
@@ -67,7 +45,9 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Git, Docker, 
 git --version && docker --version && node -v
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+[Laboratorio visual interactivo: Cómo el caché de capas acelera tus builds en CI/CD](/visuals/temas/docker/capas-cache-volumenes.html)
 
 </details>
 
@@ -75,8 +55,6 @@ git --version && docker --version && node -v
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `app/precio.mjs` · Qué tienes listo antes de este paso: carpeta nueva `~/labs/cicd/aurora-ci` (todavía vacía: la creas ahora mismo en el Paso 1) · Comando para probarlo: `node --check app/precio.mjs`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -104,18 +82,15 @@ node --check app/precio.mjs
 
 Esta función pura de Tienda Aurora será el corazón que tus pipelines probarán, auditarán y empaquetarán.
 
-> **Salida esperada:**
-> ```text
-> Sin errores de sintaxis
-> ```
+**Salida esperada:**
+```text
+Sin errores de sintaxis
+```
 
 > **Trampa común:** Crear workflows YAML sobre un repositorio sin pruebas ni scripts reales.
 
-> **Si algo falla:**
-> - **`node: command not found`:** Instala Node.js 22 LTS desde nodejs.org.
-
-> **Dudas frecuentes:**
-> - *¿Esto aplica también a Java, Python o Flutter?* Sí: solo cambias `node --test` por `./gradlew test`, `pytest` o `flutter test`.
+**Si algo falla:**
+- **`node: command not found`:** Instala Node.js 22 LTS desde nodejs.org.
 
 #### Ejercicio verificable 1
 ¿Qué diferencia clave existe entre Entrega Continua y Despliegue Continuo?
@@ -135,11 +110,7 @@ Al terminar este tema sabrás:
 - ejecutar con `npm test` (el mismo comando que usará github actions): Paridad total entre local y CI
 - comprobar que un error devuelve código de salida distinto de `0`: Así sabe el runner de CI que debe detener el pipeline
 
-> **Antes de empezar:** Un pipeline de CI solo es tan confiable como las pruebas que ejecuta. Empezamos con 2 pruebas claras usando `node:test`.
-
-> **Problema real:** Tener un CI que siempre sale verde porque en realidad no ejecuta ninguna aserción real.
-
-> **En palabras sencillas:** Una prueba automática es un robot incansable que comprueba cada fórmula en 20 milisegundos cada vez que alguien toca el código.
+**Problema real:** Tener un CI que siempre sale verde porque en realidad no ejecuta ninguna aserción real.
 
 #### Cómo funciona
 
@@ -152,7 +123,7 @@ flowchart LR
 2. **Ejecutar con `npm test` (el mismo comando que usará GitHub Actions):** Paridad total entre local y CI.
 3. **Comprobar que un error devuelve código de salida distinto de `0`:** Así sabe el runner de CI que debe detener el pipeline.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Código de salida:** `0` indica éxito al runner CI; cualquier valor distinto de `0` marca el paso como fallido.
 - **Paridad local-CI:** Correr exactamente los mismos scripts en tu portátil y en el servidor CI.
 
@@ -162,8 +133,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `app/precio.test.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `app/precio.mjs`, `package.json` · Comando para probarlo: `npm test`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `app/precio.test.mjs`:
 
@@ -189,18 +158,15 @@ npm test
 
 Con `npm test` verificas al instante ambas reglas de negocio desde tu terminal.
 
-> **Salida esperada:**
-> ```text
-> tests 2 | pass 2 | fail 0
-> ```
+**Salida esperada:**
+```text
+tests 2 | pass 2 | fail 0
+```
 
 > **Trampa común:** Escribir pruebas que dependen de internet o de archivos en tu escritorio personal.
 
-> **Si algo falla:**
-> - **Error `ERR_MODULE_NOT_FOUND`:** Asegúrate de ejecutar `npm test` desde `~/labs/cicd/aurora-ci`.
-
-> **Dudas frecuentes:**
-> - *¿Por qué usar `npm test` en vez del comando largo en el YAML?* Porque si mañana migras a Vitest, solo editas `package.json` sin romper 5 workflows.
+**Si algo falla:**
+- **Error `ERR_MODULE_NOT_FOUND`:** Asegúrate de ejecutar `npm test` desde `~/labs/cicd/aurora-ci`.
 
 #### Ejercicio verificable 2
 ¿Cómo sabe un servidor de CI (GitHub Actions, GitLab CI) si un paso falló o pasó?
@@ -220,11 +186,7 @@ Al terminar este tema sabrás:
 - fijar `timeout-minutes: 10`: Impide jobs colgados quemando cuota
 - usar `concurrency` con `cancel-in-progress: true` en prs: Cancela ejecuciones obsoletas al instante
 
-> **Antes de empezar:** Ahora automatizamos `npm run lint` y `npm test` cada vez que alguien abre un Pull Request o hace push a `main`.
-
-> **Problema real:** Un compañero olvida ejecutar `npm test` en su máquina y sube un bug a `main`.
-
-> **En palabras sencillas:** El archivo `.github/workflows/ci.yml` le dice a GitHub: «cada vez que llegue un PR (`on:`), enciende una máquina Linux limpia (`runs-on: ubuntu-latest`), baja el código y ejecuta `npm test`».
+**Problema real:** Un compañero olvida ejecutar `npm test` en su máquina y sube un bug a `main`.
 
 #### Cómo funciona
 
@@ -237,7 +199,7 @@ flowchart LR
 2. **Fijar `timeout-minutes: 10`:** Impide jobs colgados quemando cuota.
 3. **Usar `concurrency` con `cancel-in-progress: true` en PRs:** Cancela ejecuciones obsoletas al instante.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Workflow YAML:** Definición declarativa de eventos, jobs y pasos en `.github/workflows/`.
 - **Runner:** Máquina virtual efímera que nace limpia para cada job y se destruye al terminar.
 
@@ -247,8 +209,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/ci.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs`, `.github/workflows/` · Comando para probarlo: `test -f .github/workflows/ci.yml && npm run lint && npm test`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `.github/workflows/ci.yml`:
 
@@ -284,18 +244,15 @@ test -f .github/workflows/ci.yml && npm run lint && npm test
 
 Ya tienes un workflow real, limpio, rápido y seguro que ejecuta los mismos scripts que corres en local.
 
-> **Salida esperada:**
-> ```text
-> tests 2 | pass 2 | fail 0
-> ```
+**Salida esperada:**
+```text
+tests 2 | pass 2 | fail 0
+```
 
-> **Trampa común:** Dejar el timeout por defecto (6 horas) y permisos `write-all` en un workflow de pruebas.
+**Trampa común:** Dejar el timeout por defecto (6 horas) y permisos `write-all` en un workflow de pruebas.
 
-> **Si algo falla:**
-> - **Nota:** Si tienes dependencias en `package-lock.json`, añade `cache: npm` en `setup-node` y `run: npm ci`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo probar el workflow localmente?* Sí, usando la herramienta `act` con Docker.
+**Si algo falla:**
+- **Nota:** Si tienes dependencias en `package-lock.json`, añade `cache: npm` en `setup-node` y `run: npm ci`.
 
 #### Ejercicio verificable 3
 ¿Qué ventaja tiene activar `concurrency.cancel-in-progress: true` en un workflow disparado por `pull_request`?
@@ -304,4 +261,40 @@ Ya tienes un workflow real, limpio, rápido y seguro que ejecuta los mismos scri
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Carpeta viva ~/labs/cicd/aurora-ci con app/precio.mjs y pruebas verdes locales* dentro de `~/labs/cicd/aurora-ci`. En el [Módulo 1: Triggers, Matrices y Caché](/curso/cicd/1) continuaremos sobre estos mismos archivos para avanzar a **Triggers, filtros por ruta, matrices de ejecución y caché rápida**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Qué es CI/CD explicado simple y tu primer proyecto verificable** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Qué es CI/CD explicado simple y tu primer proyecto verificable** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Qué es CI/CD explicado simple y tu primer proyecto verificable** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

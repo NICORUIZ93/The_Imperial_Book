@@ -1,7 +1,5 @@
 # Módulo 6: Testing multiplataforma
 
-> **De dónde venimos:** En el [Módulo 5: Interop con iOS](/curso/kotlin-multiplatform/5) cerraste *Práctica verificable de Interop con iOS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Testing multiplataforma**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
-
 ## Aprende construyendo
 
 ### Tema 1: kotlin.test en commonTest · Avanzado · 30 min
@@ -16,9 +14,9 @@ Al finalizar este tema podrás:
 - Ejecutar una misma suite de pruebas contra los targets Android/JVM e iOS sin duplicar aserciones ni lógica de verificación.
 - Identificar qué cobertura resuelve `commonTest` y qué pruebas nativas específicas por plataforma siguen siendo necesarias.
 
-> **Problema real:** Un equipo mantiene pruebas unitarias separadas en JUnit para Android y XCTest para iOS sobre la misma regla de filtrado de tareas pendientes. Tras un cambio de negocio, actualizan el test de Android pero olvidan el de iOS; el bug llega a producción solo en una plataforma porque no existía una fuente única de verificación en `commonTest`.
+**Problema real:** Un equipo mantiene pruebas unitarias separadas en JUnit para Android y XCTest para iOS sobre la misma regla de filtrado de tareas pendientes. Tras un cambio de negocio, actualizan el test de Android pero olvidan el de iOS; el bug llega a producción solo en una plataforma porque no existía una fuente única de verificación en `commonTest`.
 
-> **Modelo mental:** `kotlin.test` actúa como una fachada multiplataforma de pruebas: las mismas anotaciones y aserciones escritas una sola vez en `commonTest` se compilan contra JUnit en JVM/Android y contra el runner nativo en Kotlin/Native (iOS). Si la regla de negocio vive en `commonMain`, su verificación debe vivir en `commonTest` para validar ambos runtimes desde un único archivo.
+**Modelo mental:** `kotlin.test` actúa como una fachada multiplataforma de pruebas: las mismas anotaciones y aserciones escritas una sola vez en `commonTest` se compilan contra JUnit en JVM/Android y contra el runner nativo en Kotlin/Native (iOS). Si la regla de negocio vive en `commonMain`, su verificación debe vivir en `commonTest` para validar ambos runtimes desde un único archivo.
 
 #### LA ANALOGÍA
 `kotlin.test` ofrece aserciones (`assertEquals`, `assertTrue`) que se compilan contra la implementación de testing de cada target, permitiendo escribir un único test en `commonTest` que corre de forma nativa en ambas plataformas. La analogía es una única inspección de calidad aplicada automáticamente a dos fábricas que siguen el mismo plano.
@@ -54,8 +52,7 @@ Esta capacidad de "escribir una vez, probar en ambas plataformas" es el compleme
 
 **Transferencia al proyecto integrador «Núcleo móvil compartido»:** Prueba en commonTest las reglas de confirmación con datos válidos, duplicados e incompletos. Ejecuta los targets disponibles y documenta las pruebas nativas adicionales que commonTest no sustituye.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`commonTest`:** Source set compartido de Kotlin Multiplatform donde residen las pruebas independientes de plataforma que Gradle ejecuta en cada target configurado.
 - **`kotlin.test`:** Biblioteca estándar multiplataforma que proporciona `@Test` y aserciones (`assertEquals`, `assertTrue`, `assertFailsWith`) delegando en el framework nativo de cada target.
 - **Target de prueba:** Plataforma concreta (por ejemplo, `jvmTest`, `androidUnitTest` o `iosSimulatorArm64Test`) sobre la cual se compila y corre el código de `commonTest`.
@@ -69,8 +66,6 @@ Esta capacidad de "escribir una vez, probar en ambas plataformas" es el compleme
 Al finalizar vas a escribir un test en `commonTest` que verifique `ObtenerTareasPendientesUseCase` (Módulo 4) una sola vez y lo ejecutes contra el target Android y el target iOS sin duplicar código. Prerrequisitos: JDK 25 y el Gradle Wrapper del proyecto (módulo 0, «Antes de comenzar»; comprueba con `./gradlew --version`).
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Agrega `ObtenerTareasPendientesUseCaseTest` en `shared/src/commonTest/kotlin/` y ejecuta los tests multiplataforma con Gradle:
 
@@ -99,9 +94,9 @@ Al finalizar este tema podrás:
 - Implementar un fake ligero en Kotlin puro (`TareaRepositoryFake`) que cumpla el contrato de la interfaz del repositorio en `commonTest`.
 - Validar que los tests basados en fakes compilan y pasan de forma uniforme en todos los targets con `./gradlew :shared:allTests`.
 
-> **Problema real:** Un equipo migra tests existentes de Android a `commonTest` manteniendo mocks generados en tiempo de ejecución con Mockito/MockK. En local solo corren `jvmTest` y todo parece verde, pero al activar `compileKotlinIosArm64` en CI el build falla porque Kotlin/Native no soporta generación dinámica de proxies ni reflexión de bytecode JVM.
+**Problema real:** Un equipo migra tests existentes de Android a `commonTest` manteniendo mocks generados en tiempo de ejecución con Mockito/MockK. En local solo corren `jvmTest` y todo parece verde, pero al activar `compileKotlinIosArm64` en CI el build falla porque Kotlin/Native no soporta generación dinámica de proxies ni reflexión de bytecode JVM.
 
-> **Modelo mental:** Un *mock* dinámico intercepta llamadas manipulando bytecode o reflexión en tiempo de ejecución (dependiendo de la JVM), mientras que un *fake* es una implementación real y mínima de la interfaz escrita en Kotlin puro (por ejemplo, respaldada por una `List` o `Map` en memoria). Como el fake no depende de ningún runtime externo, compila en JVM, iOS, JS y Wasm sin fricción y prueba comportamiento en lugar de acoplarse a llamadas internas.
+**Modelo mental:** Un *mock* dinámico intercepta llamadas manipulando bytecode o reflexión en tiempo de ejecución (dependiendo de la JVM), mientras que un *fake* es una implementación real y mínima de la interfaz escrita en Kotlin puro (por ejemplo, respaldada por una `List` o `Map` en memoria). Como el fake no depende de ningún runtime externo, compila en JVM, iOS, JS y Wasm sin fricción y prueba comportamiento en lugar de acoplarse a llamadas internas.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -118,8 +113,7 @@ flowchart LR
 2. **Divergencia en la compilación nativa:** Aunque el *mock* dinámico compila y corre en Android/JVM gracias a reflexión y proxies en runtime, falla en `:shared:compileKotlinIosArm64` porque Kotlin/Native compila AOT a código máquina y no soporta generación dinámica de bytecode.
 3. **Portabilidad verificada del fake:** `TareaRepositoryFake` solo usa Kotlin estándar, por lo que compila y se ejecuta de forma idéntica tanto en Android como en iOS sin frameworks de mocking.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Fake:** Implementación funcional simplificada de una interfaz (por ejemplo, en memoria) usada en pruebas para reproducir comportamiento real sin red ni base de datos.
 - **Mock dinámico:** Objeto de prueba generado en tiempo de ejecución mediante proxies o instrumentación de bytecode JVM, incompatible con la compilación AOT de Kotlin/Native.
 - **Compilación AOT (Ahead-of-Time):** Compilación directa a código máquina nativo usada por Kotlin/Native para iOS, donde no existe generación dinámica de clases en runtime.
@@ -130,8 +124,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 class TareaRepositoryFake(private val datos: List<Tarea>) : TareaRepository {
@@ -164,9 +156,9 @@ Al finalizar este tema podrás:
 - Comprender cómo el reloj de tiempo virtual (*virtual time*) adelanta llamadas a `delay()` sin bloquear el reloj real de la máquina.
 - Verificar resultados de lógica asíncrona de forma determinista y rápida en todos los targets con `./gradlew :shared:allTests`.
 
-> **Problema real:** Un caso de uso con reintentos exponenciales usa `delay(5_000)` entre intentos. Al probarlo con `runBlocking` en lugar de `runTest`, cada prueba tarda 15 segundos reales, dispara timeouts intermitentes en runners lentos de CI y vuelve inviable ejecutar la suite antes de cada commit.
+**Problema real:** Un caso de uso con reintentos exponenciales usa `delay(5_000)` entre intentos. Al probarlo con `runBlocking` en lugar de `runTest`, cada prueba tarda 15 segundos reales, dispara timeouts intermitentes en runners lentos de CI y vuelve inviable ejecutar la suite antes de cada commit.
 
-> **Modelo mental:** `runTest` crea un `TestScope` gobernado por un `TestDispatcher` con reloj virtual. Cuando una coroutine se suspende en `delay(5_000)`, el dispatcher no duerme el hilo del sistema operativo: detecta que no hay trabajo pendiente en el instante actual y avanza el reloj virtual instantáneamente hasta el momento en que la coroutine debe reanudarse.
+**Modelo mental:** `runTest` crea un `TestScope` gobernado por un `TestDispatcher` con reloj virtual. Cuando una coroutine se suspende en `delay(5_000)`, el dispatcher no duerme el hilo del sistema operativo: detecta que no hay trabajo pendiente en el instante actual y avanza el reloj virtual instantáneamente hasta el momento en que la coroutine debe reanudarse.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -182,10 +174,8 @@ sequenceDiagram
 2. **Salto instantáneo de suspensiones:** Cuando la función bajo prueba alcanza `delay(5_000)`, el scheduler detecta que no hay otras tareas listas en el instante actual y adelanta automáticamente el reloj virtual 5000 ms sin bloquear el hilo real.
 3. **Aserciones deterministas y rápidas:** El test reanuda inmediatamente después del `delay` y valida `assertEquals(esperado, resultado)` en milisegundos, eliminando esperas largas y *flakes* por lentitud de CI.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`runTest`:** Constructor de pruebas de `kotlinx-coroutines-test` que ejecuta un bloque `suspend` con tiempo virtual y espera automáticamente a las coroutines hijas lanzadas en su `TestScope`.
-- **Tiempo virtual (*virtual time*):** Reloj sintético controlado por el `TestScheduler` que permite simular esperas largas (`delay`) en milisegundos reales.
 - **`TestDispatcher`:** Despachador de coroutines diseñado para pruebas que coordina la ejecución determinista y el avance controlado del tiempo virtual.
 
 </details>
@@ -194,8 +184,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 @Test
@@ -217,7 +205,7 @@ fun pruebaConDelay() = runTest {
 ./gradlew :shared:allTests
 ```
 
-> **Trampa común:** Mezclar `withContext(Dispatchers.IO)` o `Dispatchers.Default` hardcodeados dentro del código bajo prueba. Esos dispatchers usan hilos y reloj real fuera del `TestScheduler`, anulando el salto de tiempo virtual de `runTest` y provocando *flakiness*; inyecta siempre el `CoroutineDispatcher` para poder sustituirlo en tests.
+**Trampa común:** Mezclar `withContext(Dispatchers.IO)` o `Dispatchers.Default` hardcodeados dentro del código bajo prueba. Esos dispatchers usan hilos y reloj real fuera del `TestScheduler`, anulando el salto de tiempo virtual de `runTest` y provocando *flakiness*; inyecta siempre el `CoroutineDispatcher` para poder sustituirlo en tests.
 
 #### Ejercicio verificable 3
 Si `funcionConDelay()` ejecuta internamente `delay(5_000)` sobre el mismo `CoroutineContext` del llamador, ¿cuánto tiempo real aproximado tarda `pruebaConDelay()` al ejecutarse dentro de `runTest` y por qué?
@@ -238,9 +226,9 @@ Al finalizar este tema podrás:
 - Diseñar un benchmark reproducible con `@State` y `@Setup` para aislar la preparación de datos de la operación medida.
 - Comparar resultados de rendimiento (`ops/s ± error`) entre implementaciones (por ejemplo, `List` frente a `HashSet`) en ambos targets antes de optimizar.
 
-> **Problema real:** Un equipo optimiza un algoritmo de búsqueda en `commonMain` basándose únicamente en micro-mediciones caseras con `System.currentTimeMillis()` en JVM. Al desplegar en iOS, la misma rutina resulta más lenta de lo esperado porque Kotlin/Native tiene un modelo de asignación de memoria y GC distinto al JIT de la JVM, y las mediciones manuales omitieron calentamiento (*warmups*) y varianza estadística.
+**Problema real:** Un equipo optimiza un algoritmo de búsqueda en `commonMain` basándose únicamente en micro-mediciones caseras con `System.currentTimeMillis()` en JVM. Al desplegar en iOS, la misma rutina resulta más lenta de lo esperado porque Kotlin/Native tiene un modelo de asignación de memoria y GC distinto al JIT de la JVM, y las mediciones manuales omitieron calentamiento (*warmups*) y varianza estadística.
 
-> **Modelo mental:** `kotlinx-benchmark` separa el código medido (escrito una vez en `commonMain`) del motor de medición de cada plataforma: en JVM delega en JMH (que gestiona calentamiento del JIT y evita eliminación de código muerto) y en Native genera un binario de benchmark dedicado. Así comparas algoritmos con rigor estadístico (`ops/s ± error`) sobre cada runtime real.
+**Modelo mental:** `kotlinx-benchmark` separa el código medido (escrito una vez en `commonMain`) del motor de medición de cada plataforma: en JVM delega en JMH (que gestiona calentamiento del JIT y evita eliminación de código muerto) y en Native genera un binario de benchmark dedicado. Así comparas algoritmos con rigor estadístico (`ops/s ± error`) sobre cada runtime real.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -255,8 +243,7 @@ flowchart LR
 2. **Ejecución con el arnés adecuado por target:** `kotlinx-benchmark` compila la misma suite usando JMH en `jvmBenchmark` (con *warmups* para estabilizar el JIT) y un arnés nativo compilado AOT en `macosArm64Benchmark`.
 3. **Comparación objetiva por plataforma:** Cada ejecución entrega throughput (`ops/s`) con margen de error estadístico, permitiéndote verificar si una optimización realmente acelera ambos runtimes o solo beneficia a uno.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **JMH (Java Microbenchmark Harness):** Motor estándar de benchmarking para la JVM que controla *warmups*, compilación JIT y prevención de optimizaciones falsas (*dead code elimination*).
 - **`allopen`:** Plugin del compilador de Kotlin necesario en JVM para que las clases anotadas con `@State` (finales por defecto en Kotlin) sean abiertas y puedan ser extendidas por el código generado por JMH.
 - **Warmup (calentamiento):** Iteraciones iniciales descartadas antes de medir para estabilizar cachés, compilación JIT y asignadores de memoria.
@@ -267,8 +254,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 plugins {
@@ -326,7 +311,7 @@ ParadasBenchmark.buscarEnSet        thrpt    5   ~3 900   ±  120  ops/s
 (las cifras dependen de la máquina; buscarEnSet debe ganar por un orden de magnitud en los dos targets)
 ```
 
-> **Trampa común:** No devolver el resultado calculado desde una función `@Benchmark` (por ejemplo, calcular `buscados.count { ... }` y descartarlo). El compilador JIT o LLVM puede eliminar todo el bucle como código muerto (*dead code elimination*), reportando cifras artificialmente altas que no miden nada real.
+**Trampa común:** No devolver el resultado calculado desde una función `@Benchmark` (por ejemplo, calcular `buscados.count { ... }` y descartarlo). El compilador JIT o LLVM puede eliminar todo el bucle como código muerto (*dead code elimination*), reportando cifras artificialmente altas que no miden nada real.
 
 #### Ejercicio verificable 4
 ¿Por qué es obligatorio configurar el plugin `kotlin("plugin.allopen")` con `allOpen { annotation("org.openjdk.jmh.annotations.State") }` en el target JVM de `ParadasBenchmark`?
@@ -335,4 +320,40 @@ ParadasBenchmark.buscarEnSet        thrpt    5   ~3 900   ±  120  ops/s
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 7: CI/CD](/curso/kotlin-multiplatform/7) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **CI/CD para KMP**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Testing multiplataforma** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Testing multiplataforma** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Testing multiplataforma** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

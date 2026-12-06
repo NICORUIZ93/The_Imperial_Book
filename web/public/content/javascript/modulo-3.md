@@ -1,7 +1,5 @@
 # Módulo 3: Objetos, prototipos y clases
 
-> **De dónde venimos:** En el [Módulo 2: Closures](/curso/javascript/2) cerraste *Práctica verificable de Closures*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Objetos, prototipos y clases**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: Prototype chain y Object.create · Intermedio · 40 min
@@ -17,9 +15,9 @@ Al finalizar este tema podrás:
 - Recorrer y verificar la cadena de prototipos usando `Object.getPrototypeOf` y `Object.hasOwn`.
 - Distinguir propiedades propias, propiedades heredadas y propiedades sombreadas (*shadowing*).
 
-> **Problema real:** Un algoritmo recorre propiedades de un objeto de configuración usando `for (const k in obj)` sin filtrar con `Object.hasOwn(obj, k)` y termina procesando métodos heredados del prototipo o colisionando con claves como `toString` o `constructor`.
+**Problema real:** Un algoritmo recorre propiedades de un objeto de configuración usando `for (const k in obj)` sin filtrar con `Object.hasOwn(obj, k)` y termina procesando métodos heredados del prototipo o colisionando con claves como `toString` o `constructor`.
 
-> **Modelo mental:** Cuando lees `guia.describir()`, el motor busca `'describir'` en las propiedades propias de `guia`; si no está, sigue el puntero oculto `[[Prototype]]` hacia `guiaProto`, luego a `Object.prototype`, hasta hallar la propiedad o llegar a `null` y devolver `undefined`. Escribir `guia.x = ...` siempre crea o modifica una propiedad propia en `guia`, sombreando cualquier propiedad homónima del prototipo.
+**Modelo mental:** Cuando lees `guia.describir()`, el motor busca `'describir'` en las propiedades propias de `guia`; si no está, sigue el puntero oculto `[[Prototype]]` hacia `guiaProto`, luego a `Object.prototype`, hasta hallar la propiedad o llegar a `null` y devolver `undefined`. Escribir `guia.x = ...` siempre crea o modifica una propiedad propia en `guia`, sombreando cualquier propiedad homónima del prototipo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -31,8 +29,7 @@ flowchart LR
 2. **Delegación por `[[Prototype]]`:** Si no la encuentra, sigue el enlace interno hacia `guiaProto` (creado por ejemplo con `Object.create(guiaProto)`) para reutilizar métodos compartidos sin duplicarlos por instancia.
 3. **Fin de la cadena en `Object.prototype` → `null`:** Si tampoco existe allí, sube a `Object.prototype` y termina en `null` devolviendo `undefined`; por eso conviene filtrar con `Object.hasOwn` al iterar claves.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`[[Prototype]]`:** Enlace interno oculto que conecta un objeto con su objeto padre para delegar búsquedas de propiedades y métodos.
 - **`Object.hasOwn(obj, clave)`:** Método moderno (ES2022) que comprueba si una propiedad pertenece directamente al objeto y no a su prototipo.
 - **Shadowing (sombreado):** Definir una propiedad propia con el mismo nombre que una existente en el prototipo, ocultándola para esa instancia.
@@ -43,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-prototipos
@@ -96,9 +91,9 @@ Al finalizar este tema podrás:
 - Invocar `super(...)` en subclases antes de usar `this` y extender métodos del padre con `super.metodo()`.
 - Evaluar cuándo conviene composición frente a jerarquías rígidas de herencia.
 
-> **Problema real:** Una subclase `EnvioExpress extends Envio` intenta leer o asignar `this.prioridad = prioridad` antes de llamar a `super(numero)` en el constructor y rompe en tiempo de ejecución con `ReferenceError: Must call super constructor in derived class before accessing 'this'`.
+**Problema real:** Una subclase `EnvioExpress extends Envio` intenta leer o asignar `this.prioridad = prioridad` antes de llamar a `super(numero)` en el constructor y rompe en tiempo de ejecución con `ReferenceError: Must call super constructor in derived class before accessing 'this'`.
 
-> **Modelo mental:** En JavaScript, `class` es azúcar sintáctica sobre la herencia prototipal: los métodos de `EnvioExpress` se guardan en `EnvioExpress.prototype`, cuyo `[[Prototype]]` apunta a `Envio.prototype`. En constructores derivados, es el constructor padre (`super()`) quien reserva e inicializa el objeto `this` antes de que la subclase pueda tocarlo.
+**Modelo mental:** En JavaScript, `class` es azúcar sintáctica sobre la herencia prototipal: los métodos de `EnvioExpress` se guardan en `EnvioExpress.prototype`, cuyo `[[Prototype]]` apunta a `Envio.prototype`. En constructores derivados, es el constructor padre (`super()`) quien reserva e inicializa el objeto `this` antes de que la subclase pueda tocarlo.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -118,8 +113,7 @@ classDiagram
 2. **Inicialización obligatoria con `super()`:** En el constructor de `EnvioExpress`, debes invocar `super(numero)` antes de leer o asignar `this.prioridad`, porque es la clase base `Envio` quien crea e inicializa la instancia `this`.
 3. **Sobrescritura y reutilización:** `EnvioExpress` puede redefinir `describir()` invocando `super.describir()` para ampliar el comportamiento del padre manteniendo la misma interfaz pública.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`class`:** Sintaxis declarativa que define una función constructora (no invocable sin `new`) y coloca sus métodos en su `prototype`.
 - **`super(...)`:** Llamada obligatoria al constructor de la clase padre en una subclase antes de acceder a `this`.
 - **Composición:** Patrón de ensamblar objetos con capacidades independientes (ej. una estrategia de tarifa) en lugar de heredar múltiples niveles de clases.
@@ -130,8 +124,6 @@ classDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-clases
@@ -187,9 +179,9 @@ Al finalizar este tema podrás:
 - Validar escrituras deliberadas con `set` sin provocar recursión infinita sobre la misma propiedad.
 - Crear claves dinámicas de objeto mediante nombres de propiedad computados (`[clave]: valor`).
 
-> **Problema real:** Un formulario almacena tanto la lista `paquetes` como una propiedad separada `pesoTotal` que se actualiza manualmente; al editar o eliminar un paquete en otra ruta de código, `pesoTotal` queda desactualizado y muestra un total falso al usuario.
+**Problema real:** Un formulario almacena tanto la lista `paquetes` como una propiedad separada `pesoTotal` que se actualiza manualmente; al editar o eliminar un paquete en otra ruta de código, `pesoTotal` queda desactualizado y muestra un total falso al usuario.
 
-> **Modelo mental:** Un *getter* (`get pesoTotal()`) y un *setter* (`set pesoTotal(v)`) se definen como descriptores de acceso en el prototipo de la clase: el consumidor los lee y asigna con sintaxis de propiedad normal (`manifiesto.pesoTotal`), pero el motor intercepta el acceso e invoca automáticamente la función correspondiente bajo demanda.
+**Modelo mental:** Un *getter* (`get pesoTotal()`) y un *setter* (`set pesoTotal(v)`) se definen como descriptores de acceso en el prototipo de la clase: el consumidor los lee y asigna con sintaxis de propiedad normal (`manifiesto.pesoTotal`), pero el motor intercepta el acceso e invoca automáticamente la función correspondiente bajo demanda.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -202,8 +194,7 @@ flowchart LR
 2. **Validación opcional con `set`:** De forma simétrica, un `set` intercepta asignaciones para validar invariantes antes de guardar el dato.
 3. **Claves dinámicas con propiedades computadas:** La sintaxis `{ [estado]: cantidad }` evalúa la expresión entre corchetes en tiempo de ejecución para nombrar dinámicamente la clave del objeto resultante.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Getter (`get`):** Método descriptor que se ejecuta al leer una propiedad para calcular un valor derivado bajo demanda.
 - **Setter (`set`):** Método descriptor que intercepta una asignación (`obj.prop = x`) para validar o transformar el dato antes de guardarlo en un campo interno.
 - **Propiedad computada:** Expresión entre corchetes `{ [expresion]: valor }` evaluada dinámicamente para nombrar la clave de un objeto.
@@ -214,8 +205,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-propiedades
@@ -250,7 +239,7 @@ console.log(manifiesto.pesoTotal);
 node src/propiedades.js
 ```
 
-> **Trampa común:** Dentro de `set peso(valor)` escribir `this.peso = valor` en lugar de usar un campo respaldo privado (`this.#peso = valor`): esto vuelve a invocar el mismo *setter* en bucle hasta desbordar el *Call Stack*.
+**Trampa común:** Dentro de `set peso(valor)` escribir `this.peso = valor` en lugar de usar un campo respaldo privado (`this.#peso = valor`): esto vuelve a invocar el mismo *setter* en bucle hasta desbordar el *Call Stack*.
 
 #### Ejercicio verificable 3
 
@@ -273,9 +262,9 @@ Al finalizar este tema podrás:
 - Distinguir la privacidad garantizada por el motor (`#campo`) de simples convenciones de nombre (`_campo`).
 - Comprender los límites superficiales de `Object.freeze()` frente a objetos anidados mutables.
 
-> **Problema real:** Un módulo congela su configuración con `Object.freeze(config)` creyendo que es inmutable de forma profunda, pero un plugin muta `config.limites.porMinuto = 999` en tiempo de ejecución y desactiva el control de tasa sin lanzar ningún error.
+**Problema real:** Un módulo congela su configuración con `Object.freeze(config)` creyendo que es inmutable de forma profunda, pero un plugin muta `config.limites.porMinuto = 999` en tiempo de ejecución y desactiva el control de tasa sin lanzar ningún error.
 
-> **Modelo mental:** Los campos privados `#estado` no son propiedades comunes con nombre extraño; se almacenan en ranuras privadas (*PrivateElements*) asociadas exclusivamente al cuerpo léxico de la clase. Ningún código externo —ni `Object.keys`, ni `JSON.stringify`, ni un `Proxy` simple— puede leer o escribir `entrega.#estado`, lanzando un `SyntaxError` incluso antes de ejecutar si alguien intenta referenciar `#estado` desde fuera de la clase.
+**Modelo mental:** Los campos privados `#estado` no son propiedades comunes con nombre extraño; se almacenan en ranuras privadas (*PrivateElements*) asociadas exclusivamente al cuerpo léxico de la clase. Ningún código externo —ni `Object.keys`, ni `JSON.stringify`, ni un `Proxy` simple— puede leer o escribir `entrega.#estado`, lanzando un `SyntaxError` incluso antes de ejecutar si alguien intenta referenciar `#estado` desde fuera de la clase.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -288,8 +277,7 @@ flowchart LR
 2. **Interacción exclusivamente vía API pública:** El consumidor solo puede modificar el estado llamando a métodos públicos de la clase que validan las invariantes de negocio antes de escribir en `#estado`.
 3. **Rechazo garantizado ante acceso externo:** Intentar leer o mutar `#estado` desde fuera de la clase produce un error de sintaxis, y el campo permanece invisible para `Object.keys` y `JSON.stringify`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Campo privado (`#campo`):** Miembro de clase cuyo acceso está restringido léxicamente al interior de la propia declaración `class` por la especificación del lenguaje.
 - **`Object.freeze(obj)`:** Método que impide agregar, borrar o reasignar propiedades propias de primer nivel de un objeto.
 - **Invariante de estado:** Regla de negocio que siempre debe cumplirse (por ejemplo, solo confirmar una entrega si está en `'EN_RUTA'`).
@@ -300,8 +288,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```javascript
 const configuracion = Object.freeze({ reintentos: 3, limites: { porMinuto: 60 } });
@@ -343,7 +329,7 @@ console.log(entrega.estado);
 node src/encapsulacion.js
 ```
 
-> **Trampa común:** Intentar acceder dinámicamente a un campo privado con notación de corchetes (`this['#estado']`) o esperar que aparezca en `console.log(Object.keys(entrega))`: los campos `#` no forman parte de las propiedades con clave string del objeto.
+**Trampa común:** Intentar acceder dinámicamente a un campo privado con notación de corchetes (`this['#estado']`) o esperar que aparezca en `console.log(Object.keys(entrega))`: los campos `#` no forman parte de las propiedades con clave string del objeto.
 
 #### Ejercicio verificable 4
 
@@ -366,9 +352,9 @@ Al finalizar este tema podrás:
 - Implementar el protocolo *Iterable* (`[Symbol.iterator]`) manualmente o mediante funciones generadoras (`*`).
 - Integrar estructuras personalizadas con `for...of`, operador *spread* (`[...]`) y desestructuración de arrays.
 
-> **Problema real:** Una librería de analítica adjunta metadatos internos en una propiedad `item._meta` directamente sobre los objetos del usuario; al serializar con `JSON.stringify(item)` o iterar con `Object.keys`, ese campo interno se filtra a la API y rompe contratos de validación en el backend.
+**Problema real:** Una librería de analítica adjunta metadatos internos en una propiedad `item._meta` directamente sobre los objetos del usuario; al serializar con `JSON.stringify(item)` o iterar con `Object.keys`, ese campo interno se filtra a la API y rompe contratos de validación en el backend.
 
-> **Modelo mental:** Un `Symbol()` crea una identidad primitiva única que nunca colisiona con claves string ni aparece en enumeraciones estándar (`for...in`, `Object.keys`, `JSON.stringify`). Los *well-known symbols* como `Symbol.iterator` actúan como contratos oficiales que el motor consulta cuando ejecutas `for...of` o `[...ruta]`, invocando el método para obtener un iterador con `.next() -> { value, done }`.
+**Modelo mental:** Un `Symbol()` crea una identidad primitiva única que nunca colisiona con claves string ni aparece en enumeraciones estándar (`for...in`, `Object.keys`, `JSON.stringify`). Los *well-known symbols* como `Symbol.iterator` actúan como contratos oficiales que el motor consulta cuando ejecutas `for...of` o `[...ruta]`, invocando el método para obtener un iterador con `.next() -> { value, done }`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -388,11 +374,9 @@ sequenceDiagram
 2. **Avance paso a paso con `next()`:** En cada vuelta, `for...of` llama a `iterador.next()`, que devuelve `{ value, done: false }` entregando el siguiente elemento sin exponer la estructura interna.
 3. **Señal de cierre (`done: true`):** Cuando no quedan más elementos, `next()` retorna `{ value: undefined, done: true }` y el bucle termina limpiamente (un generador `function*` automatiza todo este protocolo).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`Symbol`:** Tipo primitivo único e inmutable utilizado para claves de propiedad libres de colisiones y protocolos internos del lenguaje.
 - **Protocolo Iterable:** Contrato que cumple cualquier objeto con un método `[Symbol.iterator]()` que devuelve un objeto iterador.
-- **Generador (`function*`):** Función pausable que al invocarse devuelve automáticamente un objeto que es simultáneamente iterable e iterador.
 
 </details>
 
@@ -400,8 +384,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir iterables && cd iterables
@@ -468,7 +450,7 @@ Pendientes: [ 'Usaquén', 'Suba' ]
 false true
 ```
 
-> **Trampa común:** Reutilizar el mismo objeto iterador guardado en la instancia en lugar de crear uno nuevo con `let i = 0` dentro de cada llamada a `[Symbol.iterator]()`: el segundo `for...of` sobre la misma `Ruta` no recorrería ningún elemento porque `i` ya habría llegado al final.
+**Trampa común:** Reutilizar el mismo objeto iterador guardado en la instancia en lugar de crear uno nuevo con `let i = 0` dentro de cada llamada a `[Symbol.iterator]()`: el segundo `for...of` sobre la misma `Ruta` no recorrería ningún elemento porque `i` ya habría llegado al final.
 
 #### Ejercicio verificable 5
 
@@ -478,4 +460,40 @@ En `iterables.js`, ¿por qué `Symbol('a') === Symbol('a')` imprime `false` mien
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 4: Arrays funcionales](/curso/javascript/4) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Arrays y estructuras de datos funcionales**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Objetos, prototipos y clases** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Objetos, prototipos y clases** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Objetos, prototipos y clases** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

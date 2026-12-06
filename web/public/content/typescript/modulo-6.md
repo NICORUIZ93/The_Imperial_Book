@@ -1,7 +1,5 @@
 # Módulo 6: Configuración estricta (tsconfig.json) y validación en runtime en fronteras
 
-> **De dónde venimos:** En el [Módulo 5: Tipos avanzados](/curso/typescript/5) dejaste listo en `~/labs/typescript/aurora-ts`: *Tipos de eventos de dominio y extractores con infer en src/16_tipos_avanzados.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Configuración estricta (tsconfig.json) y validación en runtime en fronteras**.
-
 ## Aprende construyendo
 
 ### Tema 1: Las banderas de oro de tsconfig.json para proyectos profesionales · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - añadir `nouncheckedindexedaccess` en proyectos nuevos: Elimina accesos a índices indefinidos
 - activar `verbatimmodulesyntax` para mantener imports de tipos explícitos (`import type`): Alineado con Node ESM y Vite
 
-> **Antes de empezar:** `strict: true` es solo el comienzo. Añadir `noUncheckedIndexedAccess` y `exactOptionalPropertyTypes` atrapa bugs sutiles que escapan al modo por defecto.
+**Problema real:** Un código lee `productos[0].nombre` sobre una lista vacía sin ningún aviso y lanza `TypeError: Cannot read properties of undefined`.
 
-> **Problema real:** Un código lee `productos[0].nombre` sobre una lista vacía sin ningún aviso y lanza `TypeError: Cannot read properties of undefined`.
-
-> **Modelo mental:** `noUncheckedIndexedAccess: true` le enseña a TypeScript la verdad de JavaScript: acceder a `arr[i]` o `mapa[clave]` puede devolver `undefined`.
+**Modelo mental:** `noUncheckedIndexedAccess: true` le enseña a TypeScript la verdad de JavaScript: acceder a `arr[i]` o `mapa[clave]` puede devolver `undefined`.
 
 #### Cómo funciona
 
@@ -32,9 +28,46 @@ flowchart LR
 2. **Añadir `noUncheckedIndexedAccess` en proyectos nuevos:** Elimina accesos a índices indefinidos.
 3. **Activar `verbatimModuleSyntax` para mantener imports de tipos explícitos (`import type`):** Alineado con Node ESM y Vite.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`noUncheckedIndexedAccess`:** Opción de `tsconfig` que añade `| undefined` al resultado de leer un arreglo o diccionario por índice.
 - **`verbatimModuleSyntax`:** Obliga a marcar explícitamente con `import type` todo lo que solo existe en tiempo de compilación.
+
+#### Vista previa visual: Validación real en frontera de runtime (JSON externo)
+
+TypeScript protege en compilación, pero el JSON que llega de internet debe validarse en ejecución antes de aceptarlo:
+
+```preview
+<style>
+  textarea { width: 100%; height: 64px; font-family: monospace; font-size: 12px; padding: 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
+  .bar { display: flex; gap: 6px; margin: 6px 0; }
+  button { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; font-size: 12px; }
+  .res { font-size: 12px; padding: 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); }
+</style>
+<textarea id="json">{"sku":"AUR-10","cantidad":2}</textarea>
+<div class="bar">
+  <button id="ok">Probar payload válido</button>
+  <button id="bad">Probar payload corrupto</button>
+  <button id="check">Validar frontera</button>
+</div>
+<div class="res" id="res"></div>
+<script>
+  const ta = document.getElementById('json'), res = document.getElementById('res');
+  function validar() {
+    try {
+      const data = JSON.parse(ta.value);
+      if (typeof data.sku !== 'string' || !data.sku.trim()) throw new Error('sku debe ser string no vacío');
+      if (typeof data.cantidad !== 'number' || data.cantidad <= 0) throw new Error('cantidad debe ser número > 0');
+      res.textContent = `✓ Válido en runtime: Pedido(${data.sku}, x${data.cantidad})`;
+    } catch (e) {
+      res.textContent = '✕ Rechazado en frontera: ' + e.message;
+    }
+  }
+  document.getElementById('ok').onclick = () => { ta.value = '{"sku":"AUR-10","cantidad":2}'; validar(); };
+  document.getElementById('bad').onclick = () => { ta.value = '{"sku":"AUR-10","cantidad":"dos"}'; validar(); };
+  document.getElementById('check').onclick = validar;
+  validar();
+</script>
+```
 
 </details>
 
@@ -42,8 +75,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `docs/tsconfig-guia.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json` · Comando para probarlo: `test -f docs/tsconfig-guia.md && npx tsc --noEmit && echo "tsconfig verificado"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -69,18 +100,15 @@ test -f docs/tsconfig-guia.md && npx tsc --noEmit && echo "tsconfig verificado"
 
 Estas 4 opciones te dan la combinación exacta de rigor y velocidad usada por equipos TypeScript modernos.
 
-> **Salida esperada:**
-> ```text
-> tsconfig verificado
-> ```
+**Salida esperada:**
+```text
+tsconfig verificado
+```
 
 > **Trampa común:** Desactivar `strictNullChecks` «temporalmente» al iniciar un proyecto: luego arreglar cientos de errores `null` cuesta semanas.
 
-> **Si algo falla:**
-> - **Migración gradual en proyectos legados:** Puedes activar `strict: true` en archivos nuevos o usar herramientas como `ts-migrate` módulo por módulo.
-
-> **Dudas frecuentes:**
-> - *¿Qué hace `noEmit: true`?* Ideal cuando Vite/esbuild/SWC compilan tu código y solo usas `tsc` como verificador de tipos en CI.
+**Si algo falla:**
+- **Migración gradual en proyectos legados:** Puedes activar `strict: true` en archivos nuevos o usar herramientas como `ts-migrate` módulo por módulo.
 
 #### Ejercicio verificable 1
 ¿Qué bug muy frecuente atrapa activar `"noUncheckedIndexedAccess": true` en `tsconfig.json`?
@@ -100,11 +128,9 @@ Al terminar este tema sabrás:
 - devolver un tipo `resultadovalidacion<t>` discriminado (`ok: true` | `ok: false`): Fácil de consumir en APIs y formularios
 - probar con entrada válida e inválida en `src/19_validacion_frontera.ts`: Comprobación real
 
-> **Antes de empezar:** Recuerda siempre esta verdad: **los tipos de TypeScript se borran al ejecutar**. Si un cliente envía `{"cantidad": "cinco"}` a tu servidor, TypeScript no estará ahí para detenerlo a menos que valides en runtime.
+**Problema real:** Una API hace `const body = (await req.json()) as CrearPedido` confiando en `as`, y guarda `NaN` en PostgreSQL.
 
-> **Problema real:** Una API hace `const body = (await req.json()) as CrearPedido` confiando en `as`, y guarda `NaN` en PostgreSQL.
-
-> **Modelo mental:** Valida en la puerta de entrada (con una función validadora o librerías como **Zod** / **Valibot**): conviertes `unknown` en un DTO verificado, y dentro de tu aplicación ya disfrutas de 100 % confianza en los tipos.
+**Modelo mental:** Valida en la puerta de entrada (con una función validadora o librerías como **Zod** / **Valibot**): conviertes `unknown` en un DTO verificado, y dentro de tu aplicación ya disfrutas de 100 % confianza en los tipos.
 
 #### Cómo funciona
 
@@ -119,7 +145,7 @@ flowchart LR
 2. **Devolver un tipo `ResultadoValidacion<T>` discriminado (`ok: true` | `ok: false`):** Fácil de consumir en APIs y formularios.
 3. **Probar con entrada válida e inválida en `src/19_validacion_frontera.ts`:** Comprobación real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Validación en frontera:** Verificación en tiempo de ejecución de datos provenientes de red, archivos o usuario antes de ingresar al dominio tipado.
 - **Schema-first (Zod/Valibot):** Definir un esquema runtime y derivar el tipo TypeScript con `z.infer<typeof Esquema>` evitando duplicación.
 
@@ -129,8 +155,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/19_validacion_frontera.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/19_validacion_frontera.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/19_validacion_frontera.ts`:
 
@@ -167,19 +191,16 @@ npx tsc --noEmit && node src/19_validacion_frontera.ts
 
 La puerta de entrada rechaza cualquier payload corrupto antes de tocar tu dominio y entrega `CrearPedidoInput` garantizado.
 
-> **Salida esperada:**
-> ```text
-> { ok: true, dato: { sku: 'CAF-001', cantidad: 2 } }
-> { ok: false, errores: [ 'sku invalido', 'cantidad debe ser entero >= 1' ] }
-> ```
+**Salida esperada:**
+```text
+{ ok: true, dato: { sku: 'CAF-001', cantidad: 2 } }
+{ ok: false, errores: [ 'sku invalido', 'cantidad debe ser entero >= 1' ] }
+```
 
 > **Trampa común:** Usar `(await response.json()) as Producto[]` pensando que TypeScript valida la respuesta del servidor en ejecución.
 
-> **Si algo falla:**
-> - **En proyectos con Zod:** `const PedidoSchema = z.object({ sku: z.string(), cantidad: z.number().int().positive() }); type Pedido = z.infer<typeof PedidoSchema>;`.
-
-> **Dudas frecuentes:**
-> - *¿Debo validar de nuevo entre dos funciones internas de mi propio código?* No: valida una sola vez en las fronteras externas (HTTP, BD, env, archivos).
+**Si algo falla:**
+- **En proyectos con Zod:** `const PedidoSchema = z.object({ sku: z.string(), cantidad: z.number().int().positive() }); type Pedido = z.infer<typeof PedidoSchema>;`.
 
 #### Ejercicio verificable 2
 ¿Por qué `(await req.json()) as CrearPedidoInput` NO protege tu API contra datos malformados en tiempo de ejecución?
@@ -199,11 +220,9 @@ Al terminar este tema sabrás:
 - activar `"declaration": true` al construir librerías internas compartidas: Genera `.d.ts` exactos automáticamente
 - evitar declarar `declare module "*"` globalmente: Oculta errores reales de importación convirtiendo todo en `any`
 
-> **Antes de empezar:** Cuando consumes una librería escrita en JavaScript puro, TypeScript lee sus tipos desde archivos `.d.ts` (propios o del repositorio `@types/...`).
+**Problema real:** Al importar un módulo JS antiguo aparece `Could not find a declaration file for module ...`.
 
-> **Problema real:** Al importar un módulo JS antiguo aparece `Could not find a declaration file for module ...`.
-
-> **Modelo mental:** Un archivo `.d.ts` es solo la portada con las firmas de tipos (sin implementación ejecutable); generas los tuyos automáticamente al publicar librerías con `"declaration": true`.
+**Modelo mental:** Un archivo `.d.ts` es solo la portada con las firmas de tipos (sin implementación ejecutable); generas los tuyos automáticamente al publicar librerías con `"declaration": true`.
 
 #### Cómo funciona
 
@@ -216,9 +235,8 @@ flowchart LR
 2. **Activar `"declaration": true` al construir librerías internas compartidas:** Genera `.d.ts` exactos automáticamente.
 3. **Evitar declarar `declare module "*"` globalmente:** Oculta errores reales de importación convirtiendo todo en `any`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Archivo `.d.ts`:** Archivo de declaración de tipos sin código ejecutable usado por TypeScript para describir módulos JavaScript.
-- **DefinitelyTyped (`@types/*`):** Repositorio comunitario oficial de definiciones de tipos para paquetes JavaScript.
 
 </details>
 
@@ -226,8 +244,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/env.d.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && echo "Declaracion .d.ts verificada"`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/env.d.ts`:
 
@@ -247,18 +263,15 @@ npx tsc --noEmit && echo "Declaracion .d.ts verificada"
 
 Entiendes exactamente cómo viajan los tipos entre librerías npm y cómo emitir `.d.ts` propios.
 
-> **Salida esperada:**
-> ```text
-> Declaracion .d.ts verificada
-> ```
+**Salida esperada:**
+```text
+Declaracion .d.ts verificada
+```
 
-> **Trampa común:** Editar manualmente archivos `.d.ts` generados dentro de `dist/`: se sobrescriben en la siguiente compilación.
+**Trampa común:** Editar manualmente archivos `.d.ts` generados dentro de `dist/`: se sobrescriben en la siguiente compilación.
 
-> **Si algo falla:**
-> - **Nota:** Si publicas un paquete TS en npm, declara `"types": "./dist/index.d.ts"` (o `"exports": { ".": { "types": ... } }`) en `package.json`.
-
-> **Dudas frecuentes:**
-> - *¿`@types/node` va en `dependencies` o `devDependencies`?* En apps normalmente `devDependencies`; en librerías cuyos tipos públicos exponen tipos de Node, en `dependencies`.
+**Si algo falla:**
+- **Nota:** Si publicas un paquete TS en npm, declara `"types": "./dist/index.d.ts"` (o `"exports": { ".": { "types": ... } }`) en `package.json`.
 
 #### Ejercicio verificable 3
 ¿Qué contiene un archivo `.d.ts` y qué opción de `tsconfig.json` lo genera automáticamente al compilar una librería?
@@ -267,4 +280,40 @@ Entiendes exactamente cómo viajan los tipos entre librerías npm y cómo emitir
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Configuración strict hardening y validador de frontera de entrada en src/19_validacion_frontera.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 7: Asincronía tipada](/curso/typescript/7) continuaremos sobre estos mismos archivos para avanzar a **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Configuración estricta (tsconfig.json) y validación en runtime en fronteras** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Configuración estricta (tsconfig.json) y validación en runtime en fronteras** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Configuración estricta (tsconfig.json) y validación en runtime en fronteras** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

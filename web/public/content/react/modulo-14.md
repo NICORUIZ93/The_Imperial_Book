@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** el integrador es un proyecto TypeScript nuevo, `rutaflow-react`, creado en el Tema 1 con la plantilla `react-ts` (React 19, Vite 8, TypeScript 7) y Vitest configurado como en el Módulo 0. `npm run dev` lo sirve en `http://localhost:5173`, `npm test` ejecuta la prueba del flujo crítico y `npm run build` revisa los tipos con `tsc -b` antes de empaquetar. Si el puerto cambia, usa el que imprima la terminal. Todo el integrador usa un único dominio: envíos. Aplica lo que aprendiste en el Módulo 11.
 
-> **De dónde venimos:** En el [Módulo 13: Next.js en producción](/curso/react/13) cerraste *Práctica verificable de Next.js en producción*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Proyecto integrador — SPA con datos reales**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: Estructura del proyecto integrador · Avanzado · 45 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Separar el estado de cliente puro (`store/uiStore.ts` con Zustand) del estado de servidor gestionado por TanStack Query.
 - Configurar `vite.config.ts` con Vitest + `jsdom` y crear el fixture `public/api/envios.json` como base verificable del proyecto integrador.
 
-> **Problema real:** Un proyecto React agrupado solo por tipo de archivo (`components/`, `hooks/`, `types/`) duplicó los envíos de la API dentro del store global de Zustand; al actualizar un envío, el listado de la tabla quedaba desincronizado con la caché HTTP y cualquier cambio en envíos obligaba a editar cinco carpetas dispersas.
+**Problema real:** Un proyecto React agrupado solo por tipo de archivo (`components/`, `hooks/`, `types/`) duplicó los envíos de la API dentro del store global de Zustand; al actualizar un envío, el listado de la tabla quedaba desincronizado con la caché HTTP y cualquier cambio en envíos obligaba a editar cinco carpetas dispersas.
 
-> **Modelo mental:** Agrupar por *feature* coloca juntas las piezas que cambian juntas (`envio.ts`, `useEnvios.ts`, `ListaEnvios.tsx`, `flujo.test.tsx`), mientras que trazar una línea estricta entre *server state* (TanStack Query, con caché, revalidación y red) y *client UI state* (Zustand, síncrono y efímero) evita mantener dos fuentes de verdad para los mismos datos.
+**Modelo mental:** Agrupar por *feature* coloca juntas las piezas que cambian juntas (`envio.ts`, `useEnvios.ts`, `ListaEnvios.tsx`, `flujo.test.tsx`), mientras que trazar una línea estricta entre *server state* (TanStack Query, con caché, revalidación y red) y *client UI state* (Zustand, síncrono y efímero) evita mantener dos fuentes de verdad para los mismos datos.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Arquitectura por features:** Organización de carpetas por dominio funcional (`features/envios/`, `features/auth/`) en lugar de capas técnicas globales.
 - **Estado de servidor vs. estado de UI:** El estado de servidor vive de forma remota y se cachea con TanStack Query; el estado de UI (`detallesVisibles`, tema) vive solo en el navegador y se gestiona con Zustand.
 - **Fixture local (`public/api/envios.json`):** Archivo JSON estático servido por Vite que permite desarrollar y probar el flujo real de `fetch` de forma determinista.
@@ -71,8 +68,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 src/
@@ -163,12 +158,11 @@ Al finalizar este tema podrás:
 - Integrar `useEnvios()` (TanStack Query) y `useUiStore` (Zustand con selector puntual) en `ListaEnvios.tsx` manteniendo ambas capas desacopladas.
 - Explicar por qué `RutaProtegida` controla el acceso visual de navegación mientras TanStack Query gestiona independientemente la caché de datos.
 
-> **Problema real:** Un desarrollador suscribió `ListaEnvios` al store completo con `const ui = useUiStore()` en vez de un selector y acopló la carga de envíos a un efecto dentro de `RutaProtegida`. Cada vez que cambiaba cualquier flag de UI, toda la lista se re-renderizaba y las rutas hijas quedaban atadas al layout de autenticación.
+**Problema real:** Un desarrollador suscribió `ListaEnvios` al store completo con `const ui = useUiStore()` en vez de un selector y acopló la carga de envíos a un efecto dentro de `RutaProtegida`. Cada vez que cambiaba cualquier flag de UI, toda la lista se re-renderizaba y las rutas hijas quedaban atadas al layout de autenticación.
 
-> **Modelo mental:** Cada capa tiene una única responsabilidad ortogonal: React Router + `RutaProtegida` decide si el usuario puede entrar al árbol de `/envios`; TanStack Query (`useEnvios`) gestiona petición, caché e invalidación; y Zustand (`useUiStore((s) => s.detallesVisibles)`) solo suscribe al componente a la porción exacta de estado de UI que necesita.
+**Modelo mental:** Cada capa tiene una única responsabilidad ortogonal: React Router + `RutaProtegida` decide si el usuario puede entrar al árbol de `/envios`; TanStack Query (`useEnvios`) gestiona petición, caché e invalidación; y Zustand (`useUiStore((s) => s.detallesVisibles)`) solo suscribe al componente a la porción exacta de estado de UI que necesita.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Ruta protegida (`RutaProtegida`):** Componente envoltorio en el router que consulta `useAuth` y redirige a login si no hay sesión, renderizando sus hijos solo cuando el usuario está autenticado.
 - **Selector de Zustand (`(s) => s.detallesVisibles`):** Función que selecciona únicamente el campo necesario del store para evitar re-renders cuando cambian otras propiedades de UI.
 - **Ruta `index: true`:** Ruta hija que se renderiza por defecto dentro del `<Outlet />` del layout padre (`/envios`) sin añadir un segmento extra a la URL.
@@ -179,8 +173,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 RutaProtegida (useAuth) → protege las rutas de envíos con layout compartido
@@ -224,12 +216,11 @@ Al finalizar este tema podrás:
 - Validar en tiempo de ejecución la respuesta JSON del backend con `EnviosSchema.parse(...)` (Zod) antes de entregarla a los componentes.
 - Comprender cómo `staleTime: 60_000` evita peticiones redundantes cuando varios componentes consumen `useEnvios()`.
 
-> **Problema real:** Tres pantallas llamaban `useQuery` directamente: dos usaron `queryKey: ['envios']` y la tercera escribió `queryKey: ['envio']` por un error tipográfico. Al confirmar una entrega e invalidar `['envios']`, la tercera pantalla siguió mostrando el envío como pendiente; además, un cambio inesperado en el JSON del backend rompió el render porque los tipos de TypeScript desaparecen en ejecución.
+**Problema real:** Tres pantallas llamaban `useQuery` directamente: dos usaron `queryKey: ['envios']` y la tercera escribió `queryKey: ['envio']` por un error tipográfico. Al confirmar una entrega e invalidar `['envios']`, la tercera pantalla siguió mostrando el envío como pendiente; además, un cambio inesperado en el JSON del backend rompió el render porque los tipos de TypeScript desaparecen en ejecución.
 
-> **Modelo mental:** Un hook de dominio (`useEnvios`) actúa como frontera de acceso a datos de la feature: garantiza una única `queryKey` compartida para la caché e invalidación, controla la frescura (`staleTime`) y valida la forma real del JSON con Zod en la entrada para que el resto de la app reciba datos garantizados.
+**Modelo mental:** Un hook de dominio (`useEnvios`) actúa como frontera de acceso a datos de la feature: garantiza una única `queryKey` compartida para la caché e invalidación, controla la frescura (`staleTime`) y valida la forma real del JSON con Zod en la entrada para que el resto de la app reciba datos garantizados.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Encapsulación de query:** Patrón de ocultar `useQuery`, su `queryKey` y su `queryFn` detrás de un hook de dominio (`useEnvios`) para evitar duplicación y errores tipográficos.
 - **`staleTime`:** Tiempo en milisegundos durante el cual TanStack Query considera los datos en caché frescos y reutiliza el resultado sin lanzar un nuevo `fetch` al montar otro consumidor.
 - **Validación en runtime (`EnviosSchema.parse`):** Comprobación ejecutada por Zod al recibir el JSON de la red; a diferencia de `Promise<Envio[]>` de TypeScript, sí rechaza respuestas malformadas en producción.
@@ -272,8 +263,6 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 ```ts
 import { useQuery } from '@tanstack/react-query'
 import { EnviosSchema, type Envio } from './envio.ts'
@@ -293,7 +282,7 @@ export function useEnvios() {
 }
 ```
 
-> **Trampa común:** Omitir `if (!respuesta.ok) throw new Error(...)` (porque `fetch` no rechaza promesas en respuestas HTTP 404 o 500, haciendo que TanStack Query no pase a `isError`) o confiar únicamente en `Promise<Envio[]>` sin `EnviosSchema.parse(...)` creyendo que TypeScript valida el JSON en ejecución.
+**Trampa común:** Omitir `if (!respuesta.ok) throw new Error(...)` (porque `fetch` no rechaza promesas en respuestas HTTP 404 o 500, haciendo que TanStack Query no pase a `isError`) o confiar únicamente en `Promise<Envio[]>` sin `EnviosSchema.parse(...)` creyendo que TypeScript valida el JSON en ejecución.
 
 #### Ejercicio verificable 3
 
@@ -303,4 +292,40 @@ Si el servidor responde con HTTP 200 pero devuelve `[{ "id": "RF-4471" }]` (sin 
 
 </details>
 
-> **Hacia dónde vamos:** Has completado todo el recorrido de **Portal de clientes Tienda Aurora (aurora-react)** dentro de `~/labs/react/aurora-react`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto integrador — SPA con datos reales** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Proyecto integrador — SPA con datos reales** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Proyecto integrador — SPA con datos reales** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

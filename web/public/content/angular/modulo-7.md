@@ -1,8 +1,6 @@
 # Módulo 7: HttpClient e interceptores
 
-> Aprende a consumir APIs REST en Angular con tipado seguro, integrar respuestas con signals sin suscripciones colgadas, centralizar autenticación y manejo de errores mediante interceptores funcionales y probar todo sin red usando `HttpTestingController`.
-
-> **De dónde venimos:** En el [Módulo 6: RxJS](/curso/angular/6) cerraste *Práctica verificable de RxJS*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (proyecto **Centro de control logístico Tienda Aurora (aurora-angular)**) para dar el siguiente paso lógico: **HttpClient e interceptores**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/angular/aurora-angular`.
+Aprende a consumir APIs REST en Angular con tipado seguro, integrar respuestas con signals sin suscripciones colgadas, centralizar autenticación y manejo de errores mediante interceptores funcionales y probar todo sin red usando `HttpTestingController`.
 
 ## Aprende construyendo
 
@@ -19,18 +17,12 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `HttpClient`, `provideHttpClient`, `FetchBackend`, `HttpTestingController`
 
-> **Problema real:** Un servicio hace llamadas `fetch` dispersas sin tipado ni cancelación automática, y cada componente repite flags `cargando` y `error`. Al cambiar el nombre de un campo JSON, fallan pantallas en producción sin aviso previo.
+**Problema real:** Un servicio hace llamadas `fetch` dispersas sin tipado ni cancelación automática, y cada componente repite flags `cargando` y `error`. Al cambiar el nombre de un campo JSON, fallan pantallas en producción sin aviso previo.
 
-> **Modelo mental:** `HttpClient` es un servicio de mensajería tipado: declaras en `app.config.ts` la oficina central (`provideHttpClient()`) y cada método pide un sobre concreto (`get<Usuario[]>`) que luego puedes transformar directamente en un `signal` reactivo.
+**Modelo mental:** `HttpClient` es un servicio de mensajería tipado: declaras en `app.config.ts` la oficina central (`provideHttpClient()`) y cada método pide un sobre concreto (`get<Usuario[]>`) que luego puedes transformar directamente en un `signal` reactivo.
 
-#### Glosario del tema
-
-**HttpTestingController**
-- **Definición técnica:** Utilidad oficial de `@angular/common/http/testing` que intercepta peticiones reales de `HttpClient` en pruebas unitarias sin abrir sockets de red.
-- **En palabras sencillas:** Un mostrador de pruebas que captura tus peticiones HTTP, comprueba URL/método/cabeceras y responde al instante con datos simulados.
-- **Dónde se rompe la comparación:** No valida que tu interfaz TypeScript coincida con el backend real en producción; solo prueba cómo tu código cliente reacciona ante la forma esperada.
-- **Ejemplo:** `httpTesting.expectOne('/api/usuarios').flush([{ id: 1, nombre: 'Ana' }]);`.
-- **Error típico:** Olvidar `httpTesting.verify()` al final de cada test y dejar peticiones pendientes sin comprobar.
+#### Conceptos clave
+- **HttpTestingController:** Utilidad oficial de `@angular/common/http/testing` que intercepta peticiones reales de `HttpClient` en pruebas unitarias sin abrir sockets de red.
 
 #### CÓMO FUNCIONA
 
@@ -70,8 +62,6 @@ Respuesta: `provideHttpClient()` dentro del arreglo `providers` de `ApplicationC
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Paso 1 · Prueba el servicio sin red
 Configura `provideHttpClient()` junto con `provideHttpClientTesting()` en tu prueba unitaria, dispara la lectura del servicio y usa `httpTesting.expectOne('/api/usuarios').flush([...])` seguido de `httpTesting.verify()`.
 
@@ -102,18 +92,12 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `HttpInterceptorFn`, `req.clone()`, `Authorization`, `inmutabilidad`
 
-> **Problema real:** Veinte servicios distintos copian `headers: { Authorization: ... }` a mano en cada petición. Cuando cambia el esquema de token o hace falta refrescar sesión ante un `401`, hay que editar cuarenta archivos.
+**Problema real:** Veinte servicios distintos copian `headers: { Authorization: ... }` a mano en cada petición. Cuando cambia el esquema de token o hace falta refrescar sesión ante un `401`, hay que editar cuarenta archivos.
 
-> **Modelo mental:** Un interceptor es una garita de control en la salida de la autopista: cada petición (`HttpRequest`) es un sobre sellado que no se puede tachar a mano, así que la garita hace una copia (`req.clone()`) con el sello `Authorization` y la deja continuar (`next(authReq)`).
+**Modelo mental:** Un interceptor es una garita de control en la salida de la autopista: cada petición (`HttpRequest`) es un sobre sellado que no se puede tachar a mano, así que la garita hace una copia (`req.clone()`) con el sello `Authorization` y la deja continuar (`next(authReq)`).
 
-#### Glosario del tema
-
-**HttpInterceptorFn**
-- **Definición técnica:** Función tipada `(req, next) => Observable<HttpEvent<unknown>>` que intercepta peticiones salientes y respuestas entrantes de `HttpClient`.
-- **En palabras sencillas:** Un filtro de paso obligatorio por el que cruzan todas las llamadas HTTP de la app para añadir cabeceras o capturar errores en un solo sitio.
-- **Dónde se rompe la comparación:** Si el interceptor añade un token de tu API a dominios de terceros externos, filtras credenciales; filtra por URL antes de clonar.
-- **Ejemplo:** `const authReq = req.clone({ setHeaders: { Authorization: 'Bearer ' + token } });`.
-- **Error típico:** Intentar mutar `req.headers.set(...)` sin reasignar o sin llamar `req.clone()`, porque `HttpRequest` es inmutable.
+#### Conceptos clave
+- **HttpInterceptorFn:** Función tipada `(req, next) => Observable<HttpEvent<unknown>>` que intercepta peticiones salientes y respuestas entrantes de `HttpClient`.
 
 #### CÓMO FUNCIONA
 
@@ -148,8 +132,6 @@ Respuesta: Porque `HttpRequest` es inmutable; `req.clone()` crea una nueva insta
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
 #### Paso 1 · Verifica la cabecera con HttpTestingController
 Registra `provideHttpClient(withInterceptors([authInterceptor]))` en tu test, llama `/api/perfil` y verifica `expect(testReq.request.headers.get('Authorization')).toBe('Bearer ...')`.
 
@@ -180,18 +162,12 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `withInterceptors`, `catchError`, `HttpErrorResponse`, `pipeline`
 
-> **Problema real:** Un equipo registra el interceptor de logging antes que el de autenticación y descubre que en los logs aparece el error sin saber qué usuario lanzó la petición ni en qué orden se ejecutaron las transformaciones de respuesta.
+**Problema real:** Un equipo registra el interceptor de logging antes que el de autenticación y descubre que en los logs aparece el error sin saber qué usuario lanzó la petición ni en qué orden se ejecutaron las transformaciones de respuesta.
 
-> **Modelo mental:** `withInterceptors([A, B])` es una cebolla de dos capas: al salir hacia la red entras primero por A y luego por B; al volver con la respuesta o el error sales primero por B y luego por A.
+**Modelo mental:** `withInterceptors([A, B])` es una cebolla de dos capas: al salir hacia la red entras primero por A y luego por B; al volver con la respuesta o el error sales primero por B y luego por A.
 
-#### Glosario del tema
-
-**withInterceptors**
-- **Definición técnica:** Función de configuración para `provideHttpClient()` que encadena un arreglo ordenado de `HttpInterceptorFn` sobre todas las peticiones de `HttpClient`.
-- **En palabras sencillas:** La lista ordenada de filtros que atraviesa cada petición al salir y cada respuesta al regresar.
-- **Dónde se rompe la comparación:** Si un interceptor captura el error con `catchError` y retorna `EMPTY` sin avisar, los componentes quedan cargando para siempre creyendo que no hubo fallo.
-- **Ejemplo:** `provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))`.
-- **Error típico:** Silenciar errores HTTP sin volver a emitir `throwError(() => err)` o un modelo de error uniforme.
+#### Conceptos clave
+- **withInterceptors:** Función de configuración para `provideHttpClient()` que encadena un arreglo ordenado de `HttpInterceptorFn` sobre todas las peticiones de `HttpClient`.
 
 #### CÓMO FUNCIONA
 
@@ -215,7 +191,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) =>
   );
 ```
 
-> **Trampa común:** No uses interceptores para mostrar `alert()` directamente desde lógica de red; transforma el error en un contrato claro y deja que la capa de UI decida cómo presentarlo.
+**Trampa común:** No uses interceptores para mostrar `alert()` directamente desde lógica de red; transforma el error en un contrato claro y deja que la capa de UI decida cómo presentarlo.
 
 #### Checkpoint 3.1
 Con `withInterceptors([primero, segundo])`, ¿qué interceptor procesa primero la **respuesta** cuando vuelve del servidor?
@@ -226,8 +202,6 @@ Respuesta: `segundo` procesa la respuesta antes que `primero` (orden LIFO en el 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Registra la cadena completa en `app.config.ts`
 Configura `provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))` y verifica con dos interceptores espía en test unitario el orden `[ 'auth-req', 'err-req', 'err-res', 'auth-res' ]`.
@@ -254,4 +228,40 @@ Centralizar autenticación, encabezados de correlación (`X-Request-Id`) y tradu
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 8: Arquitectura Standalone](/curso/angular/8) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Standalone components y arquitectura sin NgModules**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **HttpClient e interceptores** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **HttpClient e interceptores** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **HttpClient e interceptores** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

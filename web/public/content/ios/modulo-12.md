@@ -13,8 +13,6 @@ sin leer datos personales, y una entrega marcada en un sótano sin señal no se 
 **Esquema del módulo:** Tema 1 (secretos en el llavero) → Tema 2 (seguridad en tránsito: ATS y fijación) → Tema 3
 (operación: registro y diagnósticos) → Tema 4 (sincronización con reintentos) → Proyecto 50.
 
-> **De dónde venimos:** En el [Módulo 11: Publicación](/curso/ios/11) cerraste *Práctica verificable de Publicación*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-12`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **iOS en producción — seguridad, sincronización y operación**.
-
 ## Aprende construyendo
 
 ### Tema 1: Secretos en el llavero (Keychain) · Intermedio · 40 min
@@ -40,42 +38,11 @@ segunda vez que alguien inicia sesión: `SecItemAdd` devuelve `-25299` y nadie s
 
 Este tema usa **protocolos y `Sendable`** (Módulos 0 y 4) y **los errores tipados** (Módulo 5).
 
-#### Glosario del tema
-
-**llavero (Keychain)**
-- **Definición técnica:** base de datos cifrada del sistema para secretos pequeños (contraseñas, tokens, claves), a la que se accede con las funciones `SecItem…` de Security.
-- **En palabras sencillas:** la caja fuerte del teléfono, con una gaveta por app.
+#### Conceptos clave
+- **llavero (Keychain):** base de datos cifrada del sistema para secretos pequeños (contraseñas, tokens, claves), a la que se accede con las funciones `SecItem…` de Security.
 - **Dónde se rompe la comparación:** sobrevive a desinstalar la app en algunos casos y se puede compartir entre apps del mismo equipo; no es «borrar la app y empezar de cero».
-- **Ejemplo:** el token `tok_9f8e7d` del repartidor.
-- **Error típico:** guardar el token en `UserDefaults`, en un archivo o en el código.
-
-**elemento de contraseña genérica**
-- **Definición técnica:** elemento de clase `kSecClassGenericPassword` identificado por servicio (`kSecAttrService`) y cuenta (`kSecAttrAccount`), con los bytes en `kSecValueData`.
-- **En palabras sencillas:** una ficha con dos etiquetas («de qué app» y «qué secreto») y el secreto adentro.
+- **elemento de contraseña genérica:** elemento de clase `kSecClassGenericPassword` identificado por servicio (`kSecAttrService`) y cuenta (`kSecAttrAccount`), con los bytes en `kSecValueData`.
 - **Dónde se rompe la comparación:** servicio y cuenta forman la clave única: agregar otra ficha con las mismas etiquetas es un error, no un reemplazo.
-- **Ejemplo:** servicio `com.academia.despacho`, cuenta `token-sesion`.
-- **Error típico:** incluir `kSecValueData` en la consulta de búsqueda o de borrado.
-
-**accesibilidad**
-- **Definición técnica:** atributo `kSecAttrAccessible` que dice cuándo se puede leer el elemento; `…AfterFirstUnlockThisDeviceOnly` permite leerlo desde el primer desbloqueo tras encender (también en segundo plano) y nunca se migra a otro dispositivo.
-- **En palabras sencillas:** a qué horas abre la caja fuerte y si viaja en la mudanza.
-- **Dónde se rompe la comparación:** «más restrictivo» no siempre es mejor: con `WhenUnlocked`, una sincronización en segundo plano con la pantalla bloqueada no puede leer el token.
-- **Ejemplo:** el token se usa en segundo plano para enviar la cola (Tema 4), así que no puede ser `WhenUnlocked`.
-- **Error típico:** no poner el atributo y quedarse con el valor por defecto sin saber cuál es.
-
-**`OSStatus`**
-- **Definición técnica:** entero que devuelven las funciones de Security: `errSecSuccess` (0), `errSecDuplicateItem` (−25299), `errSecItemNotFound` (−25300), entre otros; `SecCopyErrorMessageString` da su descripción.
-- **En palabras sencillas:** el código del cajero cuando algo sale mal.
-- **Dónde se rompe la comparación:** «no encontrado» al leer o al borrar no es un error para la app: es «no hay sesión».
-- **Ejemplo:** la salida de `llavero.txt` en la Mac.
-- **Error típico:** `guard estado == errSecSuccess else { fatalError() }`.
-
-**almacén en memoria**
-- **Definición técnica:** `AlmacenEnMemoria`, otra implementación de `AlmacenSecretos` con un diccionario protegido por `Mutex`, para pruebas y para Linux.
-- **En palabras sencillas:** una caja de cartón con la misma forma que la caja fuerte, para ensayar.
-- **Dónde se rompe la comparación:** no cifra ni persiste: jamás se usa en la app publicada.
-- **Ejemplo:** `Sesion(almacen: AlmacenEnMemoria())` en `SeguridadTests`.
-- **Error típico:** declararlo `Sendable` con un `var` sin protección (error de compilación de abajo).
 
 #### CÓMO FUNCIONA
 
@@ -493,18 +460,18 @@ Sources/E/Errores.swift:12:23: error: parameter of noncopyable type 'Mutex<Estad
   podrían escribir el diccionario a la vez. `AlmacenEnMemoria` lo resuelve con `Mutex<[String: Data]>`; el segundo
   error de ese archivo es del Tema 4.
 
-> **Error común.** Llamar a `SecItemAdd` sin manejar el duplicado. La primera vez funciona, la segunda devuelve
-> −25299 y el token nuevo no se guarda: la app sigue enviando el viejo, que el servidor ya invalidó.
+**Error común.** Llamar a `SecItemAdd` sin manejar el duplicado. La primera vez funciona, la segunda devuelve
+−25299 y el token nuevo no se guarda: la app sigue enviando el viejo, que el servidor ya invalidó.
 
-> **Error común.** Tratar «no encontrado» como un fallo. Al leer sin sesión o al cerrar una sesión que ya no
-> existe, −25300 significa «no había nada», y la app debe seguir (ir a la pantalla de ingreso), no mostrar un error.
+**Error común.** Tratar «no encontrado» como un fallo. Al leer sin sesión o al cerrar una sesión que ya no
+existe, −25300 significa «no había nada», y la app debe seguir (ir a la pantalla de ingreso), no mostrar un error.
 
-> **Buena práctica.** Guarda en el llavero solo el secreto (el token), nunca datos que la app necesite mostrar.
-> Y borra el token al cerrar sesión: el llavero puede conservarlo después de desinstalar la app.
+**Buena práctica.** Guarda en el llavero solo el secreto (el token), nunca datos que la app necesite mostrar.
+Y borra el token al cerrar sesión: el llavero puede conservarlo después de desinstalar la app.
 
-> **Prevenir errores.** Prueba el contrato con el almacén en memoria en Linux y la implementación real en el
-> simulador, con las mismas expectativas. Si la implementación del llavero cambia, las dos pruebas deben seguir
-> diciendo lo mismo.
+**Prevenir errores.** Prueba el contrato con el almacén en memoria en Linux y la implementación real en el
+simulador, con las mismas expectativas. Si la implementación del llavero cambia, las dos pruebas deben seguir
+diciendo lo mismo.
 
 #### Checkpoint 1.1
 La sincronización del Tema 4 corre en segundo plano con el teléfono bloqueado. ¿Qué pasaría si el token tuviera
@@ -518,8 +485,6 @@ primer desbloqueo desde que se encendió el teléfono.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -600,42 +565,11 @@ simulador.
 Este tema usa **`URLSession` y `URLError`** (Módulo 5), **`Info.plist`** (Módulo 11) y **el almacén de secretos**
 (Tema 1).
 
-#### Glosario del tema
-
-**App Transport Security (ATS)**
-- **Definición técnica:** política del sistema que exige que las conexiones de `URLSession` usen TLS 1.2 o superior, con certificados confiables y cifrados fuertes; las excepciones se declaran en `NSAppTransportSecurity` del `Info.plist`.
-- **En palabras sencillas:** el guardia que no deja salir a la app sin cinturón.
+#### Conceptos clave
+- **App Transport Security (ATS):** política del sistema que exige que las conexiones de `URLSession` usen TLS 1.2 o superior, con certificados confiables y cifrados fuertes; las excepciones se declaran en `NSAppTransportSecurity` del `Info.plist`.
 - **Dónde se rompe la comparación:** según la documentación de Apple, no aplica a las API de red de bajo nivel (Network, CFNetwork); y la documentación dice que desde iOS 17 tampoco deja pasar direcciones IP sin excepción, aunque en el simulador de iOS 27.2 `http://127.0.0.1` pasó (ver la explicación de abajo).
-- **Ejemplo:** `http://example.com/` falla con `URLError` −1022.
-- **Error típico:** `NSAllowsArbitraryLoads = YES` para «que funcione», que además exige justificación al publicar.
-
-**evaluación de confianza**
-- **Definición técnica:** `SecTrustEvaluateWithError` comprueba la cadena hasta una autoridad de confianza, las fechas y que el nombre coincida con el servidor.
-- **En palabras sencillas:** revisar que la cédula sea auténtica, esté vigente y sea de quien dice ser.
+- **evaluación de confianza:** `SecTrustEvaluateWithError` comprueba la cadena hasta una autoridad de confianza, las fechas y que el nombre coincida con el servidor.
 - **Dónde se rompe la comparación:** confía en **todas** las autoridades instaladas en el teléfono, también las que instaló una empresa o un administrador.
-- **Ejemplo:** el certificado propio de `tls_local.sh` falla con `curl: (60) … self-signed certificate`.
-- **Error típico:** saltarse esta evaluación y confiar solo en el pin.
-
-**huella de certificado**
-- **Definición técnica:** SHA-256 de la representación DER del certificado, en base64; en la app se calcula con CryptoKit y en la terminal con `openssl x509 -outform der | openssl dgst -sha256 -binary | base64`.
-- **En palabras sencillas:** la huella digital del certificado: cambia si cambia cualquier byte.
-- **Dónde se rompe la comparación:** cambia cada vez que el certificado se renueva, aunque la clave sea la misma. Fijar la clave pública dura más, pero exige extraerla en el formato correcto.
-- **Ejemplo:** `GXeXLlf6D+UwKtXRxbg1MYGrQxBmwKd+Pa70PL/lRWU=` (44 caracteres).
-- **Error típico:** fijar el SHA-1 que muestra el navegador, o la huella en hexadecimal.
-
-**fijación de certificados**
-- **Definición técnica:** en `urlSession(_:didReceive:)`, después de la evaluación normal, aceptar solo si alguna huella de la cadena está en la lista; si no, `.cancelAuthenticationChallenge` y la tarea falla con `URLError.cancelled` (−999).
-- **En palabras sencillas:** además de que la cédula sea válida, debe ser una de las que tú conoces.
-- **Dónde se rompe la comparación:** la documentación de Apple lo describe como «apretar» la evaluación: con ATS activo se puede endurecer, no aflojar.
-- **Ejemplo:** `PoliticaFijacion(pines: [intermedio, respaldo])`.
-- **Error típico:** `.useCredential` sin evaluar, que acepta cualquier certificado, incluso vencido.
-
-**pin de respaldo**
-- **Definición técnica:** una segunda huella que todavía no está en uso (la del próximo certificado, o la de otra autoridad), para que la renovación no deje a la app sin conexión.
-- **En palabras sencillas:** la llave de repuesto escondida antes de cambiar la cerradura.
-- **Dónde se rompe la comparación:** debe ser real: un respaldo inventado solo silencia la advertencia.
-- **Ejemplo:** `PoliticaFijacion.problemas` avisa «solo 1 pin: agrega uno de respaldo».
-- **Error típico:** fijar solo la hoja, que se renueva cada pocos meses.
 
 #### CÓMO FUNCIONA
 
@@ -1024,21 +958,21 @@ La fijación contra `www.apple.com`:
   registro anotó un `fault` «fijación rechazada para www.apple.com» (Tema 3). Las huellas cambiarán cuando Apple
   renueve esos certificados: por eso la prueba las observa primero en vez de tenerlas escritas.
 
-> **Error común.** Devolver `.useCredential` con la confianza del desafío sin evaluarla «para que funcione con el
-> servidor de pruebas». La app acepta entonces cualquier certificado, incluso uno vencido o de otro dominio. Si
-> necesitas un certificado propio en desarrollo, que la excepción dependa del entorno (Módulo 11) y que la
-> compilación de producción no la tenga.
+**Error común.** Devolver `.useCredential` con la confianza del desafío sin evaluarla «para que funcione con el
+servidor de pruebas». La app acepta entonces cualquier certificado, incluso uno vencido o de otro dominio. Si
+necesitas un certificado propio en desarrollo, que la excepción dependa del entorno (Módulo 11) y que la
+compilación de producción no la tenga.
 
-> **Error común.** Fijar solo la huella de la hoja. El certificado del servidor se renueva cada pocos meses, y ese
-> día todas las versiones publicadas dejan de conectar hasta que la gente actualice. Fija también un respaldo, o un
-> nivel de la cadena que cambie menos.
+**Error común.** Fijar solo la huella de la hoja. El certificado del servidor se renueva cada pocos meses, y ese
+día todas las versiones publicadas dejan de conectar hasta que la gente actualice. Fija también un respaldo, o un
+nivel de la cadena que cambie menos.
 
-> **Buena práctica.** Combina la fijación con lo demás de este módulo: el token en el llavero (Tema 1), nada
-> sensible en el registro (Tema 3) y la rotación del certificado planeada con meses de anticipación, publicando
-> antes una versión que ya confíe en el nuevo.
+**Buena práctica.** Combina la fijación con lo demás de este módulo: el token en el llavero (Tema 1), nada
+sensible en el registro (Tema 3) y la rotación del certificado planeada con meses de anticipación, publicando
+antes una versión que ya confíe en el nuevo.
 
-> **Prevenir errores.** Ten una prueba que use pines ajenos y exija el −999. Si alguien cambia el delegado y la
-> fijación deja de aplicarse, esa prueba falla.
+**Prevenir errores.** Ten una prueba que use pines ajenos y exija el −999. Si alguien cambia el delegado y la
+fijación deja de aplicarse, esa prueba falla.
 
 #### Checkpoint 2.1
 El administrador del wifi instaló en el teléfono su propia autoridad y presenta un certificado válido para
@@ -1052,8 +986,6 @@ lista, así que la tarea termina en `URLError.cancelled` (−999).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El servidor con certificado propio
 Crea `tls_local.sh` y `probar-tls`, y ejecuta el script. Guarda la huella que imprime.
@@ -1125,42 +1057,11 @@ puede extraer del teléfono con un cable. Además, el equipo no sabe si la app s
 Este tema usa **la app y la cola del Tema 4** (lo que se registra), **las pruebas alojadas en la app** (Módulo 9) y
 **el manifiesto de privacidad** (Módulo 11).
 
-#### Glosario del tema
-
-**registro unificado**
-- **Definición técnica:** el sistema de registro de las plataformas de Apple; en Swift se escribe con `Logger` (módulo `os`) y se lee con la app Consola, con `log show`/`log stream` o, desde el propio proceso, con `OSLogStore`.
-- **En palabras sencillas:** la bitácora del teléfono, compartida por todas las apps y el sistema.
+#### Conceptos clave
+- **registro unificado:** el sistema de registro de las plataformas de Apple; en Swift se escribe con `Logger` (módulo `os`) y se lee con la app Consola, con `log show`/`log stream` o, desde el propio proceso, con `OSLogStore`.
 - **Dónde se rompe la comparación:** no es un archivo tuyo: el sistema decide cuánto guarda y lo borra cuando hace falta espacio.
-- **Ejemplo:** `xcrun simctl spawn <simulador> log show --predicate 'subsystem == "com.academia.despacho"'`.
-- **Error típico:** `print` en código de producción: no tiene nivel, ni categoría, ni privacidad.
-
-**subsistema y categoría**
-- **Definición técnica:** dos textos que identifican el origen del mensaje: el subsistema (por convención, el identificador de la app) y la categoría (el área: `sync`, `seguridad`, `metricas`).
-- **En palabras sencillas:** la dirección del remitente: ciudad y barrio.
+- **subsistema y categoría:** dos textos que identifican el origen del mensaje: el subsistema (por convención, el identificador de la app) y la categoría (el área: `sync`, `seguridad`, `metricas`).
 - **Dónde se rompe la comparación:** no filtran nada por sí solos; sirven para buscar después.
-- **Ejemplo:** `Logger(subsystem: "com.academia.despacho", category: "sync")`.
-- **Error típico:** un `Logger()` sin subsistema: tus mensajes se mezclan con los del sistema.
-
-**nivel de registro**
-- **Definición técnica:** `debug`, `info`, `notice` (por defecto), `error` y `fault`, de menor a mayor gravedad; según Apple, `debug` no se guarda en disco, `info` solo cuando se recoge con la herramienta `log`, y desde `notice` se guardan hasta un límite.
-- **En palabras sencillas:** qué tan fuerte gritas: lo que susurras no queda grabado.
-- **Dónde se rompe la comparación:** que un mensaje no se guarde no significa que no se haya escrito: mientras está en memoria, se puede ver en vivo.
-- **Ejemplo:** «intento 3 de 6» es `notice`; «token rechazado» es `error`.
-- **Error típico:** todo en `error`, que hace imposible encontrar los errores de verdad.
-
-**privacidad de los valores**
-- **Definición técnica:** cada interpolación lleva `privacy:` `.public`, `.private` o `.private(mask: .hash)`; según Apple, por defecto los números y booleanos son públicos y los textos dinámicos y objetos se ocultan.
-- **En palabras sencillas:** qué palabras del mensaje se tachan antes de archivarlo.
-- **Dónde se rompe la comparación:** `.hash` oculta el valor pero permite ver que dos mensajes hablan del mismo dato; no lo hace anónimo para quien conozca el valor.
-- **Ejemplo:** `"enviando \(guia, privacy: .public) para \(cliente)"`: la guía se ve, el cliente no.
-- **Error típico:** marcar `.public` todo «para depurar» y olvidarlo.
-
-**MetricKit**
-- **Definición técnica:** marco que entrega a la app informes del sistema: métricas diarias (arranque, memoria, batería, bloqueos) y diagnósticos (fallos, bloqueos, CPU y disco excesivos), a través de `MXMetricManager` y un suscriptor `MXMetricManagerSubscriber` (o, desde iOS 27, de `MetricManager` con secuencias asíncronas).
-- **En palabras sencillas:** el informe médico que el teléfono escribe sobre tu app y te entrega al día siguiente.
-- **Dónde se rompe la comparación:** según Apple, las métricas llegan **como mucho una vez al día** y los diagnósticos **de inmediato desde iOS 15**; en el simulador no llega nada, así que se prueba en un iPhone real.
-- **Ejemplo:** `ReceptorMetricKit` guarda cada informe en `Application Support/diagnosticos/` para enviarlo después.
-- **Error típico:** registrar el suscriptor tarde, en una pantalla interna, y perder los informes de las sesiones que no llegaron ahí.
 
 #### CÓMO FUNCIONA
 
@@ -1551,23 +1452,23 @@ errores/mac/LoggerConTexto.swift:6:24: error: cannot convert value of type 'Stri
   línea 6. `Logger` no recibe un `String` ya armado: recibe una interpolación que el compilador convierte
   en un formato con marcas de privacidad. Por eso hay que escribir la interpolación dentro de la llamada.
 
-> **Error común.** Armar el mensaje antes (`let mensaje = "enviando \(guia)"`) y pasarlo a `Logger`. No compila; y
-> la «solución» `logger.info("\(mensaje)")` compila pero oculta todo el mensaje (es un texto dinámico, privado por
-> defecto), o lo publica entero si se marca `.public`. Escribe la interpolación en la llamada y marca cada valor.
+**Error común.** Armar el mensaje antes (`let mensaje = "enviando \(guia)"`) y pasarlo a `Logger`. No compila; y
+la «solución» `logger.info("\(mensaje)")` compila pero oculta todo el mensaje (es un texto dinámico, privado por
+defecto), o lo publica entero si se marca `.public`. Escribe la interpolación en la llamada y marca cada valor.
 
-> **Error común.** Dar por hecho que lo privado se oculta porque así se ve en el simulador, o al revés, marcar
-> `.public` un dato personal «solo mientras depuro». En el simulador de este tema nada se ocultó; la protección real
-> solo se comprueba en un dispositivo, y un `.public` olvidado sí queda legible en todos.
+**Error común.** Dar por hecho que lo privado se oculta porque así se ve en el simulador, o al revés, marcar
+`.public` un dato personal «solo mientras depuro». En el simulador de este tema nada se ocultó; la protección real
+solo se comprueba en un dispositivo, y un `.public` olvidado sí queda legible en todos.
 
-> **Buena práctica.** Registra identificadores internos (la guía, un número de intento, un código HTTP) como
-> públicos, y los datos de personas como privados o con `.hash`. Así el registro sirve para investigar sin exponer a
-> nadie, como pide la revisión de privacidad del Módulo 11.
+**Buena práctica.** Registra identificadores internos (la guía, un número de intento, un código HTTP) como
+públicos, y los datos de personas como privados o con `.hash`. Así el registro sirve para investigar sin exponer a
+nadie, como pide la revisión de privacidad del Módulo 11.
 
-> **Prevenir errores.** Registra el suscriptor de MetricKit en el inicializador de la app, y prueba en un iPhone real
-> que los informes llegan sin esperar un día: con la app enlazada a MetricKit y ejecutándose desde Xcode en el
-> dispositivo, el menú Debug › MetricKit › Simulate MetricKit Payloads los genera. En Xcode 27 el menú cambió de
-> lugar (antes era Debug › Simulate MetricKit Payloads), según respondió un ingeniero de Apple en los foros de
-> desarrolladores.
+**Prevenir errores.** Registra el suscriptor de MetricKit en el inicializador de la app, y prueba en un iPhone real
+que los informes llegan sin esperar un día: con la app enlazada a MetricKit y ejecutándose desde Xcode en el
+dispositivo, el menú Debug › MetricKit › Simulate MetricKit Payloads los genera. En Xcode 27 el menú cambió de
+lugar (antes era Debug › Simulate MetricKit Payloads), según respondió un ingeniero de Apple en los foros de
+desarrolladores.
 
 #### Checkpoint 3.1
 ¿Por qué `ReceptorMetricKit` puede declararse `Sendable` sin `Mutex`?
@@ -1580,8 +1481,6 @@ aunque el sistema lo llame desde otro hilo.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Los registradores
 Crea `Registro.swift` y reemplaza en tu app cada `print` por un `Logger` con categoría y nivel.
@@ -1655,42 +1554,11 @@ para siempre (un 400) se reintentaría eternamente.
 Este tema usa **actores y `Task.sleep`** (Módulo 4), **`URLSession`** (Módulo 5), **la copia local del Módulo 12**
 (misma idea: JSON atómico) y **el registro del Tema 3**.
 
-#### Glosario del tema
-
-**cola de salida**
-- **Definición técnica:** actor `ColaSalida` que guarda en un JSON atómico los `EnvioPendiente` (guía, clave, intentos, próximo intento, último resultado) y los fallidos.
-- **En palabras sencillas:** la bandeja de «por enviar» del correo.
+#### Conceptos clave
+- **cola de salida:** actor `ColaSalida` que guarda en un JSON atómico los `EnvioPendiente` (guía, clave, intentos, próximo intento, último resultado) y los fallidos.
 - **Dónde se rompe la comparación:** el orden importa y se conserva; un correo se puede enviar en cualquier orden, una entrega quizá no.
-- **Ejemplo:** `laColaSobreviveAUnReinicio`: otra `ColaSalida` con el mismo archivo ve la guía pendiente.
-- **Error típico:** guardar la cola solo en memoria: si el sistema cierra la app, la entrega se pierde.
-
-**error transitorio**
-- **Definición técnica:** fallo que puede desaparecer solo: sin respuesta, 408, 429 y 5xx; los demás 4xx son definitivos (`Decision.para`).
-- **En palabras sencillas:** «ahora no» frente a «nunca».
+- **error transitorio:** fallo que puede desaparecer solo: sin respuesta, 408, 429 y 5xx; los demás 4xx son definitivos (`Decision.para`).
 - **Dónde se rompe la comparación:** un 401 (token vencido) es definitivo para ese envío, pero se arregla renovando la sesión; merece su propio manejo.
-- **Ejemplo:** 503 → reintentar; 400 → descartar.
-- **Error típico:** reintentar cualquier error, también los 400.
-
-**retroceso exponencial con azar**
-- **Definición técnica:** espera `base·2^(intento−1)` con un tope, de la que la mitad es fija y la otra mitad aleatoria («equal jitter»); si el servidor manda `Retry-After`, se espera al menos eso.
-- **En palabras sencillas:** cada vez esperas el doble, y no todos a la vez.
-- **Dónde se rompe la comparación:** el azar no hace la espera más corta en promedio; la reparte en el tiempo.
-- **Ejemplo:** con base 1 y tope 10, sin azar las esperas máximas son 1, 2, 4, 8, 10, 10 s.
-- **Error típico:** reintentar en un bucle sin espera, o con la misma espera fija para todos.
-
-**clave de idempotencia**
-- **Definición técnica:** identificador único de la acción (`EnvioPendiente.id`), enviado en la cabecera `Idempotency-Key` en **todos** sus reintentos; el servidor recuerda las claves y no aplica dos veces la misma.
-- **En palabras sencillas:** el número de radicado: si lo traes dos veces, es el mismo trámite.
-- **Dónde se rompe la comparación:** solo funciona si el servidor la respeta; la app sola no puede garantizarlo.
-- **Ejemplo:** `EN-4472` se envió dos veces con `clave-EN-4472` y el servidor la aplicó una sola vez.
-- **Error típico:** generar la clave en cada intento (`UUID()` dentro de `enviar`).
-
-**carta muerta**
-- **Definición técnica:** lista `fallidos` de la cola, a donde van los envíos descartados o que agotaron los intentos, con el motivo; ya no se reintentan solos.
-- **En palabras sencillas:** la bandeja de «devueltos», para que una persona decida.
-- **Dónde se rompe la comparación:** no es un error silencioso: la interfaz los muestra (captura de abajo).
-- **Ejemplo:** `EN-4471 (el servidor rechazó el envío (400))`.
-- **Error típico:** borrar los fallidos sin avisar a nadie.
 
 #### CÓMO FUNCIONA
 
@@ -2452,20 +2320,20 @@ $ swift test --filter sinRedNoInsiste 2>&1 | grep -E '✘ Test sinRed|→'
 ✘ Test sinRedNoInsisteConLosDemasEnLaMismaPasada() failed after 0.006 seconds with 1 issue.
 ```
 
-> **Error común.** Crear la clave de idempotencia en el transporte (`UUID()` en cada `enviar`). Cada reintento
-> parece una entrega nueva y el servidor no puede reconocer la repetición: `EN-4472` habría quedado aplicada dos
-> veces.
+**Error común.** Crear la clave de idempotencia en el transporte (`UUID()` en cada `enviar`). Cada reintento
+parece una entrega nueva y el servidor no puede reconocer la repetición: `EN-4472` habría quedado aplicada dos
+veces.
 
-> **Error común.** `break` dentro de un `switch` que está dentro de un `for`, para «dejar de recorrer». En Swift,
-> ese `break` sale del `switch`, no del `for`. El sincronizador usa una etiqueta (`recorrido:` y
-> `break recorrido`); con el `break` sin etiqueta, la prueba de abajo encuentra las tres claves en vez de una.
+**Error común.** `break` dentro de un `switch` que está dentro de un `for`, para «dejar de recorrer». En Swift,
+ese `break` sale del `switch`, no del `for`. El sincronizador usa una etiqueta (`recorrido:` y
+`break recorrido`); con el `break` sin etiqueta, la prueba de abajo encuentra las tres claves en vez de una.
 
-> **Buena práctica.** Muestra en la interfaz lo pendiente y lo fallido (captura de arriba). La persona sabe que su
-> entrega no se perdió y qué hacer con las que el servidor rechazó.
+**Buena práctica.** Muestra en la interfaz lo pendiente y lo fallido (captura de arriba). La persona sabe que su
+entrega no se perdió y qué hacer con las que el servidor rechazó.
 
-> **Prevenir errores.** Prueba la sincronización con un servidor que falla de todas las formas (503, 429, respuesta
-> perdida, 400) y con un reloj fijo. Son los casos que en producción solo aparecen en un sótano o un día de
-> mantenimiento.
+**Prevenir errores.** Prueba la sincronización con un servidor que falla de todas las formas (503, 429, respuesta
+perdida, 400) y con un reloj fijo. Son los casos que en producción solo aparecen en un sótano o un día de
+mantenimiento.
 
 #### Checkpoint 4.1
 Con `PoliticaReintentos(base: 1, tope: 10)` y azar 0, ¿cuánto se espera tras el intento 3? ¿Y si el servidor
@@ -2478,8 +2346,6 @@ Respuesta: el retroceso es 1·2² = 4 s, y con azar 0 se espera la mitad fija: 2
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Cola y política
 Crea `EnvioPendiente.swift` y `Reintentos.swift`, y las pruebas de `SincronizacionTests.swift` que no usan el
@@ -2570,4 +2436,40 @@ equipo con los envíos fallidos.
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 13: SwiftUI Master](/curso/ios/13) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **SwiftUI Master: pruebas, animación e interoperabilidad**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **iOS en producción: seguridad, sincronización y operación** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **iOS en producción: seguridad, sincronización y operación** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **iOS en producción: seguridad, sincronización y operación** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 10: Patrones avanzados y rendimiento
 
-> **De dónde venimos:** En el [Módulo 9: Testing](/curso/javascript/9) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Patrones avanzados y rendimiento**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: Debounce y throttle · Intermedio · 40 min
@@ -17,12 +15,11 @@ Al finalizar este tema podrás:
 - Probar ambas utilidades de forma determinista con Vitest sin depender de esperas reales prolongadas.
 - Cancelar temporizadores pendientes al desmontar vistas para evitar ejecuciones tardías sobre nodos eliminados.
 
-> **Problema real:** Un buscador de entregas dispara una petición HTTP en cada pulsación de tecla saturando el backend con respuestas fuera de orden, y al cambiar de pantalla antes de que expire el `setTimeout` de `debounce` la función intenta escribir resultados en un DOM ya desmontado.
+**Problema real:** Un buscador de entregas dispara una petición HTTP en cada pulsación de tecla saturando el backend con respuestas fuera de orden, y al cambiar de pantalla antes de que expire el `setTimeout` de `debounce` la función intenta escribir resultados en un DOM ya desmontado.
 
-> **Modelo mental:** Tanto `debounce` como `throttle` envuelven una función mediante un closure que controla un temporizador en el *event loop*: `debounce` agrupa ráfagas reiniciando la cuenta atrás en cada llamada hasta que haya silencio durante `esperaMs`, mientras que `throttle` abre una puerta periódica dejando pasar a lo sumo una invocación cada `intervaloMs`.
+**Modelo mental:** Tanto `debounce` como `throttle` envuelven una función mediante un closure que controla un temporizador en el *event loop*: `debounce` agrupa ráfagas reiniciando la cuenta atrás en cada llamada hasta que haya silencio durante `esperaMs`, mientras que `throttle` abre una puerta periódica dejando pasar a lo sumo una invocación cada `intervaloMs`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Debounce:** Técnica que pospone la ejecución de una función hasta que transcurre un período de inactividad sin nuevas invocaciones.
 - **Throttle:** Técnica que limita la frecuencia máxima de ejecución de una función a una vez por cada ventana de tiempo definida.
 - **Cancelación (`cancel()`):** Operación que ejecuta `clearTimeout` sobre el temporizador pendiente para impedir invocaciones tras desmontar un componente.
@@ -50,8 +47,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-frecuencia
@@ -112,12 +107,11 @@ Al finalizar este tema podrás:
 - Instrumentar aciertos de caché (`estadisticas()`) para medir si la memoización realmente ahorra cómputo en escenarios repetitivos.
 - Reconocer cuándo una función impura, dependiente del tiempo o con entradas de alta cardinalidad no debe memoizarse.
 
-> **Problema real:** Una caché en memoria sin límite de entradas crece durante horas en una aplicación de despacho hasta agotar el heap del navegador, o devuelve tarifas obsoletas porque memoizó una función que dependía de una tasa externa mutable en lugar de solo sus argumentos.
+**Problema real:** Una caché en memoria sin límite de entradas crece durante horas en una aplicación de despacho hasta agotar el heap del navegador, o devuelve tarifas obsoletas porque memoizó una función que dependía de una tasa externa mutable en lugar de solo sus argumentos.
 
-> **Modelo mental:** En JavaScript, `Map` preserva el orden de inserción, de modo que `cache.keys().next().value` entrega en $O(1)$ la clave más antigua para aplicar expulsión FIFO; sin embargo, la memoización solo es matemáticamente válida para funciones puras (mismos argumentos → mismo resultado) cuyo coste de ejecución supere al de serializar la clave (`JSON.stringify(args)`).
+**Modelo mental:** En JavaScript, `Map` preserva el orden de inserción, de modo que `cache.keys().next().value` entrega en $O(1)$ la clave más antigua para aplicar expulsión FIFO; sin embargo, la memoización solo es matemáticamente válida para funciones puras (mismos argumentos → mismo resultado) cuyo coste de ejecución supere al de serializar la clave (`JSON.stringify(args)`).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Memoización:** Caché de resultados de una función pura indexada por sus argumentos para evitar recalcular llamadas idénticas.
 - **Caché acotada (evicción FIFO):** Estructura con un límite máximo de entradas que descarta la más antigua cuando alcanza su capacidad.
 - **Cardinalidad de entradas:** Cantidad de combinaciones distintas de argumentos que recibe la función; si casi ninguna se repite, la caché solo añade consumo de memoria y latencia.
@@ -128,8 +122,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-memoizacion
@@ -186,12 +178,11 @@ Al finalizar este tema podrás:
 - Intercambiar mensajes tipados con `solicitudId`, gestionar errores y garantizar el cierre del worker con `finally(() => worker.terminate())`.
 - Exponer una función `cancelar()` que aborte cálculos obsoletos cuando el usuario cambia los parámetros antes de recibir la respuesta.
 
-> **Problema real:** Al ordenar decenas de miles de distancias de rutas en el hilo principal, los botones y animaciones de la página se congelan durante cientos de milisegundos, y al lanzar un segundo cálculo sin terminar el anterior se acumulan workers activos consumiendo RAM.
+**Problema real:** Al ordenar decenas de miles de distancias de rutas en el hilo principal, los botones y animaciones de la página se congelan durante cientos de milisegundos, y al lanzar un segundo cálculo sin terminar el anterior se acumulan workers activos consumiendo RAM.
 
-> **Modelo mental:** Un Web Worker corre en un hilo separado del sistema operativo con su propio *event loop* y heap de V8, sin acceso al DOM; `postMessage` serializa los datos mediante el algoritmo *Structured Clone* (o transfiere `ArrayBuffer` sin copiar) y `worker.terminate()` detiene de inmediato el hilo y libera su memoria.
+**Modelo mental:** Un Web Worker corre en un hilo separado del sistema operativo con su propio *event loop* y heap de V8, sin acceso al DOM; `postMessage` serializa los datos mediante el algoritmo *Structured Clone* (o transfiere `ArrayBuffer` sin copiar) y `worker.terminate()` detiene de inmediato el hilo y libera su memoria.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Web Worker:** Hilo de ejecución en segundo plano aislado del DOM que permite ejecutar JavaScript intensivo en CPU sin bloquear el renderizado.
 - **Structured Clone:** Algoritmo usado por `postMessage` para copiar estructuras de datos (objetos, arrays, `Map`, `Date`) entre hilos de forma segura.
 - **Terminación (`worker.terminate()`):** Cierre inmediato de un worker desde el hilo principal para liberar recursos o cancelar trabajo obsoleto.
@@ -202,8 +193,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-web-worker
@@ -241,7 +230,7 @@ export function optimizarRuta(distancias, solicitudId) {
 npm run dev
 ```
 
-> **Trampa común:** Mover tareas triviales a un Web Worker creando un `new Worker(...)` por cada pequeña llamada sin medir: el coste de arrancar el hilo y clonar datos grandes con `postMessage` puede superar al tiempo del propio cálculo si no se justifica o no se reutiliza el worker.
+**Trampa común:** Mover tareas triviales a un Web Worker creando un `new Worker(...)` por cada pequeña llamada sin medir: el coste de arrancar el hilo y clonar datos grandes con `postMessage` puede superar al tiempo del propio cálculo si no se justifica o no se reutiliza el worker.
 
 #### Ejercicio verificable 3
 
@@ -264,12 +253,11 @@ Al finalizar este tema podrás:
 - Aplicar el ciclo disciplinado de profiling (grabar escenario reproducible → localizar cuello real → aplicar un solo cambio → volver a medir y comparar).
 - Distinguir una tarea larga (*Long Task* > 50 ms) de optimizaciones prematuras sin evidencia numérica.
 
-> **Problema real:** Un equipo reescribe una función auxiliar suponiendo que es lenta, pero la aplicación sigue tardando 180 ms por pulsación porque el cuello real en el flame chart era el re-renderizado completo de 10 000 nodos DOM en cada tecla y no el filtro en memoria.
+**Problema real:** Un equipo reescribe una función auxiliar suponiendo que es lenta, pero la aplicación sigue tardando 180 ms por pulsación porque el cuello real en el flame chart era el re-renderizado completo de 10 000 nodos DOM en cada tecla y no el filtro en memoria.
 
-> **Modelo mental:** El panel **Performance** de DevTools muestrea la pila de llamadas de V8 y las fases de renderizado (Scripting, Layout, Paint) en una línea de tiempo; `performance.measure("filtro-app", ...)` inserta una barra etiquetada en la pista *Timings* para cruzar exactamente tus marcas de negocio con los picos de CPU.
+**Modelo mental:** El panel **Performance** de DevTools muestrea la pila de llamadas de V8 y las fases de renderizado (Scripting, Layout, Paint) en una línea de tiempo; `performance.measure("filtro-app", ...)` inserta una barra etiquetada en la pista *Timings* para cruzar exactamente tus marcas de negocio con los picos de CPU.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Flame chart:** Gráfica temporal donde el eje horizontal muestra la duración y el vertical la profundidad de la pila de llamadas de funciones.
 - **User Timing API (`performance.mark` / `measure`):** API estándar de alta resolución para registrar marcas personalizadas visibles en DevTools y telemetría.
 - **Long Task:** Tarea del hilo principal que supera los 50 ms y retrasa la respuesta a interacciones del usuario.
@@ -291,8 +279,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-profiling
@@ -331,7 +317,7 @@ mkdir src docs
 npm run dev
 ```
 
-> **Trampa común:** Hacer profiling con varias pestañas pesadas abiertas, extensiones de Chrome activas o aplicando tres cambios a la vez antes de volver a medir: el ruido externo y los cambios múltiples impiden saber qué modificación mejoró o empeoró realmente la métrica.
+**Trampa común:** Hacer profiling con varias pestañas pesadas abiertas, extensiones de Chrome activas o aplicando tres cambios a la vez antes de volver a medir: el ruido externo y los cambios múltiples impiden saber qué modificación mejoró o empeoró realmente la métrica.
 
 #### Ejercicio verificable 4
 
@@ -354,12 +340,11 @@ Al finalizar este tema podrás:
 - Relacionar cada métrica con su síntoma observable (carga del elemento principal, saltos de layout y latencia de interacción).
 - Diferenciar datos de laboratorio (Lighthouse / DevTools) de datos de campo (RUM) recogidos en dispositivos reales.
 
-> **Problema real:** Una aplicación obtiene 98 en Lighthouse en el portátil del desarrollador, pero los usuarios en móviles reales sufren saltos bruscos de pantalla (`CLS` alto) al cargarse un banner sin altura reservada y botones que tardan 400 ms en responder (`INP` pobre) cuando interactúan con la lista.
+**Problema real:** Una aplicación obtiene 98 en Lighthouse en el portátil del desarrollador, pero los usuarios en móviles reales sufren saltos bruscos de pantalla (`CLS` alto) al cargarse un banner sin altura reservada y botones que tardan 400 ms en responder (`INP` pobre) cuando interactúan con la lista.
 
-> **Modelo mental:** Los Core Web Vitals traducen la física del navegador en tres umbrales centrados en el usuario: **LCP** mide cuándo se pinta el bloque principal visible (objetivo ≤ 2.5 s), **CLS** acumula desplazamientos inesperados de elementos ya pintados (objetivo ≤ 0.1) e **INP** mide la peor latencia desde un clic o tecla hasta el siguiente frame pintado (objetivo ≤ 200 ms).
+**Modelo mental:** Los Core Web Vitals traducen la física del navegador en tres umbrales centrados en el usuario: **LCP** mide cuándo se pinta el bloque principal visible (objetivo ≤ 2.5 s), **CLS** acumula desplazamientos inesperados de elementos ya pintados (objetivo ≤ 0.1) e **INP** mide la peor latencia desde un clic o tecla hasta el siguiente frame pintado (objetivo ≤ 200 ms).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **LCP (Largest Contentful Paint):** Tiempo desde el inicio de la navegación hasta que se renderiza el elemento de contenido más grande visible en el viewport.
 - **CLS (Cumulative Layout Shift):** Puntuación acumulada de desplazamientos visuales inesperados que ocurren durante la vida de la página.
 - **INP (Interaction to Next Paint):** Latencia representativa entre una interacción del usuario (clic, toque, tecla) y la actualización visual resultante en pantalla.
@@ -382,8 +367,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-web-vitals
@@ -417,7 +400,7 @@ npm run build
 npm run preview
 ```
 
-> **Trampa común:** Medir Core Web Vitals únicamente en modo desarrollo (`npm run dev`) o enviar en el payload de telemetría datos sensibles como direcciones o números de guía: el servidor de desarrollo no refleja el peso real de los chunks minificados y la telemetría de rendimiento nunca debe contener PII.
+**Trampa común:** Medir Core Web Vitals únicamente en modo desarrollo (`npm run dev`) o enviar en el payload de telemetría datos sensibles como direcciones o números de guía: el servidor de desarrollo no refleja el peso real de los chunks minificados y la telemetría de rendimiento nunca debe contener PII.
 
 #### Ejercicio verificable 5
 
@@ -436,4 +419,40 @@ npm run build
 npm run preview
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 11: Producción](/curso/javascript/11) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **JavaScript en producción — seguridad, memoria y compatibilidad**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Patrones avanzados y rendimiento** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Patrones avanzados y rendimiento** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Patrones avanzados y rendimiento** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

@@ -1,14 +1,10 @@
 # Módulo 0: Fundamentos y Angular CLI
 
-> **En palabras sencillas (desde cero absoluto):** Angular es un framework completo de Google para construir aplicaciones web grandes y ordenadas con TypeScript. Si nunca lo has tocado, imagina que en lugar de comprar madera, clavos y herramientas por separado, Angular CLI te entrega una **caja de herramientas completa ya ensamblada** donde cada pieza de pantalla es un componente **standalone** autosuficiente.
-
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Node.js LTS** (`node -v`), **npm** y **Visual Studio Code**.
 - Conviene tener nociones básicas de HTML, CSS y TypeScript (o JavaScript moderno).
 - En la Capa 2 del Tema 1 crearemos juntos tu proyecto Angular moderno dentro de `~/labs/angular/aurora-angular` usando `npx -p @angular/cli@21 ng new`.
-
-> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** dentro de una única carpeta viva: `~/labs/angular/aurora-angular`. Crearemos esta carpeta y tu entorno inicial paso a paso dentro de la Capa 2 del Tema 1; todos los módulos siguientes evolucionan sobre esta misma carpeta sin archivos fantasma.
 
 ## Aprende construyendo
 
@@ -25,25 +21,13 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `standalone`, `NgModule`, `bootstrapApplication`, `ApplicationConfig`, `Angular CLI`
 
-> **Problema real:** Un desarrollador nuevo descarga Angular por primera vez, sigue un tutorial antiguo de YouTube que habla de `app.module.ts` y pasa horas creyendo que su instalación falló porque ese archivo no existe en su proyecto recién creado.
+**Problema real:** Un desarrollador nuevo descarga Angular por primera vez, sigue un tutorial antiguo de YouTube que habla de `app.module.ts` y pasa horas creyendo que su instalación falló porque ese archivo no existe en su proyecto recién creado.
 
-> **Modelo mental:** Antes, cada pieza de Angular tenía que registrarse en una recepción central (`AppModule`) antes de poder entrar al edificio. Hoy, cada componente `standalone` lleva su propia credencial de acceso y declara directamente qué necesita para funcionar.
+**Modelo mental:** Antes, cada pieza de Angular tenía que registrarse en una recepción central (`AppModule`) antes de poder entrar al edificio. Hoy, cada componente `standalone` lleva su propia credencial de acceso y declara directamente qué necesita para funcionar.
 
-#### Glosario del tema
-
-**standalone**
-- **Definición técnica:** Componente, directiva o pipe que declara sus propias dependencias en `imports` sin pertenecer a ningún `NgModule`.
-- **En palabras sencillas:** Una pieza autosuficiente que trae su propia lista de herramientas sin depender de un archivo módulo central.
-- **Dónde se rompe la comparación:** Aunque no necesites `AppModule`, la aplicación sigue teniendo una configuración común (`app.config.ts`) para servicios globales como el enrutador.
-- **Ejemplo:** `@Component({ selector: 'app-saludo', standalone: true, template: '<p>Hola</p>' })` (desde Angular 19+, `standalone: true` es el valor por defecto y puede omitirse).
-- **Error típico:** Crear manualmente un `app.module.ts` en proyectos modernos o intentar registrar un componente standalone dentro de `declarations: []`.
-
-**bootstrapApplication**
-- **Definición técnica:** Función de arranque en `src/main.ts` que monta el componente raíz junto con su `ApplicationConfig`.
-- **En palabras sencillas:** El interruptor principal que enciende la aplicación en el navegador usando un componente inicial y su configuración.
-- **Dónde se rompe la comparación:** No crea servicios por arte de magia; cualquier proveedor global debe declararse en `providers` dentro de `app.config.ts`.
-- **Ejemplo:** `bootstrapApplication(App, appConfig).catch(err => console.error(err));`.
-- **Error típico:** Registrar proveedores HTTP o de rutas en el componente raíz cuando deberían vivir en `app.config.ts`.
+#### Conceptos clave
+- **standalone:** Componente, directiva o pipe que declara sus propias dependencias en `imports` sin pertenecer a ningún `NgModule`.
+- **bootstrapApplication:** Función de arranque en `src/main.ts` que monta el componente raíz junto con su `ApplicationConfig`.
 
 #### CÓMO FUNCIONA
 
@@ -84,22 +68,6 @@ CREATE aurora-angular/src/app/app.ts
 
 Respuesta: En `src/app/app.config.ts`, dentro del arreglo `providers` de `appConfig`.
 
-
-[Laboratorio visual interactivo: Estado inmutable, actualizaciones en cola y commits DOM](/visuals/temas/react/ciclo-render-estado.html)
-
-
-> **En 60 segundos:** **Qué resuelve:** desarrollar aplicaciones web empresariales completas con arquitectura consistente, TypeScript estricto, Signals y componentes `standalone`. **Úsalo** cuando valoras estructura, formularios potentes y rendimiento predecible. **Evita** seguir tutoriales viejos con `NgModules` en proyectos nuevos.
-
-> **Sí vs No:**
-> - Sí — Usa componentes `standalone`, `signal()` / `computed()` para estado local síncrono, RxJS para flujos asíncronos complejos y `OnPush`.
-> - No — Olvidar desuscribir observables manuales (`takeUntilDestroyed()` / `async` pipe) ni llamar funciones pesadas sin memoizar en plantillas.
-
-> **Predice antes de ejecutar:** En Angular moderno (19/20/21+), ¿necesitas crear un archivo `app.module.ts` con `@NgModule` para que funcione un componente nuevo?
->
-> Respuesta: **No.** Los componentes son `standalone` por defecto y el arranque global vive limpio en `bootstrapApplication` + `src/app/app.config.ts`.
-
-> **Consejo de comunidad y producción:** **Fernando Herrera** y la comunidad de Angular en español insisten en adoptar Signals + control flow nativo (`@if`, `@for` con `track`) desde el primer proyecto: simplifican radicalmente la curva de aprendizaje. Referente en YouTube: [Fernando Herrera](https://www.youtube.com/@fernandoherrera).
-
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
 No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LTS, npm y Angular CLI (@angular/cli)** según tu sistema operativo:
@@ -115,8 +83,7 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LT
 node -v && npx ng version
 ```
 
-> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
-
+**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
 
 [Laboratorio visual interactivo: Angular Signals y Change Detection Granular](/visuals/temas/angular/signals-change-detection-lab.html)
 
@@ -126,12 +93,47 @@ node -v && npx ng version
 - **Componentes standalone y encapsulación limpia:** define estilos con `:host`, variables CSS de diseño (*design tokens*), `display: grid`/`flex` responsive y evita selectores profundos que acoplen componentes hijos.
 - **Accesibilidad desde la plantilla:** usa etiquetas `<label for>`, atributos ARIA solo cuando el HTML nativo no baste y gestión explícita de foco al abrir diálogos o cambiar de ruta.
 
+#### Vista previa visual: Interpolación `{{ }}` y Property Binding `[disabled]`
+
+Así luce en pantalla un componente Angular `standalone` básico enlazando datos del componente con su plantilla HTML:
+
+```preview
+<style>
+  .card { max-width: 340px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: #fff; }
+  button { margin-top: 8px; padding: 6px 12px; border-radius: 6px; border: 0; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+</style>
+<section class="card">
+  <div class="head">
+    <strong id="titulo"></strong>
+    <span class="pill" id="estado"></span>
+  </div>
+  <p style="margin:0;font-size:13px">Destino: <strong id="destino"></strong></p>
+  <button id="btn">Marcar como entregado</button>
+</section>
+<script>
+  // Equivalente visual de @Component standalone con {{ titulo }} y [disabled]="entregado"
+  let entregado = false;
+  const titulo = 'Guía RF-4471', destino = 'Bogotá · Zona Norte';
+  const btn = document.getElementById('btn'), estado = document.getElementById('estado');
+  document.getElementById('titulo').textContent = titulo;
+  document.getElementById('destino').textContent = destino;
+  function sync() {
+    estado.textContent = entregado ? 'Entregado' : 'En tránsito';
+    btn.disabled = entregado;
+    btn.textContent = entregado ? '✓ Entregado' : 'Marcar como entregado';
+  }
+  btn.onclick = () => { entregado = true; sync(); };
+  sync();
+</script>
+```
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: ninguno (creamos la carpeta y tu entorno inicial paso a paso en el bloque de abajo).
 
 #### Paso 0 — Crea tu proyecto Angular moderno en tu carpeta viva (solo la primera vez)
 
@@ -142,7 +144,7 @@ npx -p @angular/cli@21 ng new aurora-angular --standalone --style=scss --routing
 cd aurora-angular
 ```
 
-> **Verificación:** Ya cuentas con `src/main.ts`, `src/app/app.config.ts` y `src/app/app.ts` dentro de `~/labs/angular/aurora-angular` (sin `app.module.ts` heredado).
+**Verificación:** Ya cuentas con `src/main.ts`, `src/app/app.config.ts` y `src/app/app.ts` dentro de `~/labs/angular/aurora-angular` (sin `app.module.ts` heredado).
 
 #### Paso 1 · Verifica tu entorno
 Ejecuta `node -v` y `npm -v` en tu terminal para confirmar Node.js LTS (20+ o 24 LTS) y npm disponibles.
@@ -193,18 +195,12 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `interpolación`, `property binding`, `event binding`, `XSS`
 
-> **Problema real:** Un formulario de envío tiene `[disabled]` mal escrito como `disabled="{{ bloqueado }}"`. Como `"false"` como texto sigue siendo una cadena no vacía (truthy), el botón queda bloqueado permanentemente aunque `bloqueado` sea `false`.
+**Problema real:** Un formulario de envío tiene `[disabled]` mal escrito como `disabled="{{ bloqueado }}"`. Como `"false"` como texto sigue siendo una cadena no vacía (truthy), el botón queda bloqueado permanentemente aunque `bloqueado` sea `false`.
 
-> **Modelo mental:** La interpolación `{{ }}` convierte cualquier dato en texto impreso en una etiqueta de papel. El property binding `[ ]` conecta directamente un cable eléctrico con la propiedad real (booleano, número u objeto) del elemento HTML.
+**Modelo mental:** La interpolación `{{ }}` convierte cualquier dato en texto impreso en una etiqueta de papel. El property binding `[ ]` conecta directamente un cable eléctrico con la propiedad real (booleano, número u objeto) del elemento HTML.
 
-#### Glosario del tema
-
-**property binding**
-- **Definición técnica:** Sintaxis `[propiedad]="expresión"` que asigna el valor tipado de una expresión TypeScript directamente a una propiedad del DOM o de un componente hijo.
-- **En palabras sencillas:** Pasar el valor real (número, booleano u objeto) sin convertirlo primero en texto.
-- **Dónde se rompe la comparación:** Algunos atributos HTML como `aria-label` o `colspan` no tienen propiedad equivalente con el mismo nombre y requieren el prefijo `[attr.aria-label]`.
-- **Ejemplo:** `<button [disabled]="cargando()">Guardar</button>`.
-- **Error típico:** Usar `disabled="{{ cargando() }}"` y esperar que `"false"` habilite el botón.
+#### Conceptos clave
+- **property binding:** Sintaxis `[propiedad]="expresión"` que asigna el valor tipado de una expresión TypeScript directamente a una propiedad del DOM o de un componente hijo.
 
 #### CÓMO FUNCIONA
 
@@ -242,8 +238,6 @@ Respuesta: Porque la interpolación siempre produce un `string`; en HTML, la pre
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Enlaza propiedad, texto y evento en una plantilla
 Prueba esta plantilla mínima en un componente standalone:
@@ -295,18 +289,12 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `unknown`, `any`, `never`, `utility types`, `narrowing`
 
-> **Problema real:** Un servicio usa `any` para leer la respuesta de una API de pagos. Al cambiar `total` por `amountCents` en el backend, Angular compila sin errores y la aplicación muestra `NaN` en producción.
+**Problema real:** Un servicio usa `any` para leer la respuesta de una API de pagos. Al cambiar `total` por `amountCents` en el backend, Angular compila sin errores y la aplicación muestra `NaN` en producción.
 
-> **Modelo mental:** `any` es apagar el detector de metales del aeropuerto: deja pasar todo sin revisar. `unknown` es una caja cerrada que te obliga a inspeccionar qué hay dentro antes de usar su contenido.
+**Modelo mental:** `any` es apagar el detector de metales del aeropuerto: deja pasar todo sin revisar. `unknown` es una caja cerrada que te obliga a inspeccionar qué hay dentro antes de usar su contenido.
 
-#### Glosario del tema
-
-**unknown**
-- **Definición técnica:** Tipo superior seguro en TypeScript que admite cualquier valor pero impide operar sobre él hasta estrechar su tipo (*narrowing*).
-- **En palabras sencillas:** Un contenedor temporal que dice «no sé qué llegó aquí; compruébalo antes de tocar sus propiedades».
-- **Dónde se rompe la comparación:** Si haces `valor as MiTipo` sin validar en tiempo de ejecución, engañas al compilador y pierdes la seguridad real.
-- **Ejemplo:** `if (typeof payload === 'object' && payload !== null && 'id' in payload) { ... }`.
-- **Error típico:** Convertir `unknown` a otro tipo con `as` en vez de verificarlo con un type guard.
+#### Conceptos clave
+- **unknown:** Tipo superior seguro en TypeScript que admite cualquier valor pero impide operar sobre él hasta estrechar su tipo (*narrowing*).
 
 #### CÓMO FUNCIONA
 
@@ -331,7 +319,7 @@ function etiquetaEstado(estado: EstadoPedido): string {
 }
 ```
 
-> **Trampa común:** Evita `any` como atajo cuando el compilador se queja en una suscripción o evento; usa `unknown` en entradas externas y `Partial<T>` o `Pick<T, K>` para formularios de actualización.
+**Trampa común:** Evita `any` como atajo cuando el compilador se queja en una suscripción o evento; usa `unknown` en entradas externas y `Partial<T>` o `Pick<T, K>` para formularios de actualización.
 
 #### Checkpoint 3.1
 Si añades `{ tipo: 'cancelado' }` a `EstadoPedido` sin agregar su `case` en `etiquetaEstado`, ¿qué ocurre al compilar?
@@ -342,8 +330,6 @@ Respuesta: TypeScript falla en la asignación `const exhaustivo: never = estado;
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea un modelo derivado con Utility Types
 ```ts
@@ -385,18 +371,12 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `AOT`, `JIT`, `tree-shaking`, `ng build`
 
-> **Problema real:** Una plantilla llama a `{{ usuario.nombree }}` con un error de escritura. Sin verificación estática de plantillas, el fallo solo se vería al abrir esa pantalla exacta en producción; con AOT y verificación estricta, el build falla de inmediato antes de desplegar.
+**Problema real:** Una plantilla llama a `{{ usuario.nombree }}` con un error de escritura. Sin verificación estática de plantillas, el fallo solo se vería al abrir esa pantalla exacta en producción; con AOT y verificación estricta, el build falla de inmediato antes de desplegar.
 
-> **Modelo mental:** JIT es enviar la receta y todos los utensilios de cocina al cliente para que cocine al llegar a casa. AOT es preparar el plato en la cocina profesional durante el `build` y entregar solo lo listo para servir.
+**Modelo mental:** JIT es enviar la receta y todos los utensilios de cocina al cliente para que cocine al llegar a casa. AOT es preparar el plato en la cocina profesional durante el `build` y entregar solo lo listo para servir.
 
-#### Glosario del tema
-
-**AOT (Ahead-of-Time)**
-- **Definición técnica:** Modo de compilación por defecto en Angular que traduce plantillas HTML y decoradores a instrucciones JavaScript antes de distribuir el bundle al navegador.
-- **En palabras sencillas:** Compilar las pantallas durante la construcción del proyecto en tu máquina o CI, no en el celular del usuario.
-- **Dónde se rompe la comparación:** En compilación AOT las expresiones de plantilla siguen necesitando miembros públicos o visibles para la plantilla (`protected` o `public`, nunca `private` en versiones antiguas aunque en modernas `protected` es ideal).
-- **Ejemplo:** Ejecutar `ng build` genera código ya compilado en `dist/` y elimina el compilador de Angular del paquete final.
-- **Error típico:** Ignorar advertencias de `strictTemplates` creyendo que solo importan los archivos `.ts`.
+#### Conceptos clave
+- **AOT (Ahead-of-Time):** Modo de compilación por defecto en Angular que traduce plantillas HTML y decoradores a instrucciones JavaScript antes de distribuir el bundle al navegador.
 
 #### CÓMO FUNCIONA
 
@@ -408,7 +388,7 @@ flowchart LR
   T --> D["dist/ optimizado sin compilador JIT"]
 ```
 
-> **Trampa común:** Marcar métodos usados desde el HTML como `private` rompe la compilación AOT estricta; usa `protected` para miembros exclusivos de la plantilla o `readonly` para signals públicos de lectura.
+**Trampa común:** Marcar métodos usados desde el HTML como `private` rompe la compilación AOT estricta; usa `protected` para miembros exclusivos de la plantilla o `readonly` para signals públicos de lectura.
 
 #### Checkpoint 4.1
 ¿Cuál es la principal ventaja en el navegador de usuario al compilar con AOT en `ng build`?
@@ -419,8 +399,6 @@ Respuesta: El navegador descarga código ya compilado y optimizado sin incluir e
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Comprueba el bundle AOT generado
 Ejecuta `npm run build` en la carpeta `web/` del proyecto y observa los chunks iniciales y perezosos (`lazy chunks`) generados en `dist/`.
@@ -453,4 +431,40 @@ En equipos profesionales, la combinación de proyectos `standalone`, `strictTemp
 
 Al terminar este módulo debes poder crear un componente standalone desde cero, diferenciar `{{ }}` de `[propiedad]`, proteger entradas externas con `unknown` y verificar el bundle compilado con AOT sin errores.
 
-> **Hacia dónde vamos:** En el [Módulo 1: Componentes](/curso/angular/1) continuarás dentro de tu misma carpeta viva `~/labs/angular/aurora-angular` (sin empezar en carpetas desconectadas) para avanzar hacia **Componentes, plantillas y data binding**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Fundamentos y Angular CLI** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Fundamentos y Angular CLI** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Fundamentos y Angular CLI** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

@@ -6,26 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Señales elementales u(t), δ(t), r(t) y desplazamientos temporales",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-senales-elementales-u-t-t-r-t-y-desplazamientos-temporales"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -36,26 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Propiedades LTI, respuesta al impulso h(t) y convolución",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-propiedades-lti-respuesta-al-impulso-h-t-y-convolucion"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -66,26 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Definición integral, tabla demostrada y Teorema del Valor Final",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-definicion-integral-tabla-demostrada-y-teorema-del-valor-final"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -96,26 +129,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Los 3 casos de transformada inversa y modelado de circuitos en s",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-los-3-casos-de-transformada-inversa-y-modelado-de-circuitos-en-s"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -126,26 +170,37 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Armónicos de Fourier, espectro X(jω) y filtrado de frecuencias",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-armonicos-de-fourier-espectro-x-j-y-filtrado-de-frecuencias"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -156,26 +211,37 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Nyquist-Shannon, filtro antialiasing y resolución ADC",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-nyquist-shannon-filtro-antialiasing-y-resolucion-adc"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -186,26 +252,37 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Operador retardo z⁻¹, círculo unitario |z| < 1 y filtro exponencial",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-operador-retardo-z-circulo-unitario-z-1-y-filtro-exponencial"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -216,26 +293,37 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Masa-resorte-amortiguador, tanques y analogías entre dominios",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-masa-resorte-amortiguador-tanques-y-analogias-entre-dominios"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -246,26 +334,37 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Lazo 4–20 mA (cero vivo) y control seguro de motores trifásicos",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-lazo-4-20-ma-cero-vivo-y-control-seguro-de-motores-trifasicos"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -276,26 +375,37 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Etapas, transiciones, divergencias O/Y y reglas de evolución",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-etapas-transiciones-divergencias-o-y-y-reglas-de-evolucion"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -306,26 +416,37 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Ciclo de barrido (Scan Cycle), Ladder, Structured Text y bloques FB/DB",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-ciclo-de-barrido-scan-cycle-ladder-structured-text-y-bloques-fb-db"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -336,26 +457,37 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Pirámide ISA-95, Modbus/OPC UA, SCADA vs DCS e ISA-88",
+     "title": "Teoría puntual y representación visual",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-piramide-isa-95-modbus-opc-ua-scada-vs-dcs-e-isa-88"
+      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "title": "Ejemplos resueltos paso a paso",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
      },
      "sources": [],
      "courseSources": []

@@ -1,7 +1,5 @@
 # Módulo 8: Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN
 
-> **De dónde venimos:** En el [Módulo 7: Funciones de ventana](/curso/sql/7) dejaste listo en `~/labs/sql/tienda-aurora`: *Consultas analíticas de top productos por categoría, venta acumulada y variación entre pedidos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN**.
-
 ## Aprende construyendo
 
 ### Tema 1: Cómo funciona un índice B-Tree y cómo leer EXPLAIN QUERY PLAN · Avanzado · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - crear el índice sobre `pedidos(cliente_id, creado_en)`: Acelera el historial de pedidos de cada cliente
 - medir después con `explain query plan`: Verificas objetivamente el cambio de `SCAN` a `SEARCH USING INDEX`
 
-> **Antes de empezar:** Sin un índice, buscar un pedido por `cliente_id` obliga al motor a leer TODAS las filas de la tabla una por una (*Full Table Scan*).
+**Problema real:** La app va rápida con 100 pedidos en desarrollo, pero al llegar a 2 millones de pedidos cada búsqueda tarda 4 segundos.
 
-> **Problema real:** La app va rápida con 100 pedidos en desarrollo, pero al llegar a 2 millones de pedidos cada búsqueda tarda 4 segundos.
-
-> **Modelo mental:** Un **índice B-Tree** es el índice alfabético al final de un libro: en vez de leer las 1 000 páginas (`SCAN`), saltas directo a la página exacta en 3 pasos (`SEARCH`).
+**Modelo mental:** Un **índice B-Tree** es el índice alfabético al final de un libro: en vez de leer las 1 000 páginas (`SCAN`), saltas directo a la página exacta en 3 pasos (`SEARCH`).
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Crear el índice sobre `pedidos(cliente_id, creado_en)`:** Acelera el historial de pedidos de cada cliente.
 3. **Medir DESPUÉS con `EXPLAIN QUERY PLAN`:** Verificas objetivamente el cambio de `SCAN` a `SEARCH USING INDEX`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`SCAN` vs `SEARCH`:** `SCAN` recorre toda la tabla; `SEARCH` salta directo mediante un índice.
 - **Índice B-Tree:** Estructura de árbol balanceado ordenada que permite búsquedas por igualdad (`=`) y rango (`<`, `>`, `BETWEEN`) en `O(log n)`.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `25_indices_explain.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 aurora.db < 25_indices_explain.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `25_indices_explain.sql`:
 
@@ -66,18 +60,15 @@ sqlite3 aurora.db < 25_indices_explain.sql
 
 La salida muestra `SEARCH pedidos USING INDEX idx_pedidos_cliente_fecha (cliente_id=?)` y ni siquiera necesita ordenar en memoria porque el índice ya está ordenado por `creado_en DESC`.
 
-> **Salida esperada:**
-> ```text
-> SEARCH pedidos USING INDEX idx_pedidos_cliente_fecha (cliente_id=?)
-> ```
+**Salida esperada:**
+```text
+SEARCH pedidos USING INDEX idx_pedidos_cliente_fecha (cliente_id=?)
+```
 
 > **Trampa común:** Crear 15 índices sobre una tabla donde se escriben miles de filas por segundo: cada `INSERT`/`UPDATE`/`DELETE` debe actualizar todos los índices, haciendo lentas las escrituras.
 
-> **Si algo falla:**
-> - **En PostgreSQL:** Usa `EXPLAIN (ANALYZE, BUFFERS) SELECT ...` para ver tiempos reales y páginas leídas de disco vs caché.
-
-> **Dudas frecuentes:**
-> - *¿Debo indexar siempre las claves foráneas (`cliente_id`, `pedido_id`)?* Sí: ni SQLite ni PostgreSQL crean índices automáticos sobre columnas `FOREIGN KEY`.
+**Si algo falla:**
+- **En PostgreSQL:** Usa `EXPLAIN (ANALYZE, BUFFERS) SELECT ...` para ver tiempos reales y páginas leídas de disco vs caché.
 
 #### Ejercicio verificable 1
 En `EXPLAIN QUERY PLAN`, ¿qué diferencia clave indica que tu índice está funcionando correctamente?
@@ -97,11 +88,9 @@ Al terminar este tema sabrás:
 - escribir condiciones *sargables*: En vez de `WHERE strftime("%Y", creado_en) = "2026"`, escribe `WHERE creado_en >= "2026-01-01" AND creado_en < "2027-01-01"`
 - verificar el índice `(categoria, precio_centavos)` en `aurora.db`: Comprueba `SEARCH` con `EXPLAIN QUERY PLAN`
 
-> **Antes de empezar:** El orden de las columnas dentro de un índice compuesto `(a, b)` importa muchísimo: un índice en `(cliente_id, creado_en)` sirve para filtrar por `cliente_id`, pero NO si filtras solo por `creado_en`.
+**Problema real:** Un equipo crea `INDEX(fecha, cliente_id)` y luego busca por `WHERE cliente_id = 1` sin fecha, preguntándose por qué el índice no se usa.
 
-> **Problema real:** Un equipo crea `INDEX(fecha, cliente_id)` y luego busca por `WHERE cliente_id = 1` sin fecha, preguntándose por qué el índice no se usa.
-
-> **Modelo mental:** Piensa en una guía telefónica ordenada por `(Apellido, Nombre)`: puedes buscar rápido por «López» o por «López, Ana», pero buscar a todas las «Ana» sin saber el apellido te obliga a leer todo el libro. Y recuerda la regla **Equality before Range**: pon primero columnas de `=` y luego las de rango (`>`, `BETWEEN`).
+**Modelo mental:** Piensa en una guía telefónica ordenada por `(Apellido, Nombre)`: puedes buscar rápido por «López» o por «López, Ana», pero buscar a todas las «Ana» sin saber el apellido te obliga a leer todo el libro. Y recuerda la regla **Equality before Range**: pon primero columnas de `=` y luego las de rango (`>`, `BETWEEN`).
 
 #### Cómo funciona
 
@@ -115,8 +104,7 @@ flowchart LR
 2. **Escribir condiciones *sargables*:** En vez de `WHERE strftime("%Y", creado_en) = "2026"`, escribe `WHERE creado_en >= "2026-01-01" AND creado_en < "2027-01-01"`.
 3. **Verificar el índice `(categoria, precio_centavos)` en `aurora.db`:** Comprueba `SEARCH` con `EXPLAIN QUERY PLAN`.
 
-#### Glosario del tema
-- **Consulta *sargable*:** Consulta escrita sin envolver la columna en funciones para que el motor pueda aprovechar un índice B-Tree.
+#### Conceptos clave
 - **Prefijo izquierdo:** Un índice compuesto `(a, b, c)` acelera búsquedas por `(a)`, `(a, b)` o `(a, b, c)`, pero no por `(b)` solo.
 
 </details>
@@ -125,8 +113,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `26_indice_compuesto.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 aurora.db < 26_indice_compuesto.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `26_indice_compuesto.sql`:
 
@@ -148,18 +134,15 @@ sqlite3 aurora.db < 26_indice_compuesto.sql
 
 Tanto `categoria = "Tecnologia"` (igualdad) como `precio_centavos >= 5000` (rango) se resuelven directamente navegando el B-Tree.
 
-> **Salida esperada:**
-> ```text
-> SEARCH productos USING INDEX idx_productos_cat_precio (categoria=? AND precio_centavos>?)
-> ```
+**Salida esperada:**
+```text
+SEARCH productos USING INDEX idx_productos_cat_precio (categoria=? AND precio_centavos>?)
+```
 
 > **Trampa común:** Envolver la columna indexada en una función (`WHERE UPPER(categoria) = "TECNOLOGIA"`): anula el índice B-Tree normal.
 
-> **Si algo falla:**
-> - **Si necesitas buscar por `LOWER(email)`:** Crea un índice de expresión (`CREATE INDEX idx_email_lower ON clientes(LOWER(email))`).
-
-> **Dudas frecuentes:**
-> - *¿Cómo funciona un índice parcial?* `CREATE INDEX idx_activos ON pedidos(creado_en) WHERE estado = "PENDIENTE"` indexa solo el pequeño subconjunto activo.
+**Si algo falla:**
+- **Si necesitas buscar por `LOWER(email)`:** Crea un índice de expresión (`CREATE INDEX idx_email_lower ON clientes(LOWER(email))`).
 
 #### Ejercicio verificable 2
 En un índice compuesto `(categoria, precio_centavos)`, ¿por qué conviene colocar la columna usada con `=` antes que la columna usada con `>=`?
@@ -179,11 +162,9 @@ Al terminar este tema sabrás:
 - conocer `include (nombre)` en postgresql: Permite añadir columnas de carga útil sin inflar la clave de ordenamiento del B-Tree
 - no abusar de covering indexes gigantes: Aumentan el tamaño del índice en RAM y el costo de escritura
 
-> **Antes de empezar:** Cuando un índice ya contiene todas las columnas que pide el `SELECT`, el motor responde directamente desde el índice sin siquiera saltar a leer las páginas de la tabla.
+**Problema real:** Una consulta frecuente sobre el catálogo realiza miles de lecturas aleatorias al disco solo para traer `nombre` y `precio_centavos`.
 
-> **Problema real:** Una consulta frecuente sobre el catálogo realiza miles de lecturas aleatorias al disco solo para traer `nombre` y `precio_centavos`.
-
-> **Modelo mental:** Un **Covering Index** es cuando el resumen de la portada ya tiene el precio y el nombre, así que ni siquiera abres el expediente interior (`USING COVERING INDEX`).
+**Modelo mental:** Un **Covering Index** es cuando el resumen de la portada ya tiene el precio y el nombre, así que ni siquiera abres el expediente interior (`USING COVERING INDEX`).
 
 #### Cómo funciona
 
@@ -196,7 +177,7 @@ flowchart LR
 2. **Conocer `INCLUDE (nombre)` en PostgreSQL:** Permite añadir columnas de carga útil sin inflar la clave de ordenamiento del B-Tree.
 3. **No abusar de covering indexes gigantes:** Aumentan el tamaño del índice en RAM y el costo de escritura.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Covering Index:** Índice que incluye todas las columnas requeridas por una consulta, evitando leer la tabla principal (*Index-Only Scan*).
 
 </details>
@@ -205,8 +186,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `27_covering_index.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `26_indice_compuesto.sql` · Comando para probarlo: `sqlite3 aurora.db < 27_covering_index.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `27_covering_index.sql`:
 
@@ -225,18 +204,15 @@ sqlite3 aurora.db < 27_covering_index.sql
 
 Verás exactamente `USING COVERING INDEX idx_productos_cat_precio`: cero saltos a la tabla principal.
 
-> **Salida esperada:**
-> ```text
-> SEARCH productos USING COVERING INDEX idx_productos_cat_precio (categoria=?)
-> ```
+**Salida esperada:**
+```text
+SEARCH productos USING COVERING INDEX idx_productos_cat_precio (categoria=?)
+```
 
-> **Trampa común:** Hacer `SELECT *` en una consulta optimizada: rompe el Covering Index y obliga a leer la tabla entera.
+**Trampa común:** Hacer `SELECT *` en una consulta optimizada: rompe el Covering Index y obliga a leer la tabla entera.
 
-> **Si algo falla:**
-> - **En PostgreSQL:** Para que funcione `Index Only Scan`, `autovacuum` debe mantener actualizado el *visibility map* de la tabla.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo compensa un Covering Index?* En las 2 o 3 consultas de lectura más calientes del sistema.
+**Si algo falla:**
+- **En PostgreSQL:** Para que funcione `Index Only Scan`, `autovacuum` debe mantener actualizado el *visibility map* de la tabla.
 
 #### Ejercicio verificable 3
 ¿Qué significa que `EXPLAIN QUERY PLAN` muestre `USING COVERING INDEX`?
@@ -245,4 +221,40 @@ Verás exactamente `USING COVERING INDEX idx_productos_cat_precio`: cero saltos 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Índices estratégicos en aurora.db verificados antes y después con EXPLAIN QUERY PLAN* dentro de `~/labs/sql/tienda-aurora`. En el [Módulo 9: Transacciones y ACID](/curso/sql/9) continuaremos sobre estos mismos archivos para avanzar a **Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

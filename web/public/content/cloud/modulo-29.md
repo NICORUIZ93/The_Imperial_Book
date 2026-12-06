@@ -1,7 +1,5 @@
 # Módulo 29: Azure y GCP con Floci
 
-> **De dónde venimos:** En el [Módulo 28: Transfer Family](/curso/cloud/28) cerraste *Práctica verificable de Transfer Family*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Azure y GCP con Floci**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: floci-az — Blob Storage, Queue Storage, Table Storage, Cosmos DB, Functions · Avanzado · 45 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: portar la foto de prueba de entrega desde el bucket `pruebas-entrega` (Módulo 2, S3) hacia un contenedor de Azure Blob Storage usando `floci-az`, comparando ambos modelos de almacenamiento de objetos. Prerrequisitos: Módulo 2, `floci-az` corriendo (Módulo 0).
 
-> **Problema real:** Equipos que operan en entornos multi-cloud o migran workloads entre AWS y Azure suelen fallar al asumir que los conceptos de S3 se mapean 1:1 sin jerarquía de cuentas: en Azure, antes de crear contenedores o blobs, todo vive dentro de una Storage Account autenticada mediante Connection String o SAS/Entra ID.
+**Problema real:** Equipos que operan en entornos multi-cloud o migran workloads entre AWS y Azure suelen fallar al asumir que los conceptos de S3 se mapean 1:1 sin jerarquía de cuentas: en Azure, antes de crear contenedores o blobs, todo vive dentro de una Storage Account autenticada mediante Connection String o SAS/Entra ID.
 
-> **Modelo mental:** Mientras en AWS S3 el bucket es un espacio de nombres plano y global asociado a tu cuenta, en Azure Blob Storage la jerarquía es `Storage Account -> Container -> Blob`. `floci-az` emula localmente esa jerarquía en el puerto `4577` exponiendo `AZURE_STORAGE_CONNECTION_STRING` para que el CLI oficial `az` funcione sin tocar la nube real.
+**Modelo mental:** Mientras en AWS S3 el bucket es un espacio de nombres plano y global asociado a tu cuenta, en Azure Blob Storage la jerarquía es `Storage Account -> Container -> Blob`. `floci-az` emula localmente esa jerarquía en el puerto `4577` exponiendo `AZURE_STORAGE_CONNECTION_STRING` para que el CLI oficial `az` funcione sin tocar la nube real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Storage Account:** Recurso raíz en Azure que agrupa servicios de almacenamiento (Blob, Queue, Table y File) y provee el endpoint y clave en la cadena de conexión.
 - **Container (Azure Blob):** Unidad lógica equivalente a un bucket de S3 donde se organizan los blobs binarios o de texto.
 - **Connection String:** Cadena estructurada (`AccountName`, `AccountKey`, `BlobEndpoint`) utilizada por `az storage` y los SDKs de Azure para autenticar peticiones contra el emulador o servicio real.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: portar la foto de prueba de entrega desde el buc
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `az storage container create` sin haber evaluado `eval "$(floci az env)"` en la terminal actual; sin `AZURE_STORAGE_CONNECTION_STRING` apuntando al puerto `4577`, el CLI intenta autenticarse contra Azure real o falla pidiendo `--account-name` y sesión activa de `az login`.
 
@@ -70,11 +66,11 @@ Lista los blobs almacenados dentro del contenedor `pruebas-entrega` usando `az s
 #### Objetivos
 Al finalizar este tema podrás: modelar el mismo comando "confirmar entrega" de `DeliveryCommands` (Módulo 3, SQS) como un topic y suscripción de Google Cloud Pub/Sub usando `floci-gcp`. Prerrequisitos: Módulo 3, `floci-gcp` corriendo (Módulo 0).
 
-> **Problema real:** Al migrar mensajería de AWS SQS hacia GCP Pub/Sub, muchos desarrolladores publican mensajes en el topic esperando que queden guardados para leerlos luego y descubren que se perdieron: en Pub/Sub, si un mensaje se publica antes de crear la suscripción, no se almacena para futuros suscriptores.
+**Problema real:** Al migrar mensajería de AWS SQS hacia GCP Pub/Sub, muchos desarrolladores publican mensajes en el topic esperando que queden guardados para leerlos luego y descubren que se perdieron: en Pub/Sub, si un mensaje se publica antes de crear la suscripción, no se almacena para futuros suscriptores.
 
-> **Modelo mental:** A diferencia de SQS (donde produces y consumes directamente sobre una cola), Pub/Sub separa el canal de entrada (**Topic**, donde publican los productores) de los buzones de salida (**Subscriptions**, donde cada consumidor lee una copia independiente del flujo). Solo los mensajes publicados *después* de existir la suscripción se encolan en ella.
+**Modelo mental:** A diferencia de SQS (donde produces y consumes directamente sobre una cola), Pub/Sub separa el canal de entrada (**Topic**, donde publican los productores) de los buzones de salida (**Subscriptions**, donde cada consumidor lee una copia independiente del flujo). Solo los mensajes publicados *después* de existir la suscripción se encolan en ella.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Pub/Sub Topic:** Recurso nombrado donde los publicadores envían mensajes sin conocer cuántos ni qué consumidores los leerán.
 - **Subscription:** Entidad vinculada a un Topic que retiene y entrega copias de los mensajes publicados a un consumidor específico (modelo Pull o Push).
 - **Ack (`--auto-ack`):** Confirmación al broker de que el suscriptor procesó el mensaje correctamente para que no sea reentregado tras vencer el `ackDeadline`.
@@ -85,8 +81,6 @@ Al finalizar este tema podrás: modelar el mismo comando "confirmar entrega" de 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Publicar el mensaje con `gcloud pubsub topics publish` antes de ejecutar `gcloud pubsub subscriptions create`, u olvidar `export PUBSUB_EMULATOR_HOST=localhost:4588`: en el primer caso el mensaje se descarta porque no había suscriptores registrados; en el segundo, `gcloud` intenta conectarse a los servidores reales de Google Cloud y falla por falta de credenciales o proyecto.
 
@@ -128,11 +122,11 @@ Crea una segunda suscripción `delivery-commands-audit` sobre el mismo topic `de
 #### Objetivos
 Al finalizar este tema podrás: comprobar en vivo una diferencia arquitectónica real —no solo de nombres— entre SQS y GCP Pub/Sub usando los mismos flujos de RutaFlow construidos en los Temas 1 y 2. Prerrequisitos: Temas 1-2 de este módulo.
 
-> **Problema real:** Las tablas de "equivalencias multi-cloud" suelen inducir errores costosos de diseño: sustituir SQS por Pub/Sub pensando que ambos garantizan cola punto-a-punto o asumir que DynamoDB y Firestore comparten el mismo modelo de particionamiento provoca mensajes duplicados o consultas imposibles al portar un sistema.
+**Problema real:** Las tablas de "equivalencias multi-cloud" suelen inducir errores costosos de diseño: sustituir SQS por Pub/Sub pensando que ambos garantizan cola punto-a-punto o asumir que DynamoDB y Firestore comparten el mismo modelo de particionamiento provoca mensajes duplicados o consultas imposibles al portar un sistema.
 
-> **Modelo mental:** La equivalencia entre proveedores es alta en almacenamiento de objetos (S3 / Blob / Cloud Storage) y funciones serverless, pero diverge en mensajería y bases NoSQL: Pub/Sub combina publicación/suscripción con ordenamiento opcional por `ordering-key`, mientras SQS es una cola pura donde un solo consumidor retira cada mensaje (a menos que se combine con SNS).
+**Modelo mental:** La equivalencia entre proveedores es alta en almacenamiento de objetos (S3 / Blob / Cloud Storage) y funciones serverless, pero diverge en mensajería y bases NoSQL: Pub/Sub combina publicación/suscripción con ordenamiento opcional por `ordering-key`, mientras SQS es una cola pura donde un solo consumidor retira cada mensaje (a menos que se combine con SNS).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Fan-out nativo:** Capacidad de un servicio de mensajería para replicar cada mensaje entrante hacia múltiples suscripciones independientes sin componente intermedio adicional.
 - **Ordering key:** Clave en GCP Pub/Sub (`--ordering-key`) que garantiza entrega en orden para mensajes que comparten el mismo identificador (como un `shipmentId`).
 - **Modelo multi-modelo vs clave-valor:** Diferencia entre bases NoSQL como Cosmos DB (múltiples APIs/modelos), DynamoDB (clave de partición/orden explícita) y Firestore (colecciones y documentos jerárquicos).
@@ -147,9 +141,7 @@ No asumas que un servicio "equivalente" en otra nube se comporta igual: S3/Blob 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
-
-> **Trampa común:** Usar `--ordering-key` al publicar en una suscripción creada sin ordenamiento habilitado (`--enable-message-ordering`), o asumir que `ordering-key` ordena globalmente todo el topic: el orden se garantiza únicamente por clave y requiere que la suscripción esté configurada explícitamente para respetarlo.
+**Trampa común:** Usar `--ordering-key` al publicar en una suscripción creada sin ordenamiento habilitado (`--enable-message-ordering`), o asumir que `ordering-key` ordena globalmente todo el topic: el orden se garantiza únicamente por clave y requiere que la suscripción esté configurada explícitamente para respetarlo.
 
 ```
 Categoría          AWS              Azure               GCP
@@ -208,4 +200,40 @@ gcloud pubsub topics publish entregas-creadas --message='{"envioId":"RF-801"}'
 gcloud pubsub subscriptions pull sub-notificaciones --auto-ack
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 30: FinOps y gobierno](/curso/cloud/30) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Azure y GCP con Floci** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Azure y GCP con Floci** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Azure y GCP con Floci** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

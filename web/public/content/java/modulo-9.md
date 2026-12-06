@@ -1,7 +1,5 @@
 # Módulo 9: Inmutabilidad profunda, copias defensivas y memoria de referencias
 
-> **De dónde venimos:** En el [Módulo 8: Sealed y pattern matching](/curso/java/8) dejaste listo en `~/labs/java/tienda-aurora`: *Máquina de estados de Pedido (Pendiente, Pagado, Cancelado) verificada exhaustivamente en compilación*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Inmutabilidad profunda, copias defensivas y memoria de referencias**.
-
 ## Aprende construyendo
 
 ### Tema 1: Inmutabilidad real en records que contienen colecciones · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - blindar colecciones en el constructor compacto usando `List.copyOf(...)`
 - garantizar que modificar la lista original del llamador nunca corrompa un pedido ya creado
 
-> **Antes de empezar:** Un campo `final List<String> items` impide cambiar la *referencia* a la lista, pero NO impide que alguien llame a `items.add("hack")` sobre la misma lista en memoria.
+**Problema real:** Creas un `Pedido` con una `ArrayList` de líneas, apruebas el cobro y luego otro método hace `listaOriginal.clear()`, dejando el pedido cobrado vacío.
 
-> **Problema real:** Creas un `Pedido` con una `ArrayList` de líneas, apruebas el cobro y luego otro método hace `listaOriginal.clear()`, dejando el pedido cobrado vacío.
-
-> **Modelo mental:** Declarar un campo `final` es atornillar la carpeta al escritorio, pero si dejas hojas sueltas mutables dentro, cualquiera puede arrancarlas; `List.copyOf` plastifica una copia propia de las hojas al entrar.
+**Modelo mental:** Declarar un campo `final` es atornillar la carpeta al escritorio, pero si dejas hojas sueltas mutables dentro, cualquiera puede arrancarlas; `List.copyOf` plastifica una copia propia de las hojas al entrar.
 
 #### Cómo funciona
 
@@ -33,18 +29,12 @@ flowchart LR
 2. **Comprobar que nadie puede mutar la salida:** Intentar `pedido.lineas().add(...)` lanza `UnsupportedOperationException`.
 3. **Combinar con elementos inmutables:** Si los elementos dentro de la lista también son `record`s inmutables, logras inmutabilidad profunda real.
 
-#### Glosario del tema
-- **Inmutabilidad superficial (*shallow*):** Referencias finales que todavía apuntan a estructuras mutables (`ArrayList`, `Date`).
-- **Inmutabilidad profunda (*deep*):** Ni las referencias ni los objetos alcanzables desde ellas pueden alterarse tras construirse.
-
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `PedidoInmutable.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `EstadosSellados.java`, `PatternMatchingPagos.java`, `DemoEnumEnvio.java`) · Comando para probarlo: `javac PedidoInmutable.java && java PedidoInmutable`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `PedidoInmutable.java` en `~/labs/java/tienda-aurora` para blindar un `record` frente a mutaciones externas:
 
@@ -78,19 +68,16 @@ javac PedidoInmutable.java && java PedidoInmutable
 
 Al añadir `"HACK-999"` a `carritoTemporal`, `pedido.skus()` sigue teniendo solo `["CAF-001"]` gracias a `List.copyOf(skus)` en el constructor compacto.
 
-> **Salida esperada:**
-> ```text
-> Carrito temporal : [CAF-001, HACK-999]
-> Pedido blindado  : [CAF-001]
-> ```
+**Salida esperada:**
+```text
+Carrito temporal : [CAF-001, HACK-999]
+Pedido blindado  : [CAF-001]
+```
 
 > **Trampa común:** Usar `Collections.unmodifiableList(skus)` en el constructor: eso solo crea una vista de solo lectura sobre la MISMA lista externa, así que mutar `carritoTemporal` SÍ corrompe el pedido.
 
-> **Si algo falla:**
-> - **`NullPointerException` en `List.copyOf`:** `List.copyOf` rechaza listas `null` o con elementos `null`; valida antes si necesitas mensaje personalizado.
-
-> **Dudas frecuentes:**
-> - *¿`List.copyOf` copia siempre la lista aunque ya sea inmutable?* No: en la implementación del JDK, si recibe una lista ya creada por `List.of`/`List.copyOf`, devuelve la misma referencia en O(1).
+**Si algo falla:**
+- **`NullPointerException` en `List.copyOf`:** `List.copyOf` rechaza listas `null` o con elementos `null`; valida antes si necesitas mensaje personalizado.
 
 #### Ejercicio verificable 1
 ¿Por qué `List.copyOf(lista)` protege mejor un constructor que `Collections.unmodifiableList(lista)`?
@@ -110,11 +97,9 @@ Al terminar este tema sabrás:
 - evolucionar objetos inmutables usando métodos *wither* (`conEstado(...)`, `agregarSku(...)`)
 - evitar el método obsoleto `Object.clone()` y sus trampas
 
-> **Antes de empezar:** Si un objeto es inmutable, ¿cómo cambias un dato? Creando una nueva versión con el cambio aplicado y dejando intacta la anterior.
+**Problema real:** Un código intenta duplicar un cliente usando `Object.clone()`; ambos clones terminan apuntando a la misma `ArrayList` de direcciones y borrar una dirección en la copia la borra en el original.
 
-> **Problema real:** Un código intenta duplicar un cliente usando `Object.clone()`; ambos clones terminan apuntando a la misma `ArrayList` de direcciones y borrar una dirección en la copia la borra en el original.
-
-> **Modelo mental:** Un método *wither* es como «Guardar como...» en un documento: conservas intacta la versión original y generas una nueva versión limpia con la modificación solicitada.
+**Modelo mental:** Un método *wither* es como «Guardar como...» en un documento: conservas intacta la versión original y generas una nueva versión limpia con la modificación solicitada.
 
 #### Cómo funciona
 
@@ -128,8 +113,7 @@ flowchart LR
 2. **Construir nueva instancia:** `PedidoRegistro conEstado(String nuevo)` retorna `new PedidoRegistro(id, nuevo, skus)`.
 3. **Razonar sin sorpresas en concurrencia:** Objetos inmutables pueden compartirse entre hilos sin `synchronized`.
 
-#### Glosario del tema
-- **Método *wither*:** Método en un objeto inmutable que devuelve una copia nueva con uno de sus atributos actualizado.
+#### Conceptos clave
 - **Aliasing:** Dos variables distintas apuntando al mismo objeto mutable en memoria, causando cambios inesperados a distancia.
 
 </details>
@@ -138,8 +122,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoWither.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `PatternMatchingPagos.java`, `DemoEnumEnvio.java`, `PedidoInmutable.java`) · Comando para probarlo: `javac DemoWither.java && java DemoWither`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoWither.java` para evolucionar un pedido inmutable con métodos *wither*:
 
@@ -178,19 +160,16 @@ javac DemoWither.java && java DemoWither
 
 `v1` nunca se altera y `v2` nace con el nuevo SKU y estado `CONFIRMADO` de forma atómica y segura para múltiples hilos.
 
-> **Salida esperada:**
-> ```text
-> v1: PedidoVersionado[id=PED-501, estado=BORRADOR, skus=[CAF-001]]
-> v2: PedidoVersionado[id=PED-501, estado=CONFIRMADO, skus=[CAF-001, TAZ-002]]
-> ```
+**Salida esperada:**
+```text
+v1: PedidoVersionado[id=PED-501, estado=BORRADOR, skus=[CAF-001]]
+v2: PedidoVersionado[id=PED-501, estado=CONFIRMADO, skus=[CAF-001, TAZ-002]]
+```
 
 > **Trampa común:** Implementar `Cloneable` y usar `super.clone()` creyendo que hace una copia profunda: solo copia referencias de primer nivel.
 
-> **Si algo falla:**
-> - **`UnsupportedOperationException` dentro de `agregarSku`:** Recuerda crear `new ArrayList<>(skus)` antes de llamar `.add(sku)` porque `skus` es inmutable.
-
-> **Dudas frecuentes:**
-> - *¿No consume mucha memoria crear copias nuevas?* Para objetos pequeños de corta vida, el recolector generacional de la JVM los recicla en nanosegundos con costo mínimo.
+**Si algo falla:**
+- **`UnsupportedOperationException` dentro de `agregarSku`:** Recuerda crear `new ArrayList<>(skus)` antes de llamar `.add(sku)` porque `skus` es inmutable.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja ofrece un método *wither* frente a un `setter` mutable cuando varios hilos leen el mismo objeto?
@@ -210,11 +189,9 @@ Al terminar este tema sabrás:
 - entender la referencia oculta `this$0` que retiene a la clase contenedora en memoria
 - aplicar la regla de declarar siempre `static class` salvo que realmente necesites el estado de la instancia externa
 
-> **Antes de empezar:** Una clase declarada dentro de otra sin `static` guarda secretamente un puntero (`this$0`) hacia el objeto padre que la creó.
+**Problema real:** Un objeto grande de 50 MB (caché temporal) crea una clase interna pequeña y la devuelve a un listener de larga vida; los 50 MB jamás pueden ser liberados por el recolector de basura.
 
-> **Problema real:** Un objeto grande de 50 MB (caché temporal) crea una clase interna pequeña y la devuelve a un listener de larga vida; los 50 MB jamás pueden ser liberados por el recolector de basura.
-
-> **Modelo mental:** Una clase interna no estática lleva una cuerda invisible atada al edificio entero; marcarla `static` corta esa cuerda para que viaje liviana y sola.
+**Modelo mental:** Una clase interna no estática lleva una cuerda invisible atada al edificio entero; marcarla `static` corta esa cuerda para que viaje liviana y sola.
 
 #### Cómo funciona
 
@@ -228,9 +205,8 @@ flowchart LR
 2. **Usar `record` anidado:** Todo `record` declarado dentro de otra clase es implícitamente `static` en Java.
 3. **Inspeccionar el efecto:** Una clase `static` se instancia directo (`new Contenedor.Resumen(...)`) sin necesitar un `new Contenedor()`.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`this$0`:** Campo sintético generado por `javac` dentro de clases internas no estáticas apuntando a la instancia externa.
-- **Fuga de memoria (*memory leak*):** Retención involuntaria de referencias que impide al Garbage Collector liberar objetos que ya no se usan.
 
 </details>
 
@@ -238,8 +214,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ClasesAnidadas.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoEnumEnvio.java`, `PedidoInmutable.java`, `DemoWither.java`) · Comando para probarlo: `javac ClasesAnidadas.java && java ClasesAnidadas`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ClasesAnidadas.java` para comprobar cómo una clase `static` anidada vive independiente de la instancia padre:
 
@@ -268,18 +242,15 @@ javac ClasesAnidadas.java && java ClasesAnidadas
 
 `ResumenLiviano` puede instanciarse sin crear un `ClasesAnidadas` y no mantiene ningún puntero `this$0` hacia `etiqueta`.
 
-> **Salida esperada:**
-> ```text
-> Instanciado sin retener padre: Pedido PED-502 listo
-> ```
+**Salida esperada:**
+```text
+Instanciado sin retener padre: Pedido PED-502 listo
+```
 
-> **Trampa común:** Crear clases internas no estáticas para Builders, nodos de lista o DTOs dentro de servicios pesados: retienen la instancia del servicio entero.
+**Trampa común:** Crear clases internas no estáticas para Builders, nodos de lista o DTOs dentro de servicios pesados: retienen la instancia del servicio entero.
 
-> **Si algo falla:**
-> - **`non-static variable cannot be referenced from a static context`:** Si tu clase anidada `static` necesita un dato del padre, pásalo explícitamente por constructor en vez de quitar `static`.
-
-> **Dudas frecuentes:**
-> - *¿Los `enum` y `record` anidados también son implícitamente `static`?* Sí, ambos son siempre `static` de forma automática en Java.
+**Si algo falla:**
+- **`non-static variable cannot be referenced from a static context`:** Si tu clase anidada `static` necesita un dato del padre, pásalo explícitamente por constructor en vez de quitar `static`.
 
 #### Ejercicio verificable 3
 ¿Por qué una clase interna no estática puede provocar fugas de memoria si sobrevive más que su clase externa?
@@ -288,4 +259,40 @@ javac ClasesAnidadas.java && java ClasesAnidadas
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Objeto Pedido inmutable de extremo a extremo protegido contra modificación externa de sus listas internas* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 10: Fechas, dinero y Regex](/curso/java/10) continuaremos sobre estos mismos archivos para avanzar a **Librería estándar profesional: java.time, BigDecimal y Regex**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Inmutabilidad profunda, copias defensivas y memoria de referencias** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Inmutabilidad profunda, copias defensivas y memoria de referencias** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Inmutabilidad profunda, copias defensivas y memoria de referencias** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 21: Streaming e integración avanzada — Firehose y EventBridge Pipes
 
-> **De dónde venimos:** En el [Módulo 20: Kinesis / MSK / Kafka](/curso/cloud/20) cerraste *Práctica verificable de Kinesis / MSK / Kafka*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (proyecto **Cloud local multi-nube con Floci (aurora-cloud)**) para dar el siguiente paso lógico: **Streaming e integración avanzada — Firehose y EventBridge Pipes**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/cloud/aurora-cloud`.
-
 ## Aprende construyendo
 
 ### Tema 1: Amazon Data Firehose — entrega gestionada sin consumidores propios · Avanzado · 40 min
@@ -12,11 +10,11 @@
 #### Objetivos
 Al finalizar este tema podrás: acumular eventos reales de `"entregado"` en un stream de Amazon Data Firehose que los deposita automáticamente en S3 sin escribir ni operar ningún consumidor propio. Prerrequisitos: Módulo 19 completo.
 
-> **Problema real:** En pipelines de auditoría y telemetría en AWS/Floci, mantener procesos consumidores propios (EC2, ECS o Lambda) solo para agrupar eventos por tamaño o intervalo, comprimirlos y escribir objetos en S3 genera costos de cómputo continuos, riesgo de pérdida en reinicios y miles de archivos minúsculos que degradan consultas posteriores en Athena.
+**Problema real:** En pipelines de auditoría y telemetría en AWS/Floci, mantener procesos consumidores propios (EC2, ECS o Lambda) solo para agrupar eventos por tamaño o intervalo, comprimirlos y escribir objetos en S3 genera costos de cómputo continuos, riesgo de pérdida en reinicios y miles de archivos minúsculos que degradan consultas posteriores en Athena.
 
-> **Modelo mental:** Amazon Data Firehose funciona como una tubería de entrega gestionada sin shards visibles ni código consumidor: los productores envían registros mediante `PutRecord` o `PutRecordBatch`, el servicio los retiene en un búfer temporal definido por tamaño (MB) o tiempo (segundos) y los vuelca en bloques consolidados hacia el destino configurado (como S3).
+**Modelo mental:** Amazon Data Firehose funciona como una tubería de entrega gestionada sin shards visibles ni código consumidor: los productores envían registros mediante `PutRecord` o `PutRecordBatch`, el servicio los retiene en un búfer temporal definido por tamaño (MB) o tiempo (segundos) y los vuelca en bloques consolidados hacia el destino configurado (como S3).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Delivery Stream:** Recurso gestionado de Firehose que recibe registros entrantes, los agrupa en búfer y los entrega automáticamente a un destino final.
 - **Buffering (`SizeInMBs` / `IntervalInSeconds`):** Ventana dual que determina cuándo Firehose vacía sus registros acumulados hacia S3 (lo que ocurra primero: alcanzar el tamaño límite o vencer el tiempo).
 - **PutRecord / PutRecordBatch:** Operaciones de API de plano de datos usadas por los productores para inyectar uno o hasta 500 registros en un delivery stream.
@@ -27,8 +25,6 @@ Al finalizar este tema podrás: acumular eventos reales de `"entregado"` en un s
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Esperar que cada `put-record` aparezca al instante como un objeto en S3 en producción sin considerar el intervalo de búfer (por defecto 60–300 s en AWS real), o configurar un rol IAM sin permisos `s3:PutObject`, `s3:GetBucketLocation` y `s3:AbortMultipartUpload` sobre el bucket destino.
 ```bash
@@ -72,9 +68,9 @@ aws firehose put-record --delivery-stream-name demo-eventos \
 #### Objetivos
 Al finalizar este tema podrás: comparar, con comandos reales, el stream de ubicaciones particionado del Módulo 17 (que tú consumes con código propio) contra `demo-eventos` del Tema 1 (que Firehose consume y entrega por ti). Prerrequisitos: Módulo 17 completo, Tema 1 de este módulo.
 
-> **Problema real:** Equipos de arquitectura suelen elegir Kinesis Data Streams cuando solo necesitaban archivar eventos en S3 —pagando por capacidad aprovisionada de shards y manteniendo consumidores con manejo de checkpoints— o adoptan Firehose cuando varios microservicios necesitaban leer el mismo flujo en tiempo real con latencia subsegundo y reprocesamiento histórico (replay).
+**Problema real:** Equipos de arquitectura suelen elegir Kinesis Data Streams cuando solo necesitaban archivar eventos en S3 —pagando por capacidad aprovisionada de shards y manteniendo consumidores con manejo de checkpoints— o adoptan Firehose cuando varios microservicios necesitaban leer el mismo flujo en tiempo real con latencia subsegundo y reprocesamiento histórico (replay).
 
-> **Modelo mental:** La diferencia estructural está en la propiedad del cursor de lectura: Kinesis Data Streams expone shards, números de secuencia e iteradores de shard con retención de 24 horas a 365 días para múltiples consumidores en paralelo (fan-out); Firehose oculta los shards y actúa como consumidor único gestionado orientado a entrega en lotes hacia almacenamiento o analítica.
+**Modelo mental:** La diferencia estructural está en la propiedad del cursor de lectura: Kinesis Data Streams expone shards, números de secuencia e iteradores de shard con retención de 24 horas a 365 días para múltiples consumidores en paralelo (fan-out); Firehose oculta los shards y actúa como consumidor único gestionado orientado a entrega en lotes hacia almacenamiento o analítica.
 
 #### LA ANALOGÍA
 Operar un consumidor propio es conducir el camión tú mismo; delegar en Firehose es contratar una empresa de logística que entrega sin que manejes nada en el camino.
@@ -111,7 +107,7 @@ aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Compara el consumo interactivo de posiciones con su archivo analítico. Justifica quién controla lectura, reintentos y retención en cada alternativa y comprueba un lote de eventos con identificadores conocidos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Shard:** Unidad base de capacidad e ingestión en Kinesis Data Streams (hasta 1 MB/s o 1 000 registros/s de entrada y 2 MB/s de salida).
 - **Shard Iterator:** Puntero temporal de lectura (`TRIM_HORIZON`, `LATEST`, `AT_SEQUENCE_NUMBER`) que un consumidor propio necesita para leer registros de Kinesis.
 - **Fan-out:** Patrón en el que dos o más consumidores independientes leen simultáneamente el mismo stream de datos sin interferir entre sí.
@@ -122,8 +118,6 @@ aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar llamar operaciones de Kinesis (`get-shard-iterator` o `get-records`) sobre un delivery stream de Firehose, o crear un stream Kinesis con un único shard y superar su cuota de escritura de 1 MB/s o 1 000 registros/s provocando errores `ProvisionedThroughputExceededException`.
 ```bash
@@ -160,11 +154,11 @@ aws firehose list-delivery-streams --query 'DeliveryStreamNames'
 #### Objetivos
 Al finalizar este tema podrás: conectar una cola SQS de notificaciones directamente a una función Lambda mediante un EventBridge Pipe, sin escribir ni mantener ninguna función intermedia que haga polling. Prerrequisitos: Módulo 11 completo.
 
-> **Problema real:** Escribir y mantener funciones Lambda o microservicios cuyo único propósito es hacer polling continuo de una cola SQS, leer un stream de DynamoDB o consumir Kinesis solo para filtrar unos pocos campos y reenviar mensajes a un destino genera código "pegamento" repetitivo, latencia extra y fallos silenciosos en la gestión de lotes y reintentos.
+**Problema real:** Escribir y mantener funciones Lambda o microservicios cuyo único propósito es hacer polling continuo de una cola SQS, leer un stream de DynamoDB o consumir Kinesis solo para filtrar unos pocos campos y reenviar mensajes a un destino genera código "pegamento" repetitivo, latencia extra y fallos silenciosos en la gestión de lotes y reintentos.
 
-> **Modelo mental:** EventBridge Pipes es un conducto declarativo punto a punto de 4 etapas (`Source → Filtering → Enrichment → Target`) que gestiona automáticamente el polling, la agrupación en lotes y la conservación de orden entre un único origen con eventos y un único destino, descartando mensajes no deseados antes de invocar enriquecimiento o destino.
+**Modelo mental:** EventBridge Pipes es un conducto declarativo punto a punto de 4 etapas (`Source → Filtering → Enrichment → Target`) que gestiona automáticamente el polling, la agrupación en lotes y la conservación de orden entre un único origen con eventos y un único destino, descartando mensajes no deseados antes de invocar enriquecimiento o destino.
 
-#### Glosario del tema
+#### Conceptos clave
 - **EventBridge Pipe:** Recurso de integración 1:1 gestionado que lee de un origen compatible (SQS, Kinesis, DynamoDB Streams, Kafka/MQ) y entrega a un destino sin código de polling.
 - **FilterCriteria:** Regla JSON declarativa evaluada en la etapa de filtrado del pipe para descartar eventos irrelevantes sin generar invocaciones ni costos de destino.
 - **Enrichment:** Etapa opcional del pipe que transforma o complementa cada lote de eventos mediante Lambda, Step Functions, API Gateway o API Destinations antes de enviarlo al destino.
@@ -176,9 +170,8 @@ Al finalizar este tema podrás: conectar una cola SQS de notificaciones directam
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Configurar un `--role-arn` en el pipe sin permisos duales (`sqs:ReceiveMessage`/`sqs:DeleteMessage`/`sqs:GetQueueAttributes` en el origen y `lambda:InvokeFunction` en el destino), o definir el patrón de `FilterCriteria` buscando campos en la raíz del evento cuando en mensajes SQS el JSON del usuario llega encapsulado dentro de la propiedad `"body"`.
 
-> **Trampa común:** Configurar un `--role-arn` en el pipe sin permisos duales (`sqs:ReceiveMessage`/`sqs:DeleteMessage`/`sqs:GetQueueAttributes` en el origen y `lambda:InvokeFunction` en el destino), o definir el patrón de `FilterCriteria` buscando campos en la raíz del evento cuando en mensajes SQS el JSON del usuario llega encapsulado dentro de la propiedad `"body"`.
 ```bash
 # archivo: src/labs/modulo-26/tema-3-pipe.sh — ejecutar con: bash tema-3-pipe.sh
 # Crea la cola aquí mismo: el ejercicio no depende de haber corrido nada antes.
@@ -224,11 +217,11 @@ aws pipes describe-pipe --name demo-pipe \
 #### Objetivos
 Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cuándo RutaFlow debe usar EventBridge Pipes, reglas de EventBridge Event Bus o máquinas de estado de Step Functions según la topología de integración. Prerrequisitos: Módulos 11 y 16, Tema 3 de este módulo.
 
-> **Problema real:** Sin criterios claros de topología, los equipos terminan orquestando simples reenvíos 1:1 con Step Functions (pagando transiciones de estado por cada mensaje) o intentando forzar lógica multi-paso con compensaciones y esperas largas dentro de reglas de EventBridge o Pipes sin estado persistente.
+**Problema real:** Sin criterios claros de topología, los equipos terminan orquestando simples reenvíos 1:1 con Step Functions (pagando transiciones de estado por cada mensaje) o intentando forzar lógica multi-paso con compensaciones y esperas largas dentro de reglas de EventBridge o Pipes sin estado persistente.
 
-> **Modelo mental:** Las tres herramientas cubren ejes ortogonales: **EventBridge Pipes** resuelve integración **1:1** desde orígenes con polling/orden hacia un destino; **EventBridge Event Bus** resuelve enrutamiento **N:M** desacoplado por reglas de contenido hacia múltiples suscriptores; **Step Functions** resuelve **orquestación con estado**, bifurcaciones, reintentos por paso y manejo de fallos (Saga).
+**Modelo mental:** Las tres herramientas cubren ejes ortogonales: **EventBridge Pipes** resuelve integración **1:1** desde orígenes con polling/orden hacia un destino; **EventBridge Event Bus** resuelve enrutamiento **N:M** desacoplado por reglas de contenido hacia múltiples suscriptores; **Step Functions** resuelve **orquestación con estado**, bifurcaciones, reintentos por paso y manejo de fallos (Saga).
 
-#### Glosario del tema
+#### Conceptos clave
 - **Enrutamiento N:M (Event Bus):** Patrón pub/sub donde múltiples productores publican eventos en un bus central y múltiples reglas independientes los distribuyen a distintos destinos.
 - **Orquestación con estado:** Coordinación explícita de pasos secuenciales, paralelos o compensatorios cuyo progreso persiste entre invocaciones (Step Functions).
 - **Integración punto a punto (1:1):** Conexión directa entre un único origen de flujo/cola y un único destino con preservación de orden y filtrado previo (Pipes).
@@ -240,9 +233,8 @@ Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cu�
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+**Trampa común:** Omitir `--event-bus-name` al ejecutar `aws events list-rules` (consultando por defecto el bus `default` en lugar del bus personalizado `rutaflow-eventos` y asumiendo por error que no existen reglas), o asumir que una regla de EventBridge Event Bus puede hacer polling nativo de una cola SQS sin un Pipe intermedio.
 
-> **Trampa común:** Omitir `--event-bus-name` al ejecutar `aws events list-rules` (consultando por defecto el bus `default` en lugar del bus personalizado `rutaflow-eventos` y asumiendo por error que no existen reglas), o asumir que una regla de EventBridge Event Bus puede hacer polling nativo de una cola SQS sin un Pipe intermedio.
 ```bash
 # archivo: src/labs/modulo-26/tema-4-cuando-cada-uno.sh — ejecutar con: bash tema-4-cuando-cada-uno.sh
 aws pipes describe-pipe --name demo-pipe --query 'Source'
@@ -288,4 +280,40 @@ aws pipes create-pipe --name pipe-entregas-prioritarias \
   --target arn:aws:lambda:us-east-1:000000000000:function:validar-envio
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 22: AppSync y SES](/curso/cloud/22) continuarás dentro de tu misma carpeta viva `~/labs/cloud/aurora-cloud` (sin empezar en carpetas desconectadas) para avanzar hacia **APIs GraphQL con AppSync y correo transaccional con SES**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Streaming e integración avanzada — Firehose y EventBridge Pipes** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Streaming e integración avanzada — Firehose y EventBridge Pipes** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Streaming e integración avanzada — Firehose y EventBridge Pipes** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

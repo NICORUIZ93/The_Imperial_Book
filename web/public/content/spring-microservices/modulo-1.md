@@ -1,7 +1,5 @@
 # Módulo 1: Contratos HTTP, DTOs y base de datos propia en pedidos-service
 
-> **De dónde venimos:** En el [Módulo 0: Primer microservicio](/curso/spring-microservices/0) dejaste listo en `~/labs/spring-microservices/aurora-spring-ms`: *Primer microservicio autónomo catalogo-service (:8081) con límites de dominio claros y /actuator/health*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-microservices/aurora-spring-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Contratos HTTP, DTOs y base de datos propia en pedidos-service**.
-
 ## Aprende construyendo
 
 ### Tema 1: Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway · Intermedio · 50 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - aplicar migraciones inmutables con Flyway (`V1__pedidos.sql`) y `ddl-auto: validate`
 - evitar fugas de entidades JPA separando `PedidoEntity` de `CrearPedidoReq` y `PedidoRes`
 
-> **Antes de empezar:** Cada microservicio administra sus propias migraciones Flyway y credenciales de base de datos, impidiendo que otro servicio toque su esquema.
+**Problema real:** Dos microservicios apuntan al mismo usuario y esquema PostgreSQL; una migración Flyway del servicio A borra una columna usada por el servicio B.
 
-> **Problema real:** Dos microservicios apuntan al mismo usuario y esquema PostgreSQL; una migración Flyway del servicio A borra una columna usada por el servicio B.
-
-> **Modelo mental:** En `aurora-ms`, `pedidos-service` tiene su propia caja fuerte (`aurora_pedidos`) con su propia llave (`pedidos_user`): nadie más conoce su estructura interna de tablas.
+**Modelo mental:** En `aurora-ms`, `pedidos-service` tiene su propia caja fuerte (`aurora_pedidos`) con su propia llave (`pedidos_user`): nadie más conoce su estructura interna de tablas.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Usar `open-in-view: false` y `ddl-auto: validate`:** Protege conexiones HikariCP y evita modificaciones implícitas de esquema.
 3. **Separar DTO de borde y entidad:** Permite refactorizar columnas SQL sin romper a los clientes JSON.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Esquema exclusivo:** Base de datos o esquema con credenciales propias asignado únicamente a un microservicio.
 - **DTO de frontera:** Registro inmutable (`record`) que define exactamente el payload HTTP de entrada o salida.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/resources/db/migration/V1__pedidos.sql` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `docker run -d --name aurora-pedidos-db -e POSTGRES_DB=aurora_pedidos -e POSTGRES_USER=pedidos -e POSTGRES_PASSWORD=pedidos -p 5433:5432 postgres:16-alpine`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -75,18 +69,15 @@ docker run -d --name aurora-pedidos-db -e POSTGRES_DB=aurora_pedidos -e POSTGRES
 
 Usamos `UUID` como clave primaria (seguro en sistemas distribuidos y sin exponer secuencias predecibles) e indexamos `(estado, creado_en DESC)` para consultas paginadas.
 
-> **Salida esperada:**
-> ```text
-> Contenedor PostgreSQL aurora-pedidos-db corriendo en puerto 5433
-> ```
+**Salida esperada:**
+```text
+Contenedor PostgreSQL aurora-pedidos-db corriendo en puerto 5433
+```
 
 > **Trampa común:** Usar `BIGSERIAL` autoincremental como ID público en URLs (`/pedidos/1`, `/pedidos/2`): revela el volumen de ventas y facilita ataques de enumeración.
 
-> **Si algo falla:**
-> - **`port 5433 already in use`:** Cambia el puerto del host o reutiliza tu instancia Docker existente.
-
-> **Dudas frecuentes:**
-> - *¿En producción necesito un servidor PostgreSQL físico distinto por microservicio?* No siempre: puedes usar instancias separadas o bases/esquemas distintos con usuarios y permisos aislados según escala y presupuesto.
+**Si algo falla:**
+- **`port 5433 already in use`:** Cambia el puerto del host o reutiliza tu instancia Docker existente.
 
 #### Ejercicio verificable 1
 ¿Por qué usar `UUID` en vez de enteros secuenciales `1, 2, 3` suele preferirse para IDs públicos de microservicios?
@@ -106,11 +97,9 @@ Al terminar este tema sabrás:
 - aceptar la cabecera `Idempotency-Key` en `POST /api/v1/pedidos` para absorber reintentos de red sin duplicar órdenes
 - devolver la respuesta original si el cliente reenvía la misma `Idempotency-Key`
 
-> **Antes de empezar:** En redes distribuidas los timeouts son normales: si el cliente móvil no recibe la respuesta del `POST /api/v1/pedidos`, reintentará automáticamente.
+**Problema real:** Un usuario en 4G pulsa «Comprar», la red se corta justo al regresar el `201 Created`, la app reintenta y crea 2 pedidos idénticos.
 
-> **Problema real:** Un usuario en 4G pulsa «Comprar», la red se corta justo al regresar el `201 Created`, la app reintenta y crea 2 pedidos idénticos.
-
-> **Modelo mental:** La cabecera `Idempotency-Key` (un UUID generado por el cliente) funciona como número de folio único de la orden: si llega dos veces el mismo folio, devuelves el pedido ya creado en vez de crear otro.
+**Modelo mental:** La cabecera `Idempotency-Key` (un UUID generado por el cliente) funciona como número de folio único de la orden: si llega dos veces el mismo folio, devuelves el pedido ya creado en vez de crear otro.
 
 #### Cómo funciona
 
@@ -125,7 +114,7 @@ flowchart LR
 2. **Imponer restricción `UNIQUE` en BD sobre `idempotency_key`:** Protege incluso si dos reintentos llegan en el mismo milisegundo.
 3. **Devolver el recurso ya creado:** Garantiza reintentos 100 % seguros desde móviles y gateways.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`Idempotency-Key`:** Cabecera HTTP con identificador único generado por el cliente para evitar duplicar mutaciones `POST` ante reintentos de red.
 - **Reintento seguro:** Repetición automática de una petición tras un timeout sin generar efectos secundarios duplicados.
 
@@ -135,8 +124,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PedidoController.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8082/api/v1/pedidos -H "Content-Type: application/json" -H "Idempotency-Key: k-101" -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}'`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -190,19 +177,16 @@ curl -i -X POST http://localhost:8082/api/v1/pedidos -H "Content-Type: applicati
 
 Enviar la misma petición dos veces con `Idempotency-Key: k-101` devuelve exactamente el mismo `UUID` sin crear un segundo pedido. En producción el mapa vive en la tabla PostgreSQL con índice `UNIQUE`.
 
-> **Salida esperada:**
-> ```text
-> Primera llamada: 201 Created {id: ..., totalCentavos: 2980}
-> Segunda llamada con misma k-101: 200 OK con el mismo id
-> ```
+**Salida esperada:**
+```text
+Primera llamada: 201 Created {id: ..., totalCentavos: 2980}
+Segunda llamada con misma k-101: 200 OK con el mismo id
+```
 
 > **Trampa común:** Guardar claves de idempotencia únicamente en memoria de la JVM cuando corres 3 réplicas detrás de un balanceador: el segundo intento caerá en otra réplica y duplicará el pedido.
 
-> **Si algo falla:**
-> - **Dos intentos simultáneos con la misma clave:** Usa `UNIQUE (idempotency_key)` en PostgreSQL para que la base de datos arbitre atómicamente.
-
-> **Dudas frecuentes:**
-> - *¿Cuánto tiempo conservar las claves de idempotencia?* Típicamente 24 a 72 horas según tu ventana máxima de reintentos.
+**Si algo falla:**
+- **Dos intentos simultáneos con la misma clave:** Usa `UNIQUE (idempotency_key)` en PostgreSQL para que la base de datos arbitre atómicamente.
 
 #### Ejercicio verificable 2
 ¿Por qué la tabla de `Idempotency-Key` debe vivir en una base compartida (PostgreSQL/Redis) con restricción `UNIQUE` en microservicios multi-réplica?
@@ -222,11 +206,9 @@ Al terminar este tema sabrás:
 - incluir `traceId` en `ProblemDetail` para rastrear fallos entre `gateway`, `pedidos` y `catalogo`
 - mapear errores de negocio (`404`, `409 Conflict`, `422`) con semántica consistente
 
-> **Antes de empezar:** Si `catalogo-service`, `pedidos-service` y `pagos-service` devuelven cada uno su propio formato JSON de error, el API Gateway y el frontend se llenan de condicionales frágiles.
+**Problema real:** `pedidos-service` devuelve `{"msg":"error"}` y `pagos-service` devuelve `{"code":500,"err":"fail"}`; soporte no puede correlacionar qué servicio falló ni con qué `traceId`.
 
-> **Problema real:** `pedidos-service` devuelve `{"msg":"error"}` y `pagos-service` devuelve `{"code":500,"err":"fail"}`; soporte no puede correlacionar qué servicio falló ni con qué `traceId`.
-
-> **Modelo mental:** `ProblemDetail` RFC 9457 es el parte médico estandarizado de toda la flota: sin importar qué microservicio falló, siempre informa `status`, `title`, `detail` y `service`.
+**Modelo mental:** `ProblemDetail` RFC 9457 es el parte médico estandarizado de toda la flota: sin importar qué microservicio falló, siempre informa `status`, `title`, `detail` y `service`.
 
 #### Cómo funciona
 
@@ -241,7 +223,7 @@ flowchart LR
 2. **Adjuntar propiedad `service`:** `pd.setProperty("service", "pedidos-service")` identifica de inmediato el origen del fallo.
 3. **Usar códigos HTTP exactos:** `400` sintaxis/validación, `404` recurso ausente, `409` conflicto de estado/stock, `503` dependencia no disponible.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`409 Conflict`:** Código HTTP ideal cuando una operación choca con el estado actual del recurso (ej. stock insuficiente o pedido ya cancelado).
 - **Contrato de error uniforme:** Convención compartida (RFC 9457) que todos los microservicios cumplen al reportar fallos.
 
@@ -251,8 +233,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `pedidos-service/src/main/java/com/aurora/pedidos/PedidosExceptionHandler.java` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -290,18 +270,15 @@ Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
 
 Cualquier conflicto de negocio retorna `409 Conflict` con `service: "pedidos-service"`, facilitando el diagnóstico inmediato desde el cliente o Gateway.
 
-> **Salida esperada:**
-> ```text
-> BUILD SUCCESSFUL
-> ```
+**Salida esperada:**
+```text
+BUILD SUCCESSFUL
+```
 
-> **Trampa común:** Devolver `500 Internal Server Error` para errores de validación o falta de stock: dispara alertas falsas de disponibilidad en observabilidad.
+**Trampa común:** Devolver `500 Internal Server Error` para errores de validación o falta de stock: dispara alertas falsas de disponibilidad en observabilidad.
 
-> **Si algo falla:**
-> - **El Gateway sobrescribe el `ProblemDetail`:** Configura el Gateway para propagar los cuerpos `application/problem+json` de respuestas `4xx` aguas abajo.
-
-> **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre `400` y `409`?* `400` indica que el payload enviado está mal formado o incumple reglas sintácticas; `409` indica que el payload es válido pero choca con el estado actual en servidor.
+**Si algo falla:**
+- **El Gateway sobrescribe el `ProblemDetail`:** Configura el Gateway para propagar los cuerpos `application/problem+json` de respuestas `4xx` aguas abajo.
 
 #### Ejercicio verificable 3
 ¿Qué código HTTP es el más adecuado cuando `POST /api/v1/pedidos` tiene formato válido pero choca por falta de stock disponible?
@@ -310,4 +287,40 @@ Cualquier conflicto de negocio retorna `409 Conflict` con `service: "pedidos-ser
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Microservicio pedidos-service (:8082) con esquema SQL propio V1__pedidos.sql, DTOs validados y errores RFC 9457* dentro de `~/labs/spring-microservices/aurora-spring-ms`. En el [Módulo 2: Testing distribuido](/curso/spring-microservices/2) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Testing de microservicios: MockMvc, Testcontainers y Pact**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Contratos HTTP, DTOs y base de datos propia en pedidos-service** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Contratos HTTP, DTOs y base de datos propia en pedidos-service** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Contratos HTTP, DTOs y base de datos propia en pedidos-service** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

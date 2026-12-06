@@ -1,7 +1,5 @@
 # Módulo 9: Testing y calidad de código
 
-> **De dónde venimos:** En el [Módulo 8: Módulos y build](/curso/javascript/8) cerraste *Práctica verificable de Módulos y build*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (proyecto **Seguimiento público Tienda Aurora (aurora-js)**) para dar el siguiente paso lógico: **Testing y calidad de código**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/javascript/aurora-js`.
-
 ## Aprende construyendo
 
 ### Tema 1: Unit testing con Vitest · Intermedio · 40 min
@@ -17,12 +15,11 @@ Al finalizar este tema podrás:
 - Verificar tanto valores devueltos como excepciones esperadas pasando un *callback* a `expect(() => ...)`.
 - Interpretar la salida de un fallo en consola para diagnosticar el código antes de ajustar expectativas.
 
-> **Problema real:** Un desarrollador escribe `expect(crearGuia(' ')).toThrow(TypeError)` invocando la función directamente antes de que `expect` pueda interceptar el error; el test explota antes de llegar a la aserción o en otros casos pasa falsamente sin probar el contrato.
+**Problema real:** Un desarrollador escribe `expect(crearGuia(' ')).toThrow(TypeError)` invocando la función directamente antes de que `expect` pueda interceptar el error; el test explota antes de llegar a la aserción o en otros casos pasa falsamente sin probar el contrato.
 
-> **Modelo mental:** Una prueba unitaria aísla una unidad pura de lógica ejecutándola en memoria en milisegundos. Bajo AAA, primero preparas entradas (*Arrange*), luego ejecutas la función (*Act*) y finalmente comparas contra el contrato esperado (*Assert*). Para comprobar excepciones, `expect` necesita recibir una función envoltorio para invocarla dentro de su propio bloque `try/catch`.
+**Modelo mental:** Una prueba unitaria aísla una unidad pura de lógica ejecutándola en memoria en milisegundos. Bajo AAA, primero preparas entradas (*Arrange*), luego ejecutas la función (*Act*) y finalmente comparas contra el contrato esperado (*Assert*). Para comprobar excepciones, `expect` necesita recibir una función envoltorio para invocarla dentro de su propio bloque `try/catch`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Arrange–Act–Assert (AAA):** Estructura estándar de tres fases para organizar cada caso de prueba de forma legible e independiente.
 - **`.toEqual` vs. `.toBe`:** `.toEqual` compara igualdad profunda de propiedades en objetos/arrays, mientras `.toBe` compara identidad referencial estricta (`Object.is`).
 - **Aserción de excepción (`.toThrow`):** Verificación que ejecuta una función envoltorio y confirma que lanza el tipo o mensaje de error esperado.
@@ -33,8 +30,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-vitest
@@ -98,12 +93,11 @@ Al finalizar este tema podrás:
 - Configurar scripts reproducibles de verificación automática (`lint`, `format:check`, `test:coverage`, `verify`).
 - Usar reportes de cobertura de ramas para detectar caminos condicionales sin pruebas, sin obsesionarse con un 100 % artificial.
 
-> **Problema real:** Un equipo mantiene un 95 % de cobertura de líneas mediante tests superficiales sin aserciones reales, mientras una rama `else` de error crítico nunca fue ejercitada y falla en producción tras un refactor que `eqeqeq` tampoco detectó por falta de linter en CI.
+**Problema real:** Un equipo mantiene un 95 % de cobertura de líneas mediante tests superficiales sin aserciones reales, mientras una rama `else` de error crítico nunca fue ejercitada y falla en producción tras un refactor que `eqeqeq` tampoco detectó por falta de linter en CI.
 
-> **Modelo mental:** ESLint analiza el AST buscando errores lógicos y malas prácticas (variables muertas, `==`); Prettier reescribe únicamente formato visual determinista; y la cobertura mide qué sentencias o ramas del grafo de control ejecutaron las pruebas. Combinados en un script `verify`, forman la puerta de calidad previa al despliegue.
+**Modelo mental:** ESLint analiza el AST buscando errores lógicos y malas prácticas (variables muertas, `==`); Prettier reescribe únicamente formato visual determinista; y la cobertura mide qué sentencias o ramas del grafo de control ejecutaron las pruebas. Combinados en un script `verify`, forman la puerta de calidad previa al despliegue.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Análisis estático (linter):** Inspección automática del código fuente sin ejecutarlo para detectar errores potenciales y violaciones de reglas.
 - **Cobertura de ramas (branch coverage):** Porcentaje de caminos condicionales (`if/else`, ternarios, `?.`) efectivamente recorridos durante la ejecución de la suite.
 - **Formato determinista:** Reescritura automática de estilo (indentación, comillas, saltos) aplicada por Prettier para eliminar discusiones en revisiones de código.
@@ -114,8 +108,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 npm install --save-dev eslint @eslint/js prettier @vitest/coverage-v8
@@ -182,9 +174,9 @@ Al finalizar este tema podrás:
 - Controlar el paso del tiempo de manera determinista con `vi.useFakeTimers()` y `vi.advanceTimersByTime()`.
 - Restaurar relojes y dobles de prueba en `afterEach` para evitar contaminación entre tests.
 
-> **Problema real:** Una suite usa `vi.useFakeTimers()` en un test de `debounce` y olvida restaurar `vi.useRealTimers()` al terminar; los tests posteriores de `async/await` con tiempos reales se quedan colgados esperando un reloj congelado hasta agotar el timeout de Vitest.
+**Problema real:** Una suite usa `vi.useFakeTimers()` en un test de `debounce` y olvida restaurar `vi.useRealTimers()` al terminar; los tests posteriores de `async/await` con tiempos reales se quedan colgados esperando un reloj congelado hasta agotar el timeout de Vitest.
 
-> **Modelo mental:** Los dobles de prueba reemplazan fronteras lentas o no deterministas (tiempo, red, aleatoriedad) para que la lógica pura bajo prueba siga ejecutándose en milisegundos. `vi.useFakeTimers()` intercepta `setTimeout`/`Date.now` en memoria, permitiendo adelantar exactamente el reloj virtual sin esperar tiempo real del sistema operativo.
+**Modelo mental:** Los dobles de prueba reemplazan fronteras lentas o no deterministas (tiempo, red, aleatoriedad) para que la lógica pura bajo prueba siga ejecutándose en milisegundos. `vi.useFakeTimers()` intercepta `setTimeout`/`Date.now` en memoria, permitiendo adelantar exactamente el reloj virtual sin esperar tiempo real del sistema operativo.
 
 #### LA ANALOGÍA
 **Conceptos clave:** aislar la unidad bajo prueba, `vi.fn()`, fake timers.
@@ -201,8 +193,7 @@ Usar mocks y spies con moderación es importante: sobre-mockear una prueba (reem
 
 **¿Por qué es importante?** Mocks, spies y fakes permiten aislar la unidad de código realmente bajo prueba de sus dependencias externas costosas o no deterministas, haciendo las pruebas rápidas, deterministas y enfocadas exclusivamente en verificar el comportamiento específico que interesa en cada caso.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Spy (`vi.spyOn`):** Envoltorio que registra llamadas, argumentos y retornos de una función manteniendo (por defecto) su implementación original.
 - **Mock (`vi.fn`):** Doble programable que sustituye una dependencia para controlar exactamente qué devuelve y verificar cómo fue invocada.
 - **Fake timers:** Sustitución virtual de los temporizadores del runtime que permite avanzar el reloj de forma instantánea y determinista en pruebas.
@@ -213,8 +204,6 @@ Usar mocks y spies con moderación es importante: sobre-mockear una prueba (reem
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-mocks
@@ -256,7 +245,7 @@ describe("filtro de guías", () => {
 npm test -- src/ui/filtro-guias.test.js
 ```
 
-> **Trampa común:** Activar `vi.useFakeTimers()` después de instanciar o programar el primer `setTimeout`, o usar `vi.clearAllMocks()` creyendo que restaura la implementación original espiada con `vi.spyOn` (solo borra el historial de llamadas; para restaurar usa `vi.restoreAllMocks()`).
+**Trampa común:** Activar `vi.useFakeTimers()` después de instanciar o programar el primer `setTimeout`, o usar `vi.clearAllMocks()` creyendo que restaura la implementación original espiada con `vi.spyOn` (solo borra el historial de llamadas; para restaurar usa `vi.restoreAllMocks()`).
 
 #### Ejercicio verificable 3
 
@@ -279,12 +268,11 @@ Al finalizar este tema podrás:
 - Construir respuestas simuladas compatibles con el contrato usado por tu código (`ok`, `status`, `json()`).
 - Inyectar `fetchImpl = fetch` o espiar `globalThis.fetch` restaurando el entorno después de cada caso.
 
-> **Problema real:** Un mock de `fetch` devuelve `{ ok: true, json: () => respuesta }` de forma síncrona o sin `status`, ocultando que el código en producción olvidó un `await` delante de `respuesta.json()` o lee `respuesta.status` en el manejador de error.
+**Problema real:** Un mock de `fetch` devuelve `{ ok: true, json: () => respuesta }` de forma síncrona o sin `status`, ocultando que el código en producción olvidó un `await` delante de `respuesta.json()` o lee `respuesta.status` en el manejador de error.
 
-> **Modelo mental:** Para probar un adaptador HTTP de forma fiable necesitas reproducir el contrato mínimo real de `Response`: `ok`, `status` y métodos asíncronos como `json: async () => ...`. Además, aceptar `fetchImpl = fetch` como parámetro opcional permite pasar un doble limpio por test sin mutar globales, y `vi.spyOn(globalThis, 'fetch')` con `vi.restoreAllMocks()` garantiza aislamiento si se intercepta el global.
+**Modelo mental:** Para probar un adaptador HTTP de forma fiable necesitas reproducir el contrato mínimo real de `Response`: `ok`, `status` y métodos asíncronos como `json: async () => ...`. Además, aceptar `fetchImpl = fetch` como parámetro opcional permite pasar un doble limpio por test sin mutar globales, y `vi.spyOn(globalThis, 'fetch')` con `vi.restoreAllMocks()` garantiza aislamiento si se intercepta el global.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`mockResolvedValue`:** Método de Vitest/Jest que configura un mock para devolver una `Promise` resuelta con el objeto indicado.
 - **Inyección de dependencias (`fetchImpl = fetch`):** Parámetro con valor por defecto que facilita sustituir el cliente HTTP en pruebas sin parchear `globalThis`.
 - **Contrato mínimo de `Response`:** Subconjunto de propiedades (`ok`, `status`, `json`) que el código consumidor realmente invoca sobre el resultado de `fetch`.
@@ -295,8 +283,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Seguimiento público Tienda Aurora (aurora-js)** · Carpeta viva `~/labs/javascript/aurora-js` · Estado previo: continúas sobre tu carpeta viva `~/labs/javascript/aurora-js` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-fetch-mock
@@ -345,7 +331,7 @@ describe("obtenerGuia", () => {
 npm test -- src/api/cliente-guias.test.js
 ```
 
-> **Trampa común:** Usar `mockRejectedValue` para simular un HTTP 404: `fetch` real NO rechaza ante un 404, sino que resuelve con `{ ok: false, status: 404 }`; `mockRejectedValue` solo debe usarse para simular cortes de red o `AbortError`.
+**Trampa común:** Usar `mockRejectedValue` para simular un HTTP 404: `fetch` real NO rechaza ante un 404, sino que resuelve con `{ ok: false, status: 404 }`; `mockRejectedValue` solo debe usarse para simular cortes de red o `AbortError`.
 
 #### Ejercicio verificable 4
 
@@ -363,4 +349,40 @@ Ejecuta la batería de pruebas sobre el cliente HTTP simulando respuestas `200`,
 npm test -- src/api/cliente-guias.test.js
 ```
 
-> **Hacia dónde vamos:** En el [Módulo 10: Rendimiento](/curso/javascript/10) continuarás dentro de tu misma carpeta viva `~/labs/javascript/aurora-js` (sin empezar en carpetas desconectadas) para avanzar hacia **Patrones avanzados y rendimiento**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Testing y calidad de código** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Testing y calidad de código** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Testing y calidad de código** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

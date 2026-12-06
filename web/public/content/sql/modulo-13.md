@@ -1,7 +1,5 @@
 # Módulo 13: Proyecto final master SQL: tablero analítico completo y auditoría de rendimiento
 
-> **De dónde venimos:** En el [Módulo 12: Seguridad, backups y migraciones](/curso/sql/12) dejaste listo en `~/labs/sql/tienda-aurora`: *Backup verificado de aurora.db, chequeo de integridad y guía de migración sin cortes*. Seguimos trabajando dentro de **la misma carpeta `~/labs/sql/tienda-aurora`** de **Base de datos Tienda Aurora (aurora.db)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final master SQL: tablero analítico completo y auditoría de rendimiento**.
-
 ## Aprende construyendo
 
 ### Tema 1: Tablero ejecutivo integral: ingresos, ticket medio y participación por categoría · Avanzado · 60 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - añadir `% del total` con `over ()`: Sin hacer una segunda consulta separada
 - ordenar de mayor a menor facturación: Entrega el cuadro de mando listo para BI o API
 
-> **Antes de empezar:** Unimos CTEs, `JOIN`s multi-tabla y funciones de ventana para entregar el reporte maestro de dirección de Tienda Aurora.
+**Problema real:** Los directivos reciben hojas de cálculo manuales distintas de cada departamento porque no existe una consulta fuente única de verdad.
 
-> **Problema real:** Los directivos reciben hojas de cálculo manuales distintas de cada departamento porque no existe una consulta fuente única de verdad.
-
-> **Modelo mental:** Una buena consulta maestra calcula totales por categoría en una CTE y añade el porcentaje de participación global con `SUM(...) OVER ()` en el paso final.
+**Modelo mental:** Una buena consulta maestra calcula totales por categoría en una CTE y añade el porcentaje de participación global con `SUM(...) OVER ()` en el paso final.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Añadir `% del total` con `OVER ()`:** Sin hacer una segunda consulta separada.
 3. **Ordenar de mayor a menor facturación:** Entrega el cuadro de mando listo para BI o API.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Fuente única de verdad:** Consulta o vista canónica que evita discrepancias de cálculo entre áreas.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `40_tablero_ejecutivo.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 40_tablero_ejecutivo.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `40_tablero_ejecutivo.sql`:
 
@@ -71,18 +65,15 @@ sqlite3 -header -column aurora.db < 40_tablero_ejecutivo.sql
 
 En una sola consulta limpia tienes unidades, dólares exactos y porcentaje de participación sumando exactamente 100 %.
 
-> **Salida esperada:**
-> ```text
-> Tecnologia (~63.6%), Bebidas (~24.2%), Hogar (~12.1%)
-> ```
+**Salida esperada:**
+```text
+Tecnologia (~63.6%), Bebidas (~24.2%), Hogar (~12.1%)
+```
 
 > **Trampa común:** Multiplicar por `100` en vez de `100.0` antes de dividir: en SQLite la división entera devolvería `0` para todas las categorías.
 
-> **Si algo falla:**
-> - **División por cero si no hay ventas:** Usa `NULLIF(SUM(ingresos_centavos) OVER (), 0)` para evitar fallos en tablas vacías.
-
-> **Dudas frecuentes:**
-> - *¿Cómo conecto esto a un gráfico?* Puedes exponer esta consulta como una `VIEW` y leerla desde tu API Spring Boot, Node o Grafana/Metabase.
+**Si algo falla:**
+- **División por cero si no hay ventas:** Usa `NULLIF(SUM(ingresos_centavos) OVER (), 0)` para evitar fallos en tablas vacías.
 
 #### Ejercicio verificable 1
 ¿Para qué sirve `NULLIF(denominador, 0)` al calcular porcentajes en SQL?
@@ -102,11 +93,9 @@ Al terminar este tema sabrás:
 - clasificar con `case when`: Etiqueta cada cliente como `VIP`, `Recurrente`, `Nuevo` o `Sin compras`
 - ordenar por gasto total descendente: Lista priorizada lista para CRM
 
-> **Antes de empezar:** En comercio electrónico, retener a un cliente cuesta 5 veces menos que captar uno nuevo. Clasifiquemos a los clientes de `aurora.db` por Frecuencia y Valor Monetario.
+**Problema real:** Enviar el mismo correo promocional a clientes VIP, nuevos y sin compras desperdicia presupuesto.
 
-> **Problema real:** Enviar el mismo correo promocional a clientes VIP, nuevos y sin compras desperdicia presupuesto.
-
-> **Modelo mental:** Un modelo RFM (Recencia, Frecuencia, Monetario) combina `MAX(creado_en)`, `COUNT(DISTINCT p.id)` y `SUM(...)` con `CASE WHEN` para segmentar automáticamente.
+**Modelo mental:** Un modelo RFM (Recencia, Frecuencia, Monetario) combina `MAX(creado_en)`, `COUNT(DISTINCT p.id)` y `SUM(...)` con `CASE WHEN` para segmentar automáticamente.
 
 #### Cómo funciona
 
@@ -119,7 +108,7 @@ flowchart LR
 2. **Clasificar con `CASE WHEN`:** Etiqueta cada cliente como `VIP`, `Recurrente`, `Nuevo` o `Sin compras`.
 3. **Ordenar por gasto total descendente:** Lista priorizada lista para CRM.
 
-#### Glosario del tema
+#### Conceptos clave
 - **RFM:** Segmentación de clientes basada en Recencia (última compra), Frecuencia (cuántos pedidos) y Monetario (cuánto gastó).
 
 </details>
@@ -128,8 +117,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `41_segmentacion_rfm.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `28_transaccion_compra.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 41_segmentacion_rfm.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `41_segmentacion_rfm.sql`:
 
@@ -167,18 +154,15 @@ sqlite3 -header -column aurora.db < 41_segmentacion_rfm.sql
 
 Verás a Ana López como `VIP`, a Luis Pérez y Sofía Ruiz como `Activo` (gracias a la compra atómica de Sofía del Módulo 9).
 
-> **Salida esperada:**
-> ```text
-> Ana Lopez (VIP) | Luis Perez (Activo) | Sofia Ruiz (Activo)
-> ```
+**Salida esperada:**
+```text
+Ana Lopez (VIP) | Luis Perez (Activo) | Sofia Ruiz (Activo)
+```
 
 > **Trampa común:** Olvidar `LEFT JOIN` y perder del reporte justamente a los clientes que todavía no compran.
 
-> **Si algo falla:**
-> - **¿Puedo añadir `NTILE(4)`?** Sí: `NTILE(4) OVER (ORDER BY gasto_c DESC)` divide automáticamente tus clientes en 4 cuartiles.
-
-> **Dudas frecuentes:**
-> - *¿Cómo guardo este reporte como vista?* Anteponiendo `CREATE VIEW v_segmentacion_rfm AS ...`.
+**Si algo falla:**
+- **¿Puedo añadir `NTILE(4)`?** Sí: `NTILE(4) OVER (ORDER BY gasto_c DESC)` divide automáticamente tus clientes en 4 cuartiles.
 
 #### Ejercicio verificable 2
 ¿Qué mide cada letra de la segmentación analítica `RFM`?
@@ -198,11 +182,9 @@ Al terminar este tema sabrás:
 - comprobar integridad física y referencial: Cero corrupción y cero filas huérfanas
 - verificar que tu backup `backup_aurora.db` existe y pasa verificación: Cierre completo de cero a master
 
-> **Antes de empezar:** Antes de entregar cualquier base de datos a producción, corres una auditoría objetiva: integridad física, cero claves huérfanas, estadísticas actualizadas (`ANALYZE`) y backup reciente.
+**Problema real:** Un sistema llega a producción con estadísticas vacías y el planificador elige un plan de ejecución malo.
 
-> **Problema real:** Un sistema llega a producción con estadísticas vacías y el planificador elige un plan de ejecución malo.
-
-> **Modelo mental:** `ANALYZE` recopila la distribución real de tus datos para que el optimizador elija siempre el mejor índice disponible.
+**Modelo mental:** `ANALYZE` recopila la distribución real de tus datos para que el optimizador elija siempre el mejor índice disponible.
 
 #### Cómo funciona
 
@@ -215,7 +197,7 @@ flowchart LR
 2. **Comprobar integridad física y referencial:** Cero corrupción y cero filas huérfanas.
 3. **Verificar que tu backup `backup_aurora.db` existe y pasa verificación:** Cierre completo de cero a master.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`ANALYZE`:** Comando SQL que actualiza las estadísticas de distribución de filas e índices usadas por el planificador de consultas.
 
 </details>
@@ -224,8 +206,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `42_auditoria_final.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `38_verificar_backup.sh` · Comando para probarlo: `sqlite3 -header -column aurora.db < 42_auditoria_final.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `42_auditoria_final.sql`:
 
@@ -250,18 +230,15 @@ sqlite3 -header -column aurora.db < 42_auditoria_final.sql
 
 Confirmas de un vistazo todo el sistema SQL profesional que construiste desde cero en `~/labs/sql/tienda-aurora/aurora.db`.
 
-> **Salida esperada:**
-> ```text
-> ok + resumen con todas tus tablas, vistas, índices y triggers activos
-> ```
+**Salida esperada:**
+```text
+ok + resumen con todas tus tablas, vistas, índices y triggers activos
+```
 
-> **Trampa común:** Dejar tablas sin `ANALYZE` tras cargas masivas iniciales de millones de filas.
+**Trampa común:** Dejar tablas sin `ANALYZE` tras cargas masivas iniciales de millones de filas.
 
-> **Si algo falla:**
-> - **¿Qué curso complementa directamente a SQL?** Puedes conectar esta base de datos a un backend en [Spring Boot](/curso/spring-boot/0) o desplegar PostgreSQL en contenedores con [Docker](/curso/docker/0).
-
-> **Dudas frecuentes:**
-> - *¿Dónde practico PostgreSQL real con este mismo conocimiento?* Levanta un contenedor `postgres:16-alpine` con Docker y aplica exactamente estos principios (CTEs, ventanas, índices, ACID y EXPLAIN ANALYZE).
+**Si algo falla:**
+- **¿Qué curso complementa directamente a SQL?** Puedes conectar esta base de datos a un backend en [Spring Boot](/curso/spring-boot/0) o desplegar PostgreSQL en contenedores con [Docker](/curso/docker/0).
 
 #### Ejercicio verificable 3
 ¿Qué tarea realiza el comando `ANALYZE` para ayudar al motor de base de datos a elegir mejores planes de ejecución?
@@ -270,4 +247,40 @@ Confirmas de un vistazo todo el sistema SQL profesional que construiste desde ce
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Base de datos Tienda Aurora (aurora.db)** dentro de `~/labs/sql/tienda-aurora` con *Suite analítica final y auditoría completa verificada sobre aurora.db en ~/labs/sql/tienda-aurora* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final master SQL: tablero analítico completo y auditoría de rendimiento** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final master SQL: tablero analítico completo y auditoría de rendimiento** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto final master SQL: tablero analítico completo y auditoría de rendimiento** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

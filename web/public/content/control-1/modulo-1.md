@@ -1,8 +1,6 @@
 # Módulo 1: Números complejos
 
-> Los polos de un sistema casi siempre son números complejos. Si los manejas con soltura desde cero, el plano \(s\), las respuestas subamortiguadas y los diagramas de Bode se vuelven directos e intuitivos.
-
-> **De dónde venimos:** En el [Módulo 0: Cómo estudiar](/curso/control-1/0) cerraste *Práctica verificable de Cómo estudiar*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)**) para dar el siguiente paso lógico: **Números complejos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/control-1/aurora-control`.
+Los polos de un sistema casi siempre son números complejos. Si los manejas con soltura desde cero, el plano \(s\), las respuestas subamortiguadas y los diagramas de Bode se vuelven directos e intuitivos.
 
 ## Aprende construyendo
 
@@ -19,18 +17,13 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `número complejo`, `plano complejo`, `magnitud`, `argumento`
 
-> **Problema real:** Un sistema masa-resorte oscila sin apagarse en la línea imaginaria o vibra mientras decae. Cuando intentas resolver su ecuación característica \(s^2 + 2s + 37 = 0\) con números reales solamente, aparece \(\sqrt{-144}\) y parece «no tener solución», aunque el sistema físico claramente oscila.
+**Problema real:** Un sistema masa-resorte oscila sin apagarse en la línea imaginaria o vibra mientras decae. Cuando intentas resolver su ecuación característica \(s^2 + 2s + 37 = 0\) con números reales solamente, aparece \(\sqrt{-144}\) y parece «no tener solución», aunque el sistema físico claramente oscila.
 
-> **Modelo mental:** Un número real solo camina hacia la derecha o izquierda sobre una calle horizontal. Un número complejo te da el mapa completo de la ciudad en 2D: el eje horizontal es cuánto avanzas (`parte real`) y el vertical (`ejes imaginario j`) marca qué tan rápido gira u oscila el sistema.
+**Modelo mental:** Un número real solo camina hacia la derecha o izquierda sobre una calle horizontal. Un número complejo te da el mapa completo de la ciudad en 2D: el eje horizontal es cuánto avanzas (`parte real`) y el vertical (`ejes imaginario j`) marca qué tan rápido gira u oscila el sistema.
 
-#### Glosario del tema
-
-**magnitud y fase**
-- **Definición técnica:** Dado \(z = a + jb\), su magnitud es \(|z| = \sqrt{a^2 + b^2}\) y su argumento (ángulo) es \(\theta = \operatorname{atan2}(b, a)\).
-- **En palabras sencillas:** La magnitud es qué tan lejos del origen está el punto en el plano 2D y la fase es la dirección en grados o radianes respecto al eje positivo real.
+#### Conceptos clave
+- **magnitud y fase:** Dado \(z = a + jb\), su magnitud es \(|z| = \sqrt{a^2 + b^2}\) y su argumento (ángulo) es \(\theta = \operatorname{atan2}(b, a)\).
 - **Dónde se rompe la comparación:** Usar \(\arctan(b/a)\) a ciegas falla cuando \(a < 0\) porque devuelve ángulos en cuadrantes incorrectos; usa siempre `atan2` o dibuja el cuadrante.
-- **Ejemplo:** Para \(z = 3 + j4\), \(|z| = \sqrt{9 + 16} = 5\) y \(\theta \approx 53.13^\circ\).
-- **Error típico:** Calcular \(\arctan(4 / -3)\) y olvidar sumar \(180^\circ\) cuando el punto está en el segundo cuadrante.
 
 #### CÓMO FUNCIONA
 
@@ -49,8 +42,6 @@ Respuesta: Su conjugado es \(\bar{z} = -3 - 4j\) y su magnitud es \(\sqrt{(-3)^2
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -93,9 +84,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `conjugado`, `producto complejo`, `división`, `j² = -1`
 
-> **Problema real:** Necesitas calcular la impedancia equivalente o evaluar \(G(j\omega) = \frac{10}{(1+2j)(3-4j)}\) a mano en un parcial sin calculadora de complejos.
+**Problema real:** Necesitas calcular la impedancia equivalente o evaluar \(G(j\omega) = \frac{10}{(1+2j)(3-4j)}\) a mano en un parcial sin calculadora de complejos.
 
-> **Modelo mental:** Sumar en forma rectangular es sumar desplazamientos horizontales y verticales por separado. Multiplicar o dividir es mucho más limpio en forma polar porque solo multiplicas (o divides) largos y sumas (o restas) ángulos.
+**Modelo mental:** Sumar en forma rectangular es sumar desplazamientos horizontales y verticales por separado. Multiplicar o dividir es mucho más limpio en forma polar porque solo multiplicas (o divides) largos y sumas (o restas) ángulos.
 
 #### CÓMO FUNCIONA
 
@@ -113,8 +104,6 @@ Respuesta: \(3^2 + 4^2 = 25\) (siempre un número real positivo igual a \(|z|^2\
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -160,9 +149,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `polos conjugados`, `discriminante`, `completar el cuadrado`
 
-> **Problema real:** En un ejercicio te dicen que el sistema debe tener polos en \(s = -2 \pm 5j\) y debes hallar el polinomio característico \(s^2 + bs + c\) para ajustar la ganancia de un controlador.
+**Problema real:** En un ejercicio te dicen que el sistema debe tener polos en \(s = -2 \pm 5j\) y debes hallar el polinomio característico \(s^2 + bs + c\) para ajustar la ganancia de un controlador.
 
-> **Modelo mental:** En sistemas físicos reales, los polos complejos nunca viajan solos: siempre aparecen en parejas simétricas respecto al eje horizontal (\(s = -\sigma \pm j\omega_d\)), donde \(\sigma\) marca qué tan rápido se apaga la vibración y \(\omega_d\) marca qué tan rápido oscila.
+**Modelo mental:** En sistemas físicos reales, los polos complejos nunca viajan solos: siempre aparecen en parejas simétricas respecto al eje horizontal (\(s = -\sigma \pm j\omega_d\)), donde \(\sigma\) marca qué tan rápido se apaga la vibración y \(\omega_d\) marca qué tan rápido oscila.
 
 #### CÓMO FUNCIONA
 
@@ -171,7 +160,7 @@ Si los polos están en \(-\sigma \pm j\omega_d\):
 
 Para \(s^2 + 2s + 37\), completando el cuadrado obtienes \((s + 1)^2 + 36 = 0 \implies s = -1 \pm 6j\).
 
-> **Trampa común:** Invertir los signos al armar el polinomio: si el polo está en \(s = -1 \pm 6j\), el factor es \((s + 1)^2 + 6^2\), no \((s - 1)^2\).
+**Trampa común:** Invertir los signos al armar el polinomio: si el polo está en \(s = -1 \pm 6j\), el factor es \((s + 1)^2 + 6^2\), no \((s - 1)^2\).
 
 #### Checkpoint 3.1
 ¿Qué polos tiene \(s^2 + 4s + 13 = 0\)?
@@ -182,8 +171,6 @@ Respuesta: Completando el cuadrado: \((s + 2)^2 + 9 = 0 \implies s = -2 \pm 3j\)
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -226,9 +213,9 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `forma polar`, `Euler`, `evaluación en frecuencia`, `G(jω)`
 
-> **Problema real:** Para dibujar diagramas de Bode o comprobar el criterio de estabilidad de Nyquist necesitas evaluar \(G(j\omega) = \frac{10}{j\omega + 2}\) y separar en segundos su amplitud y su desfase en grados.
+**Problema real:** Para dibujar diagramas de Bode o comprobar el criterio de estabilidad de Nyquist necesitas evaluar \(G(j\omega) = \frac{10}{j\omega + 2}\) y separar en segundos su amplitud y su desfase en grados.
 
-> **Modelo mental:** La fórmula de Euler convierte cada multiplicación en rotación pura: cuando multiplicas por \(r\angle\theta\), estiras la señal \(r\) veces y la adelantas \(\theta\) grados; cuando divides por un polo \(r\angle\theta\), la reduces \(1/r\) y la atrasas \(-\theta\) grados.
+**Modelo mental:** La fórmula de Euler convierte cada multiplicación en rotación pura: cuando multiplicas por \(r\angle\theta\), estiras la señal \(r\) veces y la adelantas \(\theta\) grados; cuando divides por un polo \(r\angle\theta\), la reduces \(1/r\) y la atrasas \(-\theta\) grados.
 
 #### CÓMO FUNCIONA
 
@@ -237,7 +224,7 @@ Para \(G(j\omega) = \frac{10}{2 + j2}\) en \(\omega = 2\):
 - Denominador: \(|2 + 2j| = \sqrt{8} = 2\sqrt{2}\), ángulo \(45^\circ\).
 - Resultado: \(|G(2j)| = \frac{10}{2\sqrt{2}} \approx 3.535\), fase \(= 0^\circ - 45^\circ = -45^\circ\).
 
-> **Trampa común:** Olvidar el signo negativo en la fase de los polos del denominador: un polo aporta fase negativa (atraso), mientras que un cero aporta fase positiva (adelanto).
+**Trampa común:** Olvidar el signo negativo en la fase de los polos del denominador: un polo aporta fase negativa (atraso), mientras que un cero aporta fase positiva (adelanto).
 
 #### Checkpoint 4.1
 Si \(G(s) = \frac{10}{s + 2}\), ¿cuál es la fase en grados de \(G(j\omega)\) cuando \(\omega = 2\)?
@@ -248,8 +235,6 @@ Respuesta: \(-45^\circ\) (porque \(\arg(10) - \arg(2 + 2j) = 0^\circ - 45^\circ\
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Código y verificación
 ```python
@@ -285,4 +270,40 @@ Negativo (atraso de fase), pues dividir por \(a + j\omega\) resta \(\arctan(\ome
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 2: Laplace](/curso/control-1/2) continuarás dentro de tu misma carpeta viva `~/labs/control-1/aurora-control` (sin empezar en carpetas desconectadas) para avanzar hacia **Transformada de Laplace**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Números complejos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Números complejos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Números complejos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

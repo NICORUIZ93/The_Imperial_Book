@@ -1,7 +1,5 @@
 # Módulo 3: Interfaces, sealed class y modelado de estados imposibles de romper
 
-> **De dónde venimos:** En el [Módulo 2: Clases y data class](/curso/kotlin/2) dejaste listo en `~/labs/kotlin/aurora-kt`: *Modelos inmutables Producto y Pedido con validaciones en aurora-kt*. Seguimos trabajando dentro de **la misma carpeta `~/labs/kotlin/aurora-kt`** de **Tienda Aurora Kotlin (aurora-kt)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Interfaces, sealed class y modelado de estados imposibles de romper**.
-
 ## Aprende construyendo
 
 ### Tema 1: Interfaces con métodos por defecto y composición limpia · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - componer múltiples reglas en una lista: Abierto a extensión, cerrado a modificación
 - probar dos implementaciones intercambiables: Cero herencia frágil
 
-> **Antes de empezar:** Las interfaces en Kotlin pueden declarar contratos abstractos e incluso implementaciones por defecto y propiedades, facilitando desacoplar reglas de negocio.
+**Problema real:** Crear árboles de herencia de 4 niveles (`Producto -> ProductoFisico -> ProductoBebida -> Cafe`) rígidos y difíciles de cambiar.
 
-> **Problema real:** Crear árboles de herencia de 4 niveles (`Producto -> ProductoFisico -> ProductoBebida -> Cafe`) rígidos y difíciles de cambiar.
-
-> **Modelo mental:** Una interfaz es un enchufe estándar: cualquier estrategia de descuento que enchufe en `ReglaDescuento` funciona con el carrito sin cambiar el carrito.
+**Modelo mental:** Una interfaz es un enchufe estándar: cualquier estrategia de descuento que enchufe en `ReglaDescuento` funciona con el carrito sin cambiar el carrito.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Componer múltiples reglas en una lista:** Abierto a extensión, cerrado a modificación.
 3. **Probar dos implementaciones intercambiables:** Cero herencia frágil.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`fun interface`:** Interfaz con un único método abstracto (SAM) que puede implementarse directamente con una lambda `{ ... }`.
 - **Composición:** Construir comportamiento combinando objetos pequeños por interfaz en lugar de heredar de clases padre rígidas.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Estrategias.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `LineaPedido.kt` · Comando para probarlo: `kotlinc Estrategias.kt -include-runtime -d estrategias.jar && java -jar estrategias.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Estrategias.kt`:
 
@@ -68,18 +62,15 @@ kotlinc Estrategias.kt -include-runtime -d estrategias.jar && java -jar estrateg
 
 `coerceAtLeast(0L)` garantiza en una sola llamada legible que un bono fijo jamás produzca un total negativo.
 
-> **Salida esperada:**
-> ```text
-> 10%: 9000 | Bono: 9500
-> ```
+**Salida esperada:**
+```text
+10%: 9000 | Bono: 9500
+```
 
 > **Trampa común:** Usar herencia cuando dos clases solo comparten un comportamiento puntual y no una relación estricta «es un».
 
-> **Si algo falla:**
-> - **Delegación de interfaces con `by`:** `class CarritoLogueado(base: Repositorio) : Repositorio by base` reenvía todos los métodos automáticamente sin código repetitivo.
-
-> **Dudas frecuentes:**
-> - *¿Una clase puede implementar múltiples interfaces?* Sí, tantas como necesite.
+**Si algo falla:**
+- **Delegación de interfaces con `by`:** `class CarritoLogueado(base: Repositorio) : Repositorio by base` reenvía todos los métodos automáticamente sin código repetitivo.
 
 #### Ejercicio verificable 1
 ¿Qué ventaja ofrece declarar `fun interface` en lugar de una `interface` normal cuando tiene un único método abstracto?
@@ -99,11 +90,9 @@ Al terminar este tema sabrás:
 - usar `data class` para estados que transportan información propia: Cada rama tiene exactamente los datos que le corresponden
 - escribir `when (estado)` sin `else`: Así el compilador garantiza exhaustividad al 100 %
 
-> **Antes de empezar:** Un pago puede estar `Pendiente`, `Aprobado(referencia)` o `Rechazado(motivo)`. Con `enum` no puedes guardar datos distintos por estado; con `sealed interface` sí, y el compilador te exige cubrir TODOS los casos.
+**Problema real:** Añades un nuevo estado `Reembolsado` y olvidas manejarlo en la pantalla de facturas, causando un bug silencioso.
 
-> **Problema real:** Añades un nuevo estado `Reembolsado` y olvidas manejarlo en la pantalla de facturas, causando un bug silencioso.
-
-> **Modelo mental:** Una `sealed interface` es una caja cerrada con un número conocido de formas posibles: si mañana agregas `Reembolsado`, cada `when` del proyecto te avisa en compilación dónde falta atenderlo.
+**Modelo mental:** Una `sealed interface` es una caja cerrada con un número conocido de formas posibles: si mañana agregas `Reembolsado`, cada `when` del proyecto te avisa en compilación dónde falta atenderlo.
 
 #### Cómo funciona
 
@@ -118,7 +107,7 @@ flowchart TD
 2. **Usar `data class` para estados que transportan información propia:** Cada rama tiene exactamente los datos que le corresponden.
 3. **Escribir `when (estado)` SIN `else`:** Así el compilador garantiza exhaustividad al 100 %.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`sealed interface` / `sealed class`:** Jerarquía cerrada cuyos subtipos son todos conocidos en tiempo de compilación dentro del mismo módulo.
 - **`when` exhaustivo:** Comprobación del compilador de que todas las ramas de un tipo sellado o enum están cubiertas.
 
@@ -128,8 +117,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `EstadoPago.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Estrategias.kt` · Comando para probarlo: `kotlinc EstadoPago.kt -include-runtime -d pago.jar && java -jar pago.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `EstadoPago.kt`:
 
@@ -160,19 +147,16 @@ kotlinc EstadoPago.kt -include-runtime -d pago.jar && java -jar pago.jar
 
 Si mañana agregas `data class Reembolsado(val id: String) : EstadoPago`, el compilador marcará en rojo `mensajeCliente` hasta que lo atiendas.
 
-> **Salida esperada:**
-> ```text
-> Pago aprobado (ref AUR-901)
-> Pago rechazado: Fondos insuficientes
-> ```
+**Salida esperada:**
+```text
+Pago aprobado (ref AUR-901)
+Pago rechazado: Fondos insuficientes
+```
 
 > **Trampa común:** Poner un `else -> "desconocido"` en un `when` sobre `sealed interface`: anula la protección del compilador cuando añadas nuevos estados.
 
-> **Si algo falla:**
-> - **Nota:** Usa `sealed interface` por defecto (más flexible y ligero); usa `sealed class` solo si los hijos comparten estado o constructor común.
-
-> **Dudas frecuentes:**
-> - *¿Sirve este patrón para UI en Android/Compose?* Es literalmente la base del manejo de estado `UiState` (`Cargando`, `Exito`, `Error`).
+**Si algo falla:**
+- **Nota:** Usa `sealed interface` por defecto (más flexible y ligero); usa `sealed class` solo si los hijos comparten estado o constructor común.
 
 #### Ejercicio verificable 2
 ¿Por qué debes evitar agregar una rama `else ->` en un `when` sobre una `sealed interface`?
@@ -192,11 +176,9 @@ Al terminar este tema sabrás:
 - mantener colecciones de solo lectura (`list`, no `mutablelist`) en propiedades públicas: Impide mutaciones externas
 - probar transiciones de estado puras sin efectos secundarios: Fácil de testear en milisegundos
 
-> **Antes de empezar:** Combinar `data class` + `sealed interface` + `value class` te permite modelar dominios complejos sin estados ilegales.
+**Problema real:** Un `Pedido` tiene `fechaEnvio != null` pero `estado == "CANCELADO"` porque se modeló con 10 campos anulables sueltos.
 
-> **Problema real:** Un `Pedido` tiene `fechaEnvio != null` pero `estado == "CANCELADO"` porque se modeló con 10 campos anulables sueltos.
-
-> **Modelo mental:** El principio **«hacer imposibles los estados ilegales»** usa tipos sellados para que solo `PedidoEnviado` tenga `codigoSeguimiento`.
+**Modelo mental:** El principio **«hacer imposibles los estados ilegales»** usa tipos sellados para que solo `PedidoEnviado` tenga `codigoSeguimiento`.
 
 #### Cómo funciona
 
@@ -209,7 +191,7 @@ flowchart LR
 2. **Mantener colecciones de solo lectura (`List`, no `MutableList`) en propiedades públicas:** Impide mutaciones externas.
 3. **Probar transiciones de estado puras sin efectos secundarios:** Fácil de testear en milisegundos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Estados ilegales irrepresentables:** Técnica de diseño donde el sistema de tipos impide construir combinaciones contradictorias de datos.
 - **`List` vs `MutableList`:** En Kotlin las colecciones son de solo lectura por defecto (`listOf`); solo usas `mutableListOf` cuando realmente mutas localmente.
 
@@ -219,8 +201,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `EstadosPedido.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `EstadoPago.kt` · Comando para probarlo: `kotlinc EstadosPedido.kt -include-runtime -d pedido_estado.jar && java -jar pedido_estado.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `EstadosPedido.kt`:
 
@@ -249,18 +229,15 @@ kotlinc EstadosPedido.kt -include-runtime -d pedido_estado.jar && java -jar pedi
 
 Es físicamente imposible llamar a `enviar(...)` con un pedido ya enviado o crear un `Enviado` sin `guia`.
 
-> **Salida esperada:**
-> ```text
-> Enviado(totalCentavos=4470, guia=GUIA-77)
-> ```
+**Salida esperada:**
+```text
+Enviado(totalCentavos=4470, guia=GUIA-77)
+```
 
-> **Trampa común:** Devolver una `MutableList` interna directamente como `List`: alguien podría hacer cast y mutar tu estado interno (usa `.toList()` si la lista interna cambia).
+**Trampa común:** Devolver una `MutableList` interna directamente como `List`: alguien podría hacer cast y mutar tu estado interno (usa `.toList()` si la lista interna cambia).
 
-> **Si algo falla:**
-> - **Nota:** Kotlin distingue claramente `List` (lectura) y `MutableList` (lectura y escritura) en el propio sistema de tipos.
-
-> **Dudas frecuentes:**
-> - *¿Cómo funciona esto con JSON?* Con `kotlinx.serialization` puedes serializar polimórficamente clases `@Serializable` selladas.
+**Si algo falla:**
+- **Nota:** Kotlin distingue claramente `List` (lectura) y `MutableList` (lectura y escritura) en el propio sistema de tipos.
 
 #### Ejercicio verificable 3
 ¿Por qué Kotlin separa `List<T>` de `MutableList<T>` en su librería estándar?
@@ -269,4 +246,40 @@ Es físicamente imposible llamar a `enviar(...)` con un pedido ya enviado o crea
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Jerarquía sellada EstadoPago y estrategias de descuento con interfaces en aurora-kt* dentro de `~/labs/kotlin/aurora-kt`. En el [Módulo 4: Colecciones y lambdas](/curso/kotlin/4) continuaremos sobre estos mismos archivos para avanzar a **Colecciones funcionales, lambdas y rendimiento con Sequence**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Interfaces, sealed class y modelado de estados imposibles de romper** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Interfaces, sealed class y modelado de estados imposibles de romper** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Interfaces, sealed class y modelado de estados imposibles de romper** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

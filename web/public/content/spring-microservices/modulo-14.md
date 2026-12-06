@@ -1,7 +1,5 @@
 # Módulo 14: Anti-patrones y migración segura con Strangler Fig
 
-> **De dónde venimos:** En el [Módulo 13: Gobernanza y FinOps](/curso/spring-microservices/13) dejaste listo en `~/labs/spring-microservices/aurora-spring-ms`: *ADR versionado en Git, Fitness Function ArchUnit en CI y análisis FinOps de observabilidad y cómputo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/spring-microservices/aurora-spring-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Spring · Anti-patrones y migración segura con Strangler Fig**.
-
 ## Aprende construyendo
 
 ### Tema 1: Detectar el monolito distribuido, la BD compartida y los nano-servicios · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - explicar por qué compartir tablas SQL entre servicios destruye la autonomía
 - corregir servicios demasiado granulares (*nano-servicios*) fusionando contextos fuertemente acoplados
 
-> **Antes de empezar:** El peor resultado posible en arquitectura es un **monolito distribuido**: tienes toda la complejidad operativa de la red y Kubernetes, pero el mismo acoplamiento rígido de un monolito.
+**Problema real:** Un equipo divide en 20 microservicios de una tabla cada uno; cada nueva funcionalidad exige modificar 6 repositorios y coordinar 6 despliegues el domingo.
 
-> **Problema real:** Un equipo divide en 20 microservicios de una tabla cada uno; cada nueva funcionalidad exige modificar 6 repositorios y coordinar 6 despliegues el domingo.
-
-> **Modelo mental:** Si dos servicios siempre cambian juntos y conversan en cada petición (*chatty*), en realidad son **un solo servicio** artificialmente partido por la mitad: júntalos de nuevo.
+**Modelo mental:** Si dos servicios siempre cambian juntos y conversan en cada petición (*chatty*), en realidad son **un solo servicio** artificialmente partido por la mitad: júntalos de nuevo.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Eliminar lecturas directas a tablas ajenas:** Sustituye accesos SQL cruzados por una API versionada o vista replicada por eventos.
 3. **Preferir menos servicios pero más cohesivos:** 3–5 servicios bien delimitados rinden mejor que 25 nano-servicios chatty.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Monolito distribuido:** Antipatrón donde servicios separados en red siguen acoplados en datos o despliegue, sumando lo peor de ambos mundos.
 - **Nano-servicio:** Microservicio excesivamente pequeño cuya sobrecarga de red y operación supera el valor de su responsabilidad.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `docs/diagnostico-antipatrones.md` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat docs/diagnostico-antipatrones.md`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -70,18 +64,15 @@ cat docs/diagnostico-antipatrones.md
 
 Usar esta matriz en revisiones de arquitectura evita caer en sobre-descomposición antes de que el daño sea costoso.
 
-> **Salida esperada:**
-> ```text
-> Matriz de anti-patrones documentada
-> ```
+**Salida esperada:**
+```text
+Matriz de anti-patrones documentada
+```
 
 > **Trampa común:** Dividir servicios guiándose por capas técnicas (`servicio-validacion`, `servicio-db`) en lugar de capacidades de negocio (`catalogo`, `pedidos`, `pagos`).
 
-> **Si algo falla:**
-> - **Ya tenemos BD compartida en producción:** No la separes de golpe; empieza prohibiendo nuevas queries cruzadas, extrae APIs de acceso y mueve las tablas gradualmente.
-
-> **Dudas frecuentes:**
-> - *¿Fusionar dos microservicios es un retroceso?* No: corregir un límite equivocado reduciendo latencia y complejidad operativa es una señal de madurez arquitectónica.
+**Si algo falla:**
+- **Ya tenemos BD compartida en producción:** No la separes de golpe; empieza prohibiendo nuevas queries cruzadas, extrae APIs de acceso y mueve las tablas gradualmente.
 
 #### Ejercicio verificable 1
 ¿Cuál es la señal más clara de que un equipo ha construido un «monolito distribuido»?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - validar el nuevo microservicio en silencio con tráfico paralelo (*shadow/dark launch*) antes de cambiar el tráfico real
 - mantener un interruptor de vuelta atrás instantáneo en el Gateway durante toda la migración
 
-> **Antes de empezar:** Reescribir un monolito entero desde cero durante 18 meses («Big Rewrite») casi siempre fracasa porque el negocio sigue cambiando mientras reescribes.
+**Problema real:** Un equipo intenta reemplazar un sistema de ventas de 8 años en un solo lanzamiento nocturno y tiene que abortar tras 4 horas de caída.
 
-> **Problema real:** Un equipo intenta reemplazar un sistema de ventas de 8 años en un solo lanzamiento nocturno y tiene que abortar tras 4 horas de caída.
-
-> **Modelo mental:** La **higuera estranguladora (*Strangler Fig*)** crece poco a poco alrededor del árbol viejo: colocas `gateway-service` delante del monolito, migras solo `/api/v1/productos/**` al nuevo `catalogo-service`, verificas en producción, y solo después pasas a la siguiente ruta.
+**Modelo mental:** La **higuera estranguladora (*Strangler Fig*)** crece poco a poco alrededor del árbol viejo: colocas `gateway-service` delante del monolito, migras solo `/api/v1/productos/**` al nuevo `catalogo-service`, verificas en producción, y solo después pasas a la siguiente ruta.
 
 #### Cómo funciona
 
@@ -120,7 +109,7 @@ flowchart LR
 2. **Extraer el borde más simple y de mayor valor primero:** Normalmente una capacidad de alta lectura y bajo acoplamiento como `catalogo-service`.
 3. **Migrar tráfico gradualmente (5 % -> 25 % -> 100 %):** Si aparece cualquier anomalía, devuelves la ruta al monolito en segundos cambiando 1 regla del Gateway.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Patrón Strangler Fig:** Migración incremental donde nuevas capacidades se construyen en microservicios y un proxy redirige progresivamente rutas desde el monolito legado hasta retirarlo.
 - **Dark Launch / Shadow Traffic:** Envío de copias de peticiones de lectura al servicio nuevo para comparar resultados contra el legado sin afectar al usuario.
 
@@ -130,8 +119,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `gateway-service/src/main/resources/application-strangler.yml` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat gateway-service/src/main/resources/application-strangler.yml`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -164,18 +151,15 @@ cat gateway-service/src/main/resources/application-strangler.yml
 
 Como Spring Cloud Gateway evalúa rutas en orden, `/api/v1/productos/**` va al nuevo `catalogo-service` y todo el resto (`/api/**`) continúa funcionando intacto en el monolito.
 
-> **Salida esperada:**
-> ```text
-> Enrutamiento Strangler Fig listo con rollback en 1 línea
-> ```
+**Salida esperada:**
+```text
+Enrutamiento Strangler Fig listo con rollback en 1 línea
+```
 
 > **Trampa común:** Empezar una migración Strangler Fig extrayendo el núcleo más enredado y crítico del monolito (como facturación acoplada a 40 tablas) en vez de un módulo de borde más limpio.
 
-> **Si algo falla:**
-> - **Sesiones de usuario no se comparten entre monolito y nuevo servicio:** Migra primero a autenticación stateless JWT emitida por un proveedor común antes de extraer rutas autenticadas.
-
-> **Dudas frecuentes:**
-> - *¿Cuándo retiro el monolito?* Cuando todas las rutas relevantes han migrado, o si el resto legado es estable y apenas cambia, puedes dejarlo en paz sin gastar tiempo innecesario.
+**Si algo falla:**
+- **Sesiones de usuario no se comparten entre monolito y nuevo servicio:** Migra primero a autenticación stateless JWT emitida por un proveedor común antes de extraer rutas autenticadas.
 
 #### Ejercicio verificable 2
 ¿Por qué el patrón Strangler Fig es mucho más seguro que una reescritura total (*Big Rewrite*)?
@@ -195,11 +179,9 @@ Al terminar este tema sabrás:
 - definir un único «dueño de escritura» en cada fase para evitar conflictos *split-brain*
 - cortar las escrituras hacia la tabla legada solo tras verificar paridad de datos al 100 %
 
-> **Antes de empezar:** Mover código con Strangler Fig es la mitad fácil; mover los datos de una tabla compartida sin perder una sola venta requiere disciplina de fases.
+**Problema real:** Durante la migración, tanto el monolito como el nuevo servicio escriben sobre los mismos productos en dos bases distintas y los precios se desincronizan.
 
-> **Problema real:** Durante la migración, tanto el monolito como el nuevo servicio escriben sobre los mismos productos en dos bases distintas y los precios se desincronizan.
-
-> **Modelo mental:** Nunca tengas dos capitanes girando el timón a la vez: primero el monolito es el dueño de escritura y CDC replica hacia el nuevo servicio (lectura); luego pasas la escritura al nuevo servicio y replicas de vuelta solo si el legado aún necesita leer; al final cortas el puente.
+**Modelo mental:** Nunca tengas dos capitanes girando el timón a la vez: primero el monolito es el dueño de escritura y CDC replica hacia el nuevo servicio (lectura); luego pasas la escritura al nuevo servicio y replicas de vuelta solo si el legado aún necesita leer; al final cortas el puente.
 
 #### Cómo funciona
 
@@ -213,7 +195,7 @@ flowchart LR
 2. **Comparar lecturas en paralelo:** Auditas diferencias entre la base legada y la nueva hasta lograr 0 discrepancias.
 3. **Cambiar el dueño de escritura en un corte breve controlado:** A partir de ahí, solo el nuevo microservicio escribe su tabla.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Backfill:** Carga inicial de datos históricos desde el sistema legado hacia la base de datos del nuevo microservicio.
 - **Split-brain de datos:** Inconsistencia grave causada cuando dos sistemas escriben concurrentemente sobre copias separadas de la misma entidad sin árbitro único.
 
@@ -223,8 +205,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/spring-microservices/aurora-spring-ms` · Archivo que creas o editas ahora: `docs/plan-migracion-datos.md` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/spring-microservices/aurora-spring-ms`: `catalogo-service/build.gradle.kts` · Comando para probarlo: `cat docs/plan-migracion-datos.md`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -249,18 +229,15 @@ cat docs/plan-migracion-datos.md
 
 Este orden garantiza que en ningún momento existen dos dueños de escritura simultáneos ni ventanas largas de mantenimiento.
 
-> **Salida esperada:**
-> ```text
-> Plan de migración de datos sin split-brain documentado
-> ```
+**Salida esperada:**
+```text
+Plan de migración de datos sin split-brain documentado
+```
 
-> **Trampa común:** Hacer doble escritura desde el código de aplicación sin reconciliación ni CDC: cualquier fallo parcial deja diferencias silenciosas entre ambas bases.
+**Trampa común:** Hacer doble escritura desde el código de aplicación sin reconciliación ni CDC: cualquier fallo parcial deja diferencias silenciosas entre ambas bases.
 
-> **Si algo falla:**
-> - **Aparecen filas faltantes en la auditoría de paridad:** Ejecuta un script de reconciliación idempotente antes de mover las escrituras.
-
-> **Dudas frecuentes:**
-> - *¿Cuánto suele durar esta coexistencia?* Desde unos días hasta varias semanas según el volumen y criticidad de la tabla.
+**Si algo falla:**
+- **Aparecen filas faltantes en la auditoría de paridad:** Ejecuta un script de reconciliación idempotente antes de mover las escrituras.
 
 #### Ejercicio verificable 3
 ¿Por qué durante una migración de datos entre un monolito y un microservicio siempre debe haber un único «dueño de escritura» a la vez?
@@ -269,4 +246,40 @@ Este orden garantiza que en ningún momento existen dos dueños de escritura sim
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Plan de extracción incremental Strangler Fig desde monolito a catalogo-service con tráfico sombra y rollback* dentro de `~/labs/spring-microservices/aurora-spring-ms`. En el [Módulo 15: Capstone Spring](/curso/spring-microservices/15) continuaremos sobre estos mismos archivos para avanzar a **Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Anti-patrones y migración segura con Strangler Fig** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Anti-patrones y migración segura con Strangler Fig** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Anti-patrones y migración segura con Strangler Fig** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

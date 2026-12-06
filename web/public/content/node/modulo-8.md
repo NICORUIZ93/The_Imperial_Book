@@ -1,7 +1,5 @@
 # Módulo 8: Patrones asíncronos avanzados
 
-> **De dónde venimos:** En el [Módulo 7: Testing](/curso/node/7) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Patrones asíncronos avanzados**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
-
 ## Aprende construyendo
 
 ### Tema 1: Worker Threads para trabajo CPU-bound · Intermedio · 45 min
@@ -15,26 +13,12 @@ Al finalizar este tema podrás:
 - Delegar cálculos intensivos a un hilo separado usando `node:worker_threads` con `workerData` y `parentPort`.
 - Gestionar el ciclo de vida del worker (`message`, `error` y `worker.terminate()`) sin dejar hilos huérfanos.
 
-> **Problema real:** Un cálculo intensivo en memoria congela el hilo único del Event Loop de Node.js impidiendo que las demás peticiones HTTP reciban respuesta durante segundos.
+**Problema real:** Un cálculo intensivo en memoria congela el hilo único del Event Loop de Node.js impidiendo que las demás peticiones HTTP reciban respuesta durante segundos.
 
-> **Modelo mental:** **Worker Threads (`node:worker_threads`)** ejecutan JavaScript pesado en hilos paralelos separados con canales de mensaje, dejando libre al Event Loop principal para aceptar I/O de red sin bloqueos.
+**Modelo mental:** **Worker Threads (`node:worker_threads`)** ejecutan JavaScript pesado en hilos paralelos separados con canales de mensaje, dejando libre al Event Loop principal para aceptar I/O de red sin bloqueos.
 
 #### CÓMO FUNCIONA
 - El hilo principal de Node atiende miles de peticiones de red siempre que **no bloquees la CPU**; delega cálculos síncronos largos o cifrado pesado a `Worker` dedicados (o pools como Piscina) escuchando `message` y `error` y acotando siempre entradas.
-
-#### Glosario del tema
-
-- **Trabajo CPU-bound**
-  - **Definición técnica:** Operación cuyo tiempo de ejecución depende del uso intensivo del procesador (compresión, criptografía, cálculos recursivos o parsing masivo) en lugar de esperar I/O externo.
-  - **En palabras sencillas:** Tareas que ponen al procesador a calcular sin parar y congelan todo lo demás si corren en el hilo principal.
-  - **Ejemplo:** Calcular `fibonacci(35)` recursivamente dentro de un handler HTTP bloquea los `setInterval` y las demás solicitudes.
-  - **Error típico:** Pensar que envolver un bucle pesado en `async/await` o `Promise` lo vuelve no bloqueante; las promesas siguen corriendo en el mismo hilo del Event Loop.
-
-- **Worker Thread (`node:worker_threads`)**
-  - **Definición técnica:** Hilo de ejecución con su propio aislado de V8 y Event Loop dentro del mismo proceso Node.js, comunicado con el hilo padre mediante clonación estructurada (`postMessage`) o memoria compartida (`SharedArrayBuffer`).
-  - **En palabras sencillas:** Un segundo hilo dentro del mismo proceso Node donde puedes mandar cálculos pesados sin congelar el servidor.
-  - **Ejemplo:** `new Worker(new URL(import.meta.url), { workerData: { n: 35 } })`.
-  - **Error típico:** Crear un `new Worker(...)` por cada petición sin límite de concurrencia ni pool, agotando RAM y CPU en picos de tráfico.
 
 </details>
 
@@ -42,8 +26,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-worker
@@ -125,26 +107,12 @@ Al finalizar este tema podrás:
 - Comprobar por qué el estado en memoria local no se comparte entre procesos workers.
 - Aplicar cierre ordenado (`SIGTERM` + `server.close`) en cada worker del clúster.
 
-> **Problema real:** Una API Node.js desplegada en una máquina de 8 núcleos se satura al 100 % de un solo núcleo mientras los otros 7 permanecen ociosos, y al levantar varias réplicas las variables globales en RAM devuelven valores inconsistentes entre peticiones.
+**Problema real:** Una API Node.js desplegada en una máquina de 8 núcleos se satura al 100 % de un solo núcleo mientras los otros 7 permanecen ociosos, y al levantar varias réplicas las variables globales en RAM devuelven valores inconsistentes entre peticiones.
 
-> **Modelo mental:** Un proceso Node solo aprovecha un núcleo CPU; **`node:cluster`** o múltiples réplicas de contenedor detrás de Kubernetes escalan horizontalmente aprovechando `os.availableParallelism()` sin compartir estado mutado en RAM local.
+**Modelo mental:** Un proceso Node solo aprovecha un núcleo CPU; **`node:cluster`** o múltiples réplicas de contenedor detrás de Kubernetes escalan horizontalmente aprovechando `os.availableParallelism()` sin compartir estado mutado en RAM local.
 
 #### CÓMO FUNCIONA
 - Arranca tantos workers como núcleos necesites (`cluster.fork()` en host físico o réplicas de contenedor 1:1 en Kubernetes) externalizando siempre cachés, sesiones y locks hacia Redis o PostgreSQL.
-
-#### Glosario del tema
-
-- **Proceso primario (`cluster.isPrimary`)**
-  - **Definición técnica:** Proceso coordinador en `node:cluster` encargado de crear (`fork`), supervisar y reiniciar procesos workers, así como distribuir las conexiones entrantes del puerto compartido.
-  - **En palabras sencillas:** El jefe que arranca los procesos hijos y reparte las peticiones entre ellos sin atender lógica de negocio directamente.
-  - **Ejemplo:** `if (cluster.isPrimary) { for (let i = 0; i < cantidad; i += 1) cluster.fork(); }`.
-  - **Error típico:** Guardar sesiones de usuario o contadores de rate limit en un `Map` en memoria pensando que todos los workers comparten el mismo objeto.
-
-- **`os.availableParallelism()`**
-  - **Definición técnica:** Función de `node:os` que devuelve una estimación del número de núcleos disponibles para el proceso actual, respetando mejor las cuotas de CPU que `os.cpus().length`.
-  - **En palabras sencillas:** La forma recomendada en Node moderno de preguntar cuántos procesos paralelos tiene sentido abrir.
-  - **Ejemplo:** `const cantidad = Math.min(2, os.availableParallelism());`.
-  - **Error típico:** Lanzar `cluster.fork()` multiplicado por todos los núcleos del host dentro de un contenedor limitado a 1 vCPU en Kubernetes, generando thrashing de contexto.
 
 </details>
 
@@ -152,8 +120,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-cluster
@@ -236,32 +202,12 @@ Al finalizar este tema podrás:
 - Garantizar idempotencia atómica entre múltiples instancias usando `SET` con las opciones `{ NX: true, EX: ttl }`.
 - Diferenciar cuándo sirve Redis Pub/Sub (eventos efímeros en vivo) frente a colas persistentes.
 
-> **Problema real:** Con varias réplicas de tu API atendiendo tráfico simultáneo, dos reintentos de un webhook llegan al mismo milisegundo y cobran dos veces al cliente, mientras las consultas repetidas de catálogo saturan PostgreSQL.
+**Problema real:** Con varias réplicas de tu API atendiendo tráfico simultáneo, dos reintentos de un webhook llegan al mismo milisegundo y cobran dos veces al cliente, mientras las consultas repetidas de catálogo saturan PostgreSQL.
 
-> **Modelo mental:** Redis actúa como almacenamiento compartido en memoria para tres patrones distintos en Node: **Cache-Aside con TTL (`EX`)** contra lecturas lentas, **Idempotencia atómica (`NX EX`)** contra doble procesamiento, y **Pub/Sub efímero** entre instancias cuando no necesitas persistencia de cola.
+**Modelo mental:** Redis actúa como almacenamiento compartido en memoria para tres patrones distintos en Node: **Cache-Aside con TTL (`EX`)** contra lecturas lentas, **Idempotencia atómica (`NX EX`)** contra doble procesamiento, y **Pub/Sub efímero** entre instancias cuando no necesitas persistencia de cola.
 
 #### CÓMO FUNCIONA
 - Usa `redis.set(key, val, { NX: true, EX: ttl })` para reclamar operaciones únicas sin condición de carrera y recuerda que Pub/Sub estándar entrega en vivo sin almacenar mensajes si no hay suscriptores conectados.
-
-#### Glosario del tema
-
-- **Cache-Aside (Lazy Loading)**
-  - **Definición técnica:** Estrategia de caché donde la aplicación consulta primero Redis, ante un *cache miss* lee la fuente de verdad y escribe el resultado en Redis con un tiempo de vida (`EX`).
-  - **En palabras sencillas:** Mirar primero si ya está en caché; si no, buscarlo en la base de datos y guardarlo unos segundos para las siguientes lecturas.
-  - **Ejemplo:** `findDeliveryCached("RF-100")` consulta `repository.findById` solo una vez y sirve la segunda lectura desde Redis.
-  - **Error típico:** Guardar claves en Redis sin `EX` (TTL), provocando que la memoria crezca indefinidamente o que datos obsoletos nunca caduquen.
-
-- **Operación atómica `SET ... NX EX`**
-  - **Definición técnica:** Comando único de Redis que solo crea la clave si no existe (`NX`) y le asigna expiración (`EX`) en una misma operación indivisible.
-  - **En palabras sencillas:** Reservar un identificador de operación de forma que solo una instancia gane la carrera y la clave expire sola después.
-  - **Ejemplo:** `await redis.set("orden:RF-100", "procesada", { NX: true, EX: 3600 })` devuelve `"OK"` la primera vez y `null` en duplicados.
-  - **Error típico:** Hacer `GET` y luego `SET` en dos comandos separados; entre ambos, dos peticiones concurrentes leen `null` y procesan la orden por duplicado.
-
-- **Pub/Sub efímero**
-  - **Definición técnica:** Patrón de mensajería *fire-and-forget* de Redis donde los mensajes publicados se entregan únicamente a los suscriptores conectados en ese preciso instante sin almacenarse en disco ni cola.
-  - **En palabras sencillas:** Una radio en directo: si no estás sintonizado cuando hablan, pierdes el mensaje.
-  - **Ejemplo:** `publisher.publish("delivery.changed", "desconectado")` devuelve `0` cuando el suscriptor ya hizo `quit()`.
-  - **Error típico:** Usar Redis Pub/Sub para tareas críticas como facturación o envío de correos donde perder mensajes durante un reinicio es inaceptable.
 
 </details>
 
@@ -269,8 +215,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-redis
@@ -354,7 +298,7 @@ console.log({ recibidos, receptoresAusentes });
 await publisher.quit();
 ```
 
-> **Trampa común:** Reutilizar la misma conexión de cliente Redis para `subscribe` y para comandos normales como `get` o `publish`. Una vez que una conexión entra en modo suscriptor solo admite comandos de suscripción, por lo que siempre debes crear una conexión dedicada con `publisher.duplicate()`.
+**Trampa común:** Reutilizar la misma conexión de cliente Redis para `subscribe` y para comandos normales como `get` o `publish`. Una vez que una conexión entra en modo suscriptor solo admite comandos de suscripción, por lo que siempre debes crear una conexión dedicada con `publisher.duplicate()`.
 
 #### Ejercicio verificable 3
 Al ejecutar `node src/app.js` y el script de Pub/Sub, ¿qué valores imprimen `llamadasAlRepositorio`, `segundaReserva` y `receptoresAusentes`?
@@ -383,26 +327,12 @@ Al finalizar este tema podrás:
 - Configurar reintentos con `exponential` backoff y deduplicación mediante `jobId` determinista.
 - Proteger el consumidor contra efectos secundarios duplicados y cerrar limpiamente `worker` y `queue`.
 
-> **Problema real:** Generar etiquetas PDF, enviar correos o procesar archivos dentro de una petición HTTP eleva la latencia a varios segundos, agota timeouts del cliente y pierde trabajos cuando un servicio externo falla momentáneamente.
+**Problema real:** Generar etiquetas PDF, enviar correos o procesar archivos dentro de una petición HTTP eleva la latencia a varios segundos, agota timeouts del cliente y pierde trabajos cuando un servicio externo falla momentáneamente.
 
-> **Modelo mental:** Para trabajos diferibles o picos de tráfico (emails, PDFs, miniaturas), encola con **BullMQ sobre Redis**: persiste cada `jobId`, aplica reintentos con `exponential` backoff e idempotencia en el `Worker` sin frenar el servidor HTTP.
+**Modelo mental:** Para trabajos diferibles o picos de tráfico (emails, PDFs, miniaturas), encola con **BullMQ sobre Redis**: persiste cada `jobId`, aplica reintentos con `exponential` backoff e idempotencia en el `Worker` sin frenar el servidor HTTP.
 
 #### CÓMO FUNCIONA
 - Desacopla productores HTTP de workers pesados con `Queue` + `Worker` en `bullmq`, fija `jobId` únicos para evitar encolados repetidos, limita `concurrency` y captura eventos `failed` y `error`.
-
-#### Glosario del tema
-
-- **Backoff exponencial**
-  - **Definición técnica:** Política de reintento que incrementa el tiempo de espera entre intentos fallidos de forma exponencial (por ejemplo 100 ms, 200 ms, 400 ms) para evitar saturar un servicio degradado.
-  - **En palabras sencillas:** Esperar cada vez un poco más antes de volver a intentar una tarea que falló.
-  - **Ejemplo:** `attempts: 3, backoff: { type: "exponential", delay: 100 }`.
-  - **Error típico:** Configurar reintentos inmediatos sin delay, convirtiendo un fallo temporal en una tormenta de peticiones que tumba la base de datos.
-
-- **Idempotencia en el Worker**
-  - **Definición técnica:** Propiedad por la cual ejecutar el mismo trabajo más de una vez produce exactamente el mismo estado final sin duplicar efectos externos (cobros, correos o filas).
-  - **En palabras sencillas:** Asegurar que si un trabajo se reintenta tras un corte, no haga el daño dos veces.
-  - **Ejemplo:** Comprobar si la guía ya fue procesada antes de generar la etiqueta o usar una clave única en base de datos.
-  - **Error típico:** Confiar solo en `jobId` para evitar duplicados cuando un worker muere justo después de aplicar el efecto pero antes de confirmar el job en Redis.
 
 </details>
 
@@ -410,8 +340,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-bullmq
@@ -490,7 +418,7 @@ node src/cola.js
 docker rm -f redis-practica-bullmq
 ```
 
-> **Trampa común:** Usar un `Set` en memoria (como `efectosLocales` del laboratorio) en producción con varios workers o reinicios. En producción la marca de idempotencia debe persistirse en PostgreSQL o Redis, nunca en RAM de un solo proceso.
+**Trampa común:** Usar un `Set` en memoria (como `efectosLocales` del laboratorio) en producción con varios workers o reinicios. En producción la marca de idempotencia debe persistirse en PostgreSQL o Redis, nunca en RAM de un solo proceso.
 
 #### Ejercicio verificable 4
 En `src/cola.js`, ¿por qué el primer intento falla pero el job termina completándose con el mismo `jobId: "etiqueta-RF-100"`, y qué ocurre al llamar `queue.add(...)` una segunda vez con el mismo `jobId`?
@@ -549,32 +477,12 @@ Al finalizar este tema podrás:
 - Capturar y comparar Heap Snapshots con `node --inspect` para localizar objetos retenidos (*retainers*) que impiden actuar al Garbage Collector.
 - Aplicar cotas máximas en estructuras en memoria y gestionar procesos de larga duración con PM2.
 
-> **Problema real:** Un servicio Node.js funciona bien durante las primeras horas, pero su consumo de RAM crece en escalera hasta que el sistema operativo o Kubernetes mata el proceso con `OOMKilled`, provocando cortes periódicos en producción.
+**Problema real:** Un servicio Node.js funciona bien durante las primeras horas, pero su consumo de RAM crece en escalera hasta que el sistema operativo o Kubernetes mata el proceso con `OOMKilled`, provocando cortes periódicos en producción.
 
-> **Modelo mental:** Un proceso Node long-running crece hasta `OOMKilled` cuando colecciones globales o listeners quedan retenidos sin techo ni limpieza; compara **Heap Snapshots** espaciados bajo carga para identificar qué *retainer* impide al GC liberar memoria.
+**Modelo mental:** Un proceso Node long-running crece hasta `OOMKilled` cuando colecciones globales o listeners quedan retenidos sin techo ni limpieza; compara **Heap Snapshots** espaciados bajo carga para identificar qué *retainer* impide al GC liberar memoria.
 
 #### CÓMO FUNCIONA
 - Nunca acumules datos históricos ni cachés ilimitadas en `Map`/`Array` globales; fija cotas máximas (LRU + TTL), elimina listeners al finalizar streams/sockets y diagnostica crecimiento sostenido comparando heap snapshots en producción/staging.
-
-#### Glosario del tema
-
-- **Retainer (Retenedor de memoria)**
-  - **Definición técnica:** Referencia viva desde una raíz del Garbage Collector (variable global, closure, timer o listener activo) que mantiene alcanzable a un objeto e impide que V8 libere su memoria.
-  - **En palabras sencillas:** La cadena de referencias que "sujeta" un objeto en memoria aunque ya no lo necesites.
-  - **Ejemplo:** El array global `retenidos` en `src/leak.js` al que se hace `push` cada 500 ms sin vaciarlo jamás.
-  - **Error típico:** Pensar que el Garbage Collector tiene un bug cuando en realidad un `Map`, `Array` o `EventEmitter` global conserva referencias vivas.
-
-- **Heap Snapshot**
-  - **Definición técnica:** Volcado completo del grafo de objetos en el heap de V8 en un instante dado, comparable contra capturas posteriores (vista *Comparison*) para medir objetos asignados y no liberados (`Delta`).
-  - **En palabras sencillas:** Una radiografía de toda la memoria de Node en un momento exacto para ver qué está creciendo sin parar.
-  - **Ejemplo:** Tomar dos snapshots separados por 30 segundos en Chrome DevTools conectado a `127.0.0.1:9229` y ordenar por `# Delta` o `Size Delta`.
-  - **Error típico:** Tomar solo un snapshot aislado; una única captura muestra el tamaño actual, pero no demuestra qué objetos están fugándose con el tiempo.
-
-- **`rss` vs `heapUsed`**
-  - **Definición técnica:** `heapUsed` mide la memoria ocupada por objetos JavaScript en el heap de V8, mientras que `rss` (Resident Set Size) incluye todo el proceso en RAM: código, stack, heap de V8 y buffers externos (`external`).
-  - **En palabras sencillas:** `heapUsed` es lo que usan tus objetos JS; `rss` es la factura total de RAM del proceso Node.
-  - **Ejemplo:** `process.memoryUsage()` devuelve `{ rss, heapTotal, heapUsed, external }`.
-  - **Error típico:** Vigilar solo `heapUsed` cuando la fuga está en `Buffer` nativos o addons C++ que disparan `external` y `rss`.
 
 </details>
 
@@ -582,8 +490,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir practica-memoria
@@ -631,7 +537,7 @@ module.exports = {
 };
 ```
 
-> **Trampa común:** Configurar `max_memory_restart` en PM2 como única "solución" a un memory leak. Reiniciar el proceso oculta el síntoma temporalmente pero corta conexiones en curso y no elimina el *retainer* raíz.
+**Trampa común:** Configurar `max_memory_restart` en PM2 como única "solución" a un memory leak. Reiniciar el proceso oculta el síntoma temporalmente pero corta conexiones en curso y no elimina el *retainer* raíz.
 
 #### Ejercicio verificable 5
 Al ejecutar `node --inspect=127.0.0.1:9229 src/leak.js` y tomar dos Heap Snapshots separados por 15 segundos, ¿qué métrica crece de forma monotónica en consola y qué estructura en `src/leak.js` aparece como *retainer* en la vista *Comparison*?
@@ -862,4 +768,40 @@ docker rm -f redis-laboratorio-despachos
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 9: Observabilidad](/curso/node/9) continuarás dentro de tu misma carpeta viva `~/labs/node/aurora-node` (sin empezar en carpetas desconectadas) para avanzar hacia **Observabilidad y manejo de errores en producción**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Patrones asíncronos avanzados** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Patrones asíncronos avanzados** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Patrones asíncronos avanzados** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

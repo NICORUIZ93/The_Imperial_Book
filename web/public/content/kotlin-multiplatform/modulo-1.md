@@ -2,8 +2,6 @@
 
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria — modelos de dominio, repositorios con interfaz común, inyección de dependencias con Koin, y modelado explícito de errores son la base de cualquier capa de dominio compartida entre Android e iOS.
 
-> **De dónde venimos:** En el [Módulo 0: Arquitectura KMP](/curso/kotlin-multiplatform/0) cerraste *Práctica verificable de Arquitectura KMP*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)**) para dar el siguiente paso lógico: **Lógica de negocio compartida**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/kotlin-multiplatform/aurora-kmp`.
-
 ## Aprende construyendo
 
 ### Tema 1: Modelos de dominio y casos de uso · Avanzado · 35 min
@@ -17,21 +15,13 @@ Al finalizar este tema podrás:
 - escribir casos de uso que dependan exclusivamente de interfaces de repositorio;
 - verificar un caso de uso en `commonTest` sustituyendo infraestructura real por fakes deterministas.
 
-> **Problema real:** Un equipo acopla la validación de tareas directamente a Room en Android y a CoreData en iOS; cualquier regla nueva de filtrado o prioridad debe implementarse dos veces y no puede probarse sin levantar el emulador o simulador.
+**Problema real:** Un equipo acopla la validación de tareas directamente a Room en Android y a CoreData en iOS; cualquier regla nueva de filtrado o prioridad debe implementarse dos veces y no puede probarse sin levantar el emulador o simulador.
 
-> **Modelo mental:** El dominio es el contrato central del negocio: las entidades (`Tarea`) y los casos de uso (`ObtenerTareasPendientesUseCase`) solo conocen interfaces de puerto (`TareaRepository`), de modo que Android, iOS y los tests enchufan distintos adaptadores detrás del mismo enchufe sin que el dominio cambie una línea.
+**Modelo mental:** El dominio es el contrato central del negocio: las entidades (`Tarea`) y los casos de uso (`ObtenerTareasPendientesUseCase`) solo conocen interfaces de puerto (`TareaRepository`), de modo que Android, iOS y los tests enchufan distintos adaptadores detrás del mismo enchufe sin que el dominio cambie una línea.
 
-#### Glosario del tema
-
-**modelo de dominio**
-- **Definición técnica:** Tipo inmutable en `commonMain` (como `data class`) que representa conceptos del negocio sin anotaciones ni acoplamiento a frameworks de persistencia o serialización.
-- **En palabras sencillas:** La definición pura de los datos esenciales que entienden todas las plataformas por igual.
-- **Ejemplo:** `data class Tarea(val id: String, val titulo: String, val completada: Boolean)`.
-
-**caso de uso (UseCase)**
-- **Definición técnica:** Clase cohesiva que encapsula una operación concreta de negocio delegando el acceso a datos en una interfaz inyectada por constructor.
-- **En palabras sencillas:** Un verbo ejecutable del negocio que coordina reglas sin saber de dónde vienen los datos.
-- **Ejemplo:** `ObtenerTareasPendientesUseCase(repositorio)` filtra tareas con `!it.completada`.
+#### Conceptos clave
+- **modelo de dominio:** Tipo inmutable en `commonMain` (como `data class`) que representa conceptos del negocio sin anotaciones ni acoplamiento a frameworks de persistencia o serialización.
+- **caso de uso (UseCase):** Clase cohesiva que encapsula una operación concreta de negocio delegando el acceso a datos en una interfaz inyectada por constructor.
 
 #### LA ANALOGÍA
 **Conceptos clave:** `data class` compartida en `commonMain`, caso de uso dependiente de interfaz (no de implementación).
@@ -58,8 +48,6 @@ El caso de uso recibe `TareaRepository` por constructor y expone `suspend operat
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.kmp
@@ -159,21 +147,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `repositorio`, `interfaz común`, `Fake`, `inversión de dependencias`
 
-> **Problema real:** Si la pantalla de tareas llama directamente a queries SQLDelight o clientes Ktor, cada prueba de UI o dominio requiere levantar bases de datos locales y servidores HTTP, haciendo los tests lentos y frágiles.
+**Problema real:** Si la pantalla de tareas llama directamente a queries SQLDelight o clientes Ktor, cada prueba de UI o dominio requiere levantar bases de datos locales y servidores HTTP, haciendo los tests lentos y frágiles.
 
-> **Modelo mental:** La interfaz `TareaRepository` actúa como frontera arquitectónica: hacia arriba el dominio pide «obtenerTodas» y «guardar» en términos del negocio; hacia abajo, producción combina API + caché SQLDelight mientras que los tests conectan una lista mutable en RAM que cumple exactamente el mismo contrato.
+**Modelo mental:** La interfaz `TareaRepository` actúa como frontera arquitectónica: hacia arriba el dominio pide «obtenerTodas» y «guardar» en términos del negocio; hacia abajo, producción combina API + caché SQLDelight mientras que los tests conectan una lista mutable en RAM que cumple exactamente el mismo contrato.
 
-#### Glosario del tema
-
-**contrato de repositorio**
-- **Definición técnica:** `interface` en `commonMain` que expone operaciones de lectura y escritura en términos de modelos de dominio y funciones `suspend`.
-- **En palabras sencillas:** La fachada de datos que oculta si la información viene de la nube, de disco o de memoria.
-- **Ejemplo:** `interface TareaRepository { suspend fun obtenerTodas(): List<Tarea> }`.
-
-**repositorio Fake**
-- **Definición técnica:** Implementación real y funcional del contrato en memoria (sin librerías de mocking dinámico) usada en pruebas multiplataforma.
-- **En palabras sencillas:** Un sustituto liviano y escrito a mano que funciona de verdad en Android, iOS y JVM.
-- **Ejemplo:** `FakeTareaRepository` respaldado por `mutableListOf<Tarea>()`.
+#### Conceptos clave
+- **contrato de repositorio:** `interface` en `commonMain` que expone operaciones de lectura y escritura en términos de modelos de dominio y funciones `suspend`.
+- **repositorio Fake:** Implementación real y funcional del contrato en memoria (sin librerías de mocking dinámico) usada en pruebas multiplataforma.
 
 </details>
 
@@ -181,8 +161,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── interface TareaRepository ─────────────────────────────┐
@@ -276,21 +254,13 @@ Al finalizar este tema podrás:
 - declarar módulos de inyección de dependencias compartidos en `commonMain` mediante `module { }`;
 - verificar el grafo de Koin en `commonTest` usando `KoinTest`, `startKoin` y `stopKoin`.
 
-> **Problema real:** Si creas una instancia nueva de `HttpClient` y de la base de datos en cada pantalla de Android e iOS, agotas descriptores de archivos y pools de conexiones; por el contrario, reutilizar un caso de uso con estado mutable compartido entre pantallas genera fugas de datos entre flujos.
+**Problema real:** Si creas una instancia nueva de `HttpClient` y de la base de datos en cada pantalla de Android e iOS, agotas descriptores de archivos y pools de conexiones; por el contrario, reutilizar un caso de uso con estado mutable compartido entre pantallas genera fugas de datos entre flujos.
 
-> **Modelo mental:** Koin es un registro de recetas compartido en `commonMain` sin generación de código ni reflexión JVM: cuando anotas `single`, la receta se cocina una sola vez y todos reciben la misma referencia; cuando anotas `factory`, la receta se prepara desde cero cada vez que alguien ejecuta `get()` o `inject()`.
+**Modelo mental:** Koin es un registro de recetas compartido en `commonMain` sin generación de código ni reflexión JVM: cuando anotas `single`, la receta se cocina una sola vez y todos reciben la misma referencia; cuando anotas `factory`, la receta se prepara desde cero cada vez que alguien ejecuta `get()` o `inject()`.
 
-#### Glosario del tema
-
-**`single`**
-- **Definición técnica:** Definición de Koin que crea y almacena en caché una única instancia de la dependencia durante el ciclo de vida del contenedor.
-- **En palabras sencillas:** Un singleton gestionado por el grafo de dependencias, ideal para repositorios, clientes HTTP o drivers DB.
-- **Ejemplo:** `single<TareaRepository> { FakeTareaRepository() }`.
-
-**`factory`**
-- **Definición técnica:** Definición de Koin que invoca la lambda constructora cada vez que se solicita la dependencia.
-- **En palabras sencillas:** Un molde que entrega un objeto nuevo en cada inyección.
-- **Ejemplo:** `factory { ObtenerTareasPendientesUseCase(get()) }`.
+#### Conceptos clave
+- **`single`:** Definición de Koin que crea y almacena en caché una única instancia de la dependencia durante el ciclo de vida del contenedor.
+- **`factory`:** Definición de Koin que invoca la lambda constructora cada vez que se solicita la dependencia.
 
 #### LA ANALOGÍA
 **Conceptos clave:** `single` (instancia única compartida), `factory` (nueva instancia por solicitud), módulo de Koin en `commonMain`.
@@ -318,8 +288,6 @@ Dentro de `module { }`, la función `get()` resuelve automáticamente el paráme
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 package com.academia.kmp
@@ -387,7 +355,7 @@ val sharedModule = module {
 }
 ```
 
-> **Trampa común:** Olvidar invocar `stopKoin()` en `@AfterTest` cuando pruebas varios módulos en la misma suite de `commonTest`, provocando una `KoinAppAlreadyStartedException` en el segundo test, o dejar `single<TareaRepositoryImpl>` sin tipar la interfaz (`single<TareaRepository>`), haciendo que `get<TareaRepository>()` falle en runtime.
+**Trampa común:** Olvidar invocar `stopKoin()` en `@AfterTest` cuando pruebas varios módulos en la misma suite de `commonTest`, provocando una `KoinAppAlreadyStartedException` en el segundo test, o dejar `single<TareaRepositoryImpl>` sin tipar la interfaz (`single<TareaRepository>`), haciendo que `get<TareaRepository>()` falle en runtime.
 
 #### Ejercicio verificable 3
 Avanzado. Si quieres que dos llamadas a `inject()` para `TareaRepository` devuelvan exactamente la misma instancia en memoria (`assertSame`), ¿qué palabra clave de Koin usas al registrarlo en `module { }`?
@@ -416,21 +384,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `sealed class`, `Resultado<out T>`, `when exhaustivo`, `Nothing`
 
-> **Problema real:** Una función `suspend fun guardarTarea(): Tarea` en Kotlin lanza excepciones no declaradas hacia Swift; en iOS las excepciones Kotlin no marcadas con `@Throws` terminan la app con un aborto nativo sin que el código Swift pueda atraparlas.
+**Problema real:** Una función `suspend fun guardarTarea(): Tarea` en Kotlin lanza excepciones no declaradas hacia Swift; en iOS las excepciones Kotlin no marcadas con `@Throws` terminan la app con un aborto nativo sin que el código Swift pueda atraparlas.
 
-> **Modelo mental:** En lugar de lanzar una granada invisible (`throw`) que atraviesa fronteras de lenguaje sin aviso, `Resultado<out T>` envuelve la respuesta en una caja cerrada con dos etiquetas explícitas (`Exito` o `Error`): el compilador obliga a abrir la caja con un `when` que cubra ambos casos antes de permitir acceder a `Tarea`.
+**Modelo mental:** En lugar de lanzar una granada invisible (`throw`) que atraviesa fronteras de lenguaje sin aviso, `Resultado<out T>` envuelve la respuesta en una caja cerrada con dos etiquetas explícitas (`Exito` o `Error`): el compilador obliga a abrir la caja con un `when` que cubra ambos casos antes de permitir acceder a `Tarea`.
 
-#### Glosario del tema
-
-**`sealed class Resultado<out T>`**
-- **Definición técnica:** Jerarquía cerrada de tipos en el mismo paquete/módulo que restringe todas sus subclases conocidas en tiempo de compilación, permitiendo covariancia en `T`.
-- **En palabras sencillas:** Un tipo suma seguro que solo puede ser `Exito(datos)` o `Error(mensaje)`.
-- **Ejemplo:** `data class Error(val mensaje: String) : Resultado<Nothing>()`.
-
-**`when` exhaustivo**
-- **Definición técnica:** Expresión `when` usada como valor o sobre una jerarquía sellada que el compilador exige cubrir en todas sus ramas sin necesitar `else`.
-- **En palabras sencillas:** Verificación automática de que no olvidaste manejar ningún estado posible.
-- **Ejemplo:** `when (resultado) { is Resultado.Exito -> ...; is Resultado.Error -> ... }`.
+#### Conceptos clave
+- **`sealed class Resultado<out T>`:** Jerarquía cerrada de tipos en el mismo paquete/módulo que restringe todas sus subclases conocidas en tiempo de compilación, permitiendo covariancia en `T`.
+- **`when` exhaustivo:** Expresión `when` usada como valor o sobre una jerarquía sellada que el compilador exige cubrir en todas sus ramas sin necesitar `else`.
 
 </details>
 
@@ -438,8 +398,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── fun guardarTarea(): Resultado<Tarea> ──────────────┐
@@ -525,7 +483,7 @@ fun eliminarTarea(id: String): ____<Unit> {
 }
 ```
 
-> **Trampa común:** Envolver un `try { ... } catch (e: Exception)` genérico sin propagar o re-lanzar `CancellationException` en coroutines, rompiendo la cancelación estructurada cuando el usuario navega fuera de una pantalla en Android o iOS.
+**Trampa común:** Envolver un `try { ... } catch (e: Exception)` genérico sin propagar o re-lanzar `CancellationException` en coroutines, rompiendo la cancelación estructurada cuando el usuario navega fuera de una pantalla en Android o iOS.
 
 #### Ejercicio verificable 4
 Avanzado. ¿Por qué `Resultado.Error` hereda de `Resultado<Nothing>` en `sealed class Resultado<out T>`?
@@ -554,21 +512,13 @@ Al finalizar este tema podrás:
 
 **Conceptos clave:** `inyección de reloj`, `tiempo determinista`, `condición de frontera`, `lambda () -> Long`
 
-> **Problema real:** Un test de expiración de token espera 30 segundos reales con `delay` para comprobar si venció, o falla aleatoriamente en CI cuando el runner está lento y el reloj del sistema avanza unos milisegundos de más.
+**Problema real:** Un test de expiración de token espera 30 segundos reales con `delay` para comprobar si venció, o falla aleatoriamente en CI cuando el runner está lento y el reloj del sistema avanza unos milisegundos de más.
 
-> **Modelo mental:** Consultar `System.currentTimeMillis()` o `Clock.System.now()` directamente dentro del dominio es acoplar el negocio a una variable global invisible; inyectar `ahoraMs: () -> Long` convierte el paso del tiempo en un parámetro controlable que avanzas instantáneamente en tus pruebas al milisegundo exacto.
+**Modelo mental:** Consultar `System.currentTimeMillis()` o `Clock.System.now()` directamente dentro del dominio es acoplar el negocio a una variable global invisible; inyectar `ahoraMs: () -> Long` convierte el paso del tiempo en un parámetro controlable que avanzas instantáneamente en tus pruebas al milisegundo exacto.
 
-#### Glosario del tema
-
-**reloj sustituible**
-- **Definición técnica:** Abstracción (interfaz o función `() -> Long`) pasada por constructor que provee marcas temporales sin acoplarse al reloj del sistema operativo.
-- **En palabras sencillas:** Un «reloj de mentira» para tests que puedes adelantar o congelar a voluntad.
-- **Ejemplo:** `Oferta(31_000L) { reloj }`.
-
-**condición de frontera**
-- **Definición técnica:** Evaluación de un predicado en los valores exactos alrededor del umbral de cambio de estado ($L-1$, $L$, $L+1$).
-- **En palabras sencillas:** Comprobar qué pasa justo un milisegundo antes de vencer y en el milisegundo exacto del vencimiento.
-- **Ejemplo:** Probar `reloj = 30_999L` (vigente) y `reloj = 31_000L` (vencida).
+#### Conceptos clave
+- **reloj sustituible:** Abstracción (interfaz o función `() -> Long`) pasada por constructor que provee marcas temporales sin acoplarse al reloj del sistema operativo.
+- **condición de frontera:** Evaluación de un predicado en los valores exactos alrededor del umbral de cambio de estado ($L-1$, $L$, $L+1$).
 
 </details>
 
@@ -576,8 +526,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir reloj-kotlin
@@ -608,7 +556,7 @@ kotlinc Vencimiento.kt -include-runtime -d vencimiento.jar
 java -jar vencimiento.jar
 ```
 
-> **Trampa común:** Usar `>` en lugar de `>=` en `ahoraMs() >= venceEnMs` sin probar el milisegundo exacto del límite, o mezclar unidades (segundos Unix contra milisegundos) al comparar marcas temporales provenientes de backend e iOS/Android.
+**Trampa común:** Usar `>` en lugar de `>=` en `ahoraMs() >= venceEnMs` sin probar el milisegundo exacto del límite, o mezclar unidades (segundos Unix contra milisegundos) al comparar marcas temporales provenientes de backend e iOS/Android.
 
 #### Ejercicio verificable 5
 Avanzado. En `class Oferta(private val venceEnMs: Long, private val ahoraMs: () -> Long)` con `fun vencida() = ahoraMs() >= venceEnMs`, si `venceEnMs = 31_000L` y el reloj marca `30_999L`, ¿qué devuelve `vencida()`?
@@ -624,4 +572,40 @@ Avanzado. En `class Oferta(private val venceEnMs: Long, private val ahoraMs: () 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 2: Ktor Client](/curso/kotlin-multiplatform/2) continuarás dentro de tu misma carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` (sin empezar en carpetas desconectadas) para avanzar hacia **Networking compartido con Ktor Client**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Lógica de negocio compartida** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Lógica de negocio compartida** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Lógica de negocio compartida** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

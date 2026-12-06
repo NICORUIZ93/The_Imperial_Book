@@ -1,7 +1,5 @@
 # Módulo 7: Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting
 
-> **De dónde venimos:** En el [Módulo 6: Comunicación Node](/curso/node-microservices/6) dejaste listo en `~/labs/node-microservices/aurora-node-ms`: *Cliente HTTP seguro con timeout hacia node-catalogo y publicador de eventos de pedido*. Seguimos trabajando dentro de **la misma carpeta `~/labs/node-microservices/aurora-node-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting**.
-
 ## Aprende construyendo
 
 ### Tema 1: Reintentos seguros con backoff exponencial y jitter (sin tormentas) · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - sumar jitter aleatorio en cada intento: Desincroniza a los clientes concurrentes
 - acotar a 2–3 intentos máximos: Respeta el presupuesto total de timeout del usuario
 
-> **Antes de empezar:** Reintentar inmediatamente en bucle cuando un vecino está saturado termina de hundirlo.
+**Problema real:** 1 000 instancias reintentan todas al segundo exacto `2.0s` generando una estampida (*thundering herd*).
 
-> **Problema real:** 1 000 instancias reintentan todas al segundo exacto `2.0s` generando una estampida (*thundering herd*).
-
-> **Modelo mental:** El **jitter** agrega unos milisegundos aleatorios a cada espera para que los reintentos lleguen escalonados y den respiro al servidor que se recupera.
+**Modelo mental:** El **jitter** agrega unos milisegundos aleatorios a cada espera para que los reintentos lleguen escalonados y den respiro al servidor que se recupera.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Sumar jitter aleatorio en cada intento:** Desincroniza a los clientes concurrentes.
 3. **Acotar a 2–3 intentos máximos:** Respeta el presupuesto total de timeout del usuario.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Jitter:** Pequeña variación aleatoria añadida al tiempo de espera entre reintentos para evitar picos sincronizados.
 
 </details>
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-pedidos/resiliencia-retry.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/resiliencia-retry.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-pedidos/resiliencia-retry.mjs`:
 
@@ -72,18 +66,15 @@ node --check node-pedidos/resiliencia-retry.mjs
 
 Cada intento duplica el tiempo base (`100ms`, `200ms`) más un jitter aleatorio de `0..49ms` y se detiene al tercer fallo.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en resiliencia-retry.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en resiliencia-retry.mjs
+```
 
 > **Trampa común:** Reintentar un `POST /cobrar` sin `Idempotency-Key`: puedes cobrar dos veces al mismo cliente.
 
-> **Si algo falla:**
-> - **Demasiados reintentos en cadena (A->B->C):** Si cada capa reintenta 3 veces, un fallo en C multiplica el tráfico por 27x; reintenta solo en el punto más cercano a la llamada.
-
-> **Dudas frecuentes:**
-> - *¿Qué librerías maduras existen en Node?* `cockatiel` y `opossum` ofrecen políticas componibles listas para producción.
+**Si algo falla:**
+- **Demasiados reintentos en cadena (A->B->C):** Si cada capa reintenta 3 veces, un fallo en C multiplica el tráfico por 27x; reintenta solo en el punto más cercano a la llamada.
 
 #### Ejercicio verificable 1
 ¿Por qué añadimos un componente aleatorio (*jitter*) al backoff exponencial entre reintentos?
@@ -103,11 +94,9 @@ Al terminar este tema sabrás:
 - separar fallos de infraestructura de `404` de negocio: Un SKU inválido no debe abrir el fusible
 - emitir métrica cuando cambia el estado del circuito: Así observabilidad te avisa al instante
 
-> **Antes de empezar:** Si `node-catalogo` lleva 20 segundos caído, seguir esperando 1,5 s en cada petición satura a `node-pedidos`.
+**Problema real:** La caída de un servicio secundario de recomendaciones congela toda la tienda principal.
 
-> **Problema real:** La caída de un servicio secundario de recomendaciones congela toda la tienda principal.
-
-> **Modelo mental:** El **Circuit Breaker** es el fusible eléctrico de tu casa: tras varios fallos seguidos se abre (`OPEN`), falla instantáneamente en 1 ms sin saturar al vecino y tras unos segundos prueba 1 llamada (`HALF_OPEN`).
+**Modelo mental:** El **Circuit Breaker** es el fusible eléctrico de tu casa: tras varios fallos seguidos se abre (`OPEN`), falla instantáneamente en 1 ms sin saturar al vecino y tras unos segundos prueba 1 llamada (`HALF_OPEN`).
 
 #### Cómo funciona
 
@@ -122,7 +111,7 @@ flowchart LR
 2. **Separar fallos de infraestructura de `404` de negocio:** Un SKU inválido no debe abrir el fusible.
 3. **Emitir métrica cuando cambia el estado del circuito:** Así observabilidad te avisa al instante.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Circuit Breaker:** Patrón que corta temporalmente llamadas a una dependencia fallida para evitar colapsos en cascada.
 
 </details>
@@ -131,8 +120,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-pedidos/circuit-breaker.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/circuit-breaker.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-pedidos/circuit-breaker.mjs`:
 
@@ -168,18 +155,15 @@ node --check node-pedidos/circuit-breaker.mjs
 
 Entender estas 20 líneas hace transparente cualquier librería como `opossum` o `cockatiel` en producción.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en circuit-breaker.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en circuit-breaker.mjs
+```
 
 > **Trampa común:** Devolver un fallback engañoso en operaciones críticas (por ejemplo aprobar un pago cuando el servicio de fraude no responde).
 
-> **Si algo falla:**
-> - **El circuito oscila entre abierto y cerrado:** Aumenta `enfriamientoMs` o exige 2 éxitos seguidos en `HALF_OPEN` antes de cerrar.
-
-> **Dudas frecuentes:**
-> - *¿Dónde combinar timeout + retry + circuit breaker?* De adentro hacia afuera: Timeout corto -> Retry (pocos intentos) -> Circuit Breaker.
+**Si algo falla:**
+- **El circuito oscila entre abierto y cerrado:** Aumenta `enfriamientoMs` o exige 2 éxitos seguidos en `HALF_OPEN` antes de cerrar.
 
 #### Ejercicio verificable 2
 ¿Qué hace un Circuit Breaker cuando se encuentra en estado `OPEN`?
@@ -199,11 +183,9 @@ Al terminar este tema sabrás:
 - incluir cabecera `retry-after`: Indica al cliente legítimo cuántos segundos esperar
 - usar redis cuando hay varias réplicas: Un contador en memoria solo cuenta en una instancia; Redis comparte la cuota global
 
-> **Antes de empezar:** Sin límites de tráfico, un solo script con un error en un bucle puede tumbar tu microservicio para todos los demás usuarios.
+**Problema real:** Un bot envía 5 000 peticiones por segundo a `/api/v1/productos` y deja sin CPU a los clientes legítimos.
 
-> **Problema real:** Un bot envía 5 000 peticiones por segundo a `/api/v1/productos` y deja sin CPU a los clientes legítimos.
-
-> **Modelo mental:** Un **Rate Limiter** es el torniquete del metro: deja pasar un flujo constante permitido por usuario/IP y responde `429 Too Many Requests` con `Retry-After` a quien excede su cuota.
+**Modelo mental:** Un **Rate Limiter** es el torniquete del metro: deja pasar un flujo constante permitido por usuario/IP y responde `429 Too Many Requests` con `Retry-After` a quien excede su cuota.
 
 #### Cómo funciona
 
@@ -218,7 +200,7 @@ flowchart LR
 2. **Incluir cabecera `Retry-After`:** Indica al cliente legítimo cuántos segundos esperar.
 3. **Usar Redis cuando hay varias réplicas:** Un contador en memoria solo cuenta en una instancia; Redis comparte la cuota global.
 
-#### Glosario del tema
+#### Conceptos clave
 - **HTTP `429 Too Many Requests`:** Código estándar que indica al cliente que superó la tasa permitida de solicitudes.
 
 </details>
@@ -227,8 +209,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-pedidos/rate-limiter.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `node --check node-pedidos/rate-limiter.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-pedidos/rate-limiter.mjs`:
 
@@ -256,18 +236,15 @@ node --check node-pedidos/rate-limiter.mjs
 
 En producción sustituirás este `Map` local por un comando atómico en Redis (`INCR` + `EXPIRE` o script Lua) para compartir cuotas entre réplicas.
 
-> **Salida esperada:**
-> ```text
-> Sintaxis válida en rate-limiter.mjs
-> ```
+**Salida esperada:**
+```text
+Sintaxis válida en rate-limiter.mjs
+```
 
-> **Trampa común:** Bloquear también `/health` con el rate limiter: Kubernetes marcará tu Pod como muerto y lo reiniciará en bucle.
+**Trampa común:** Bloquear también `/health` con el rate limiter: Kubernetes marcará tu Pod como muerto y lo reiniciará en bucle.
 
-> **Si algo falla:**
-> - **Fuga de memoria en un `Map` de rate limit:** Limpia periódicamente las entradas expiradas o delega el TTL directamente a Redis.
-
-> **Dudas frecuentes:**
-> - *¿Dónde suele ponerse el rate limiter?* En el API Gateway para protección de borde, y opcionalmente por usuario en servicios costosos.
+**Si algo falla:**
+- **Fuga de memoria en un `Map` de rate limit:** Limpia periódicamente las entradas expiradas o delega el TTL directamente a Redis.
 
 #### Ejercicio verificable 3
 ¿Por qué un rate limiter guardado en un `Map` en memoria de Node no basta cuando despliegas 5 réplicas del servicio?
@@ -276,4 +253,40 @@ En producción sustituirás este `Map` local por un comando atómico en Redis (`
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Módulo de resiliencia en node-pedidos con retry + jitter y máquina de estados Circuit Breaker* dentro de `~/labs/node-microservices/aurora-node-ms`. En el [Módulo 8: Seguridad Node](/curso/node-microservices/8) continuaremos sobre estos mismos archivos para avanzar a **Ruta Node · Seguridad en microservicios Node: JWT, cabeceras, CORS y OWASP**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

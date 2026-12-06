@@ -1,8 +1,6 @@
 # Módulo 11: Performance, Material 3 y accesibilidad
 
-> **Antes de empezar este módulo.** El Tema 3 importa `androidx.compose.material.icons`; añade `implementation(libs.androidx.compose.material.icons.core)` (catálogo del Módulo 0, versión fijada por el BOM de Compose) dentro de `dependencies { }` y pulsa **Sync Now**.
-
-> **De dónde venimos:** En el [Módulo 10: Testing](/curso/android/10) cerraste *Práctica verificable de Testing*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Performance, Material 3 y accesibilidad**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+**Antes de empezar este módulo.** El Tema 3 importa `androidx.compose.material.icons`; añade `implementation(libs.androidx.compose.material.icons.core)` (catálogo del Módulo 0, versión fijada por el BOM de Compose) dentro de `dependencies { }` y pulsa **Sync Now**.
 
 ## Aprende construyendo
 
@@ -17,30 +15,12 @@ Al finalizar este tema podrás:
 - Construir un `MaterialTheme` 3 completo (`colorScheme`, `typography`, `shapes`) como única fuente de verdad visual para toda la aplicación.
 - Usar el Layout Inspector de Android Studio para auditar recuentos de recomposición y *skips* en tiempo real.
 
-> **Problema real:** En pantallas con listas largas (`LazyColumn`) o animaciones a 60/120 fps, recomponer innecesariamente 30 tarjetas cada vez que cambia un contador en el padre provoca caídas de frames (*jank*) y consumo extra de batería. Al mismo tiempo, hardcodear colores y tamaños de texto en cada pantalla rompe la consistencia visual y hace inviable soportar modo oscuro o cambios de marca.
+**Problema real:** En pantallas con listas largas (`LazyColumn`) o animaciones a 60/120 fps, recomponer innecesariamente 30 tarjetas cada vez que cambia un contador en el padre provoca caídas de frames (*jank*) y consumo extra de batería. Al mismo tiempo, hardcodear colores y tamaños de texto en cada pantalla rompe la consistencia visual y hace inviable soportar modo oscuro o cambios de marca.
 
-> **Modelo mental:** El compilador de Compose analiza los parámetros de cada composable para decidir si es *skippable* (puede saltarse si sus entradas no cambiaron). Si pasas parámetros estables e iguales al frame anterior (como `viewModel::cargar` o tipos inmutables), Compose omite ejecutar ese subárbol completo. Por otro lado, `MaterialTheme` inyecta tokens de diseño mediante `CompositionLocal` para que cualquier composable descendiente lea colores, tipografía y formas sin acoplarse a valores fijos.
+**Modelo mental:** El compilador de Compose analiza los parámetros de cada composable para decidir si es *skippable* (puede saltarse si sus entradas no cambiaron). Si pasas parámetros estables e iguales al frame anterior (como `viewModel::cargar` o tipos inmutables), Compose omite ejecutar ese subárbol completo. Por otro lado, `MaterialTheme` inyecta tokens de diseño mediante `CompositionLocal` para que cualquier composable descendiente lea colores, tipografía y formas sin acoplarse a valores fijos.
 
 #### LA IDEA EN UNA FRASE
 **Al finalizar podrás identificar por qué una lambda recreada en cada recomposición rompe la skippability de un composable y corregirlo con una referencia de método estable, y aplicar un MaterialTheme 3 completo (colores, tipografía, formas) que esos composables heredan automáticamente en vez de valores hardcodeados.**
-
-#### Glosario del tema
-
-- **Skippability (capacidad de omisión)**:
-  - **Definición técnica:** Propiedad de una función `@Composable` reiniciable que permite al runtime de Compose omitir su re-ejecución cuando todos sus parámetros son estables y estructuralmente iguales (`==`) a los de la composición previa.
-  - **En palabras sencillas:** El atajo de Compose para no volver a dibujar un componente si nada de lo que necesita cambió.
-  - **Ejemplo:** `Button(onClick = viewModel::cargar) { Text("Cargar") }` en lugar de recrear lambdas que capturan instancias inestables.
-  - **Error típico:** Pasar `List<Tarea>` (interfaz estándar de Kotlin considerada inestable si no está habilitado Strong Skipping Mode) o lambdas que capturan un `ViewModel` inestable sin memoizar, disparando recomposiciones en cascada.
-- **Estabilidad en Compose (`@Immutable` / `@Stable` / Strong Skipping)**:
-  - **Definición técnica:** Contrato del compilador de Compose que garantiza que las propiedades públicas de un tipo no cambiarán sin notificar a Compose; desde Compose Compiler 2.0+ el *Strong Skipping Mode* compara instancias inestables por referencia (`===`) y auto-memoiza lambdas con capturas estables.
-  - **En palabras sencillas:** La promesa que le das a Compose de que un objeto no va a cambiar a escondidas, para que pueda confiar en `==` y ahorrar trabajo.
-  - **Ejemplo:** Usar `data class` con propiedades `val` inmutables y referencias de método estables (`viewModel::cargar`).
-  - **Error típico:** Anotar una clase con `@Immutable` cuando en realidad contiene `var` o `MutableList`, engañando al compilador y causando que la UI deje de actualizarse cuando los datos cambian.
-- **`MaterialTheme` 3 (`colorScheme`, `typography`, `shapes`)**:
-  - **Definición técnica:** Composable raíz de Material 3 que provee tokens semánticos (`MaterialTheme.colorScheme.primary`, `MaterialTheme.typography.titleLarge`, `MaterialTheme.shapes.medium`) a través de `CompositionLocal`.
-  - **En palabras sencillas:** La paleta centralizada de colores, fuentes y bordes redondeados que heredan automáticamente todos tus componentes.
-  - **Ejemplo:** `AcademiaAndroidTheme { ... }` envolviendo la raíz del `NavHost`.
-  - **Error típico:** Escribir `Color(0xFF3DDC84)` o `fontSize = 22.sp` directamente dentro de cada `Text` y `Button`, rompiendo el contraste en tema oscuro y la escalabilidad de fuentes de accesibilidad.
 
 </details>
 
@@ -48,8 +28,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Boton(onClick = { viewModel.accion() }) ──┐
@@ -168,9 +146,9 @@ Al finalizar este tema podrás:
 - Elegir el efecto secundario adecuado en Compose (`SideEffect`, `DisposableEffect` o `rememberUpdatedState`) según si necesitas sincronizar estado externo, limpiar recursos o evitar closures obsoletos.
 - Integrar un `DisposableEffect` con limpieza segura (`onDispose`) para registrar y desregistrar observadores del sistema sin fugas de memoria.
 
-> **Problema real:** Dos problemas frecuentes en apps Compose en producción son: (1) el primer arranque se siente lento y da tirones al scrollear porque ART está compilando JIT en caliente, y (2) los efectos secundarios mal elegidos dejan listeners registrados tras salir de una pantalla (fugas de memoria) o ejecutan callbacks antiguos capturados al inicio de un `LaunchedEffect`.
+**Problema real:** Dos problemas frecuentes en apps Compose en producción son: (1) el primer arranque se siente lento y da tirones al scrollear porque ART está compilando JIT en caliente, y (2) los efectos secundarios mal elegidos dejan listeners registrados tras salir de una pantalla (fugas de memoria) o ejecutan callbacks antiguos capturados al inicio de un `LaunchedEffect`.
 
-> **Modelo mental:** Un Baseline Profile es una lista de métodos críticos entregada a Google Play para que Android los compile a código máquina al instalar la app (antes de que el usuario la abra). En cuanto a efectos de Compose: `SideEffect` sincroniza *después de cada recomposición exitosa*, `DisposableEffect` empareja *entrada + salida con `onDispose`*, y `rememberUpdatedState` mantiene un puntero fresco dentro de un efecto largo sin reiniciarlo.
+**Modelo mental:** Un Baseline Profile es una lista de métodos críticos entregada a Google Play para que Android los compile a código máquina al instalar la app (antes de que el usuario la abra). En cuanto a efectos de Compose: `SideEffect` sincroniza *después de cada recomposición exitosa*, `DisposableEffect` empareja *entrada + salida con `onDispose`*, y `rememberUpdatedState` mantiene un puntero fresco dentro de un efecto largo sin reiniciarlo.
 
 #### LA ANALOGÍA
 **Conceptos clave:** precompilación de rutas críticas, sincronización entre el mundo de Compose y el imperativo.
@@ -190,24 +168,6 @@ Un Baseline Profile precompila ahead-of-time (AOT) las rutas de código más usa
 └─────────────────────────────────────────┘
 ```
 
-#### Glosario del tema
-
-- **Baseline Profile**:
-  - **Definición técnica:** Archivo `baseline-prof.txt` empaquetado en el APK/AAB y generado con Macrobenchmark que instruye a ART (Android Runtime) a compilar AOT (*Ahead-of-Time*) las clases y métodos críticos durante la instalación o actualización.
-  - **En palabras sencillas:** Una guía que le dice a Android qué partes de tu app compilar por adelantado para que abra rápido desde el primer segundo.
-  - **Ejemplo:** Generar el perfil recorriendo el arranque y el scroll de la lista principal con `BaselineProfileRule`.
-  - **Error típico:** Medir el rendimiento de Compose solo en un build `debug` sin Baseline Profile y concluir falsamente que Compose es lento en producción.
-- **`DisposableEffect`**:
-  - **Definición técnica:** Efecto secundario de Compose que se ejecuta cuando entra en composición o cambian sus claves, y exige obligatoriamente un bloque `onDispose { ... }` que se ejecuta al salir de la composición o antes de relanzarse.
-  - **En palabras sencillas:** El efecto que te obliga a limpiar lo que abriste (listeners, sensores, observadores de ciclo de vida) cuando la pantalla desaparece.
-  - **Ejemplo:** Registrar un `LifecycleEventObserver` en `DisposableEffect(lifecycleOwner)` y removerlo dentro de `onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }`.
-  - **Error típico:** Registrar un listener dentro de `LaunchedEffect` sin `try { ... } finally { ... }` o directamente en el cuerpo del composable, provocando múltiples registros duplicados y fugas de memoria.
-- **`SideEffect` y `rememberUpdatedState`**:
-  - **Definición técnica:** `SideEffect` corre tras cada recomposición exitosa para publicar estado de Compose hacia objetos externos no gestionados por Compose; `rememberUpdatedState(valor)` envuelve un valor en un `State` actualizado en cada recomposición para leerlo desde un `LaunchedEffect(Unit)` sin reiniciarlo.
-  - **En palabras sencillas:** `SideEffect` mantiene sincronizado un sistema externo tras cada dibujo; `rememberUpdatedState` evita que un temporizador largo use una función vieja sin tener que reiniciarlo.
-  - **Ejemplo:** `val onTimeoutActual by rememberUpdatedState(onTimeout)` dentro de un `LaunchedEffect(Unit) { delay(3000); onTimeoutActual() }`.
-  - **Error típico:** Pasar una lambda `onTimeout` como clave de `LaunchedEffect(onTimeout)`, haciendo que un temporizador de 3 segundos se reinicie desde cero cada vez que el padre recompone.
-
 </details>
 
 <details>
@@ -219,8 +179,6 @@ Al finalizar podrás explicar cómo un Baseline Profile acelera el arranque de l
 **Conocimiento previo:** Tema 1 de este módulo; ciclo de vida (Módulo 1).
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Elige el efecto exacto según la necesidad de ciclo de vida en Compose:
 
@@ -296,27 +254,9 @@ Al finalizar este tema podrás:
 - Aplicar objetivos táctiles accesibles y semántica en Jetpack Compose (`Modifier.semantics`) para usuarios con lectores de pantalla.
 - Decidir correctamente cuándo usar `AndroidView` (embeber una `View` clásica dentro de Compose) frente a `ComposeView` (embeber Compose dentro de una pantalla XML existente).
 
-> **Problema real:** Un botón con un ícono de papelera sin `contentDescription` hace que TalkBack anuncie simplemente *"botón sin etiquetar"*, dejando a usuarios con discapacidad visual sin saber si están a punto de guardar o borrar una tarea. Por otro lado, en apps reales con código heredado o SDKs que solo ofrecen `View` (como `MapView`, `WebView` o reproductores de vídeo), necesitas interoperar limpiamente sin reescribir toda la app de golpe.
+**Problema real:** Un botón con un ícono de papelera sin `contentDescription` hace que TalkBack anuncie simplemente *"botón sin etiquetar"*, dejando a usuarios con discapacidad visual sin saber si están a punto de guardar o borrar una tarea. Por otro lado, en apps reales con código heredado o SDKs que solo ofrecen `View` (como `MapView`, `WebView` o reproductores de vídeo), necesitas interoperar limpiamente sin reescribir toda la app de golpe.
 
-> **Modelo mental:** La accesibilidad en Compose se construye sobre el mismo **árbol semántico** que usan los tests: cada control sin texto visible necesita una descripción verbal (`contentDescription`), mientras que los adornos visuales llevan `contentDescription = null` para no generar ruido. En interoperabilidad, `AndroidView` abre una ventana hacia el mundo clásico dentro de Compose y `ComposeView` abre una ventana hacia Compose dentro de XML.
-
-#### Glosario del tema
-
-- **`contentDescription`**:
-  - **Definición técnica:** Parámetro semántico de `Icon` e `Image` que expone la descripción textual del elemento al árbol semántico para servicios de accesibilidad como TalkBack y Switch Access.
-  - **En palabras sencillas:** Lo que el teléfono lee en voz alta cuando un usuario con discapacidad visual toca un ícono o imagen.
-  - **Ejemplo:** `Icon(Icons.Default.Delete, contentDescription = "Eliminar tarea")` para un botón de acción; `contentDescription = null` para una imagen puramente decorativa.
-  - **Error típico:** Poner `contentDescription = null` en un `IconButton` solo para silenciar el parámetro obligatorio del compilador, dejando el botón completamente inaccesible para TalkBack.
-- **`AndroidView`**:
-  - **Definición técnica:** Composable puente que instancia una `android.view.View` clásica dentro de `factory = { context -> ... }` y la sincroniza ante cambios de estado en `update = { view -> ... }`.
-  - **En palabras sencillas:** El marco que te permite incrustar una vista clásica de Android (como `WebView`) dentro de una pantalla de Jetpack Compose.
-  - **Ejemplo:** `AndroidView(factory = { ctx -> WebView(ctx) }, update = { it.loadUrl(url) })`.
-  - **Error típico:** Recrear lógica pesada dentro de `update` sin comprobar si el valor cambió (por ejemplo, recargar la misma URL en un `WebView` en cada recomposición).
-- **`ComposeView`**:
-  - **Definición técnica:** Subclase de `android.view.View` que hospeda contenido `@Composable` mediante `setContent { ... }` dentro de un layout XML o `Fragment` tradicional, con `ViewCompositionStrategy` para acoplar su ciclo de vida.
-  - **En palabras sencillas:** El contenedor que te permite migrar pantalla por pantalla a Compose dentro de una app antigua basada en XML.
-  - **Ejemplo:** `composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed); composeView.setContent { TarjetaTarea(...) }`.
-  - **Error típico:** Usar `ComposeView` dentro de un `Fragment` sin configurar `DisposeOnViewTreeLifecycleDestroyed`, manteniendo viva la composición cuando la vista del Fragment ya se destruyó.
+**Modelo mental:** La accesibilidad en Compose se construye sobre el mismo **árbol semántico** que usan los tests: cada control sin texto visible necesita una descripción verbal (`contentDescription`), mientras que los adornos visuales llevan `contentDescription = null` para no generar ruido. En interoperabilidad, `AndroidView` abre una ventana hacia el mundo clásico dentro de Compose y `ComposeView` abre una ventana hacia Compose dentro de XML.
 
 </details>
 
@@ -324,8 +264,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── AndroidView ─────────────────────────────┐
@@ -362,7 +300,7 @@ fun IconoEliminarTarea() {
 ./gradlew :app:compileDebugKotlin
 ```
 
-> **Trampa común:** Describir el ícono por su forma visual (`contentDescription = "Bote de basura"`) en lugar de su acción (`"Eliminar tarea"`), o repetir la palabra `"Botón"` en la descripción (`"Botón eliminar tarea"`), lo que hace que TalkBack anuncie redundantemente *"Botón eliminar tarea, botón"*.
+**Trampa común:** Describir el ícono por su forma visual (`contentDescription = "Bote de basura"`) en lugar de su acción (`"Eliminar tarea"`), o repetir la palabra `"Botón"` en la descripción (`"Botón eliminar tarea"`), lo que hace que TalkBack anuncie redundantemente *"Botón eliminar tarea, botón"*.
 
 #### Ejercicio verificable 3
 Tienes una app 100 % en Jetpack Compose que necesita mostrar un `WebView` clásico de Android en una pantalla de términos legales, y aparte tienes una app antigua con `Fragment` XML donde quieres introducir una nueva tarjeta hecha en Compose. ¿Qué componente de interoperabilidad (`AndroidView` o `ComposeView`) corresponde a cada caso?
@@ -378,4 +316,40 @@ Para mostrar un `WebView` clásico dentro de una pantalla de Jetpack Compose deb
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 12: Build profesional](/curso/android/12) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Build profesional — variantes, módulos, optimización y CI**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Performance, Material 3 y accesibilidad** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Performance, Material 3 y accesibilidad** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Performance, Material 3 y accesibilidad** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

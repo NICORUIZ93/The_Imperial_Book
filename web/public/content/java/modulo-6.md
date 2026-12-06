@@ -1,7 +1,5 @@
 # Módulo 6: Archivos con NIO.2 (Path, Files) y serialización JSON
 
-> **De dónde venimos:** En el [Módulo 5: Streams y Optional](/curso/java/5) dejaste listo en `~/labs/java/tienda-aurora`: *Analizador de ventas con filter/map/groupingBy y consultas seguras con Optional sin nulos ocultos*. Seguimos trabajando dentro de **la misma carpeta `~/labs/java/tienda-aurora`** de **Tienda Aurora Java (tienda-aurora)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Archivos con NIO.2 (Path, Files) y serialización JSON**.
-
 ## Aprende construyendo
 
 ### Tema 1: NIO.2 moderno: Path, Files y UTF-8 explícito · Básico · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - leer y escribir texto con `Files.writeString` y `Files.readString` especificando `StandardCharsets.UTF_8`
 - crear directorios seguros con `Files.createDirectories` sin depender de separadores manuales
 
-> **Antes de empezar:** La vieja clase `java.io.File` devolvía `boolean` ambiguos sin explicar por qué falló un borrado; `java.nio.file` (`Path` y `Files`) ofrece excepciones claras y operaciones atómicas.
+**Problema real:** Un archivo CSV con tildes (`Café`) se guarda en Windows con codificación local y al abrirlo en un servidor Linux aparece corrupto (`CafÃ©`).
 
-> **Problema real:** Un archivo CSV con tildes (`Café`) se guarda en Windows con codificación local y al abrirlo en un servidor Linux aparece corrupto (`CafÃ©`).
-
-> **Modelo mental:** `Path` es la dirección postal de un archivo (solo texto estructurado, no abre nada) y `Files` es el mensajero que realmente lee, crea, copia o borra en el disco usando siempre UTF-8.
+**Modelo mental:** `Path` es la dirección postal de un archivo (solo texto estructurado, no abre nada) y `Files` es el mensajero que realmente lee, crea, copia o borra en el disco usando siempre UTF-8.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Asegurar carpetas padres:** `Files.createDirectories(ruta.getParent())` evita `NoSuchFileException` si la carpeta aún no existe.
 3. **Fijar UTF-8 siempre:** Pasar `StandardCharsets.UTF_8` garantiza tildes y `ñ` consistentes en cualquier máquina.
 
-#### Glosario del tema
+#### Conceptos clave
 - **NIO.2 (`java.nio.file`):** API moderna de sistema de archivos en Java centrada en `Path` y métodos estáticos de `Files`.
 - **UTF-8:** Codificación universal de texto recomendada para todo archivo, API y base de datos.
 
@@ -44,8 +40,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ExportadorCatalogo.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `PipelineVentas.java`, `ReportesCollectors.java`, `DemoOptional.java`) · Comando para probarlo: `javac ExportadorCatalogo.java && java ExportadorCatalogo`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ExportadorCatalogo.java` en `~/labs/java/tienda-aurora` para escribir y volver a leer un CSV con UTF-8:
 
@@ -83,21 +77,18 @@ javac ExportadorCatalogo.java && java ExportadorCatalogo
 Usamos un *text block* (`"""`) para escribir el CSV sin `
 ` manuales, creamos la subcarpeta `datos` si no existe y fijamos `StandardCharsets.UTF_8` al escribir y leer.
 
-> **Salida esperada:**
-> ```text
-> Archivo guardado en: catalogo.csv
-> sku,nombre,precio_centavos
-> CAF-001,Café de origen,1490
-> TAZ-002,Taza cerámica,2990
-> ```
+**Salida esperada:**
+```text
+Archivo guardado en: catalogo.csv
+sku,nombre,precio_centavos
+CAF-001,Café de origen,1490
+TAZ-002,Taza cerámica,2990
+```
 
 > **Trampa común:** Concatenar rutas manualmente con `"datos\" + nombre` rompe la ejecución en Linux y macOS; usa siempre `Path.of(...)` o `ruta.resolve(...)`.
 
-> **Si algo falla:**
-> - **`AccessDeniedException`:** Comprueba que estás ejecutando dentro de tu carpeta de usuario `~/labs/java/tienda-aurora` y no en una carpeta del sistema.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito archivos a medio escribir si el proceso se corta?* Escribe primero en un archivo temporal en el mismo directorio y muévelo con `Files.move(tmp, destino, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)`.
+**Si algo falla:**
+- **`AccessDeniedException`:** Comprueba que estás ejecutando dentro de tu carpeta de usuario `~/labs/java/tienda-aurora` y no en una carpeta del sistema.
 
 #### Ejercicio verificable 1
 ¿Por qué es buena práctica pasar `StandardCharsets.UTF_8` al leer y escribir archivos de texto en Java?
@@ -117,11 +108,9 @@ Al terminar este tema sabrás:
 - evitar `OutOfMemoryError` causado por cargar gigabytes completos con `Files.readAllLines`
 - combinar `Files.lines` con `Stream` para filtrar y resumir registros en memoria constante
 
-> **Antes de empezar:** `Files.readAllLines` mete TODAS las líneas del archivo en una `List` en RAM; `Files.lines` abre un `Stream<String>` perezoso que solo mantiene en memoria la línea actual.
+**Problema real:** Un proceso nocturno carga un log de 4 GB con `Files.readAllLines` en un contenedor de 512 MB y el servidor muere instantáneamente con `OutOfMemoryError: Java heap space`.
 
-> **Problema real:** Un proceso nocturno carga un log de 4 GB con `Files.readAllLines` en un contenedor de 512 MB y el servidor muere instantáneamente con `OutOfMemoryError: Java heap space`.
-
-> **Modelo mental:** `readAllLines` intenta meter todo el río en una piscina; `Files.lines` coloca un molino en la orilla y procesa el agua conforme pasa, usando casi la misma memoria para 10 líneas que para 10 millones.
+**Modelo mental:** `readAllLines` intenta meter todo el río en una piscina; `Files.lines` coloca un molino en la orilla y procesa el agua conforme pasa, usando casi la misma memoria para 10 líneas que para 10 millones.
 
 #### Cómo funciona
 
@@ -135,9 +124,8 @@ flowchart LR
 2. **Saltar cabecera:** `.skip(1)` ignora la fila `sku,nombre,precio_centavos` sin índices manuales.
 3. **Reducir al vuelo:** Parseas cada línea y sumas con `mapToLong(...).sum()` sin construir listas intermedias.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Streaming de I/O:** Procesamiento incremental de datos conforme se leen, con consumo de memoria acotado O(1).
-- **Descriptor de archivo (*file descriptor*):** Recurso limitado del sistema operativo asociado a cada archivo abierto; debe cerrarse siempre.
 
 </details>
 
@@ -145,8 +133,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `LectorStreaming.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `ReportesCollectors.java`, `DemoOptional.java`, `ExportadorCatalogo.java`) · Comando para probarlo: `javac LectorStreaming.java && java LectorStreaming`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `LectorStreaming.java` para procesar en streaming el archivo `datos/catalogo.csv` creado en el Tema 1:
 
@@ -181,18 +167,15 @@ javac LectorStreaming.java && java LectorStreaming
 
 El bloque `try (Stream<String> lineas = ...)` cierra el archivo al salir aunque ocurra un `NumberFormatException`. Solo existe una línea en RAM a la vez.
 
-> **Salida esperada:**
-> ```text
-> Suma del catálogo leído en streaming: 44.80
-> ```
+**Salida esperada:**
+```text
+Suma del catálogo leído en streaming: 44.80
+```
 
 > **Trampa común:** Llamar a `Files.lines(archivo)` sin `try-with-resources`: deja descriptores abiertos hasta que falle el sistema con `Too many open files`.
 
-> **Si algo falla:**
-> - **`NoSuchFileException: datos/catalogo.csv`:** Ejecuta primero `java ExportadorCatalogo` del Tema 1 en la misma carpeta `~/labs/java/tienda-aurora`.
-
-> **Dudas frecuentes:**
-> - *¿Y si un nombre tiene comas entre comillas en CSV?* En producción usa una librería RFC 4180 (como OpenCSV o Jackson CSV); `split(",")` sirve solo para datos simples sin comas internas.
+**Si algo falla:**
+- **`NoSuchFileException: datos/catalogo.csv`:** Ejecuta primero `java ExportadorCatalogo` del Tema 1 en la misma carpeta `~/labs/java/tienda-aurora`.
 
 #### Ejercicio verificable 2
 ¿Por qué `Files.lines(path)` debe envolverse obligatoriamente en un bloque `try-with-resources`?
@@ -212,11 +195,10 @@ Al terminar este tema sabrás:
 - entender cómo Jackson serializa `record`s en proyectos Gradle/Spring y cómo escapar caracteres en JSON puro
 - evitar inyección de JSON al construir respuestas estructuradas
 
-> **Antes de empezar:** JSON es el formato estándar de intercambio en APIs y archivos de configuración. En proyectos con Gradle (Módulo 11+) usarás **Jackson** (`ObjectMapper`), pero entender sus reglas de escape y contratos te evita fallos silenciosos.
+**Problema real:** Un código concatena `"{"nombre":"" + nombre + ""}"`; un cliente escribe `Taza "Pro"` con comillas dobles y rompe el JSON de toda la respuesta HTTP.
 
-> **Problema real:** Un código concatena `"{"nombre":"" + nombre + ""}"`; un cliente escribe `Taza "Pro"` con comillas dobles y rompe el JSON de toda la respuesta HTTP.
+**Modelo mental:** Serializar a JSON no es pegar texto: es traducir tipos estructurados (`String`, números, booleanos) respetando reglas estrictas de comillas y escapes (`"`, `\`, `
 
-> **Modelo mental:** Serializar a JSON no es pegar texto: es traducir tipos estructurados (`String`, números, booleanos) respetando reglas estrictas de comillas y escapes (`"`, `\`, `
 `), trabajo que delegamos a un serializador bien diseñado.
 
 #### Cómo funciona
@@ -231,7 +213,7 @@ flowchart LR
 2. **Escapar caracteres especiales:** Las comillas `"` y barras `\` dentro de textos deben escaparse siempre (`\"` y `\\`).
 3. **Adoptar Jackson en proyectos Gradle:** En cuanto uses Gradle (Módulo 11) `new ObjectMapper().writeValueAsString(dto)` maneja mapas, fechas ISO-8601 y `record`s automáticamente.
 
-#### Glosario del tema
+#### Conceptos clave
 - **DTO (Data Transfer Object):** Objeto inmutable (`record`) que define el contrato exacto enviado o recibido en formato JSON.
 - **Serialización:** Conversión de un objeto en memoria a una secuencia de texto o bytes (como JSON) para guardarlo o transmitirlo.
 
@@ -241,8 +223,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `SerializadorJson.java` · Qué tienes listo antes de este paso: tu proyecto vivo en `~/labs/java/tienda-aurora` (ya tienes `DemoOptional.java`, `ExportadorCatalogo.java`, `LectorStreaming.java`) · Comando para probarlo: `javac SerializadorJson.java && java SerializadorJson`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `SerializadorJson.java` para comprobar cómo escapar correctamente comillas y saltos de línea al serializar un DTO sin dependencias externas:
 
@@ -278,18 +258,15 @@ javac SerializadorJson.java && java SerializadorJson
 La función `escapar` protege `\`, `"` y `
 ` para que el JSON generado sea siempre sintácticamente válido. En el Módulo 11 sustituirás esta función manual por Jackson (`com.fasterxml.jackson.databind.ObjectMapper`).
 
-> **Salida esperada:**
-> ```text
-> {"sku":"TAZ-002","nombre":"Taza \"Aurora\" Pro","precioCentavos":2990}
-> ```
+**Salida esperada:**
+```text
+{"sku":"TAZ-002","nombre":"Taza \"Aurora\" Pro","precioCentavos":2990}
+```
 
-> **Trampa común:** Serializar directamente entidades de base de datos o usar `ObjectMapper` en producción sin registrar `JavaTimeModule` para `LocalDate`/`Instant`.
+**Trampa común:** Serializar directamente entidades de base de datos o usar `ObjectMapper` en producción sin registrar `JavaTimeModule` para `LocalDate`/`Instant`.
 
-> **Si algo falla:**
-> - **Comillas mal escapadas al compilar:** Recuerda que dentro de una cadena Java `"` produce una comilla literal y `\` produce una barra literal.
-
-> **Dudas frecuentes:**
-> - *¿Por qué no usamos Jackson todavía aquí?* Porque en M00–M10 trabajamos Java puro sin gestor de dependencias para que cada archivo compile con `javac`; en M11 introducimos Gradle y librerías externas como Jackson y JUnit.
+**Si algo falla:**
+- **Comillas mal escapadas al compilar:** Recuerda que dentro de una cadena Java `"` produce una comilla literal y `\` produce una barra literal.
 
 #### Ejercicio verificable 3
 ¿Por qué es peligroso construir JSON concatenando cadenas sin escapar los textos que provienen del usuario?
@@ -298,4 +275,40 @@ La función `escapar` protege `\`, `"` y `
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Exportador/importador de catálogo en disco con UTF-8 explícito, lectura en streaming y serialización JSON limpia* dentro de `~/labs/java/tienda-aurora`. En el [Módulo 7: Concurrencia práctica](/curso/java/7) continuaremos sobre estos mismos archivos para avanzar a **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Archivos con NIO.2 (Path, Files) y serialización JSON** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Archivos con NIO.2 (Path, Files) y serialización JSON** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Archivos con NIO.2 (Path, Files) y serialización JSON** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 8: Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora
 
-> **De dónde venimos:** En el [Módulo 7: ADRs, C4 y Fitness](/curso/arquitectura/7) dejaste listo en `~/labs/arquitectura/aurora-arq`: *ADR-001 real, diagrama C4 completo y Fitness Function ejecutable en src/11_fitness_check.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/arquitectura/aurora-arq`** de **Tienda Aurora Arquitectura (aurora-arq)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora**.
-
 ## Aprende construyendo
 
 ### Tema 1: Checklist de Revisión Arquitectónica (Atributos de calidad y Trade-offs) · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - guardar `docs/blueprint-aurora.md` en `~/labs/arquitectura/aurora-arq`: Entregable real de portafolio
 - revisar coherencia entre todos los módulos del curso: Cero contradicciones
 
-> **Antes de empezar:** Antes de lanzar un sistema a producción, un arquitecto realiza una revisión integral de atributos de calidad (disponibilidad, escalabilidad, mantenibilidad, seguridad, observabilidad y costo).
+**Problema real:** Un sistema se diseña pensando solo en funcionalidades funcionales y olvida backups, límites de caché, timeouts y observabilidad.
 
-> **Problema real:** Un sistema se diseña pensando solo en funcionalidades funcionales y olvida backups, límites de caché, timeouts y observabilidad.
-
-> **Modelo mental:** Consolidamos en `docs/blueprint-aurora.md` la ficha maestra de arquitectura de Tienda Aurora conectando Bounded Contexts, Hexagonal/DDD, Cache-Aside, Resiliencia, ADRs, C4 y Fitness Functions.
+**Modelo mental:** Consolidamos en `docs/blueprint-aurora.md` la ficha maestra de arquitectura de Tienda Aurora conectando Bounded Contexts, Hexagonal/DDD, Cache-Aside, Resiliencia, ADRs, C4 y Fitness Functions.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Guardar `docs/blueprint-aurora.md` en `~/labs/arquitectura/aurora-arq`:** Entregable real de portafolio.
 3. **Revisar coherencia entre todos los módulos del curso:** Cero contradicciones.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Atributos de calidad (-ilities):** Propiedades no funcionales medibles del sistema: mantenibilidad, escalabilidad, disponibilidad, seguridad, latencia y costo operativo.
 
 </details>
@@ -41,8 +37,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/blueprint-aurora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/11_fitness_check.mjs`, `docs/c4-aurora.md` · Comando para probarlo: `test -f docs/blueprint-aurora.md && echo "Blueprint arquitectonico listo"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/blueprint-aurora.md`:
 
@@ -62,18 +56,15 @@ test -f docs/blueprint-aurora.md && echo "Blueprint arquitectonico listo"
 
 Tienes un blueprint arquitectónico completo, realista y defendible ante cualquier comité técnico.
 
-> **Salida esperada:**
-> ```text
-> Blueprint arquitectonico listo
-> ```
+**Salida esperada:**
+```text
+Blueprint arquitectonico listo
+```
 
 > **Trampa común:** Presentar un blueprint lleno de acrónimos sin poder explicar qué fallo concreto resuelve cada caja del diagrama.
 
-> **Si algo falla:**
-> - **Consejo de entrevistas de System Design:** Empieza siempre aclarando requisitos funcionales, escala estimada y trade-offs antes de dibujar el primer servidor.
-
-> **Dudas frecuentes:**
-> - *¿Qué libro clásico complementa este curso?* *Fundamentals of Software Architecture* (Mark Richards & Neal Ford) y *Designing Data-Intensive Applications* (Martin Kleppmann).
+**Si algo falla:**
+- **Consejo de entrevistas de System Design:** Empieza siempre aclarando requisitos funcionales, escala estimada y trade-offs antes de dibujar el primer servidor.
 
 #### Ejercicio verificable 1
 ¿Qué elementos clave debe incluir un Blueprint Arquitectónico profesional además de los requisitos funcionales?
@@ -93,11 +84,9 @@ Al terminar este tema sabrás:
 - ejecutar `bash scripts/auditar_arquitectura_master.sh`: Todos los patrones validados
 - confirmar código de salida `0`: Auditoría Master aprobada
 
-> **Antes de empezar:** Automatizamos la ejecución de los 11 módulos ejecutables y la Fitness Function de pureza de dominio en `scripts/auditar_arquitectura_master.sh`.
+**Problema real:** Asegurar que todos los ejemplos de cohesión, SOLID, Hexagonal, DDD, ACL, Caché, Circuit Breaker y Fitness Function pasan sin errores.
 
-> **Problema real:** Asegurar que todos los ejemplos de cohesión, SOLID, Hexagonal, DDD, ACL, Caché, Circuit Breaker y Fitness Function pasan sin errores.
-
-> **Modelo mental:** Un único script `set -euo pipefail` verifica comportamiento real de negocio y fronteras arquitectónicas en menos de 1 segundo.
+**Modelo mental:** Un único script `set -euo pipefail` verifica comportamiento real de negocio y fronteras arquitectónicas en menos de 1 segundo.
 
 #### Cómo funciona
 
@@ -110,7 +99,7 @@ flowchart LR
 2. **Ejecutar `bash scripts/auditar_arquitectura_master.sh`:** Todos los patrones validados.
 3. **Confirmar código de salida `0`:** Auditoría Master aprobada.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Auditoría arquitectónica automatizada:** Verificación periódica y en CI que certifica cumplimiento de reglas de negocio, fronteras de dominio y tácticas de resiliencia.
 
 </details>
@@ -119,8 +108,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `scripts/auditar_arquitectura_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/01_reglas_puras.mjs`, `src/02_cohesion_acoplamiento.mjs`, `src/03_solid_strategy.mjs`, `src/04_adapter_decorator.mjs`, `src/05_hexagonal.mjs`, `src/06_ddd_agregado.mjs`, `src/07_acl_traductor.mjs`, `src/08_monolito_modular.mjs`, `src/09_cache_aside.mjs`, `src/10_circuit_breaker.mjs`, `src/11_fitness_check.mjs`, `docs/blueprint-aurora.md` · Comando para probarlo: `bash scripts/auditar_arquitectura_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `scripts/auditar_arquitectura_master.sh`:
 
@@ -149,18 +136,15 @@ bash scripts/auditar_arquitectura_master.sh
 
 Los 11 laboratorios desde cohesión básica hasta Fitness Functions pasan en verde.
 
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER ARQUITECTURA AURORA-ARQ: 11/11 EN VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== PROYECTO MASTER ARQUITECTURA AURORA-ARQ: 11/11 EN VERDE ===
+```
 
 > **Trampa común:** Desactivar las Fitness Functions en CI «temporalmente» antes de una entrega: el deterioro arquitectónico entra exactamente en esas excepciones.
 
-> **Si algo falla:**
-> - **Nota:** Mantén la Fitness Function rápida (< 5 s) para que corra en cada commit local y en cada PR.
-
-> **Dudas frecuentes:**
-> - *¿Cómo integro esto en Spring Boot o Angular?* En Java usa `ArchUnit` como un test JUnit normal; en Angular/Node usa `dependency-cruiser` en `npm test`.
+**Si algo falla:**
+- **Nota:** Mantén la Fitness Function rápida (< 5 s) para que corra en cada commit local y en cada PR.
 
 #### Ejercicio verificable 2
 ¿Qué comprueba exactamente nuestra Fitness Function `src/11_fitness_check.mjs` sobre el código del dominio?
@@ -180,11 +164,9 @@ Al terminar este tema sabrás:
 - ejecutar `bash scripts/auditar_arquitectura_master.sh`: Verificación final 11/11 en verde
 - conectar con microservicios, mensajería, seguridad y cloud: Formación integral completa
 
-> **Antes de empezar:** Cerramos tu laboratorio `~/labs/arquitectura/aurora-arq` con un `README.md` claro y la ejecución final verificada.
+**Problema real:** Quedarse con conceptos teóricos aislados sin un mapa de cómo aplicarlos en tus proyectos reales.
 
-> **Problema real:** Quedarse con conceptos teóricos aislados sin un mapa de cómo aplicarlos en tus proyectos reales.
-
-> **Modelo mental:** Recorriste el camino completo: desde entender arquitectura con la analogía de una casa hasta dominar SOLID, Hexagonal, DDD táctico/estratégico, Monolito Modular, Strangler Fig, Caché, CAP, Resiliencia, ADRs, C4 y Fitness Functions.
+**Modelo mental:** Recorriste el camino completo: desde entender arquitectura con la analogía de una casa hasta dominar SOLID, Hexagonal, DDD táctico/estratégico, Monolito Modular, Strangler Fig, Caché, CAP, Resiliencia, ADRs, C4 y Fitness Functions.
 
 #### Cómo funciona
 
@@ -197,7 +179,7 @@ flowchart LR
 2. **Ejecutar `bash scripts/auditar_arquitectura_master.sh`:** Verificación final 11/11 en verde.
 3. **Conectar con Microservicios, Mensajería, Seguridad y Cloud:** Formación integral completa.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Arquitectura evolutiva:** Enfoque de diseño que facilita cambios guiados e incrementales a través de múltiples dimensiones respaldados por Fitness Functions.
 
 </details>
@@ -206,8 +188,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `scripts/auditar_arquitectura_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_arquitectura_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `README.md`:
 
@@ -226,18 +206,15 @@ test -f README.md && bash scripts/auditar_arquitectura_master.sh
 
 Completaste Arquitectura de Software de cero a nivel Master.
 
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER ARQUITECTURA AURORA-ARQ: 11/11 EN VERDE ===
-> ```
+**Salida esperada:**
+```text
+=== PROYECTO MASTER ARQUITECTURA AURORA-ARQ: 11/11 EN VERDE ===
+```
 
-> **Trampa común:** Convertirse en un «arquitecto de torre de marfil» que solo dibuja diagramas y nunca programa ni mide el impacto real en producción.
+**Trampa común:** Convertirse en un «arquitecto de torre de marfil» que solo dibuja diagramas y nunca programa ni mide el impacto real en producción.
 
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0), [Mensajería](/curso/mensajeria/0) y [Seguridad](/curso/seguridad/0).
-
-> **Dudas frecuentes:**
-> - *¿Cuál es el hábito #1 de los mejores arquitectos?* Escuchar el dolor real del equipo en código y producción, simplificar fronteras y medir resultados.
+**Si algo falla:**
+- **Siguientes cursos recomendados:** [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0), [Mensajería](/curso/mensajeria/0) y [Seguridad](/curso/seguridad/0).
 
 #### Ejercicio verificable 3
 ¿Por qué los mejores arquitectos de software continúan leyendo código, revisando PRs y observando métricas de producción en lugar de solo entregar diagramas?
@@ -246,4 +223,40 @@ Completaste Arquitectura de Software de cero a nivel Master.
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Arquitectura (aurora-arq)** dentro de `~/labs/arquitectura/aurora-arq` con *Suite verificadora scripts/auditar_arquitectura_master.sh y README.md de nivel Arquitecto* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

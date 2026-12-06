@@ -1,7 +1,5 @@
 # Módulo 5: Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog
 
-> **De dónde venimos:** En el [Módulo 4: Rebase limpio](/curso/git/4) dejaste listo en `~/labs/git/aurora-repo`: *Historial lineal practicado sobre una rama de feature con rebase*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog**.
-
 ## Aprende construyendo
 
 ### Tema 1: Descartar cambios locales con git restore (sin tocar commits) · Básico · 35 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - deshacerla al instante con `git restore catalogo.txt`: Solo toca ese archivo
 - diferenciar `restore` (descarta ediciones) de `restore --staged` (solo quita del staging): Precisión quirúrgica
 
-> **Antes de empezar:** Editaste `catalogo.txt`, hiciste un desastre y quieres volver al último estado guardado. Antes se usaba el confuso `checkout --`; hoy se usa `git restore`.
+**Problema real:** Un principiante corre `git reset --hard` para deshacer un solo archivo y borra sin querer cambios valiosos en otros 4 archivos.
 
-> **Problema real:** Un principiante corre `git reset --hard` para deshacer un solo archivo y borra sin querer cambios valiosos en otros 4 archivos.
-
-> **Modelo mental:** `git restore catalogo.txt` descarta únicamente los cambios sin guardar de ese archivo; `git restore --staged catalogo.txt` solo lo saca de la caja (Staging) sin borrar tu código.
+**Modelo mental:** `git restore catalogo.txt` descarta únicamente los cambios sin guardar de ese archivo; `git restore --staged catalogo.txt` solo lo saca de la caja (Staging) sin borrar tu código.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Deshacerla al instante con `git restore catalogo.txt`:** Solo toca ese archivo.
 3. **Diferenciar `restore` (descarta ediciones) de `restore --staged` (solo quita del staging):** Precisión quirúrgica.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git restore <archivo>`:** Restaura un archivo en tu carpeta de trabajo al estado del índice o último commit.
 - **`git restore --staged <archivo>`:** Saca un archivo del Staging Area conservando intactas tus ediciones en disco.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `13_practica_restore.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `catalogo.txt` · Comando para probarlo: `bash 13_practica_restore.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `13_practica_restore.sh`:
 
@@ -63,18 +57,15 @@ bash 13_practica_restore.sh
 
 La línea rota desaparece al instante y `git status -s catalogo.txt` vuelve vacío (limpio).
 
-> **Salida esperada:**
-> ```text
-> (salida vacía: catalogo.txt restaurado intacto)
-> ```
+**Salida esperada:**
+```text
+(salida vacía: catalogo.txt restaurado intacto)
+```
 
 > **Trampa común:** Correr `git restore .` sobre todo el proyecto: los cambios no commiteados que descartes con `restore` NO están en `reflog` y no se pueden recuperar.
 
-> **Si algo falla:**
-> - **Quieres recuperar un archivo de un commit antiguo específico:** `git restore --source HEAD~2 catalogo.txt`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo borro archivos nuevos sin rastrear (`untracked`)?* Revisa primero en seco con `git clean -nd` antes de borrar con `git clean -fd`.
+**Si algo falla:**
+- **Quieres recuperar un archivo de un commit antiguo específico:** `git restore --source HEAD~2 catalogo.txt`.
 
 #### Ejercicio verificable 1
 ¿Qué hace `git restore --staged archivo.txt` sin borrar las modificaciones que escribiste en el disco?
@@ -94,11 +85,9 @@ Al terminar este tema sabrás:
 - conocer los 3 modos de `reset` (`--soft`, `--mixed`, `--hard`): Elige siempre el menos destructivo
 - verificar el historial con `git log --oneline -n 3`: Confirmas la reversión segura
 
-> **Antes de empezar:** Si el commit malo es **solo local**, puedes retroceder con `git reset`. Si el commit malo **ya está en `main` compartido**, JAMÁS uses `reset`: usa `git revert`.
+**Problema real:** Alguien hace `git reset --hard HEAD~1` en `main` ya publicado y rompe el repo de todo el equipo.
 
-> **Problema real:** Alguien hace `git reset --hard HEAD~1` en `main` ya publicado y rompe el repo de todo el equipo.
-
-> **Modelo mental:** `reset --soft` mueve la rama atrás dejando tus cambios listos en Staging; `--mixed` (defecto) los deja en tu escritorio; `--hard` los borra. En cambio, `git revert` crea un **commit nuevo inverso** que anula el error sin reescribir la historia compartida.
+**Modelo mental:** `reset --soft` mueve la rama atrás dejando tus cambios listos en Staging; `--mixed` (defecto) los deja en tu escritorio; `--hard` los borra. En cambio, `git revert` crea un **commit nuevo inverso** que anula el error sin reescribir la historia compartida.
 
 #### Cómo funciona
 
@@ -112,7 +101,7 @@ flowchart LR
 2. **Conocer los 3 modos de `reset` (`--soft`, `--mixed`, `--hard`):** Elige siempre el menos destructivo.
 3. **Verificar el historial con `git log --oneline -n 3`:** Confirmas la reversión segura.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git revert <sha>`:** Crea un nuevo commit que aplica exactamente los cambios inversos de `<sha>`, seguro para ramas públicas.
 - **`git reset --soft HEAD~1`:** Retrocede un commit local manteniendo todos los cambios intactos en el Staging Area.
 
@@ -122,8 +111,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `14_practica_revert.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `envios.txt` · Comando para probarlo: `bash 14_practica_revert.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `14_practica_revert.sh`:
 
@@ -144,19 +131,16 @@ bash 14_practica_revert.sh
 
 La línea errónea desapareció de `envios.txt` sin reescribir la historia, seguro al 100 % para `main` en equipo.
 
-> **Salida esperada:**
-> ```text
-> * ... Revert "fix: cambio erroneo a revertir"
-> * ... fix: cambio erroneo a revertir
-> ```
+**Salida esperada:**
+```text
+* ... Revert "fix: cambio erroneo a revertir"
+* ... fix: cambio erroneo a revertir
+```
 
 > **Trampa común:** Usar `git reset --hard` sobre commits con trabajo único o sobre ramas ya publicadas.
 
-> **Si algo falla:**
-> - **Revertir un merge commit:** Requiere indicar la rama principal padre con `git revert -m 1 <merge-sha>`.
-
-> **Dudas frecuentes:**
-> - *¿Puedo revertir un revert después?* Sí, es un commit normal más.
+**Si algo falla:**
+- **Revertir un merge commit:** Requiere indicar la rama principal padre con `git revert -m 1 <merge-sha>`.
 
 #### Ejercicio verificable 2
 ¿Por qué debes usar `git revert` en vez de `git reset` para deshacer un commit que ya fue subido a `main`?
@@ -176,11 +160,9 @@ Al terminar este tema sabrás:
 - saber crear una rama sobre cualquier entrada `head@{n}`: `git switch -c rescate HEAD@{2}`
 - recordar el único límite de `reflog`: Solo protege trabajo que llegó a ser **commiteado** (no ediciones sin commit descartadas con `restore`)
 
-> **Antes de empezar:** ¿Hiciste un `reset --hard` por accidente o borraste una rama con `-D`? Tranquilo: casi nada que alguna vez fue commiteado se pierde en Git.
+**Problema real:** Un desarrollador cree que perdió 4 horas de trabajo tras un `reset --hard` equivocado.
 
-> **Problema real:** Un desarrollador cree que perdió 4 horas de trabajo tras un `reset --hard` equivocado.
-
-> **Modelo mental:** `git reflog` es la **caja negra de avión** de tu repositorio local: registra cada movimiento de `HEAD` durante al menos 30 días, permitiéndote saltar de vuelta o crear una rama de rescate en 5 segundos.
+**Modelo mental:** `git reflog` es la **caja negra de avión** de tu repositorio local: registra cada movimiento de `HEAD` durante al menos 30 días, permitiéndote saltar de vuelta o crear una rama de rescate en 5 segundos.
 
 #### Cómo funciona
 
@@ -193,7 +175,7 @@ flowchart LR
 2. **Saber crear una rama sobre cualquier entrada `HEAD@{n}`:** `git switch -c rescate HEAD@{2}`.
 3. **Recordar el único límite de `reflog`:** Solo protege trabajo que llegó a ser **commiteado** (no ediciones sin commit descartadas con `restore`).
 
-#### Glosario del tema
+#### Conceptos clave
 - **`git reflog`:** Registro local de todos los lugares donde ha apuntado `HEAD` en tu máquina.
 - **Garbage Collection (`git gc`):** Limpieza automática de objetos huérfanos tras ~30–90 días; antes de eso todo es recuperable.
 
@@ -203,8 +185,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `15_ver_reflog.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `14_practica_revert.sh` · Comando para probarlo: `bash 15_ver_reflog.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `15_ver_reflog.sh`:
 
@@ -222,19 +202,16 @@ bash 15_ver_reflog.sh
 
 Comprueba con tus propios ojos cómo Git recuerda absolutamente cada paso que diste en `aurora-repo`.
 
-> **Salida esperada:**
-> ```text
-> <sha> HEAD@{0}: revert: ...
-> <sha> HEAD@{1}: commit: ...
-> ```
+**Salida esperada:**
+```text
+<sha> HEAD@{0}: revert: ...
+<sha> HEAD@{1}: commit: ...
+```
 
-> **Trampa común:** Ejecutar `git gc --prune=now` cuando estás intentando recuperar algo: eso sí purga los objetos huérfanos.
+**Trampa común:** Ejecutar `git gc --prune=now` cuando estás intentando recuperar algo: eso sí purga los objetos huérfanos.
 
-> **Si algo falla:**
-> - **Nota:** `reflog` es estrictamente local a tu computadora (no se sube a GitHub).
-
-> **Dudas frecuentes:**
-> - *¿También recupera un `git stash drop` accidental?* Sí, buscando el hash en `git fsck --unreachable`.
+**Si algo falla:**
+- **Nota:** `reflog` es estrictamente local a tu computadora (no se sube a GitHub).
 
 #### Ejercicio verificable 3
 ¿Qué condición debe haberse cumplido para que un trabajo perdido pueda rescatarse con `git reflog`?
@@ -243,4 +220,40 @@ Comprueba con tus propios ojos cómo Git recuerda absolutamente cada paso que di
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Práctica real de restore, revert seguro y rescate con reflog en aurora-repo* dentro de `~/labs/git/aurora-repo`. En el [Módulo 6: Remotos y GitHub](/curso/git/6) continuaremos sobre estos mismos archivos para avanzar a **Repositorios remotos: origin, fetch, pull, push y sincronización en equipo**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

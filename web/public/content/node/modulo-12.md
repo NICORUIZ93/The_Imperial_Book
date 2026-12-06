@@ -2,8 +2,6 @@
 
 Los laboratorios permiten comprobar mecanismos concretos en local. **Una demostración que responde correctamente no es por ello una API productiva.** Esa afirmación exige evidencia adicional de seguridad, capacidad, recuperación, observabilidad y operación, además de revisión humana.
 
-> **De dónde venimos:** En el [Módulo 11: Despliegue](/curso/node/11) cerraste *Práctica verificable de Despliegue*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/node/aurora-node` (proyecto **API operativa de entregas Tienda Aurora (aurora-node)**) para dar el siguiente paso lógico: **Proyecto integrador — API productiva**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/node/aurora-node`.
-
 ## Aprende construyendo
 
 ### Tema 1: Arquitectura por capas · Avanzado · 45 min
@@ -17,26 +15,12 @@ Al finalizar este tema podrás:
 - Definir y validar contratos de puertos (`exigirRepositorioEntregas`) en la frontera de la capa de aplicación.
 - Probar reglas de negocio en milisegundos inyectando un repositorio en memoria sin levantar servidor HTTP ni base de datos.
 
-> **Problema real:** Mezclar rutas HTTP, reglas de negocio y consultas SQL en el mismo archivo vuelve imposible probar los casos de uso aislados o cambiar de PostgreSQL a memoria en tests rápidos.
+**Problema real:** Mezclar rutas HTTP, reglas de negocio y consultas SQL en el mismo archivo vuelve imposible probar los casos de uso aislados o cambiar de PostgreSQL a memoria en tests rápidos.
 
-> **Modelo mental:** Separa las dependencias de fuera hacia dentro (`http -> application -> dominio <- infrastructure`) inyectando puertos de repositorio al caso de uso desde el punto de montaje `server.js`.
+**Modelo mental:** Separa las dependencias de fuera hacia dentro (`http -> application -> dominio <- infrastructure`) inyectando puertos de repositorio al caso de uso desde el punto de montaje `server.js`.
 
 #### CÓMO FUNCIONA
 - Define puertos explícitos en `application/`, reglas puras testables en milisegundos sin HTTP ni BD, adaptadores intercambiables en `infrastructure/` y composición en el arranque `server.js`.
-
-#### Glosario del tema
-
-- **Puerto y Adaptador (Ports & Adapters)**
-  - **Definición técnica:** Patrón arquitectónico donde la capa de aplicación define la interfaz requerida (*puerto*, ej. `RepositorioEntregas.guardar`) y la capa de infraestructura provee implementaciones concretas (*adaptadores*, ej. memoria o PostgreSQL).
-  - **En palabras sencillas:** El caso de uso define el enchufe que necesita y `server.js` decide si conecta una base de datos real o una en memoria para pruebas.
-  - **Ejemplo:** `crearCasoDeUsoCrearEntrega({ repositorioEntregas })` recibe `crearRepositorioMemoria()` sin importar `pg`.
-  - **Error típico:** Importar `PrismaClient` o `pg` directamente dentro de `src/application/crear-entrega.js`, acoplando la lógica de negocio a la infraestructura.
-
-- **Composition Root (`server.js`)**
-  - **Definición técnica:** Único punto de entrada del sistema donde se instancian los adaptadores concretos, se inyectan en los casos de uso y se conectan al servidor HTTP.
-  - **En palabras sencillas:** El lugar central donde se arman todas las piezas del rompecabezas al arrancar la aplicación.
-  - **Ejemplo:** `server.js` crea el repositorio, construye `crearEntrega` y se lo pasa a `crearServidorHttp({ crearEntrega })`.
-  - **Error típico:** Instanciar dependencias globales como singletons ocultos dentro de cada módulo, haciendo imposible sustituirlas en tests.
 
 </details>
 
@@ -44,8 +28,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```text
 HTTP → caso de uso → puerto RepositorioEntregas
@@ -200,32 +182,12 @@ Al finalizar este tema podrás:
 - Autenticar conexiones con comparación segura en tiempo constante (`timingSafeEqual`) y autorizar cada jornada por identidad (`driverId === identity.subject`).
 - Implementar secuencias monotónicas y recuperación de eventos perdidos (`recover` con detección de `resetRequired`) tras desconexiones.
 
-> **Problema real:** Un repartidor pierde señal móvil en un túnel mientras transmite su ubicación por WebSocket; sin validación estricta, autorización de sala ni secuencias recuperables, un cliente puede inyectar coordenadas inválidas, suscribirse a jornadas ajenas o perder posiciones intermedias sin enterarse.
+**Problema real:** Un repartidor pierde señal móvil en un túnel mientras transmite su ubicación por WebSocket; sin validación estricta, autorización de sala ni secuencias recuperables, un cliente puede inyectar coordenadas inválidas, suscribirse a jornadas ajenas o perder posiciones intermedias sin enterarse.
 
-> **Modelo mental:** Un stream en tiempo real con Socket.IO requiere validar coordenadas y autorizar la sala en frontera, asignar un **número secuencial monotónico persistido en BD** y permitir recuperar eventos perdidos al reconectar desde la última secuencia vista.
+**Modelo mental:** Un stream en tiempo real con Socket.IO requiere validar coordenadas y autorizar la sala en frontera, asignar un **número secuencial monotónico persistido en BD** y permitir recuperar eventos perdidos al reconectar desde la última secuencia vista.
 
 #### CÓMO FUNCIONA
 - Valida latitud/longitud antes de guardar geometrías (`ST_MakePoint` PostGIS), autoriza pertenencia a cada sala en handshake/join, y respalda cada mensaje emitido con secuencia recuperable en caso de desconexión móvil.
-
-#### Glosario del tema
-
-- **Secuencia monotónica recuperable**
-  - **Definición técnica:** Contador entero estrictamente creciente por jornada (`++jornada.sequence`) asignado por el servidor a cada evento persistido, que permite al cliente pedir exactamente los eventos con `sequence > lastSequence`.
-  - **En palabras sencillas:** Numerar cada posición 1, 2, 3... para que si el móvil se desconecta en el 5, al volver pueda pedir todo lo que pasó desde el 6 en adelante.
-  - **Ejemplo:** `store.recover(identity, "journey-1", lastSequence)` devuelve `{ resetRequired, events, snapshot, latestSequence }`.
-  - **Error típico:** Confiar en el reloj del dispositivo móvil para ordenar posiciones en vez de una secuencia generada por el servidor.
-
-- **Comparación en tiempo constante (`timingSafeEqual`)**
-  - **Definición técnica:** Función de `node:crypto` que compara dos `Buffer` de igual longitud tardando el mismo tiempo independientemente de en qué byte difieran, mitigando ataques de canal lateral por tiempo (*timing attacks*).
-  - **En palabras sencillas:** Comparar secretos sin dar pistas por el tiempo que tardó en fallar la comparación.
-  - **Ejemplo:** `actual.length === esperado.length && timingSafeEqual(actual, esperado)`.
-  - **Error típico:** Usar `===` para comparar tokens secretos estáticos o llamar a `timingSafeEqual` sin verificar antes que ambos buffers tienen la misma longitud (lo que lanza `RangeError`).
-
-- **Orden `(longitud, latitud)` en PostGIS (`ST_MakePoint`)**
-  - **Definición técnica:** Convención geoespacial `(X, Y)` donde `ST_MakePoint(lng, lat)` recibe primero la longitud (`-180..180`) y luego la latitud (`-90..90`) con SRID `4326` (WGS 84).
-  - **En palabras sencillas:** En PostGIS siempre va primero la longitud y después la latitud, al revés de como solemos decir "lat, lng".
-  - **Ejemplo:** `ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography` pasando `[lng, lat]`.
-  - **Error típico:** Invertir `lat` y `lng` en `ST_MakePoint`, ubicando entregas en medio del océano o provocando errores de rango en PostGIS.
 
 </details>
 
@@ -233,8 +195,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```sql
 ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography
@@ -485,26 +445,12 @@ Al finalizar este tema podrás:
 - Aplicar un flujo de cuarentena (`QUARANTINED` -> escaneo interno -> `AVAILABLE`/`REJECTED`) con nombres UUID aleatorios y permisos `0o600`.
 - Desacoplar las notificaciones push de la fuente de verdad y de la autorización, asegurando que la entrega se confirme aunque falle el proveedor push.
 
-> **Problema real:** Confiar en el header `Content-Type: image/png` o en el nombre de archivo enviado por el cliente permite subir payloads HTML/SVG maliciosos o explotar *path traversal*, mientras que asumir que una notificación push autoriza o confirma el estado de la entrega corrompe el dominio cuando el proveedor externo falla.
+**Problema real:** Confiar en el header `Content-Type: image/png` o en el nombre de archivo enviado por el cliente permite subir payloads HTML/SVG maliciosos o explotar *path traversal*, mientras que asumir que una notificación push autoriza o confirma el estado de la entrega corrompe el dominio cuando el proveedor externo falla.
 
-> **Modelo mental:** Subir evidencias de usuario pasa siempre por **validación binaria real** (magic bytes y dimensiones, jamás confiar solo en `Content-Type` ni extensión), cuarentena previa al escaneo y **reautorización por propietario (`identity.subject`)** en cada operación; los push son meros avisos no autoritativos.
+**Modelo mental:** Subir evidencias de usuario pasa siempre por **validación binaria real** (magic bytes y dimensiones, jamás confiar solo en `Content-Type` ni extensión), cuarentena previa al escaneo y **reautorización por propietario (`identity.subject`)** en cada operación; los push son meros avisos no autoritativos.
 
 #### CÓMO FUNCIONA
 - Comprueba tamaño máximo antes de tocar disco, verifica firma binaria real (ej. cabecera PNG), guarda en área aislada (`QUARANTINED`) con UUID aleatorio sin nombre cliente y exige estado `AVAILABLE` + control de ownership al consultar o confirmar.
-
-#### Glosario del tema
-
-- **Magic bytes (Firma binaria)**
-  - **Definición técnica:** Secuencia fija de bytes iniciales de un formato de archivo (para PNG: `89 50 4E 47 0D 0A 1A 0A`) que permite verificar el contenido real independientemente de la extensión o cabecera HTTP declarada.
-  - **En palabras sencillas:** La huella dactilar al inicio del archivo que demuestra si realmente es un PNG y no un script disfrazado.
-  - **Ejemplo:** `buffer.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a"`.
-  - **Error típico:** Validar únicamente `file.originalname.endsWith(".png")` o `req.headers["content-type"] === "image/png"`, ambos trivialmente falsificables por el cliente.
-
-- **Cuarentena de archivos (`QUARANTINED` -> `AVAILABLE`)**
-  - **Definición técnica:** Máquina de estados de almacenamiento donde todo archivo recién subido queda aislado y no utilizable hasta que un proceso interno de análisis lo aprueba como `AVAILABLE`.
-  - **En palabras sencillas:** Guardar el archivo en una sala de espera cerrada con llave hasta comprobar que es seguro antes de usarlo en la entrega.
-  - **Ejemplo:** `confirmarEntrega` exige que exista al menos un archivo con `status === "AVAILABLE"` y rechaza si sigue en `QUARANTINED`.
-  - **Error típico:** Exponer `ejecutarEscaneo` como un endpoint público o guardar el archivo en una carpeta servida estáticamente antes de validarlo y escanearlo.
 
 </details>
 
@@ -512,8 +458,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-evidencia-push
@@ -745,7 +689,7 @@ npm test
 node src/demo.js
 ```
 
-> **Trampa común:** Usar `path.join(root, nombreEnviadoPorCliente)` para guardar evidencias. Un nombre como `../../etc/cron.d/pwn` permite escapar del directorio de cuarentena (*path traversal*); genera siempre una clave aleatoria del lado del servidor (`${randomUUID()}.png`) y escribe con `{ flag: "wx", mode: 0o600 }`.
+**Trampa común:** Usar `path.join(root, nombreEnviadoPorCliente)` para guardar evidencias. Un nombre como `../../etc/cron.d/pwn` permite escapar del directorio de cuarentena (*path traversal*); genera siempre una clave aleatoria del lado del servidor (`${randomUUID()}.png`) y escribe con `{ flag: "wx", mode: 0o600 }`.
 
 #### Ejercicio verificable 3
 En `crearServicioEvidencias`, ¿por qué el test `"genera la clave, cuarentena y confirma aunque el push falle"` pasa con `{ estado: "confirmada", notificacion: "pendiente" }` cuando `notifier.send()` lanza `"Push caído"`, y qué ocurre si intentas confirmar antes de llamar a `ejecutarEscaneo`?
@@ -772,26 +716,12 @@ Al finalizar este tema podrás:
 - Verificar el ciclo completo de autenticación (`login` -> `refresh` -> rutas protegidas por propietario) aislando `access` y `refresh` tokens por reclamo `type` y revocación en BD.
 - Comprobar salud real contra PostgreSQL (`SELECT 1`) y desconexión limpia de Prisma al recibir `SIGTERM`/`SIGINT`.
 
-> **Problema real:** Un proyecto tiene piezas buenas por separado (auth, ORM, logs, tests), pero al unirlas aparecen grietas de integración: un `refreshToken` se acepta en rutas protegidas como si fuera `accessToken`, los logs pierden el `correlationId` en errores 500 o el servidor se cierra sin desconectar el pool de Prisma.
+**Problema real:** Un proyecto tiene piezas buenas por separado (auth, ORM, logs, tests), pero al unirlas aparecen grietas de integración: un `refreshToken` se acepta en rutas protegidas como si fuera `accessToken`, los logs pierden el `correlationId` en errores 500 o el servidor se cierra sin desconectar el pool de Prisma.
 
-> **Modelo mental:** La integración del proyecto combina pruebas HTTP Supertest/node:test, correlación end-to-end por `correlationId`, verificación JWT con `jose`, logging JSON redactado con **Pino**, consultas parametrizadas vía Prisma/PostgreSQL y apagado ordenado al recibir `SIGTERM`/`SIGINT`.
+**Modelo mental:** La integración del proyecto combina pruebas HTTP Supertest/node:test, correlación end-to-end por `correlationId`, verificación JWT con `jose`, logging JSON redactado con **Pino**, consultas parametrizadas vía Prisma/PostgreSQL y apagado ordenado al recibir `SIGTERM`/`SIGINT`.
 
 #### CÓMO FUNCIONA
 - Conecta los pilares aprendidos en un pipeline único trazable: frontera validada -> JWT verificado -> caso de uso desacoplado -> PostgreSQL migrado -> logs Pino correlacionados -> graceful shutdown completo.
-
-#### Glosario del tema
-
-- **Separación de tipos de JWT (`type: "access"` vs `type: "refresh"`)**
-  - **Definición técnica:** Validación explícita del claim `type` junto a `issuer`, `audience` y `algorithms: ["HS256"]` en `jwtVerify` para impedir que un refresh token de larga duración (7 días) sea aceptado como token de acceso (15 min) o viceversa.
-  - **En palabras sencillas:** Etiquetar claramente cuál es el pase corto de entrada y cuál es el boleto de renovación para que nadie pueda usar uno en lugar del otro.
-  - **Ejemplo:** `if (payload.type !== "access" || !payload.sub) throw new Error("Tipo inválido");`.
-  - **Error típico:** Firmar ambos tokens con el mismo secreto sin comprobar `payload.type`, permitiendo usar un `refreshToken` directamente en `Authorization: Bearer ...`.
-
-- **Logger hijo por petición (`logger.child({ correlationId })`)**
-  - **Definición técnica:** Instancia ligera derivada del logger Pino raíz que adjunta automáticamente `correlationId` a todos los eventos emitidos durante el ciclo de vida de esa solicitud, incluido el manejador de errores `500`.
-  - **En palabras sencillas:** Un sub-logger que recuerda automáticamente el ID de la petición en cada línea que escribe.
-  - **Ejemplo:** `req.log = logger.child({ correlationId: req.id });` y luego `req.log.error({ error: error.message }, "request fallida")`.
-  - **Error típico:** Responder `500` con `error.stack` al cliente en lugar de devolver un mensaje genérico con `correlationId` para cruzarlo en los logs internos.
 
 </details>
 
@@ -799,8 +729,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```text
 Supertest → Express + correlación → JWT → Prisma → PostgreSQL efímero
@@ -1049,7 +977,7 @@ process.on("SIGTERM", apagar);
 process.on("SIGINT", apagar);
 ```
 
-> **Trampa común:** En `GET /deliveries`, incluir `include: { user: true }` sin `select`. Eso devolvería `user.passwordHash` en la respuesta JSON de cada entrega; por eso el código restringe explícitamente `include: { user: { select: { id: true, email: true } } }`.
+**Trampa común:** En `GET /deliveries`, incluir `include: { user: true }` sin `select`. Eso devolvería `user.passwordHash` en la respuesta JSON de cada entrega; por eso el código restringe explícitamente `include: { user: { select: { id: true, email: true } } }`.
 
 #### Ejercicio verificable 4
 En `crearApp`, ¿qué dos comprobaciones adicionales realiza `POST /auth/refresh` después de verificar la firma JWT con `jwtVerify`, y por qué no basta solo con validar la firma del refresh token?
@@ -1076,26 +1004,12 @@ Al finalizar este tema podrás:
 - Implementar un validador automático (`evaluarReadiness`) que impida marcar controles como `"verificado"` o `"no aplica"` sin evidencia o justificación escrita.
 - Identificar brechas críticas entre un laboratorio local y producción real (restore de backups, migraciones compatibles, rotación de secretos, carga y runbooks).
 
-> **Problema real:** Un equipo despliega a producción porque "pasan los tests y `/health` da 200", pero el primer día descubre que nadie probó restaurar un backup, una migración bloqueó la tabla principal o rotar el `JWT_SECRET` exige reconstruir y tumbar el servicio.
+**Problema real:** Un equipo despliega a producción porque "pasan los tests y `/health` da 200", pero el primer día descubre que nadie probó restaurar un backup, una migración bloqueó la tabla principal o rotar el `JWT_SECRET` exige reconstruir y tumbar el servicio.
 
-> **Modelo mental:** Que un endpoint devuelva `200 OK` en localhost no equivale a estar listo para producción: hace falta **evidencia auditada** de autorización BOLA, límites de caudal, backups probados con restore, migraciones reversibles, rotación de secretos, alertas por SLO, carga medida y runbooks ensayados.
+**Modelo mental:** Que un endpoint devuelva `200 OK` en localhost no equivale a estar listo para producción: hace falta **evidencia auditada** de autorización BOLA, límites de caudal, backups probados con restore, migraciones reversibles, rotación de secretos, alertas por SLO, carga medida y runbooks ensayados.
 
 #### CÓMO FUNCIONA
 - Evalúa el paso a producción con una matriz binaria objetiva: cada control marcado como cumplido exige evidencia real verificada antes de liberar tráfico usuario.
-
-#### Glosario del tema
-
-- **Production Readiness Review (PRR)**
-  - **Definición técnica:** Revisión estructurada previa al lanzamiento que exige evidencia comprobable en seguridad, persistencia, observabilidad, capacidad y recuperación ante incidentes.
-  - **En palabras sencillas:** La lista de verificación de cabina antes de despegar, donde cada casilla marcada necesita una prueba real detrás.
-  - **Ejemplo:** `evaluarReadiness` rechaza `{ estado: "verificado", evidencia: "" }` lanzando `verificado exige evidencia`.
-  - **Error típico:** Confundir "tenemos backups automáticos activados" con "probamos restaurar un backup en un entorno aislado y medimos el tiempo de recuperación".
-
-- **Migración expandir-y-contraer (Expand-and-contract)**
-  - **Definición técnica:** Estrategia de evolución de esquema en fases compatibles hacia atrás (añadir nueva columna, migrar código y datos, retirar columna vieja en un despliegue posterior) para evitar caídas durante rolling updates o rollbacks.
-  - **En palabras sencillas:** Cambiar la base de datos en dos pasos seguros para que la versión vieja y la nueva de la API puedan convivir durante el despliegue.
-  - **Ejemplo:** El control `"Migración reversible y compatible"` en `readiness.json`.
-  - **Error típico:** Renombrar o borrar una columna en el mismo despliegue que sube el código nuevo, rompiendo las instancias anteriores antes de que terminen de drenar.
 
 </details>
 
@@ -1103,8 +1017,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-readiness-evidencia
@@ -1217,7 +1129,7 @@ console.log(JSON.stringify(evaluarReadiness(controles), null, 2));
 node src/readiness.js
 ```
 
-> **Trampa común:** Marcar todos los controles de `readiness.json` como `"no aplica"` para conseguir `listoParaProduccion: true` sin justificación real ni revisión externa. Un checklist solo aporta seguridad cuando la evidencia es verificable por otra persona (enlace a corrida de prueba, reporte de carga o bitácora de restore).
+**Trampa común:** Marcar todos los controles de `readiness.json` como `"no aplica"` para conseguir `listoParaProduccion: true` sin justificación real ni revisión externa. Un checklist solo aporta seguridad cuando la evidencia es verificable por otra persona (enlace a corrida de prueba, reporte de carga o bitácora de restore).
 
 #### Ejercicio verificable 5
 Al ejecutar `node src/readiness.js` con el `readiness.json` inicial, ¿qué devuelve `listoParaProduccion` y qué error exacto lanza `evaluarReadiness` si cambias el primer control a `"estado": "verificado"` dejando `"evidencia": ""`?
@@ -1244,26 +1156,12 @@ Al finalizar este tema podrás:
 - Documentar explícitamente condición, beneficio, costo, riesgo, evidencia y plan de reversa por cada opción considerada.
 - Aplicar el script `evaluarDecision` para garantizar que ninguna propuesta arquitectónica omita sus trade-offs operativos.
 
-> **Problema real:** Un equipo pequeño divide su API en cinco microservicios prematuramente o reescribe todo a TypeScript sin evidencia de necesidad, multiplicando el costo de despliegue, red, depuración y contratos distribuidos sin resolver el cuello de botella real.
+**Problema real:** Un equipo pequeño divide su API en cinco microservicios prematuramente o reescribe todo a TypeScript sin evidencia de necesidad, multiplicando el costo de despliegue, red, depuración y contratos distribuidos sin resolver el cuello de botella real.
 
-> **Modelo mental:** Añade complejidad arquitectónica (extraer un servicio, migrar a colas asíncronas o adoptar TypeScript estricto) únicamente cuando tengas **restricción real medida** que el monolito bien estructurado ya no resuelve.
+**Modelo mental:** Añade complejidad arquitectónica (extraer un servicio, migrar a colas asíncronas o adoptar TypeScript estricto) únicamente cuando tengas **restricción real medida** que el monolito bien estructurado ya no resuelve.
 
 #### CÓMO FUNCIONA
 - Usa criterios explícitos y medibles (latencia HTTP bloqueada por jobs de > 2 s, picos de tráfico o ritmos distintos de equipo) antes de saltar a sistemas distribuidos o colas adicionales.
-
-#### Glosario del tema
-
-- **ADR (Architecture Decision Record)**
-  - **Definición técnica:** Documento breve y versionado que registra el problema, restricciones, opciones evaluadas, costos, riesgos, evidencia y estrategia de reversión de una decisión técnica relevante.
-  - **En palabras sencillas:** La ficha que explica por qué tomamos una decisión de arquitectura hoy y cómo dar marcha atrás si nos equivocamos.
-  - **Ejemplo:** `decision.json` validado por `evaluarDecision` exigiendo `condicion`, `beneficio`, `costo`, `riesgo`, `evidencia` y `reversa`.
-  - **Error típico:** Comparar solo los beneficios de la tecnología nueva contra los defectos del sistema actual, omitiendo el costo operativo y la reversibilidad.
-
-- **Monolito modular**
-  - **Definición técnica:** Arquitectura desplegada como una sola unidad operativa pero estructurada internamente en módulos con límites y contratos explícitos, que permite extraer un servicio después solo si la escala o los equipos lo exigen.
-  - **En palabras sencillas:** Un solo proyecto bien ordenado por módulos, fácil de desplegar y depurar, sin pagar el impuesto de la red entre servicios antes de tiempo.
-  - **Ejemplo:** Desacoplar los informes mediante una cola dentro del mismo sistema desplegable antes de crear un microservicio independiente.
-  - **Error típico:** Asumir que "monolito" equivale a código espagueti o que pasar a microservicios es una progresión obligatoria para todo proyecto.
 
 </details>
 
@@ -1271,8 +1169,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **API operativa de entregas Tienda Aurora (aurora-node)** · Carpeta viva `~/labs/node/aurora-node` · Estado previo: continúas sobre tu carpeta viva `~/labs/node/aurora-node` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-decision-condicionada
@@ -1367,7 +1263,7 @@ console.log(evaluarDecision(JSON.parse(await readFile(archivo, "utf8"))));
 node src/evaluar.js
 ```
 
-> **Trampa común:** Adoptar TypeScript y eliminar las validaciones en tiempo de ejecución en los endpoints HTTP. Los tipos de TypeScript desaparecen al compilar a JavaScript; jamás validan el JSON o cabeceras que llegan por red desde clientes externos.
+**Trampa común:** Adoptar TypeScript y eliminar las validaciones en tiempo de ejecución en los endpoints HTTP. Los tipos de TypeScript desaparecen al compilar a JavaScript; jamás validan el JSON o cabeceras que llegan por red desde clientes externos.
 
 #### Ejercicio verificable 6
 Según las restricciones declaradas en `decision.json` (un solo equipo, informes que bloquean 2 s pero pueden consultarse después, sin necesidad de escalado independiente), ¿qué opción encaja mejor con la evidencia actual y por qué `evaluarDecision` devuelve `progresionObligatoria: false`?
@@ -1405,4 +1301,40 @@ node src/server.js
 
 </details>
 
-> **Hacia dónde vamos:** Has completado todo el recorrido de **API operativa de entregas Tienda Aurora (aurora-node)** dentro de `~/labs/node/aurora-node`. Conserva este repositorio como evidencia verificable de tu dominio de cero a Master.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto integrador — API productiva** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto integrador — API productiva** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto integrador — API productiva** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

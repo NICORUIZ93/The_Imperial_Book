@@ -1,8 +1,6 @@
 # Módulo 1: Jetpack Compose: UI declarativa
 
-> **Antes de empezar este módulo.** No necesitas dependencias nuevas: la plantilla Empty Activity ya declara el BOM de Compose, `ui`, `material3` y `activity-compose`.
-
-> **De dónde venimos:** En el [Módulo 0: Ciclo de vida](/curso/android/0) cerraste *Práctica verificable de Ciclo de vida*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/android/aurora-android` (proyecto **Aplicación del repartidor Android (aurora-android)**) para dar el siguiente paso lógico: **Jetpack Compose: UI declarativa**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/android/aurora-android`.
+**Antes de empezar este módulo.** No necesitas dependencias nuevas: la plantilla Empty Activity ya declara el BOM de Compose, `ui`, `material3` y `activity-compose`.
 
 ## Aprende construyendo
 
@@ -17,23 +15,13 @@ Al finalizar este tema podrás:
 - predecir cuándo Compose ejecuta una recomposición y cuándo puede omitirla (`skippable`) si los parámetros estables no cambiaron;
 - diseñar composables declarativos idempotentes cuyo resultado dependa exclusivamente de sus parámetros de entrada.
 
-> **Problema real:** Un desarrollador intenta ocultar o actualizar un texto buscando un `TextView` por ID o mutando variables globales dentro de un composable; al cambiar un dato, la pantalla muestra información vieja o entra en bucles infinitos de redibujo.
+**Problema real:** Un desarrollador intenta ocultar o actualizar un texto buscando un `TextView` por ID o mutando variables globales dentro de un composable; al cambiar un dato, la pantalla muestra información vieja o entra en bucles infinitos de redibujo.
 
-> **Modelo mental:** Un composable no "modifica" la pantalla paso a paso: describe cómo debe lucir la interfaz para una fotografía exacta de los datos en este instante. Cuando cambia un dato leído durante esa ejecución, Compose vuelve a llamar solo a las funciones afectadas (recomposición) y aplica únicamente las diferencias necesarias.
+**Modelo mental:** Un composable no "modifica" la pantalla paso a paso: describe cómo debe lucir la interfaz para una fotografía exacta de los datos en este instante. Cuando cambia un dato leído durante esa ejecución, Compose vuelve a llamar solo a las funciones afectadas (recomposición) y aplica únicamente las diferencias necesarias.
 
-#### Glosario del tema
-
-**@Composable**
-- **Definición técnica:** Anotación procesada por el compilador de Kotlin (Compose Compiler) que inyecta parámetros implícitos (`Composer` y máscaras de cambios) para emitir nodos en el árbol de composición y rastrear lecturas de estado.
-- **En palabras sencillas:** La marca que convierte una función normal de Kotlin en una pieza declarativa capaz de dibujar interfaz y reaccionar a cambios.
-- **Ejemplo:** `@Composable fun TarjetaTarea(titulo: String, completada: Boolean)` renderizando `Text(...)`.
-- **Error típico:** Ejecutar efectos secundarios directos (peticiones de red, logs críticos o mutación de estado externo) en el cuerpo del composable fuera de `LaunchedEffect` o callbacks, haciendo que se disparen en cada recomposición.
-
-**Recomposición**
-- **Definición técnica:** Re-invocación inteligente de funciones `@Composable` que leyeron un `State<T>` cuyo valor cambió, o cuyos parámetros dejaron de ser iguales a la composición previa.
-- **En palabras sencillas:** Volver a ejecutar únicamente las piezas de interfaz que dependen de un dato que acaba de cambiar.
-- **Ejemplo:** Cuando `completada` pasa de `false` a `true`, Compose recompone `TarjetaTarea` para aplicar `TextDecoration.LineThrough`.
-- **Error típico:** Asumir que las funciones composables se ejecutan siempre en orden fijo una sola vez o en un único hilo garantizado.
+#### Conceptos clave
+- **@Composable:** Anotación procesada por el compilador de Kotlin (Compose Compiler) que inyecta parámetros implícitos (`Composer` y máscaras de cambios) para emitir nodos en el árbol de composición y rastrear lecturas de estado.
+- **Recomposición:** Re-invocación inteligente de funciones `@Composable` que leyeron un `State<T>` cuyo valor cambió, o cuyos parámetros dejaron de ser iguales a la composición previa.
 
 #### CÓMO FUNCIONA
 Durante la composición inicial, Compose registra qué valores de estado lee cada ámbito `@Composable`. Si `titulo` o `completada` cambia en el padre, Compose programa una recomposición únicamente para el ámbito de `TarjetaTarea` (y omite otros nodos cuyos argumentos estables sigan iguales), reconciliando el árbol resultante sin reconstruir toda la pantalla.
@@ -44,8 +32,6 @@ Durante la composición inicial, Compose registra qué valores de estado lee cad
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── TarjetaTarea(titulo, completada) ──────┐
@@ -114,23 +100,13 @@ Al finalizar este tema podrás:
 - definir la firma estándar de un composable *stateless* mediante un parámetro de valor (`valor: T`) y un callback de evento (`onValorCambia: (T) -> Unit`);
 - reutilizar y probar componentes de formulario aislados sin acoplarlos a lógica de negocio ni almacenamiento interno.
 
-> **Problema real:** Un `CampoTitulo` guarda su propio `remember { mutableStateOf("") }` por dentro; cuando el padre necesita validar si el campo está vacío para habilitar el botón "Guardar" o limpiarlo al enviar, no tiene forma de leer ni reiniciar ese texto.
+**Problema real:** Un `CampoTitulo` guarda su propio `remember { mutableStateOf("") }` por dentro; cuando el padre necesita validar si el campo está vacío para habilitar el botón "Guardar" o limpiarlo al enviar, no tiene forma de leer ni reiniciar ese texto.
 
-> **Modelo mental:** En *state hoisting*, el estado baja por parámetros y los eventos suben por lambdas. El componente hijo es como un monitor y teclado: solo muestra la imagen que recibe por cable (`valor`) y avisa cada pulsación (`onValorCambia`), mientras la torre central (padre o `ViewModel`) decide qué guardar.
+**Modelo mental:** En *state hoisting*, el estado baja por parámetros y los eventos suben por lambdas. El componente hijo es como un monitor y teclado: solo muestra la imagen que recibe por cable (`valor`) y avisa cada pulsación (`onValorCambia`), mientras la torre central (padre o `ViewModel`) decide qué guardar.
 
-#### Glosario del tema
-
-**State hoisting (elevación de estado)**
-- **Definición técnica:** Patrón arquitectónico de Jetpack Compose que mueve el estado interno de un composable hacia su llamador reemplazándolo por dos parámetros: el valor actual (`value: T`) y una función callback (`onValueChange: (T) -> Unit`).
-- **En palabras sencillas:** Sacar la memoria fuera del componente visual para que quien lo usa controle y lea el dato real.
-- **Ejemplo:** `CampoTitulo(valor = titulo, onValorCambia = { titulo = it })` mientras `titulo` vive en `PantallaCrearTarea`.
-- **Error típico:** Duplicar el estado manteniendo una copia con `remember { mutableStateOf(valorInicial) }` dentro del hijo, haciendo que ambos valores se desincronicen cuando el padre cambia el parámetro.
-
-**Composable stateless (sin estado)**
-- **Definición técnica:** Función `@Composable` pura respecto al estado de UI que no posee llamadas a `remember { mutableStateOf(...) }` propias y cuya salida visual depende únicamente de sus argumentos.
-- **En palabras sencillas:** Un componente tonto y predecible que pinta lo que le pasas y avisa cuando el usuario toca algo.
-- **Ejemplo:** `fun CampoTitulo(valor: String, onValorCambia: (String) -> Unit)` delegando directamente en `TextField`.
-- **Error típico:** Elevar demasiado alto un estado puramente local de animación o foco si nadie externo lo necesita, o por el contrario ocultar dentro del hijo un dato que necesita validación externa.
+#### Conceptos clave
+- **State hoisting (elevación de estado):** Patrón arquitectónico de Jetpack Compose que mueve el estado interno de un composable hacia su llamador reemplazándolo por dos parámetros: el valor actual (`value: T`) y una función callback (`onValueChange: (T) -> Unit`).
+- **Composable stateless (sin estado):** Función `@Composable` pura respecto al estado de UI que no posee llamadas a `remember { mutableStateOf(...) }` propias y cuya salida visual depende únicamente de sus argumentos.
 
 #### CÓMO FUNCIONA
 En `PantallaCrearTarea`, `titulo` es la única fuente de verdad (*single source of truth*). Cada tecla que el usuario pulsa dentro de `TextField` dispara `onValorCambia(nuevoTexto)`, el padre actualiza `titulo = it`, y Compose recompone `CampoTitulo` con el nuevo `valor`. De este modo `PantallaCrearTarea` puede validar, transformar o limpiar `titulo` en cualquier momento.
@@ -141,8 +117,6 @@ En `PantallaCrearTarea`, `titulo` es la única fuente de verdad (*single source 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── PantallaCrearTarea (padre) ─────────────┐
@@ -217,29 +191,14 @@ Al finalizar este tema podrás:
 - estructurar interfaces en Compose combinando los contenedores básicos `Column`, `Row`, `Box` y `Spacer`;
 - aplicar `Modifier` encadenados respetando que el orden (`padding`, `fillMaxWidth`, `weight`) afecta el resultado visual.
 
-> **Problema real:** Un usuario cambia un filtro o contador en pantalla con `remember { mutableStateOf(0) }`, gira el móvil para ver una tabla completa y el valor regresa a `0`; o bien aplica `Modifier.padding(16.dp).fillMaxWidth()` esperando margen interno en una fila que termina comportándose distinto por el orden de los modificadores.
+**Problema real:** Un usuario cambia un filtro o contador en pantalla con `remember { mutableStateOf(0) }`, gira el móvil para ver una tabla completa y el valor regresa a `0`; o bien aplica `Modifier.padding(16.dp).fillMaxWidth()` esperando margen interno en una fila que termina comportándose distinto por el orden de los modificadores.
 
-> **Modelo mental:** `remember` guarda la nota en una pizarra dentro de la `Activity` (se borra si Android recrea la ventana al rotar); `rememberSaveable` la guarda en el `Bundle` del sistema. En cuanto a layouts, `Column` apila en vertical, `Row` en horizontal, `Box` superpone capas, y `Modifier` envuelve el componente de afuera hacia adentro como capas de papel de regalo.
+**Modelo mental:** `remember` guarda la nota en una pizarra dentro de la `Activity` (se borra si Android recrea la ventana al rotar); `rememberSaveable` la guarda en el `Bundle` del sistema. En cuanto a layouts, `Column` apila en vertical, `Row` en horizontal, `Box` superpone capas, y `Modifier` envuelve el componente de afuera hacia adentro como capas de papel de regalo.
 
-#### Glosario del tema
-
-**remember**
-- **Definición técnica:** Función composable que almacena el resultado de su cálculo en la tabla de slots (*Slot Table*) de la composición actual y lo devuelve sin recalcular entre recomposiciones.
-- **En palabras sencillas:** La memoria a corto plazo de un composable mientras la pantalla no se destruya ni se recree.
-- **Ejemplo:** `var contadorVolatil by remember { mutableStateOf(0) }`.
-- **Error típico:** Usar `remember` para datos ingresados por el usuario en formularios largos o pestañas activas que no deben perderse al girar el teléfono.
-
-**rememberSaveable**
-- **Definición técnica:** Variante de `remember` integrada con `SaveableStateRegistry` que serializa y restaura automáticamente tipos soportados por `Bundle` (primitivos, `String`, `Parcelable` o con `Saver` personalizado) ante recreación de `Activity` o muerte de proceso.
-- **En palabras sencillas:** Memoria persistente de UI que sobrevive a recomposiciones, rotaciones de pantalla y cierres del sistema en segundo plano.
-- **Ejemplo:** `var contadorPersistente by rememberSaveable { mutableStateOf(0) }`.
-- **Error típico:** Pasar una instancia compleja sin `Parcelize` ni `Saver` a `rememberSaveable`, provocando `IllegalArgumentException` en tiempo de ejecución al guardar el estado.
-
-**Modifier**
-- **Definición técnica:** Objeto inmutable y encadenable que decora o altera el comportamiento, tamaño, espaciado, fondo e interacción de un elemento composable en orden secuencial.
-- **En palabras sencillas:** La lista ordenada de instrucciones de estilo y tamaño que aplicas a cada pieza de tu interfaz.
-- **Ejemplo:** `Modifier.fillMaxWidth().padding(16.dp)` o `Spacer(Modifier.weight(1f))` dentro de un `RowScope`.
-- **Error típico:** Olvidar que el orden importa (`clickable` antes de `padding` hace clickable también el margen; `padding` antes de `background` deja el margen sin color).
+#### Conceptos clave
+- **remember:** Función composable que almacena el resultado de su cálculo en la tabla de slots (*Slot Table*) de la composición actual y lo devuelve sin recalcular entre recomposiciones.
+- **rememberSaveable:** Variante de `remember` integrada con `SaveableStateRegistry` que serializa y restaura automáticamente tipos soportados por `Bundle` (primitivos, `String`, `Parcelable` o con `Saver` personalizado) ante recreación de `Activity` o muerte de proceso.
+- **Modifier:** Objeto inmutable y encadenable que decora o altera el comportamiento, tamaño, espaciado, fondo e interacción de un elemento composable en orden secuencial.
 
 #### CÓMO FUNCIONA
 En `PantallaContador`, ambos contadores sobreviven mientras solo cambien otros estados y Compose recomponga el árbol. Al rotar el dispositivo, Android destruye la `Activity` y vacía la composición en memoria: `contadorVolatil` se reinicia a `0`, mientras que `rememberSaveable` recupera `contadorPersistente` desde el `Bundle` restaurado y `Column`/`Row`/`Spacer(Modifier.weight(1f))` distribuyen ambos textos en extremos opuestos de la fila.
@@ -250,8 +209,6 @@ En `PantallaContador`, ambos contadores sobreviven mientras solo cambien otros e
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── remember { mutableStateOf(0) } ────────┐   ┌── rememberSaveable { mutableStateOf(0) } ─┐
@@ -306,7 +263,7 @@ fun PantallaContador() {
 ./gradlew :app:compileDebugKotlin
 ```
 
-> **Trampa común:** Invertir el orden de `Modifier.padding(16.dp).background(Color.LightGray)` pensando que siempre dará el mismo margen, o usar `Modifier.weight(1f)` fuera de un `RowScope`/`ColumnScope`. Recuerda que los modificadores se aplican de izquierda a derecha: el `padding` puesto antes de `background` actúa como margen externo (sin fondo), y puesto después actúa como relleno interno (con fondo).
+**Trampa común:** Invertir el orden de `Modifier.padding(16.dp).background(Color.LightGray)` pensando que siempre dará el mismo margen, o usar `Modifier.weight(1f)` fuera de un `RowScope`/`ColumnScope`. Recuerda que los modificadores se aplican de izquierda a derecha: el `padding` puesto antes de `background` actúa como margen externo (sin fondo), y puesto después actúa como relleno interno (con fondo).
 
 #### Ejercicio verificable 3
 Básico. En `PantallaContador`, si ambos contadores valen `5` y el usuario gira el dispositivo de vertical a horizontal, ¿qué valores muestra la pantalla tras recrearse la `Activity` y por qué?
@@ -333,23 +290,13 @@ Al finalizar este tema podrás:
 - activar color dinámico en Android 12+ (`API 31+`) usando `dynamicLightColorScheme` y `dynamicDarkColorScheme` con respaldo automático en versiones anteriores;
 - consumir colores y tipografías del tema (`MaterialTheme.colorScheme`, `MaterialTheme.typography`) en componentes Material 3 para garantizar contraste en claro y oscuro.
 
-> **Problema real:** Un equipo define `Color(0xFF000000)` y `Color(0xFFFFFFFF)` fijos en decenas de tarjetas; al activar el modo oscuro del sistema, el texto negro queda invisible sobre el fondo oscuro y los botones pierden la identidad visual de la app.
+**Problema real:** Un equipo define `Color(0xFF000000)` y `Color(0xFFFFFFFF)` fijos en decenas de tarjetas; al activar el modo oscuro del sistema, el texto negro queda invisible sobre el fondo oscuro y los botones pierden la identidad visual de la app.
 
-> **Modelo mental:** Material 3 no pinta con colores literales ("azul #0B57D0"), sino con **roles semánticos** (`primary`, `onPrimary`, `surface`, `secondary`). Tu UI pide el cargo ("dame el color secundario sobre tarjeta") y `MaterialTheme` entrega la paleta exacta según sea modo claro, modo oscuro o tema dinámico del usuario.
+**Modelo mental:** Material 3 no pinta con colores literales ("azul #0B57D0"), sino con **roles semánticos** (`primary`, `onPrimary`, `surface`, `secondary`). Tu UI pide el cargo ("dame el color secundario sobre tarjeta") y `MaterialTheme` entrega la paleta exacta según sea modo claro, modo oscuro o tema dinámico del usuario.
 
-#### Glosario del tema
-
-**ColorScheme**
-- **Definición técnica:** Contenedor inmutable de Material 3 que agrupa los tokens de color por rol semántico (`primary`, `onPrimary`, `secondary`, `surface`, `background`, `error`, entre otros) para un tema claro u oscuro.
-- **En palabras sencillas:** La paleta oficial de la app donde cada color tiene un propósito fijo en vez de un código hexadecimal suelto.
-- **Ejemplo:** `lightColorScheme(primary = Color(0xFF0B57D0), secondary = Color(0xFF00897B))`.
-- **Error típico:** Usar colores fijos en `Text(..., color = Color.Black)` ignorando `MaterialTheme.colorScheme`, rompiendo la legibilidad en modo oscuro.
-
-**Color dinámico (Dynamic Color)**
-- **Definición técnica:** Capacidad introducida en Android 12 (`Build.VERSION_CODES.S`, API 31) mediante `dynamicLightColorScheme(context)` y `dynamicDarkColorScheme(context)` que genera la paleta Material 3 extrayendo tonos del fondo de pantalla del usuario.
-- **En palabras sencillas:** Permitir que tu app adapte automáticamente sus colores de acento al estilo personal del teléfono del usuario en Android 12 o superior.
-- **Ejemplo:** Comprobar `colorDinamico && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S` antes de leer `LocalContext.current`.
-- **Error típico:** Llamar a `dynamicLightColorScheme` sin verificar `Build.VERSION.SDK_INT >= Build.VERSION_CODES.S`, provocando un crash (`NoSuchMethodError` o fallo de API) en Android 11 o inferior, o activarlo en elementos donde el color de marca o alerta debe ser estricto.
+#### Conceptos clave
+- **ColorScheme:** Contenedor inmutable de Material 3 que agrupa los tokens de color por rol semántico (`primary`, `onPrimary`, `secondary`, `surface`, `background`, `error`, entre otros) para un tema claro u oscuro.
+- **Color dinámico (Dynamic Color):** Capacidad introducida en Android 12 (`Build.VERSION_CODES.S`, API 31) mediante `dynamicLightColorScheme(context)` y `dynamicDarkColorScheme(context)` que genera la paleta Material 3 extrayendo tonos del fondo de pantalla del usuario.
 
 #### LA ANALOGÍA
 **Conceptos clave:** `MaterialTheme`, `ColorScheme`, roles de color (`primary`, `onPrimary`, `surface`), color dinámico, `Typography`, modo oscuro.
@@ -383,8 +330,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Usa Android Studio con un proyecto «Empty Activity» (Compose) llamado `RutaFlowConductor`. Verifica que `build.gradle.kts` del módulo `app` tenga `androidx.compose.material3:material3` (viene en la plantilla).
 
@@ -460,7 +405,7 @@ Tras `cmd uimode night yes`: la misma tarjeta con fondo oscuro y textos claros, 
 Con color dinámico en Android 12+: el botón toma un tono del fondo de pantalla del dispositivo.
 ```
 
-> **Trampa común:** Olvidar la comprobación `Build.VERSION.SDK_INT >= Build.VERSION_CODES.S` al llamar a `dynamicLightColorScheme` / `dynamicDarkColorScheme`, o hardcodear un `Color(0xFF...)` en un texto esperando que cambie solo al activar el modo oscuro. También evita sobrescribir colores semánticos críticos (como rojo de error o identidad legal de marca) con color dinámico.
+**Trampa común:** Olvidar la comprobación `Build.VERSION.SDK_INT >= Build.VERSION_CODES.S` al llamar a `dynamicLightColorScheme` / `dynamicDarkColorScheme`, o hardcodear un `Color(0xFF...)` en un texto esperando que cambie solo al activar el modo oscuro. También evita sobrescribir colores semánticos críticos (como rojo de error o identidad legal de marca) con color dinámico.
 
 #### Ejercicio verificable 4
 Intermedio. En `RutaFlowTheme`, si un dispositivo ejecuta Android 11 (API 30) con el modo oscuro del sistema activado y `colorDinamico = true`, ¿qué `ColorScheme` aplica `MaterialTheme` y por qué?
@@ -476,4 +421,40 @@ Aplica `Oscuro` (`darkColorScheme`), porque aunque `colorDinamico` sea `true`, l
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 2: Navegación](/curso/android/2) continuarás dentro de tu misma carpeta viva `~/labs/android/aurora-android` (sin empezar en carpetas desconectadas) para avanzar hacia **Navegación con Navigation Compose**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Jetpack Compose: UI declarativa** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Jetpack Compose: UI declarativa** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Jetpack Compose: UI declarativa** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,7 +1,5 @@
 # Módulo 2: Widgets y Layout responsive: restricciones, Row/Column y ListView
 
-> **De dónde venimos:** En el [Módulo 1: POO, async y primera pantalla](/curso/flutter/1) dejaste listo en `~/labs/flutter/aurora-app`: *Proyecto aurora_app creado con flutter create mostrando el catálogo inicial en MaterialApp y Scaffold*. Seguimos trabajando dentro de **la misma carpeta `~/labs/flutter/aurora-app`** de **Tienda Aurora App (aurora-app)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Widgets y Layout responsive: restricciones, Row/Column y ListView**.
-
 ## Aprende construyendo
 
 ### Tema 1: La regla de oro del layout: Constraints go down, Sizes go up · Básico · 45 min
@@ -15,11 +13,7 @@ Al terminar este tema sabrás:
 - evitar el famoso error `A RenderFlex overflowed by XX pixels` usando `Expanded` y `Flexible` dentro de `Row`/`Column`
 - diagnosticar tamaños reales en el inspector de Flutter
 
-> **Antes de empezar:** En Flutter un widget **no decide su tamaño solo**: recibe restricciones mínimas y máximas (`BoxConstraints`) de su padre, elige un tamaño dentro de esos límites y el padre decide su posición.
-
-> **Problema real:** Colocas un texto largo dentro de un `Row` junto a un precio; en teléfonos pequeños aparece la franja amarilla y negra `BOTTOM/RIGHT OVERFLOWED BY 42 PIXELS`.
-
-> **En palabras sencillas:** La regla en una frase: **«Las restricciones bajan, los tamaños suben, el padre posiciona»**. En un `Row`, envolver el texto largo en `Expanded` le dice «toma exactamente el espacio restante y salta de línea si hace falta».
+**Problema real:** Colocas un texto largo dentro de un `Row` junto a un precio; en teléfonos pequeños aparece la franja amarilla y negra `BOTTOM/RIGHT OVERFLOWED BY 42 PIXELS`.
 
 #### Cómo funciona
 
@@ -34,7 +28,7 @@ flowchart TD
 2. **Usar `SizedBox` para espaciado:** `const SizedBox(width: 12)` es más ligero y explícito que un `Container` vacío.
 3. **Evitar `ListView` sin límite dentro de `Column`:** Si pones un `ListView` dentro de una `Column`, envuélvelo en `Expanded` para darle altura finita.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`BoxConstraints`:** Rango de `minWidth`, `maxWidth`, `minHeight` y `maxHeight` que un widget padre impone a su hijo.
 - **`Expanded`:** Widget que indica a un hijo de `Row` o `Column` ocupar todo el espacio disponible restante en el eje principal.
 
@@ -44,8 +38,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/tarjeta_producto.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -103,19 +95,16 @@ cd aurora_app && flutter analyze
 
 Combinar `Expanded` + `maxLines: 1` + `TextOverflow.ellipsis` garantiza que incluso un nombre de 80 caracteres jamás produzca overflow en pantallas angostas.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Poner un `ListView` directamente como hijo de `Column` sin `Expanded`: lanza `Vertical viewport was given unbounded height`.
 
-> **Si algo falla:**
-> - **Franja amarilla/negra en un `Row`:** Envuelve el hijo flexible (generalmente el `Text` o `Column` del medio) en `Expanded`.
-
-> **Dudas frecuentes:**
-> - *¿Qué diferencia hay entre `Expanded` y `Flexible`?* `Expanded` obliga al hijo a ocupar TODO el espacio restante (`FlexFit.tight`); `Flexible` le permite ocupar como máximo ese espacio pero puede ser más pequeño.
+**Si algo falla:**
+- **Franja amarilla/negra en un `Row`:** Envuelve el hijo flexible (generalmente el `Text` o `Column` del medio) en `Expanded`.
 
 #### Ejercicio verificable 1
 ¿Cuál es la regla fundamental de layout de Flutter sobre restricciones, tamaños y posiciones?
@@ -135,11 +124,7 @@ Al terminar este tema sabrás:
 - evitar `Column` dentro de `SingleChildScrollView` para catálogos de cientos de productos
 - añadir separadores o cabeceras limpias sin afectar los 60 fps
 
-> **Antes de empezar:** `ListView(children: [...])` instancia TODOS los widgets de la lista de golpe; si tienes 1,000 productos, congela el arranque. **`ListView.builder`** construye solo los ~10 ítems visibles.
-
-> **Problema real:** El catálogo crece a 500 productos construidos dentro de un `SingleChildScrollView -> Column` y la app empieza a dar tirones al abrir la pantalla.
-
-> **En palabras sencillas:** `ListView.builder` es una ventana deslizante: aunque el catálogo tenga 10,000 artículos, Flutter solo mantiene en memoria los 10 que caben en tu pantalla y recicla el resto conforme haces scroll.
+**Problema real:** El catálogo crece a 500 productos construidos dentro de un `SingleChildScrollView -> Column` y la app empieza a dar tirones al abrir la pantalla.
 
 #### Cómo funciona
 
@@ -153,8 +138,7 @@ flowchart LR
 2. **Evitar `shrinkWrap: true` en listas largas:** `shrinkWrap: true` obliga a medir todos los ítems de golpe anulando el render perezoso.
 3. **Usar `CustomScrollView` + `SliverList` si combinas cabecera y lista:** Mantiene 100 % render perezoso en pantallas complejas.
 
-#### Glosario del tema
-- **Render perezoso (*lazy building*):** Construcción bajo demanda de únicamente los widgets visibles dentro del viewport de scroll.
+#### Conceptos clave
 - **`shrinkWrap: true`:** Opción costosa que fuerza a calcular la altura total de todos los ítems; evitarla en listas grandes.
 
 </details>
@@ -163,8 +147,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/pages/catalogo_lista_page.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -211,19 +193,16 @@ cd aurora_app && flutter analyze
 
 Usamos un *Record* de Dart 3 (`final (sku, nombre, precio) = _items[index];`) para desestructurar cada producto y pasarlo limpio a `TarjetaProducto`.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
 > **Trampa común:** Anidar un `ListView.builder(shrinkWrap: true)` dentro de otro `ListView`: destruye el rendimiento porque instancia todos los hijos de golpe.
 
-> **Si algo falla:**
-> - **Error `RangeError (index)`:** Revisa que `itemCount` coincide exactamente con `lista.length`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo pongo divisores entre ítems?* Usa `ListView.separated` pasando `separatorBuilder: (_, __) => const Divider(height: 1)`.
+**Si algo falla:**
+- **Error `RangeError (index)`:** Revisa que `itemCount` coincide exactamente con `lista.length`.
 
 #### Ejercicio verificable 2
 ¿Por qué `ListView.builder` rinde mucho mejor que `SingleChildScrollView` + `Column` en un catálogo de 500 productos?
@@ -243,11 +222,7 @@ Al terminar este tema sabrás:
 - cambiar automáticamente de 1 columna en teléfono a cuadrícula de 2–3 columnas en tablet o escritorio
 - reutilizar los mismos widgets de negocio sin duplicar pantallas
 
-> **Antes de empezar:** Flutter corre en teléfonos, tablets, web y escritorio. Usar `LayoutBuilder` te permite adaptar cada sección al espacio exacto que recibe de su padre.
-
-> **Problema real:** En tablet y web las tarjetas de producto se estiran a 1,200 píxeles de ancho quedando desproporcionadas y vacías.
-
-> **En palabras sencillas:** `LayoutBuilder` mide la caja exacta donde vive tu widget (`constraints.maxWidth`): si mide `< 600 px` dibuja lista vertical (`ListView`); si mide `>= 600 px` dibuja cuadrícula (`GridView`).
+**Problema real:** En tablet y web las tarjetas de producto se estiran a 1,200 píxeles de ancho quedando desproporcionadas y vacías.
 
 #### Cómo funciona
 
@@ -261,7 +236,7 @@ flowchart LR
 2. **Definir puntos de quiebre (*breakpoints*) claros:** Compacto `< 600`, Mediano `600..840`, Expandido `>= 840` (guía Material 3).
 3. **Probar redimensionando la ventana:** En web o desktop arrastra el borde de la ventana para ver el salto fluido sin errores de overflow.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`LayoutBuilder`:** Widget constructor que entrega las `BoxConstraints` reales de su padre para construir layouts adaptativos.
 - **Breakpoint:** Ancho umbral (ej. `600 px`) a partir del cual cambia la disposición visual de columnas o navegación.
 
@@ -271,8 +246,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `aurora_app/lib/widgets/catalogo_responsive.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `cd aurora_app && flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -321,19 +294,16 @@ cd aurora_app && flutter analyze
 
 El mismo `itemBuilder` alimenta tanto `ListView.builder` en móvil (`< 600 px`) como `GridView.builder` de 2 o 3 columnas en tablet y escritorio.
 
-> **Salida esperada:**
-> ```text
-> Analyzing aurora_app...
-> No issues found!
-> ```
+**Salida esperada:**
+```text
+Analyzing aurora_app...
+No issues found!
+```
 
-> **Trampa común:** Llamar a `MediaQuery.of(context).size` cuando solo necesitas el ancho: suscribe el widget a cambios de teclado o densidad; usa `MediaQuery.sizeOf(context)` o `LayoutBuilder`.
+**Trampa común:** Llamar a `MediaQuery.of(context).size` cuando solo necesitas el ancho: suscribe el widget a cambios de teclado o densidad; usa `MediaQuery.sizeOf(context)` o `LayoutBuilder`.
 
-> **Si algo falla:**
-> - **Las tarjetas en `GridView` se ven cortadas verticalmente:** Ajusta `childAspectRatio` o usa `mainAxisExtent: 92` para fijar una altura cómoda en píxeles.
-
-> **Dudas frecuentes:**
-> - *¿Cómo sé qué ancho tiene mi dispositivo de prueba?* Imprime o revisa `constraints.maxWidth` en Flutter DevTools.
+**Si algo falla:**
+- **Las tarjetas en `GridView` se ven cortadas verticalmente:** Ajusta `childAspectRatio` o usa `mainAxisExtent: 92` para fijar una altura cómoda en píxeles.
 
 #### Ejercicio verificable 3
 ¿Por qué suele preferirse `LayoutBuilder` frente a `MediaQuery.of(context).size` para decidir columnas dentro de un componente reutilizable?
@@ -342,4 +312,40 @@ El mismo `itemBuilder` alimenta tanto `ListView.builder` en móvil (`< 600 px`) 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Pantalla de catálogo responsive en aurora_app sin overflows con tarjetas adaptativas en móvil y tablet* dentro de `~/labs/flutter/aurora-app`. En el [Módulo 3: Estado local y formularios](/curso/flutter/3) continuaremos sobre estos mismos archivos para avanzar a **Estado local e interacción: StatefulWidget, setState y formularios**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Widgets y Layout responsive: restricciones, Row/Column y ListView** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Widgets y Layout responsive: restricciones, Row/Column y ListView** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Widgets y Layout responsive: restricciones, Row/Column y ListView** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

@@ -1,141 +1,125 @@
 # Módulo 1: Circuitos en serie y divisor de voltaje
 
-> **De dónde venimos:** Dominas Ley de Ohm y potencia. Ahora combinas dos o más resistencias en serie y diseñas divisores de voltaje precisos.
+Aprenderás a calcular resistencias equivalentes, caídas parciales de tensión y divisores de voltaje con y sin carga.
 
-## Objetivos de aprendizaje
-- Calcular resistencia equivalente y caídas individuales en circuitos serie.
-- Aplicar la fórmula del divisor de voltaje sin pasar por la corriente intermedia.
-- Evaluar el efecto de carga cuando conectas una resistencia externa \(R_L\).
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Mallas serie, divisor de voltaje y efecto de carga · Básico · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Diseñas un divisor para bajar de 12 V a 5 V, conectas tu sensor o circuito y de repente el voltaje cae a 3.1 V: olvidaste el efecto de carga.
-
-> **Modelo mental:** En serie hay un único camino para el agua: la **corriente es idéntica** en todos los elementos y el voltaje de la fuente se reparte proporcionalmente al tamaño de cada resistencia.
-
-#### Cómo funciona
-
-Para \(R_1\) y \(R_2\) en serie, \(R_{eq} = R_1 + R_2\) y el voltaje en \(R_2\) es \(V_{out} = V_{in}\frac{R_2}{R_1+R_2}\). Si conectas una carga \(R_L\) en paralelo con \(R_2\), la resistencia inferior baja a \(R_2 \parallel R_L\) y el voltaje de salida cae (a menos que \(R_L \gg R_2\), idealmente \(R_L \ge 10 R_2\)).
+Dos o más elementos están en **serie** cuando comparten exactamente un nodo sin ramificaciones intermedias: por todos circula la **misma corriente** \(I\). La resistencia equivalente es la suma directa \(R_{\text{eq}} = R_1 + R_2 + \cdots + R_n\), y la tensión de la fuente se reparte proporcionalmente a cada resistencia mediante la regla del **divisor de voltaje**.
 
 \[
-R_{eq} = R_1 + R_2 + \cdots, \qquad V_{out} = V_{in} \cdot \frac{R_2}{R_1 + R_2}
+R_{\text{eq}} = \sum_{k=1}^{n} R_k, \qquad V_k = V_{\text{in}} \cdot \frac{R_k}{R_{\text{eq}}}
 \]
 
-```mermaid
-flowchart LR
-  Vin["Vin = 12 V"] --> R1["R1 = 1 kΩ (cae 4 V)"]
-  R1 --> Node["Nodo Vout = 8 V"]
-  Node --> R2["R2 = 2 kΩ (cae 8 V)"]
-  R2 --> GND["Tierra 0 V"]
-```
+![Esquema de circuito en serie y divisor de voltaje](/content/figures/circuitos/m01-divisor-voltaje.svg)
 
+> **Nota clave:** Si conectas una carga \(R_L\) en paralelo con \(R_2\), el voltaje de salida cae (efecto de carga) salvo que \(R_L \ge 10 R_2\).
 
-> **En 60 segundos:** En serie: misma corriente, resistencias suman, voltajes suman \(V_{in}\). Un divisor solo sirve para señales de alta impedancia, nunca para alimentar motores.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Comprobar que la suma de todas las caídas de voltaje iguala exactamente al voltaje de la fuente.
-> - **No:** Usar un divisor resistivo para alimentar una carga que consume corriente variable.
+#### Ejemplo 1: Divisor de voltaje básico
 
-> **Predice antes de ejecutar:** En un divisor con \(R_1 = 1\text{ k}\Omega, R_2 = 1\text{ k}\Omega\) y \(V_{in} = 10\text{ V}\), ¿qué pasa con \(V_{out}\) si conectas en la salida una carga \(R_L = 1\text{ k}\Omega\)?
->
-> **Respuesta:** Baja de \(5\text{ V}\) a **\(3.33\text{ V}\)**, porque \(R_2 \parallel R_L = 500\,\Omega\) y \(10 \cdot \frac{500}{1500} = 3.33\text{ V}\).
+Con \(V_{\text{in}} = 12\,\text{V}\), \(R_1 = 1\,\text{k}\Omega\) y \(R_2 = 3\,\text{k}\Omega\), calcula \(I\), \(V_{R1}\) y \(V_{R2}\).
 
-> **Trampa común:** Poner \(R_1\) en el numerador del divisor cuando buscas el voltaje sobre \(R_2\).
+**Desarrollo paso a paso:**
 
-#### Glosario del tema
-- **Divisor de voltaje:** Red serie que entrega una fracción exacta del voltaje de entrada.
-- **Efecto de carga:** Caída del voltaje de salida de un divisor cuando la etapa siguiente absorbe corriente significativa.
+\[
+\begin{aligned}
+R_{\text{eq}} &= R_1 + R_2 = 1\,\text{k}\Omega + 3\,\text{k}\Omega = 4\,\text{k}\Omega \\
+I &= \frac{V_{\text{in}}}{R_{\text{eq}}} = \frac{12\,\text{V}}{4\,\text{k}\Omega} = 3\,\text{mA} \\
+V_{R1} &= 12\,\text{V} \cdot \frac{1}{4} = 3\,\text{V}, \qquad V_{R2} = 12\,\text{V} \cdot \frac{3}{4} = 9\,\text{V} \quad (3 + 9 = 12\,\text{V})
+\end{aligned}
+\]
 
-</details>
+#### Ejemplo 2: Efecto de carga sobre un divisor
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+A un divisor con \(V_{\text{in}} = 10\,\text{V}\) y \(R_1 = R_2 = 1\,\text{k}\Omega\) (salida sin carga \(5\,\text{V}\)) se le conecta una carga \(R_L = 1\,\text{k}\Omega\) sobre \(R_2\). Calcula el nuevo voltaje de salida.
 
-#### Implementación paso a paso
+**Desarrollo paso a paso:**
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/02_serie_divisor.py` · Comando de verificación: `python3 src/02_serie_divisor.py`.
+\[
+\begin{aligned}
+R_{2\parallel L} &= \frac{R_2 R_L}{R_2 + R_L} = \frac{1\,\text{k}\cdot 1\,\text{k}}{2\,\text{k}} = 0.5\,\text{k}\Omega \\
+V_{\text{out}} &= 10\,\text{V} \cdot \frac{0.5\,\text{k}\Omega}{1\,\text{k}\Omega + 0.5\,\text{k}\Omega} = \frac{10}{3} \approx 3.33\,\text{V}
+\end{aligned}
+\]
 
-**Paso 1 — Crea y ejecuta `src/02_serie_divisor.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/02_serie_divisor.py
-Vin, R1, R2, RL = 12.0, 2200.0, 1000.0, 10000.0
-v_sin_carga = Vin * R2 / (R1 + R2)
-r2_eq = (R2 * RL) / (R2 + RL)
-v_con_carga = Vin * r2_eq / (R1 + r2_eq)
-print(f"Vout sin carga = {v_sin_carga:.2f} V | con RL=10kΩ = {v_con_carga:.2f} V")
-EOF
-python3 src/02_serie_divisor.py
-```
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio verificable 1
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-Con \(V_{in} = 12\text{ V}\), \(R_1 = 1\text{ k}\Omega\) y \(R_2 = 3\text{ k}\Omega\), calcula \(I, V_{R1}, V_{R2}\).
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-**Respuesta esperada:** \(I = 3\text{ mA}\), \(V_{R1} = 3\text{ V}\), \(V_{R2} = 9\text{ V}\).
-
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | \(R_1=2\text{ k}\Omega, R_2=6\text{ k}\Omega, V=16\text{ V} \implies V_{R2}\) | \(12\text{ V}\) |
-| **2** | 3 resistores de \(330\,\Omega\) en serie | \(990\,\Omega\) |
-| **3** | Divisor 1:1 con \(9\text{ V}\) | \(4.5\text{ V}\) |
-| **4** | Caída en \(R_1=4\text{ k}\Omega\) si \(R_2=1\text{ k}\Omega, V=10\text{ V}\) | \(8\text{ V}\) |
-| **5** | Condición práctica para mínimo efecto de carga | \(R_L \ge 10 R_2\) |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Tres resistencias de \(220\,\Omega\), \(330\,\Omega\) y \(450\,\Omega\) están en serie con una fuente de \(20\,\text{V}\). Halla \(R_{\text{eq}}\), \(I\) y la caída en \(330\,\Omega\).
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 1] %s | Script: src/02_serie_divisor.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-Si duplicas tanto \(R_1\) como \(R_2\) en un divisor sin carga, ¿cambia \(V_{out}\) o la corriente consumida?
-
-**Respuesta esperada:** \(V_{out}\) permanece idéntico, pero la corriente y la potencia desperdiciada se reducen a la mitad.
+\[
+\begin{aligned}
+R_{\text{eq}} &= 220 + 330 + 450 = 1000\,\Omega = 1\,\text{k}\Omega \\ I &= \frac{20}{1\,\text{k}} = 20\,\text{mA}, \qquad V_{330} = (20\,\text{mA})(330\,\Omega) = 6.6\,\text{V}
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Introducción al Análisis de Circuitos (12ª ed.)** — Boylestad, Cap. 5 (Circuitos en serie).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Ahora sumarás ramas paralelas y redes mixtas en el [Módulo 2: Paralelo y redes mixtas](/curso/circuitos-electronica/2).
+En un divisor con \(V_{\text{in}} = 16\,\text{V}\), \(R_1 = 2\,\text{k}\Omega\) y \(R_2 = 6\,\text{k}\Omega\), calcula \(V_{R2}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+V_{R2} &= 16\cdot \frac{6}{2+6} = 16\cdot \frac{3}{4} = 12\,\text{V}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Diseña un divisor con \(R_2 = 10\,\text{k}\Omega\) que entregue exactamente \(3.3\,\text{V}\) desde una batería de \(12\,\text{V}\). Halla \(R_1\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+3.3 &= 12\cdot \frac{10\,\text{k}}{R_1 + 10\,\text{k}} \implies R_1 + 10\,\text{k} = \frac{120\,\text{k}}{3.3} = 36.36\,\text{k}\Omega \\ R_1 &= 26.36\,\text{k}\Omega \;(\text{comercial: } 27\,\text{k}\Omega)
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Un LED requiere \(V_F = 2.0\,\text{V}\) y \(I = 15\,\text{mA}\) desde una fuente de \(5\,\text{V}\). Calcula la resistencia serie limitadora \(R\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+R &= \frac{V_{\text{in}} - V_F}{I} = \frac{5 - 2}{15\times 10^{-3}} = 200\,\Omega \;(\text{comercial: } 220\,\Omega)
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Un divisor de \(V_{\text{in}} = 24\,\text{V}\) tiene \(R_1 = 2\,\text{k}\Omega\) y \(R_2 = 2\,\text{k}\Omega\). ¿Qué resistencia mínima de carga \(R_L\) garantiza que \(V_{\text{out}}\) no caiga por debajo de \(11\,\text{V}\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+11 &= 24\cdot \frac{R_p}{2\,\text{k} + R_p} \implies 22\,\text{k} + 11 R_p = 24 R_p \implies R_p = \frac{22}{13}\,\text{k}\Omega = 1.692\,\text{k}\Omega \\ \frac{1}{R_L} &= \frac{1}{R_p} - \frac{1}{2\,\text{k}} = \frac{13 - 11}{22\,\text{k}} = \frac{1}{11\,\text{k}} \implies R_L \ge 11\,\text{k}\Omega
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Boylestad, Cap. 5 (Circuitos en serie); Robbins & Miller, Cap. 5.

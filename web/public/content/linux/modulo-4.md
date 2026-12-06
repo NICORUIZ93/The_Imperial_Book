@@ -1,7 +1,5 @@
 # Módulo 4: Procesos, señales, memoria y monitoreo en tiempo real
 
-> **De dónde venimos:** En el [Módulo 3: Usuarios y permisos](/curso/linux/3) dejaste listo en `~/labs/linux/aurora-sys`: *Permisos seguros 600/750 verificados sobre secretos y scripts en aurora-sys*. Seguimos trabajando dentro de **la misma carpeta `~/labs/linux/aurora-sys`** de **Servidor Tienda Aurora Sys (aurora-sys)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Procesos, señales, memoria y monitoreo en tiempo real**.
-
 ## Aprende construyendo
 
 ### Tema 1: Procesos, PID, PPID y señales (SIGTERM vs SIGKILL) · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - buscar pids por nombre con `pgrep -fl`: Más limpio que `ps aux | grep`
 - lanzar un proceso breve en segundo plano (`sleep 5 &`), ver su pid `$!` y enviarlo a cierre limpio: Práctica segura y verificable
 
-> **Antes de empezar:** Cada programa en ejecución es un proceso con un número único (**PID**) y un padre (**PPID**). Cuando algo se traba, debes saber detenerlo con educación antes de usar fuerza bruta.
+**Problema real:** Un operador siempre usa `kill -9` (`SIGKILL`) por costumbre, corrompiendo archivos abiertos y cortando transacciones.
 
-> **Problema real:** Un operador siempre usa `kill -9` (`SIGKILL`) por costumbre, corrompiendo archivos abiertos y cortando transacciones.
-
-> **Modelo mental:** `kill <PID>` envía **`SIGTERM` (15)** («por favor guarda tus cosas y cierra limpio»); `kill -9 <PID>` envía **`SIGKILL` (9)** (desenchufar el cable de la pared, solo último recurso si el proceso está congelado).
+**Modelo mental:** `kill <PID>` envía **`SIGTERM` (15)** («por favor guarda tus cosas y cierra limpio»); `kill -9 <PID>` envía **`SIGKILL` (9)** (desenchufar el cable de la pared, solo último recurso si el proceso está congelado).
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Buscar PIDs por nombre con `pgrep -fl`:** Más limpio que `ps aux | grep`.
 3. **Lanzar un proceso breve en segundo plano (`sleep 5 &`), ver su PID `$!` y enviarlo a cierre limpio:** Práctica segura y verificable.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`SIGTERM` (15) vs `SIGKILL` (9):** `SIGTERM` puede ser capturada por el programa para cerrar limpio; `SIGKILL` termina el proceso desde el kernel inmediatamente.
 - **`$!`:** Variable especial de Bash que guarda el PID del último proceso lanzado en segundo plano.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/11_proceso_senal.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `bash scripts/11_proceso_senal.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/11_proceso_senal.sh`:
 
@@ -67,20 +61,17 @@ bash scripts/11_proceso_senal.sh
 
 Creaste un proceso real, leíste su PID exacto, lo detuviste con `SIGTERM` y esperaste su cierre.
 
-> **Salida esperada:**
-> ```text
-> PID  COMM
-> ...  sleep
-> Proceso ... detenido limpiamente con SIGTERM
-> ```
+**Salida esperada:**
+```text
+PID  COMM
+...  sleep
+Proceso ... detenido limpiamente con SIGTERM
+```
 
 > **Trampa común:** Usar `kill -9` sobre una base de datos como PostgreSQL: obliga a recuperación de crash al reiniciar.
 
-> **Si algo falla:**
-> - **¿Qué es `SIGHUP` (1)?** Muchos servicios (como Nginx) recargan su configuración sin caerse al recibir `kill -HUP <PID>`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo mantengo corriendo un comando aunque cierre mi sesión SSH?* Con `tmux` o gestionándolo como servicio `systemd`.
+**Si algo falla:**
+- **¿Qué es `SIGHUP` (1)?** Muchos servicios (como Nginx) recargan su configuración sin caerse al recibir `kill -HUP <PID>`.
 
 #### Ejercicio verificable 1
 ¿Por qué debes intentar `kill -TERM <PID>` antes de recurrir a `kill -9 <PID>`?
@@ -100,11 +91,9 @@ Al terminar este tema sabrás:
 - medir uso de disco legible (`df -h .`) y tamaño de tus carpetas (`du -sh *`): Diagnóstico instantáneo
 - recordar revisar inodos (`df -i`) ante errores misteriosos de «sin espacio»: Conocimiento clásico de sysadmin senior
 
-> **Antes de empezar:** Cuando un servidor va lento, en 15 segundos puedes responder las 4 preguntas vitales: ¿falta CPU?, ¿falta RAM?, ¿se llenó el disco? o ¿se acabaron los inodos?
+**Problema real:** Un servidor falla con `No space left on device` pero `df -h` muestra 40 % libre: se agotaron los **inodos** (`df -i`) por millones de archivos diminutos.
 
-> **Problema real:** Un servidor falla con `No space left on device` pero `df -h` muestra 40 % libre: se agotaron los **inodos** (`df -i`) por millones de archivos diminutos.
-
-> **Modelo mental:** `uptime` muestra la carga media (*load average*), `df -h` el espacio libre por disco, `df -i` los inodos y `du -sh *` qué carpeta exacta está comiéndose el espacio.
+**Modelo mental:** `uptime` muestra la carga media (*load average*), `df -h` el espacio libre por disco, `df -i` los inodos y `du -sh *` qué carpeta exacta está comiéndose el espacio.
 
 #### Cómo funciona
 
@@ -119,7 +108,7 @@ flowchart LR
 2. **Medir uso de disco legible (`df -h .`) y tamaño de tus carpetas (`du -sh *`):** Diagnóstico instantáneo.
 3. **Recordar revisar inodos (`df -i`) ante errores misteriosos de «sin espacio»:** Conocimiento clásico de sysadmin senior.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Load Average:** Promedio de procesos ejecutándose o esperando CPU/I/O en los últimos 1, 5 y 15 minutos.
 - **Inodo:** Estructura que almacena los metadatos de cada archivo; si un disco llega al 100 % de inodos no puede crear más archivos aunque sobren GB.
 
@@ -129,8 +118,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/12_diagnostico_recursos.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/`, `logs/`, `scripts/` · Comando para probarlo: `bash scripts/12_diagnostico_recursos.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/12_diagnostico_recursos.sh`:
 
@@ -150,18 +137,15 @@ bash scripts/12_diagnostico_recursos.sh
 
 Tienes un mini panel de diagnóstico de servidor portable entre Linux y macOS.
 
-> **Salida esperada:**
-> ```text
-> load averages + línea de disco libre + tamaño de datos, logs y scripts
-> ```
+**Salida esperada:**
+```text
+load averages + línea de disco libre + tamaño de datos, logs y scripts
+```
 
 > **Trampa común:** Asustarte al ver poca memoria «free» en Linux: Linux usa RAM libre como **caché de disco** (*buff/cache*) y la libera al instante; mira siempre la columna **`available`** en `free -h`.
 
-> **Si algo falla:**
-> - **Encontrar las 10 carpetas más pesadas:** `du -xh --max-depth=1 /var | sort -hr | head -n 10`.
-
-> **Dudas frecuentes:**
-> - *¿Qué herramienta interactiva moderna supera a `top`?* `htop` o `btop`.
+**Si algo falla:**
+- **Encontrar las 10 carpetas más pesadas:** `du -xh --max-depth=1 /var | sort -hr | head -n 10`.
 
 #### Ejercicio verificable 2
 En el comando `free -h` de Linux, ¿qué columna indica realmente cuánta RAM está disponible para nuevas aplicaciones sin hacer swap?
@@ -181,11 +165,9 @@ Al terminar este tema sabrás:
 - conocer el sistema de archivos virtual `/proc` en linux: `/proc/cpuinfo`, `/proc/meminfo` y `/proc/<PID>/fd` exponen el estado vivo del kernel
 - documentar la chuleta operativa en `docs/chuleta-procesos.md`: Referencia rápida para emergencias
 
-> **Antes de empezar:** Si pierdes tu conexión Wi-Fi mientras corres una migración por SSH, tu terminal se cierra y mata el comando. `tmux` mantiene tus terminales vivas dentro del servidor.
+**Problema real:** Una migración de 20 minutos se corta al minuto 18 porque se desconectó el Wi-Fi del portátil.
 
-> **Problema real:** Una migración de 20 minutos se corta al minuto 18 porque se desconectó el Wi-Fi del portátil.
-
-> **Modelo mental:** `tmux` es una pantalla remota que sigue encendida dentro del servidor aunque apagues tu portátil: te reconectas por SSH, escribes `tmux attach` y sigues exactamente donde estabas.
+**Modelo mental:** `tmux` es una pantalla remota que sigue encendida dentro del servidor aunque apagues tu portátil: te reconectas por SSH, escribes `tmux attach` y sigues exactamente donde estabas.
 
 #### Cómo funciona
 
@@ -198,7 +180,7 @@ flowchart LR
 2. **Conocer el sistema de archivos virtual `/proc` en Linux:** `/proc/cpuinfo`, `/proc/meminfo` y `/proc/<PID>/fd` exponen el estado vivo del kernel.
 3. **Documentar la chuleta operativa en `docs/chuleta-procesos.md`:** Referencia rápida para emergencias.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`tmux`:** Multiplexor de terminal que mantiene sesiones persistentes en el servidor y permite paneles divididos.
 - **`/proc`:** Sistema de archivos virtual en RAM donde el kernel de Linux expone información en vivo de procesos y hardware.
 
@@ -208,8 +190,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/chuleta-procesos.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `test -f docs/chuleta-procesos.md && echo "Chuleta de procesos lista"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -235,18 +215,15 @@ test -f docs/chuleta-procesos.md && echo "Chuleta de procesos lista"
 
 Dominar `tmux` y diagnóstico de puertos te salva literalmente en tareas críticas sobre servidores remotos.
 
-> **Salida esperada:**
-> ```text
-> Chuleta de procesos lista
-> ```
+**Salida esperada:**
+```text
+Chuleta de procesos lista
+```
 
-> **Trampa común:** Lanzar migraciones largas directamente en una sesión SSH normal sin `tmux` ni `nohup`.
+**Trampa común:** Lanzar migraciones largas directamente en una sesión SSH normal sin `tmux` ni `nohup`.
 
-> **Si algo falla:**
-> - **Nota:** En Linux moderno usa `ss -tulpn` (sucesor rápido de `netstat`).
-
-> **Dudas frecuentes:**
-> - *¿Cómo cuento cuántos archivos abiertos tiene un proceso?* `ls /proc/<PID>/fd | wc -l` o `lsof -p <PID> | wc -l`.
+**Si algo falla:**
+- **Nota:** En Linux moderno usa `ss -tulpn` (sucesor rápido de `netstat`).
 
 #### Ejercicio verificable 3
 ¿Para qué sirve ejecutar una migración larga dentro de una sesión `tmux` cuando te conectas por SSH a un servidor?
@@ -255,4 +232,40 @@ Dominar `tmux` y diagnóstico de puertos te salva literalmente en tareas crític
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Script de diagnóstico de salud de servidor 11_salud_sistema.sh verificando disco y procesos* dentro de `~/labs/linux/aurora-sys`. En el [Módulo 5: Paquetes y almacenamiento](/curso/linux/5) continuaremos sobre estos mismos archivos para avanzar a **Gestión de paquetes, discos, montaje y archivos comprimidos (tar)**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Procesos, señales, memoria y monitoreo en tiempo real** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Procesos, señales, memoria y monitoreo en tiempo real** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Procesos, señales, memoria y monitoreo en tiempo real** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

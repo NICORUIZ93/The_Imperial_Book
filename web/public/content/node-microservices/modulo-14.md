@@ -1,7 +1,5 @@
 # Módulo 14: Gobernanza, DDD, Strangler Fig y operación sostenible
 
-> **De dónde venimos:** En el [Módulo 13: Performance Node](/curso/node-microservices/13) dejaste listo en `~/labs/node-microservices/aurora-node-ms`: *Monitor de Event Loop delay en perf_hooks y estrategia Cache-Aside segura para node-catalogo*. Seguimos trabajando dentro de **la misma carpeta `~/labs/node-microservices/aurora-node-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · Gobernanza, DDD, Strangler Fig y operación sostenible**.
-
 ## Aprende construyendo
 
 ### Tema 1: SLIs, SLOs, Error Budgets y alertas que sí merecen despertar a alguien · Avanzado · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - alertar por tasa de quemado (*burn rate*) del error budget: Reduce ruido en más de un 80 %
 - enlazar cada alerta a un runbook claro: Quien atiende sabe qué comprobar en los primeros 2 minutos
 
-> **Antes de empezar:** Alertar cada vez que la CPU sube al 85 % durante 1 minuto quema al equipo y hace que ignoren las alertas reales.
+**Problema real:** Un equipo recibe 90 alertas falsas por semana y no ve la única alerta que indicaba fallos en el checkout.
 
-> **Problema real:** Un equipo recibe 90 alertas falsas por semana y no ve la única alerta que indicaba fallos en el checkout.
-
-> **Modelo mental:** Un **SLO** (ej. 99,9 % de peticiones exitosas en 30 días) te da un **Error Budget** (0,1 % de margen): si el presupuesto se consume rápido, alertas y frenas despliegues riesgosos; si sobra, innovas con velocidad.
+**Modelo mental:** Un **SLO** (ej. 99,9 % de peticiones exitosas en 30 días) te da un **Error Budget** (0,1 % de margen): si el presupuesto se consume rápido, alertas y frenas despliegues riesgosos; si sobra, innovas con velocidad.
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Alertar por tasa de quemado (*burn rate*) del Error Budget:** Reduce ruido en más de un 80 %.
 3. **Enlazar cada alerta a un Runbook claro:** Quien atiende sabe qué comprobar en los primeros 2 minutos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **SLO (Service Level Objective):** Meta cuantitativa de confiabilidad acordada entre ingeniería y negocio.
 - **Error Budget:** Margen aceptable de fallo (`100% - SLO`) que equilibra velocidad de entrega y estabilidad.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `docs/slo-node-pedidos.md` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-pedidos/package.json` · Comando para probarlo: `test -f docs/slo-node-pedidos.md && echo "SLO documentado"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -70,18 +64,15 @@ test -f docs/slo-node-pedidos.md && echo "SLO documentado"
 
 Documentar SLOs medibles evita discusiones subjetivas sobre «si el servicio va lento o bien».
 
-> **Salida esperada:**
-> ```text
-> SLO documentado
-> ```
+**Salida esperada:**
+```text
+SLO documentado
+```
 
 > **Trampa común:** Prometer 100 % de disponibilidad: es físicamente imposible y paraliza cualquier despliegue o mejora.
 
-> **Si algo falla:**
-> - **¿Cuántos SLOs por servicio?** Entre 2 y 3 centrados en los recorridos críticos del usuario.
-
-> **Dudas frecuentes:**
-> - *¿Qué es un postmortem blameless?* Analizar fallos buscando mejoras de proceso y sistema, nunca culpables personales.
+**Si algo falla:**
+- **¿Cuántos SLOs por servicio?** Entre 2 y 3 centrados en los recorridos críticos del usuario.
 
 #### Ejercicio verificable 1
 ¿Qué ventaja tiene alertar por consumo acelerado de Error Budget (SLO) frente a alertar por picos puntuales de CPU?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - mantener un solo dueño de escritura por tabla: Evita conflictos imposibles de sincronización bidireccional
 - conservar rollback inmediato en el gateway: Si sube la tasa de error, vuelves al monolito en 10 segundos
 
-> **Antes de empezar:** Nunca reescribas un sistema en producción con un «Big Bang» de 12 meses: extrae una capacidad pequeña a la vez con Strangler Fig.
+**Problema real:** Un equipo pasa un año reescribiendo el monolito entero y al cambiar el tráfico el día del lanzamiento todo colapsa.
 
-> **Problema real:** Un equipo pasa un año reescribiendo el monolito entero y al cambiar el tráfico el día del lanzamiento todo colapsa.
-
-> **Modelo mental:** El patrón **Strangler Fig** desvía primero una sola ruta (`/api/v1/productos`) del monolito hacia `node-catalogo`, valida en producción real con rollback en segundos y solo después pasa a la siguiente pieza.
+**Modelo mental:** El patrón **Strangler Fig** desvía primero una sola ruta (`/api/v1/productos`) del monolito hacia `node-catalogo`, valida en producción real con rollback en segundos y solo después pasa a la siguiente pieza.
 
 #### Cómo funciona
 
@@ -119,7 +108,7 @@ flowchart LR
 2. **Mantener un solo dueño de escritura por tabla:** Evita conflictos imposibles de sincronización bidireccional.
 3. **Conservar rollback inmediato en el Gateway:** Si sube la tasa de error, vuelves al monolito en 10 segundos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Strangler Fig:** Estrategia de migración gradual que reemplaza un sistema legado ruta por ruta sin apagarlo de golpe.
 
 </details>
@@ -128,8 +117,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `docs/adr-node-strangler.md` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `docs/slo-node-pedidos.md` · Comando para probarlo: `test -f docs/adr-node-strangler.md && echo "ADR Strangler Fig listo"`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `docs/adr-node-strangler.md`:
 
@@ -149,18 +136,15 @@ test -f docs/adr-node-strangler.md && echo "ADR Strangler Fig listo"
 
 Un ADR de 6 líneas deja documentado para futuros ingenieros por qué se tomó la decisión y qué compromisos acepta.
 
-> **Salida esperada:**
-> ```text
-> ADR Strangler Fig listo
-> ```
+**Salida esperada:**
+```text
+ADR Strangler Fig listo
+```
 
 > **Trampa común:** Dividir un monolito en 15 microservicios a la vez sin tener todavía CI/CD ni observabilidad madura.
 
-> **Si algo falla:**
-> - **¿Cuándo NO usar microservicios?** Con equipos pequeños (<6 personas) o dominio aún inmaduro: un monolito modular bien estructurado entrega valor mucho más rápido.
-
-> **Dudas frecuentes:**
-> - *¿Qué miden las métricas DORA?* Frecuencia de despliegue, lead time, tasa de fallos en cambios y tiempo de recuperación (MTTR).
+**Si algo falla:**
+- **¿Cuándo NO usar microservicios?** Con equipos pequeños (<6 personas) o dominio aún inmaduro: un monolito modular bien estructurado entrega valor mucho más rápido.
 
 #### Ejercicio verificable 2
 ¿Por qué el patrón Strangler Fig es mucho más seguro que reescribir todo un monolito de golpe (*Big Bang*)?
@@ -180,11 +164,9 @@ Al terminar este tema sabrás:
 - ejecutar `npm audit --audit-level=high` en el pipeline: Detecta vulnerabilidades conocidas antes de publicar
 - ajustar `requests` de cpu/ram a uso real (right-sizing): Evita pagar por memoria reservada que nunca se usa
 
-> **Antes de empezar:** En el ecosistema npm, una sola dependencia transitiva comprometida puede afectar a toda tu flota.
+**Problema real:** Un paquete de utilidad desactualizado introduce una vulnerabilidad crítica y nadie sabe en qué microservicios está instalado.
 
-> **Problema real:** Un paquete de utilidad desactualizado introduce una vulnerabilidad crítica y nadie sabe en qué microservicios está instalado.
-
-> **Modelo mental:** Generar un **SBOM** (lista completa de ingredientes de software) y fijar versiones con `package-lock.json` te permite auditar y parchar en minutos, mientras FinOps evita pagar por CPU y logs ociosos.
+**Modelo mental:** Generar un **SBOM** (lista completa de ingredientes de software) y fijar versiones con `package-lock.json` te permite auditar y parchar en minutos, mientras FinOps evita pagar por CPU y logs ociosos.
 
 #### Cómo funciona
 
@@ -198,7 +180,7 @@ flowchart LR
 2. **Ejecutar `npm audit --audit-level=high` en el pipeline:** Detecta vulnerabilidades conocidas antes de publicar.
 3. **Ajustar `requests` de CPU/RAM a uso real (Right-Sizing):** Evita pagar por memoria reservada que nunca se usa.
 
-#### Glosario del tema
+#### Conceptos clave
 - **SBOM (Software Bill of Materials):** Inventario formal de todas las librerías directas y transitivas incluidas en un servicio.
 - **FinOps:** Práctica de medir y optimizar el coste en nube de cómputo, red y observabilidad.
 
@@ -208,8 +190,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `docs/checklist-operacion-node.md` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `docs/adr-node-strangler.md` · Comando para probarlo: `test -f docs/checklist-operacion-node.md && echo "Checklist operativo listo"`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `docs/checklist-operacion-node.md`:
 
@@ -229,18 +209,15 @@ test -f docs/checklist-operacion-node.md && echo "Checklist operativo listo"
 
 Convertir las buenas prácticas en una checklist corta y verificable eleva el piso de calidad de todo el equipo.
 
-> **Salida esperada:**
-> ```text
-> Checklist operativo listo
-> ```
+**Salida esperada:**
+```text
+Checklist operativo listo
+```
 
-> **Trampa común:** Instalar una librería de npm de 40 dependencias solo para hacer una validación de 5 líneas.
+**Trampa común:** Instalar una librería de npm de 40 dependencias solo para hacer una validación de 5 líneas.
 
-> **Si algo falla:**
-> - **¿Cómo reducir costes de observabilidad?** Muestrea el 100 % de errores y peticiones lentas, y solo un porcentaje pequeño (ej. 5 %) de peticiones sanas rápidas.
-
-> **Dudas frecuentes:**
-> - *¿Qué herramienta escanea imágenes Docker?* `trivy image aurora/node-catalogo:1.0.0`.
+**Si algo falla:**
+- **¿Cómo reducir costes de observabilidad?** Muestrea el 100 % de errores y peticiones lentas, y solo un porcentaje pequeño (ej. 5 %) de peticiones sanas rápidas.
 
 #### Ejercicio verificable 3
 ¿Por qué en CI y Docker debes ejecutar `npm ci` en lugar de `npm install`?
@@ -249,4 +226,40 @@ Convertir las buenas prácticas en una checklist corta y verificable eleva el pi
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *ADR versionado, definición de SLOs y runbook operativo para la ruta Node de aurora-ms* dentro de `~/labs/node-microservices/aurora-node-ms`. En el [Módulo 15: Capstone Node](/curso/node-microservices/15) continuaremos sobre estos mismos archivos para avanzar a **Ruta Node · Proyecto final: capstone microservicios Node/TypeScript**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Gobernanza, DDD, Strangler Fig y operación sostenible** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Gobernanza, DDD, Strangler Fig y operación sostenible** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Gobernanza, DDD, Strangler Fig y operación sostenible** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

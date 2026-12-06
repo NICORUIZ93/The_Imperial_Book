@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 2: Hooks](/curso/react/2) cerraste *Práctica verificable de Hooks*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Formularios y eventos**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: Eventos sintéticos · Básico · 35 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Extraer valores de campos no controlados usando `new FormData(e.currentTarget)` y reiniciar el formulario tras guardar la guía.
 - Explicar cómo `SyntheticEvent` normaliza los eventos nativos del navegador y la diferencia entre `e.target` y `e.currentTarget`.
 
-> **Problema real:** Un desarrollador maneja el envío del formulario con un `onClick` en el botón y olvida `e.preventDefault()` en `<form onSubmit>`. Cuando el operador pulsa Enter dentro del `<input>`, el navegador envía un GET nativo que recarga la página completa y borra todo el array `registrados` acumulado en memoria.
+**Problema real:** Un desarrollador maneja el envío del formulario con un `onClick` en el botón y olvida `e.preventDefault()` en `<form onSubmit>`. Cuando el operador pulsa Enter dentro del `<input>`, el navegador envía un GET nativo que recarga la página completa y borra todo el array `registrados` acumulado en memoria.
 
-> **Modelo mental:** React adjunta listeners delegados en la raíz de la aplicación y envuelve cada evento nativo en un `SyntheticEvent` con la misma interfaz en todos los navegadores. En un `<form onSubmit>`, `e.currentTarget` siempre apunta al `<form>` donde se registró el manejador, garantizando acceso seguro a `FormData` y `.reset()`.
+**Modelo mental:** React adjunta listeners delegados en la raíz de la aplicación y envuelve cada evento nativo en un `SyntheticEvent` con la misma interfaz en todos los navegadores. En un `<form onSubmit>`, `e.currentTarget` siempre apunta al `<form>` donde se registró el manejador, garantizando acceso seguro a `FormData` y `.reset()`.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **SyntheticEvent:** Envoltorio multi-navegador que React pasa a los manejadores de eventos para ofrecer una API uniforme (`preventDefault`, `stopPropagation`, `currentTarget`).
 - **e.currentTarget vs e.target:** `currentTarget` es el elemento al que está asociado el manejador (`<form>`); `target` es el nodo más profundo donde se originó el evento.
 - **FormData:** API nativa del navegador que recopila los pares `name`/`value` de todos los campos de un `<form>` sin necesitar un `useState` por campo.
@@ -55,8 +52,6 @@ graph LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useState } from 'react';
@@ -110,12 +105,11 @@ Al finalizar este tema podrás:
 - Registrar campos no controlados con `useForm` y `register` de React Hook Form para eliminar renders innecesarios durante la escritura.
 - Validar campos y mostrar mensajes accesibles (`role="alert"`) usando `handleSubmit` y `formState.errors`.
 
-> **Problema real:** Un formulario de despacho con 18 campos controlados por `useState` se vuelve lento al escribir en dispositivos modestos porque cada tecla tecleada re-renderiza el formulario completo y sus listas auxiliares, generando decenas de renders por palabra.
+**Problema real:** Un formulario de despacho con 18 campos controlados por `useState` se vuelve lento al escribir en dispositivos modestos porque cada tecla tecleada re-renderiza el formulario completo y sus listas auxiliares, generando decenas de renders por palabra.
 
-> **Modelo mental:** React Hook Form apoya el formulario en inputs no controlados conectados mediante `ref` (`{...register('destinatario')}`). El navegador gestiona las teclas directamente en el DOM sin disparar `setState`, y React solo vuelve a renderizar cuando cambia el estado de validación o se envía el formulario.
+**Modelo mental:** React Hook Form apoya el formulario en inputs no controlados conectados mediante `ref` (`{...register('destinatario')}`). El navegador gestiona las teclas directamente en el DOM sin disparar `setState`, y React solo vuelve a renderizar cuando cambia el estado de validación o se envía el formulario.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **register:** Función de `useForm` que devuelve `ref`, `name`, `onChange` y `onBlur` para suscribir un input al registro interno de React Hook Form sin estado controlado.
 - **handleSubmit:** Envoltorio que ejecuta `preventDefault()`, valida todos los campos registrados y solo invoca tu callback con `datos` si no hay errores.
 - **formState.errors:** Objeto reactivo que contiene los errores de validación por nombre de campo y que React Hook Form observa de forma perezosa (Proxy).
@@ -148,8 +142,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const { register, handleSubmit, formState: { errors } } = useForm();
@@ -216,12 +208,11 @@ Al finalizar este tema podrás:
 - Dividir un registro complejo en pasos independientes (`PasoPaquete`, `PasoEntrega`) acumulando las respuestas parciales en el componente padre.
 - Preservar los valores introducidos al retroceder de paso pasando `defaultValues: valores` a cada subformulario.
 
-> **Problema real:** Un formulario multi-paso desmonta `PasoPaquete` al avanzar al paso 2 sin guardar ni restaurar sus valores. Cuando el operador pulsa «Volver» para corregir el peso, todos los campos del paso 1 aparecen en blanco y debe volver a escribirlos desde cero.
+**Problema real:** Un formulario multi-paso desmonta `PasoPaquete` al avanzar al paso 2 sin guardar ni restaurar sus valores. Cuando el operador pulsa «Volver» para corregir el peso, todos los campos del paso 1 aparecen en blanco y debe volver a escribirlos desde cero.
 
-> **Modelo mental:** Cada paso es un formulario independiente con su propio esquema de validación; el padre actúa como acumulador de la verdad (`datos`) y del índice actual (`paso`). Al desmontar y remontar un paso, `defaultValues: valores` hidrata el formulario con lo que ya se había guardado en el padre.
+**Modelo mental:** Cada paso es un formulario independiente con su propio esquema de validación; el padre actúa como acumulador de la verdad (`datos`) y del índice actual (`paso`). Al desmontar y remontar un paso, `defaultValues: valores` hidrata el formulario con lo que ya se había guardado en el padre.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Schema de Zod:** Especificación declarativa de tipos y reglas de negocio (como `z.number().positive()`) que valida y parsea datos en tiempo de ejecución.
 - **zodResolver:** Adaptador de `@hookform/resolvers/zod` que traduce los fallos de un esquema Zod al formato `formState.errors` de React Hook Form.
 - **defaultValues:** Valores iniciales con los que `useForm` rellena los campos al montarse, imprescindible para no perder datos al navegar hacia atrás en un asistente multi-paso.
@@ -232,8 +223,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const schema = z.object({ email: z.email(), edad: z.number().min(18) });
@@ -315,7 +304,7 @@ npm install react-hook-form zod@4 @hookform/resolvers
 npm run dev
 ```
 
-> **Trampa común:** Olvidar `{ valueAsNumber: true }` en `register('peso', { valueAsNumber: true })` cuando el esquema Zod espera `z.number()`: los `<input type="number">` entregan strings en el DOM y la validación de tipo número fallará siempre aunque el usuario escriba `2.5`.
+**Trampa común:** Olvidar `{ valueAsNumber: true }` en `register('peso', { valueAsNumber: true })` cuando el esquema Zod espera `z.number()`: los `<input type="number">` entregan strings en el DOM y la validación de tipo número fallará siempre aunque el usuario escriba `2.5`.
 
 #### Ejercicio verificable 3
 
@@ -338,12 +327,11 @@ Al finalizar este tema podrás:
 - Mostrar feedback inmediato antes de la respuesta del servidor usando `useOptimistic` en `Notas`.
 - Comprobar cómo React revierte automáticamente el estado optimista si la acción falla y devuelve un mensaje de error.
 
-> **Problema real:** Un mensajero en ruta con conexión lenta agrega la nota «portería cerrada» y la interfaz no muestra nada durante 1 segundo; pensando que el clic no funcionó, pulsa «Agregar» tres veces y duplica la nota en el servidor. Además, si se implementa un estado optimista manual con `useState`, olvidar revertirlo en el `catch` deja notas fantasma que nunca se guardaron.
+**Problema real:** Un mensajero en ruta con conexión lenta agrega la nota «portería cerrada» y la interfaz no muestra nada durante 1 segundo; pensando que el clic no funcionó, pulsa «Agregar» tres veces y duplica la nota en el servidor. Además, si se implementa un estado optimista manual con `useState`, olvidar revertirlo en el `catch` deja notas fantasma que nunca se guardaron.
 
-> **Modelo mental:** Una Form Action en React 19 envuelve el envío en una transición asíncrona: `useActionState` rastrea si la acción está pendiente (`enviando`) y recoge su valor de retorno (`error`), mientras que `useOptimistic` proyecta una capa temporal sobre `notas` que existe únicamente mientras la transición está en curso y desaparece sola al finalizar.
+**Modelo mental:** Una Form Action en React 19 envuelve el envío en una transición asíncrona: `useActionState` rastrea si la acción está pendiente (`enviando`) y recoge su valor de retorno (`error`), mientras que `useOptimistic` proyecta una capa temporal sobre `notas` que existe únicamente mientras la transición está en curso y desaparece sola al finalizar.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Form Action (`<form action={fn}>`):** Mecanismo de React 19 que ejecuta una función (síncrona o asíncrona) recibiendo directamente el `FormData`, reiniciando el formulario automáticamente al completarse.
 - **useActionState:** Hook que devuelve `[estado, accionEnvuelta, estaPendiente]` a partir de una función asíncrona y un estado inicial, eliminando el manejo manual de `loading` y `error`.
 - **useOptimistic:** Hook que mantiene un estado proyectado temporalmente durante una transición asíncrona y vuelve automáticamente al estado base (`notas`) cuando la transición termina.
@@ -371,8 +359,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 import { useActionState, useOptimistic, useState } from 'react';
@@ -426,7 +412,7 @@ Al enviar «portería cerrada»: la nota aparece al instante con «(enviando…)
 Al enviar «error de prueba»: la nota aparece un segundo y desaparece, y se muestra «El servidor rechazó la nota».
 ```
 
-> **Trampa común:** Llamar a `agregarOptimista(texto)` fuera de una transición o de una Action (por ejemplo en un `onClick` normal sin `startTransition`): React emitirá una advertencia y el estado optimista se descartará de inmediato en vez de mantenerse hasta que resuelva la operación asíncrona.
+**Trampa común:** Llamar a `agregarOptimista(texto)` fuera de una transición o de una Action (por ejemplo en un `onClick` normal sin `startTransition`): React emitirá una advertencia y el estado optimista se descartará de inmediato en vez de mantenerse hasta que resuelva la operación asíncrona.
 
 #### Ejercicio verificable 4
 
@@ -436,4 +422,40 @@ En `Notas.jsx`, cuando el usuario envía «error de prueba», el bloque `catch (
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 4: Context](/curso/react/4) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Context API y composición**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Formularios y eventos** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Formularios y eventos** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Formularios y eventos** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

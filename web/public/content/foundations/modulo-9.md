@@ -20,8 +20,6 @@ Al terminar este módulo podrás:
 4. Probabilidad y evidencia para decisiones técnicas.
 5. Proyecto 9: cuaderno de propiedades, grafos y evidencia.
 
-> **De dónde venimos:** En el [Módulo 8: Ejecución y contenedores](/curso/foundations/8) cerraste *Práctica verificable de Ejecución y contenedores*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (proyecto **Kit de diagnóstico y automatización CLI (aurora-base)**) para dar el siguiente paso lógico: **Matemáticas discretas, lógica y probabilidad para software**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/foundations/aurora-base`.
-
 ## Aprende construyendo
 
 ### Tema 1: Lógica para especificar antes de programar · Avanzado · 70 min
@@ -47,70 +45,9 @@ caso exacto que la rompe?
 Este tema usa lo que ya conoces: **precondición** y **postcondición** tienen su ficha en el Módulo 2, Tema 3;
 **assert** y **caso de prueba**, en el Módulo 1, Tema 1. Aquí no se redefinen.
 
-#### Glosario del tema
-
-**proposición**
-- **Definición técnica:** enunciado que, en un contexto dado, es verdadero o falso, sin ambigüedad. Su valor de verdad se representa con `true` o `false`.
-- **En palabras sencillas:** una frase a la que puedes contestar «es cierto» o «no es cierto».
-- **Dónde se rompe la comparación:** «el stock está bajo» suena a proposición, pero no lo es hasta que defines «bajo»; `stock < 10` sí lo es.
-- **Ejemplo:** \(p\): «la cantidad pedida no supera el stock». En Java, `cantidad <= stock` produce `true` o `false`.
-- **Error típico:** tratar una pregunta o una orden («¿hay stock?», «retira 3») como proposición: no tienen valor de verdad.
-
-**conectivo lógico**
-- **Definición técnica:** operador que forma una proposición compuesta a partir de otras: negación \(\neg p\), conjunción \(p \land q\) y disyunción \(p \lor q\). En Java son `!`, `&&` y `||`.
-- **En palabras sencillas:** las palabras «no», «y» y «o» del español, pero con un significado fijo que no depende del tono.
-- **Dónde se rompe la comparación:** el «o» lógico es inclusivo: \(p \lor q\) es verdadera también cuando las dos lo son. En español, «café o té» suele excluir una opción.
-- **Ejemplo:** `stock > 0 && cantidad <= stock` une dos proposiciones con «y».
-- **Error típico:** escribir `estado.equals("creado") || "asignado"`, como se diría en voz alta. Java no compila: `error: bad operand types for binary operator '||'`. Cada lado debe ser una proposición: `estado.equals("creado") || estado.equals("asignado")`.
-
-**tabla de verdad**
-- **Definición técnica:** tabla que lista todas las combinaciones de valores de las proposiciones simples y el valor de la fórmula en cada una. Con \(n\) proposiciones tiene \(2^n\) filas.
-- **En palabras sencillas:** probar la fórmula con todas las entradas posibles, sin saltarte ninguna.
-- **Dónde se rompe la comparación:** solo es práctica con pocas proposiciones: con 30 tendría más de mil millones de filas.
-- **Ejemplo:** con \(p\) y \(q\) hay \(2^2 = 4\) filas: verdadero-verdadero, verdadero-falso, falso-verdadero y falso-falso.
-- **Error típico:** escribir las filas a mano y olvidar una; dos `for` anidados sobre `{true, false}` las generan todas.
-
-**implicación**
-- **Definición técnica:** conectivo \(p \to q\), «si \(p\), entonces \(q\)». Es falsa solo cuando \(p\) es verdadera y \(q\) es falsa; equivale a \(\neg p \lor q\). \(p\) se llama antecedente y \(q\), consecuente.
-- **En palabras sencillas:** una promesa: «si llueve, llevo paraguas». Solo la rompes si llueve y no lo llevas.
-- **Dónde se rompe la comparación:** en español, «si» sugiere causa. En lógica no: cuando \(p\) es falsa, \(p \to q\) es verdadera, pase lo que pase con \(q\).
-- **Ejemplo:** «si el retiro se acepta, el stock nuevo es mayor o igual que 0» se escribe `!aceptado || stockNuevo >= 0`.
-- **Error típico:** confundirla con su recíproca \(q \to p\). La tabla de verdad del Problema resuelto 1.1 muestra que no dicen lo mismo.
-
-**equivalencia lógica**
-- **Definición técnica:** dos fórmulas son lógicamente equivalentes (\(\equiv\)) si tienen el mismo valor de verdad en todas las filas de su tabla.
-- **En palabras sencillas:** dos maneras distintas de decir exactamente lo mismo.
-- **Dónde se rompe la comparación:** coincidir en algunas filas no basta; una sola fila distinta las hace diferentes.
-- **Ejemplo:** la ley de De Morgan \(\neg(p \land q) \equiv \neg p \lor \neg q\) y la contrapositiva \(p \to q \equiv \neg q \to \neg p\).
-- **Error típico:** negar `a && b` como `!a && !b`. Lo correcto, por De Morgan, es `!a || !b`.
-
-**cuantificador**
-- **Definición técnica:** símbolo que indica para cuántos elementos de un dominio vale una propiedad: el universal \(\forall x\) («para todo \(x\)») y el existencial \(\exists x\) («existe al menos un \(x\)»). En Java se evalúan con `allMatch` y `anyMatch` de un stream.
-- **En palabras sencillas:** «todos cumplen» frente a «al menos uno cumple».
-- **Dónde se rompe la comparación:** `allMatch` y `anyMatch` recorren una colección finita; un \(\forall\) sobre todos los enteros no se puede revisar caso por caso.
-- **Ejemplo:** \(\forall s \in \{0, 1, \dots, 5\}: s \ge 0\) se escribe `IntStream.rangeClosed(0, 5).allMatch(s -> s >= 0)` y da `true`.
-- **Error típico:** olvidar que `allMatch` sobre un stream vacío devuelve `true`. Si la lista llegó vacía por un error, la comprobación «pasa» sin revisar nada.
-
-**contraejemplo**
-- **Definición técnica:** elemento del dominio para el que la propiedad es falsa. Uno solo basta para refutar un \(\forall\).
-- **En palabras sencillas:** el caso concreto que demuestra que «siempre» era falso.
-- **Dónde se rompe la comparación:** no encontrar contraejemplos no demuestra la propiedad; quizá buscaste donde no estaban.
-- **Ejemplo:** `stock=1, cantidad=2` refuta «todo retiro deja stock ≥ 0» en la versión con defecto de `retirar`.
-- **Error típico:** descartarlo como «caso raro». Con miles de pedidos al día, los casos raros ocurren todos los días.
-
-**invariante**
-- **Definición técnica:** propiedad del estado de un sistema que se cumple antes y después de cada operación válida. Generaliza el invariante de ciclo del Módulo 2, Tema 3, de un bucle a todo el sistema.
-- **En palabras sencillas:** una regla que nunca se rompe, haga lo que haga el programa.
-- **Dónde se rompe la comparación:** dentro de una operación puede romperse un instante; lo que se exige es que vuelva a cumplirse al terminar.
-- **Ejemplo:** «para todo producto, stock ≥ 0»: \(\forall x \in \text{Productos}: \text{stock}(x) \ge 0\).
-- **Error típico:** comprobarlo solo al crear el objeto y no después de cada operación que lo modifica.
-
-**prueba basada en propiedades**
-- **Definición técnica:** prueba que afirma una propiedad para todas las entradas de un tipo y deja que una herramienta genere cientos de entradas buscando un contraejemplo. Si lo encuentra, lo reduce al más simple (*shrinking*). En Java la herramienta habitual es jqwik, que corre sobre la plataforma de JUnit.
-- **En palabras sencillas:** en vez de inventar tú cinco casos, describes la regla y una máquina intenta romperla.
-- **Dónde se rompe la comparación:** genera muchos casos, no todos. Que pase es evidencia fuerte, no una demostración.
-- **Ejemplo:** `@ForAll @IntRange(min = 0, max = Integer.MAX_VALUE) int stock` le pide a jqwik enteros no negativos para `stock`.
-- **Error típico:** escribir una propiedad que repite el código probado (`assertEquals(retirar(s, c), retirar(s, c))`): nunca falla y no prueba nada.
+#### Conceptos clave
+- **proposición:** enunciado que, en un contexto dado, es verdadero o falso, sin ambigüedad. Su valor de verdad se representa con `true` o `false`.
+- **conectivo lógico:** operador que forma una proposición compuesta a partir de otras: negación \(\neg p\), conjunción \(p \land q\) y disyunción \(p \lor q\). En Java son `!`, `&&` y `||`.
 
 #### CÓMO FUNCIONA
 Especificar es escribir la regla de forma que no admita dos lecturas. Lo haces en tres pasos.
@@ -226,12 +163,12 @@ no (p y q) equivale a (no p) o (no q): true
 - Línea 24: la recíproca da `false`; en la fila `false true`, \(p \to q\) es verdadera y \(q \to p\) es falsa.
 - Líneas 25–26: la contrapositiva y De Morgan coinciden en las cuatro filas: son equivalencias.
 
-> **Error común.** Escribir la implicación con una flecha, como en matemáticas: `IO.println(p -> q)`. En Java, `->`
-> escribe una lambda (Módulo 2, Proyecto), así que el compilador responde `error: no suitable method found for println((p)->q)`.
-> Java no tiene operador de implicación; escribe `!p || q`.
+**Error común.** Escribir la implicación con una flecha, como en matemáticas: `IO.println(p -> q)`. En Java, `->`
+escribe una lambda (Módulo 2, Proyecto), así que el compilador responde `error: no suitable method found for println((p)->q)`.
+Java no tiene operador de implicación; escribe `!p || q`.
 
-> **Buena práctica.** Cuando una condición tenga más de dos conectivos, comprueba tu simplificación con una tabla de
-> verdad generada por código antes de cambiar el `if`. Veinte líneas de Java evitan un error que nadie ve en revisión.
+**Buena práctica.** Cuando una condición tenga más de dos conectivos, comprueba tu simplificación con una tabla de
+verdad generada por código antes de cambiar el `if`. Veinte líneas de Java evitan un error que nadie ve en revisión.
 
 #### Problema resuelto 1.2
 Esta es la versión de `retirar` que «funciona» según quien la escribió. Comprueba la especificación \(a \leftrightarrow c\)
@@ -485,11 +422,11 @@ BUILD SUCCESSFUL in 3s
 - En la salida con defecto, `tries = 5`: bastaron 5 intentos. `Original Sample` es el primer caso que falló y `Shrunk Sample`, el mismo fallo reducido.
 - En la salida corregida, `tries = 1000`: jqwik generó mil parejas, incluidos 20 casos extremos (`edge-cases`) como 0 y `Integer.MAX_VALUE`. La línea `INFO: After Failure Handling: SAMPLE_FIRST` dice que primero repitió el caso que había fallado antes: jqwik lo guarda en el archivo `.jqwik-database` del proyecto.
 
-> **Error común.** Olvidar la dependencia de jqwik en `build.gradle.kts`. La compilación de las pruebas se detiene con
-> `error: package net.jqwik.api does not exist`. Agrega `testImplementation("net.jqwik:jqwik:1.9.2")` y vuelve a ejecutar.
+**Error común.** Olvidar la dependencia de jqwik en `build.gradle.kts`. La compilación de las pruebas se detiene con
+`error: package net.jqwik.api does not exist`. Agrega `testImplementation("net.jqwik:jqwik:1.9.2")` y vuelve a ejecutar.
 
-> **Prevenir errores.** Imprime siempre cuántos casos revisaste, como la línea 20 de `ParaTodo.java`. Si ves
-> `casos revisados: 0`, sabes que `allMatch` dio `true` sobre una lista vacía y la comprobación no vale nada.
+**Prevenir errores.** Imprime siempre cuántos casos revisaste, como la línea 20 de `ParaTodo.java`. Si ves
+`casos revisados: 0`, sabes que `allMatch` dio `true` sobre una lista vacía y la comprobación no vale nada.
 
 #### Checkpoint 1.1
 La regla es «si un envío está entregado, entonces tiene firma». Un envío está pendiente y no tiene firma. ¿Ese envío
@@ -508,8 +445,6 @@ propiedad negada, y \(\neg(a \to s' \ge 0) \equiv a \land s' < 0\). El caso `sto
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara las carpetas
 Crea `~/labs/discretas/logica` para los programas sueltos y `~/labs/discretas/propiedades` para el proyecto Gradle con
@@ -679,70 +614,9 @@ pasó cinco pruebas: ¿funciona para **toda** lista? Necesitas un lenguaje para 
 El **conjunto** (`Set`) de Java tiene su ficha en el Módulo 2, Tema 1; **recursión** y **caso base**, en el Módulo 2,
 Tema 4. Aquí se usa la notación matemática de los conjuntos, que se explica en «Cómo funciona».
 
-#### Glosario del tema
-
-**subconjunto**
-- **Definición técnica:** \(A \subseteq B\) si todo elemento de \(A\) también pertenece a \(B\): \(\forall x: x \in A \to x \in B\). En Java, `B.containsAll(A)`.
-- **En palabras sencillas:** \(A\) cabe completo dentro de \(B\); no le sobra nada por fuera.
-- **Dónde se rompe la comparación:** todo conjunto es subconjunto de sí mismo, y el conjunto vacío \(\varnothing\) es subconjunto de cualquiera.
-- **Ejemplo:** `Set.of("leer", "editar", "exportar").containsAll(Set.of("leer", "editar"))` da `true`.
-- **Error típico:** confundir \(\subseteq\) con el subconjunto propio (que exige además \(A \ne B\)) y negar permiso a quien tiene exactamente los requeridos.
-
-**operaciones de conjuntos (∪, ∩, −)**
-- **Definición técnica:** la unión \(A \cup B\) reúne los elementos que están en \(A\) o en \(B\); la intersección \(A \cap B\), los que están en ambos; la diferencia \(A - B\), los de \(A\) que no están en \(B\). En Java se calculan sobre una copia: `addAll`, `retainAll` y `removeAll`, que modifican el conjunto sobre el que se llaman.
-- **En palabras sencillas:** juntar todo, quedarte con lo común y ver lo que sobra.
-- **Dónde se rompe la comparación:** la diferencia no es simétrica: \(A - B\) y \(B - A\) casi nunca coinciden.
-- **Ejemplo:** una copia de `{leer, editar}` con `removeAll(Set.of("leer"))` queda en `[editar]`: el permiso que le falta al auditor.
-- **Error típico:** llamar `removeAll` directamente sobre un conjunto creado con `Set.of(...)`. Es inmutable y falla con `java.lang.UnsupportedOperationException`. Copia primero: `new TreeSet<>(a)`.
-
-**producto cartesiano**
-- **Definición técnica:** \(A \times B = \{(a, b) : a \in A,\ b \in B\}\), el conjunto de todos los pares ordenados con primer elemento en \(A\) y segundo en \(B\). Tiene \(\lvert A \rvert \cdot \lvert B \rvert\) elementos.
-- **En palabras sencillas:** todas las combinaciones de «una cosa de cada lista», como las casillas de una tabla de filas por columnas.
-- **Dónde se rompe la comparación:** en un par el orden importa: \((a, b)\) y \((b, a)\) son pares distintos.
-- **Ejemplo:** 2 roles × 3 acciones dan \(2 \cdot 3 = 6\) pares; dos `for` anidados los generan.
-- **Error típico:** confundirlo con la unión: \(\{1, 2\} \cup \{3\}\) tiene 3 elementos, pero \(\{1, 2\} \times \{3\}\) tiene 2 pares.
-
-**relación**
-- **Definición técnica:** una relación binaria \(R\) sobre un conjunto \(S\) es un subconjunto de \(S \times S\). Se escribe \(a \mathrel{R} b\) cuando \((a, b) \in R\).
-- **En palabras sencillas:** una lista de parejas «conectadas» según alguna regla.
-- **Dónde se rompe la comparación:** la relación no dice por qué dos elementos se conectan; solo registra que lo están.
-- **Ejemplo:** las transiciones de RutaFlow forman \(R\) con 3 pares de los 16 posibles, como `("created", "assigned")`.
-- **Error típico:** olvidar la dirección: \((\text{created}, \text{assigned}) \in R\) no implica \((\text{assigned}, \text{created}) \in R\).
-
-**propiedades de una relación**
-- **Definición técnica:** \(R\) es **reflexiva** si \(\forall a: a \mathrel{R} a\); **simétrica** si \(a \mathrel{R} b \to b \mathrel{R} a\); **antisimétrica** si \((a \mathrel{R} b \land b \mathrel{R} a) \to a = b\); **transitiva** si \((a \mathrel{R} b \land b \mathrel{R} c) \to a \mathrel{R} c\).
-- **En palabras sencillas:** cuatro preguntas: ¿cada uno se conecta consigo mismo? ¿la conexión va en los dos sentidos? ¿nunca hay ida y vuelta entre distintos? ¿se puede encadenar?
-- **Dónde se rompe la comparación:** antisimétrica no es «lo contrario» de simétrica. Una relación vacía es las dos cosas a la vez.
-- **Ejemplo:** \(R\) es antisimétrica pero no transitiva: hay created → assigned → out_for_delivery, pero no created → out_for_delivery.
-- **Error típico:** revisar la transitividad con un solo encadenamiento; hay que revisar todos los pares \((a, b)\), \((b, c)\).
-
-**orden parcial**
-- **Definición técnica:** relación reflexiva, antisimétrica y transitiva. Se suele escribir \(a \preceq b\): «\(a\) va antes que \(b\) o es igual».
-- **En palabras sencillas:** una forma consistente de decir «esto va antes que aquello», sin vueltas atrás.
-- **Dónde se rompe la comparación:** «parcial» significa que puede haber pares que no se comparan. \(\{\text{leer}\}\) y \(\{\text{editar}\}\) no son subconjunto uno del otro.
-- **Ejemplo:** «puede llegar a», el cierre de las transiciones de RutaFlow, es un orden parcial.
-- **Error típico:** llamar orden a la relación de un solo paso \(R\): sin su cierre no es reflexiva ni transitiva.
-
-**relación de equivalencia**
-- **Definición técnica:** relación reflexiva, simétrica y transitiva. Divide el conjunto en **clases de equivalencia**: grupos cuyos elementos se relacionan todos entre sí.
-- **En palabras sencillas:** «es del mismo grupo que».
-- **Dónde se rompe la comparación:** en una equivalencia todo va en los dos sentidos; un flujo de estados que avanza nunca lo cumple.
-- **Ejemplo:** «tiene el mismo estado que» entre envíos; o «da el mismo resto al dividir entre 7» entre números.
-- **Error típico:** tratar como equivalencia una relación no transitiva, como «está a menos de 1 km de»: A cerca de B y B cerca de C no implica A cerca de C.
-
-**función matemática**
-- **Definición técnica:** relación \(f \subseteq A \times B\) en la que cada \(a \in A\) se relaciona con **exactamente un** \(b \in B\). Se escribe \(f: A \to B\) y \(f(a) = b\).
-- **En palabras sencillas:** una máquina que, para cada entrada válida, da una y solo una salida.
-- **Dónde se rompe la comparación:** un método de Java puede dar resultados distintos con la misma entrada, por ejemplo si lee la hora; una función matemática, nunca.
-- **Ejemplo:** \(R\) no es función de \(S\) en \(S\): `delivered` no tiene sucesor. Sin `delivered` en el dominio, sí lo sería.
-- **Error típico:** creer que dos entradas no pueden dar la misma salida. Eso sí se permite; lo prohibido es una entrada con dos salidas.
-
-**inducción matemática**
-- **Definición técnica:** método para demostrar \(\forall n \ge 0: P(n)\). Se prueba el **caso base** \(P(0)\) y el **paso inductivo**: para todo \(n\), si \(P(n)\) es verdadera, entonces \(P(n+1)\) también. La suposición \(P(n)\) se llama **hipótesis inductiva**.
-- **En palabras sencillas:** una fila de fichas de dominó: si cae la primera y cada una tumba a la siguiente, caen todas.
-- **Dónde se rompe la comparación:** la fila de dominó es finita; la inducción cubre infinitos valores de \(n\) sin probarlos uno a uno.
-- **Ejemplo:** \(1 + 2 + \dots + n = \frac{n(n+1)}{2}\) para todo \(n \ge 0\).
-- **Error típico:** probar solo el paso inductivo y olvidar el caso base. Sin la primera ficha, nada cae.
+#### Conceptos clave
+- **subconjunto:** \(A \subseteq B\) si todo elemento de \(A\) también pertenece a \(B\): \(\forall x: x \in A \to x \in B\). En Java, `B.containsAll(A)`.
+- **operaciones de conjuntos (∪, ∩, −):** la unión \(A \cup B\) reúne los elementos que están en \(A\) o en \(B\); la intersección \(A \cap B\), los que están en ambos; la diferencia \(A - B\), los de \(A\) que no están en \(B\). En Java se calculan sobre una copia: `addAll`, `retainAll` y `removeAll`, que modifican el conjunto sobre el que se llaman.
 
 #### CÓMO FUNCIONA
 **Notación de conjuntos.** Un conjunto se escribe entre llaves: \(A = \{\text{leer}, \text{editar}\}\). \(x \in A\) se
@@ -853,9 +727,9 @@ roles × acciones tiene 6 pares; el primero es [auditor, editar]
 - Líneas 27–28: el auditor no cumple \(\subseteq\), y la diferencia dice exactamente por qué: le falta `editar`.
 - Líneas 34–39: los dos `for` generan los \(2 \cdot 3 = 6\) pares; el primero es `[auditor, editar]`.
 
-> **Error común.** Crear el conjunto de permisos con `Set.of("leer")` y luego llamar `permisos.add("editar")`. El
-> programa se detiene con `Exception in thread "main" java.lang.UnsupportedOperationException`: `Set.of` no se puede
-> modificar. Si el conjunto va a cambiar, créalo con `new HashSet<>()` o `new TreeSet<>()`.
+**Error común.** Crear el conjunto de permisos con `Set.of("leer")` y luego llamar `permisos.add("editar")`. El
+programa se detiene con `Exception in thread "main" java.lang.UnsupportedOperationException`: `Set.of` no se puede
+modificar. Si el conjunto va a cambiar, créalo con `new HashSet<>()` o `new TreeSet<>()`.
 
 #### Problema resuelto 2.2
 Decide si la relación de transiciones \(R\) es un orden parcial o una equivalencia. Haz lo mismo con «puede llegar a»
@@ -945,11 +819,11 @@ R: {reflexiva=false, simétrica=false, antisimétrica=true, transitiva=false}
 - Salida: \(R\) solo es antisimétrica; \(R^*\) tiene 10 pares (4 reflexivos, 3 de un paso, 2 de dos pasos y 1 de tres) y es un orden parcial.
 - Líneas 46–47: cuenta los sucesores de cada estado; `delivered` tiene 0, así que \(R\) no es función.
 
-> **Error común.** Revisar la transitividad solo con `R` y concluir «no es un orden». El ticket hablaba de «poder
-> llegar», que es \(R^*\). Antes de afirmar una propiedad, escribe sobre qué relación exacta la afirmas.
+**Error común.** Revisar la transitividad solo con `R` y concluir «no es un orden». El ticket hablaba de «poder
+llegar», que es \(R^*\). Antes de afirmar una propiedad, escribe sobre qué relación exacta la afirmas.
 
-> **Buena práctica.** Cuando un ticket diga «esto es un orden» o «esto es equivalente», pídele la relación exacta y
-> compruébala con las cuatro propiedades. Una discusión de media hora se vuelve una ejecución de un segundo.
+**Buena práctica.** Cuando un ticket diga «esto es un orden» o «esto es equivalente», pídele la relación exacta y
+compruébala con las cuatro propiedades. Una discusión de media hora se vuelve una ejecución de un segundo.
 
 #### Problema resuelto 2.3
 Demuestra por inducción que la función recursiva `suma` devuelve la suma de los elementos de cualquier lista de
@@ -1011,14 +885,14 @@ n=5  suma=15  gauss=15  stream=15
 - Líneas 18–22: para \(n\) de 0 a 5, la recursión, la fórmula y la suma con streams coinciden.
 - Líneas 23–24: 501 casos coinciden. Es evidencia, no demostración: la demostración es la del razonamiento.
 
-> **Error común.** Olvidar el supuesto de tamaño. Con una lista de 5000 enteros, `suma` responde bien (`12497500`);
-> con una de 100 000 termina con `java.lang.StackOverflowError`. La demostración es correcta para enteros matemáticos;
-> el programa real tiene una pila de tamaño fijo. Por eso los supuestos se escriben junto a la demostración.
+**Error común.** Olvidar el supuesto de tamaño. Con una lista de 5000 enteros, `suma` responde bien (`12497500`);
+con una de 100 000 termina con `java.lang.StackOverflowError`. La demostración es correcta para enteros matemáticos;
+el programa real tiene una pila de tamaño fijo. Por eso los supuestos se escriben junto a la demostración.
 
-> **Ingeniería de software.** `subList` no copia: devuelve una vista sobre la lista original, así que esta `suma` es
-> \(O(n)\) en tiempo. Si la escribieras copiando el resto en cada llamada (`new ArrayList<>(...)`), serían \(O(n^2)\)
-> copias (Módulo 2, Tema 4), y la demostración seguiría siendo la misma: prueba que el resultado es correcto, no que
-> sea eficiente; son preguntas distintas.
+**Ingeniería de software.** `subList` no copia: devuelve una vista sobre la lista original, así que esta `suma` es
+\(O(n)\) en tiempo. Si la escribieras copiando el resto en cada llamada (`new ArrayList<>(...)`), serían \(O(n^2)\)
+copias (Módulo 2, Tema 4), y la demostración seguiría siendo la misma: prueba que el resultado es correcto, no que
+sea eficiente; son preguntas distintas.
 
 #### Checkpoint 2.1
 Entre los envíos de un día, la relación «tiene el mismo estado que». ¿Es un orden parcial o una equivalencia?
@@ -1036,8 +910,6 @@ Una demostración, como la inducción, justifica la propiedad para **todo** \(n\
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/discretas/conjuntos`, entra y copia ahí `ShipmentStatus.java` del Tema 1. Escribe `Permisos.java` y
@@ -1117,70 +989,9 @@ cambio creó una dependencia circular entre capas del código. Contar a mano y r
 **Grafo**, **vértice**, **arista**, **lista de adyacencia** y **DFS** tienen su ficha en el Módulo 2, Tema 7;
 **relación** y **producto cartesiano**, en el Tema 2 de este módulo. Aquí no se redefinen.
 
-#### Glosario del tema
-
-**regla del producto**
-- **Definición técnica:** si una tarea se hace en \(k\) pasos sucesivos con \(n_1, n_2, \dots, n_k\) opciones cada uno, y las opciones de un paso no dependen de lo elegido antes, hay \(n_1 \cdot n_2 \cdots n_k\) maneras de hacerla.
-- **En palabras sencillas:** un menú con 3 entradas y 4 platos fuertes da \(3 \cdot 4 = 12\) almuerzos distintos.
-- **Dónde se rompe la comparación:** si lo que eliges en un paso cambia las opciones del siguiente (no repetir), multiplicas números distintos: eso lleva a las permutaciones.
-- **Ejemplo:** una guía `RF-dddd` tiene 4 dígitos con 10 opciones cada uno: \(10 \cdot 10 \cdot 10 \cdot 10 = 10^4 = 10\,000\).
-- **Error típico:** sumar en vez de multiplicar: \(10 + 10 + 10 + 10 = 40\) cuenta dígitos sueltos, no guías.
-
-**regla de la suma**
-- **Definición técnica:** si algo se elige de un grupo \(A\) **o** de un grupo \(B\), y los grupos no comparten elementos, hay \(\lvert A \rvert + \lvert B \rvert\) maneras.
-- **En palabras sencillas:** tomas un camino u otro; las opciones de cada camino se suman.
-- **Dónde se rompe la comparación:** si los grupos se solapan, lo común se cuenta dos veces: \(\lvert A \cup B \rvert = \lvert A \rvert + \lvert B \rvert - \lvert A \cap B \rvert\).
-- **Ejemplo:** guías `RF-dddd` o `EX-ddd`: \(10^4 + 10^3 = 11\,000\).
-- **Error típico:** sumar grupos que comparten elementos, como «envíos urgentes» y «envíos de Bogotá».
-
-**factorial**
-- **Definición técnica:** \(n! = n \cdot (n-1) \cdots 2 \cdot 1\) para \(n \ge 1\), y \(0! = 1\). Se lee «\(n\) factorial».
-- **En palabras sencillas:** el número de maneras de poner \(n\) cosas distintas en fila.
-- **Dónde se rompe la comparación:** crece más rápido que cualquier potencia fija: \(20!\) ya tiene 19 cifras.
-- **Ejemplo:** \(4! = 4 \cdot 3 \cdot 2 \cdot 1 = 24\). Java no trae un método `factorial`; en este tema lo escribes con `BigInteger`.
-- **Error típico:** calcularlo con `long`. \(21!\) ya no cabe: el producto se desborda en silencio y da `-4249290049419214848`. Usa `BigInteger`.
-
-**permutación**
-- **Definición técnica:** secuencia ordenada de \(k\) elementos distintos tomados de \(n\). Su número es \(P(n, k) = \frac{n!}{(n-k)!}\); con \(k = n\), \(n!\). En este tema: `permutaciones` y `perm` de `Conteo.java`.
-- **En palabras sencillas:** cuántas filas distintas puedes armar cuando el orden importa.
-- **Dónde se rompe la comparación:** cuenta como distintas «Ana conduce, Beto ayuda» y «Beto conduce, Ana ayuda»; si los papeles no importan, sobra.
-- **Ejemplo:** conductor y ayudante entre 6 mensajeros: \(P(6, 2) = 6 \cdot 5 = 30\).
-- **Error típico:** usar permutaciones cuando el orden no importa: cada grupo se cuenta \(k!\) veces.
-
-**combinación**
-- **Definición técnica:** subconjunto de \(k\) elementos tomados de \(n\), sin orden. Su número es \(C(n, k) = \binom{n}{k} = \frac{n!}{k!\,(n-k)!}\), que se lee «\(n\) en \(k\)». En este tema: `combinaciones` y `comb` de `Conteo.java`.
-- **En palabras sencillas:** cuántos grupos distintos puedes formar cuando el orden no importa.
-- **Dónde se rompe la comparación:** \(C(n, k) = P(n, k) / k!\): divides entre las \(k!\) maneras de ordenar el mismo grupo.
-- **Ejemplo:** parejas de turno entre 6 mensajeros: \(C(6, 2) = \frac{30}{2} = 15\).
-- **Error típico:** olvidar el caso \(k > n\). No hay grupos de 5 entre 3, así que `comb(3, 5)` debe dar `0`; con la fórmula de factoriales pedirías \((3-5)!\) y el programa fallaría.
-
-**grafo dirigido**
-- **Definición técnica:** grafo cuyas aristas tienen dirección: la arista \((u, v)\) va de \(u\) a \(v\), y no al revés. Es lo mismo que una relación sobre los vértices (Tema 2).
-- **En palabras sencillas:** un mapa de calles de una sola vía.
-- **Dónde se rompe la comparación:** en un mapa siempre puedes dar la vuelta a la manzana; en un grafo dirigido, a veces no hay camino de regreso.
-- **Ejemplo:** `ALLOWED_TRANSITIONS` tiene 4 vértices y 3 aristas: created → assigned → out_for_delivery → delivered.
-- **Error típico:** recorrerlo como si no fuera dirigido y «encontrar» caminos que no existen, como delivered → out_for_delivery.
-
-**ciclo**
-- **Definición técnica:** camino \(v_0 \to v_1 \to \dots \to v_k\) con \(k \ge 1\) y \(v_k = v_0\): termina donde empezó.
-- **En palabras sencillas:** una vuelta que regresa al punto de partida.
-- **Dónde se rompe la comparación:** en un grafo de dependencias, la «vuelta» significa que nada puede construirse primero.
-- **Ejemplo:** aplicación → infraestructura → dominio → aplicación.
-- **Error típico:** detectarlo con un solo conjunto `visitados`. En un rombo (A → B, A → C, B → D, C → D), D se ve dos veces y se reporta un ciclo falso.
-
-**grafo acíclico dirigido (DAG)**
-- **Definición técnica:** grafo dirigido sin ciclos. En inglés, *directed acyclic graph*, de ahí la sigla DAG.
-- **En palabras sencillas:** un flujo que siempre avanza y nunca vuelve atrás.
-- **Dónde se rompe la comparación:** «sin ciclos» no significa «una sola línea»: un DAG puede ramificarse y volver a juntarse, como el rombo.
-- **Ejemplo:** las transiciones de RutaFlow y las capas dominio → aplicación → infraestructura son DAG.
-- **Error típico:** asumir que un grafo es DAG porque «así se diseñó»; un cambio de una línea puede crear un ciclo.
-
-**orden topológico**
-- **Definición técnica:** lista de todos los vértices de un DAG en la que, para cada arista \(u \to v\), \(u\) aparece antes que \(v\). Existe si y solo si el grafo no tiene ciclos. Java no lo trae en la biblioteca estándar; en este tema lo escribes con el algoritmo de Kahn.
-- **En palabras sencillas:** un orden de trabajo que respeta todas las dependencias: nada se construye antes de lo que necesita.
-- **Dónde se rompe la comparación:** puede haber varios órdenes válidos; la herramienta devuelve uno.
-- **Ejemplo:** `[dominio, aplicación, infraestructura, pruebas]`.
-- **Error típico:** pedir el orden de un grafo con ciclo y no enterarse: el `ordenTopologico` de este tema lanza `IllegalStateException` y muestra el ciclo.
+#### Conceptos clave
+- **regla del producto:** si una tarea se hace en \(k\) pasos sucesivos con \(n_1, n_2, \dots, n_k\) opciones cada uno, y las opciones de un paso no dependen de lo elegido antes, hay \(n_1 \cdot n_2 \cdots n_k\) maneras de hacerla.
+- **regla de la suma:** si algo se elige de un grupo \(A\) **o** de un grupo \(B\), y los grupos no comparten elementos, hay \(\lvert A \rvert + \lvert B \rvert\) maneras.
 
 #### CÓMO FUNCIONA
 **Contar sin listar.** Primero preguntas: ¿la tarea se hace por pasos (multiplica) o por caminos alternativos (suma)?
@@ -1327,10 +1138,10 @@ conductor y ayudante: 30 = P(6,2) = 30
 - Líneas 68–69: las 30 permutaciones de 2 son exactamente el doble de las 15 combinaciones: \(C(6, 2) = P(6, 2) / 2!\).
 - Líneas 71–73: `%,d` separa los miles; `Locale.ROOT` fija la coma para que la salida no cambie con el idioma del sistema. De 10 a 20 paradas, las rutas pasan de 3 millones a 2 trillones.
 
-> **Error común.** Pasar a `factorial` un número calculado que resultó negativo, por ejemplo `factorial(paradas - 5)`
-> con 3 paradas. El programa se detiene con
-> `java.lang.IllegalArgumentException: factorial no definido para negativos: -2`. Sin la validación de la línea 5, el
-> `for` no haría ninguna vuelta y devolvería 1 en silencio, que es peor. Valida la precondición \(n \ge 0\).
+**Error común.** Pasar a `factorial` un número calculado que resultó negativo, por ejemplo `factorial(paradas - 5)`
+con 3 paradas. El programa se detiene con
+`java.lang.IllegalArgumentException: factorial no definido para negativos: -2`. Sin la validación de la línea 5, el
+`for` no haría ninguna vuelta y devolvería 1 en silencio, que es peor. Valida la precondición \(n \ge 0\).
 
 #### Problema resuelto 3.2
 Comprueba que `ALLOWED_TRANSITIONS` es un DAG y demuestra el invariante del Tema 1: «ningún envío llega a delivered sin
@@ -1472,13 +1283,13 @@ Exception in thread "main" java.lang.IllegalStateException: hay un ciclo: [aplic
 - `Orden.java`, líneas 10–15: toma el primer vértice sin pendientes, lo agrega al orden y lo borra de los pendientes de los demás.
 - `Orden.java`, línea 12: si ninguno queda libre, hay un ciclo. Líneas 20–30: `ciclo` sigue dependencias hasta repetir un vértice y devuelve la vuelta en el sentido «cada uno depende del anterior».
 
-> **Error común.** Pedir un orden topológico sin revisar ciclos. El programa termina con
-> `java.lang.IllegalStateException: hay un ciclo: [aplicación, infraestructura, dominio, aplicación]`. Lee la lista de
-> izquierda a derecha: cada elemento depende del anterior, y el último repite el primero. Una versión de Kahn que solo
-> sale del `while` cuando no encuentra vértice libre devolvería un orden incompleto sin avisar.
+**Error común.** Pedir un orden topológico sin revisar ciclos. El programa termina con
+`java.lang.IllegalStateException: hay un ciclo: [aplicación, infraestructura, dominio, aplicación]`. Lee la lista de
+izquierda a derecha: cada elemento depende del anterior, y el último repite el primero. Una versión de Kahn que solo
+sale del `while` cuando no encuentra vértice libre devolvería un orden incompleto sin avisar.
 
-> **Prevenir errores.** Agrega `tieneCiclo` (u `ordenTopologico`) como prueba automática del grafo de
-> dependencias. Así el ciclo aparece en la integración continua, no meses después en una compilación que nadie entiende.
+**Prevenir errores.** Agrega `tieneCiclo` (u `ordenTopologico`) como prueba automática del grafo de
+dependencias. Así el ciclo aparece en la integración continua, no meses después en una compilación que nadie entiende.
 
 #### Checkpoint 3.1
 Si RutaFlow agrega un quinto estado, `cancelled`, ¿cuántos pares (actual, pedido) debe revisar `Transiciones.java`?
@@ -1495,8 +1306,6 @@ grafo, y un DFS lo encuentra cuando llega a un vértice que sigue activo en el c
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/discretas/grafos`, entra y copia ahí `ShipmentStatus.java` del Tema 1.
@@ -1574,77 +1383,9 @@ intuición.
 **subconjunto** e **intersección** vienen del Tema 2 de este módulo; **producto cartesiano** y **regla del producto**,
 de los Temas 2 y 3.
 
-#### Glosario del tema
-
-**espacio muestral**
-- **Definición técnica:** conjunto \(\Omega\) («omega») de todos los resultados posibles de un experimento aleatorio, es decir, de un proceso cuyo resultado no se conoce de antemano.
-- **En palabras sencillas:** la lista completa de lo que puede pasar.
-- **Dónde se rompe la comparación:** en la vida real casi nunca puedes listarlo entero; por eso se simula o se mide.
-- **Ejemplo:** lanzar dos dados: \(\Omega = \{1, \dots, 6\} \times \{1, \dots, 6\}\), con \(\lvert \Omega \rvert = 36\) pares.
-- **Error típico:** contar (1, 6) y (6, 1) como un solo resultado; entonces los resultados ya no son igual de probables.
-
-**evento**
-- **Definición técnica:** subconjunto \(A \subseteq \Omega\) de resultados. Se dice que \(A\) ocurre si el resultado obtenido pertenece a \(A\).
-- **En palabras sencillas:** una pregunta de sí o no sobre el resultado, como «¿los dados suman 7?».
-- **Dónde se rompe la comparación:** un evento no es un resultado: «suma 7» agrupa 6 resultados distintos.
-- **Ejemplo:** \(A = \{(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)\}\), con \(\lvert A \rvert = 6\).
-- **Error típico:** escribir un evento que no es subconjunto de \(\Omega\), como «suma 13» con dos dados: es el vacío y su probabilidad es 0.
-
-**probabilidad**
-- **Definición técnica:** función \(P\) que asigna a cada evento un número entre 0 y 1, con \(P(\Omega) = 1\) y \(P(A \cup B) = P(A) + P(B)\) si \(A \cap B = \varnothing\). Si todos los resultados son igual de probables, \(P(A) = \frac{\lvert A \rvert}{\lvert \Omega \rvert}\).
-- **En palabras sencillas:** la fracción de las veces que algo ocurriría si repitieras el experimento muchísimas veces.
-- **Dónde se rompe la comparación:** «casos favorables entre casos posibles» solo vale si los resultados son igual de probables. Ganar la lotería tiene dos resultados y no vale 1/2.
-- **Ejemplo:** \(P(\text{suma } 7) = \frac{6}{36} = \frac{1}{6}\). Y el complemento: \(P(\text{no } A) = 1 - P(A)\).
-- **Error típico:** calcular con decimales y comparar: `0.1 + 0.2 == 0.3` da `false`. La `Fraccion` de este tema da resultados exactos.
-
-**independencia**
-- **Definición técnica:** los eventos \(A\) y \(B\) son independientes si \(P(A \cap B) = P(A) \cdot P(B)\).
-- **En palabras sencillas:** saber que ocurrió uno no cambia la probabilidad del otro.
-- **Dónde se rompe la comparación:** independiente no es «sin relación visible», ni lo mismo que disjunto. Dos eventos disjuntos con probabilidad positiva nunca son independientes.
-- **Ejemplo:** 3 envíos independientes con \(P = \frac{9}{10}\) cada uno: \(\left(\frac{9}{10}\right)^3 = \frac{729}{1000}\).
-- **Error típico:** multiplicar probabilidades de eventos dependientes, como lluvia y retraso.
-
-**probabilidad condicional**
-- **Definición técnica:** \(P(A \mid B) = \frac{P(A \cap B)}{P(B)}\), con \(P(B) > 0\). Se lee «probabilidad de \(A\) dado \(B\)».
-- **En palabras sencillas:** la probabilidad recalculada sabiendo que \(B\) ocurrió: miras solo los casos donde pasó \(B\).
-- **Dónde se rompe la comparación:** el orden importa: \(P(A \mid B)\) y \(P(B \mid A)\) casi nunca son iguales.
-- **Ejemplo:** \(P(\text{retraso} \mid \text{lluvia}) = \frac{60}{200} = \frac{3}{10}\).
-- **Error típico:** invertirla. \(P(\text{lluvia} \mid \text{retraso}) = \frac{60}{140} = \frac{3}{7}\) responde otra pregunta.
-
-**esperanza**
-- **Definición técnica:** para una variable aleatoria \(X\) (un número que depende del resultado), \(E[X] = \sum_x x \cdot P(X = x)\): el promedio de sus valores, cada uno pesado por su probabilidad.
-- **En palabras sencillas:** el promedio que verías a la larga si repitieras el experimento muchas veces.
-- **Dónde se rompe la comparación:** puede no ser un valor posible: se esperan 0.3 fallos por ruta, aunque nunca falla «0.3 envíos».
-- **Ejemplo:** con 3 envíos y \(P(\text{fallo}) = \frac{1}{10}\), \(E[\text{fallos}] = 3 \cdot \frac{1}{10} = \frac{3}{10}\).
-- **Error típico:** resumir datos de cola larga solo con la media; unos pocos valores enormes la arrastran hacia arriba.
-
-**percentil**
-- **Definición técnica:** el percentil \(q\) es un valor que deja por debajo aproximadamente el \(q\,\%\) de los datos. El percentil 50 (p50) es la mediana. Java no trae percentiles en su biblioteca estándar; `Estadistica.percentil(datos, q)` de este tema los calcula por interpolación.
-- **En palabras sencillas:** «el 95 % de las peticiones tardó menos que esto».
-- **Dónde se rompe la comparación:** con pocos datos es una estimación muy inestable; el p95 de 20 mediciones depende de una o dos.
-- **Ejemplo:** `Estadistica.percentil(latencias, 95)` es el p95 de las latencias.
-- **Error típico:** tomar el elemento en la posición 95 de la lista ordenada como «el p95» sin interpolar; con 100 datos ese elemento es el 96.º y queda por encima del p95.
-
-**semilla**
-- **Definición técnica:** valor inicial de un generador de números pseudoaleatorios; con la misma semilla produce la misma secuencia. En Java, `new Random(2026)`.
-- **En palabras sencillas:** el número de una receta: misma semilla, mismos «dados».
-- **Dónde se rompe la comparación:** los números no son aleatorios de verdad; no sirven para contraseñas ni tokens (para eso, `java.security.SecureRandom`).
-- **Ejemplo:** `Latencias.java` muestra el mismo `p95` en cada ejecución porque fija la semilla en la línea 3.
-- **Error típico:** no fijarla y luego no poder repetir el resultado raro que viste una vez.
-
-**sesgo de selección**
-- **Definición técnica:** error sistemático que aparece cuando la **muestra** (los datos que mides) no representa a la **población** (todos los casos que te interesan) por la forma en que se eligió.
-- **En palabras sencillas:** preguntar por la calidad del servicio solo a los clientes que volvieron a comprar.
-- **Dónde se rompe la comparación:** no desaparece midiendo más: mil mediciones sesgadas siguen sesgadas.
-- **Ejemplo:** medir la ruta solo con 50 paradas y concluir que «tarda 0.2 ms» para cualquier ruta.
-- **Error típico:** medir solo de noche, con el servidor libre, y prometer esos tiempos en hora pico.
-
-**correlación**
-- **Definición técnica:** el coeficiente de Pearson \(r\), entre \(-1\) y \(1\), mide qué tan bien una recta describe la relación entre dos variables. En este tema la calcula `correlacion(x, y)`, escrita a mano.
-- **En palabras sencillas:** si una variable sube, ¿la otra tiende a subir (\(r\) cerca de 1), a bajar (cerca de −1) o ninguna (cerca de 0)?
-- **Dónde se rompe la comparación:** correlación no implica causalidad: las dos pueden depender de una tercera variable.
-- **Ejemplo:** pedidos y retraso tienen \(r = 0.95\), pero dentro de un mismo nivel de tráfico \(r = 0.27\).
-- **Error típico:** calcularla con una lista constante: la fórmula divide 0 entre 0 y devuelve `NaN` sin avisar.
+#### Conceptos clave
+- **espacio muestral:** conjunto \(\Omega\) («omega») de todos los resultados posibles de un experimento aleatorio, es decir, de un proceso cuyo resultado no se conoce de antemano.
+- **evento:** subconjunto \(A \subseteq \Omega\) de resultados. Se dice que \(A\) ocurre si el resultado obtenido pertenece a \(A\).
 
 #### CÓMO FUNCIONA
 Hay tres caminos hacia un número, del más exacto al más realista:
@@ -1792,12 +1533,12 @@ frecuencia simulada: 0.72651
 - Línea 21: cada ruta aporta su número de fallos por su probabilidad; la suma es \(E[X] = \frac{3}{10}\).
 - Líneas 29–34: con la semilla 2026, 72 651 de 100 000 rutas simuladas salieron perfectas: 0.72651, cerca de 0.729. La semilla fija la secuencia de este generador (`java.util.Random`); otro generador con la misma semilla daría otra.
 
-> **Error común.** Calcular con decimales y comparar con `==`. `0.1 + 0.2 == 0.3` da `false` por el error de redondeo
-> del punto flotante (Módulo 1, Tema 5). Con `Fraccion.of(1, 10).mas(Fraccion.of(2, 10)).equals(Fraccion.of(3, 10))`
-> obtienes `true`.
+**Error común.** Calcular con decimales y comparar con `==`. `0.1 + 0.2 == 0.3` da `false` por el error de redondeo
+del punto flotante (Módulo 1, Tema 5). Con `Fraccion.of(1, 10).mas(Fraccion.of(2, 10)).equals(Fraccion.of(3, 10))`
+obtienes `true`.
 
-> **Buena práctica.** Cuando puedas, calcula el valor exacto **y** simula. Si la simulación se aleja mucho del cálculo,
-> uno de los dos tiene un error. Es la misma idea de la prueba basada en propiedades: dos caminos que deben coincidir.
+**Buena práctica.** Cuando puedas, calcula el valor exacto **y** simula. Si la simulación se aleja mucho del cálculo,
+uno de los dos tiene un error. Es la misma idea de la prueba basada en propiedades: dos caminos que deben coincidir.
 
 #### Problema resuelto 4.2
 El registro del trimestre tiene 1000 entregas clasificadas por clima y resultado. Calcula \(P(R \mid L)\) (retraso dado
@@ -1894,10 +1635,10 @@ en la franja de tráfico 4–5: 51 observaciones, correlación 0.27
 - `Correlacion.java`, línea 23: aun así, la correlación es 0.95.
 - `Correlacion.java`, líneas 24–26: al fijar el tráfico entre 4 y 5, la correlación cae a 0.27: casi toda la relación venía del tráfico.
 
-> **Error común.** Calcular la correlación de una variable que no cambia, por ejemplo los pedidos de días con cupo fijo.
-> `correlacion(List.of(30.0, 30.0, 30.0), List.of(12.0, 15.0, 9.0))` devuelve `NaN` («no es un número») sin ningún
-> aviso: `sxx` vale 0 y la línea 11 divide 0 entre 0. Sin variación no hay nada que relacionar; revisa que ninguna
-> lista sea constante antes de calcular.
+**Error común.** Calcular la correlación de una variable que no cambia, por ejemplo los pedidos de días con cupo fijo.
+`correlacion(List.of(30.0, 30.0, 30.0), List.of(12.0, 15.0, 9.0))` devuelve `NaN` («no es un número») sin ningún
+aviso: `sxx` vale 0 y la línea 11 divide 0 entre 0. Sin variación no hay nada que relacionar; revisa que ninguna
+lista sea constante antes de calcular.
 
 #### Problema resuelto 4.3
 El equipo afirma que la ruta «tarda 0.2 ms». Primero compara media, mediana y p95 de una muestra de latencias con cola
@@ -2048,16 +1789,16 @@ pequeño que el ruido de la máquina pesa más que el algoritmo: por eso se mide
 - `Medir.java`, líneas 15–19: 30 repeticiones por tamaño, con `System.nanoTime` (Módulo 2, Tema 2), convertidas a milisegundos.
 - `Medir.java`, líneas 20–21: p50, p95 y máximo resumen la distribución; el máximo muestra el peor caso observado.
 
-> **Error común.** Medir sin calentar. Sin la línea 10, la primera fila de una ejecución salió así:
-> `n= 50  p50=   0.21 ms  p95=  53.84 ms  máx= 114.47 ms`. Ese p95 no mide la ruta: mide a la JVM cargando clases y
-> compilando el método mientras corre. Calienta primero o descarta las primeras repeticiones.
+**Error común.** Medir sin calentar. Sin la línea 10, la primera fila de una ejecución salió así:
+`n= 50  p50=   0.21 ms  p95=  53.84 ms  máx= 114.47 ms`. Ese p95 no mide la ruta: mide a la JVM cargando clases y
+compilando el método mientras corre. Calienta primero o descarta las primeras repeticiones.
 
-> **Error común.** Calcular un percentil con una sola medición. `Estadistica.percentil(List.of(12.5), 95)` se detiene
-> con `java.lang.IllegalArgumentException: se necesitan al menos 2 datos, hay 1`, por la validación de la línea 19. Una
-> versión que devolviera `12.5` como «p95» no avisaría de nada. Reporta siempre el tamaño de la muestra junto al percentil.
+**Error común.** Calcular un percentil con una sola medición. `Estadistica.percentil(List.of(12.5), 95)` se detiene
+con `java.lang.IllegalArgumentException: se necesitan al menos 2 datos, hay 1`, por la validación de la línea 19. Una
+versión que devolviera `12.5` como «p95» no avisaría de nada. Reporta siempre el tamaño de la muestra junto al percentil.
 
-> **Rendimiento.** Reporta el p95 junto al p50. Un usuario que hace 20 peticiones por sesión tiene una probabilidad de
-> \(1 - 0.95^{20} \approx 0.64\) de sufrir al menos una petición más lenta que el p95.
+**Rendimiento.** Reporta el p95 junto al p50. Un usuario que hace 20 peticiones por sesión tiene una probabilidad de
+\(1 - 0.95^{20} \approx 0.64\) de sufrir al menos una petición más lenta que el p95.
 
 #### Checkpoint 4.1
 Si cada envío se entrega con probabilidad 0.9, de forma independiente, ¿cuál es la probabilidad de al menos un fallo
@@ -2076,8 +1817,6 @@ pedidos y retraso tienen \(r = 0.95\), pero el tráfico causa los dos; con el tr
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/discretas/probabilidad` y entra. Todos los programas de este tema usan solo la biblioteca estándar de Java.
@@ -2160,4 +1899,40 @@ mismas salidas exactas, salvo los tiempos, y puede seguir cada conclusión desde
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 10: Mapa de especializaciones](/curso/foundations/10) continuarás dentro de tu misma carpeta viva `~/labs/foundations/aurora-base` (sin empezar en carpetas desconectadas) para avanzar hacia **Ciencias de la Computación: mapa de especializaciones**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Matemáticas discretas, lógica y probabilidad para software** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Matemáticas discretas, lógica y probabilidad para software** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Matemáticas discretas, lógica y probabilidad para software** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

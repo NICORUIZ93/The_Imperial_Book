@@ -1,7 +1,5 @@
 # Módulo 6: Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos
 
-> **De dónde venimos:** En el [Módulo 5: Estilos Arquitectónicos](/curso/arquitectura/5) dejaste listo en `~/labs/arquitectura/aurora-arq`: *Simulador de fronteras de Monolito Modular y guía de migración Strangler Fig*. Seguimos trabajando dentro de **la misma carpeta `~/labs/arquitectura/aurora-arq`** de **Tienda Aurora Arquitectura (aurora-arq)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos**.
-
 ## Aprende construyendo
 
 ### Tema 1: Escalado horizontal (Stateless), Balanceadores y réplicas de lectura · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - separar lecturas pesadas hacia **read replicas** (asumiendo breve lag de replicación): Alivia a la BD primaria
 - servir assets estáticos e imágenes desde una **cdn** en el borde: Reduce 80 % de tráfico directo a tu origen
 
-> **Antes de empezar:** Escalar **verticalmente** (comprar un servidor más grande) es fácil pero tiene techo y un solo punto de fallo. Escalar **horizontalmente** (añadir 10 copias de tu servidor detrás de un Load Balancer) requiere que tu app sea **Stateless**.
+**Problema real:** Al añadir una segunda instancia del backend, los usuarios se desconectan aleatoriamente porque la sesión estaba guardada en la memoria RAM del servidor 1.
 
-> **Problema real:** Al añadir una segunda instancia del backend, los usuarios se desconectan aleatoriamente porque la sesión estaba guardada en la memoria RAM del servidor 1.
-
-> **Modelo mental:** Saca todo estado compartido fuera de la RAM de la app hacia almacenes compartidos (**Redis** para sesiones/caché, **S3/GCS** para archivos subidos, **PostgreSQL + Read Replicas** para datos). Así cualquier instancia puede atender cualquier petición.
+**Modelo mental:** Saca todo estado compartido fuera de la RAM de la app hacia almacenes compartidos (**Redis** para sesiones/caché, **S3/GCS** para archivos subidos, **PostgreSQL + Read Replicas** para datos). Así cualquier instancia puede atender cualquier petición.
 
 #### Cómo funciona
 
@@ -34,9 +30,8 @@ flowchart LR
 2. **Separar lecturas pesadas hacia **Read Replicas** (asumiendo breve lag de replicación):** Alivia a la BD primaria.
 3. **Servir assets estáticos e imágenes desde una **CDN** en el borde:** Reduce 80 % de tráfico directo a tu origen.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Stateless:** Diseño en el que una instancia de aplicación no conserva estado de usuario entre peticiones en su memoria o disco local, permitiendo que cualquier réplica atienda cualquier solicitud.
-
 
 ![Flujo animado de limitador de peticiones (Rate Limiter)](content/figures/animados/limitador-de-peticiones.svg)
 
@@ -46,8 +41,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/escalabilidad-stateless.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `docs/estilos-hibridos.md` · Comando para probarlo: `test -f docs/escalabilidad-stateless.md && echo "Checklist stateless listo"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/escalabilidad-stateless.md`:
 
@@ -66,18 +59,15 @@ test -f docs/escalabilidad-stateless.md && echo "Checklist stateless listo"
 
 Tu aplicación puede crecer de 1 a 50 instancias en segundos sin perder sesiones ni archivos.
 
-> **Salida esperada:**
-> ```text
-> Checklist stateless listo
-> ```
+**Salida esperada:**
+```text
+Checklist stateless listo
+```
 
 > **Trampa común:** Activar *Sticky Sessions* en el Load Balancer como parche permanente en lugar de externalizar sesiones a Redis: arruina el balanceo y desconecta usuarios cuando un pod se reinicia.
 
-> **Si algo falla:**
-> - **Cuello de botella #1 al escalar apps:** La base de datos SQL (conexiones). Usa un connection pooler como **PgBouncer** cuando tengas decenas de réplicas.
-
-> **Dudas frecuentes:**
-> - *¿Qué es Sharding?* Dividir una tabla gigante horizontalmente entre múltiples servidores de BD por una clave (ej. `tenantId`); úsalo solo como último recurso cuando índices, caché, particiones y réplicas ya no alcancen.
+**Si algo falla:**
+- **Cuello de botella #1 al escalar apps:** La base de datos SQL (conexiones). Usa un connection pooler como **PgBouncer** cuando tengas decenas de réplicas.
 
 #### Ejercicio verificable 1
 ¿Por qué una aplicación web que guarda sesiones de usuario en una variable en RAM impide escalar horizontalmente con limpieza?
@@ -97,11 +87,9 @@ Al terminar este tema sabrás:
 - añadir jitter al ttl (`300s + random(0..30s)`) para evitar expiraciones simultáneas masivas: Mitiga *Cache Stampede*
 - implementar cache-aside con invalidación en `src/09_cache_aside.mjs`: Verás hits, misses e invalidación real
 
-> **Antes de empezar:** Leer un catálogo de 500 productos desde PostgreSQL 10 000 veces por segundo desperdicia CPU cuando ese catálogo cambia solo 2 veces al día.
+**Problema real:** Un equipo cachea datos sin TTL ni invalidación y los usuarios ven precios viejos durante 3 días; o expira una clave popular y 5 000 peticiones golpean juntas a la BD (*Cache Stampede*).
 
-> **Problema real:** Un equipo cachea datos sin TTL ni invalidación y los usuarios ven precios viejos durante 3 días; o expira una clave popular y 5 000 peticiones golpean juntas a la BD (*Cache Stampede*).
-
-> **Modelo mental:** En **Cache-Aside (Lazy Loading)**: 1) buscas en caché; si hay *hit*, devuelves en 1 ms; 2) si hay *miss*, lees de BD, guardas en caché con **TTL + pequeño jitter** y devuelves. Al actualizar un producto, **invalidas (borras)** su clave de caché.
+**Modelo mental:** En **Cache-Aside (Lazy Loading)**: 1) buscas en caché; si hay *hit*, devuelves en 1 ms; 2) si hay *miss*, lees de BD, guardas en caché con **TTL + pequeño jitter** y devuelves. Al actualizar un producto, **invalidas (borras)** su clave de caché.
 
 #### Cómo funciona
 
@@ -116,7 +104,7 @@ flowchart LR
 2. **Añadir jitter al TTL (`300s + random(0..30s)`) para evitar expiraciones simultáneas masivas:** Mitiga *Cache Stampede*.
 3. **Implementar Cache-Aside con invalidación en `src/09_cache_aside.mjs`:** Verás hits, misses e invalidación real.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Cache-Aside:** Patrón donde la aplicación consulta primero la caché y, ante un fallo (miss), consulta la base de datos y rellena la caché con un tiempo de vida (TTL).
 - **Cache Stampede (Thundering Herd):** Fenómeno donde al expirar una clave muy solicitada miles de peticiones concurrentes golpean simultáneamente a la base de datos.
 
@@ -126,8 +114,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/09_cache_aside.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `docs/escalabilidad-stateless.md` · Comando para probarlo: `node src/09_cache_aside.mjs`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/09_cache_aside.mjs`:
 
@@ -161,19 +147,16 @@ node src/09_cache_aside.mjs
 
 La segunda lectura fue 100 % desde caché; tras actualizar el precio, la invalidación forzó una lectura fresca.
 
-> **Salida esperada:**
-> ```text
-> BD CACHE
-> Tras invalidar: BD lecturasBD: 2
-> ```
+**Salida esperada:**
+```text
+BD CACHE
+Tras invalidar: BD lecturasBD: 2
+```
 
 > **Trampa común:** Cachear datos que cambian cada segundo por usuario (como el saldo exacto durante un cobro) o confiar en caché sin definir política de evicción (`maxmemory-policy allkeys-lru` en Redis).
 
-> **Si algo falla:**
-> - **Contra Cache Stampede en claves ultra-calientes:** Usa un *singleflight lock* (solo 1 petición va a la BD mientras las demás esperan su resultado) o refresco en segundo plano antes de expirar.
-
-> **Dudas frecuentes:**
-> - *¿Qué significa LRU en caché?* *Least Recently Used*: cuando la RAM de Redis se llena, expulsa primero los elementos que llevan más tiempo sin usarse.
+**Si algo falla:**
+- **Contra Cache Stampede en claves ultra-calientes:** Usa un *singleflight lock* (solo 1 petición va a la BD mientras las demás esperan su resultado) o refresco en segundo plano antes de expirar.
 
 #### Ejercicio verificable 2
 En el patrón *Cache-Aside*, ¿qué debe hacer tu aplicación cuando modifica el precio de un producto en la base de datos?
@@ -193,11 +176,9 @@ Al terminar este tema sabrás:
 - aislar recursos con **bulkhead** (como compartimentos estancos de un barco): si el servicio de recomendaciones se cuelga, no consume los hilos del checkout: Contiene el radio de impacto
 - entender **pacelc**: incluso sin particiones (e), eliges entre baja **latencia (l)** o fuerte **consistencia (c)**: Modelo mental completo
 
-> **Antes de empezar:** En redes reales, las particiones de red (**P**) SIEMPRE ocurren tarde o temprano: un cable se corta, un switch falla o una zona de nube se aísla.
+**Problema real:** Una llamada HTTP sin timeout hacia un servicio de envíos lento bloquea los 200 hilos del servidor de Pedidos y tumba TODA la tienda online (**fallo en cascada**).
 
-> **Problema real:** Una llamada HTTP sin timeout hacia un servicio de envíos lento bloquea los 200 hilos del servidor de Pedidos y tumba TODA la tienda online (**fallo en cascada**).
-
-> **Modelo mental:** **CAP** dice que **durante una partición de red (P)** debes elegir entre **Consistencia estricta (C)** (rechazar escrituras para no divergir) o **Disponibilidad (A)** (responder con datos posiblemente desactualizados). Y para evitar fallos en cascada protege TODA llamada de red con **Timeout + Circuit Breaker + Bulkhead (aislamiento de pools)** + **Degradación elegante**.
+**Modelo mental:** **CAP** dice que **durante una partición de red (P)** debes elegir entre **Consistencia estricta (C)** (rechazar escrituras para no divergir) o **Disponibilidad (A)** (responder con datos posiblemente desactualizados). Y para evitar fallos en cascada protege TODA llamada de red con **Timeout + Circuit Breaker + Bulkhead (aislamiento de pools)** + **Degradación elegante**.
 
 #### Cómo funciona
 
@@ -210,7 +191,7 @@ flowchart LR
 2. **Aislar recursos con **Bulkhead** (como compartimentos estancos de un barco): si el servicio de recomendaciones se cuelga, no consume los hilos del checkout:** Contiene el radio de impacto.
 3. **Entender **PACELC**: incluso sin particiones (E), eliges entre baja **Latencia (L)** o fuerte **Consistencia (C)**:** Modelo mental completo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Teorema CAP:** En presencia de una partición de red (P), un sistema distribuido solo puede garantizar Consistencia lineal (C) o Disponibilidad total (A), no ambas a la vez.
 - **Bulkhead (Mamparo):** Patrón de resiliencia que aísla pools de hilos, conexiones o colas por dependencia para que un componente lento no hunda el resto de la aplicación.
 
@@ -220,8 +201,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/10_circuit_breaker.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/09_cache_aside.mjs` · Comando para probarlo: `node src/10_circuit_breaker.mjs`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/10_circuit_breaker.mjs`:
 
@@ -255,18 +234,15 @@ node src/10_circuit_breaker.mjs
 
 Tras 2 fallos seguidos, el circuito se abre (`OPEN`) y responde al instante con degradación elegante sin seguir saturando al servicio caído.
 
-> **Salida esperada:**
-> ```text
-> fallback-1 fallback-2 CIRCUITO_ABIERTO
-> ```
+**Salida esperada:**
+```text
+fallback-1 fallback-2 CIRCUITO_ABIERTO
+```
 
-> **Trampa común:** Agregar reintentos automáticos ciegos en 3 capas en cascada (Frontend ×3 -> Gateway ×3 -> Servicio ×3 = **27× tráfico multiplicado** que remata al servidor!).
+**Trampa común:** Agregar reintentos automáticos ciegos en 3 capas en cascada (Frontend ×3 -> Gateway ×3 -> Servicio ×3 = **27× tráfico multiplicado** que remata al servidor!).
 
-> **Si algo falla:**
-> - **Regla de reintentos:** Reintenta solo operaciones **idempotentes**, en **un solo nivel**, con backoff + jitter y un *retry budget* acotado.
-
-> **Dudas frecuentes:**
-> - *¿Qué es degradación elegante (Graceful Degradation)?* Si el motor de recomendaciones de IA cae, la página del producto sigue cargando perfecto mostrando «Más vendidos» en caché en lugar de un error 500.
+**Si algo falla:**
+- **Regla de reintentos:** Reintenta solo operaciones **idempotentes**, en **un solo nivel**, con backoff + jitter y un *retry budget* acotado.
 
 #### Ejercicio verificable 3
 ¿Por qué el patrón **Bulkhead** toma su nombre de los compartimentos estancos de un barco?
@@ -275,4 +251,40 @@ Tras 2 fallos seguidos, el circuito se abre (`OPEN`) y responde al instante con 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Implementación ejecutable de Cache-Aside con TTL y Rate Limiter en src/09_cache_aside.mjs* dentro de `~/labs/arquitectura/aurora-arq`. En el [Módulo 7: ADRs, C4 y Fitness](/curso/arquitectura/7) continuaremos sobre estos mismos archivos para avanzar a **Atributos de calidad, ADRs, Diagramas C4 y Fitness Functions automatizadas**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

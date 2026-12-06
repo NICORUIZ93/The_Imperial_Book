@@ -14,8 +14,6 @@ importante, comprueba con una prueba que nadie rompa la separación.
 **Esquema del módulo:** Tema 1 (el view model probado sin vista) → Tema 2 (dominio: casos de uso y repositorios) →
 Tema 3 (capas como módulos y prueba de arquitectura) → Tema 4 (composición y vistas, en el simulador) → Proyecto 45.
 
-> **De dónde venimos:** En el [Módulo 7: Combine](/curso/ios/7) cerraste *Práctica verificable de Combine*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-8`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Arquitectura MVVM**.
-
 ## Aprende construyendo
 
 ### Tema 1: El view model @Observable, probado sin vista · Intermedio · 45 min
@@ -41,49 +39,11 @@ cada cambio de lógica obliga a revisar el diseño.
 Este tema usa **`@Observable`** (Módulo 2, Tema 3), **`actor`** (Módulo 4, Tema 3) y **`@MainActor`** (Módulo 4,
 Tema 4).
 
-#### Glosario del tema
-
-**view model**
-- **Definición técnica:** clase que contiene el estado de una pantalla (lo que se muestra) y sus acciones (lo que el usuario puede hacer), sin depender de SwiftUI; la vista lo lee y le pasa los eventos.
-- **En palabras sencillas:** el guion de la pantalla; la vista es la actuación.
+#### Conceptos clave
+- **view model:** clase que contiene el estado de una pantalla (lo que se muestra) y sus acciones (lo que el usuario puede hacer), sin depender de SwiftUI; la vista lo lee y le pasa los eventos.
 - **Dónde se rompe la comparación:** no decide las reglas del negocio: las pide al dominio (Tema 2).
-- **Ejemplo:** `ListaEnviosViewModel` con `estado`, `titulo`, `visibles`, `cargar()` y `marcar(_:firma:)`.
-- **Error típico:** un view model que importa SwiftUI y devuelve `Color` o `Text`.
-
-**`@Observable`**
-- **Definición técnica:** macro del módulo `Observation` que hace que cada lectura de una propiedad quede registrada y cada escritura avise solo a quienes la leyeron.
-- **En palabras sencillas:** un tablero que avisa a cada persona solo de las casillas que miró.
+- **`@Observable`:** macro del módulo `Observation` que hace que cada lectura de una propiedad quede registrada y cada escritura avise solo a quienes la leyeron.
 - **Dónde se rompe la comparación:** las propiedades calculadas (`titulo`) no se observan por sí mismas, sino a través de las guardadas que leen (`envios`).
-- **Ejemplo:** `@MainActor @Observable public final class ListaEnviosViewModel`.
-- **Error típico:** pensar que cualquier cambio del view model redibuja todas las vistas.
-
-**`@MainActor` en el view model**
-- **Definición técnica:** aísla la clase en el actor principal: sus propiedades solo se leen y escriben desde ahí, igual que SwiftUI dibuja; las llamadas `async` al repositorio salen y vuelven a él.
-- **En palabras sencillas:** el guion se cambia en un solo escritorio, el mismo donde se actúa.
-- **Dónde se rompe la comparación:** las pruebas también tienen que estar en el actor principal (`@MainActor` en la suite).
-- **Ejemplo:** `await repositorio.pendientes()` sale del actor principal y el resultado se asigna de vuelta en él.
-- **Error típico:** quitar `@MainActor` para «arreglar» un error de compilación y abrir la puerta a carreras de datos.
-
-**estado derivado**
-- **Definición técnica:** propiedad calculada a partir de otras (`titulo` desde `envios`, `visibles` desde `envios` y `filtro`); no se guarda y por eso no puede contradecirse.
-- **En palabras sencillas:** el total de una factura: se calcula, no se escribe a mano.
-- **Dónde se rompe la comparación:** si calcularla es costoso y se lee muchas veces, conviene guardarla y actualizarla en un solo lugar.
-- **Ejemplo:** `"Ruta de hoy · \(envios.count) \(envios.count == 1 ? "pendiente" : "pendientes")"`.
-- **Error típico:** guardar `titulo` y `envios` por separado y olvidar actualizar uno.
-
-**doble de prueba**
-- **Definición técnica:** implementación del protocolo hecha para una prueba: devuelve lo que la prueba necesita y registra cómo la usaron.
-- **En palabras sencillas:** el actor de reemplazo en el ensayo.
-- **Dónde se rompe la comparación:** debe cumplir el mismo contrato que la real; si no, las pruebas mienten.
-- **Ejemplo:** `actor RepositorioFalso` con `guardados`.
-- **Error típico:** un doble que nunca falla, y por eso el estado de error nunca se prueba.
-
-**seguimiento de observación**
-- **Definición técnica:** `withObservationTracking(_:onChange:)` ejecuta un closure, anota las propiedades `@Observable` que lee y llama a `onChange` **una vez**, antes del primer cambio de cualquiera de ellas; SwiftUI lo usa al evaluar cada `body`.
-- **En palabras sencillas:** una lista de «a quién avisar» que se arma leyendo y se usa una sola vez.
-- **Dónde se rompe la comparación:** el aviso no se repite solo: para enterarse del siguiente cambio hay que volver a leer dentro de otro seguimiento.
-- **Ejemplo:** se lee `lista.titulo` dentro del seguimiento y después se asigna dos veces: el aviso sale una sola vez.
-- **Error típico:** esperar en una prueba un aviso por cada cambio y contar dos; con un solo seguimiento llega uno.
 
 #### CÓMO FUNCIONA
 
@@ -489,18 +449,18 @@ tras marcar EN-4471: avisos a la vista del título = 1
   lista; marcar avisó a la del título. Es lo que hace SwiftUI: solo redibuja lo que depende de lo que cambió.
 - Todo corrió en Linux, en milésimas de segundo, sin simulador: el view model no sabe que existe SwiftUI.
 
-> **Error común.** Hacer que el view model devuelva cosas de la interfaz (`Color`, `Image`, `Text`) «para facilitarle
-> la vida a la vista». El view model pasa a depender de SwiftUI, ya no se prueba en cualquier sistema, y la prueba
-> de arquitectura del Tema 3 lo rechaza (en la Mac se comprobó con un `import SwiftUI` provocado a propósito).
+**Error común.** Hacer que el view model devuelva cosas de la interfaz (`Color`, `Image`, `Text`) «para facilitarle
+la vida a la vista». El view model pasa a depender de SwiftUI, ya no se prueba en cualquier sistema, y la prueba
+de arquitectura del Tema 3 lo rechaza (en la Mac se comprobó con un `import SwiftUI` provocado a propósito).
 
-> **Error común.** Dejar `estado` con `set` público. Cualquier vista puede escribir `modelo.estado = .lista` sin
-> datos, y el view model deja de ser la única fuente de verdad de la pantalla.
+**Error común.** Dejar `estado` con `set` público. Cualquier vista puede escribir `modelo.estado = .lista` sin
+datos, y el view model deja de ser la única fuente de verdad de la pantalla.
 
-> **Buena práctica.** Un doble de prueba por protocolo, con la opción de fallar (`falla:`) y un registro de lo que
-> recibió (`guardados`). Con eso, cada estado de la pantalla tiene su prueba, incluido el de error.
+**Buena práctica.** Un doble de prueba por protocolo, con la opción de fallar (`falla:`) y un registro de lo que
+recibió (`guardados`). Con eso, cada estado de la pantalla tiene su prueba, incluido el de error.
 
-> **Prevenir errores.** Escribe primero la prueba del texto que verá la persona («1 pendiente», «0 pendientes»). Los
-> errores de redacción son los más visibles y los más fáciles de atrapar sin vista.
+**Prevenir errores.** Escribe primero la prueba del texto que verá la persona («1 pendiente», «0 pendientes»). Los
+errores de redacción son los más visibles y los más fáciles de atrapar sin vista.
 
 #### Checkpoint 1.1
 ¿Por qué `titulo` no necesita `@ObservationIgnored` ni nada especial para que la vista se actualice al marcar?
@@ -512,8 +472,6 @@ cuando `marcar` cambia `envios`, Observation avisa. La prueba lo muestra: 1 avis
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -617,42 +575,11 @@ que escribir archivos.
 Este tema usa **los protocolos** (Módulo 0, Tema 3), **los errores tipados** (Módulo 5, Tema 2) y **los actores**
 (Módulo 4, Tema 3).
 
-#### Glosario del tema
-
-**caso de uso**
-- **Definición técnica:** tipo del dominio que ejecuta una operación del negocio completa (validar, cambiar, guardar) usando contratos, sin saber de interfaz ni de almacenamiento.
-- **En palabras sencillas:** el procedimiento oficial de la empresa para hacer una cosa.
+#### Conceptos clave
+- **caso de uso:** tipo del dominio que ejecuta una operación del negocio completa (validar, cambiar, guardar) usando contratos, sin saber de interfaz ni de almacenamiento.
 - **Dónde se rompe la comparación:** no todo necesita uno: si la operación es solo «leer y mostrar», el view model llama al repositorio directamente.
-- **Ejemplo:** `MarcarEntregado.ejecutar(_:firma:)`.
-- **Error típico:** copiar la regla en cada view model que la necesita.
-
-**inversión de dependencias**
-- **Definición técnica:** la capa de alto nivel (dominio) define el protocolo y la de bajo nivel (datos) lo implementa; así el dominio no importa a los datos, sino al revés.
-- **En palabras sencillas:** el enchufe lo define la casa, no el electrodoméstico.
+- **inversión de dependencias:** la capa de alto nivel (dominio) define el protocolo y la de bajo nivel (datos) lo implementa; así el dominio no importa a los datos, sino al revés.
 - **Dónde se rompe la comparación:** alguien tiene que enchufar: la raíz de composición (Tema 4).
-- **Ejemplo:** `protocol RepositorioEnvios` en `Dominio`; `actor RepositorioEnviosJSON: RepositorioEnvios` en `Datos`.
-- **Error típico:** un protocolo por cada clase, aunque nadie lo reemplace nunca.
-
-**repositorio**
-- **Definición técnica:** implementación del contrato de datos que esconde de dónde salen (archivo, red, base de datos) y entrega modelos del dominio.
-- **En palabras sencillas:** el encargado de la bodega: le pides «los pendientes» y no te dice en qué estante estaban.
-- **Dónde se rompe la comparación:** no decide reglas de negocio; solo guarda y entrega.
-- **Ejemplo:** `RepositorioEnviosJSON.pendientes()`.
-- **Error típico:** un repositorio que devuelve el DTO en lugar del modelo del dominio.
-
-**DTO**
-- **Definición técnica:** *data transfer object*: la forma exacta del dato en el borde (JSON con `snake_case`, estados como texto), con su traducción al modelo del dominio, que puede fallar.
-- **En palabras sencillas:** el formulario tal como llega, antes de pasarlo al sistema.
-- **Dónde se rompe la comparación:** no es otra copia del modelo: existe porque el borde y el dominio cambian por razones distintas.
-- **Ejemplo:** `EnvioDTO` con `firmado_por` y `estado: String`.
-- **Error típico:** hacer `Envio: Codable` y atar el dominio al formato del archivo.
-
-**`actor` como repositorio**
-- **Definición técnica:** un `actor` serializa el acceso a su estado; si el repositorio es un actor, dos `guardar` simultáneos no leen y escriben el archivo a la vez.
-- **En palabras sencillas:** una sola ventanilla para la bodega.
-- **Dónde se rompe la comparación:** protege dentro del proceso; otro proceso que escriba el mismo archivo no se entera.
-- **Ejemplo:** `public actor RepositorioEnviosJSON: RepositorioEnvios`.
-- **Error típico:** una `class` con un `var` cache y llamadas desde varias tareas.
 
 #### CÓMO FUNCIONA
 
@@ -1066,19 +993,19 @@ archivo con estado «devuelto» → almacenamiento("estado desconocido «devuelt
 - La salida viene en dos bloques porque `swift test` ejecuta por separado cada módulo de pruebas
   (`PresentacionTests` y `DominioTests`).
 
-> **Error común.** Copiar la regla en el view model del detalle «porque ahí se ve el botón». Dos copias de una regla
-> terminan siendo dos reglas distintas; con el caso de uso, la prueba `confirmarUnFragil` comprueba que el detalle
-> rechaza la firma de espacios con el mismo texto que la lista.
+**Error común.** Copiar la regla en el view model del detalle «porque ahí se ve el botón». Dos copias de una regla
+terminan siendo dos reglas distintas; con el caso de uso, la prueba `confirmarUnFragil` comprueba que el detalle
+rechaza la firma de espacios con el mismo texto que la lista.
 
-> **Error común.** Hacer `Envio: Codable` con `CodingKeys` en `snake_case` para «ahorrarse» el DTO. El modelo del
-> dominio queda atado al formato del archivo; cuando los datos vengan de la red con otros nombres, hay que tocar el
-> dominio.
+**Error común.** Hacer `Envio: Codable` con `CodingKeys` en `snake_case` para «ahorrarse» el DTO. El modelo del
+dominio queda atado al formato del archivo; cuando los datos vengan de la red con otros nombres, hay que tocar el
+dominio.
 
-> **Buena práctica.** Crea un caso de uso cuando una operación tiene una regla y se usa desde más de un lugar, o
-> cuando combina varias fuentes. Para «leer y mostrar», el view model llama al repositorio y basta.
+**Buena práctica.** Crea un caso de uso cuando una operación tiene una regla y se usa desde más de un lugar, o
+cuando combina varias fuentes. Para «leer y mostrar», el view model llama al repositorio y basta.
 
-> **Prevenir errores.** Prueba el caso de uso con el repositorio real y archivos temporales, y los view models con
-> el doble. Así cada prueba revisa una cosa y, si falla, sabes en qué capa buscar.
+**Prevenir errores.** Prueba el caso de uso con el repositorio real y archivos temporales, y los view models con
+el doble. Así cada prueba revisa una cosa y, si falla, sabes en qué capa buscar.
 
 #### Checkpoint 2.1
 ¿Cuándo MVVM solo no alcanza en esta app, y qué se agregó?
@@ -1091,8 +1018,6 @@ pantalla, pero no dice dónde van las reglas compartidas; para eso se agregó la
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Extrae la regla
 Crea `MarcarEntregado.swift` en `Dominio` y cambia `marcar` del view model para usarlo.
@@ -1161,42 +1086,11 @@ cree su propio repositorio.
 
 Este tema usa **los módulos y `import`** (Módulo 0) y **las pruebas con Swift Testing** (Módulo 0).
 
-#### Glosario del tema
-
-**módulo**
-- **Definición técnica:** unidad de compilación de Swift (un *target* de SwiftPM o de Xcode); lo `internal` solo se ve dentro, y para usar lo `public` de otro hace falta `import`.
-- **En palabras sencillas:** un edificio con su puerta: lo de adentro no se ve desde la calle.
+#### Conceptos clave
+- **módulo:** unidad de compilación de Swift (un *target* de SwiftPM o de Xcode); lo `internal` solo se ve dentro, y para usar lo `public` de otro hace falta `import`.
 - **Dónde se rompe la comparación:** la puerta existe, pero la llave (la dependencia declarada) no siempre se revisa, como se ve abajo.
-- **Ejemplo:** `Dominio`, `Datos`, `Presentacion`.
-- **Error típico:** marcar todo `public` «por si acaso».
-
-**dependencia declarada**
-- **Definición técnica:** en `Package.swift`, la lista `dependencies:` de cada *target*; decide el orden de compilación y con qué se enlaza.
-- **En palabras sencillas:** la lista de edificios a los que cada uno tiene llave.
+- **dependencia declarada:** en `Package.swift`, la lista `dependencies:` de cada *target*; decide el orden de compilación y con qué se enlaza.
 - **Dónde se rompe la comparación:** con el sistema de compilación por defecto de SwiftPM 6.4, un `import` no declarado de un módulo **ya compilado** puede pasar (se comprueba abajo).
-- **Ejemplo:** `.target(name: "Presentacion", dependencies: ["Dominio"])`.
-- **Error típico:** agregar la dependencia en `Package.swift` para que el error desaparezca.
-
-**regla de dependencia**
-- **Definición técnica:** qué capa puede importar a cuál: el dominio a nadie (salvo Foundation); los datos y la presentación al dominio; las vistas a la presentación y al dominio; solo la composición a todos.
-- **En palabras sencillas:** quién puede llamar a quién.
-- **Dónde se rompe la comparación:** una regla escrita en un documento no se cumple sola.
-- **Ejemplo:** «`Presentacion` no importa `Datos`».
-- **Error típico:** un `import` «temporal» que se queda.
-
-**prueba de arquitectura**
-- **Definición técnica:** prueba que lee el código fuente (aquí, las líneas `import` de cada módulo y los nombres que usan las vistas) y falla si una capa usa algo que no le está permitido.
-- **En palabras sencillas:** el inspector de obra que revisa los planos en cada cambio.
-- **Dónde se rompe la comparación:** revisa dependencias, no calidad: código malo con buenos `import` pasa.
-- **Ejemplo:** `ArquitecturaTests`.
-- **Error típico:** escribirla una vez y no ejecutarla en el CI.
-
-**app de un solo módulo**
-- **Definición técnica:** un *target* de app de Xcode con todos sus archivos en el mismo módulo: entre sus carpetas no hay `import`, todo lo `internal` se ve desde cualquier archivo.
-- **En palabras sencillas:** un edificio de planta abierta con las oficinas marcadas con cinta en el piso.
-- **Dónde se rompe la comparación:** la cinta no detiene a nadie; la prueba tiene que revisar los nombres.
-- **Ejemplo:** `app/App/Vistas/` y `app/App/Composicion/` en el mismo módulo `EnviosApp`.
-- **Error típico:** creer que las carpetas de Xcode separan algo.
 
 #### CÓMO FUNCIONA
 
@@ -1747,18 +1641,18 @@ vistas: ["DetalleEnvio.swift", "PantallaEnvios.swift"] · nombres prohibidos: ["
   SwiftUI existe), y la prueba la rechazó: «VIOLACIÓN: nucleo-violacion/Sources/Presentacion/ListaEnviosViewModel.swift
   (Presentacion) importa SwiftUI». La otra prueba, la de las vistas, siguió pasando.
 
-> **Error común.** Confiar en que los módulos de SwiftPM hacen cumplir las capas por sí solos. Como se vio, un
-> `import` no declarado puede compilar según lo que ya esté en `.build`, y el error que aparece después (un símbolo
-> sin definir al enlazar) no apunta al `import` culpable.
+**Error común.** Confiar en que los módulos de SwiftPM hacen cumplir las capas por sí solos. Como se vio, un
+`import` no declarado puede compilar según lo que ya esté en `.build`, y el error que aparece después (un símbolo
+sin definir al enlazar) no apunta al `import` culpable.
 
-> **Error común.** Creer que las carpetas de un proyecto de Xcode separan capas. En una app de un solo módulo, una
-> vista puede crear un `RepositorioEnviosJSON` sin ningún `import`; solo una revisión de nombres lo detecta.
+**Error común.** Creer que las carpetas de un proyecto de Xcode separan capas. En una app de un solo módulo, una
+vista puede crear un `RepositorioEnviosJSON` sin ningún `import`; solo una revisión de nombres lo detecta.
 
-> **Buena práctica.** Ejecuta la prueba de arquitectura con las demás, en cada pull request, y compila desde cero en
-> el CI. Las dos cosas juntas atrapan lo que el compilador incremental deja pasar.
+**Buena práctica.** Ejecuta la prueba de arquitectura con las demás, en cada pull request, y compila desde cero en
+el CI. Las dos cosas juntas atrapan lo que el compilador incremental deja pasar.
 
-> **Prevenir errores.** Cuando una regla estorbe de verdad, cámbiala en la tabla de la prueba y en `Package.swift`
-> en el mismo pull request, con una explicación. No la saltes con un `import` «temporal».
+**Prevenir errores.** Cuando una regla estorbe de verdad, cámbiala en la tabla de la prueba y en `Package.swift`
+en el mismo pull request, con una explicación. No la saltes con un `import` «temporal».
 
 #### Checkpoint 3.1
 ¿Por qué la prueba no necesita compilar el código que revisa, y qué ventaja tiene eso?
@@ -1770,8 +1664,6 @@ ejecute en Linux, donde ese código ni siquiera compilaría, y revisa las vistas
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe la prueba
 Crea `ArquitecturaTests.swift` y ejecuta `swift test --filter ArquitecturaTests`.
@@ -1844,42 +1736,11 @@ vistas, que es justo lo que la prueba del Tema 3 prohíbe.
 Este tema usa **`@State`, `@Bindable` y los enlaces** (Módulo 2), **`NavigationStack`** (Módulo 3) y **la pantalla
 con estados** (Módulo 5, Tema 4).
 
-#### Glosario del tema
-
-**raíz de composición**
-- **Definición técnica:** el único lugar que conoce las implementaciones concretas (`RepositorioEnviosJSON`, la ruta del archivo) y crea los objetos conectados; en SwiftUI, el `App`.
-- **En palabras sencillas:** el tablero eléctrico de la casa.
+#### Conceptos clave
+- **raíz de composición:** el único lugar que conoce las implementaciones concretas (`RepositorioEnviosJSON`, la ruta del archivo) y crea los objetos conectados; en SwiftUI, el `App`.
 - **Dónde se rompe la comparación:** puede importar todas las capas, y por eso debe ser pequeña y sin lógica.
-- **Ejemplo:** `EnviosApp.init()`.
-- **Error típico:** crear repositorios dentro de las vistas.
-
-**`@State` con un `@Observable`**
-- **Definición técnica:** guardar el view model en `@State` hace que SwiftUI lo conserve mientras la vista exista, aunque el `body` se evalúe muchas veces.
-- **En palabras sencillas:** el guion se guarda en el camerino, no se reimprime en cada función.
+- **`@State` con un `@Observable`:** guardar el view model en `@State` hace que SwiftUI lo conserve mientras la vista exista, aunque el `body` se evalúe muchas veces.
 - **Dónde se rompe la comparación:** si quien crea la vista le pasa otro view model, `@State` conserva el primero.
-- **Ejemplo:** `@State private var modelo: ListaEnviosViewModel`.
-- **Error típico:** crear el view model dentro del `body`.
-
-**enlace a un view model**
-- **Definición técnica:** `$modelo.filtro` es un `Binding<String>` hacia una propiedad escribible del view model; con `@State` (o `@Bindable`), SwiftUI lo deriva por *key path*.
-- **En palabras sencillas:** un cable directo entre la caja de búsqueda y el guion.
-- **Dónde se rompe la comparación:** solo para propiedades con `set` público; `estado` no se puede enlazar, y está bien.
-- **Ejemplo:** `.searchable(text: $modelo.filtro)`.
-- **Error típico:** copiar el texto a un `@State` local y sincronizarlo a mano.
-
-**fábrica de view models**
-- **Definición técnica:** una función que recibe lo que solo la vista conoce (el envío tocado) y devuelve el view model ya conectado; la crea la composición y la vista solo la llama.
-- **En palabras sencillas:** un formulario prellenado: la vista solo pone el nombre.
-- **Dónde se rompe la comparación:** si crece mucho, se convierte en un contenedor de dependencias; aquí es una sola función.
-- **Ejemplo:** `detalle: @MainActor (Envio) -> DetalleEnvioViewModel`.
-- **Error típico:** pasar el repositorio a la vista para que ella cree el view model del detalle.
-
-**vista pasiva**
-- **Definición técnica:** vista que solo transforma el estado del view model en elementos de interfaz y convierte los gestos en llamadas a sus acciones; no tiene reglas ni accesos a datos.
-- **En palabras sencillas:** el escenario: muestra lo que dice el guion.
-- **Dónde se rompe la comparación:** sí decide cosas de presentación (colores, disposición, qué símbolo usar), que no son del negocio.
-- **Ejemplo:** `.disabled(!modelo.puedeConfirmar)` en lugar de repetir la condición de la firma.
-- **Error típico:** un `if envio.fragil && firma.isEmpty` en la vista.
 
 #### CÓMO FUNCIONA
 
@@ -2302,19 +2163,19 @@ $ cat "<contenedor de la app>/Library/Application Support/envios.json"
 - No hubo una tercera ronda en la Mac para comprobar una corrección. La corrección se propone en el Ejercicio
   verificable 3.
 
-> **Error común.** Dar por buena una prueba de captura porque pasó. Las cinco de la lista pasaron y las cinco
-> muestran «Cargando…»: la vista vuelve a cargar al aparecer (`.task`) y pisa el estado que la prueba había
-> preparado. Una captura se revisa mirándola, como cualquier otra pantalla.
+**Error común.** Dar por buena una prueba de captura porque pasó. Las cinco de la lista pasaron y las cinco
+muestran «Cargando…»: la vista vuelve a cargar al aparecer (`.task`) y pisa el estado que la prueba había
+preparado. Una captura se revisa mirándola, como cualquier otra pantalla.
 
-> **Error común.** Pasar el repositorio a la vista «solo para crear el detalle». La vista queda dependiendo de la
-> capa de datos, y la prueba de arquitectura lo marca si el tipo concreto aparece en `Vistas/`.
+**Error común.** Pasar el repositorio a la vista «solo para crear el detalle». La vista queda dependiendo de la
+capa de datos, y la prueba de arquitectura lo marca si el tipo concreto aparece en `Vistas/`.
 
-> **Buena práctica.** Captura los estados con un doble del repositorio, no con la app real: cada estado se produce
-> en milisegundos y siempre igual, y la app real queda para una sola captura de punta a punta. Si la vista carga
-> sola al aparecer, el estado preparado tiene que sobrevivir a esa carga (Ejercicio verificable 3).
+**Buena práctica.** Captura los estados con un doble del repositorio, no con la app real: cada estado se produce
+en milisegundos y siempre igual, y la app real queda para una sola captura de punta a punta. Si la vista carga
+sola al aparecer, el estado preparado tiene que sobrevivir a esa carga (Ejercicio verificable 3).
 
-> **Prevenir errores.** Mantén la raíz de composición sin lógica: crear y conectar. Si aparece un `if` de negocio
-> en `EnviosApp`, va a un caso de uso.
+**Prevenir errores.** Mantén la raíz de composición sin lógica: crear y conectar. Si aparece un `if` de negocio
+en `EnviosApp`, va a un caso de uso.
 
 #### Checkpoint 4.1
 ¿Qué tendrías que cambiar para que los envíos vengan del servidor del Módulo 5 en lugar del archivo JSON?
@@ -2327,8 +2188,6 @@ cambian, y la prueba de arquitectura vigila que el cambio no se filtre a otra ca
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la app
 En Xcode, `EnviosApp` (iOS 18, SwiftUI, Swift Testing). Agrega las carpetas `Dominio`, `Datos` y `Presentacion`
@@ -2421,4 +2280,40 @@ reglas y una línea por cada caso de uso (qué regla tiene y qué pantallas lo u
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 9: Testing](/curso/ios/9) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Testing en iOS**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Arquitectura MVVM y capas** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Arquitectura MVVM y capas** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Arquitectura MVVM y capas** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

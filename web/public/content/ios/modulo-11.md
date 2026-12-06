@@ -15,8 +15,6 @@ Este módulo recorre ese camino con la app de reparto.
 **Esquema del módulo:** Tema 1 (versiones y entornos con `.xcconfig`) → Tema 2 (ícono y pantalla de inicio) → Tema 3
 (firma, perfiles y archivo) → Tema 4 (manifiesto de privacidad, TestFlight y revisión) → Proyecto 48.
 
-> **De dónde venimos:** En el [Módulo 10: Performance y HIG](/curso/ios/10) cerraste *Práctica verificable de Performance y HIG*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-11`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Publicación en App Store**.
-
 ## Aprende construyendo
 
 ### Tema 1: Versiones, número de compilación y entornos con `.xcconfig` · Intermedio · 45 min
@@ -42,42 +40,11 @@ la de producción en el mismo teléfono, porque tienen el mismo identificador.
 
 Este tema usa **`Comparable` y `struct`** (Módulo 0) y **las pruebas alojadas en la app** (Módulo 9).
 
-#### Glosario del tema
-
-**versión (`CFBundleShortVersionString`)**
-- **Definición técnica:** según la [documentación de Apple](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleshortversionstring), texto visible para la persona con formato obligatorio de tres enteros separados por puntos (mayor.menor.parche), solo dígitos y puntos; en Xcode es el ajuste `MARKETING_VERSION`.
-- **En palabras sencillas:** el número que sale en la App Store: «1.4.0».
+#### Conceptos clave
+- **versión (`CFBundleShortVersionString`):** según la [documentación de Apple](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleshortversionstring), texto visible para la persona con formato obligatorio de tres enteros separados por puntos (mayor.menor.parche), solo dígitos y puntos; en Xcode es el ajuste `MARKETING_VERSION`.
 - **Dónde se rompe la comparación:** aunque parezca texto, se compara como números: 1.10.0 es mayor que 1.9.0.
-- **Ejemplo:** `MARKETING_VERSION = 1.4.0` en `Base.xcconfig`.
-- **Error típico:** «1.4», «v1.4.0» o «1.4.0-beta».
-
-**número de compilación (`CFBundleVersion`)**
-- **Definición técnica:** según la [documentación de Apple](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleversion), texto de uno a tres enteros separados por puntos (los que faltan valen cero) que identifica una compilación concreta; lo exige la App Store. En Xcode es `CURRENT_PROJECT_VERSION`.
-- **En palabras sencillas:** el número de la tanda: la 1.4.0 puede tener las tandas 37, 38, 39…
+- **número de compilación (`CFBundleVersion`):** según la [documentación de Apple](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleversion), texto de uno a tres enteros separados por puntos (los que faltan valen cero) que identifica una compilación concreta; lo exige la App Store. En Xcode es `CURRENT_PROJECT_VERSION`.
 - **Dónde se rompe la comparación:** no lo ve la persona usuaria, pero sí App Store Connect: cada subida de la misma versión necesita uno mayor.
-- **Ejemplo:** `CURRENT_PROJECT_VERSION = 37`.
-- **Error típico:** subir dos veces la 37 de la 1.4.0 (App Store Connect la rechaza como subida repetida, el error que los foros de Apple reportan como «ITMS-4238: Redundant Binary Upload»).
-
-**configuración de compilación**
-- **Definición técnica:** conjunto de ajustes con nombre (Debug, Release y las que agregues, como Staging) con el que Xcode compila; `xcodebuild -configuration Staging` elige una.
-- **En palabras sencillas:** la receta del mismo plato en versión «para probar» y «para servir».
-- **Dónde se rompe la comparación:** no cambia el código fuente, solo los ajustes; si necesitas otro código, usa `#if` con una condición de compilación.
-- **Ejemplo:** Staging tiene otro identificador (`com.academia.reparto.staging`) y otro nombre («Reparto β»).
-- **Error típico:** un `if entorno == "pruebas"` en el código con el valor escrito a mano.
-
-**archivo `.xcconfig`**
-- **Definición técnica:** archivo de texto con líneas `AJUSTE = valor` que se asigna a una configuración; admite `#include`, `$(OTRO_AJUSTE)` y comentarios con `//` ([documentación de Xcode](https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project)).
-- **En palabras sencillas:** la receta escrita en un papel que se revisa como el código.
-- **Dónde se rompe la comparación:** según esa documentación, Xcode aplica primero los ajustes del proyecto, después el `.xcconfig` y **al final los del objetivo**: un valor puesto en la pestaña Build Settings del objetivo gana sobre el archivo.
-- **Ejemplo:** `Staging.xcconfig` incluye `Base.xcconfig` y cambia solo cuatro líneas.
-- **Error típico:** escribir `https://` en un `.xcconfig`: `//` empieza un comentario y la URL queda en `https:`.
-
-**sustitución en `Info.plist`**
-- **Definición técnica:** al compilar, Xcode reemplaza `$(AJUSTE)` en el `Info.plist` por el valor del ajuste, y la app lo lee con `Bundle.main.object(forInfoDictionaryKey:)` o `infoDictionary`.
-- **En palabras sencillas:** el `.xcconfig` llena los espacios en blanco del formulario.
-- **Dónde se rompe la comparación:** los valores quedan en texto plano dentro de la app: nada de secretos ahí.
-- **Ejemplo:** `<string>$(URL_SERVIDOR)</string>` → `https://api.reparto.example` en Release.
-- **Error típico:** leer el valor en cada pantalla en lugar de validarlo una vez al arrancar (`ConfiguracionEntorno`).
 
 #### CÓMO FUNCIONA
 
@@ -690,19 +657,19 @@ Sources/P/Datos.swift:2:5: error: let 'infoBuena' is not concurrency-safe becaus
   una constante global de ese tipo podría leerse desde dos hilos. En las pruebas del revisor, esos diccionarios son
   variables calculadas (`var infoBuena: [String: Any] { … }`), que se crean de nuevo en cada uso.
 
-> **Error común.** Escribir una URL tal cual en un `.xcconfig`. Todo lo que sigue a `//` es comentario, la URL queda
-> en `https:` y la app compila sin quejarse. Escríbela `https:/$()/api.reparto.example`, y valida la URL al arrancar
-> (`ConfiguracionEntorno` da `urlCortada`).
+**Error común.** Escribir una URL tal cual en un `.xcconfig`. Todo lo que sigue a `//` es comentario, la URL queda
+en `https:` y la app compila sin quejarse. Escríbela `https:/$()/api.reparto.example`, y valida la URL al arrancar
+(`ConfiguracionEntorno` da `urlCortada`).
 
-> **Error común.** Dejar `MARKETING_VERSION` o `PRODUCT_BUNDLE_IDENTIFIER` en la pestaña Build Settings del objetivo
-> después de crear los `.xcconfig`. Los ajustes del objetivo se aplican al final y ganan: cambias el archivo y la
-> compilación no se entera. Borra el valor del objetivo (tecla Suprimir sobre el ajuste) para que herede del archivo.
+**Error común.** Dejar `MARKETING_VERSION` o `PRODUCT_BUNDLE_IDENTIFIER` en la pestaña Build Settings del objetivo
+después de crear los `.xcconfig`. Los ajustes del objetivo se aplican al final y ganan: cambias el archivo y la
+compilación no se entera. Borra el valor del objetivo (tecla Suprimir sobre el ajuste) para que herede del archivo.
 
-> **Buena práctica.** Dale a cada entorno su identificador y su nombre visible («Reparto β»). Se pueden instalar las
-> dos en el mismo teléfono, y nadie confunde la de pruebas con la real.
+**Buena práctica.** Dale a cada entorno su identificador y su nombre visible («Reparto β»). Se pueden instalar las
+dos en el mismo teléfono, y nadie confunde la de pruebas con la real.
 
-> **Prevenir errores.** Revisa los ajustes finales con `xcodebuild -showBuildSettings -configuration Release` antes
-> de archivar, y haz que la app valide su configuración al arrancar en una prueba como `CompilacionTests`.
+**Prevenir errores.** Revisa los ajustes finales con `xcodebuild -showBuildSettings -configuration Release` antes
+de archivar, y haz que la app valide su configuración al arrancar en una prueba como `CompilacionTests`.
 
 #### Checkpoint 1.1
 La última subida fue la 1.4.0 (37). ¿Se puede subir la 1.4.0 (37.1)? ¿Y la 1.3.9 (40)?
@@ -714,8 +681,6 @@ publicada, sin importar el número de compilación.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -794,42 +759,11 @@ del iPhone se ve con un fondo negro inesperado.
 
 Este tema usa **las pautas de interfaz (HIG)** (Módulo 10) y **los `.xcconfig`** (Tema 1).
 
-#### Glosario del tema
-
-**catálogo de recursos**
-- **Definición técnica:** carpeta `.xcassets` con subcarpetas por recurso (`.appiconset`, `.colorset`, `.imageset`), cada una con un `Contents.json` que describe sus variantes; Xcode la compila a `Assets.car`.
-- **En palabras sencillas:** el cajón organizado de imágenes y colores de la app.
+#### Conceptos clave
+- **catálogo de recursos:** carpeta `.xcassets` con subcarpetas por recurso (`.appiconset`, `.colorset`, `.imageset`), cada una con un `Contents.json` que describe sus variantes; Xcode la compila a `Assets.car`.
 - **Dónde se rompe la comparación:** no es una carpeta que la app lee: se compila a un formato propio, y algunos recursos (el ícono) salen también como archivos sueltos.
-- **Ejemplo:** `App/Assets.xcassets` con `AppIcon`, `ColorInicio` y `LogoInicio`.
-- **Error típico:** poner las imágenes sueltas en el paquete y cargarlas por ruta.
-
-**ícono de una sola imagen**
-- **Definición técnica:** según la [documentación de Xcode](https://developer.apple.com/documentation/xcode/configuring-your-app-icon), iOS puede generar todas las variantes del ícono a partir de una imagen de 1024 × 1024; el ajuste `ASSETCATALOG_COMPILER_APPICON_NAME` dice cuál usar. Xcode también ofrece Icon Composer para íconos con capas.
-- **En palabras sencillas:** una foto grande y Xcode saca todos los tamaños.
+- **ícono de una sola imagen:** según la [documentación de Xcode](https://developer.apple.com/documentation/xcode/configuring-your-app-icon), iOS puede generar todas las variantes del ícono a partir de una imagen de 1024 × 1024; el ajuste `ASSETCATALOG_COMPILER_APPICON_NAME` dice cuál usar. Xcode también ofrece Icon Composer para íconos con capas.
 - **Dónde se rompe la comparación:** a tamaños pequeños los detalles finos se pierden; si hace falta, se puede dar una imagen por tamaño.
-- **Ejemplo:** `icono.png`, 1024 × 1024, RGB sin canal alfa.
-- **Error típico:** un ícono con transparencia o con las esquinas ya redondeadas (el sistema aplica su propia máscara).
-
-**variantes de apariencia**
-- **Definición técnica:** en iOS y iPadOS, el ícono admite estilos claro, oscuro y tintado; la documentación pide la variante oscura con fondo transparente (el sistema pone el fondo) y la tintada en escala de grises.
-- **En palabras sencillas:** la misma camiseta en tres colores según la luz.
-- **Dónde se rompe la comparación:** si no das las variantes, el sistema genera un tratamiento automático.
-- **Ejemplo:** `icono-oscuro.png` con `"appearance": "luminosity", "value": "dark"`.
-- **Error típico:** usar la misma imagen opaca para la variante oscura.
-
-**`UILaunchScreen`**
-- **Definición técnica:** clave del `Info.plist` (iOS 14+) que define la pantalla de inicio sin storyboard: `UIColorName` (un color del catálogo), `UIImageName` (una imagen) y barras opcionales ([documentación](https://developer.apple.com/documentation/bundleresources/information-property-list/uilaunchscreen)).
-- **En palabras sencillas:** el telón que el sistema muestra mientras la app abre.
-- **Dónde se rompe la comparación:** no ejecuta código ni puede animarse: es estática y la dibuja el sistema ([cómo especificarla](https://developer.apple.com/documentation/xcode/specifying-your-apps-launch-screen)).
-- **Ejemplo:** fondo `ColorInicio` (azul, con variante oscura) y la caja blanca `LogoInicio`.
-- **Error típico:** `INFOPLIST_KEY_UILaunchScreen_Generation = YES` y además una clave `UILaunchScreen` propia: hay que elegir una.
-
-**arranque**
-- **Definición técnica:** el tiempo desde que la persona toca el ícono hasta el primer cuadro de la app; mientras tanto se ve la pantalla de inicio.
-- **En palabras sencillas:** lo que tarda en abrir la puerta.
-- **Dónde se rompe la comparación:** la pantalla de inicio no debe alargarlo: si la app tarda, el problema es el arranque, no el telón.
-- **Ejemplo:** la escena `arranque-lento` duerme 4 s en `init` para poder fotografiar el telón.
-- **Error típico:** trabajo pesado y síncrono en el `init` de la app: la persona mira el telón mientras tanto.
 
 #### CÓMO FUNCIONA
 
@@ -1067,20 +1001,20 @@ $ plutil -p "$APP/Info.plist" | grep -E "CFBundle(ShortVersionString|Version|Ide
 - **La pantalla de inicio:** al segundo se ve el telón (el `init` sigue dormido); a los 7 s ya está la primera
   pantalla. El sistema dibujó el telón solo con las dos claves: no hay storyboard ni código.
 
-> **Error común.** Un ícono con transparencia. Exporta el PNG sin canal alfa (en el ícono fuente de este tema,
-> `RGB`, no `RGBA`). La variante oscura es la excepción: ahí la documentación pide fondo transparente.
+**Error común.** Un ícono con transparencia. Exporta el PNG sin canal alfa (en el ícono fuente de este tema,
+`RGB`, no `RGBA`). La variante oscura es la excepción: ahí la documentación pide fondo transparente.
 
-> **Error común.** Convertir la pantalla de inicio en una presentación con el logo «unos segundos». La documentación
-> de Xcode la describe como algo que aparece al instante y se reemplaza rápido por la primera pantalla, y pide que
-> se parezca a esa primera pantalla. Un `sleep` en el arranque, como el de la escena de este tema, solo sirve para
-> fotografiarla.
+**Error común.** Convertir la pantalla de inicio en una presentación con el logo «unos segundos». La documentación
+de Xcode la describe como algo que aparece al instante y se reemplaza rápido por la primera pantalla, y pide que
+se parezca a esa primera pantalla. Un `sleep` en el arranque, como el de la escena de este tema, solo sirve para
+fotografiarla.
 
-> **Buena práctica.** Usa para la pantalla de inicio el mismo color de fondo que la primera pantalla, con variante
-> oscura en el catálogo, para que el paso del telón a la app no se note.
+**Buena práctica.** Usa para la pantalla de inicio el mismo color de fondo que la primera pantalla, con variante
+oscura en el catálogo, para que el paso del telón a la app no se note.
 
-> **Prevenir errores.** Después de cambiar el ícono o la pantalla de inicio, revisa el `Info.plist` de la app
-> compilada con `plutil -p`, como `mac.sh`. Si falta `CFBundleIcons`, el ajuste del nombre del ícono no coincide con
-> el catálogo.
+**Prevenir errores.** Después de cambiar el ícono o la pantalla de inicio, revisa el `Info.plist` de la app
+compilada con `plutil -p`, como `mac.sh`. Si falta `CFBundleIcons`, el ajuste del nombre del ícono no coincide con
+el catálogo.
 
 #### Checkpoint 2.1
 La app muestra la pantalla de inicio durante 4 segundos en la escena `arranque-lento`. ¿Qué la está alargando: el
@@ -1093,8 +1027,6 @@ primer cuadro, y el primer cuadro no llega hasta que `init` termina.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El catálogo
 Crea `Assets.xcassets` con `AppIcon` (una imagen de 1024 × 1024 y su variante oscura), `ColorInicio` y
@@ -1166,42 +1098,11 @@ certificado se pierde.
 Este tema usa **las configuraciones de compilación** (Tema 1) y **la línea de órdenes de Xcode** (`xcodebuild`,
 Módulo 9).
 
-#### Glosario del tema
-
-**equipo**
-- **Definición técnica:** la cuenta (persona u organización) a la que pertenecen los certificados, los identificadores y los perfiles; se identifica con un *Team ID* de diez caracteres (`DEVELOPMENT_TEAM`). Con un Apple Account sin membresía, Xcode lo muestra como «Personal Team».
-- **En palabras sencillas:** la empresa a cuyo nombre se firma.
+#### Conceptos clave
+- **equipo:** la cuenta (persona u organización) a la que pertenecen los certificados, los identificadores y los perfiles; se identifica con un *Team ID* de diez caracteres (`DEVELOPMENT_TEAM`). Con un Apple Account sin membresía, Xcode lo muestra como «Personal Team».
 - **Dónde se rompe la comparación:** según [Apple](https://developer.apple.com/support/compare-memberships), el equipo personal gratuito sí instala en tus dispositivos, pero con límites (hasta 10 identificadores de app y 3 dispositivos, que vencen a los 7 días) y sin TestFlight ni App Store.
-- **Ejemplo:** el error «Signing for "Reparto" requires a development team» de este tema.
-- **Error típico:** publicar con el equipo personal de alguien que luego se va.
-
-**identidad de firma (certificado + clave privada)**
-- **Definición técnica:** un certificado emitido por Apple (de desarrollo o de distribución) junto con su clave privada en el llavero de la Mac; `codesign` la usa para firmar el binario.
-- **En palabras sencillas:** el sello y la mano que lo pone: el certificado sin la clave privada no sirve.
+- **identidad de firma (certificado + clave privada):** un certificado emitido por Apple (de desarrollo o de distribución) junto con su clave privada en el llavero de la Mac; `codesign` la usa para firmar el binario.
 - **Dónde se rompe la comparación:** hoy Xcode puede usar certificados administrados en la nube y no siempre hace falta exportar nada; si se exporta, es un `.p12` con contraseña que hay que cuidar como una llave maestra ([Apple](https://developer.apple.com/documentation/xcode/sharing-your-teams-signing-certificates)).
-- **Ejemplo:** `security find-identity -v -p codesigning` cuenta las identidades de la Mac.
-- **Error típico:** enviar el `.p12` y su contraseña en el mismo correo.
-
-**perfil de aprovisionamiento**
-- **Definición técnica:** archivo firmado por Apple que une un identificador de app, un equipo, certificados, capacidades (*entitlements*) y, en desarrollo o *ad hoc*, una lista de dispositivos; va dentro del `.app` como `embedded.mobileprovision`.
-- **En palabras sencillas:** el permiso que dice «esta app, de este equipo, puede correr en estos teléfonos con estos poderes».
-- **Dónde se rompe la comparación:** el de App Store no lista dispositivos: la tienda reemplaza la firma de distribución por la suya.
-- **Ejemplo:** con firma automática, Xcode lo crea y lo renueva solo.
-- **Error típico:** agregar una capacidad (notificaciones, iCloud) sin regenerar el perfil.
-
-**archivo (`.xcarchive`)**
-- **Definición técnica:** según [Apple](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases), una compilación de la app con su información de depuración, guardada en un paquete; de él salen todas las formas de distribución. Se crea con Product › Archive o `xcodebuild archive`, en la configuración Release.
-- **En palabras sencillas:** la caja sellada con la app y sus planos.
-- **Dónde se rompe la comparación:** archivar no es firmar para la tienda: la firma de distribución se aplica al exportar o subir.
-- **Ejemplo:** `Reparto.xcarchive` con `Products/Applications/Reparto.app` y los `dSYMs`.
-- **Error típico:** borrar los archivos viejos: sin sus símbolos no se leen los informes de fallos de esa versión.
-
-**exportación**
-- **Definición técnica:** `xcodebuild -exportArchive` (o «Distribute App» en el Organizer) toma el archivo, lo firma con la identidad y el perfil del método elegido (`app-store-connect`, `release-testing`, `debugging`, `enterprise`…) y produce un `.ipa` o lo sube.
-- **En palabras sencillas:** sacar la app de la caja, ponerle el sello de destino y empacarla para el viaje.
-- **Dónde se rompe la comparación:** el método decide la firma: la misma compilación sale distinta para TestFlight que para un dispositivo registrado.
-- **Ejemplo:** `ExportOptions.plist` con `method = app-store-connect` y `destination = export`.
-- **Error típico:** copiar un `ExportOptions.plist` viejo con métodos que cambiaron de nombre.
 
 #### CÓMO FUNCIONA
 
@@ -1510,20 +1411,20 @@ $ security find-identity -v -p codesigning | tail -1
 - **Identidades:** la Mac del laboratorio tiene 1 identidad de firma válida (de desarrollo), y aun así el archivo
   falla: una identidad no basta sin un equipo asignado al objetivo.
 
-> **Error común.** Firmar con una cuenta personal «para avanzar» y publicar después desde la cuenta de la empresa:
-> cambian el equipo y, si cambia el identificador, App Store Connect lo ve como otra app. Decide el equipo antes de
-> la primera subida.
+**Error común.** Firmar con una cuenta personal «para avanzar» y publicar después desde la cuenta de la empresa:
+cambian el equipo y, si cambia el identificador, App Store Connect lo ve como otra app. Decide el equipo antes de
+la primera subida.
 
-> **Error común.** Perder la clave privada del certificado de distribución (una Mac formateada, una persona que se
-> fue). El certificado sin su clave no firma. Con firma automática y certificados administrados en la nube, Xcode
-> crea uno nuevo; con firma manual hay que revocar y regenerar, y actualizar los perfiles.
+**Error común.** Perder la clave privada del certificado de distribución (una Mac formateada, una persona que se
+fue). El certificado sin su clave no firma. Con firma automática y certificados administrados en la nube, Xcode
+crea uno nuevo; con firma manual hay que revocar y regenerar, y actualizar los perfiles.
 
-> **Buena práctica.** Usa firma automática salvo que tu integración continua necesite firma manual, y en ese caso
-> guarda el `.p12` y su contraseña en el gestor de secretos del CI, nunca en el repositorio.
+**Buena práctica.** Usa firma automática salvo que tu integración continua necesite firma manual, y en ese caso
+guarda el `.p12` y su contraseña en el gestor de secretos del CI, nunca en el repositorio.
 
-> **Prevenir errores.** Archiva en la integración continua con la configuración Release desde el primer día, aunque
-> sea sin firma, como aquí: los errores de compilación propios de Release (optimización, `#if DEBUG`) aparecen antes
-> del día de publicar.
+**Prevenir errores.** Archiva en la integración continua con la configuración Release desde el primer día, aunque
+sea sin firma, como aquí: los errores de compilación propios de Release (optimización, `#if DEBUG`) aparecen antes
+del día de publicar.
 
 #### Checkpoint 3.1
 Con una cuenta gratuita, ¿puedes instalar la app en tu iPhone? ¿Y enviarla a 20 personas por TestFlight?
@@ -1535,8 +1436,6 @@ TestFlight, no: TestFlight y la App Store requieren el Apple Developer Program.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Archiva
 Ejecuta en `app/` `xcodebuild archive -scheme Reparto -destination "generic/platform=iOS" -archivePath
@@ -1609,42 +1508,11 @@ revisión de la App Store la rechaza porque la app pide iniciar sesión y nadie 
 
 Este tema usa **`UserDefaults`** (Módulo 6), **el `Info.plist` y la versión** (Tema 1) y **el archivo** (Tema 3).
 
-#### Glosario del tema
-
-**manifiesto de privacidad**
-- **Definición técnica:** archivo `PrivacyInfo.xcprivacy` (un *plist*) dentro del paquete de la app o del SDK con `NSPrivacyTracking`, `NSPrivacyTrackingDomains`, `NSPrivacyCollectedDataTypes` y `NSPrivacyAccessedAPITypes` ([documentación](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)).
-- **En palabras sencillas:** la etiqueta nutricional de la app, escrita por quien la hace.
+#### Conceptos clave
+- **manifiesto de privacidad:** archivo `PrivacyInfo.xcprivacy` (un *plist*) dentro del paquete de la app o del SDK con `NSPrivacyTracking`, `NSPrivacyTrackingDomains`, `NSPrivacyCollectedDataTypes` y `NSPrivacyAccessedAPITypes` ([documentación](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)).
 - **Dónde se rompe la comparación:** cada SDK de terceros trae el suyo; el de la app no cubre lo que hace un SDK.
-- **Ejemplo:** `NSPrivacyTracking = false` y la ubicación precisa recogida para la funcionalidad de la app.
-- **Error típico:** declarar `NSPrivacyTracking = true` sin dominios, o no declarar los datos que se envían al servidor.
-
-**API con motivo obligatorio**
-- **Definición técnica:** categorías de API que podrían usarse para identificar el dispositivo (UserDefaults, marcas de tiempo de archivos, tiempo desde el arranque, espacio en disco, teclados activos); cada una se declara con al menos un motivo aprobado. [Según Apple](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api), desde el 1 de mayo de 2024 App Store Connect no acepta apps que las usen sin declararlas.
-- **En palabras sencillas:** «sí, abro este cajón, y lo abro para esto».
+- **API con motivo obligatorio:** categorías de API que podrían usarse para identificar el dispositivo (UserDefaults, marcas de tiempo de archivos, tiempo desde el arranque, espacio en disco, teclados activos); cada una se declara con al menos un motivo aprobado. [Según Apple](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api), desde el 1 de mayo de 2024 App Store Connect no acepta apps que las usen sin declararlas.
 - **Dónde se rompe la comparación:** el motivo limita el uso: no puedes declarar uno y usar los datos para otra cosa.
-- **Ejemplo:** `NSPrivacyAccessedAPICategoryUserDefaults` con `CA92.1`, para datos de la misma app (la app lee el argumento `-escena` con `UserDefaults`).
-- **Error típico:** un motivo de otra categoría (`35F9.1` es de tiempo de arranque, no de `UserDefaults`).
-
-**TestFlight**
-- **Definición técnica:** el servicio de Apple para distribuir versiones de prueba: hasta 100 probadores internos (usuarios de App Store Connect del equipo) y hasta 10 000 externos; cada compilación se puede probar hasta 90 días; la primera compilación que se agrega a un grupo externo pasa por revisión ([visión general de TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/overview-of-testflight)).
-- **En palabras sencillas:** el ensayo general con público invitado.
-- **Dónde se rompe la comparación:** los internos no esperan revisión; los externos, la primera vez sí (y después puede no hacer falta una completa).
-- **Ejemplo:** la 1.4.0 (37) a los repartidores de Bogotá, la (38) con la corrección, la (39) para la tienda.
-- **Error típico:** esperar a TestFlight para la primera prueba en un iPhone real.
-
-**revisión de la App Store**
-- **Definición técnica:** la evaluación de cada versión según las [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/); [según Apple](https://developer.apple.com/distribute/app-review/), suele revisar al menos la mitad de los envíos en menos de 24 horas y el 90 % en menos de 48, y se puede pedir una revisión acelerada o apelar un rechazo.
-- **En palabras sencillas:** el control de calidad de la tienda.
-- **Dónde se rompe la comparación:** no prueba todo tu negocio: revisa lo que puede ver con la información que le das.
-- **Ejemplo:** la pauta 2.1 pide versiones finales, probadas en un dispositivo, y la cuenta de prueba (con el servidor encendido) si la app pide iniciar sesión.
-- **Error típico:** enviar sin cuenta de prueba ni notas para el revisor.
-
-**revisión previa a la subida**
-- **Definición técnica:** comprobación automática propia del `Info.plist` y del manifiesto de la compilación que se va a subir: formatos, entorno, permisos, ATS y privacidad (`Revisor` y el programa `revisar`).
-- **En palabras sencillas:** la lista de chequeo antes de despegar.
-- **Dónde se rompe la comparación:** no reemplaza la validación de Xcode (Organizer › Validate App) ni la revisión de Apple: atrapa lo que es tuyo y barato de atrapar.
-- **Ejemplo:** `revisar` sobre `Info-mala.plist` encuentra 7 errores y 1 aviso.
-- **Error típico:** descubrir en el correo de App Store Connect lo que una prueba habría visto en un segundo.
 
 #### CÓMO FUNCIONA
 
@@ -2083,20 +1951,20 @@ app/App/PrivacyInfo.xcprivacy: OK
   com.academia.reparto · entorno produccion» y «lista para subir (0 avisos)». `plutil -lint` da `OK` para el
   manifiesto de la carpeta y para la copia que quedó dentro de la app.
 
-> **Error común.** Creer que el manifiesto de la app cubre a los SDK. Cada SDK que use una API con motivo
-> obligatorio necesita su propio `PrivacyInfo.xcprivacy` en su paquete; al actualizar un SDK, revisa que lo traiga.
+**Error común.** Creer que el manifiesto de la app cubre a los SDK. Cada SDK que use una API con motivo
+obligatorio necesita su propio `PrivacyInfo.xcprivacy` en su paquete; al actualizar un SDK, revisa que lo traiga.
 
-> **Error común.** Enviar a revisión una app con inicio de sesión sin dejar una cuenta de prueba en App Store
-> Connect (App Review Information), o con el servidor de pruebas apagado. La pauta 2.1 lo pide expresamente, y
-> según Apple más del 40 % de los problemas sin resolver en la revisión son de esa pauta (completitud: fallos,
-> contenido provisional, información incompleta).
+**Error común.** Enviar a revisión una app con inicio de sesión sin dejar una cuenta de prueba en App Store
+Connect (App Review Information), o con el servidor de pruebas apagado. La pauta 2.1 lo pide expresamente, y
+según Apple más del 40 % de los problemas sin resolver en la revisión son de esa pauta (completitud: fallos,
+contenido provisional, información incompleta).
 
-> **Buena práctica.** Agrega el revisor a la integración continua sobre la app archivada en Release, y pasa por
-> TestFlight interno cada compilación antes de enviar a probadores externos o a la tienda.
+**Buena práctica.** Agrega el revisor a la integración continua sobre la app archivada en Release, y pasa por
+TestFlight interno cada compilación antes de enviar a probadores externos o a la tienda.
 
-> **Prevenir errores.** Antes de enviar a revisión: cuenta de prueba y notas para el revisor, enlace a la política
-> de privacidad en App Store Connect y dentro de la app (pauta 5.1.1), capturas y descripción que correspondan a la
-> app real (pauta 2.3), y la etiqueta de privacidad de App Store Connect coherente con el manifiesto.
+**Prevenir errores.** Antes de enviar a revisión: cuenta de prueba y notas para el revisor, enlace a la política
+de privacidad en App Store Connect y dentro de la app (pauta 5.1.1), capturas y descripción que correspondan a la
+app real (pauta 2.3), y la etiqueta de privacidad de App Store Connect coherente con el manifiesto.
 
 #### Checkpoint 4.1
 La compilación 1.4.0 (38) ya está en TestFlight con probadores internos. La agregas a un grupo externo por primera
@@ -2109,8 +1977,6 @@ prueba empieza cuando se aprueba. La podrán probar hasta 90 días desde que se 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El manifiesto
 Crea `App/PrivacyInfo.xcprivacy` (en Xcode: File › New › File › App Privacy) y valida su sintaxis con `plutil -lint`.
@@ -2199,4 +2065,40 @@ notas, capturas, cuenta de prueba, etiqueta de privacidad) y qué cuenta y qué 
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 12: Producción](/curso/ios/12) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **iOS en producción — seguridad, sincronización y operación**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Publicación en App Store** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Publicación en App Store** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Publicación en App Store** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

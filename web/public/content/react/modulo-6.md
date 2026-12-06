@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev`; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0 dentro de `aurora-react`). Si el puerto cambia, usa el que imprima la terminal.
 
-> **De dónde venimos:** En el [Módulo 5: React Router](/curso/react/5) cerraste *Práctica verificable de React Router*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Data fetching moderno**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: useQuery y el problema que resuelve · Intermedio · 45 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Compartir y deduplicar peticiones entre múltiples componentes (`Panel de envíos` y `Resumen de zona`) usando la misma `queryKey: ['envios', zona]`.
 - Controlar la frescura de los datos en caché con `staleTime` y verificar en la pestaña Network que no se duplican llamadas HTTP.
 
-> **Problema real:** Dos widgets en la misma pantalla (`Panel de envíos` y `Resumen de zona`) hacen `fetch('/envios-norte.json')` cada uno en su propio `useEffect`. Al abrir la página salen dos peticiones HTTP idénticas, al cambiar de pestaña y volver se dispara un tercer `fetch` con parpadeo de «Cargando…», y si una falla cada widget muestra un estado distinto.
+**Problema real:** Dos widgets en la misma pantalla (`Panel de envíos` y `Resumen de zona`) hacen `fetch('/envios-norte.json')` cada uno en su propio `useEffect`. Al abrir la página salen dos peticiones HTTP idénticas, al cambiar de pestaña y volver se dispara un tercer `fetch` con parpadeo de «Cargando…», y si una falla cada widget muestra un estado distinto.
 
-> **Modelo mental:** TanStack Query mantiene una caché indexada por `queryKey` fuera del árbol de componentes (`const client = new QueryClient()`). Cuando varios componentes llaman a `useQuery` con la misma `queryKey`, se suscriben a la misma entrada de caché: solo sale una petición de red y ambos reciben el mismo estado (`isPending`, `isError`, `data`).
+**Modelo mental:** TanStack Query mantiene una caché indexada por `queryKey` fuera del árbol de componentes (`const client = new QueryClient()`). Cuando varios componentes llaman a `useQuery` con la misma `queryKey`, se suscriben a la misma entrada de caché: solo sale una petición de red y ambos reciben el mismo estado (`isPending`, `isError`, `data`).
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **queryKey:** Array serializable (como `['envios', zona]`) que identifica de forma única una entrada en la caché; cambiar cualquier elemento del array dispara una nueva consulta.
 - **Deduplicación de peticiones:** Mecanismo por el cual múltiples componentes montados simultáneamente con la misma `queryKey` comparten una única petición de red en vuelo.
 - **staleTime:** Tiempo en milisegundos durante el cual los datos en caché se consideran frescos y no se vuelven a pedir al servidor al remontar componentes.
@@ -56,14 +53,43 @@ graph TD
 2. **Deduplicación de red en el primer montaje:** Aunque ambos componentes se monten a la vez, TanStack Query detecta que ya existe una consulta activa para `['envios', 'norte']` y dispara una sola petición HTTP.
 3. **Reutilización instantánea desde caché:** Al llegar la respuesta se almacena en caché y ambos widgets reciben el mismo resultado (y cualquier montaje posterior reutiliza los datos cacheados sin duplicar llamadas).
 
+#### Vista previa visual: Optimistic Update con reversión ante fallo
+
+```preview
+<style>
+  .card { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+  button { padding: 5px 10px; border-radius: 6px; border: 0; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+  label { font-size: 12px; display: flex; gap: 6px; align-items: center; }
+</style>
+<div class="card">
+  <span>Pedido RF-4471 · Prioridad: <strong id="prio">Normal</strong></span>
+  <button id="btn">Cambiar prioridad</button>
+</div>
+<label><input type="checkbox" id="fail" /> Simular error del servidor (activar rollback)</label>
+<div id="log" style="font-size:12px;margin-top:6px;opacity:.85"></div>
+<script>
+  let prio = 'Normal';
+  const prioEl = document.getElementById('prio'), log = document.getElementById('log');
+  document.getElementById('btn').onclick = () => {
+    const anterior = prio;
+    prio = prio === 'Normal' ? 'Urgente' : 'Normal';
+    prioEl.textContent = prio;
+    log.textContent = '⚡ UI actualizada al instante (optimista)... esperando servidor.';
+    const falla = document.getElementById('fail').checked;
+    setTimeout(() => {
+      if (falla) { prio = anterior; prioEl.textContent = prio; log.textContent = '↩ Error 500: estado revertido a ' + anterior + '.'; }
+      else { log.textContent = '✓ Servidor confirmó prioridad: ' + prio + '.'; }
+    }, 650);
+  };
+</script>
+```
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const { data, isLoading, error } = useQuery({
@@ -141,12 +167,11 @@ Al finalizar este tema podrás:
 - Invalidar entradas de caché tras una mutación exitosa usando `queryClient.invalidateQueries({ queryKey: ['envios'] })` en `onSuccess`.
 - Explicar cómo funciona la invalidación por prefijo de `queryKey` cuando conviven varias listas filtradas por zona.
 
-> **Problema real:** Un operador registra un envío nuevo mediante `POST /api/envios`, recibe `201 Created`, pero `PanelEnvios` sigue mostrando la lista antigua hasta que el usuario pulsa F5 porque nada avisó a la caché de que los datos del servidor cambiaron.
+**Problema real:** Un operador registra un envío nuevo mediante `POST /api/envios`, recibe `201 Created`, pero `PanelEnvios` sigue mostrando la lista antigua hasta que el usuario pulsa F5 porque nada avisó a la caché de que los datos del servidor cambiaron.
 
-> **Modelo mental:** Mientras `useQuery` declara cómo **leer** estado de servidor, `useMutation` modela **escribir** cambios imperativos en el servidor. Al completarse la escritura en `onSuccess`, `invalidateQueries` marca las queries coincidentes como obsoletas y TanStack Query refetchea automáticamente todas las que están activas en pantalla.
+**Modelo mental:** Mientras `useQuery` declara cómo **leer** estado de servidor, `useMutation` modela **escribir** cambios imperativos en el servidor. Al completarse la escritura en `onSuccess`, `invalidateQueries` marca las queries coincidentes como obsoletas y TanStack Query refetchea automáticamente todas las que están activas en pantalla.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **useMutation:** Hook para operaciones con efectos secundarios en el servidor (`POST`, `PUT`, `DELETE`) que expone `mutate`, `isPending`, `isError` y callbacks de ciclo de vida (`onSuccess`, `onError`).
 - **Invalidación por prefijo:** Comportamiento por defecto de `invalidateQueries({ queryKey: ['envios'] })` que invalida cualquier query cuya clave comience con `'envios'` (como `['envios', 'norte']` y `['envios', 'sur']`).
 - **Refetch automático:** Nueva ejecución en segundo plano de las queries activas marcadas como obsoletas para resincronizar la UI con la fuente real del servidor.
@@ -189,8 +214,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const queryClient = useQueryClient();
@@ -287,12 +310,11 @@ Al finalizar este tema podrás:
 - Revertir la caché al snapshot anterior en `onError` usando el `contexto` devuelto por `onMutate` cuando el servidor rechaza la operación.
 - Reconciliar siempre con la verdad del servidor en `onSettled` mediante `invalidateQueries`.
 
-> **Problema real:** Un operador marca `RF-4472` como entregado y la UI actualiza la caché optimísticamente, pero sin llamar a `cancelQueries` ni guardar un snapshot. Primero, un refetch en curso llega 200 ms después y pisa el cambio optimista; segundo, cuando el servidor rechaza la mutación («Otro operador ya entregó RF-4472»), la pantalla se queda mintiendo con «entregado» porque no hubo rollback en `onError`.
+**Problema real:** Un operador marca `RF-4472` como entregado y la UI actualiza la caché optimísticamente, pero sin llamar a `cancelQueries` ni guardar un snapshot. Primero, un refetch en curso llega 200 ms después y pisa el cambio optimista; segundo, cuando el servidor rechaza la mutación («Otro operador ya entregó RF-4472»), la pantalla se queda mintiendo con «entregado» porque no hubo rollback en `onError`.
 
-> **Modelo mental:** Una actualización optimista es una apuesta reversible sobre la caché local: 1) `cancelQueries` detiene refetches en vuelo que podrían pisar tu apuesta; 2) guardas `anterior` y aplicas el cambio con `setQueryData`; 3) si falla, `onError` restaura `contexto.anterior`; 4) `onSettled` invalida para converger con el servidor tanto en éxito como en error.
+**Modelo mental:** Una actualización optimista es una apuesta reversible sobre la caché local: 1) `cancelQueries` detiene refetches en vuelo que podrían pisar tu apuesta; 2) guardas `anterior` y aplicas el cambio con `setQueryData`; 3) si falla, `onError` restaura `contexto.anterior`; 4) `onSettled` invalida para converger con el servidor tanto en éxito como en error.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Actualización optimista:** Técnica de reflejar en la UI el resultado esperado de una mutación antes de recibir la confirmación del servidor para eliminar latencia percibida.
 - **Snapshot de rollback:** Copia previa de los datos de caché (`queryClient.getQueryData`) devuelta desde `onMutate` para restaurar la UI si la mutación falla.
 - **onSettled:** Callback de `useMutation` que se ejecuta al finalizar la mutación sin importar si tuvo éxito o error, ideal para invalidar y resincronizar con el servidor.
@@ -326,8 +348,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 useMutation({
@@ -413,7 +433,7 @@ npm install @tanstack/react-query@5
 npm run dev
 ```
 
-> **Trampa común:** Mutar el array `old` en sitio dentro de `setQueryData` (por ejemplo `old.find(...).estado = 'entregado'; return old;`): eso contamina también la referencia guardada en `anterior` (rompiendo el rollback) y puede impedir que React detecte el cambio. Devuelve siempre copias nuevas con `.map()` y `{ ...e }`.
+**Trampa común:** Mutar el array `old` en sitio dentro de `setQueryData` (por ejemplo `old.find(...).estado = 'entregado'; return old;`): eso contamina también la referencia guardada en `anterior` (rompiendo el rollback) y puede impedir que React detecte el cambio. Devuelve siempre copias nuevas con `.map()` y `{ ...e }`.
 
 #### Ejercicio verificable 3
 
@@ -423,4 +443,40 @@ En `PanelEnvios`, ¿qué observa el usuario exactamente durante los 1500 ms post
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 7: Estado global](/curso/react/7) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Gestión de estado global**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Data fetching moderno** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Data fetching moderno** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Data fetching moderno** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

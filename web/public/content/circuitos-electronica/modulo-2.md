@@ -1,142 +1,126 @@
 # Módulo 2: Circuitos en paralelo, divisor de corriente y redes mixtas
 
-> **De dónde venimos:** Dominas circuitos serie. Ahora abres múltiples caminos para la corriente y aprendes a reducir redes serie-paralelo con orden quirúrgico.
+Dominarás ramas en paralelo, la regla del divisor de corriente y la reducción ordenada de redes serie–paralelo.
 
-## Objetivos de aprendizaje
-- Calcular resistencias en paralelo verificando que \(R_{eq}\) siempre es menor que la rama más pequeña.
-- Aplicar la fórmula del divisor de corriente en dos ramas.
-- Reducir redes mixtas desde el extremo más alejado hacia la fuente.
+### Tema 1: Teoría puntual y esquema eléctrico
 
-## Aprende construyendo
-
-### Tema 1: Ramas paralelas, divisor de corriente y reducción mixta · Básico · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Al reducir redes mixtas, el error típico es sumar resistencias que NO están realmente en serie o paralelo por culpa de un nodo intermedio.
-
-> **Modelo mental:** Añadir una resistencia en paralelo es abrir un carril adicional en una autopista: siempre **disminuye** la resistencia total y **aumenta** la corriente que sale de la fuente.
-
-#### Cómo funciona
-
-En paralelo, todas las ramas comparten el mismo voltaje. Para dos resistencias: \(R_{eq} = \frac{R_1 R_2}{R_1 + R_2}\); para \(n\) iguales: \(R_{eq} = R/n\). En el **divisor de corriente** de dos ramas, por \(R_1\) entra la fracción con la **otra resistencia** en el numerador: \(I_1 = I_T \frac{R_2}{R_1+R_2}\) (más corriente elige el camino más fácil).
+Dos o más ramas están en **paralelo** cuando comparten el mismo par de nodos, por lo que todas tienen el **mismo voltaje**. La resistencia equivalente \(R_{\text{eq}}\) es **siempre menor que la menor de las ramas**. En el **divisor de corriente** de dos ramas, la fracción que pasa por \(R_1\) lleva la resistencia **opuesta** \(R_2\) en el numerador.
 
 \[
-R_1 \parallel R_2 = \frac{R_1 R_2}{R_1 + R_2}, \qquad I_1 = I_T \cdot \frac{R_2}{R_1 + R_2}
+\frac{1}{R_{\text{eq}}} = \sum_{k=1}^n \frac{1}{R_k}, \qquad R_1 \parallel R_2 = \frac{R_1 R_2}{R_1 + R_2}, \qquad I_1 = I_T \cdot \frac{R_2}{R_1 + R_2}
 \]
 
-```mermaid
-flowchart LR
-  IT["IT = 10 mA"] --> N1(("Nodo A"))
-  N1 --> R1["R1 = 1 kΩ -> I1 = 8 mA"]
-  N1 --> R2["R2 = 4 kΩ -> I2 = 2 mA"]
-  R1 & R2 --> N2(("Nodo B"))
-```
+![Esquema de red mixta serie-paralelo](/content/figures/circuitos/m02-paralelo-mixta.svg)
 
+> **Nota clave:** Para reducir una red mixta, comienza siempre por el extremo más alejado de la fuente y redibuja cada simplificación.
 
-> **En 60 segundos:** Paralelo: mismo voltaje, \(R_{eq} < \min(R_i)\), y el divisor de corriente lleva la resistencia **opuesta** arriba.
+### Tema 2: Ejemplos resueltos paso a paso
 
-> **Sí vs No:**
-> - **Sí:** Reducir redes mixtas empezando por el extremo más lejano a la fuente y redibujar el circuito en cada paso.
-> - **No:** Poner \(R_1\) en el numerador del divisor de corriente al calcular \(I_1\).
+#### Ejemplo 1: Reducción completa de red mixta y corrientes de rama
 
-> **Predice antes de ejecutar:** Si entran \(15\text{ mA}\) a dos ramas en paralelo de \(2\text{ k}\Omega\) y \(4\text{ k}\Omega\), ¿cuánta corriente pasa por la de \(2\text{ k}\Omega\)?
->
-> **Respuesta:** \(15 \cdot \frac{4}{2+4} = 10\text{ mA}\) (el doble que por la de \(4\text{ k}\Omega\), que lleva \(5\text{ mA}\)).
+En el circuito de la figura (\(V = 12\,\text{V}\), \(R_1 = 100\,\Omega\) en serie con \(R_2 = 300\,\Omega \parallel R_3 = 600\,\Omega\)), calcula \(R_{\text{eq}}\), \(I_T\), \(I_2\) e \(I_3\).
 
-> **Trampa común:** Olvidar invertir el resultado al usar \(\frac{1}{R_{eq}} = \frac{1}{R_1} + \frac{1}{R_2} + \frac{1}{R_3}\).
+**Desarrollo paso a paso:**
 
-#### Glosario del tema
-- **Nodo:** Punto de conexión eléctrica donde se unen dos o más terminales al mismo potencial.
-- **Divisor de corriente:** Regla que reparte la corriente total de entrada inversamente proporcional a la resistencia de cada rama paralela.
+\[
+\begin{aligned}
+R_{23} &= \frac{300 \cdot 600}{300 + 600} = \frac{180\,000}{900} = 200\,\Omega \\
+R_{\text{eq}} &= R_1 + R_{23} = 100 + 200 = 300\,\Omega \\
+I_T &= \frac{12\,\text{V}}{300\,\Omega} = 40\,\text{mA} \\
+I_2 &= 40\,\text{mA} \cdot \frac{600}{300 + 600} = 26.67\,\text{mA}, \qquad I_3 = 40\,\text{mA} \cdot \frac{300}{900} = 13.33\,\text{mA}
+\end{aligned}
+\]
 
-</details>
+#### Ejemplo 2: Tres ramas iguales en paralelo
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Determina la resistencia equivalente de tres resistencias de \(60\,\Omega\) en paralelo con una de \(20\,\Omega\).
 
-#### Implementación paso a paso
+**Desarrollo paso a paso:**
 
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que creas ahora: `src/03_paralelo_mixtas.py` · Comando de verificación: `python3 src/03_paralelo_mixtas.py`.
+\[
+\begin{aligned}
+R_{\text{tres}} &= \frac{60}{3} = 20\,\Omega \\
+R_{\text{eq}} &= 20\,\Omega \parallel 20\,\Omega = \frac{20}{2} = 10\,\Omega
+\end{aligned}
+\]
 
-**Paso 1 — Crea y ejecuta `src/03_paralelo_mixtas.py` dentro de tu carpeta viva:**
-```bash
-mkdir -p ~/labs/circuitos-electronica/aurora-elec/{src,scripts,docs}
-cd ~/labs/circuitos-electronica/aurora-elec
-cat << 'EOF' > src/03_paralelo_mixtas.py
-par = lambda a, b: (a * b) / (a + b)
-# Red mixta: 12V -> 100Ω en serie con (300Ω || 600Ω)
-Req = 100 + par(300, 600)
-It = 12.0 / Req
-I_300 = It * (600 / (300 + 600))
-print(f"Req = {Req} Ω | It = {It*1000:.1f} mA | I(300Ω) = {I_300*1000:.1f} mA")
-EOF
-python3 src/03_paralelo_mixtas.py
-```
+### Tema 3: Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio verificable 1
+Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
 
-Calcula \(R_{eq}\) de \(100\,\Omega\) en serie con \((300\,\Omega \parallel 600\,\Omega)\) y la corriente total con \(12\text{ V}\).
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-**Respuesta esperada:** \(300 \parallel 600 = 200\,\Omega\), \(R_{eq} = 300\,\Omega\), \(I_T = 40\text{ mA}\).
-
-</details>
-
-### Tema 2: Batería de agilidad y verificación de ingeniería · Aplicación · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-> **Problema real:** Resolver circuitos y electrónica con fluidez exige dominar unidades (\(\mu\text{A}, \text{mA}, \text{k}\Omega, \mu\text{F}\)) y reconocer la ecuación correcta sin titubear.
-
-> **Modelo mental:** Cada ejercicio resuelto a mano y verificado con Python entrena tu intuición física: antes de mirar el número exacto, estima siempre si debe dar voltios, miliamperios o microamperios.
-
-#### Cómo funciona
-
-Trabaja estos 5 ejercicios graduados a mano y verifica tus resultados. Si fallas en prefijos o signos, anota la causa en tu bitácora y repite el ejercicio al día siguiente.
-
-| # | Problema de agilidad | Solución verificada |
-|---|---|---|
-| **1** | \(60\,\Omega \parallel 30\,\Omega\) | \(20\,\Omega\) |
-| **2** | 4 resistencias de \(1\text{ k}\Omega\) en paralelo | \(250\,\Omega\) |
-| **3** | \(I_T=12\text{ mA}\) dividido entre \(1\text{ k}\Omega\) y \(3\text{ k}\Omega\) | \(9\text{ mA}\) y \(3\text{ mA}\) |
-| **4** | \(10\,\Omega \parallel 10\,\Omega \parallel 5\,\Omega\) | \(2.5\,\Omega\) |
-| **5** | Comprobación rápida: ¿puede \(100\,\Omega \parallel 2\text{ k}\Omega\) dar \(110\,\Omega\)? | No, debe ser estrictamente menor que \(100\,\Omega\) (\(95.2\,\Omega\)) |
-
-> **En 60 segundos:** Verifica siempre unidades SI (\(\text{V}, \text{A}, \Omega, \text{F}, \text{H}\)) y haz un balance de potencia o prueba de límites para detectar errores en segundos.
-
-> **Trampa común:** Mezclar \(\text{k}\Omega\) directamente con \(\text{A}\) sin pasar a \(\Omega\) (o recordar el atajo: \(\text{V} / \text{k}\Omega = \text{mA}\)).
-
-#### Glosario del tema
-- **Atajo de unidades:** Voltios divididos entre kiloohmios producen directamente miliamperios (\(\text{V}/\text{k}\Omega = \text{mA}\)).
-- **Verificación física:** Comprobación de que voltajes y corrientes están dentro de los límites de la fuente de alimentación.
-
-</details>
+Calcula \(60\,\Omega \parallel 30\,\Omega\) y \(100\,\Omega \parallel 100\,\Omega \parallel 50\,\Omega\).
 
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Electrónica Lab (aurora-elec)** · Carpeta única `~/labs/circuitos-electronica/aurora-elec` · Archivo que actualizas ahora: `docs/bitacora-circuitos.md` · Comando de verificación: `tail -n 5 docs/bitacora-circuitos.md`.
-
-**Paso 1 — Registra el cierre verificado de este módulo en tu bitácora:**
-```bash
-cd ~/labs/circuitos-electronica/aurora-elec
-printf -- "- [Módulo 2] %s | Script: src/03_paralelo_mixtas.py | Batería 5/5 OK\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-circuitos.md
-tail -n 5 docs/bitacora-circuitos.md
-```
-
-#### Ejercicio verificable 2
-
-¿Por qué en una instalación doméstica todos los tomacorrientes están conectados en paralelo y no en serie?
-
-**Respuesta esperada:** Para que cada aparato reciba el mismo voltaje nominal (120/230 V) y apagar uno no corte la corriente de los demás.
+\[
+\begin{aligned}
+60 \parallel 30 &= \frac{1800}{90} = 20\,\Omega \\ 100 \parallel 100 \parallel 50 &= 50 \parallel 50 = 25\,\Omega
+\end{aligned}
+\]
 
 </details>
 
-## Bibliografía recomendada para profundizar
-- **Introducción al Análisis de Circuitos (12ª ed.)** — Boylestad, Cap. 6–7 (Paralelo y serie-paralelo).
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-> **Hacia dónde vamos:** Cuando un circuito tiene puentes o varias fuentes ya no bastan serie/paralelo: entra al [Módulo 3: Kirchhoff, nodos y mallas](/curso/circuitos-electronica/3).
+Una corriente total de \(I_T = 15\,\text{mA}\) se reparte entre \(R_1 = 2\,\text{k}\Omega\) y \(R_2 = 4\,\text{k}\Omega\) en paralelo. Halla \(I_1\) e \(I_2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+I_1 &= 15\cdot \frac{4}{2+4} = 10\,\text{mA}, \qquad I_2 = 15\cdot \frac{2}{6} = 5\,\text{mA}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Halla \(R_{\text{eq}}\) de \(R_1 = 4\,\Omega\) en serie con \([12\,\Omega \parallel (2\,\Omega + 4\,\Omega)]\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+2 + 4 &= 6\,\Omega \implies 12 \parallel 6 = \frac{72}{18} = 4\,\Omega \\ R_{\text{eq}} &= 4 + 4 = 8\,\Omega
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+¿Qué resistencia \(R_x\) debes poner en paralelo con \(R_1 = 30\,\Omega\) para obtener \(R_{\text{eq}} = 10\,\Omega\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\frac{1}{R_x} &= \frac{1}{10} - \frac{1}{30} = \frac{3 - 1}{30} = \frac{1}{15} \implies R_x = 15\,\Omega
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+En la red de la figura con \(V = 12\,\text{V}\), verifica el balance exacto de potencia: demuestra que \(P_{\text{fuente}} = P_{R1} + P_{R2} + P_{R3}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+P_{\text{fuente}} &= (12)(0.04) = 480\,\text{mW} \\ P_{R1} &= (0.04)^2(100) = 160\,\text{mW}, \quad V_A = 12 - 4 = 8\,\text{V} \\ P_{R2} &= \frac{8^2}{300} = 213.33\,\text{mW}, \quad P_{R3} = \frac{8^2}{600} = 106.67\,\text{mW} \\ P_{\text{total}} &= 160 + 213.33 + 106.67 = 480\,\text{mW} \;\checkmark
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Boylestad, Caps. 6–7; Alexander & Sadiku, Cap. 2.5–2.6.

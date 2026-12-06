@@ -15,8 +15,6 @@ borrado y cambian de versión sin perder lo que ya estaba guardado.
 **Esquema del módulo:** Tema 1 (`@Model`, contenedor y contexto; comparación con un archivo JSON) → Tema 2
 (consultas y `@Query`) → Tema 3 (relaciones) → Tema 4 (migraciones) → Proyecto 43.
 
-> **De dónde venimos:** En el [Módulo 5: Networking](/curso/ios/5) cerraste *Práctica verificable de Networking*. Continúas dentro de tu carpeta viva `~/labs/ios/aurora-ios` (subcarpeta limpia `~/labs/ios/aurora-ios/mod-6`, que crearemos explícitamente en la Capa 2 del Tema 1) para avanzar en **Persistencia con SwiftData**.
-
 ## Aprende construyendo
 
 ### Tema 1: @Model, ModelContainer y ModelContext · Intermedio · 50 min
@@ -40,42 +38,11 @@ mitad de una escritura y la lista apareció vacía.
 
 Este tema usa **`Codable`** (Módulo 5, Tema 1) y **las clases** (Módulo 0, Tema 2).
 
-#### Glosario del tema
-
-**escritura atómica**
-- **Definición técnica:** `Data.write(to:options: .atomic)` escribe en un archivo temporal y, al terminar, lo renombra sobre el destino; el renombrado es una sola operación del sistema de archivos.
-- **En palabras sencillas:** pasar a limpio en otra hoja y cambiar la hoja entera, nunca tachar sobre la buena.
+#### Conceptos clave
+- **escritura atómica:** `Data.write(to:options: .atomic)` escribe en un archivo temporal y, al terminar, lo renombra sobre el destino; el renombrado es una sola operación del sistema de archivos.
 - **Dónde se rompe la comparación:** protege de archivos a medias, no de dos escrituras que se pisan entre sí.
-- **Ejemplo:** `try datos.write(to: archivo, options: .atomic)`.
-- **Error típico:** escribir sin `.atomic` un archivo que la app lee al arrancar.
-
-**`@Model`**
-- **Definición técnica:** macro de SwiftData que convierte una clase en un modelo persistente: cada propiedad guardada pasa a ser un atributo o una relación, y la clase conforma `PersistentModel` (y con eso `Identifiable` y `Observable`).
-- **En palabras sencillas:** la etiqueta que dice «esto se guarda».
+- **`@Model`:** macro de SwiftData que convierte una clase en un modelo persistente: cada propiedad guardada pasa a ser un atributo o una relación, y la clase conforma `PersistentModel` (y con eso `Identifiable` y `Observable`).
 - **Dónde se rompe la comparación:** solo se guardan las propiedades almacenadas; las calculadas no existen para la base de datos (Tema 2).
-- **Ejemplo:** `@Model final class Entrega { @Attribute(.unique) var guia: String … }`.
-- **Error típico:** ponerlo en un `struct` (no compila: abajo, en la Mac).
-
-**`ModelContainer`**
-- **Definición técnica:** el objeto que conoce el esquema (los tipos de modelo) y el almacén (un archivo SQLite o la memoria); se crea una vez y se comparte. Es `Sendable`.
-- **En palabras sencillas:** la bodega con sus estantes.
-- **Dónde se rompe la comparación:** la bodega puede no existir todavía: el contenedor crea el archivo la primera vez.
-- **Ejemplo:** `ModelContainer(for: esquema, migrationPlan: PlanMigracion.self, configurations: configuracion)`.
-- **Error típico:** crear un contenedor nuevo en cada pantalla.
-
-**`ModelContext`**
-- **Definición técnica:** el espacio de trabajo donde se insertan, cambian y borran objetos antes de guardarlos con `save()`; `mainContext` es el del actor principal y es el que usan las vistas. No es `Sendable`.
-- **En palabras sencillas:** la mesa donde preparas los cambios antes de llevarlos a la bodega.
-- **Dónde se rompe la comparación:** el contexto principal también guarda solo (`autosaveEnabled`), en momentos que no controlas.
-- **Ejemplo:** `contexto.insert(entrega); try contexto.save()`.
-- **Error típico:** usar un mismo objeto desde otra tarea dando por hecho que el compilador avisaría (en la prueba del Tema 1, no avisó).
-
-**`@Attribute(.unique)`**
-- **Definición técnica:** opción de atributo que impide dos filas con el mismo valor; al insertar un duplicado, SwiftData actualiza la fila existente en lugar de crear otra.
-- **En palabras sencillas:** la guía es como la cédula: no hay dos.
-- **Dónde se rompe la comparación:** no avisa con un error: reemplaza.
-- **Ejemplo:** `@Attribute(.unique) var guia: String`.
-- **Error típico:** esperar un error al insertar un duplicado: en la prueba, el segundo `save()` no falló y quedó 1 fila, con el destinatario de la segunda inserción.
 
 #### CÓMO FUNCIONA
 
@@ -912,19 +879,19 @@ drwxr-xr-x  7 nicolasruiz  staff    224 25 nov 06:02 ..
   contar con el compilador para detectarlo. La versión con `@ModelActor` también compila, con una advertencia útil:
   la tarea que lanza errores no se usa, así que un error dentro de ella se perdería sin que nadie lo vea.
 
-> **Error común.** Dar por hecho que Swift 6 impide usar un objeto `@Model` desde otra tarea. Con Xcode 27.2 compiló
-> sin avisos (arriba). El objeto pertenece a su `ModelContext`, que no es `Sendable`. A otra tarea conviene mandar
-> el `persistentModelID`, y que allí un `@ModelActor` con su propio contexto vuelva a buscar el objeto.
+**Error común.** Dar por hecho que Swift 6 impide usar un objeto `@Model` desde otra tarea. Con Xcode 27.2 compiló
+sin avisos (arriba). El objeto pertenece a su `ModelContext`, que no es `Sendable`. A otra tarea conviene mandar
+el `persistentModelID`, y que allí un `@ModelActor` con su propio contexto vuelva a buscar el objeto.
 
-> **Error común.** Confiar en el guardado automático para algo importante, como la confirmación de una entrega. El
-> contexto principal guarda cuando el sistema lo decide; si la app se cierra antes, el cambio se pierde. Después de
-> una acción que no se puede repetir, `try contexto.save()`.
+**Error común.** Confiar en el guardado automático para algo importante, como la confirmación de una entrega. El
+contexto principal guarda cuando el sistema lo decide; si la app se cierra antes, el cambio se pierde. Después de
+una acción que no se puede repetir, `try contexto.save()`.
 
-> **Buena práctica.** Un solo `ModelContainer` para toda la app, creado al arrancar (en `DatosApp`), y contenedores
-> en memoria (`isStoredInMemoryOnly: true`) para las pruebas y las capturas: rápidos y sin restos entre pruebas.
+**Buena práctica.** Un solo `ModelContainer` para toda la app, creado al arrancar (en `DatosApp`), y contenedores
+en memoria (`isStoredInMemoryOnly: true`) para las pruebas y las capturas: rápidos y sin restos entre pruebas.
 
-> **Prevenir errores.** Prueba el «segundo arranque»: guarda con un contenedor, ábrelo con otro y compara. Es la
-> única forma de saber que algo quedó en disco y no solo en el contexto.
+**Prevenir errores.** Prueba el «segundo arranque»: guarda con un contenedor, ábrelo con otro y compara. Es la
+única forma de saber que algo quedó en disco y no solo en el contexto.
 
 #### Checkpoint 1.1
 ¿Por qué el archivo JSON necesita escritura atómica y SwiftData no te pide nada parecido?
@@ -937,8 +904,6 @@ aplica completo o no se aplica.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: creamos esta subcarpeta limpia dentro de `~/labs/ios/aurora-ios` justo abajo antes de ejecutar `swift test` o abrir Xcode.
 
 #### Preparación del módulo en tu carpeta viva
 
@@ -1048,42 +1013,11 @@ persona filtró por la propiedad `estado` y la app se cerró al abrir la pantall
 
 Este tema usa **las *key paths*** (Módulo 0) y **las vistas que dependen de un valor** (Módulo 2, Tema 1).
 
-#### Glosario del tema
-
-**`#Predicate`**
-- **Definición técnica:** macro de Foundation que convierte un closure en un `Predicate<T>`, un árbol de expresiones que se puede evaluar en memoria o, en SwiftData, traducir a SQL; solo admite un conjunto de operaciones.
-- **En palabras sencillas:** una pregunta escrita en un idioma que la base de datos entiende.
+#### Conceptos clave
+- **`#Predicate`:** macro de Foundation que convierte un closure en un `Predicate<T>`, un árbol de expresiones que se puede evaluar en memoria o, en SwiftData, traducir a SQL; solo admite un conjunto de operaciones.
 - **Dónde se rompe la comparación:** parece Swift normal, pero no todo Swift se puede traducir: `lowercased()` no.
-- **Ejemplo:** `#Predicate<Entrega> { $0.estadoBruto == pendiente && $0.fragil }`.
-- **Error típico:** escribir `.pendiente` (un caso de enum) dentro del predicado.
-
-**`FetchDescriptor`**
-- **Definición técnica:** describe una consulta de SwiftData: predicado, orden, `fetchLimit`, `fetchOffset` y qué relaciones precargar.
-- **En palabras sencillas:** el formulario de pedido a la bodega.
+- **`FetchDescriptor`:** describe una consulta de SwiftData: predicado, orden, `fetchLimit`, `fetchOffset` y qué relaciones precargar.
 - **Dónde se rompe la comparación:** no trae nada por sí mismo: lo ejecuta `contexto.fetch(_:)` o `fetchCount(_:)`.
-- **Ejemplo:** `FetchDescriptor<Entrega>(predicate: …, sortBy: [SortDescriptor(\.ventanaInicio)])`.
-- **Error típico:** traer todo y filtrar después con `filter`.
-
-**`SortDescriptor`**
-- **Definición técnica:** criterio de orden por una *key path* a un valor comparable, con `order: .forward` o `.reverse`; una lista de ellos desempata en orden.
-- **En palabras sencillas:** «primero por prioridad y, a igual prioridad, por hora».
-- **Dónde se rompe la comparación:** en SwiftData, la *key path* debe ser de una propiedad guardada.
-- **Ejemplo:** `[SortDescriptor(\.prioridad, order: .reverse), SortDescriptor(\.ventanaInicio)]`.
-- **Error típico:** ordenar en la vista con `sorted` cada vez que se dibuja.
-
-**`fetchCount`**
-- **Definición técnica:** ejecuta la consulta y devuelve cuántas filas cumplen el predicado, sin crear los objetos.
-- **En palabras sencillas:** contar las cajas sin abrirlas.
-- **Dónde se rompe la comparación:** no sirve si después vas a mostrar esas filas: tráelas de una vez.
-- **Ejemplo:** `try contexto.fetchCount(FetchDescriptor<Entrega>(predicate: …))`.
-- **Error típico:** `try contexto.fetch(…).count`.
-
-**`@Query`**
-- **Definición técnica:** propiedad envolvente de SwiftData para vistas: ejecuta un `FetchDescriptor` sobre el contexto del entorno y vuelve a dibujar la vista cuando cambian los datos.
-- **En palabras sencillas:** una ventana a la bodega que se actualiza sola.
-- **Dónde se rompe la comparación:** la consulta se fija al crear la vista; para cambiar el filtro se crea otra (con un inicializador que recibe el filtro).
-- **Ejemplo:** `_entregas = Query(filter: …, sort: …)` en el `init` de `ListaEntregas`.
-- **Error típico:** usar `@Query` en una clase o fuera de una vista: no tiene el contexto del entorno.
 
 #### CÓMO FUNCIONA
 
@@ -1629,20 +1563,20 @@ Failing tests:
   cerró: «Fatal error: Couldn't find \Entrega.estado on Entrega with fields [...]», seguido de la lista de los
   campos guardados, entre los que no está. Xcode reinició el proceso de pruebas y marcó la prueba como fallida.
 
-> **Error común.** Filtrar por una propiedad calculada (`estado`). Compila, porque `#Predicate` acepta cualquier
-> *key path*, pero la base de datos no tiene esa columna, y la app se cierra al ejecutar la consulta: «Fatal error:
-> Couldn't find \Entrega.estado on Entrega». No es un error que se pueda atrapar con `catch`.
+**Error común.** Filtrar por una propiedad calculada (`estado`). Compila, porque `#Predicate` acepta cualquier
+*key path*, pero la base de datos no tiene esa columna, y la app se cierra al ejecutar la consulta: «Fatal error:
+Couldn't find \Entrega.estado on Entrega». No es un error que se pueda atrapar con `catch`.
 
-> **Error común.** Escribir `$0.destinatario.lowercased().contains(texto)` para buscar sin mayúsculas. El macro no
-> sabe traducir `lowercased()` y el código no compila; en las plataformas de Apple se usa
-> `localizedStandardContains`, que además ignora las tildes.
+**Error común.** Escribir `$0.destinatario.lowercased().contains(texto)` para buscar sin mayúsculas. El macro no
+sabe traducir `lowercased()` y el código no compila; en las plataformas de Apple se usa
+`localizedStandardContains`, que además ignora las tildes.
 
-> **Buena práctica.** Cuenta con `fetchCount` y limita con `fetchLimit`. Una cabecera «1 333 pendientes» no necesita
-> crear 1 333 objetos, y una pantalla que muestra 20 no necesita 2 000.
+**Buena práctica.** Cuenta con `fetchCount` y limita con `fetchLimit`. Una cabecera «1 333 pendientes» no necesita
+crear 1 333 objetos, y una pantalla que muestra 20 no necesita 2 000.
 
-> **Prevenir errores.** Filtra solo por propiedades guardadas. Aquí el estado se guarda como texto (`estadoBruto`) y
-> la propiedad calculada `estado` queda para el resto del código; guardar el enum directamente también funcionó en
-> iOS 27.2 (experimento `enum`). Lo que nunca funciona es filtrar por la calculada.
+**Prevenir errores.** Filtra solo por propiedades guardadas. Aquí el estado se guarda como texto (`estadoBruto`) y
+la propiedad calculada `estado` queda para el resto del código; guardar el enum directamente también funcionó en
+iOS 27.2 (experimento `enum`). Lo que nunca funciona es filtrar por la calculada.
 
 #### Checkpoint 2.1
 ¿Por qué `ListaEntregas` calcula `todas` y `sinBusqueda` fuera del `#Predicate`, en lugar de escribir
@@ -1656,8 +1590,6 @@ cuando cambian el interruptor o la búsqueda, y con ella la consulta.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Predicados en Linux
 Crea `Tema2PredicadosTests.swift` y ejecútalo con `swift test --filter Tema2PredicadosTests`.
@@ -1729,42 +1661,11 @@ sus entregas, y con ellas la evidencia de que se hicieron.
 
 Este tema usa **las clases y las referencias** (Módulo 0, Tema 2) y **los modelos del Tema 1**.
 
-#### Glosario del tema
-
-**`@Relationship`**
-- **Definición técnica:** macro de SwiftData para una propiedad que apunta a otro modelo (uno: `Ruta?`; muchos: `[Entrega]`), con opciones de borrado, inverso y límites.
-- **En palabras sencillas:** el hilo que une dos fichas del archivo.
+#### Conceptos clave
+- **`@Relationship`:** macro de SwiftData para una propiedad que apunta a otro modelo (uno: `Ruta?`; muchos: `[Entrega]`), con opciones de borrado, inverso y límites.
 - **Dónde se rompe la comparación:** el hilo tiene dos puntas, y SwiftData las mantiene sincronizadas si sabe cuál es el inverso.
-- **Ejemplo:** `@Relationship(deleteRule: .cascade, inverse: \Entrega.ruta) var entregas: [Entrega] = []`.
-- **Error típico:** declarar dos relaciones independientes (`Ruta.entregas` y `Entrega.ruta`) sin decir que son la misma.
-
-**relación inversa**
-- **Definición técnica:** la otra punta de una relación; con `inverse:`, al cambiar un lado SwiftData actualiza el otro.
-- **En palabras sencillas:** si Ana está en la lista de la ruta, la ficha de Ana dice qué ruta.
+- **relación inversa:** la otra punta de una relación; con `inverse:`, al cambiar un lado SwiftData actualiza el otro.
 - **Dónde se rompe la comparación:** basta con declararlo en un lado; declararlo en los dos es redundante.
-- **Ejemplo:** `entrega.ruta = sur` hace que `sur.entregas` contenga la entrega.
-- **Error típico:** actualizar los dos lados a mano y dejar uno distinto del otro.
-
-**regla de borrado**
-- **Definición técnica:** qué hace SwiftData con los objetos relacionados cuando se borra el dueño: `.nullify` (por defecto) pone en `nil` la referencia; `.cascade` los borra; `.deny` impide borrar si hay relacionados; `.noAction` no hace nada.
-- **En palabras sencillas:** qué pasa con las hojas cuando se tira la carpeta.
-- **Dónde se rompe la comparación:** la regla es del modelo, no de cada borrado: aplica siempre.
-- **Ejemplo:** borrar una `Ruta` borra sus `Entrega`; borrar un `Conductor` las deja sin conductor.
-- **Error típico:** usar `.cascade` en una relación que no es de pertenencia.
-
-**`.cascade`**
-- **Definición técnica:** regla de borrado que elimina también los objetos relacionados.
-- **En palabras sencillas:** tirar la carpeta con todo lo que tiene dentro.
-- **Dónde se rompe la comparación:** se propaga: si las entregas tuvieran a su vez relaciones en cascada, también se borrarían.
-- **Ejemplo:** `Ruta.entregas`.
-- **Error típico:** ponerla en `Conductor.entregas` y perder el historial al dar de baja a una persona.
-
-**`.nullify`**
-- **Definición técnica:** regla por defecto; al borrar el dueño, los relacionados quedan con la referencia en `nil`.
-- **En palabras sencillas:** sacar a alguien del directorio sin tirar sus papeles.
-- **Dónde se rompe la comparación:** los objetos quedan «huérfanos»; si eso no tiene sentido en el negocio, la regla es otra.
-- **Ejemplo:** `Conductor.entregas`.
-- **Error típico:** olvidar que los huérfanos siguen apareciendo en las consultas.
 
 #### CÓMO FUNCIONA
 
@@ -1963,17 +1864,17 @@ tras mover EN-4472: norte 2, sur 1, ruta de EN-4472: Ruta sur
   dos; la otra relación se guardaría como un texto (`"conductor": "Camilo Rojas"`) que nadie actualiza si el nombre
   cambia. Por eso, cuando los datos se cruzan, conviene una base de datos.
 
-> **Error común.** Poner `.cascade` en toda relación «para no dejar basura». Al dar de baja a un conductor se borra el
-> historial de entregas que hizo, y ese historial era la evidencia para un reclamo.
+**Error común.** Poner `.cascade` en toda relación «para no dejar basura». Al dar de baja a un conductor se borra el
+historial de entregas que hizo, y ese historial era la evidencia para un reclamo.
 
-> **Error común.** No declarar el inverso. Cambiar `entrega.ruta` no actualiza `ruta.entregas` hasta que se vuelve a
-> leer de la base, y la pantalla muestra conteos distintos según por dónde se mire.
+**Error común.** No declarar el inverso. Cambiar `entrega.ruta` no actualiza `ruta.entregas` hasta que se vuelve a
+leer de la base, y la pantalla muestra conteos distintos según por dónde se mire.
 
-> **Buena práctica.** Escribe al lado de cada relación una línea con su regla y el porqué («borrar la ruta borra sus
-> entregas»), como en `Esquemas.swift`. La regla es una decisión del negocio, no un detalle técnico.
+**Buena práctica.** Escribe al lado de cada relación una línea con su regla y el porqué («borrar la ruta borra sus
+entregas»), como en `Esquemas.swift`. La regla es una decisión del negocio, no un detalle técnico.
 
-> **Prevenir errores.** Prueba cada regla de borrado con un conteo antes y después, como `cascadaYNulificar`. Un
-> cambio de regla (o un inverso que se borró por error) se nota en la prueba y no en producción.
+**Prevenir errores.** Prueba cada regla de borrado con un conteo antes y después, como `cascadaYNulificar`. Un
+cambio de regla (o un inverso que se borró por error) se nota en la prueba y no en producción.
 
 #### Checkpoint 3.1
 Quieres que no se pueda borrar una ruta que todavía tiene entregas pendientes. ¿Qué regla de borrado te sirve y qué
@@ -1987,8 +1888,6 @@ módulo se mantiene `.cascade` y la regla de negocio iría en la acción de borr
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Declara las relaciones
 En `EsquemaV2`, agrega `Conductor` y las relaciones con sus reglas.
@@ -2059,42 +1958,11 @@ vacía o no se abre, y el repartidor pierde las confirmaciones que no había sin
 
 Este tema usa **los modelos del Tema 1** y **`Codable` con claves opcionales** (Módulo 5, Tema 1).
 
-#### Glosario del tema
-
-**`VersionedSchema`**
-- **Definición técnica:** protocolo de SwiftData para un enum que agrupa los modelos de una versión (`models`) con su número (`versionIdentifier`); cada versión tiene sus propias clases `@Model` anidadas.
-- **En palabras sencillas:** la foto de cómo eran los datos en cada versión de la app.
+#### Conceptos clave
+- **`VersionedSchema`:** protocolo de SwiftData para un enum que agrupa los modelos de una versión (`models`) con su número (`versionIdentifier`); cada versión tiene sus propias clases `@Model` anidadas.
 - **Dónde se rompe la comparación:** la foto no se puede cambiar después de publicada: la versión 1 queda como está para siempre.
-- **Ejemplo:** `enum EsquemaV1: VersionedSchema { static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) } … }`.
-- **Error típico:** modificar los modelos de `EsquemaV1` en lugar de crear `EsquemaV2`.
-
-**migración ligera**
-- **Definición técnica:** la que SwiftData infiere sola entre dos esquemas: agregar o quitar propiedades, agregar modelos, renombrar con `originalName`, agregar propiedades con valor por defecto.
-- **En palabras sencillas:** cambios que se hacen sin tener que mirar cada registro.
+- **migración ligera:** la que SwiftData infiere sola entre dos esquemas: agregar o quitar propiedades, agregar modelos, renombrar con `originalName`, agregar propiedades con valor por defecto.
 - **Dónde se rompe la comparación:** no sabe calcular datos nuevos a partir de los viejos.
-- **Ejemplo:** agregar `var intentos: Int = 0`.
-- **Error típico:** agregar una propiedad obligatoria sin valor por defecto.
-
-**`@Attribute(originalName:)`**
-- **Definición técnica:** indica que la propiedad se llamaba de otra forma en el esquema anterior, para que la migración copie los valores en lugar de borrar una columna y crear otra.
-- **En palabras sencillas:** «antes me llamaba pin».
-- **Dónde se rompe la comparación:** solo sirve para renombrar, no para cambiar el tipo.
-- **Ejemplo:** `@Attribute(originalName: "pin") var codigoEntrega: String`.
-- **Error típico:** renombrar sin `originalName`: la columna vieja se descarta con sus datos.
-
-**`SchemaMigrationPlan`**
-- **Definición técnica:** protocolo para un enum con la lista ordenada de versiones (`schemas`) y las etapas (`stages`) para pasar de una a la siguiente; se entrega al `ModelContainer`.
-- **En palabras sencillas:** el plan de mudanza, paso por paso.
-- **Dónde se rompe la comparación:** el plan no se salta versiones: un teléfono con la 1 pasa por todas las etapas hasta la última.
-- **Ejemplo:** `ModelContainer(for: esquema, migrationPlan: PlanMigracion.self, configurations: …)`.
-- **Error típico:** crear el contenedor sin el plan.
-
-**`MigrationStage.custom`**
-- **Definición técnica:** etapa con dos closures opcionales, `willMigrate` (con el esquema viejo) y `didMigrate` (con el nuevo), que reciben un `ModelContext` para leer y cambiar datos.
-- **En palabras sencillas:** el paso de la mudanza en el que alguien abre las cajas y acomoda.
-- **Dónde se rompe la comparación:** dentro del closure se usan las clases de la versión correspondiente (`EsquemaV2.Entrega`), no las de la app.
-- **Ejemplo:** `didMigrate: { contexto in … entrega.prioridad = entrega.fragil ? 2 : 1 … }`.
-- **Error típico:** olvidar `try contexto.save()` al final del closure.
 
 #### CÓMO FUNCIONA
 
@@ -2610,18 +2478,18 @@ Test Suite 'All tests' passed at 2026-11-25 06:02:13.150.
 - En la ejecución principal pasaron las 9 pruebas de los Temas 1 a 4 y la de capturas, y las 4 de los
   experimentos quedaron desactivadas (`skipped`); el total que informa Swift Testing es «14 tests in 6 suites».
 
-> **Error común.** Agregar una propiedad obligatoria sin valor por defecto (`var zona: String`). Los registros que ya
-> existen no tienen con qué llenarla, y el contenedor no abre: error 134110, «Validation error missing attribute
-> values on mandatory destination attribute».
+**Error común.** Agregar una propiedad obligatoria sin valor por defecto (`var zona: String`). Los registros que ya
+existen no tienen con qué llenarla, y el contenedor no abre: error 134110, «Validation error missing attribute
+values on mandatory destination attribute».
 
-> **Error común.** Crear el contenedor sin el plan «porque la migración es ligera». SwiftData puede inferir la parte
-> ligera, pero la etapa personalizada no se ejecuta: en el experimento, `prioridad` quedó en 0 y nada avisó.
+**Error común.** Crear el contenedor sin el plan «porque la migración es ligera». SwiftData puede inferir la parte
+ligera, pero la etapa personalizada no se ejecuta: en el experimento, `prioridad` quedó en 0 y nada avisó.
 
-> **Buena práctica.** Desde la primera versión publicada, escribe los modelos dentro de un `VersionedSchema` y usa
-> `typealias` para el resto del código. Cuando llegue la versión 2, solo agregas un enum y una etapa.
+**Buena práctica.** Desde la primera versión publicada, escribe los modelos dentro de un `VersionedSchema` y usa
+`typealias` para el resto del código. Cuando llegue la versión 2, solo agregas un enum y una etapa.
 
-> **Prevenir errores.** Guarda en el repositorio un almacén real de cada versión publicada (o una prueba que lo
-> cree, como `crearAlmacenV1`) y prueba la migración desde cada una antes de publicar.
+**Prevenir errores.** Guarda en el repositorio un almacén real de cada versión publicada (o una prueba que lo
+cree, como `crearAlmacenV1`) y prueba la migración desde cada una antes de publicar.
 
 #### Checkpoint 4.1
 Un teléfono tiene la versión 1 y se actualiza directamente a una futura versión 3. ¿Qué necesita el plan?
@@ -2633,8 +2501,6 @@ orden: no hace falta (ni conviene) escribir una etapa directa de la 1 a la 3.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
-
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Versiona el JSON
 Crea `VersionesJSON.swift` y `Tema4VersionesTests.swift` y ejecútalos con `swift test --filter Tema4VersionesTests`.
@@ -2724,4 +2590,40 @@ capturas de la lista, el filtro y la app relanzada; y `persistencia.md` con la c
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 7: Combine](/curso/ios/7) continuarás dentro de tu misma carpeta viva `~/labs/ios/aurora-ios` (sin empezar en carpetas desconectadas) para avanzar hacia **Combine y programación reactiva**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Persistencia con SwiftData** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Persistencia con SwiftData** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Persistencia con SwiftData** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

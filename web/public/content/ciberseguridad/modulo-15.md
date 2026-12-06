@@ -1,7 +1,5 @@
 # Módulo 15: Respuesta a incidentes, informática forense y Capstone Purple Team
 
-> **De dónde venimos:** Dominas fundamentos, pentesting (Red Team) y defensa preventiva/detectiva (Blue Team). En este módulo final cierras el ciclo completo ante un incidente real.
-
 ## Objetivos de aprendizaje
 - Ejecutar las 6 fases PICERL de respuesta a incidentes evitando el error fatal de apagar la máquina comprometida.
 - Preservar evidencias digitales con integridad verificable (hashes SHA-256 y cadena de custodia).
@@ -14,9 +12,9 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** Cuando salta una intrusión real, el instinto de pánico es reiniciar o apagar el servidor: al hacerlo se destruye la memoria RAM (procesos ocultos, claves, conexiones activas) y se arruina la investigación.
+**Problema real:** Cuando salta una intrusión real, el instinto de pánico es reiniciar o apagar el servidor: al hacerlo se destruye la memoria RAM (procesos ocultos, claves, conexiones activas) y se arruina la investigación.
 
-> **Modelo mental:** Ante una escena del crimen no pasas la escoba ni apagas las cámaras: **acordonas el área** (aislar de la red), **fotografías y sellas pruebas** (volcado + hash SHA-256) y solo después limpias y reconstruyes.
+**Modelo mental:** Ante una escena del crimen no pasas la escoba ni apagas las cámaras: **acordonas el área** (aislar de la red), **fotografías y sellas pruebas** (volcado + hash SHA-256) y solo después limpias y reconstruyes.
 
 #### Cómo funciona
 
@@ -31,19 +29,9 @@ flowchart LR
   R --> L["6. Lecciones aprendidas"]
 ```
 
-> **En 60 segundos:** Aísla de la red sin apagar, preserva evidencias con hash SHA-256 antes de tocar nada, erradica la causa raíz y documenta lecciones aprendidas.
-
-> **Sí vs No:**
-> - **Sí:** Calcular hashes SHA-256 inmediatamente al recolectar logs o artefactos y registrar fecha UTC y responsable.
-> - **No:** Apagar el servidor comprometido por impulso o editar archivos de evidencia originales durante el análisis.
-
-> **Predice antes de ejecutar:** ¿Por qué un analista forense siempre trabaja sobre una **copia bit a bit** verificada por hash y nunca sobre el disco o log original?
->
-> **Respuesta:** Para garantizar la **integridad y admisibilidad** de la evidencia: cualquier lectura/escritura accidental en el original altera metadatos y rompe la cadena de custodia.
-
 > **Trampa común:** Limpiar el malware sin cerrar la vulnerabilidad inicial que permitió la entrada: el atacante volverá a entrar en horas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Cadena de custodia:** Registro cronológico verificable de quién recolectó, custodió y analizó cada evidencia digital, respaldado por hashes criptográficos.
 - **Purple Team:** Colaboración directa entre Red Team y Blue Team donde cada ataque controlado mejora de inmediato las reglas de detección y hardening.
 
@@ -53,8 +41,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que creas ahora: `scripts/capstone_purple_team.py` · Comando de verificación: `python3 scripts/capstone_purple_team.py`.
 
 **Paso 1 — Ejecuta tu Capstone Purple Team verificable en `scripts/capstone_purple_team.py` (genera paquete forense + manifiesto SHA-256 + verificación completa del portafolio):**
 ```bash
@@ -102,64 +88,43 @@ Ejecuta `python3 scripts/capstone_purple_team.py` y verifica `evidencias/cadena-
 
 </details>
 
+### Tema 2: Ejercicios prácticos Red Team / Blue Team · Aplicación · 25 min
 
-### Tema 2: Taller guiado Red Team vs Blue Team y verificación rápida · Aplicación · 25 min
+#### Ejercicio 1 (Nivel 1 · Diagnóstico defensivo)
+En el contexto de **Respuesta a incidentes, informática forense y Capstone Purple Team**, identifica qué vector de exposición aparece si un servicio local se enlaza a `0.0.0.0` en lugar de `127.0.0.1` sin reglas de firewall y cómo verificarlo con un comando estándar de red.
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary>Ver solución paso a paso</summary>
 
-> **Problema real:** Entender la teoría de *Respuesta a incidentes, informática forense y Capstone Purple Team* sin cruzar la vista del atacante (Red Team) con la del defensor (Blue Team) deja puntos ciegos al operar en entornos reales.
-
-> **Modelo mental:** Todo control de seguridad tiene dos caras de la misma moneda: cómo un atacante intenta aprovechar una mala configuración y qué telemetría o regla defensiva cierra esa puerta de raíz.
-
-#### Cómo funciona
-
-En este taller de refuerzo contrastas los pasos ofensivos de auditoría de **Respuesta a incidentes, informática forense y Capstone Purple Team** con las contramedidas verificables de Blue Team. Cada comprobación deja una evidencia reproducible dentro de `~/labs/ciberseguridad/aurora-cyber`.
-
-| Perspectiva | Qué busca o valida | Evidencia o control resultante |
-|---|---|---|
-| **Red Team (Auditoría)** | Comprueba exposición real y reproducibilidad dentro del alcance autorizado | Salida guardada de `python3 scripts/capstone_purple_team.py` |
-| **Blue Team (Defensa)** | Reduce superficie de ataque, endurece permisos y genera alerta en logs | Regla verificable y configuración en `scripts/capstone_purple_team.py` |
-| **Purple Team (Cierre)** | Repite la prueba tras aplicar el parche (retest) para confirmar mitigación | Checklist firmado en bitácora del laboratorio |
-
-> **En 60 segundos:** Nunca cierres un tema solo leyendo: reproduce la prueba en tu laboratorio local, anota el resultado real y confirma qué defensa lo bloquea.
-
-> **Sí vs No:**
-> - **Sí:** Guardar la salida exacta de tus comandos en `evidencias/` o `docs/` para poder auditar el antes y el después.
-> - **No:** Dar por seguro un sistema sin repetir la prueba de verificación tras cambiar una configuración.
-
-> **Trampa común:** Asumir que un control funciona porque "se cambió el archivo de configuración", sin reiniciar el servicio ni re-ejecutar la prueba verificable.
-
-#### Glosario del tema
-- **Retest de verificación:** Repetición controlada de la prueba técnica después de aplicar una corrección para confirmar que el riesgo quedó cerrado.
-- **Evidencia reproducible:** Comando exacto, fecha UTC y salida capturada que permite a cualquier compañero obtener el mismo resultado.
+1. **Riesgo (Red Team):** Enlazar a `0.0.0.0` expone el puerto en todas las interfaces de red (no solo en el equipo local), permitiendo escaneos o acceso lateral desde otros hosts de la subred.
+2. **Verificación:** Ejecuta `ss -tulnp` (Linux) o `lsof -iTCP -sTCP:LISTEN -P -n` (macOS) para comprobar la dirección exacta en la que escucha cada proceso.
+3. **Mitigación (Blue Team):** Restringe el servicio a `127.0.0.1` o detrás de un proxy inverso con TLS y reglas de firewall explícitas (`ufw default deny incoming`).
 
 </details>
 
+#### Ejercicio 2 (Nivel 2 · Retest y verificación reproducible)
+Describe el ciclo mínimo **Auditar → Mitigar → Retest** aplicado a **Respuesta a incidentes, informática forense y Capstone Purple Team** y por qué nunca debe cerrarse un hallazgo sin repetir exactamente la prueba original.
+
 <details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+<summary>Ver solución paso a paso</summary>
 
-#### Implementación paso a paso
+1. **Auditar (antes):** Ejecuta la prueba controlada en tu laboratorio local (`~/labs/ciberseguridad/aurora-cyber`) y observa el fallo o exposición exacta.
+2. **Mitigar:** Aplica la corrección (validación de entrada, permisos mínimos, cifrado o regla defensiva) y reinicia el servicio si aplica.
+3. **Retest (después):** Vuelve a correr exactamente la misma prueba y confirma que el comportamiento inseguro dejó de reproducirse y que el evento quedó registrado en logs.
 
-> **Origen del ejemplo:** Proyecto **Aurora Cyber Lab (aurora-cyber)** · Carpeta única `~/labs/ciberseguridad/aurora-cyber` · Archivo que actualizas ahora: `docs/bitacora-progreso.md` · Comando de verificación: `tail -n 6 docs/bitacora-progreso.md`.
+</details>
 
-**Paso 1 — Registra la evidencia verificable de este módulo en tu bitácora viva:**
-```bash
-cd ~/labs/ciberseguridad/aurora-cyber
-printf -- "- [Módulo 15] %s | Artefacto: scripts/capstone_purple_team.py | Verificado OK\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> docs/bitacora-progreso.md
-tail -n 6 docs/bitacora-progreso.md
-```
+#### Ejercicio 3 (Nivel 3 · Criterio de defensa en profundidad)
+Para **Respuesta a incidentes, informática forense y Capstone Purple Team**, propón dos capas independientes de control (una preventiva y una detectiva) que eviten un punto único de fallo.
 
-#### Ejercicio verificable 2
+<details>
+<summary>Ver solución paso a paso</summary>
 
-Explica en dos líneas en tu bitácora qué señal concreta en logs o configuración demuestra que el control principal del **Módulo 15** está activo y funcionando.
-
-**Respuesta esperada:** Una entrada fechada en UTC dentro de `docs/bitacora-progreso.md` vinculada al artefacto `scripts/capstone_purple_team.py` y a la comprobación reproducible `python3 scripts/capstone_purple_team.py`.
+1. **Capa preventiva:** Principio de mínimo privilegio + validación estricta de entradas/configuraciones para impedir la explotación inicial.
+2. **Capa detectiva:** Registro estructurado de eventos de seguridad (autenticaciones fallidas, cambios de permisos o respuestas HTTP 401/403/500 anómalas) con alertas ante umbrales inusuales.
 
 </details>
 
 ## Bibliografía recomendada para profundizar
 - **Informática Forense** — Ortiz, Cap. 1–4 (Cadena de custodia, preservación de memoria volátil y análisis forense).
 - **Análisis de Firmware en Dispositivos Industriales** — INCIBE-CERT (Metodología de análisis técnico y evidencias).
-
-> **Hacia dónde vamos:** ¡Has completado los 16 módulos de **Ciberseguridad (Red Team + Blue Team)**! Puedes complementar tu perfil con [Seguridad de Aplicaciones (AppSec)](/curso/seguridad/0) o [Linux](/curso/linux/0).

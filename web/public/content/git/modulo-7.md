@@ -1,7 +1,5 @@
 # Módulo 7: Pull Requests, Code Review profesional y ramas protegidas
 
-> **De dónde venimos:** En el [Módulo 6: Remotos y GitHub](/curso/git/6) dejaste listo en `~/labs/git/aurora-repo`: *Remoto bare local sincronizado con aurora-repo practicando push, fetch y ramas remotas*. Seguimos trabajando dentro de **la misma carpeta `~/labs/git/aurora-repo`** de **Repositorio Tienda Aurora (aurora-repo)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Pull Requests, Code Review profesional y ramas protegidas**.
-
 ## Aprende construyendo
 
 ### Tema 1: Pull Requests pequeños, enfocados y fáciles de revisar · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - separar refactors mecánicos de cambios de lógica: Multiplica la calidad de la revisión
 - autorevisar tu propio diff antes de pedir revisión: Atrapa el 50 % de descuidos antes de molestar a nadie
 
-> **Antes de empezar:** Un PR de 1 500 líneas recibe un «LGTM» superficial porque nadie puede revisarlo bien; un PR de 150 líneas recibe feedback valioso en 10 minutos.
+**Problema real:** Un equipo abre PRs gigantes cada viernes que tardan 4 días en revisarse y arrastran 20 conflictos.
 
-> **Problema real:** Un equipo abre PRs gigantes cada viernes que tardan 4 días en revisarse y arrastran 20 conflictos.
-
-> **Modelo mental:** Un buen Pull Request cuenta una historia clara en 3 bloques: **Qué cambia**, **Por qué** y **Cómo se verificó**.
+**Modelo mental:** Un buen Pull Request cuenta una historia clara en 3 bloques: **Qué cambia**, **Por qué** y **Cómo se verificó**.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Separar refactors mecánicos de cambios de lógica:** Multiplica la calidad de la revisión.
 3. **Autorevisar tu propio diff antes de pedir revisión:** Atrapa el 50 % de descuidos antes de molestar a nadie.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Pull Request (PR / MR):** Solicitud formal para revisar, probar en CI e integrar los cambios de una rama en `main`.
 - **PR atómico:** PR acotado a un solo objetivo claro y fácil de revertir si algo falla.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.github/pull_request_template.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add .github/pull_request_template.md && git commit -m "chore: agregar plantilla de Pull Request"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -73,18 +67,15 @@ git add .github/pull_request_template.md && git commit -m "chore: agregar planti
 
 A partir de ahora cada PR del proyecto tendrá contexto y evidencia de pruebas desde el minuto uno.
 
-> **Salida esperada:**
-> ```text
-> [main ...] chore: agregar plantilla de Pull Request
-> ```
+**Salida esperada:**
+```text
+[main ...] chore: agregar plantilla de Pull Request
+```
 
 > **Trampa común:** Mezclar un formateo masivo de 40 archivos junto con un arreglo de 5 líneas en el mismo PR.
 
-> **Si algo falla:**
-> - **Tu PR creció demasiado:** Divide la base en un primer PR pequeño (ej. modelos/migración) y construye el resto encima.
-
-> **Dudas frecuentes:**
-> - *¿Qué es un Draft PR?* Un borrador para recibir feedback temprano de arquitectura sin pedir aprobación final todavía.
+**Si algo falla:**
+- **Tu PR creció demasiado:** Divide la base en un primer PR pequeño (ej. modelos/migración) y construye el resto encima.
 
 #### Ejercicio verificable 1
 ¿Por qué los Pull Requests pequeños (<300 líneas) producen menos bugs en producción que los PRs gigantes?
@@ -104,11 +95,9 @@ Al terminar este tema sabrás:
 - exigir checks de ci obligatorios en `main`: Cero código rojo en la rama principal
 - habilitar borrado automático de ramas tras merge: Mantiene GitHub limpio sin esfuerzo
 
-> **Antes de empezar:** Nadie —ni siquiera el arquitecto principal— debería hacer `git push` directo a `main` saltándose las pruebas de CI.
+**Problema real:** Un push directo a `main` rompe el despliegue automático para todo el equipo.
 
-> **Problema real:** Un push directo a `main` rompe el despliegue automático para todo el equipo.
-
-> **Modelo mental:** Las **Branch Protection Rules** bloquean el push directo a `main`, exigen CI verde y al menos 1 aprobación; y `.github/CODEOWNERS` asigna automáticamente al dueño experto de cada carpeta.
+**Modelo mental:** Las **Branch Protection Rules** bloquean el push directo a `main`, exigen CI verde y al menos 1 aprobación; y `.github/CODEOWNERS` asigna automáticamente al dueño experto de cada carpeta.
 
 #### Cómo funciona
 
@@ -121,7 +110,7 @@ flowchart LR
 2. **Exigir checks de CI obligatorios en `main`:** Cero código rojo en la rama principal.
 3. **Habilitar borrado automático de ramas tras merge:** Mantiene GitHub limpio sin esfuerzo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`CODEOWNERS`:** Archivo que asigna automáticamente revisores obligatorios según los archivos modificados en un PR.
 - **Branch Protection:** Política del servidor Git que exige PR, revisiones y CI en verde antes de permitir cambios en `main`.
 
@@ -131,8 +120,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.github/CODEOWNERS` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.github/pull_request_template.md` · Comando para probarlo: `git add .github/CODEOWNERS && git commit -m "chore: definir CODEOWNERS por area"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `.github/CODEOWNERS`:
 
@@ -150,18 +137,15 @@ git add .github/CODEOWNERS && git commit -m "chore: definir CODEOWNERS por area"
 
 Cualquier cambio en `.github/` o `catalogo.txt` pedirá revisión automática al equipo responsable.
 
-> **Salida esperada:**
-> ```text
-> [main ...] chore: definir CODEOWNERS por area
-> ```
+**Salida esperada:**
+```text
+[main ...] chore: definir CODEOWNERS por area
+```
 
 > **Trampa común:** Poner a una sola persona como único `CODEOWNER` de todo el repo: crea un cuello de botella cuando sale de vacaciones (usa `@org/equipo`).
 
-> **Si algo falla:**
-> - **Nota de formato:** Las reglas más abajo en `CODEOWNERS` tienen prioridad sobre las de arriba.
-
-> **Dudas frecuentes:**
-> - *¿Debo bloquear force-push en `main`?* Siempre, sin excepciones.
+**Si algo falla:**
+- **Nota de formato:** Las reglas más abajo en `CODEOWNERS` tienen prioridad sobre las de arriba.
 
 #### Ejercicio verificable 2
 ¿Por qué en `CODEOWNERS` conviene asignar un `@org/equipo` en lugar de un único usuario individual?
@@ -181,11 +165,9 @@ Al terminar este tema sabrás:
 - delegar estilo al linter automático: Reserva energía humana para bugs, seguridad y diseño
 - reconocer también buenas soluciones en el pr: Fomenta una cultura técnica saludable
 
-> **Antes de empezar:** Un buen code review mejora el diseño y comparte conocimiento; un mal code review genera fricción y retrasa entregas por gustos personales.
+**Problema real:** Un revisor bloquea un PR durante 2 días discutiendo si poner espacios o comillas simples (cosas que debe resolver un formateador automático).
 
-> **Problema real:** Un revisor bloquea un PR durante 2 días discutiendo si poner espacios o comillas simples (cosas que debe resolver un formateador automático).
-
-> **Modelo mental:** Automatiza estilo y formato en CI (`prettier`/`eslint`/`dart format`), comenta sobre el **código** (nunca sobre la persona) y distingue claramente entre bloqueantes (`[bloqueante]`) y sugerencias opcionales (`[nit]`).
+**Modelo mental:** Automatiza estilo y formato en CI (`prettier`/`eslint`/`dart format`), comenta sobre el **código** (nunca sobre la persona) y distingue claramente entre bloqueantes (`[bloqueante]`) y sugerencias opcionales (`[nit]`).
 
 #### Cómo funciona
 
@@ -198,7 +180,7 @@ flowchart LR
 2. **Delegar estilo al linter automático:** Reserva energía humana para bugs, seguridad y diseño.
 3. **Reconocer también buenas soluciones en el PR:** Fomenta una cultura técnica saludable.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Conventional Comments:** Formato ligero (`suggestion:`, `issue:`, `nitpick:`, `praise:`) para hacer los code reviews claros y accionables.
 - **Nitpick (`nit`):** Observación menor no bloqueante que el autor puede aplicar o ignorar sin retrasar el merge.
 
@@ -208,8 +190,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/guia-code-review.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add docs/guia-code-review.md && git commit -m "docs: agregar guia de Code Review del equipo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -233,18 +213,15 @@ git add docs/guia-code-review.md && git commit -m "docs: agregar guia de Code Re
 
 Estableces un estándar claro que cualquier equipo profesional valora enormemente.
 
-> **Salida esperada:**
-> ```text
-> [main ...] docs: agregar guia de Code Review del equipo
-> ```
+**Salida esperada:**
+```text
+[main ...] docs: agregar guia de Code Review del equipo
+```
 
-> **Trampa común:** Escribir comentarios vagos como «esto está mal» sin explicar el riesgo ni proponer una alternativa.
+**Trampa común:** Escribir comentarios vagos como «esto está mal» sin explicar el riesgo ni proponer una alternativa.
 
-> **Si algo falla:**
-> - **Discusión larga en comentarios de PR:** Después de 3 respuestas ida y vuelta, haz una llamada de 5 minutos y documenta el acuerdo.
-
-> **Dudas frecuentes:**
-> - *¿Qué hacer si el PR tiene 10 `nit`?* Aprobar el PR dejando los `nit` opcionales para no bloquear innecesariamente.
+**Si algo falla:**
+- **Discusión larga en comentarios de PR:** Después de 3 respuestas ida y vuelta, haz una llamada de 5 minutos y documenta el acuerdo.
 
 #### Ejercicio verificable 3
 ¿Qué tipo de observaciones deberían delegarse a herramientas automáticas en CI en lugar de discutirse manualmente en Code Review?
@@ -253,4 +230,40 @@ Estableces un estándar claro que cualquier equipo profesional valora enormement
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Plantilla de PR y archivo CODEOWNERS configurados en aurora-repo* dentro de `~/labs/git/aurora-repo`. En el [Módulo 8: Stash, cherry-pick y bisect](/curso/git/8) continuaremos sobre estos mismos archivos para avanzar a **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Pull Requests, Code Review profesional y ramas protegidas** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Pull Requests, Code Review profesional y ramas protegidas** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Pull Requests, Code Review profesional y ramas protegidas** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

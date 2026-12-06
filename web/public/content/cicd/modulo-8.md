@@ -1,7 +1,5 @@
 # Módulo 8: Métricas DORA, auditoría de pipelines y optimización continua
 
-> **De dónde venimos:** En el [Módulo 7: Escala en CI/CD](/curso/cicd/7) dejaste listo en `~/labs/cicd/aurora-ci`: *Workflow reutilizable .github/workflows/reusable-node.yml y guía de escala*. Seguimos trabajando dentro de **la misma carpeta `~/labs/cicd/aurora-ci`** de **Pipeline Tienda Aurora (aurora-ci)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Métricas DORA, auditoría de pipelines y optimización continua**.
-
 ## Aprende construyendo
 
 ### Tema 1: Las 4 métricas DORA: velocidad y estabilidad como sistema único · Avanzado · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - atacar primero el mayor cuello de botella del lead time (normalmente espera de code review o qa manual): Mayor impacto real
 - combinar dora con bienestar del equipo (marco space): Sostenibilidad a largo plazo
 
-> **Antes de empezar:** La evidencia de miles de equipos analizados por DORA demuestra que los equipos que despliegan lotes pequeños con frecuencia tienen **menos** fallos y se recuperan muchísimo más rápido.
+**Problema real:** Un equipo intenta «aumentar calidad» congelando despliegues 3 semanas: acumulan 150 cambios y cada lanzamiento se convierte en un incidente grave.
 
-> **Problema real:** Un equipo intenta «aumentar calidad» congelando despliegues 3 semanas: acumulan 150 cambios y cada lanzamiento se convierte en un incidente grave.
-
-> **Modelo mental:** DORA equilibra 2 métricas de velocidad (**Frecuencia de despliegue**, **Lead Time for Changes**) con 2 de estabilidad (**Change Failure Rate**, **Tiempo de recuperación ante fallos**).
+**Modelo mental:** DORA equilibra 2 métricas de velocidad (**Frecuencia de despliegue**, **Lead Time for Changes**) con 2 de estabilidad (**Change Failure Rate**, **Tiempo de recuperación ante fallos**).
 
 #### Cómo funciona
 
@@ -33,7 +29,7 @@ flowchart LR
 2. **Atacar primero el mayor cuello de botella del Lead Time (normalmente espera de Code Review o QA manual):** Mayor impacto real.
 3. **Combinar DORA con bienestar del equipo (marco SPACE):** Sostenibilidad a largo plazo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Lead Time for Changes:** Tiempo transcurrido desde el primer commit hasta que el cambio corre en producción.
 - **Change Failure Rate:** Porcentaje de despliegues que provocan degradación, rollback o hotfix urgente.
 
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/metricas-dora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/migraciones-y-flags.md` · Comando para probarlo: `test -f docs/metricas-dora.md && echo "Guia DORA lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/metricas-dora.md`:
 
@@ -64,18 +58,15 @@ test -f docs/metricas-dora.md && echo "Guia DORA lista"
 
 Tienes un marco objetivo y respaldado por datos para justificar inversión en pruebas, automatización y observabilidad.
 
-> **Salida esperada:**
-> ```text
-> Guia DORA lista
-> ```
+**Salida esperada:**
+```text
+Guia DORA lista
+```
 
 > **Trampa común:** Exigir a los desarrolladores subir «10 commits al día» para inflar métricas: aplicar la Ley de Goodhart destruye la utilidad de la métrica.
 
-> **Si algo falla:**
-> - **Ley de Goodhart:** «Cuando una medida se convierte en objetivo de control individual, deja de ser una buena medida».
-
-> **Dudas frecuentes:**
-> - *¿Cuál es el cambio que mejora las 4 métricas a la vez?* Reducir el tamaño de cada PR + automatizar CI rápido + Feature Flags.
+**Si algo falla:**
+- **Ley de Goodhart:** «Cuando una medida se convierte en objetivo de control individual, deja de ser una buena medida».
 
 #### Ejercicio verificable 1
 ¿Por qué desplegar cambios pequeños con frecuencia suele reducir el *Change Failure Rate* y el *MTTR* en comparación con despliegues mensuales gigantes?
@@ -95,11 +86,9 @@ Al terminar este tema sabrás:
 - dividir suites largas en paralelo (*test sharding* por matriz `[1/4..4/4]`): Escalado horizontal de pruebas
 - mantener los artefactos pequeños y con retención acotada: Ahorra tiempo de subida y costes
 
-> **Antes de empezar:** Un pipeline lento de 25 minutos hace que la gente abra 3 ramas a la vez cambiando de contexto constantemente.
+**Problema real:** Nadie sabe por qué CI tarda 18 minutos; al perfilarlo descubren que 11 minutos son descargar Docker sin caché y correr tests en serie.
 
-> **Problema real:** Nadie sabe por qué CI tarda 18 minutos; al perfilarlo descubren que 11 minutos son descargar Docker sin caché y correr tests en serie.
-
-> **Modelo mental:** Mide cada paso del workflow: paraleliza jobs independientes, usa *sharding* de tests pesados (dividir en 4 runners), activa caché BuildKit/lockfiles y mantén los PRs por debajo de 5–8 minutos.
+**Modelo mental:** Mide cada paso del workflow: paraleliza jobs independientes, usa *sharding* de tests pesados (dividir en 4 runners), activa caché BuildKit/lockfiles y mantén los PRs por debajo de 5–8 minutos.
 
 #### Cómo funciona
 
@@ -112,7 +101,7 @@ flowchart LR
 2. **Dividir suites largas en paralelo (*test sharding* por matriz `[1/4..4/4]`):** Escalado horizontal de pruebas.
 3. **Mantener los artefactos pequeños y con retención acotada:** Ahorra tiempo de subida y costes.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Test sharding:** Partición automática de una suite de pruebas grande en N fragmentos que corren en paralelo en N runners.
 
 </details>
@@ -121,8 +110,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/optimizacion-ci.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/metricas-dora.md` · Comando para probarlo: `test -f docs/optimizacion-ci.md && echo "Guia optimizacion CI lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/optimizacion-ci.md`:
 
@@ -142,18 +129,15 @@ test -f docs/optimizacion-ci.md && echo "Guia optimizacion CI lista"
 
 Aplicando estas 4 palancas reduces fácilmente un pipeline lento en 3x a 5x.
 
-> **Salida esperada:**
-> ```text
-> Guia optimizacion CI lista
-> ```
+**Salida esperada:**
+```text
+Guia optimizacion CI lista
+```
 
 > **Trampa común:** Sacrificar pruebas importantes para hacer CI más rápido en vez de optimizar caché y paralelismo.
 
-> **Si algo falla:**
-> - **Nota:** Si un job solo ejecuta linter de archivos modificados, tampoco necesita compilar Docker.
-
-> **Dudas frecuentes:**
-> - *¿Cuál es un buen presupuesto de tiempo para un PR?* Menos de 5 minutos para unitarias/lint y menos de 10 minutos para suite completa de PR.
+**Si algo falla:**
+- **Nota:** Si un job solo ejecuta linter de archivos modificados, tampoco necesita compilar Docker.
 
 #### Ejercicio verificable 2
 ¿Qué es el *test sharding* en CI y cuándo conviene aplicarlo?
@@ -173,11 +157,9 @@ Al terminar este tema sabrás:
 - confirmar ausencia de `continue-on-error: true` en pasos obligatorios: Evita falsos verdes
 - mantener todos los workflows documentados en `readme.md`: Claridad total para el equipo
 
-> **Antes de empezar:** Los pipelines también acumulan código muerto: workflows viejos, secretos huérfanos y versiones obsoletas de Actions.
+**Problema real:** Un repositorio acumula 12 archivos en `.github/workflows/` y nadie sabe cuáles siguen activos.
 
-> **Problema real:** Un repositorio acumula 12 archivos en `.github/workflows/` y nadie sabe cuáles siguen activos.
-
-> **Modelo mental:** Una revisión trimestral elimina workflows obsoletos, actualiza versiones de Actions/runners (`ubuntu-24.04`) y confirma que cero checks críticos tienen `continue-on-error: true`.
+**Modelo mental:** Una revisión trimestral elimina workflows obsoletos, actualiza versiones de Actions/runners (`ubuntu-24.04`) y confirma que cero checks críticos tienen `continue-on-error: true`.
 
 #### Cómo funciona
 
@@ -190,7 +172,7 @@ flowchart LR
 2. **Confirmar ausencia de `continue-on-error: true` en pasos obligatorios:** Evita falsos verdes.
 3. **Mantener todos los workflows documentados en `README.md`:** Claridad total para el equipo.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Falso verde:** Pipeline que reporta éxito ocultando errores reales (por `continue-on-error`, `|| true` indebido o tests vacíos).
 
 </details>
@@ -199,8 +181,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/auditoria-pipelines.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/optimizacion-ci.md` · Comando para probarlo: `test -f docs/auditoria-pipelines.md && echo "Checklist auditoria CI listo"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/auditoria-pipelines.md`:
 
@@ -220,18 +200,15 @@ test -f docs/auditoria-pipelines.md && echo "Checklist auditoria CI listo"
 
 Este checklist sirve como guía de revisión para cualquier Pull Request que toque `.github/workflows/`.
 
-> **Salida esperada:**
-> ```text
-> Checklist auditoria CI listo
-> ```
+**Salida esperada:**
+```text
+Checklist auditoria CI listo
+```
 
-> **Trampa común:** Aprobar cambios en `.github/workflows/` sin revisión de `CODEOWNERS` de plataforma/seguridad.
+**Trampa común:** Aprobar cambios en `.github/workflows/` sin revisión de `CODEOWNERS` de plataforma/seguridad.
 
-> **Si algo falla:**
-> - **Protección:** Añade `.github/workflows/ @equipo-plataforma` en `.github/CODEOWNERS`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito que Actions viejas en Node 16 dejen de funcionar?* Renovate/Dependabot actualizan automáticamente tus GitHub Actions.
+**Si algo falla:**
+- **Protección:** Añade `.github/workflows/ @equipo-plataforma` en `.github/CODEOWNERS`.
 
 #### Ejercicio verificable 3
 ¿Por qué conviene incluir `.github/workflows/` dentro de `.github/CODEOWNERS`?
@@ -240,4 +217,40 @@ Este checklist sirve como guía de revisión para cualquier Pull Request que toq
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Análisis de métricas DORA y plan de optimización de pipelines* dentro de `~/labs/cicd/aurora-ci`. En el [Módulo 9: Proyecto final CI/CD](/curso/cicd/9) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final master CI/CD: auditoría y verificación integral de aurora-ci**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Métricas DORA, auditoría de pipelines y optimización continua** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Métricas DORA, auditoría de pipelines y optimización continua** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Métricas DORA, auditoría de pipelines y optimización continua** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

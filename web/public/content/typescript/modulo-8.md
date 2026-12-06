@@ -1,7 +1,5 @@
 # Módulo 8: Testing tipado y contratos Full-Stack (API <-> Frontend)
 
-> **De dónde venimos:** En el [Módulo 7: Asincronía tipada](/curso/typescript/7) dejaste listo en `~/labs/typescript/aurora-ts`: *Cliente asíncrono tipado y patrón Result<T, E> en src/20_async_result.ts*. Seguimos trabajando dentro de **la misma carpeta `~/labs/typescript/aurora-ts`** de **Tienda Aurora TypeScript (aurora-ts)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Testing tipado y contratos Full-Stack (API <-> Frontend)**.
-
 ## Aprende construyendo
 
 ### Tema 1: Pruebas automatizadas tipadas con node:test (cero configuración extra) · Intermedio · 45 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - cubrir casos felices y errores tipados (`sin_stock`, `no_existe`): Cobertura real de bordes
 - ejecutar tipos + tests en un solo comando: Feedback inmediato
 
-> **Antes de empezar:** Al igual que en producción, tus tests también deben pasar `tsc --noEmit` para que un cambio de firma en un modelo actualice y verifique también todas tus pruebas.
+**Problema real:** Pruebas escritas en JS sin tipos se rompen silenciosamente o prueban propiedades que ya ni existen.
 
-> **Problema real:** Pruebas escritas en JS sin tipos se rompen silenciosamente o prueban propiedades que ya ni existen.
-
-> **Modelo mental:** Combinar `npx tsc --noEmit && node --test src/*.test.ts` verifica tipos y comportamiento real en menos de 1 segundo.
+**Modelo mental:** Combinar `npx tsc --noEmit && node --test src/*.test.ts` verifica tipos y comportamiento real en menos de 1 segundo.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Cubrir casos felices y errores tipados (`SIN_STOCK`, `NO_EXISTE`):** Cobertura real de bordes.
 3. **Ejecutar tipos + tests en un solo comando:** Feedback inmediato.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Test tipado:** Prueba automatizada verificada por `tsc` que garantiza coherencia entre contratos y casos de prueba.
 - **Regresión:** Fallo que reaparece en una funcionalidad que antes funcionaba; las pruebas automatizadas lo bloquean al instante.
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/aurora.test.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/19_validacion_frontera.ts`, `src/20_async_result.ts` · Comando para probarlo: `npx tsc --noEmit && node --test src/aurora.test.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/aurora.test.ts`:
 
@@ -74,18 +68,15 @@ npx tsc --noEmit && node --test src/aurora.test.ts
 
 Verificaste con una sola corrida tanto el compilador estricto de TypeScript como 2 pruebas reales sobre tu lógica de negocio.
 
-> **Salida esperada:**
-> ```text
-> tests 2 | pass 2 | fail 0
-> ```
+**Salida esperada:**
+```text
+tests 2 | pass 2 | fail 0
+```
 
 > **Trampa común:** Usar `as any` dentro de los tests para armar mocks incompletos: oculta roturas cuando un modelo añade un campo obligatorio.
 
-> **Si algo falla:**
-> - **En proyectos con Vitest:** Exactamente la misma filosofía, añadiendo `expectTypeOf` para probar tipos avanzados.
-
-> **Dudas frecuentes:**
-> - *¿Puedo probar que una línea DEBE fallar en compilación?* Sí, usando `// @ts-expect-error` encima de esa línea en un test de tipos.
+**Si algo falla:**
+- **En proyectos con Vitest:** Exactamente la misma filosofía, añadiendo `expectTypeOf` para probar tipos avanzados.
 
 #### Ejercicio verificable 1
 ¿Por qué es mala práctica usar `as any` al construir objetos de prueba dentro de tus tests TypeScript?
@@ -105,11 +96,9 @@ Al terminar este tema sabrás:
 - mantener versiones de contrato estables (`/api/v1/...`): Cero sorpresas para clientes
 - verificar en ci que el build de frontend y backend pasan juntos contra el mismo contrato: Detección temprana de roturas
 
-> **Antes de empezar:** El mayor retorno de TypeScript en equipos completos ocurre cuando Frontend y Backend comparten exactamente el mismo contrato de API: cambias un campo en el backend y el frontend te muestra al instante cada pantalla que debes actualizar.
+**Problema real:** El backend renombra `precioCentavos` a `importeCentavos` y el frontend muestra `$NaN` en producción durante horas.
 
-> **Problema real:** El backend renombra `precioCentavos` a `importeCentavos` y el frontend muestra `$NaN` en producción durante horas.
-
-> **Modelo mental:** Dos estrategias probadas: 1) paquete compartido `packages/contracts` en monorepo TS (o tRPC), o 2) generar tipos TS automáticamente desde el `openapi.yaml` de Spring Boot/Go con `openapi-typescript`.
+**Modelo mental:** Dos estrategias probadas: 1) paquete compartido `packages/contracts` en monorepo TS (o tRPC), o 2) generar tipos TS automáticamente desde el `openapi.yaml` de Spring Boot/Go con `openapi-typescript`.
 
 #### Cómo funciona
 
@@ -123,7 +112,7 @@ flowchart LR
 2. **Mantener versiones de contrato estables (`/api/v1/...`):** Cero sorpresas para clientes.
 3. **Verificar en CI que el build de frontend y backend pasan juntos contra el mismo contrato:** Detección temprana de roturas.
 
-#### Glosario del tema
+#### Conceptos clave
 - **End-to-end Type Safety:** Garantía de que un cambio en el contrato del servidor se propaga y verifica en compilación hasta los componentes del cliente.
 - **`openapi-typescript`:** Herramienta que genera definiciones `.d.ts` exactas a partir de cualquier especificación OpenAPI.
 
@@ -133,8 +122,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/23_contratos_api.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/23_contratos_api.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/23_contratos_api.ts`:
 
@@ -161,18 +148,15 @@ npx tsc --noEmit && node src/23_contratos_api.ts
 
 Cualquier cliente (React, Angular o CLI) que importe `RespuestaCatalogoV1` recibe el contrato exacto.
 
-> **Salida esperada:**
-> ```text
-> { version: 'v1', items: [ { sku: 'CAF-001', nombre: 'Cafe Origen', precioCentavos: 1490 } ] }
-> ```
+**Salida esperada:**
+```text
+{ version: 'v1', items: [ { sku: 'CAF-001', nombre: 'Cafe Origen', precioCentavos: 1490 } ] }
+```
 
 > **Trampa común:** Importar código de servidor (conexiones SQL o `node:fs`) dentro del paquete de contratos compartidos: rompe el build del navegador.
 
-> **Si algo falla:**
-> - **Regla de oro:** El paquete de contratos solo exporta `type`, `interface` y esquemas puros sin dependencias de Node ni del navegador.
-
-> **Dudas frecuentes:**
-> - *¿Sirve esto si mi backend es Spring Boot (Java)?* Sí: Springdoc expone `/v3/api-docs` y `openapi-typescript` genera los tipos TS exactos para Angular/React en 2 segundos.
+**Si algo falla:**
+- **Regla de oro:** El paquete de contratos solo exporta `type`, `interface` y esquemas puros sin dependencias de Node ni del navegador.
 
 #### Ejercicio verificable 2
 ¿Qué ventaja clave ofrece generar tipos TypeScript desde OpenAPI o compartir un paquete de contratos entre backend y frontend?
@@ -192,11 +176,9 @@ Al terminar este tema sabrás:
 - preferir anotar tipos de retorno explícitos en funciones `export` públicas: Acelera enormemente la compilación en monorepos (`isolatedDeclarations`)
 - medir tiempos de compilación con `npx tsc --noemit --extendeddiagnostics`: Diagnóstico objetivo si el proyecto crece mucho
 
-> **Antes de empezar:** En repositorios de cientos de miles de líneas, mantener `tsc` rápido y bloquear `any` con `typescript-eslint` protege la productividad de todo el equipo.
+**Problema real:** El IDE tarda 8 segundos en mostrar errores y se cuelan 40 `as any` sin que nadie los revise.
 
-> **Problema real:** El IDE tarda 8 segundos en mostrar errores y se cuelan 40 `as any` sin que nadie los revise.
-
-> **Modelo mental:** Activar `"incremental": true`, `typescript-eslint` con reglas `no-explicit-any` + `no-floating-promises` y correr `tsc --noEmit` en CI mantiene la base de código impecable.
+**Modelo mental:** Activar `"incremental": true`, `typescript-eslint` con reglas `no-explicit-any` + `no-floating-promises` y correr `tsc --noEmit` en CI mantiene la base de código impecable.
 
 #### Cómo funciona
 
@@ -209,7 +191,7 @@ flowchart LR
 2. **Preferir anotar tipos de retorno explícitos en funciones `export` públicas:** Acelera enormemente la compilación en monorepos (`isolatedDeclarations`).
 3. **Medir tiempos de compilación con `npx tsc --noEmit --extendedDiagnostics`:** Diagnóstico objetivo si el proyecto crece mucho.
 
-#### Glosario del tema
+#### Conceptos clave
 - **`no-floating-promises`:** Regla de `typescript-eslint` que marca error cuando llamas una función `async` sin `await`, `.catch()` ni `void`.
 - **`--extendedDiagnostics`:** Bandera de `tsc` que muestra cuántos tipos comprobó y cuánto tardó cada fase.
 
@@ -219,8 +201,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `docs/ci-typescript.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `docs/tsconfig-guia.md` · Comando para probarlo: `test -f docs/ci-typescript.md && npx tsc --noEmit && echo "Calidad CI verificada"`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `docs/ci-typescript.md`:
 
@@ -239,18 +219,15 @@ test -f docs/ci-typescript.md && npx tsc --noEmit && echo "Calidad CI verificada
 
 Estas 3 puertas combinadas hacen prácticamente imposible introducir bugs de tipos o promesas perdidas.
 
-> **Salida esperada:**
-> ```text
-> Calidad CI verificada
-> ```
+**Salida esperada:**
+```text
+Calidad CI verificada
+```
 
-> **Trampa común:** Confiar solo en `vite build` o `esbuild` en CI: los bundlers eliminan tipos sin comprobarlos; SIEMPRE ejecuta `tsc --noEmit` aparte.
+**Trampa común:** Confiar solo en `vite build` o `esbuild` en CI: los bundlers eliminan tipos sin comprobarlos; SIEMPRE ejecuta `tsc --noEmit` aparte.
 
-> **Si algo falla:**
-> - **Nota crucial:** `esbuild`, `swc` y `tsx` NO ejecutan verificación de tipos; `tsc --noEmit` es obligatorio en tu pipeline.
-
-> **Dudas frecuentes:**
-> - *¿Cómo indico que intencionalmente no espero una promesa?* Con el operador `void miPromesa();`.
+**Si algo falla:**
+- **Nota crucial:** `esbuild`, `swc` y `tsx` NO ejecutan verificación de tipos; `tsc --noEmit` es obligatorio en tu pipeline.
 
 #### Ejercicio verificable 3
 ¿Por qué debes ejecutar `npx tsc --noEmit` en CI aunque ya ejecutes `vite build` o `esbuild`?
@@ -259,4 +236,40 @@ Estas 3 puertas combinadas hacen prácticamente imposible introducir bugs de tip
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Suite de pruebas ejecutables sobre validarPedido y reservarStock en src/aurora.test.ts* dentro de `~/labs/typescript/aurora-ts`. En el [Módulo 9: Proyecto final TypeScript](/curso/typescript/9) continuaremos sobre estos mismos archivos para avanzar a **Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Testing tipado y contratos Full-Stack (API <-> Frontend)** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Testing tipado y contratos Full-Stack (API <-> Frontend)** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Testing tipado y contratos Full-Stack (API <-> Frontend)** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

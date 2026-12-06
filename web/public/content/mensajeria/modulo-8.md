@@ -1,7 +1,5 @@
 # Módulo 8: Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS
 
-> **De dónde venimos:** En el [Módulo 7: Transactional Outbox y CDC](/curso/mensajeria/7) dejaste listo en `~/labs/mensajeria/aurora-msg`: *Simulador ejecutable del Transactional Outbox + Relay en src/13_outbox.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/mensajeria/aurora-msg`** de **Tienda Aurora Mensajería (aurora-msg)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS**.
-
 ## Aprende construyendo
 
 ### Tema 1: Patrón Saga y transacciones compensatorias cuando un paso falla a mitad de camino · Intermedio · 40 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - colocar el paso **pivote** (el más propenso a fallar, como el cobro) antes de acciones irreversibles (como despachar un camión): Minimiza compensaciones costosas
 - ejecutar una saga real con compensación automática en `src/14_saga_compensacion.mjs`: Verás el rollback semántico en acción
 
-> **Antes de empezar:** Una compra requiere 3 pasos en 3 servicios distintos: 1) Reservar stock, 2) Cobrar tarjeta y 3) Crear envío. ¿Qué pasa si el paso 1 tuvo éxito pero la tarjeta del paso 2 es rechazada?
+**Problema real:** No puedes hacer un `ROLLBACK` SQL en el servicio de Inventario desde el servicio de Pagos: el stock queda «secuestrado» para siempre.
 
-> **Problema real:** No puedes hacer un `ROLLBACK` SQL en el servicio de Inventario desde el servicio de Pagos: el stock queda «secuestrado» para siempre.
-
-> **Modelo mental:** Una **Saga** divide la transacción larga en pasos locales; por cada paso con efecto reversible defines una **acción compensatoria** (`liberar.stock`). Si falla el pago, la Saga ejecuta las compensaciones en orden inverso dejando el negocio consistente.
+**Modelo mental:** Una **Saga** divide la transacción larga en pasos locales; por cada paso con efecto reversible defines una **acción compensatoria** (`liberar.stock`). Si falla el pago, la Saga ejecuta las compensaciones en orden inverso dejando el negocio consistente.
 
 #### Cómo funciona
 
@@ -32,7 +28,7 @@ flowchart LR
 2. **Colocar el paso **pivote** (el más propenso a fallar, como el cobro) antes de acciones irreversibles (como despachar un camión):** Minimiza compensaciones costosas.
 3. **Ejecutar una Saga real con compensación automática en `src/14_saga_compensacion.mjs`:** Verás el rollback semántico en acción.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Saga:** Secuencia de transacciones locales coordinadas por eventos o comandos donde cada paso tiene una acción compensatoria para deshacer su efecto si un paso posterior falla.
 - **Transacción compensatoria:** Operación de negocio nueva que revierte semánticamente un paso previo (ej. emitir un reembolso o liberar stock reservado).
 
@@ -42,8 +38,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/14_saga_compensacion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/13_outbox.mjs` · Comando para probarlo: `node src/14_saga_compensacion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/14_saga_compensacion.mjs`:
 
@@ -70,18 +64,15 @@ node src/14_saga_compensacion.mjs
 
 El stock bajó de 10 a 8 en el Paso 1 y la compensación lo restauró exactamente a 10 tras el rechazo del pago.
 
-> **Salida esperada:**
-> ```text
-> Resultado: { estado: 'CANCELADO_COMPENSADO', stock: 10 }
-> ```
+**Salida esperada:**
+```text
+Resultado: { estado: 'CANCELADO_COMPENSADO', stock: 10 }
+```
 
 > **Trampa común:** Olvidar que las acciones compensatorias también deben ser **idempotentes** y reintentables: si `liberarStock` llega 2 veces, no debe sumar +4 en lugar de +2.
 
-> **Si algo falla:**
-> - **Estado intermedio clave:** Usa reservas temporales con TTL (`RESERVADO_PENDIENTE_PAGO`) antes de confirmar la venta definitiva.
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar 2PC (Two-Phase Commit) en microservicios HTTP/Kafka?* Casi nunca: bloquea tablas entre servicios, reduce disponibilidad y no funciona con APIs externas como Stripe.
+**Si algo falla:**
+- **Estado intermedio clave:** Usa reservas temporales con TTL (`RESERVADO_PENDIENTE_PAGO`) antes de confirmar la venta definitiva.
 
 #### Ejercicio verificable 1
 En el patrón Saga, ¿qué es una *transacción compensatoria*?
@@ -101,11 +92,9 @@ Al terminar este tema sabrás:
 - preferir **orquestación** para procesos críticos multi-paso con compensaciones y slas (ej. checkout, onboarding kyc): Un solo lugar muestra el estado exacto de cada proceso
 - combinar ambos estilos en la misma empresa según la complejidad de cada flujo: No es todo o nada
 
-> **Antes de empezar:** Hay dos estilos para dirigir una Saga: que los servicios reaccionen solos a eventos (**Coreografía**) o que un director de orquesta mande comandos paso a paso (**Orquestación**).
+**Problema real:** Una coreografía de 9 servicios en cadena se vuelve un «efecto pinball» donde nadie sabe en qué estado quedó un pedido atascado.
 
-> **Problema real:** Una coreografía de 9 servicios en cadena se vuelve un «efecto pinball» donde nadie sabe en qué estado quedó un pedido atascado.
-
-> **Modelo mental:** **Coreografía** (como músicos de jazz escuchándose) es ideal para flujos cortos de 2–3 pasos desacoplados. **Orquestación** (como un director de orquesta o Temporal/Step Functions) es superior para flujos complejos de 4+ pasos con compensaciones, timeouts y visibilidad centralizada.
+**Modelo mental:** **Coreografía** (como músicos de jazz escuchándose) es ideal para flujos cortos de 2–3 pasos desacoplados. **Orquestación** (como un director de orquesta o Temporal/Step Functions) es superior para flujos complejos de 4+ pasos con compensaciones, timeouts y visibilidad centralizada.
 
 #### Cómo funciona
 
@@ -119,7 +108,7 @@ flowchart LR
 2. **Preferir **Orquestación** para procesos críticos multi-paso con compensaciones y SLAs (ej. checkout, onboarding KYC):** Un solo lugar muestra el estado exacto de cada proceso.
 3. **Combinar ambos estilos en la misma empresa según la complejidad de cada flujo:** No es todo o nada.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Coreografía:** Coordinación distribuida donde cada servicio reacciona autónomamente a eventos publicados sin un controlador central.
 - **Orquestación:** Coordinación donde un componente central (orquestador) envía comandos, guarda el estado del flujo y dispara compensaciones en orden.
 
@@ -129,8 +118,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/coreografia-vs-orquestacion.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/14_saga_compensacion.mjs` · Comando para probarlo: `test -f docs/coreografia-vs-orquestacion.md && echo "Guia Coreografia vs Orquestacion lista"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/coreografia-vs-orquestacion.md`:
 
@@ -148,18 +135,15 @@ test -f docs/coreografia-vs-orquestacion.md && echo "Guia Coreografia vs Orquest
 
 Evitas caer en el antipatrón de coreografía espagueti en flujos críticos.
 
-> **Salida esperada:**
-> ```text
-> Guia Coreografia vs Orquestacion lista
-> ```
+**Salida esperada:**
+```text
+Guia Coreografia vs Orquestacion lista
+```
 
 > **Trampa común:** Construir un «God Orchestrator» que contiene la lógica interna de negocio de todos los servicios: el orquestador solo coordina **qué paso va después**, nunca calcula impuestos ni valida stock interno.
 
-> **Si algo falla:**
-> - **Herramienta moderna a conocer:** **Temporal.io** permite escribir orquestaciones duraderas en código normal (TypeScript, Java, Go) que sobreviven a caídas durante días o meses.
-
-> **Dudas frecuentes:**
-> - *¿Cómo evito bucles infinitos en coreografía?* Trazando el grafo de eventos en documentación viva y validando que ningún servicio produzca un ciclo circular sin condición de parada.
+**Si algo falla:**
+- **Herramienta moderna a conocer:** **Temporal.io** permite escribir orquestaciones duraderas en código normal (TypeScript, Java, Go) que sobreviven a caídas durante días o meses.
 
 #### Ejercicio verificable 2
 ¿En qué escenario conviene preferir una Saga con **Orquestación** en lugar de **Coreografía**?
@@ -179,11 +163,9 @@ Al terminar este tema sabrás:
 - mantener proyecciones idempotentes y reconstruibles desde eventos: Si quieres añadir una nueva columna de búsqueda, reconstruyes el Read Model sin tocar escrituras
 - aceptar y diseñar la breve consistencia eventual entre escritura y read model: Transparente para el usuario
 
-> **Antes de empezar:** A veces tu tabla de escritura normalizada (pedidos + items + clientes + envíos) es perfecta para transacciones, pero un dashboard de búsqueda rápida con 8 `JOIN` tarda 4 segundos.
+**Problema real:** Una consulta de búsqueda y reportes pesados bloquea las escrituras de nuevos pedidos en la misma base de datos.
 
-> **Problema real:** Una consulta de búsqueda y reportes pesados bloquea las escrituras de nuevos pedidos en la misma base de datos.
-
-> **Modelo mental:** **CQRS (Command Query Responsibility Segregation)** separa el modelo de **escritura** (comandos ACID que emiten eventos) del modelo de **lectura** (vistas desnormalizadas / Elasticsearch / tablas optimizadas actualizadas por eventos).
+**Modelo mental:** **CQRS (Command Query Responsibility Segregation)** separa el modelo de **escritura** (comandos ACID que emiten eventos) del modelo de **lectura** (vistas desnormalizadas / Elasticsearch / tablas optimizadas actualizadas por eventos).
 
 #### Cómo funciona
 
@@ -196,7 +178,7 @@ flowchart LR
 2. **Mantener proyecciones idempotentes y reconstruibles desde eventos:** Si quieres añadir una nueva columna de búsqueda, reconstruyes el Read Model sin tocar escrituras.
 3. **Aceptar y diseñar la breve consistencia eventual entre escritura y Read Model:** Transparente para el usuario.
 
-#### Glosario del tema
+#### Conceptos clave
 - **CQRS:** Patrón arquitectónico que separa los modelos de escritura (Comandos) y lectura (Consultas) para optimizar y escalar cada lado independientemente.
 - **Proyección (Read Model):** Vista o tabla optimizada para consultas rápidas que se construye y actualiza escuchando eventos de dominio.
 
@@ -206,8 +188,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/15_cqrs_proyeccion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `docs/coreografia-vs-orquestacion.md` · Comando para probarlo: `node src/15_cqrs_proyeccion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/15_cqrs_proyeccion.mjs`:
 
@@ -232,18 +212,15 @@ node src/15_cqrs_proyeccion.mjs
 
 La lectura del resumen por cliente es O(1) instantánea sin ejecutar `SUM/GROUP BY` sobre millones de filas en cada request.
 
-> **Salida esperada:**
-> ```text
-> Read Model instantaneo (O(1)): { pedidos: 2, total: 105 }
-> ```
+**Salida esperada:**
+```text
+Read Model instantaneo (O(1)): { pedidos: 2, total: 105 }
+```
 
-> **Trampa común:** Aplicar CQRS + Event Sourcing en toda una aplicación nueva desde el día 1 cuando un monolito con PostgreSQL bien indexado habría bastado.
+**Trampa común:** Aplicar CQRS + Event Sourcing en toda una aplicación nueva desde el día 1 cuando un monolito con PostgreSQL bien indexado habría bastado.
 
-> **Si algo falla:**
-> - **Nota:** CQRS NO obliga a usar Event Sourcing; puedes tener PostgreSQL relacional en escritura + Outbox + Read Model optimizado.
-
-> **Dudas frecuentes:**
-> - *¿Cómo se reconstruye un Read Model corrupto?* Limpias la proyección y haces replay del historial de eventos (o una carga inicial desde la BD fuente) con proyector idempotente.
+**Si algo falla:**
+- **Nota:** CQRS NO obliga a usar Event Sourcing; puedes tener PostgreSQL relacional en escritura + Outbox + Read Model optimizado.
 
 #### Ejercicio verificable 3
 ¿Cuándo tiene sentido introducir *CQRS* con modelos de lectura proyectados asíncronamente?
@@ -252,4 +229,40 @@ La lectura del resumen por cliente es O(1) instantánea sin ejecutar `SUM/GROUP 
 
 </details>
 
-> **Hacia dónde vamos:** Ya tienes listo *Simulador ejecutable de Saga con transacción compensatoria en src/14_saga_compensacion.mjs* dentro de `~/labs/mensajeria/aurora-msg`. En el [Módulo 9: Observabilidad y Escala](/curso/mensajeria/9) continuaremos sobre estos mismos archivos para avanzar a **Observabilidad, trazas distribuidas y rendimiento en mensajería**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>

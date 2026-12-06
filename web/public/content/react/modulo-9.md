@@ -2,8 +2,6 @@
 
 **Servidor del módulo:** en este módulo trabajas sobre todo con `npm test`, dentro del proyecto `aurora-react` del módulo 0, que ya tiene Vitest, Testing Library, `user-event`, jsdom y `toBeInTheDocument` configurados («Prepara las pruebas» del módulo 0). Cada tema te da el componente y su prueba completos.
 
-> **De dónde venimos:** En el [Módulo 8: TypeScript + React](/curso/react/8) cerraste *Práctica verificable de TypeScript + React*. Continúas trabajando dentro de tu misma carpeta viva `~/labs/react/aurora-react` (proyecto **Portal de clientes Tienda Aurora (aurora-react)**) para dar el siguiente paso lógico: **Testing en React**. Si abres una nueva terminal, sitúate primero con `cd ~/labs/react/aurora-react`.
-
 ## Aprende construyendo
 
 ### Tema 1: Queries por rol, no por clase CSS · Intermedio · 40 min
@@ -19,12 +17,11 @@ Al finalizar este tema podrás:
 - Simular interacciones reales del usuario con `userEvent.click` y verificar cambios visibles en el DOM con `toBeInTheDocument`.
 - Detectar problemas de accesibilidad (botones construidos con `<div>` o sin texto accesible) automáticamente desde tus pruebas unitarias.
 
-> **Problema real:** Un equipo refactorizó los estilos de RutaFlow migrando `.btn-primary` a clases utilitarias; la pantalla seguía funcionando perfecto para los operadores, pero 40 tests basados en `querySelector('.btn-primary')` fallaron en CI mientras otro test con un `<div onClick>` roto para teclado pasaba en verde.
+**Problema real:** Un equipo refactorizó los estilos de RutaFlow migrando `.btn-primary` a clases utilitarias; la pantalla seguía funcionando perfecto para los operadores, pero 40 tests basados en `querySelector('.btn-primary')` fallaron en CI mientras otro test con un `<div onClick>` roto para teclado pasaba en verde.
 
-> **Modelo mental:** Testing Library trata el árbol renderizado igual que un usuario y un lector de pantalla: si una prueba encuentra un control por su rol ARIA y su nombre visible (`getByRole('button', { name: /confirmar entrega/i })`), valida al mismo tiempo la funcionalidad y la semántica accesible, desacoplándose de detalles internos de implementación o CSS.
+**Modelo mental:** Testing Library trata el árbol renderizado igual que un usuario y un lector de pantalla: si una prueba encuentra un control por su rol ARIA y su nombre visible (`getByRole('button', { name: /confirmar entrega/i })`), valida al mismo tiempo la funcionalidad y la semántica accesible, desacoplándose de detalles internos de implementación o CSS.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Rol accesible (ARIA role):** Categoría semántica que expone el navegador a tecnologías de asistencia (por ejemplo, `button`, `heading`, `textbox`), derivada de etiquetas HTML nativas o atributos `role`.
 - **Nombre accesible (`name`):** Texto visible, `aria-label` o `<label>` asociado que identifica un elemento para el usuario y permite distinguirlo en `getByRole`.
 - **`userEvent`:** Utilidad de Testing Library que despacha la secuencia realista de eventos del navegador (foco, puntero, teclado y clic), a diferencia de `fireEvent` que solo dispara un evento aislado.
@@ -60,8 +57,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 render(<Formulario />);
@@ -128,15 +123,13 @@ Al finalizar este tema podrás:
 - Limpiar manejadores sobreescritos entre pruebas con `afterEach(() => server.resetHandlers())` y detectar llamadas no contempladas con `onUnhandledFrame: 'error'`.
 - Esperar actualizaciones asíncronas del DOM tras una respuesta HTTP usando `await screen.findByText`.
 
-> **Problema real:** Un test de `DetalleEnvio` reemplazaba `global.fetch = vi.fn(...)` devolviendo `{ estado: 'entregado' }` directamente, sin simular `respuesta.ok` ni el método HTTP `POST`. El test pasaba siempre, pero en producción el componente fallaba con un `405 Method Not Allowed` porque el código hacía `GET` en lugar de `POST`.
+**Problema real:** Un test de `DetalleEnvio` reemplazaba `global.fetch = vi.fn(...)` devolviendo `{ estado: 'entregado' }` directamente, sin simular `respuesta.ok` ni el método HTTP `POST`. El test pasaba siempre, pero en producción el componente fallaba con un `405 Method Not Allowed` porque el código hacía `GET` en lugar de `POST`.
 
-> **Modelo mental:** MSW no sustituye la función `fetch` dentro de tu código ni acopla el test a una librería HTTP; intercepta la petición real en la capa de red de Node, permitiendo que el componente ejecute exactamente el mismo flujo (`fetch`, comprobación de `respuesta.ok`, `respuesta.json()` y manejo de errores) que correrá en producción.
+**Modelo mental:** MSW no sustituye la función `fetch` dentro de tu código ni acopla el test a una librería HTTP; intercepta la petición real en la capa de red de Node, permitiendo que el componente ejecute exactamente el mismo flujo (`fetch`, comprobación de `respuesta.ok`, `respuesta.json()` y manejo de errores) que correrá en producción.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **Handler de MSW (`http.post` / `http.get`):** Definición declarativa de una ruta y método HTTP que devuelve una `HttpResponse` simulada cuando el componente realiza esa petición.
 - **Ciclo de vida del servidor (`listen` / `resetHandlers` / `close`):** Hooks de Vitest (`beforeAll`, `afterEach`, `afterAll`) que garantizan que los mocks de red estén activos, aislados por test y cerrados al terminar.
-- **Query asíncrona (`findBy*`):** Combinación de `getBy*` + `waitFor` que espera a que un elemento aparezca en el DOM tras resolverse una operación asíncrona como `fetch`.
 
 </details>
 
@@ -144,8 +137,6 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```js
 const server = setupServer(
@@ -237,12 +228,11 @@ Al finalizar este tema podrás:
 - Envolver actualizaciones de estado en `act(...)` para asegurar que React y el store de Zustand apliquen los cambios antes de leer `result.current`.
 - Comprobar lógica propia de transformación dentro del hook (como recortar espacios y convertir la zona a minúsculas) de manera determinista.
 
-> **Problema real:** Un test de `useFiltroZona` leía `const { zona, setZona } = result.current` al inicio, llamaba `setZona('NORTE')` sin `act` y comprobaba `expect(zona).toBe('norte')`. La aserción fallaba porque `zona` era una constante primitiva capturada del render inicial y nunca se actualizó tras el re-render del hook.
+**Problema real:** Un test de `useFiltroZona` leía `const { zona, setZona } = result.current` al inicio, llamaba `setZona('NORTE')` sin `act` y comprobaba `expect(zona).toBe('norte')`. La aserción fallaba porque `zona` era una constante primitiva capturada del render inicial y nunca se actualizó tras el re-render del hook.
 
-> **Modelo mental:** Los hooks solo pueden ejecutarse dentro del ciclo de render de un componente React; `renderHook` crea un componente anfitrión invisible y actualiza `result.current` en cada re-render. Al envolver cada mutación en `act(...)`, obligas a React a vaciar la cola de actualizaciones y efectos antes de evaluar las expectativas.
+**Modelo mental:** Los hooks solo pueden ejecutarse dentro del ciclo de render de un componente React; `renderHook` crea un componente anfitrión invisible y actualiza `result.current` en cada re-render. Al envolver cada mutación en `act(...)`, obligas a React a vaciar la cola de actualizaciones y efectos antes de evaluar las expectativas.
 
-#### Glosario del tema
-
+#### Conceptos clave
 - **`renderHook`:** Utilidad de `@testing-library/react` que monta un componente contenedor interno para ejecutar un hook y expone `{ result, rerender, unmount }`.
 - **`result.current`:** Referencia mutable que apunta siempre al valor devuelto por el último render completado del hook; debe consultarse tras cada `act`, no desestructurarse de antemano.
 - **`act(...)`:** Envoltorio que sincroniza las actualizaciones de estado y efectos de React durante una prueba para evitar aserciones sobre estados intermedios o advertencias en consola.
@@ -268,8 +258,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 const { result } = renderHook(() => useContador());
@@ -314,7 +302,7 @@ it('normaliza la zona a minúsculas', () => {
 npm test
 ```
 
-> **Trampa común:** Olvidar que un store global de Zustand (`useFiltroStore`) conserva su estado entre tests del mismo archivo: si un test deja `zona` en `'norte'`, el siguiente test no arrancará en `'todas'` a menos que se reinicie el store en `beforeEach`.
+**Trampa común:** Olvidar que un store global de Zustand (`useFiltroStore`) conserva su estado entre tests del mismo archivo: si un test deja `zona` en `'norte'`, el siguiente test no arrancará en `'todas'` a menos que se reinicie el store en `beforeEach`.
 
 #### Ejercicio verificable 3
 
@@ -324,4 +312,40 @@ Si llamas `act(() => result.current.setZona('  Sur  '))` en `useFiltroZona`, ¿q
 
 </details>
 
-> **Hacia dónde vamos:** En el [Módulo 10: Performance](/curso/react/10) continuarás dentro de tu misma carpeta viva `~/labs/react/aurora-react` (sin empezar en carpetas desconectadas) para avanzar hacia **Performance en React**.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Testing en React** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
+3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Testing en React** para evitar fallos silenciosos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
+3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Extiende la solución de **Testing en React** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
+3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
+
+</details>

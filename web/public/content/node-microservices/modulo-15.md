@@ -1,7 +1,5 @@
 # Módulo 15: Proyecto final: capstone microservicios Node/TypeScript
 
-> **De dónde venimos:** En el [Módulo 14: Gobernanza Node](/curso/node-microservices/14) dejaste listo en `~/labs/node-microservices/aurora-node-ms`: *ADR versionado, definición de SLOs y runbook operativo para la ruta Node de aurora-ms*. Seguimos trabajando dentro de **la misma carpeta `~/labs/node-microservices/aurora-node-ms`** de **Tienda Aurora Microservicios (aurora-ms)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Ruta Node · Proyecto final: capstone microservicios Node/TypeScript**.
-
 ## Aprende construyendo
 
 ### Tema 1: Orquestación completa de la Ruta Node con Docker Compose · Avanzado · 60 min
@@ -15,11 +13,9 @@ Al terminar este tema sabrás:
 - añadir `healthcheck` a postgresql y servicios: Asegura arranque ordenado
 - exponer solo el borde (`3000`) en producción: En local puedes mapear los puertos para depurar
 
-> **Antes de empezar:** Llegaste al cierre de la Ruta Node habiendo construido paso a paso `node-catalogo`, `node-pedidos` y `node-bff` dentro de `~/labs/node-microservices/aurora-node-ms`. Ahora los levantamos juntos con un solo comando.
+**Problema real:** Probar 3 servicios y PostgreSQL abriendo 5 terminales manuales hace que nadie reproduzca el sistema completo.
 
-> **Problema real:** Probar 3 servicios y PostgreSQL abriendo 5 terminales manuales hace que nadie reproduzca el sistema completo.
-
-> **Modelo mental:** `compose-node-ms.yaml` es la partitura de orquesta: arranca PostgreSQL, `node-catalogo`, `node-pedidos` y `node-bff` en la misma red privada con sus variables de entorno y chequeos de salud.
+**Modelo mental:** `compose-node-ms.yaml` es la partitura de orquesta: arranca PostgreSQL, `node-catalogo`, `node-pedidos` y `node-bff` en la misma red privada con sus variables de entorno y chequeos de salud.
 
 #### Cómo funciona
 
@@ -34,7 +30,7 @@ flowchart LR
 2. **Añadir `healthcheck` a PostgreSQL y servicios:** Asegura arranque ordenado.
 3. **Exponer solo el borde (`3000`) en producción:** En local puedes mapear los puertos para depurar.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Orquestación local:** Levantamiento reproducible de todos los servicios y dependencias con un solo archivo Compose.
 
 </details>
@@ -43,8 +39,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `compose-node-ms.yaml` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-catalogo/Dockerfile`, `node-pedidos/config.mjs`, `node-bff/ficha-producto.mjs` · Comando para probarlo: `test -f compose-node-ms.yaml && echo "Compose Ruta Node listo"`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `compose-node-ms.yaml`:
 
@@ -69,18 +63,15 @@ test -f compose-node-ms.yaml && echo "Compose Ruta Node listo"
 
 Este archivo une el `Dockerfile` de `node-catalogo` y PostgreSQL en una sola red privada reproducible.
 
-> **Salida esperada:**
-> ```text
-> Compose Ruta Node listo
-> ```
+**Salida esperada:**
+```text
+Compose Ruta Node listo
+```
 
 > **Trampa común:** Dejar contraseñas de desarrollo en un Compose usado en producción: en producción se inyectan desde un gestor de secretos.
 
-> **Si algo falla:**
-> - **Puerto `3001` ocupado en local:** Cambia el mapeo del host a `"3101:3001"` sin tocar el código del contenedor.
-
-> **Dudas frecuentes:**
-> - *¿Puedo mezclar servicios Spring y Node en el mismo Compose?* ¡Sí! Esa es una de las mayores fortalezas reales de los microservicios políglotas.
+**Si algo falla:**
+- **Puerto `3001` ocupado en local:** Cambia el mapeo del host a `"3101:3001"` sin tocar el código del contenedor.
 
 #### Ejercicio verificable 1
 ¿Cómo se comunican `node-pedidos` y `node-catalogo` dentro de una red de Docker Compose sin conocer sus direcciones IP?
@@ -100,11 +91,9 @@ Al terminar este tema sabrás:
 - probar `circuitbreakersimple` abriendo tras 3 fallos: Confirma fallo rápido y ejecución del fallback
 - ejecutar toda la suite de golpe con `node --test`: Valida todos los módulos construidos en la Ruta Node
 
-> **Antes de empezar:** Un sistema distribuido solo es resiliente si probaste qué ocurre cuando falla una pieza clave.
+**Problema real:** El equipo asume que el Circuit Breaker y el BFF funcionan, pero nunca apagó un servicio para verificarlo.
 
-> **Problema real:** El equipo asume que el Circuit Breaker y el BFF funcionan, pero nunca apagó un servicio para verificarlo.
-
-> **Modelo mental:** Simular la caída de reseñas o catálogo en una prueba automatizada demuestra con evidencia real que tu degradación parcial y tus fallbacks responden sin romper la app.
+**Modelo mental:** Simular la caída de reseñas o catálogo en una prueba automatizada demuestra con evidencia real que tu degradación parcial y tus fallbacks responden sin romper la app.
 
 #### Cómo funciona
 
@@ -118,7 +107,7 @@ flowchart LR
 2. **Probar `CircuitBreakerSimple` abriendo tras 3 fallos:** Confirma fallo rápido y ejecución del fallback.
 3. **Ejecutar toda la suite de golpe con `node --test`:** Valida todos los módulos construidos en la Ruta Node.
 
-#### Glosario del tema
+#### Conceptos clave
 - **Prueba de caos controlada:** Experimento seguro para verificar que el sistema degrada correctamente ante un fallo real de dependencia.
 
 </details>
@@ -127,8 +116,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `node-bff/ficha-producto.test.mjs` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `node-bff/ficha-producto.mjs`, `node-pedidos/validador-pedido.test.mjs` · Comando para probarlo: `node --test node-pedidos/*.test.mjs node-bff/*.test.mjs`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `node-bff/ficha-producto.test.mjs`:
 
@@ -155,18 +142,15 @@ node --test node-pedidos/*.test.mjs node-bff/*.test.mjs
 
 Acabas de verificar en una sola corrida todos los contratos, validaciones, errores y la degradación resiliente del BFF.
 
-> **Salida esperada:**
-> ```text
-> All tests passed (4/4 tests en verde)
-> ```
+**Salida esperada:**
+```text
+All tests passed (4/4 tests en verde)
+```
 
 > **Trampa común:** Hacer pruebas de caos directamente en producción sin haber probado primero en pruebas automatizadas y staging.
 
-> **Si algo falla:**
-> - **Un test falla por ruta relativa:** Ejecuta el comando desde la raíz `~/labs/node-microservices/aurora-node-ms`.
-
-> **Dudas frecuentes:**
-> - *¿Cómo ejecuto pruebas de carga reales?* Con `k6` o `autocannon` midiendo p95, tasa de error y Event Loop lag bajo tráfico sostenido.
+**Si algo falla:**
+- **Un test falla por ruta relativa:** Ejecuta el comando desde la raíz `~/labs/node-microservices/aurora-node-ms`.
 
 #### Ejercicio verificable 2
 ¿Qué verifica la prueba `degrada limpiamente si falla el servicio de resenas`?
@@ -186,11 +170,9 @@ Al terminar este tema sabrás:
 - explicar los modos de fallo y compensaciones: Outbox + consumidor idempotente + Saga + Circuit Breaker
 - documentar en `readme-node.md` los comandos exactos de verificación: Reproducible por cualquier evaluador en 2 minutos
 
-> **Antes de empezar:** En un rol senior/master no basta con escribir código: debes saber explicar con criterio cuándo NO usar microservicios, qué compromisos aceptaste y cómo evolucionaría el sistema.
+**Problema real:** Un ingeniero propone 12 microservicios en una entrevista y no sabe defender el coste operativo ni la consistencia de datos.
 
-> **Problema real:** Un ingeniero propone 12 microservicios en una entrevista y no sabe defender el coste operativo ni la consistencia de datos.
-
-> **Modelo mental:** Una defensa arquitectónica sólida responde 4 preguntas con evidencia: límites de datos, modo de fallo, observabilidad y retorno real frente a un monolito modular.
+**Modelo mental:** Una defensa arquitectónica sólida responde 4 preguntas con evidencia: límites de datos, modo de fallo, observabilidad y retorno real frente a un monolito modular.
 
 #### Cómo funciona
 
@@ -203,7 +185,7 @@ flowchart LR
 2. **Explicar los modos de fallo y compensaciones:** Outbox + consumidor idempotente + Saga + Circuit Breaker.
 3. **Documentar en `README-NODE.md` los comandos exactos de verificación:** Reproducible por cualquier evaluador en 2 minutos.
 
-#### Glosario del tema
+#### Conceptos clave
 - **ARB (Architecture Review Board):** Revisión técnica donde se evalúan riesgos, trade-offs y sostenibilidad de una arquitectura antes de invertir en ella.
 
 </details>
@@ -212,8 +194,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta única `~/labs/node-microservices/aurora-node-ms` · Archivo que creas o editas ahora: `docs/README-NODE.md` · Qué tienes listo antes de este paso: construidos paso a paso en `~/labs/node-microservices/aurora-node-ms`: `docs/slo-node-pedidos.md`, `docs/adr-node-strangler.md`, `compose-node-ms.yaml` · Comando para probarlo: `test -f docs/README-NODE.md && echo "Portafolio Ruta Node completo"`.
 
 Asegúrate de estar dentro de `~/labs/node-microservices/aurora-node-ms` y crea o actualiza `docs/README-NODE.md`:
 
@@ -232,18 +212,15 @@ test -f docs/README-NODE.md && echo "Portafolio Ruta Node completo"
 
 Cierras la Ruta Node con código real, pruebas verificables, SLOs, ADR y criterio claro de arquitecto.
 
-> **Salida esperada:**
-> ```text
-> Portafolio Ruta Node completo
-> ```
+**Salida esperada:**
+```text
+Portafolio Ruta Node completo
+```
 
-> **Trampa común:** Defender una arquitectura por moda tecnológica en lugar de por restricciones reales de negocio, equipo y escala.
+**Trampa común:** Defender una arquitectura por moda tecnológica en lugar de por restricciones reales de negocio, equipo y escala.
 
-> **Si algo falla:**
-> - **¿Qué sigue ahora?** Puedes combinar esta ruta con [Kubernetes](/curso/kubernetes/0), [Observabilidad](/curso/observabilidad/0) o [Seguridad](/curso/seguridad/0).
-
-> **Dudas frecuentes:**
-> - *¿Puedo usar este mismo proyecto en entrevistas técnicas?* Sí: explica los trade-offs del Outbox, el BFF y por qué empezaste separando catálogo y pedidos.
+**Si algo falla:**
+- **¿Qué sigue ahora?** Puedes combinar esta ruta con [Kubernetes](/curso/kubernetes/0), [Observabilidad](/curso/observabilidad/0) o [Seguridad](/curso/seguridad/0).
 
 #### Ejercicio verificable 3
 ¿Qué evidencia concreta fortalece una defensa ante un Architecture Review Board (ARB)?
@@ -252,4 +229,40 @@ Cierras la Ruta Node con código real, pruebas verificables, SLOs, ADR y criteri
 
 </details>
 
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Tienda Aurora Microservicios (aurora-ms)** dentro de `~/labs/node-microservices/aurora-node-ms` con *Stack integrado aurora-ms Ruta Node verificable con pruebas automatizadas, Docker Compose y defensa de arquitectura* verificado y listo para portafolio o producción.
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Reproduce el ejemplo principal de **Proyecto final: capstone microservicios Node/TypeScript** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final: capstone microservicios Node/TypeScript** y corrígelo con una validación explícita.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+2. Añade una comprobación clara antes de ejecutar la operación principal.
+3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Aplicación)
+Automatiza la comprobación del ejemplo principal de **Proyecto final: capstone microservicios Node/TypeScript** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Define una entrada conocida y su salida exacta esperada.
+2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+
+</details>
